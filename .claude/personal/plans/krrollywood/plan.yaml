@@ -54,11 +54,12 @@ items:
   - domain-models/planar-point-interface
   session: https://claude.ai/code/session_018wfiv6J6Mq2STmirioFcCn
   notes: 'krrood_image with ImagePlane, ImageCoordinateSystem an AffineFrame, ImagePoint/ImageVector;
-    HSV Color moved keyword-only with every import and call migrated (api-break). Head 9796a142
-    is 291 commits behind #527''s 0e5450d6: it still uses EuclideanSpace2Dimensional, Point[frame,
-    float, vector] and its own arithmetic. Next: merge #527, port to Point[vector] and frame
-    axes, and make ImageVector, ImagePoint and ImageBox generic over the coordinate type (Pixel,
-    PixelBox, Resolution and largest_centred stay numeric), test-first with sm.Scalar.'
+    HSV Color moved keyword-only with every import and call migrated (api-break). Head 9796a142 is 291
+    commits behind #527''s 0e5450d6: it still uses EuclideanSpace2Dimensional, Point[frame, float, vector]
+    and its own arithmetic. Next: merge #527, port to Point[vector] and frame axes, and make ImageVector,
+    ImagePoint and ImageBox generic over the coordinate type (Pixel, PixelBox, Resolution and largest_centred
+    stay numeric), test-first with sm.Scalar.'
+  branch: claude/crollywood-refactor-shared-classes-e8jtm9
 - id: krrollywood-repository
   title: 'The krrollywood repository holds #472''s crollywood package and tests, renamed krrollywood,
     with its own CI'
@@ -68,11 +69,12 @@ items:
   recommended_model: sonnet
   depends_on:
   - krrood-units
-  notes: 'Start from #472''s head (claude/pensive-albattani-2j50zr, ecdf83325): crollywood/ and
-    test/crollywood_test become the new repository''s package and tests, renamed krrollywood
-    (module, CROLLYWOOD_CACHE), with the narrator extra and a CI running the tests. Still on
-    semantic_digital_twin until krrollywood-on-krrimage. The open review threads in #472''s
-    progress note carry over. Creating the repository under cram2 needs someone with rights there.'
+  notes: 'Start from #472''s head (claude/pensive-albattani-2j50zr, ecdf83325): crollywood/ and test/crollywood_test
+    become the new repository''s package and tests, renamed krrollywood (module, CROLLYWOOD_CACHE), with
+    the narrator extra and a CI running the tests. Still on semantic_digital_twin until krrollywood-on-krrimage.
+    The open review threads in #472''s progress note carry over. Creating the repository under cram2 needs
+    someone with rights there.'
+  branch: claude/krrollywood-repository
 - id: krrollywood-on-krrimage
   title: krrollywood depends on krrood_image instead of semantic_digital_twin and its own frame types
   repository: cram2/crollywood
@@ -83,8 +85,9 @@ items:
   - krrollywood-repository
   - krrimage
   notes: 'Color, Point2, PlanarBoundingBox and HomogeneousTransformationMatrix come from krrood_image
-    (or krrood_spatial_math) instead of semantic_digital_twin, which leaves the dependencies; the
-    frame types moved to krrood_image in #524. Post every API change #429 must follow on #471.'
+    (or krrood_spatial_math) instead of semantic_digital_twin, which leaves the dependencies; the frame
+    types moved to krrood_image in #524. Post every API change #429 must follow on #471.'
+  branch: claude/krrollywood-on-krrimage
 - id: manim-scenes
   title: Animated explainer scenes drawn with Manim, narrated and timed by the package
   repository: cram2/crollywood
@@ -93,8 +96,9 @@ items:
   recommended_model: sonnet
   depends_on:
   - krrollywood-on-krrimage
-  notes: 'An AnimatedScene in krrollywood.animation (its own optional extra, since Manim needs
-    cairo and pango) turns a Manim scene into a TimelineScene''s video: the storyboard hands
-    it each NarratedLine''s spoken length (replacing timing.json), one beat per line (the
-    beats-used check becomes an exception), no sound or captions of its own, rendered to PNG
-    frames or a lossless clip and read back so the picture is compressed once.'
+  notes: 'An AnimatedScene in krrollywood.animation (its own optional extra, since Manim needs cairo and
+    pango) turns a Manim scene into a TimelineScene''s video: the storyboard hands it each NarratedLine''s
+    spoken length (replacing timing.json), one beat per line (the beats-used check becomes an exception),
+    no sound or captions of its own, rendered to PNG frames or a lossless clip and read back so the picture
+    is compressed once.'
+  branch: claude/video-manim-scenes
