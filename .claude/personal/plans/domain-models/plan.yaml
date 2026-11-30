@@ -1,11 +1,10 @@
 schema_version: 1
 id: domain-models
 title: Standalone domain models (krrood_spatial_math, krrood_image, krrollywood)
-description: 'Shared types move out of SemDT and crollywood into standalone packages under
-  domain_models/. krrood_spatial_math (was krrspatial) holds SemDT''s casadi spatial types
-  behind casadi-free frame and change interfaces; krrood_image (was krrimage) holds images,
-  colours and pixels on krrood alone. Moving krrollywood onto it is general-video-production''s
-  krrollywood-on-krrimage. Design decisions: https://claude.ai/artifact/SCiXWvLcV7mequpATSTrsS'
+description: 'Shared types move out of SemDT and crollywood into standalone packages under domain_models/.
+  krrood_spatial_math (was krrspatial) holds SemDT''s casadi spatial types behind casadi-free frame and
+  change interfaces; krrood_image (was krrimage) holds images, colours and pixels on krrood alone. krrood_image
+  itself (krrimage) and moving krrollywood onto it are the krrollywood plan''s. Design decisions: https://claude.ai/artifact/SCiXWvLcV7mequpATSTrsS'
 default_repository: AbdelrhmanBassiouny/cognitive_robot_abstract_machine
 tracking_issue: 525
 waves:
@@ -34,27 +33,6 @@ tracks:
   name: SemDT and RoboKudo perception
   wave: perception
 items:
-- id: krrimage
-  title: domain_models/krrood_image (images, colours, pixels) with Color moved out of SemDT
-  branch: claude/crollywood-refactor-shared-classes-e8jtm9
-  pull_request_number: 524
-  track: image
-  status: in_progress
-  recommended_model: sonnet
-  blockers:
-  - 'Opens to cram2 only after #527 merges there.'
-  depends_on:
-  - planar-point-interface
-  session: https://claude.ai/code/session_018wfiv6J6Mq2STmirioFcCn
-  notes: 'krrood_image with ImagePlane, ImageCoordinateSystem an AffineFrame, ImagePoint/ImageVector;
-    HSV Color moved keyword-only with every import and call migrated (api-break). Head 9796a142
-    is 291 commits behind #527''s 0e5450d6: it still uses EuclideanSpace2Dimensional, Point[frame,
-    float, vector] and its own arithmetic. Next: merge #527, port to Point[vector] and frame
-    axes, and make ImageVector, ImagePoint and ImageBox generic over the coordinate type (Pixel,
-    PixelBox, Resolution and largest_centred stay numeric), test-first with sm.Scalar. Opens
-    to cram2 after #527 merges there.
-
-    '
 - id: image-extensions
   title: Depth and segmentation images, camera intrinsics, SemDT's CameraResolution and VideoResolution
     collapsed into Resolution
@@ -62,16 +40,15 @@ items:
   status: not_started
   recommended_model: sonnet
   depends_on:
-  - krrimage
+  - krrollywood/krrimage
   - planar-point-interface
   branch: claude/krrood-image-depth-segmentation
-  notes: Moves cram2#761's (merged) SemDT CameraModel family into krrood_image's camera extra
-    as a PerspectiveProjection SpaceMap onto the sensor's ImagePlane. The pixel coordinate
-    system is an AffineFrame (undistorted images; a distorted one is a plain CoordinateSystem);
-    K is a CameraCalibration, an AffineCoordinateChange from the camera's CartesianFrame2D.
-    principal_point an ImagePoint; CameraResolution and VideoResolution become Resolution,
-    scaled() an ImageCoordinateChange. Adds the Image base (ColorImage, DepthImage, SegmentationImage)
-    and Capture, a Role[Image]; Ray3D. Old imports stay.
+  notes: Moves cram2#761's (merged) SemDT CameraModel family into krrood_image's camera extra as a PerspectiveProjection
+    SpaceMap onto the sensor's ImagePlane. The pixel coordinate system is an AffineFrame (undistorted
+    images; a distorted one is a plain CoordinateSystem); K is a CameraCalibration, an AffineCoordinateChange
+    from the camera's CartesianFrame2D. principal_point an ImagePoint; CameraResolution and VideoResolution
+    become Resolution, scaled() an ImageCoordinateChange. Adds the Image base (ColorImage, DepthImage,
+    SegmentationImage) and Capture, a Role[Image]; Ray3D. Old imports stay.
 - id: video-on-a-plane
   title: Show a video on a plane of the world (a wall, a table top) in a camera image or through
     a projector
@@ -115,19 +92,19 @@ items:
     HomogeneousTransformationMatrix3Dimensional is the only 3D change, and T.rotation its
     rotation-only part. api-break; migration in the PR description. Promoted as cram2#1019.
 - id: image-coordinate-change
-  title: krrood_image's ImageCoordinateChange (scale and shift per axis) for crops and resizes,
-    with cv2 resampling
+  title: krrood_image's ImageCoordinateChange (scale and shift per axis) for crops and resizes, with cv2
+    resampling
   branch: claude/krrood-image-coordinate-change
   track: image
   status: not_started
   recommended_model: sonnet
   depends_on:
-  - krrimage
-  notes: 'Implements AffineCoordinateChange[ImageCoordinateSystem], the pixel AffineFrame:
-    a crop or resize is a new ImageCoordinateSystem on the same ImagePlane, so an ImagePoint
-    found in a crop maps back to the whole image. ColorImage.cropped/resized do the pixel
-    work with cv2 and return the change; it also yields the 2x3 matrix cv2.warpAffine takes.
-    Pasting one image into another maps between two planes: a SpaceMap, not a change.'
+  - krrollywood/krrimage
+  notes: 'Implements AffineCoordinateChange[ImageCoordinateSystem], the pixel AffineFrame: a crop or resize
+    is a new ImageCoordinateSystem on the same ImagePlane, so an ImagePoint found in a crop maps back
+    to the whole image. ColorImage.cropped/resized do the pixel work with cv2 and return the change; it
+    also yields the 2x3 matrix cv2.warpAffine takes. Pasting one image into another maps between two planes:
+    a SpaceMap, not a change.'
 - id: perception-typed-images
   title: SemDT's ray tracer renders, and RoboKudo's CAS holds, krrood_image images instead
     of bare arrays

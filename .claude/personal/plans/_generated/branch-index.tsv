@@ -17,7 +17,6 @@ cramph-eql-semantics/plan-language-semantics	cramph-eql-semantics
 cramph-eql-semantics/compiled-eql-conditions	cramph-eql-semantics
 cramph-eql-semantics/change-driven-eql-monitors	cramph-eql-semantics
 claude/symbolic-expression-stack-refactor-ridull	dag-facade-hardening
-claude/crollywood-refactor-shared-classes-e8jtm9	domain-models
 claude/krrood-image-depth-segmentation	domain-models
 claude/krrood-image-video-on-a-plane	domain-models
 claude/krrspatial-interfaces	domain-models
