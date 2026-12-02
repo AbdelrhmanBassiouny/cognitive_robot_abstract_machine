@@ -27,12 +27,12 @@ items:
   depends_on: []
   status: in progress
   recommended_model: sonnet
-  notes: 'Source 08f9178dd2 on aamas27-unification-revision. Stacked on #535 (merged at c6bd57ebe8);
-    CallResults is a TermReader keyed by callee + CallArguments as passed (CallTerm keys fail
-    on builtins), predicate truth read as a __call__ call. Needs #554 and #558 (bug PR off
-    main: non-scalar SymbolicMathType hash raises TypeError; merged here, fixed the semantic_digital_twin
-    CI failure on Vector3 arguments). Out of draft (user); test_eql+test_planning+test_symbolic_math
-    green at b694fe1229, CI unread; threads on rule-conclusion dedup and the nested dict open.'
+  notes: >
+    Source 08f9178dd2 on aamas27-unification-revision. Branch is cram2 main (9f5289e6f1, which holds
+    #535 and #558) plus only the call memo: CallResults, a TermReader keyed by callee +
+    CallArguments as passed. Out of draft (user); upstream cram2#883 open, 29/29 checks green, no
+    threads when read. Merge probe CLEAN at 1157c6be0d; CI there unread. Fork threads on
+    rule-conclusion dedup and the nested dict open.
 - id: ormatic-collection-translation
   branch: ormatic-collection-translation
   title: 'ORMatic: translate EQL over collection-valued attributes to SQL'
