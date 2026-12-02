@@ -22,6 +22,7 @@ from krrood.parametrization.probabilistic_backend import ProbabilisticBackend
 from krrood.entity_query_language.exceptions import BackendCannotReadState
 from krrood.entity_query_language.factories import (
     a,
+    inference,
     flat_variable,
     literal,
     not_,
@@ -36,7 +37,6 @@ from krrood.planning.exceptions import (
     AssignmentBypassesSetter,
     ComparisonIsNotAnEquality,
     ConditionIsNotAFact,
-    FactHasVariables,
     MissingGroundTerm,
 )
 from krrood.planning.fact import Fact
@@ -111,6 +111,14 @@ class TwoTowers:
         :return: The state that puts ``b`` onto ``c``.
         """
         return State().add_facts(literal(self.b).support == self.c)
+
+
+def joined_names(*, names: list[str]) -> str:
+    """
+    :param names: Names to join.
+    :return: The names, joined by commas.
+    """
+    return ",".join(names)
 
 
 @pytest.fixture
@@ -302,21 +310,21 @@ def test_fact_with_an_expression_index_assigns_every_element_it_reaches(two_towe
     assert result == [two_towers.c, two_towers.c]
 
 
-# %% the ground term of a fact on literals
+# %% the ground terms of a fact
 
 
-def test_fact_on_literals_names_its_ground_term(two_towers):
+def test_fact_on_literals_has_one_ground_term(two_towers):
     """
     A fact whose operands are literals stands for exactly one ground term.
     """
     fact = Fact.from_condition(condition=literal(two_towers.a).support == two_towers.c)
 
-    assert fact.ground_term == AttributeTerm(
-        instance=two_towers.a, attribute_name="support"
-    )
+    (term,) = fact.ground_terms().tolist()
+
+    assert term == AttributeTerm(instance=two_towers.a, attribute_name="support")
 
 
-def test_fact_about_a_variable_has_no_single_ground_term(two_towers):
+def test_fact_about_a_variable_has_a_ground_term_per_binding(two_towers):
     """
     A fact rooted at a variable stands for one ground term per binding.
     """
@@ -324,8 +332,52 @@ def test_fact_about_a_variable_has_no_single_ground_term(two_towers):
         condition=variable(Block, [two_towers.a, two_towers.b]).support == two_towers.c
     )
 
-    with pytest.raises(FactHasVariables):
-        fact.ground_term
+    assert fact.ground_terms().tolist() == [
+        AttributeTerm(instance=two_towers.a, attribute_name="support"),
+        AttributeTerm(instance=two_towers.b, attribute_name="support"),
+    ]
+
+
+def test_ground_terms_of_a_fact_follow_the_state(two_towers):
+    """
+    The ground term of ``c.support.name`` is the name of what ``c`` rests on in the
+    state.
+    """
+    fact = Fact.from_condition(condition=literal(two_towers.c).support.name == "x")
+    state = State().add_facts(literal(two_towers.c).support == two_towers.b)
+
+    (term,) = fact.ground_terms().tolist(state=state)
+
+    assert term == AttributeTerm(instance=two_towers.b, attribute_name="name")
+
+
+def test_ground_term_of_a_fact_on_a_call_names_its_arguments(two_towers):
+    """
+    A call with keyword arguments is one ground term, whichever way it is written.
+    """
+    block = literal(two_towers.a)
+    fact = Fact.from_condition(
+        condition=block.rests_on(support=two_towers.table) == False
+    )
+    same_call = Fact.from_condition(
+        condition=block.rests_on(support=two_towers.table, directly=True) == False
+    )
+
+    assert fact.ground_terms().tolist() == same_call.ground_terms().tolist()
+
+
+def test_fact_on_a_call_with_a_collection_built_in_the_query_is_read_back(
+    two_towers,
+):
+    """
+    The list a query builds from a variable is a new list on every evaluation, yet it
+    names the same ground term.
+    """
+    block = variable(Block, [two_towers.a])
+    names_of = inference(joined_names)(names=[block.name])
+    state = State().add_facts(names_of == "assigned")
+
+    assert names_of.tolist(state=state) == ["assigned"]
 
 
 # %% conditions that are not facts
@@ -527,10 +579,10 @@ def test_ground_terms_identify_unhashable_instances_by_identity(two_towers):
     assert result == [second]
 
 
-def test_ground_terms_identify_list_arguments_by_identity(two_towers):
+def test_ground_terms_identify_list_arguments_by_content(two_towers):
     """
-    Two lists with the same elements are still different objects, so assigning a ground
-    term called with one never assigns the ground term called with the other.
+    Two lists with the same elements name the same call, so assigning a ground term
+    called with one assigns the ground term called with the other.
     """
     first = [two_towers.b]
     second = [two_towers.b]
@@ -540,7 +592,7 @@ def test_ground_terms_identify_list_arguments_by_identity(two_towers):
         tallest_tower(literal(tops)).tolist(state=state) for tops in (first, second)
     ]
 
-    assert heights == [[7], [tallest_tower(second)]]
+    assert heights == [[7], [7]]
 
 
 def test_ground_terms_compare_hashable_arguments_by_value(two_towers):

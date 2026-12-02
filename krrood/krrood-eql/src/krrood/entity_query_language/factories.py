@@ -38,7 +38,7 @@ from krrood.entity_query_language.core.mapped_variable import (
     Attribute,
 )
 from krrood.entity_query_language.evaluation import ConditionEvaluation
-from krrood.entity_query_language.ground_term import TermReader
+from krrood.entity_query_language.ground_term import TermReader, TermReaderChange
 from krrood.entity_query_language.core.variable import (
     DomainType,
     Literal,
@@ -59,6 +59,7 @@ from krrood.entity_query_language.operators.aggregators import (
     CountRange,
     Mode,
     MultiMode,
+    ChangedState,
 )
 from krrood.entity_query_language.operators.comparator import Comparator
 from krrood.entity_query_language.operators.concatenation import Concatenation
@@ -799,6 +800,19 @@ def average(
         _default_value_=default,
         _distinct_=distinct,
     )
+
+
+def changed_state(
+    changes: Selectable[TermReaderChange], *, empty_change: TermReaderChange
+) -> TermReader | ChangedState:
+    """
+    The state the changes make, all at once, of the state the query is evaluated in.
+
+    :param changes: The changes, one per value.
+    :param empty_change: The change that changes nothing, made where there are none.
+    :return: A ChangedState object that can be evaluated to find the changed state.
+    """
+    return ChangedState(_child_=changes, _empty_change_=empty_change)
 
 
 def count(variable: Selectable[T], distinct: bool = False) -> Union[T, Count[T]]:

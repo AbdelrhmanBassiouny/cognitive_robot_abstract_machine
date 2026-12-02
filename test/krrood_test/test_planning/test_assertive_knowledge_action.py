@@ -1,20 +1,17 @@
 """
 Tests for :class:`~krrood.planning.assertive_knowledge_action.AssertiveKnowledgeAction`:
+
 grounding an action in a state, checking a ground action's precondition, and applying
 its effects to a state.
 """
 
 from __future__ import annotations
 
-import pytest
 
 from krrood.entity_query_language.factories import a, evaluate_condition, literal
+from krrood.entity_query_language.evaluation import ConditionEvaluation
 from krrood.entity_query_language.ground_term import AttributeTerm
 from krrood.entity_query_language.query.query import Entity
-from krrood.planning.exceptions import (
-    KnowledgeActionIsNotApplicable,
-    KnowledgeActionParameterIsRemoved,
-)
 from krrood.planning.fact import Fact
 from krrood.planning.state import State
 
@@ -103,9 +100,9 @@ def test_applicable_actions_read_the_state(stacking_world):
     Once ``b`` is on ``c``, only ``b`` is clear, and a block cannot be stacked onto
     itself.
     """
-    state = State().apply_action(
+    state = State.apply_action(
         action=Stack(block=stacking_world.b, target=stacking_world.c)
-    )
+    ).first(state=State())
     assert stacked_pairs(Stack.applicable_actions().tolist(state=state)) == set()
 
 
@@ -123,7 +120,9 @@ def test_parameters_range_over_objects_the_state_adds(stacking_world):
     built block and ``c`` can.
     """
     before = discardable_blocks(state=State())
-    state = State().apply_action(action=BuildBlock(base=stacking_world.b))
+    state = State.apply_action(action=BuildBlock(base=stacking_world.b)).first(
+        state=State()
+    )
     (built,) = state.added_objects.values()
     assert (before, built.name, built.support, discardable_blocks(state=state)) == (
         [stacking_world.b, stacking_world.c],
@@ -137,7 +136,9 @@ def test_parameters_never_range_over_objects_the_state_removes(stacking_world):
     """
     A block a state discards is never a parameter again.
     """
-    state = State().apply_action(action=Discard(block=stacking_world.c))
+    state = State.apply_action(action=Discard(block=stacking_world.c)).first(
+        state=State()
+    )
     assert stacking_world.c not in discardable_blocks(state=state)
 
 
@@ -160,44 +161,54 @@ def test_ground_action_whose_precondition_fails_is_not_applicable(stacking_world
     assert not evaluate_condition(action.to_symbolic().precondition(), state=State())
 
 
-def test_applying_an_action_that_is_not_applicable_is_rejected(stacking_world):
+def test_an_action_that_is_not_applicable_makes_no_state(stacking_world):
     """
     A ground action is never applied where its precondition fails.
     """
-    with pytest.raises(KnowledgeActionIsNotApplicable):
-        State().apply_action(
-            action=Stack(block=stacking_world.a, target=stacking_world.b)
-        )
+    action = Stack(block=stacking_world.a, target=stacking_world.b)
+    assert State.apply_action(action=action).tolist(state=State()) == []
 
 
-def test_rejected_action_names_the_conditions_that_fail(stacking_world):
+def test_applying_an_action_is_a_query(stacking_world):
+    """
+    Applying builds a query and leaves its evaluation to the caller.
+    """
+    action = Stack(block=stacking_world.b, target=stacking_world.c)
+    assert isinstance(State.apply_action(action=action), Entity)
+
+
+def test_conditions_that_fail_explain_why_an_action_is_not_applicable(stacking_world):
     """
     Only the block's clearness fails: the target is clear and differs from it.
     """
     action = Stack(block=stacking_world.a, target=stacking_world.b)
-    with pytest.raises(KnowledgeActionIsNotApplicable) as raised:
-        State().apply_action(action=action)
-    (failed,) = raised.value.failed_conditions
+    evaluation = ConditionEvaluation.from_condition(
+        condition=action.to_symbolic().precondition(), state=State()
+    )
+    (failed,) = evaluation.false_statements
     fact = Fact.from_condition(condition=failed)
-    assert (fact.ground_term, fact.value) == (
+    (term,) = fact.ground_terms().tolist()
+    assert (term, fact.value) == (
         AttributeTerm(instance=stacking_world.a, attribute_name="clear"),
         True,
     )
 
 
-def test_rejected_action_names_the_conditions_that_fail_in_the_state(stacking_world):
+def test_conditions_that_fail_are_read_in_the_state(stacking_world):
     """
     Block ``b`` is clear on the live objects, but the state makes it carry something.
     """
     state = State().add_facts(literal(stacking_world.b).clear == False)
-    with pytest.raises(KnowledgeActionIsNotApplicable) as raised:
-        state.apply_action(
-            action=Stack(block=stacking_world.b, target=stacking_world.c)
-        )
-    (failed,) = raised.value.failed_conditions
-    assert Fact.from_condition(condition=failed).ground_term == AttributeTerm(
-        instance=stacking_world.b, attribute_name="clear"
+    action = Stack(block=stacking_world.b, target=stacking_world.c)
+    evaluation = ConditionEvaluation.from_condition(
+        condition=action.to_symbolic().precondition(), state=state
     )
+    (failed,) = evaluation.false_statements
+    (term,) = Fact.from_condition(condition=failed).ground_terms().tolist()
+    assert (
+        State.apply_action(action=action).tolist(state=state),
+        term,
+    ) == ([], AttributeTerm(instance=stacking_world.b, attribute_name="clear"))
 
 
 # %% applying effects
@@ -207,9 +218,9 @@ def test_applying_an_action_assigns_its_effects(stacking_world):
     """
     Stacking ``b`` onto ``c`` moves only ``b``.
     """
-    state = State().apply_action(
+    state = State.apply_action(
         action=Stack(block=stacking_world.b, target=stacking_world.c)
-    )
+    ).first(state=State())
     assert support_in(block=stacking_world.b, state=state) is stacking_world.c
     assert a(StackingBlock).support.tolist(state=state) == [
         stacking_world.table,
@@ -223,9 +234,9 @@ def test_effects_read_the_state_the_action_is_applied_in(stacking_world):
     Moving ``c`` away clears ``a``, the block it rested on before the move.
     """
     before = is_clear(block=stacking_world.a, state=State())
-    state = State().apply_action(
+    state = State.apply_action(
         action=MoveToTable(block=stacking_world.c, table=stacking_world.table)
-    )
+    ).first(state=State())
     assert (before, is_clear(block=stacking_world.a, state=state)) == (False, True)
     assert a(StackingBlock).clear.tolist(state=state) == [True, True, True]
 
@@ -236,9 +247,9 @@ def test_every_effect_reads_the_state_before_the_action(stacking_world):
     block, and the target ``b`` stops being clear.
     """
     before = is_clear(block=stacking_world.b, state=State())
-    state = State().apply_action(
+    state = State.apply_action(
         action=Stack(block=stacking_world.c, target=stacking_world.b)
-    )
+    ).first(state=State())
     assert (before, is_clear(block=stacking_world.b, state=state)) == (True, False)
     assert a(StackingBlock).clear.tolist(state=state) == [True, False, True]
 
@@ -250,7 +261,9 @@ def test_applying_an_action_leaves_the_state_and_live_objects_unchanged(
     Applying returns a new state.
     """
     state = State()
-    state.apply_action(action=Stack(block=stacking_world.b, target=stacking_world.c))
+    State.apply_action(
+        action=Stack(block=stacking_world.b, target=stacking_world.c)
+    ).first(state=state)
     assert (state, stacking_world.b.support) == (State(), stacking_world.table)
 
 
@@ -258,12 +271,12 @@ def test_successive_actions_build_on_each_other(stacking_world):
     """
     The second action reads the state the first one leaves.
     """
-    state = State().apply_action(
+    state = State.apply_action(
         action=MoveToTable(block=stacking_world.c, table=stacking_world.table)
-    )
-    state = state.apply_action(
+    ).first(state=State())
+    state = State.apply_action(
         action=Stack(block=stacking_world.a, target=stacking_world.b)
-    )
+    ).first(state=state)
     assert a(StackingBlock).support.tolist(state=state) == [
         stacking_world.b,
         stacking_world.table,
@@ -275,12 +288,12 @@ def test_insertion_effect_appends_to_the_collection(stacking_world):
     """
     Each insertion appends to the elements the state already gives the tray.
     """
-    state = State().apply_action(
+    state = State.apply_action(
         action=PutOnTray(block=stacking_world.b, tray=stacking_world.tray)
-    )
-    state = state.apply_action(
+    ).first(state=State())
+    state = State.apply_action(
         action=PutOnTray(block=stacking_world.c, tray=stacking_world.tray)
-    )
+    ).first(state=state)
     assert a(Tray).blocks.tolist(state=state) == [[stacking_world.b, stacking_world.c]]
 
 
@@ -288,7 +301,9 @@ def test_creation_effect_adds_the_objects_it_builds(stacking_world):
     """
     The built block is built from the bound parameters.
     """
-    state = State().apply_action(action=BuildBlock(base=stacking_world.b))
+    state = State.apply_action(action=BuildBlock(base=stacking_world.b)).first(
+        state=State()
+    )
     (built,) = state.added_objects.values()
     assert (type(built), built.name, built.support) == (
         PlannedBlock,
@@ -303,7 +318,7 @@ def test_created_objects_stay_out_of_the_live_symbol_graph(
     """
     Outside the state that builds it, the built block does not exist.
     """
-    State().apply_action(action=BuildBlock(base=stacking_world.b))
+    State.apply_action(action=BuildBlock(base=stacking_world.b)).first(state=State())
     assert a(StackingBlock).tolist() == [
         stacking_world.a,
         stacking_world.b,
@@ -315,7 +330,9 @@ def test_removal_effect_removes_the_object(stacking_world):
     """
     The discarded block leaves the blocks the state has.
     """
-    state = State().apply_action(action=Discard(block=stacking_world.c))
+    state = State.apply_action(action=Discard(block=stacking_world.c)).first(
+        state=State()
+    )
     assert a(StackingBlock).tolist(state=state) == [stacking_world.a, stacking_world.b]
 
 
@@ -327,33 +344,31 @@ def test_action_whose_precondition_is_true_is_applied(stacking_world):
     A precondition of ``True`` holds in every state, so the effect is applied.
     """
     state = State().add_facts(literal(stacking_world.a).clear == False)
-    state = state.apply_action(action=Touch(block=stacking_world.a))
+    state = State.apply_action(action=Touch(block=stacking_world.a)).first(state=state)
     assert is_clear(block=stacking_world.a, state=state)
 
 
 def test_action_whose_precondition_is_false_is_not_applicable(stacking_world):
     """
-    A precondition of ``False`` holds in no state, and it is the condition that fails.
+    A precondition of ``False`` holds in no state.
     """
-    with pytest.raises(KnowledgeActionIsNotApplicable) as raised:
-        State().apply_action(action=ImpossibleTouch(block=stacking_world.a))
-    assert [condition._value_ for condition in raised.value.failed_conditions] == [
-        False
-    ]
+    action = ImpossibleTouch(block=stacking_world.a)
+    assert State.apply_action(action=action).tolist(state=State()) == []
 
 
 # %% parameters the state removes
 
 
-def test_applying_an_action_on_a_removed_object_is_rejected(stacking_world):
+def test_an_action_on_a_removed_object_is_not_applicable(stacking_world):
     """
-    Block ``c`` was discarded, so it cannot be stacked anymore.
+    Block ``c`` was discarded, so it cannot be stacked anymore, although its
+    precondition reads ``c`` through a literal.
     """
-    state = State().apply_action(action=Discard(block=stacking_world.c))
-    with pytest.raises(KnowledgeActionParameterIsRemoved):
-        state.apply_action(
-            action=Stack(block=stacking_world.c, target=stacking_world.b)
-        )
+    state = State.apply_action(action=Discard(block=stacking_world.c)).first(
+        state=State()
+    )
+    action = Stack(block=stacking_world.c, target=stacking_world.b)
+    assert State.apply_action(action=action).tolist(state=state) == []
 
 
 # %% fields that are not parameters
@@ -366,7 +381,9 @@ def test_fields_that_are_not_passed_to_the_constructor_are_no_parameters(
     The cost of a discard is not a parameter, so grounding and applying ignore it.
     """
     actions = CostedDiscard.applicable_actions().tolist(state=State())
-    state = State().apply_action(action=CostedDiscard(block=stacking_world.c))
+    state = State.apply_action(action=CostedDiscard(block=stacking_world.c)).first(
+        state=State()
+    )
     assert (
         [action.block for action in actions],
         a(StackingBlock).name.tolist(state=state),

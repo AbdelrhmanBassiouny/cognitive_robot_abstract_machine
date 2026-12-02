@@ -12,8 +12,10 @@ from krrood.entity_query_language.ground_term import (
     GroundTerm,
     LiveTermReader,
     TermReader,
+    TermReaderChange,
     TermValue,
 )
+from krrood.exceptions import DataclassException
 from krrood.entity_query_language.utils import T
 
 # %% readers
@@ -40,3 +42,65 @@ class AssignedValueReader(TermReader):
 
     def added_instances_of(self, *, type_: type[T]) -> Iterator[T]:
         return iter(())
+
+
+# %% changes
+
+
+@dataclass(kw_only=True, eq=False)
+class Gauge:
+    """
+    Something whose reading a change assigns.
+    """
+
+    reading: int
+    """
+    What the gauge shows on the live object.
+    """
+
+
+@dataclass(kw_only=True)
+class DisagreeingAssignments(DataclassException):
+    """
+    Two simultaneous changes assigned one ground term different values.
+    """
+
+    term: GroundTerm
+    """
+    The ground term both assign.
+    """
+
+    def error_message(self) -> str:
+        return f"{self.term} is assigned two different values."
+
+    def suggest_correction(self) -> str:
+        return "Assign each ground term at most one value."
+
+
+@dataclass(kw_only=True, frozen=True)
+class AssignmentChange(TermReaderChange):
+    """
+    Assigns values to ground terms, on top of what an :class:`AssignedValueReader`
+    already assigns.
+    """
+
+    assigned_values: dict[GroundTerm, Any] = field(default_factory=dict)
+    """
+    The value this change assigns to each ground term.
+    """
+
+    def merge(self, *, simultaneous: AssignmentChange) -> AssignmentChange:
+        for term, value in simultaneous.assigned_values.items():
+            if self.assigned_values.get(term, value) != value:
+                raise DisagreeingAssignments(term=term)
+        return AssignmentChange(
+            assigned_values=self.assigned_values | simultaneous.assigned_values
+        )
+
+    def apply_to(self, *, term_reader: TermReader) -> AssignedValueReader:
+        earlier = (
+            term_reader.assigned_values
+            if isinstance(term_reader, AssignedValueReader)
+            else {}
+        )
+        return AssignedValueReader(assigned_values=earlier | self.assigned_values)

@@ -21,6 +21,7 @@ from typing_extensions import (
     Iterable,
     Iterator,
     Mapping,
+    Self,
     Sequence,
     TypeVar,
 )
@@ -360,12 +361,13 @@ class CallTerm(GroundTerm):
     def normalized_arguments(self) -> tuple[Hashable, ...]:
         """
         Passing an argument by position or by name, or leaving out one that has a
-        default, gives the same arguments.
+        default, gives the same arguments; a tuple, list, set or dict argument is
+        compared by its type and contents.
         """
         arguments = CallSignature.from_callable(callee=self.callee).bind(
             arguments=self.arguments
         )
-        normalized = arguments.key_by(value_form=ensure_hashable)
+        normalized = arguments.hashable_key
         if not self._first_argument_is_receiver(arguments=arguments):
             return normalized
         return ObjectIdentity(identified_object=arguments.positional[0]), *normalized[
@@ -485,3 +487,26 @@ class LiveTermReader(TermReader):
 
     def added_instances_of(self, *, type_: type[T]) -> Iterator[T]:
         return iter(())
+
+
+# %% changing what is read
+
+
+class TermReaderChange(Interface):
+    """
+    A change to what a :class:`TermReader` reads, made together with other changes.
+    """
+
+    @abstractmethod
+    def merge(self, *, simultaneous: Self) -> Self:
+        """
+        :param simultaneous: A change made at the same time as this one.
+        :return: The change that makes both; neither is changed.
+        """
+
+    @abstractmethod
+    def apply_to(self, *, term_reader: TermReader) -> TermReader:
+        """
+        :param term_reader: What the change is made to, which is left unchanged.
+        :return: What *term_reader* reads once this change is made.
+        """
