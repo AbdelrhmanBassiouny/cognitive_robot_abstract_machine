@@ -66,20 +66,20 @@ class ObjectExists(Predicate):
     Whether an object exists in the state the query is evaluated in.
     """
 
-    entity: Any
+    checked_object: Any
     """
     The object, which a literal names even where it does not exist.
     """
 
     def __call__(self) -> bool:
         term_reader = EvaluationContext.current_term_reader()
-        return any(term_reader.existing_values(values=(self.entity,)))
+        return any(term_reader.existing_values(values=(self.checked_object,)))
 
     @classmethod
     def _verbalization_fragment_(
         cls, *, fields: RenderedFields
     ) -> VerbalizationFragment:
-        return clause(Noun(content=fields["entity"]), Verb(lemma="exist"))
+        return clause(Noun(content=fields["checked_object"]), Verb(lemma="exist"))
 
 
 # %% changes
@@ -398,7 +398,7 @@ class State(TermReader):
         """
         symbolic_action = action.to_symbolic()
         parameters_exist = (
-            ObjectExists(entity=parameter)
+            ObjectExists(checked_object=parameter)
             for parameter in symbolic_action.parameter_values.values()
         )
         return an(entity(cls.apply_effects(*symbolic_action.effects()))).where(

@@ -804,7 +804,7 @@ def average(
 
 def changed_state(
     changes: Selectable[TermReaderChange], *, empty_change: TermReaderChange
-) -> Union[TermReader, ChangedState]:
+) -> TermReader | ChangedState:
     """
     The state the changes make, all at once, of the state the query is evaluated in.
 

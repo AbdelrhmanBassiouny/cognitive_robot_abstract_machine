@@ -479,7 +479,7 @@ class InstantiatedVariable(
         # This is done here as it uses `_operation_children_`
         super().__post_init__()
 
-    def _update_child_variables_from_kwargs_(self):
+    def _update_child_variables_from_kwargs_(self) -> None:
         """
         Set the child variables from the kwargs dictionary; a tuple, list, set,
         frozenset or dict argument holding expressions becomes the expression that

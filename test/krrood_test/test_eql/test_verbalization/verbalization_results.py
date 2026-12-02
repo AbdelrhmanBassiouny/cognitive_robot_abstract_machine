@@ -64,5 +64,5 @@ results: tuple[VerbalizationResult, ...] = (
         InheritancePathLength,
         "the inheritance path length between a child class and a parent class",
     ),
-    VerbalizationResult(ObjectExists, "an entity exists"),
+    VerbalizationResult(ObjectExists, "a checked object exists"),
 )

@@ -442,7 +442,7 @@ class Mode(Extreme[T]):
 
 
 @dataclass(kw_only=True, eq=False, repr=False)
-class ChangedState(EntityAggregator[TermReader]):
+class ChangedState(Aggregator[TermReader]):
     """
     The state the child's changes, made simultaneously, make of the state the query is
     evaluated in.
@@ -463,15 +463,10 @@ class ChangedState(EntityAggregator[TermReader]):
         self, *, child_result: OperationResult
     ) -> Iterator[Bindings]:
         changes = child_result.value if child_result.has_value else ()
-        for changed in self.aggregation_function(result=changes):
-            yield {self._id_: changed}
-
-    def aggregation_function(
-        self, *, result: Collection[TermReaderChange]
-    ) -> Iterator[TermReader]:
         change = reduce(
             lambda merged, simultaneous: merged.merge(simultaneous=simultaneous),
-            result,
+            changes,
             self._empty_change_,
         )
-        yield change.apply_to(term_reader=EvaluationContext.current_term_reader())
+        current_state = EvaluationContext.current_term_reader()
+        yield {self._id_: change.apply_to(term_reader=current_state)}
