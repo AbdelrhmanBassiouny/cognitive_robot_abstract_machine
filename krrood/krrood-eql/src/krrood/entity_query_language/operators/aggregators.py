@@ -33,6 +33,10 @@ from krrood.entity_query_language.exceptions import (
     NestedAggregationError,
     InvalidChildType,
 )
+from functools import reduce
+
+from krrood.entity_query_language.evaluation_context import EvaluationContext
+from krrood.entity_query_language.ground_term import TermReader, TermReaderChange
 from krrood.entity_query_language.utils import T
 from krrood.entity_query_language.core.mapped_variable import CanBehaveLikeAVariable
 
@@ -40,7 +44,6 @@ if TYPE_CHECKING:
     from krrood.entity_query_language.query.query import Entity
     from krrood.entity_query_language.query.operations import GroupedBy
     from krrood.entity_query_language.backends import QueryBackend
-    from krrood.entity_query_language.ground_term import TermReader
 
 
 IntOrFloat = int | float
@@ -436,3 +439,39 @@ class Mode(Extreme[T]):
 
     def aggregation_function(self, *, result: Iterable) -> Iterator[T]:
         yield statistics.mode(result)
+
+
+@dataclass(kw_only=True, eq=False, repr=False)
+class ChangedState(EntityAggregator[TermReader]):
+    """
+    The state the child's changes, made simultaneously, make of the state the query is
+    evaluated in.
+    """
+
+    _child_: Selectable[TermReaderChange]
+    """
+    The changes, one per child result.
+    """
+
+    _empty_change_: TermReaderChange
+    """
+    The change that changes nothing, which the child's changes are merged into, so it
+    is what is made where there are none.
+    """
+
+    def _apply_aggregation_function_and_get_bindings_(
+        self, *, child_result: OperationResult
+    ) -> Iterator[Bindings]:
+        changes = child_result.value if child_result.has_value else ()
+        for changed in self.aggregation_function(result=changes):
+            yield {self._id_: changed}
+
+    def aggregation_function(
+        self, *, result: Collection[TermReaderChange]
+    ) -> Iterator[TermReader]:
+        change = reduce(
+            lambda merged, simultaneous: merged.merge(simultaneous=simultaneous),
+            result,
+            self._empty_change_,
+        )
+        yield change.apply_to(term_reader=EvaluationContext.current_term_reader())

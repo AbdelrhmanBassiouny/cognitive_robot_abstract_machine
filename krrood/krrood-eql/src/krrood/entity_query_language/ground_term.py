@@ -21,6 +21,7 @@ from typing_extensions import (
     Iterable,
     Iterator,
     Mapping,
+    Self,
     Sequence,
     TypeVar,
 )
@@ -485,3 +486,26 @@ class LiveTermReader(TermReader):
 
     def added_instances_of(self, *, type_: type[T]) -> Iterator[T]:
         return iter(())
+
+
+# %% changing what is read
+
+
+class TermReaderChange(Interface):
+    """
+    A change to what a :class:`TermReader` reads, made together with other changes.
+    """
+
+    @abstractmethod
+    def merge(self, *, simultaneous: Self) -> Self:
+        """
+        :param simultaneous: A change made at the same time as this one.
+        :return: The change that makes both; neither is changed.
+        """
+
+    @abstractmethod
+    def apply_to(self, *, term_reader: TermReader) -> TermReader:
+        """
+        :param term_reader: What the change is made to, which is left unchanged.
+        :return: What *term_reader* reads once this change is made.
+        """
