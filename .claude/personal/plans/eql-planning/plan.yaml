@@ -118,11 +118,13 @@ items:
     query action-application-query builds reads naturally, nested as the query is, with nothing
     hard-coded.'
 - id: action-application-query
-  branch: eql-planning/action-application-query
+  branch: ccr-4d1fa182-9cvutk
   title: Applying an action is one EQL query, from its precondition to the new State
   track: planning-core
+  pull_request_number: 625
+  session: https://claude.ai/code/session_01JxHGiKrTC8zUjoVtg9dwhQ
   depends_on: []
-  status: not_started
+  status: in progress
   recommended_model: opus
   notes: 'Owner, Nov 25 (#617): applying an action is one query. Each binding becomes a StateChange
     in it; a new EQL aggregator folds the changes into one State; apply_effects and apply_action
