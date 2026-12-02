@@ -1,13 +1,13 @@
 ## Plan
 - EQL: `inference` evaluates expressions nested in tuple/list/dict arguments
-- EQL: domain-agnostic aggregator folding change values onto the evaluation's state
+- EQL: domain-agnostic aggregator folding simultaneous changes onto the evaluation's state
 - Planning: effect bindings become `StateChange`s in the query; `Fact.ground_terms()`
-- Planning: `apply_effects`/`apply_action` return the joined query; aggregate effect values grouped by term operands
+- Planning: `State.apply_effects`/`apply_action` classmethods return the joined query; inapplicable yields nothing; both not-applicable exceptions removed
+- Planning: aggregate effect values grouped by the term's operands
 
 ## Done
-- Bootstrap: branch on fork `main` (#617 merged), draft PR #625, item recorded in progress
-- Probed EQL: subquery aggregates, outer `where` over an aggregate subquery, `concatenation` of subqueries all work; nested tuple/dict args do not
+- Draft PR #625; fork main fast-forwarded and merged in; design decided with owner (in PR description)
+- basstler visibility fix: KAOS-repositories/basstler#358 (draft)
 
 ## Next
-- Ask owner: effects of one action simultaneous vs later-wins; where non-applicability raises; classmethods
-- Tests first for step 1
+- Tests first for nested `inference` arguments (test_eql), then implement
