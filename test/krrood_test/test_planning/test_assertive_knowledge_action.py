@@ -7,7 +7,6 @@ its effects to a state.
 
 from __future__ import annotations
 
-import pytest
 
 from krrood.entity_query_language.factories import a, evaluate_condition, literal
 from krrood.entity_query_language.evaluation import ConditionEvaluation

@@ -8,7 +8,6 @@ from dataclasses import dataclass
 
 from typing_extensions import Any
 
-from krrood.entity_query_language.core.base_expressions import SymbolicExpression
 from krrood.entity_query_language.ground_term import GroundTerm, TermReader
 from krrood.entity_query_language.operators.comparator import Comparator
 from krrood.exceptions import DataclassException
