@@ -8,11 +8,10 @@ from __future__ import annotations
 import numpy
 import pytest
 
-from krrood.entity_query_language.factories import a, literal, variable
+from krrood.entity_query_language.factories import a, literal, max, variable
 from krrood.entity_query_language.ground_term import AttributeTerm
 from krrood.planning.effect import (
     Assignment,
-    CollectionInsertion,
     ElementInsertion,
     ObjectRemoval,
 )
@@ -22,10 +21,10 @@ from krrood.planning.exceptions import (
     InsertedElementHasWrongType,
     ValueIsNotACollection,
 )
-from krrood.planning.state import State
+from krrood.planning.state import CollectionInsertion, State
 
 from ..dataset.example_classes import KRROODPosition
-from ..dataset.stacking_blocks import StackingBlock, Tray
+from ..dataset.stacking_blocks import StackingBlock, StackingTable, Surface, Tray
 
 # %% conditional effects
 
@@ -37,11 +36,11 @@ def test_conditional_effect_changes_only_the_bindings_its_condition_holds_for(
     Only the blocks on the table are cleared, which leaves ``c`` as it was.
     """
     block = variable(StackingBlock)
-    state = State().apply_effects(
+    state = State.apply_effects(
         Assignment(
             fact=block.clear == True, condition=block.support == stacking_world.table
         )
-    )
+    ).first(state=State())
     assert a(StackingBlock).clear.tolist(state=state) == [True, True, True]
 
 
@@ -51,7 +50,7 @@ def test_conditional_effect_whose_condition_fails_changes_nothing(stacking_world
     """
     block = variable(StackingBlock)
     effect = Assignment(fact=block.clear == False, condition=block.name == "none")
-    assert State().apply_effects(effect) == State()
+    assert State.apply_effects(effect).first(state=State()) == State()
 
 
 def test_effect_value_depends_on_the_binding(stacking_world):
@@ -59,7 +58,9 @@ def test_effect_value_depends_on_the_binding(stacking_world):
     Each block takes the name of its own support, read before any is renamed.
     """
     block = variable(StackingBlock)
-    state = State().apply_effects(Assignment(fact=block.name == block.support.name))
+    state = State.apply_effects(
+        Assignment(fact=block.name == block.support.name)
+    ).first(state=State())
     assert a(StackingBlock).name.tolist(state=state) == ["table", "table", "a"]
 
 
@@ -68,9 +69,9 @@ def test_conditional_removal_removes_only_the_matching_objects(stacking_world):
     The blocks on the table are removed, and the block on ``a`` stays.
     """
     block = variable(StackingBlock)
-    state = State().apply_effects(
+    state = State.apply_effects(
         ObjectRemoval(objects=block, condition=block.support == stacking_world.table)
-    )
+    ).first(state=State())
     assert a(StackingBlock).name.tolist(state=state) == ["c"]
 
 
@@ -79,14 +80,54 @@ def test_effect_changes_each_selected_binding_once(stacking_world):
     Two blocks rest on the table, but ``b`` is put on the tray only once.
     """
     other = variable(StackingBlock)
-    state = State().apply_effects(
+    state = State.apply_effects(
         ElementInsertion(
             collection=literal(stacking_world.tray).blocks,
             element=literal(stacking_world.b),
             condition=other.support == stacking_world.table,
         )
-    )
+    ).first(state=State())
     assert a(Tray).blocks.tolist(state=state) == [[stacking_world.b]]
+
+
+# %% aggregated values
+
+
+def test_aggregated_value_gives_a_ground_term_one_value(stacking_world):
+    """
+    The table takes the greatest name of the blocks, where each block's own name would
+    conflict.
+    """
+    block = variable(StackingBlock)
+    state = State.apply_effects(
+        Assignment(fact=literal(stacking_world.table).name == max(block.name))
+    ).first(state=State())
+    assert a(StackingTable).name.tolist(state=state) == ["c"]
+
+
+def test_aggregated_value_is_aggregated_per_ground_term(stacking_world):
+    """
+    Each surface takes the greatest name of the blocks resting on it.
+    """
+    surface = variable(Surface)
+    block = variable(StackingBlock)
+    state = State.apply_effects(
+        Assignment(
+            fact=surface.name == max(block.name), condition=block.support == surface
+        )
+    ).first(state=State())
+    assert a(Surface).name.tolist(state=state) == ["b", "c", "b", "c"]
+
+
+# %% applying effects
+
+
+def test_applying_no_effects_leaves_the_state_as_it_is(stacking_world):
+    """
+    Without effects, the state is unchanged.
+    """
+    state = State().add_facts(literal(stacking_world.b).name == "named")
+    assert State.apply_effects().first(state=state) == state
 
 
 # %% rejected changes
@@ -98,9 +139,33 @@ def test_one_effect_giving_a_ground_term_two_values_is_rejected(stacking_world):
     """
     block = variable(StackingBlock)
     with pytest.raises(ConflictingAssignments):
-        State().apply_effects(
+        State.apply_effects(
             Assignment(fact=literal(stacking_world.table).name == block.name)
-        )
+        ).first(state=State())
+
+
+def test_two_effects_giving_a_ground_term_different_values_are_rejected(
+    stacking_world,
+):
+    """
+    The effects of one application are made at once, so neither wins.
+    """
+    with pytest.raises(ConflictingAssignments):
+        State.apply_effects(
+            Assignment(fact=literal(stacking_world.b).name == "first"),
+            Assignment(fact=literal(stacking_world.b).name == "second"),
+        ).first(state=State())
+
+
+def test_two_effects_giving_a_ground_term_the_same_value_agree(stacking_world):
+    """
+    Two effects that agree on a value make it once.
+    """
+    state = State.apply_effects(
+        Assignment(fact=literal(stacking_world.b).name == "same"),
+        Assignment(fact=literal(stacking_world.b).name == "same"),
+    ).first(state=State())
+    assert state == State().add_facts(literal(stacking_world.b).name == "same")
 
 
 def test_inserting_an_element_of_the_wrong_type_is_rejected(stacking_world):
@@ -108,12 +173,12 @@ def test_inserting_an_element_of_the_wrong_type_is_rejected(stacking_world):
     A tray holds blocks, never another tray.
     """
     with pytest.raises(InsertedElementHasWrongType):
-        State().apply_effects(
+        State.apply_effects(
             ElementInsertion(
                 collection=literal(stacking_world.tray).blocks,
                 element=literal(Tray(name="other")),
             )
-        )
+        ).first(state=State())
 
 
 def test_assigning_a_value_of_the_wrong_type_is_rejected(stacking_world):
@@ -121,9 +186,9 @@ def test_assigning_a_value_of_the_wrong_type_is_rejected(stacking_world):
     A support is a surface, never a string.
     """
     with pytest.raises(AssignedValueHasWrongType):
-        State().apply_effects(
+        State.apply_effects(
             Assignment(fact=literal(stacking_world.b).support == "the floor")
-        )
+        ).first(state=State())
 
 
 def test_inserting_into_a_value_that_is_not_a_collection_is_rejected(stacking_world):
@@ -131,11 +196,11 @@ def test_inserting_into_a_value_that_is_not_a_collection_is_rejected(stacking_wo
     A name is a string, which holds no elements to insert next to.
     """
     with pytest.raises(ValueIsNotACollection):
-        State().apply_effects(
+        State.apply_effects(
             ElementInsertion(
                 collection=literal(stacking_world.tray).name, element=literal("x")
             )
-        )
+        ).first(state=State())
 
 
 def test_numpy_number_is_accepted_for_a_float_field():
@@ -155,12 +220,12 @@ def test_insertion_is_recorded_as_the_inserted_elements(stacking_world):
     """
     The state keeps what was inserted into the tray, not a copy of its whole list.
     """
-    state = State().apply_effects(
+    state = State.apply_effects(
         ElementInsertion(
             collection=literal(stacking_world.tray).blocks,
             element=literal(stacking_world.b),
         )
-    )
+    ).first(state=State())
     tray_blocks = AttributeTerm(instance=stacking_world.tray, attribute_name="blocks")
     assert (state.assignments, state.insertions) == (
         {},
@@ -172,12 +237,12 @@ def test_assignment_replaces_what_was_inserted_before(stacking_world):
     """
     Assigning the collection drops the earlier insertion.
     """
-    state = State().apply_effects(
+    state = State.apply_effects(
         ElementInsertion(
             collection=literal(stacking_world.tray).blocks,
             element=literal(stacking_world.b),
         )
-    )
+    ).first(state=State())
     state = state.add_facts(literal(stacking_world.tray).blocks == [stacking_world.c])
     assert a(Tray).blocks.tolist(state=state) == [[stacking_world.c]]
 

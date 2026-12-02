@@ -6,15 +6,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from typing_extensions import TYPE_CHECKING, Any
+from typing_extensions import Any
 
 from krrood.entity_query_language.core.base_expressions import SymbolicExpression
-from krrood.entity_query_language.ground_term import GroundTerm
+from krrood.entity_query_language.ground_term import GroundTerm, TermReader
 from krrood.entity_query_language.operators.comparator import Comparator
 from krrood.exceptions import DataclassException
-
-if TYPE_CHECKING:
-    from krrood.planning.assertive_knowledge_action import AssertiveKnowledgeAction
 
 # %% facts
 
@@ -140,7 +137,8 @@ class AssignedValueHasWrongType(DataclassException):
 @dataclass(kw_only=True)
 class ConflictingAssignments(DataclassException):
     """
-    One effect gives a ground term two different values under different bindings.
+    Changes made at once, by one effect's bindings or by different effects of one
+    action, give a ground term two different values.
     """
 
     term: GroundTerm
@@ -150,25 +148,25 @@ class ConflictingAssignments(DataclassException):
 
     first_value: Any
     """
-    The value one binding gives it.
+    The value one change gives it.
     """
 
     second_value: Any
     """
-    The different value a later binding gives it.
+    The different value another change gives it.
     """
 
     def error_message(self) -> str:
         return (
-            f"One effect gives {self.term} both {self.first_value!r} and "
+            f"Changes made at once give {self.term} both {self.first_value!r} and "
             f"{self.second_value!r}."
         )
 
     def suggest_correction(self) -> str:
         return (
-            "The value names variables the ground term does not, so one state would hold "
-            "several values for it. Name those variables in the ground term as well, so "
-            "each binding assigns its own ground term, or write the value from the "
+            "Assign each ground term one value per application. Where the value names "
+            "variables the ground term does not, name them in the ground term too, "
+            "aggregate the value over them, as with sum or max, or write it from the "
             "ground term's own variables alone."
         )
 
@@ -212,20 +210,20 @@ class ValueIsNotACollection(DataclassException):
     elements.
     """
 
-    collection: SymbolicExpression
+    term: GroundTerm
     """
-    The expression the effect inserts into.
+    The ground term the effect inserts into.
     """
 
     value: Any
     """
-    The value of the expression, which is not a collection.
+    The value of the ground term, which is not a collection.
     """
 
     def error_message(self) -> str:
         return (
-            f"{self.collection} has the value {self.value!r}, which is not a "
-            "collection an element can be inserted into."
+            f"{self.term} has the value {self.value!r}, which is not a collection an "
+            "element can be inserted into."
         )
 
     def suggest_correction(self) -> str:
@@ -235,61 +233,26 @@ class ValueIsNotACollection(DataclassException):
         )
 
 
-# %% actions
+# %% states
 
 
 @dataclass(kw_only=True)
-class KnowledgeActionIsNotApplicable(DataclassException):
+class TermReaderIsNotAState(DataclassException):
     """
-    A ground action was applied in a state that does not satisfy its precondition.
-    """
-
-    action: AssertiveKnowledgeAction
-    """
-    The action that was applied.
+    Changes were made to what an evaluation reads that is neither a state nor the live
+    objects.
     """
 
-    failed_conditions: list[SymbolicExpression]
+    term_reader: TermReader
     """
-    The parts of the precondition that do not hold in the state.
+    What the evaluation reads ground terms with.
     """
 
     def error_message(self) -> str:
-        failed = ", ".join(str(condition) for condition in self.failed_conditions)
         return (
-            f"The precondition of {self.action} does not hold in the state: {failed}."
+            f"{type(self.term_reader).__name__} is neither a State nor the live "
+            "objects, so no state can be made from it."
         )
 
     def suggest_correction(self) -> str:
-        return (
-            "Apply only actions whose precondition the state satisfies, such as the "
-            "results of applicable_actions evaluated in that state."
-        )
-
-
-@dataclass(kw_only=True)
-class KnowledgeActionParameterIsRemoved(DataclassException):
-    """
-    A ground action was applied in a state that removes an object one of its parameters
-    holds.
-    """
-
-    action: AssertiveKnowledgeAction
-    """
-    The action that was applied.
-    """
-
-    removed_objects: list[Any]
-    """
-    The parameter values the state removes.
-    """
-
-    def error_message(self) -> str:
-        removed = ", ".join(repr(removed) for removed in self.removed_objects)
-        return f"{self.action} acts on objects the state removes: {removed}."
-
-    def suggest_correction(self) -> str:
-        return (
-            "Apply only actions on objects that exist in the state, such as the results "
-            "of applicable_actions evaluated in that state."
-        )
+        return "Evaluate queries of changed states with a State or without a state."

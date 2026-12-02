@@ -31,6 +31,7 @@ from krrood.entity_query_language.verbalization._example_domain import (
     WorksIn,
 )
 from krrood.inheritance_path_length import InheritancePathLength
+from krrood.planning.state import ObjectExists
 
 results: tuple[VerbalizationResult, ...] = (
     VerbalizationResult(
@@ -63,4 +64,5 @@ results: tuple[VerbalizationResult, ...] = (
         InheritancePathLength,
         "the inheritance path length between a child class and a parent class",
     ),
+    VerbalizationResult(ObjectExists, "an entity exists"),
 )

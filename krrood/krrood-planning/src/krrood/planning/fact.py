@@ -7,7 +7,7 @@ from __future__ import annotations
 import operator
 from dataclasses import dataclass
 
-from typing_extensions import Any, Iterable, Mapping
+from typing_extensions import Any
 
 from krrood.entity_query_language.core.base_expressions import SymbolicExpression
 from krrood.entity_query_language.core.variable import InstantiatedVariable, Literal
@@ -18,7 +18,6 @@ from krrood.entity_query_language.operators.core_logical_operators import Not
 from krrood.entity_query_language.predicate import Predicate
 from krrood.entity_query_language.query.query import Entity
 from krrood.planning.exceptions import (
-    AssignedValueHasWrongType,
     AssignmentBypassesSetter,
     ComparisonIsNotAnEquality,
     ConditionIsNotAFact,
@@ -107,41 +106,20 @@ class Fact:
         :return: The query whose results, evaluated in a state, are the ground terms
             :attr:`expression` reads there, one for each binding of its operands.
         """
-        return an(
-            inference(self.expression._ground_term_)(
-                operand_values=self.expression._ground_term_operands_
-            )
-        )
+        return an(self.bound_ground_term(expression=self.expression))
 
-    def assignments(
-        self, *, bindings: Iterable[Mapping[SymbolicExpression, Any]]
-    ) -> dict[GroundTerm, Any]:
+    @staticmethod
+    def bound_ground_term(
+        *, expression: GroundTermExpression
+    ) -> InstantiatedVariable[GroundTerm]:
         """
-        :param bindings: Values of :attr:`selected_expressions`.
-        :return: The value of :attr:`value` under each of *bindings*, for the ground term
-            :attr:`expression` reads under it.
-        :raises MissingGroundTerm: If one of these ground terms does not exist.
-        :raises AssignmentBypassesSetter: If live objects set one of these ground terms
-            through code of their own class.
-        :raises AssignedValueHasWrongType: If a value is not of the type the class
-            diagram declares for its ground term.
+        :param expression: An expression that reads ground terms.
+        :return: The expression whose value, for each binding of the operands of
+            *expression*, is the ground term *expression* reads for it.
         """
-        operands = self.expression._ground_term_operands_
-        assignments = {}
-        for binding in bindings:
-            term = self.expression._ground_term_(
-                operand_values=tuple(binding[operand] for operand in operands)
-            )
-            value = (
-                binding[self.value]
-                if isinstance(self.value, SymbolicExpression)
-                else self.value
-            )
-            self.check_term_can_change(term=term)
-            if not term.accepts_value(value=value):
-                raise AssignedValueHasWrongType(term=term, value=value)
-            assignments[term] = value
-        return assignments
+        return inference(expression._ground_term_)(
+            operand_values=expression._ground_term_operands_
+        )
 
     @staticmethod
     def check_term_can_change(*, term: GroundTerm) -> None:
