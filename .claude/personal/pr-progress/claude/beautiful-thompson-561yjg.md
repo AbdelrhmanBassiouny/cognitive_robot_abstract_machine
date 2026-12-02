@@ -1,7 +1,1 @@
-Plan:
-- Memo on #535 as a TermReader (CallResults in ground_term.py); predicate truth read as a call
-Done:
-- Merged #535 at c6bd57ebe8 and bug PR #558 (non-scalar symbolic hash TypeError) at b694fe1229
-- test_eql+test_planning+test_symbolic_math green at b694fe1229; out of draft (user)
-Next:
-- Read CI on b694fe1229 and #558; answer the open threads' follow-ups; land after #554 and #558
+Resolved the conflict with cram2 main (2026-12-02). Cause: main restructured into krrood-* distributions and already holds #535 and #558, so a textual merge conflicted in 10 files. Decision: merge commit 1157c6be0d takes main's tree and re-applies only the memo (CallResults, depends_only_on_arguments, context wiring, Predicate.__bool__, tests) in main's keyword-only API; CallResults also delegates main's new existing_values / added_instances_of. Merge probe CLEAN. Tests: 8 new pass; test_eql+test_planning 1782 pass, 1 fail (grammar registry, needs generated ORM interface; not run on unmodified main). Not checked: CI at 1157c6be0d, test_symbolic_math, rest of krrood_test. PR stays ready: upstream cram2#883 is open.
