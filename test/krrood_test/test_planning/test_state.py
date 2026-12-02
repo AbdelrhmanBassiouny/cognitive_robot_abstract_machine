@@ -22,6 +22,7 @@ from krrood.parametrization.probabilistic_backend import ProbabilisticBackend
 from krrood.entity_query_language.exceptions import BackendCannotReadState
 from krrood.entity_query_language.factories import (
     a,
+    inference,
     flat_variable,
     literal,
     not_,
@@ -110,6 +111,14 @@ class TwoTowers:
         :return: The state that puts ``b`` onto ``c``.
         """
         return State().add_facts(literal(self.b).support == self.c)
+
+
+def joined_names(*, names: list[str]) -> str:
+    """
+    :param names: Names to join.
+    :return: The names, joined by commas.
+    """
+    return ",".join(names)
 
 
 @pytest.fixture
@@ -357,6 +366,20 @@ def test_ground_term_of_a_fact_on_a_call_names_its_arguments(two_towers):
     assert fact.ground_terms().tolist() == same_call.ground_terms().tolist()
 
 
+def test_fact_on_a_call_with_a_collection_built_in_the_query_is_read_back(
+    two_towers,
+):
+    """
+    The list a query builds from a variable is a new list on every evaluation, yet it
+    names the same ground term.
+    """
+    block = variable(Block, [two_towers.a])
+    names_of = inference(joined_names)(names=[block.name])
+    state = State().add_facts(names_of == "assigned")
+
+    assert names_of.tolist(state=state) == ["assigned"]
+
+
 # %% conditions that are not facts
 
 
@@ -556,10 +579,10 @@ def test_ground_terms_identify_unhashable_instances_by_identity(two_towers):
     assert result == [second]
 
 
-def test_ground_terms_identify_list_arguments_by_identity(two_towers):
+def test_ground_terms_identify_list_arguments_by_content(two_towers):
     """
-    Two lists with the same elements are still different objects, so assigning a ground
-    term called with one never assigns the ground term called with the other.
+    Two lists with the same elements name the same call, so assigning a ground term
+    called with one assigns the ground term called with the other.
     """
     first = [two_towers.b]
     second = [two_towers.b]
@@ -569,7 +592,7 @@ def test_ground_terms_identify_list_arguments_by_identity(two_towers):
         tallest_tower(literal(tops)).tolist(state=state) for tops in (first, second)
     ]
 
-    assert heights == [[7], [tallest_tower(second)]]
+    assert heights == [[7], [7]]
 
 
 def test_ground_terms_compare_hashable_arguments_by_value(two_towers):

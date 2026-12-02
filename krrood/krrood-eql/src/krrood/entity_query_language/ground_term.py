@@ -361,12 +361,13 @@ class CallTerm(GroundTerm):
     def normalized_arguments(self) -> tuple[Hashable, ...]:
         """
         Passing an argument by position or by name, or leaving out one that has a
-        default, gives the same arguments.
+        default, gives the same arguments; a tuple, list, set or dict argument is
+        compared by its type and contents.
         """
         arguments = CallSignature.from_callable(callee=self.callee).bind(
             arguments=self.arguments
         )
-        normalized = arguments.key_by(value_form=ensure_hashable)
+        normalized = arguments.hashable_key
         if not self._first_argument_is_receiver(arguments=arguments):
             return normalized
         return ObjectIdentity(identified_object=arguments.positional[0]), *normalized[
