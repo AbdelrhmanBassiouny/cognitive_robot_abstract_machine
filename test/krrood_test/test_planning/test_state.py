@@ -36,7 +36,6 @@ from krrood.planning.exceptions import (
     AssignmentBypassesSetter,
     ComparisonIsNotAnEquality,
     ConditionIsNotAFact,
-    FactHasVariables,
     MissingGroundTerm,
 )
 from krrood.planning.fact import Fact
@@ -302,21 +301,21 @@ def test_fact_with_an_expression_index_assigns_every_element_it_reaches(two_towe
     assert result == [two_towers.c, two_towers.c]
 
 
-# %% the ground term of a fact on literals
+# %% the ground terms of a fact
 
 
-def test_fact_on_literals_names_its_ground_term(two_towers):
+def test_fact_on_literals_has_one_ground_term(two_towers):
     """
     A fact whose operands are literals stands for exactly one ground term.
     """
     fact = Fact.from_condition(condition=literal(two_towers.a).support == two_towers.c)
 
-    assert fact.ground_term == AttributeTerm(
-        instance=two_towers.a, attribute_name="support"
-    )
+    (term,) = fact.ground_terms().tolist()
+
+    assert term == AttributeTerm(instance=two_towers.a, attribute_name="support")
 
 
-def test_fact_about_a_variable_has_no_single_ground_term(two_towers):
+def test_fact_about_a_variable_has_a_ground_term_per_binding(two_towers):
     """
     A fact rooted at a variable stands for one ground term per binding.
     """
@@ -324,8 +323,38 @@ def test_fact_about_a_variable_has_no_single_ground_term(two_towers):
         condition=variable(Block, [two_towers.a, two_towers.b]).support == two_towers.c
     )
 
-    with pytest.raises(FactHasVariables):
-        fact.ground_term
+    assert fact.ground_terms().tolist() == [
+        AttributeTerm(instance=two_towers.a, attribute_name="support"),
+        AttributeTerm(instance=two_towers.b, attribute_name="support"),
+    ]
+
+
+def test_ground_terms_of_a_fact_follow_the_state(two_towers):
+    """
+    The ground term of ``c.support.name`` is the name of what ``c`` rests on in the
+    state.
+    """
+    fact = Fact.from_condition(condition=literal(two_towers.c).support.name == "x")
+    state = State().add_facts(literal(two_towers.c).support == two_towers.b)
+
+    (term,) = fact.ground_terms().tolist(state=state)
+
+    assert term == AttributeTerm(instance=two_towers.b, attribute_name="name")
+
+
+def test_ground_term_of_a_fact_on_a_call_names_its_arguments(two_towers):
+    """
+    A call with keyword arguments is one ground term, whichever way it is written.
+    """
+    block = literal(two_towers.a)
+    fact = Fact.from_condition(
+        condition=block.rests_on(support=two_towers.table) == False
+    )
+    same_call = Fact.from_condition(
+        condition=block.rests_on(support=two_towers.table, directly=True) == False
+    )
+
+    assert fact.ground_terms().tolist() == same_call.ground_terms().tolist()
 
 
 # %% conditions that are not facts

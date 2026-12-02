@@ -1,5 +1,6 @@
 """
 Tests for :class:`~krrood.planning.assertive_knowledge_action.AssertiveKnowledgeAction`:
+
 grounding an action in a state, checking a ground action's precondition, and applying
 its effects to a state.
 """
@@ -179,7 +180,8 @@ def test_rejected_action_names_the_conditions_that_fail(stacking_world):
         State().apply_action(action=action)
     (failed,) = raised.value.failed_conditions
     fact = Fact.from_condition(condition=failed)
-    assert (fact.ground_term, fact.value) == (
+    (term,) = fact.ground_terms().tolist()
+    assert (term, fact.value) == (
         AttributeTerm(instance=stacking_world.a, attribute_name="clear"),
         True,
     )
@@ -195,9 +197,8 @@ def test_rejected_action_names_the_conditions_that_fail_in_the_state(stacking_wo
             action=Stack(block=stacking_world.b, target=stacking_world.c)
         )
     (failed,) = raised.value.failed_conditions
-    assert Fact.from_condition(condition=failed).ground_term == AttributeTerm(
-        instance=stacking_world.b, attribute_name="clear"
-    )
+    (term,) = Fact.from_condition(condition=failed).ground_terms().tolist()
+    assert term == AttributeTerm(instance=stacking_world.b, attribute_name="clear")
 
 
 # %% applying effects

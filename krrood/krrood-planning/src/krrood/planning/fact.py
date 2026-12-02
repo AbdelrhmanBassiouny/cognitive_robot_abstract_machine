@@ -11,16 +11,17 @@ from typing_extensions import Any, Iterable, Mapping
 
 from krrood.entity_query_language.core.base_expressions import SymbolicExpression
 from krrood.entity_query_language.core.variable import InstantiatedVariable, Literal
+from krrood.entity_query_language.factories import an, inference
 from krrood.entity_query_language.ground_term import GroundTerm, GroundTermExpression
 from krrood.entity_query_language.operators.comparator import Comparator
 from krrood.entity_query_language.operators.core_logical_operators import Not
 from krrood.entity_query_language.predicate import Predicate
+from krrood.entity_query_language.query.query import Entity
 from krrood.planning.exceptions import (
     AssignedValueHasWrongType,
     AssignmentBypassesSetter,
     ComparisonIsNotAnEquality,
     ConditionIsNotAFact,
-    FactHasVariables,
     MissingGroundTerm,
 )
 
@@ -101,18 +102,15 @@ class Fact:
             return (*operands, self.value)
         return operands
 
-    @property
-    def ground_term(self) -> GroundTerm:
+    def ground_terms(self) -> Entity[GroundTerm]:
         """
-        :return: The one ground term :attr:`expression` reads, for a fact whose operands
-            are all literals.
-        :raises FactHasVariables: If an operand of :attr:`expression` is not a literal.
+        :return: The query whose results, evaluated in a state, are the ground terms
+            :attr:`expression` reads there, one for each binding of its operands.
         """
-        operands = self.expression._ground_term_operands_
-        if not all(isinstance(operand, Literal) for operand in operands):
-            raise FactHasVariables(expression=self.expression)
-        return self.expression._ground_term_(
-            operand_values=tuple(operand._value_ for operand in operands)
+        return an(
+            inference(self.expression._ground_term_)(
+                operand_values=self.expression._ground_term_operands_
+            )
         )
 
     def assignments(
