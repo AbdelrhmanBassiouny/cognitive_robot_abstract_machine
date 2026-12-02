@@ -18,20 +18,20 @@ from krrood.patterns.classproperty import classproperty
 from krrood.parametrization.model_registries import ModelRegistry
 from krrood.patterns.mixin import Mixin
 from krrood.patterns.subclass_safe_generic import SubClassSafeGeneric
-from probabilistic_model.distributions.gaussian import GaussianDistribution
-from probabilistic_model.distributions.helper import make_dirac
-from probabilistic_model.probabilistic_circuit.rx.helper import (
+from krrood.probabilistic_models.distributions.gaussian import GaussianDistribution
+from krrood.probabilistic_models.distributions.helper import make_dirac
+from krrood.probabilistic_models.probabilistic_circuit.rx.helper import (
     uniform_measure_of_event,
 )
-from probabilistic_model.probabilistic_circuit.rx.probabilistic_circuit import (
+from krrood.probabilistic_models.probabilistic_circuit.rx.probabilistic_circuit import (
     ProbabilisticCircuit,
     ProductUnit,
     SumUnit,
     leaf,
 )
-from random_events.product_algebra import Event
-from random_events.set import Set as EventSet
-from random_events.variable import Symbolic
+from krrood.random_events.product_algebra import Event
+from krrood.random_events.set import Set as EventSet
+from krrood.random_events.variable import Symbolic
 
 from semantic_digital_twin.specifications.connections import (
     ScrewAxisConnectionSpecification,
@@ -286,24 +286,28 @@ class HasRootKinematicStructureEntity(
 
     def _mount_strategy(
         self,
+        *,
         main_has_root_body_annotation: HasRootBody,
         relationship: IsPartWholeRelationship,
     ) -> None:
         """
-        Realize the relationship between this annotation (as a part) and the
-        ``main_has_root_body_annotation`` (the whole) in the kinematic structure. The
-        default is to become a kinematic child of the whole, keeping the connection
-        the part hangs from; parts with a different strategy (e.g. apertures that cut
-        the whole) override this.
+        Realize this part's relationship to the whole in the kinematic structure: it
+        becomes a kinematic child of the whole, or of the whole's parent when
+        :attr:`~IsPartWholeRelationship.mounts_part_on_parent_of_whole` is set, keeping
+        its connection type and pose. Parts such as apertures that cut the whole override this.
 
         :param main_has_root_body_annotation: The annotation (the whole) this one is
             being added to as a part.
         :param relationship: The metadata of the part-whole relationship field being
             mounted into, describing how the mount affects the whole.
         """
-        main_has_root_body_annotation._world.move_branch(
-            self.root, main_has_root_body_annotation.root, True
+        whole_root = main_has_root_body_annotation.root
+        new_parent = (
+            whole_root.parent_kinematic_structure_entity
+            if relationship.mounts_part_on_parent_of_whole
+            else whole_root
         )
+        main_has_root_body_annotation._world.move_branch(self.root, new_parent, True)
 
     @property
     def global_transform(self) -> HomogeneousTransformationMatrix:
