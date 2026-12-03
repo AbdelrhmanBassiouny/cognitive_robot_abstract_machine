@@ -1,19 +1,20 @@
 schema_version: 1
 id: krrollywood
 title: krrollywood, the narrated-video package, in its own repository
-description: 'Everything krrollywood (crollywood from #472, renamed) needs to stand as its own
-  repository on krrood and krrood_image instead of semantic_digital_twin: krrood.units landed in
-  krrood, the krrood_image domain model, the repository itself, its move onto krrood_image, and
-  the Manim explainer scenes built on it. #472 is never merged.'
+description: 'Everything krrollywood (crollywood from #472, renamed) needs to stand as its
+  own repository on krrood and krrood_image instead of semantic_digital_twin: krrood.units
+  landed in krrood, the krrood_image domain model, the repository itself, its move onto krrood_image,
+  and the Manim explainer scenes built on it. #472 is never merged.'
 default_repository: AbdelrhmanBassiouny/cognitive_robot_abstract_machine
 tracking_issue: 624
 waves:
 - id: foundations
   name: 'Wave 1: What krrollywood imports'
-  description: krrood.units and krrood_image land in this repository, independent of each other.
+  description: krrood.units and krrood_image land in this repository, independent of each
+    other.
 - id: repository
   name: 'Wave 2: Its own repository'
-  description: krrollywood leaves #472 for its own repository, then drops semantic_digital_twin.
+  description: krrollywood leaves
 - id: animation
   name: 'Wave 3: Explainer animation'
   description: Animated explainer scenes join the package as a second kind of scene.
@@ -38,10 +39,10 @@ items:
   status: not started
   recommended_model: sonnet
   depends_on: []
-  notes: 'krrollywood imports krrood.units, which exists only on #472 (462730291 moved it there:
-    krrood/src/krrood/units.py and its exceptions in krrood/exceptions.py). Land it on main with
-    its tests and promote it to cram2, so the standalone repository depends on a released krrood
-    instead of a branch.'
+  notes: 'krrollywood imports krrood.units, which exists only on #472 (462730291 moved it
+    there: krrood/src/krrood/units.py and its exceptions in krrood/exceptions.py). Land it
+    on main with its tests and promote it to cram2, so the standalone repository depends on
+    a released krrood instead of a branch.'
 - id: krrimage
   title: domain_models/krrood_image (images, colours, pixels) with Color moved out of SemDT
   pull_request_number: 524
@@ -50,15 +51,14 @@ items:
   recommended_model: sonnet
   blockers:
   - 'Opens to cram2 only after #527 merges there.'
-  depends_on:
-  - domain-models/planar-point-interface
+  depends_on: []
   session: https://claude.ai/code/session_018wfiv6J6Mq2STmirioFcCn
   notes: 'krrood_image with ImagePlane, ImageCoordinateSystem an AffineFrame, ImagePoint/ImageVector;
-    HSV Color moved keyword-only with every import and call migrated (api-break). Head 9796a142 is 291
-    commits behind #527''s 0e5450d6: it still uses EuclideanSpace2Dimensional, Point[frame, float, vector]
-    and its own arithmetic. Next: merge #527, port to Point[vector] and frame axes, and make ImageVector,
-    ImagePoint and ImageBox generic over the coordinate type (Pixel, PixelBox, Resolution and largest_centred
-    stay numeric), test-first with sm.Scalar.'
+    HSV Color moved keyword-only with every import and call migrated (api-break). Head 9796a142
+    is 291 commits behind #527''s 0e5450d6: it still uses EuclideanSpace2Dimensional, Point[frame,
+    float, vector] and its own arithmetic. Next: merge #527, port to Point[vector] and frame
+    axes, and make ImageVector, ImagePoint and ImageBox generic over the coordinate type (Pixel,
+    PixelBox, Resolution and largest_centred stay numeric), test-first with sm.Scalar.'
   branch: claude/crollywood-refactor-shared-classes-e8jtm9
 - id: krrollywood-repository
   title: 'The krrollywood repository holds #472''s crollywood package and tests, renamed krrollywood,
@@ -69,14 +69,16 @@ items:
   recommended_model: sonnet
   depends_on:
   - krrood-units
-  notes: 'Start from #472''s head (claude/pensive-albattani-2j50zr, ecdf83325): crollywood/ and test/crollywood_test
-    become the new repository''s package and tests, renamed krrollywood (module, CROLLYWOOD_CACHE), with
-    the narrator extra and a CI running the tests. Still on semantic_digital_twin until krrollywood-on-krrimage.
-    The open review threads in #472''s progress note carry over. Creating the repository under cram2 needs
-    someone with rights there.'
+  notes: 'Start from #472''s head (claude/pensive-albattani-2j50zr, ecdf83325): crollywood/
+    and test/crollywood_test become the new repository''s package and tests, renamed krrollywood
+    (module, CROLLYWOOD_CACHE), with the narrator extra and a CI running the tests. Still
+    on semantic_digital_twin until krrollywood-on-krrimage. The open review threads in #472''s
+    progress note carry over. Creating the repository under cram2 needs someone with rights
+    there.'
   branch: claude/krrollywood-repository
 - id: krrollywood-on-krrimage
-  title: krrollywood depends on krrood_image instead of semantic_digital_twin and its own frame types
+  title: krrollywood depends on krrood_image instead of semantic_digital_twin and its own
+    frame types
   repository: cram2/crollywood
   track: repository
   status: not started
@@ -85,8 +87,9 @@ items:
   - krrollywood-repository
   - krrimage
   notes: 'Color, Point2, PlanarBoundingBox and HomogeneousTransformationMatrix come from krrood_image
-    (or krrood_spatial_math) instead of semantic_digital_twin, which leaves the dependencies; the frame
-    types moved to krrood_image in #524. Post every API change #429 must follow on #471.'
+    (or krrood_spatial_math) instead of semantic_digital_twin, which leaves the dependencies;
+    the frame types moved to krrood_image in #524. Post every API change #429 must follow
+    on #471.'
   branch: claude/krrollywood-on-krrimage
 - id: manim-scenes
   title: Animated explainer scenes drawn with Manim, narrated and timed by the package
@@ -96,9 +99,9 @@ items:
   recommended_model: sonnet
   depends_on:
   - krrollywood-on-krrimage
-  notes: 'An AnimatedScene in krrollywood.animation (its own optional extra, since Manim needs cairo and
-    pango) turns a Manim scene into a TimelineScene''s video: the storyboard hands it each NarratedLine''s
-    spoken length (replacing timing.json), one beat per line (the beats-used check becomes an exception),
-    no sound or captions of its own, rendered to PNG frames or a lossless clip and read back so the picture
-    is compressed once.'
+  notes: 'An AnimatedScene in krrollywood.animation (its own optional extra, since Manim needs
+    cairo and pango) turns a Manim scene into a TimelineScene''s video: the storyboard hands
+    it each NarratedLine''s spoken length (replacing timing.json), one beat per line (the
+    beats-used check becomes an exception), no sound or captions of its own, rendered to PNG
+    frames or a lossless clip and read back so the picture is compressed once.'
   branch: claude/video-manim-scenes

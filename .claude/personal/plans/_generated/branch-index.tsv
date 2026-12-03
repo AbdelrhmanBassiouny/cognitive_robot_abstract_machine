@@ -19,7 +19,6 @@ cramph-eql-semantics/change-driven-eql-monitors	cramph-eql-semantics
 claude/symbolic-expression-stack-refactor-ridull	dag-facade-hardening
 claude/krrood-image-depth-segmentation	domain-models
 claude/krrood-image-video-on-a-plane	domain-models
-claude/krrspatial-interfaces	domain-models
 claude/krrood-image-coordinate-change	domain-models
 claude/perception-typed-images	domain-models
 claude/robokudo-captures	domain-models

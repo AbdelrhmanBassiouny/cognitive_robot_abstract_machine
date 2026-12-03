@@ -1,10 +1,11 @@
 schema_version: 1
 id: domain-models
 title: Standalone domain models (krrood_spatial_math, krrood_image, krrollywood)
-description: 'Shared types move out of SemDT and crollywood into standalone packages under domain_models/.
-  krrood_spatial_math (was krrspatial) holds SemDT''s casadi spatial types behind casadi-free frame and
-  change interfaces; krrood_image (was krrimage) holds images, colours and pixels on krrood alone. krrood_image
-  itself (krrimage) and moving krrollywood onto it are the krrollywood plan''s. Design decisions: https://claude.ai/artifact/SCiXWvLcV7mequpATSTrsS'
+description: 'Shared types move out of SemDT and crollywood into standalone packages under
+  domain_models/. krrood_spatial_math (was krrspatial) holds SemDT''s casadi spatial types
+  behind casadi-free frame and change interfaces; krrood_image (was krrimage) holds images,
+  colours and pixels on krrood alone. krrood_image itself (krrimage) and moving krrollywood
+  onto it are the krrollywood plan''s. Design decisions: https://claude.ai/artifact/SCiXWvLcV7mequpATSTrsS'
 default_repository: AbdelrhmanBassiouny/cognitive_robot_abstract_machine
 tracking_issue: 525
 waves:
@@ -41,14 +42,14 @@ items:
   recommended_model: sonnet
   depends_on:
   - krrollywood/krrimage
-  - planar-point-interface
   branch: claude/krrood-image-depth-segmentation
-  notes: Moves cram2#761's (merged) SemDT CameraModel family into krrood_image's camera extra as a PerspectiveProjection
-    SpaceMap onto the sensor's ImagePlane. The pixel coordinate system is an AffineFrame (undistorted
-    images; a distorted one is a plain CoordinateSystem); K is a CameraCalibration, an AffineCoordinateChange
-    from the camera's CartesianFrame2D. principal_point an ImagePoint; CameraResolution and VideoResolution
-    become Resolution, scaled() an ImageCoordinateChange. Adds the Image base (ColorImage, DepthImage,
-    SegmentationImage) and Capture, a Role[Image]; Ray3D. Old imports stay.
+  notes: Moves cram2#761's (merged) SemDT CameraModel family into krrood_image's camera extra
+    as a PerspectiveProjection SpaceMap onto the sensor's ImagePlane. The pixel coordinate
+    system is an AffineFrame (undistorted images; a distorted one is a plain CoordinateSystem);
+    K is a CameraCalibration, an AffineCoordinateChange from the camera's CartesianFrame2D.
+    principal_point an ImagePoint; CameraResolution and VideoResolution become Resolution,
+    scaled() an ImageCoordinateChange. Adds the Image base (ColorImage, DepthImage, SegmentationImage)
+    and Capture, a Role[Image]; Ray3D. Old imports stay.
 - id: video-on-a-plane
   title: Show a video on a plane of the world (a wall, a table top) in a camera image or through
     a projector
@@ -64,47 +65,20 @@ items:
     instead of the camera; wall planes come from the twin. Demo ideas: the robot shown a video
     of its own pickup; the robot''s live capture projected onto the apartment walls while
     it works.'
-- id: planar-point-interface
-  title: krrood_spatial_math's casadi-free base (spaces, coordinate systems and frames, points,
-    coordinate changes, SpaceMap) and SemDT's spatial types implementing it, with the folded
-    planar, rename, projection, action, frame-check and world-as-space items
-  branch: claude/krrspatial-interfaces
-  pull_request_number: 527
-  track: spatial
-  status: in_progress
-  recommended_model: opus
-  blockers:
-    - >-
-      #618: merged with main (90b6955c), SemDT's generated ORM interface names AffineFrameDAO
-      without defining it (cram2#1042's ORMatic meets this PR's generic interfaces); ORM CI jobs
-      fail until fixed.
-    - >-
-      cram2#1019 review state not read on 2026-11-27 (the fork Action got HTTP 404); the owner
-      posts the drafted replies (review-replies/cram2-1019-2026-11-23-second.md). #524 needs its
-      own resolve.
-  depends_on: []
-  session: https://claude.ai/code/session_018wfiv5QmRENZpB57hYrBFe
-  notes: >
-    #527: the casadi-free base and SemDT adopting it, the planar, imports, projection, action,
-    frame-check and world-as-space items folded in. Frame kinds name their axes; the inner product
-    is EuclideanSpace's, cross only Vector3Dimensional's. A frame states the embedded_plane it lies
-    on in every state; SemDT derives it from connections. RotationMatrix is an Orientation value;
-    HomogeneousTransformationMatrix3Dimensional is the only 3D change, and T.rotation its
-    rotation-only part. api-break; migration in the PR description. Promoted as cram2#1019.
 - id: image-coordinate-change
-  title: krrood_image's ImageCoordinateChange (scale and shift per axis) for crops and resizes, with cv2
-    resampling
+  title: krrood_image's ImageCoordinateChange (scale and shift per axis) for crops and resizes,
+    with cv2 resampling
   branch: claude/krrood-image-coordinate-change
   track: image
   status: not_started
   recommended_model: sonnet
   depends_on:
   - krrollywood/krrimage
-  notes: 'Implements AffineCoordinateChange[ImageCoordinateSystem], the pixel AffineFrame: a crop or resize
-    is a new ImageCoordinateSystem on the same ImagePlane, so an ImagePoint found in a crop maps back
-    to the whole image. ColorImage.cropped/resized do the pixel work with cv2 and return the change; it
-    also yields the 2x3 matrix cv2.warpAffine takes. Pasting one image into another maps between two planes:
-    a SpaceMap, not a change.'
+  notes: 'Implements AffineCoordinateChange[ImageCoordinateSystem], the pixel AffineFrame:
+    a crop or resize is a new ImageCoordinateSystem on the same ImagePlane, so an ImagePoint
+    found in a crop maps back to the whole image. ColorImage.cropped/resized do the pixel
+    work with cv2 and return the change; it also yields the 2x3 matrix cv2.warpAffine takes.
+    Pasting one image into another maps between two planes: a SpaceMap, not a change.'
 - id: perception-typed-images
   title: SemDT's ray tracer renders, and RoboKudo's CAS holds, krrood_image images instead
     of bare arrays
@@ -130,9 +104,9 @@ items:
   recommended_model: sonnet
   depends_on:
   - perception-typed-images
-  - planar-point-interface
   notes: 'CameraObservation (camera, effective model, world_T_camera, timestamp) is a Capture
     of the frame''s images: the effective model comes from each image''s coordinate system,
     not stored; instant holds the world and time, or a sampled camera pose when no state trajectory
     exists (live ROS, replay). The ray tracer and MuJoCo recorder yield captures; #795''s
     CameraPlacement and RecordedCameraWorld take them instead of frame-name strings.'
+landed_item_count: 1
