@@ -31,14 +31,12 @@ items:
   recommended_model: opus
   kind: maintenance
   notes: >
-    Move parameters, parameter_values, applicable_actions and to_symbolic from
-    AssertiveKnowledgeAction into a KnowledgeAction base in krrood.planning; the assertive kind
-    keeps its State effects. No behaviour change: test_assertive_knowledge_action passes unchanged.
-    Ask before renaming public API.
+    A KnowledgeAction base in krrood-core, free of EQL so basstler can import it and stay light:
+    parameters, parameter_values, an abstract precondition and effects. applicable_actions and
+    to_symbolic, which need EQL, stay in krrood-planning, where AssertiveKnowledgeAction keeps its
+    State effects. No behaviour change: test_assertive_knowledge_action passes unchanged. Ask
+    before renaming public API.
 
-    basstler will import this base (krrood-core 26.11 is released). Decide where it lives:
-    krrood-planning pulls krrood-eql into basstler; an EQL-free base in krrood-core keeps basstler
-    light, with applicable_actions staying in krrood-planning.
 - id: terminological-state
   title: "Hold a class model as a State: classes, fields, bases, members and generic bindings as fluents"
   track: actions
