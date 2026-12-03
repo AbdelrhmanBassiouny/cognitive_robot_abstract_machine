@@ -1,0 +1,89 @@
+schema_version: 1
+id: terminological-knowledge-actions
+title: "Knowledge actions in krrood: terminological actions beside assertive ones"
+description: >
+  krrood.planning's AssertiveKnowledgeAction changes facts about instances (ABox). A
+  TerminologicalKnowledgeAction changes the terminology (TBox): classes, fields, bases,
+  members and generic bindings, applied to a class model held as a State. Both share one
+  KnowledgeAction base - parameters, precondition, effects, applicable actions - so planning
+  finds where a structural change applies and explains the difference between two class
+  models as a plan of such actions. basstler's code-modification recipes mirror this shape.
+default_repository: AbdelrhmanBassiouny/cognitive_robot_abstract_machine
+tracking_issue: 626
+waves:
+- id: actions
+  name: "Wave 1: One knowledge action, two kinds"
+- id: recognition
+  name: "Wave 2: Explaining class-model changes"
+tracks:
+- id: actions
+  name: Knowledge action base and the terminological kind
+  wave: actions
+- id: recognition
+  name: Plan recognition over class models
+  wave: recognition
+items:
+- id: knowledge-action-base
+  title: "One KnowledgeAction base that assertive and terminological actions share"
+  track: actions
+  depends_on: []
+  status: not started
+  recommended_model: opus
+  kind: maintenance
+  notes: >
+    Move parameters, parameter_values, applicable_actions and to_symbolic from
+    AssertiveKnowledgeAction into a KnowledgeAction base in krrood.planning; the assertive
+    kind keeps its State effects. No behaviour change: test_assertive_knowledge_action passes
+    unchanged. Ask before renaming public API.
+- id: terminological-state
+  title: "Hold a class model as a State: classes, fields, bases, members and generic bindings as fluents"
+  track: actions
+  depends_on:
+  - knowledge-action-base
+  status: not started
+  recommended_model: opus
+  kind: feature
+  notes: >
+    A TBox state over krrood's class diagram (ClassDiagram, WrappedField), read by EQL like
+    any State: classes, fields with their types, bases, members and generic bindings
+    (including DerivedGenericParameter) as fluents. Built here from imported classes; basstler
+    builds the same model from source without importing.
+- id: terminological-knowledge-action
+  title: "TerminologicalKnowledgeAction: a precondition and effects over the class model"
+  track: actions
+  depends_on:
+  - terminological-state
+  status: not started
+  recommended_model: opus
+  kind: feature
+  notes: >
+    Effects add, remove, move or retype a field, base, member or generic binding.
+    applicable_actions finds every class tuple where an action applies, such as pulling up a
+    field two classes share or deriving a redundant generic parameter. Applying one changes
+    the TBox state, never source files; source edits are basstler's recipes.
+- id: knowledge-actions-docs
+  title: "Document assertive and terminological knowledge actions in krrood's planning docs"
+  track: actions
+  depends_on:
+  - terminological-knowledge-action
+  status: not started
+  recommended_model: haiku
+  kind: feature
+  notes: >
+    A page with one example of each kind: an assertive action switching a lamp on in a State,
+    a terminological action pulling a shared field into a mixin in a class model, and how a
+    query finds where each applies.
+- id: terminological-plan-recognition
+  title: "Explain the difference between two class models as a plan of terminological actions"
+  track: recognition
+  depends_on:
+  - terminological-knowledge-action
+  - eql-planning/planning-backend-search
+  status: not started
+  recommended_model: opus
+  kind: feature
+  notes: >
+    Given the base and head class models, search for a sequence of terminological actions
+    whose effects reproduce the head, with the eql-planning backend; what no plan explains is
+    the residue. Evaluated on the class models before and after cram2#1019 and cram2#346,
+    against the corpus in basstler's design-review plan.
