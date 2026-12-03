@@ -71,4 +71,19 @@ items:
     engine: rule, section, checker, instructions, formatting. It keeps krrood''s shipped rules
     (EQL a/an, serializer, core-boundary) as a basstler-rules ruleset and the krrood command
     mounted on basstler-rules'' commands. Absorbs command-line-on-cyclopts.'
+
+- id: eql-verbalization-extra
+  title: EQL without verbalization's libraries, which move to a krrood-eql verbalization extra
+  track: optional-imports
+  depends_on: []
+  status: not started
+  recommended_model: sonnet
+  kind: maintenance
+  notes: >
+    krrood-eql 26.11 requires jinja2, inflect and lemminflect, which only verbalization/morphology.py
+    and verbalization/pipeline.py import. Move them to krrood-eql[verbalization] (the krrood
+    distribution depends on that extra, so `pip install krrood` stays whole), import them only
+    inside verbalization, and add a fresh-interpreter test that building and evaluating a query
+    imports none of them. Tools that query without speaking, such as basstler's recipe
+    preconditions and design-review queries, then stay light.
 landed_item_count: 7
