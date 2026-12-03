@@ -1,20 +1,27 @@
 schema_version: 1
 id: krrood-patterns
-title: 'krrood patterns: factory classes that choose the type they build'
+title: 'krrood patterns: factory classes, and rules with their exceptions'
 description: 'Patterns that recur across cram and belong in krrood.patterns. First, factory
   classes: a class that builds one of several types depending on its arguments (SymbolicCallable.__new__,
-  the @symbolic_function wrapper, an/a). Survey the sites, design the pattern, then migrate
-  the sites one item each.'
+  the @symbolic_function wrapper, an/a). Second, rules and their exceptions: a default rule,
+  exceptions that override it under a circumstance, and a record of what each changed. For
+  each, survey the sites, design the pattern, then migrate the sites one item each.'
 default_repository: AbdelrhmanBassiouny/cognitive_robot_abstract_machine
 tracking_issue: 552
 waves:
 - id: wave-1
   name: Wave 1 - factory classes
   description: 'Survey and design; site migrations are added as items once the design lands.'
+- id: wave-2
+  name: Wave 2 - rules and their exceptions
+  description: 'Survey and design; site migrations are added as items once the design lands.'
 tracks:
 - id: factory-classes
   name: Factory classes
   wave: wave-1
+- id: rule-exceptions
+  name: Rules and their exceptions
+  wave: wave-2
 items:
 - id: factory-class-survey
   title: Survey where classes act as factories for other classes across cram
@@ -38,3 +45,16 @@ items:
     class declares each type it builds and the condition under which it is built, e.g. a classproperty
     naming InstantiatedVariable so SymbolicCallable.__new__ reads it off cls instead of naming
     InstantiatedVariable. Shape follows the survey. Off main; migrations become their own items.'
+
+- id: rule-exception-model
+  title: A krrood pattern for rules, their exceptions, the circumstance behind each and what it changed
+  track: rule-exceptions
+  status: not started
+  recommended_model: opus
+  depends_on: []
+  notes: 'From KAOS-repositories/business_consulting#238 review. EQL''s ripple-down rules,
+    SpecificityRule families and business_consulting''s PlanAdjustment/PlanChange each model a
+    default rule, exceptions that override it under a circumstance, and what each changed.
+    Survey them and design one krrood.patterns vocabulary (rule, exception, circumstance,
+    provenance record) so one query asks which exceptions applied, why and what changed. Open:
+    stated vs inferred exceptions, ORM-mapped provenance.'
