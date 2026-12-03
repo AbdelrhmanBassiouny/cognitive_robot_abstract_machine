@@ -5,3 +5,4 @@
 - A terminological action changes a class model held as a State. Editing source files is basstler's job, through recipes that mirror these actions.
 - krrood imports no other workspace package; its tests mimic the classes they need in test/krrood_test/dataset.
 - Every rule of eql-planning holds here.
+- Making the knowledge level explicit is what makes code deterministic for tools: a class model held as a State can be queried, so where a terminological action applies, and what a change did, are answers to queries rather than guesses.
