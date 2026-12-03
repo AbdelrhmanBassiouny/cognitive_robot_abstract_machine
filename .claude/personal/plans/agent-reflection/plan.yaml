@@ -1,0 +1,110 @@
+schema_version: 1
+id: agent-reflection
+title: "Agent reflection: an agent that explains, locates and changes its own decision process"
+description: >
+  A thesis direction: when the knowledge that drives an agent's decisions is explicit and
+  queryable, the agent can answer why it decided something from recorded provenance, find
+  the assumption and the code behind that decision, and change its own decision process
+  through knowledge actions whose changes are themselves explicit, introspectable and kept
+  honest by invariants. Built on krrood's RDR engine, why-answers, planning and knowledge
+  actions, and evaluated on basstler's session rules.
+default_repository: AbdelrhmanBassiouny/cognitive_robot_abstract_machine
+tracking_issue: 627
+waves:
+- id: introspection
+  name: "Wave 1: Explaining and locating a decision"
+- id: self-change
+  name: "Wave 2: Changing the decision process explicitly"
+- id: thesis
+  name: "Wave 3: Evaluation and the thesis"
+tracks:
+- id: introspection
+  name: Provenance and assumptions
+  wave: introspection
+- id: self-change
+  name: Self-change as knowledge actions
+  wave: self-change
+- id: thesis
+  name: Evaluation and writing
+  wave: thesis
+items:
+- id: decision-provenance
+  title: "Every conclusion a rule engine reaches records the rule, its bindings and where the rule is defined"
+  track: introspection
+  depends_on:
+  - rdr-explanation/rdr-why-answer
+  status: not started
+  recommended_model: opus
+  kind: feature
+  notes: >
+    Extend the why-answer of an RDR conclusion with the rule's source location (module,
+    qualified name, line), the bindings its condition matched and the case it was learned
+    from, as a queryable record rather than text. The record is what an agent reads to
+    answer why it decided something; nothing is reconstructed after the fact.
+- id: assumption-location
+  title: "From a decision, find the assumptions it rested on and the code that states them"
+  track: introspection
+  depends_on:
+  - decision-provenance
+  - terminological-knowledge-actions/terminological-state
+  status: not started
+  recommended_model: opus
+  kind: feature
+  notes: >
+    Each predicate a deciding condition evaluated, the class-model facts it read (fields,
+    types, generic bindings) and their definitions, as an EQL query over the decision record
+    and the class model held as a State. Answers "which assumption made me choose this, and
+    where do I edit it".
+- id: self-change-actions
+  title: "A change to the decision process is a knowledge action: an RDR refinement or a terminological change"
+  track: self-change
+  depends_on:
+  - assumption-location
+  - terminological-knowledge-actions/terminological-knowledge-action
+  status: not started
+  recommended_model: opus
+  kind: feature
+  notes: >
+    Adding an exception to a rule is an assertive action on the rule base; changing a type or
+    relation the rules read is a terminological action. Each has its precondition and effects,
+    is applied through krrood, recorded with the decision that prompted it, and reversible, so
+    the agent's own change history is as queryable as its decisions.
+- id: cornerstone-invariants
+  title: "A self-change keeps the decisions on recorded cases, the cornerstone cases as golden outputs"
+  track: self-change
+  depends_on:
+  - self-change-actions
+  status: not started
+  recommended_model: sonnet
+  kind: feature
+  notes: >
+    RDR's cornerstone cases are golden outputs: every case a rule was learned from must keep
+    its conclusion unless the change declares otherwise. Checked before a self-change is
+    accepted, the same invariant model basstler's invariants plan declares for code.
+- id: reflective-agent-evaluation
+  title: "Evaluate an agent that explains, locates and changes its decisions on recorded sessions"
+  track: thesis
+  depends_on:
+  - cornerstone-invariants
+  status: not started
+  recommended_model: opus
+  kind: feature
+  notes: >
+    On recorded cases (the Montessori demos, basstler's session rules once rule-enforcement's
+    RDR exists): are why-answers faithful to the provenance, is the located assumption the one
+    a person would edit, and do proposed self-changes pass the invariants and get accepted.
+    Compared with the same agent whose rules live in prompts.
+  blockers:
+  - Waits for basstler's rule-enforcement/decision-log and rule-enforcement/rdr-engine for session rules; cross-repository dependencies are not supported yet.
+- id: thesis-outline
+  title: "Outline the thesis: explicit knowledge, deterministic tools, reflective agents"
+  track: thesis
+  depends_on: []
+  status: not started
+  recommended_model: opus
+  kind: feature
+  notes: >
+    Chapters from the plans' evidence: explicit knowledge makes code queryable and tools
+    deterministic (design-review, knowledge-actions), controlled authoring keeps it that way
+    (authoring-profile), invariants keep changes honest, and the same holds for an agent's own
+    decision process (this plan). Each chapter names its experiment and the plan item behind it.
