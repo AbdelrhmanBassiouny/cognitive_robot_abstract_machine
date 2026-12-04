@@ -1,9 +1,9 @@
 schema_version: 1
 id: ontomatic-port
 title: Port the paper's EQL/ORMatic work to upstream
-description: 'Land the AAMAS 2027 paper''s EQL/ORMatic work from aamas27-unification-revision on cram2
-  main, one PR per root cause. Ontomatic itself is ported in Sorin Arion''s ontomatic-port plan (sorinar329''s
-  notes, tracking issue sorinar329#26); going past OWL 2 RL is ontomatic-reasoning.
+description: 'Land the AAMAS 2027 paper''s EQL/ORMatic work from aamas27-unification-revision
+  on cram2 main, one PR per root cause. Ontomatic itself is ported in Sorin Arion''s ontomatic-port
+  plan (sorinar329''s notes, tracking issue sorinar329#26); going past OWL 2 RL is ontomatic-reasoning.
 
   '
 default_repository: AbdelrhmanBassiouny/cognitive_robot_abstract_machine
@@ -16,23 +16,9 @@ tracks:
 - id: paper-eql-ormatic
   name: Paper EQL/ORMatic work
   wave: port
-  description: Split aamas27-unification-revision (15 commits) into per-root-cause PRs off main.
+  description: Split aamas27-unification-revision (15 commits) into per-root-cause PRs off
+    main.
 items:
-- id: eql-predicate-call-memo
-  branch: claude/beautiful-thompson-561yjg
-  title: 'EQL: call each predicate once per distinct argument tuple'
-  track: paper-eql-ormatic
-  pull_request_number: 553
-  session: https://claude.ai/code/session_01JxHGiMEy4DjtkFbwQu2uRK
-  depends_on: []
-  status: in progress
-  recommended_model: sonnet
-  notes: >
-    Source 08f9178dd2 on aamas27-unification-revision. Branch is cram2 main (9f5289e6f1, which holds
-    #535 and #558) plus only the call memo: CallResults, a TermReader keyed by callee +
-    CallArguments as passed. Out of draft (user); upstream cram2#883 open, 29/29 checks green, no
-    threads when read. Merge probe CLEAN at 1157c6be0d; CI there unread. Fork threads on
-    rule-conclusion dedup and the nested dict open.
 - id: ormatic-collection-translation
   branch: ormatic-collection-translation
   title: 'ORMatic: translate EQL over collection-valued attributes to SQL'
@@ -59,7 +45,6 @@ items:
   status: not_started
   recommended_model: sonnet
   notes: Source commits 8316e4c8b8, 9936287aac.
-
 - id: eql-inference-object-per-binding
   branch: eql-inference-object-per-binding
   title: 'EQL: one inferred object per class and argument binding'
@@ -67,5 +52,6 @@ items:
   depends_on: []
   status: not started
   recommended_model: sonnet
-  notes: 'Source commit 3308cb252f: inference(H)(k=t, ...) denotes a function term, so re-evaluating a
-    rule returns the object it inferred before instead of a duplicate. Not on main yet.'
+  notes: 'Source commit 3308cb252f: inference(H)(k=t, ...) denotes a function term, so re-evaluating
+    a rule returns the object it inferred before instead of a duplicate. Not on main yet.'
+landed_item_count: 1

@@ -33,8 +33,7 @@ items:
   branch: eql-planning/state-aware-predicate-cache
   title: Predicate results cached per state, not per argument tuple alone
   track: eql-prerequisites
-  depends_on:
-  - ontomatic-port/eql-predicate-call-memo
+  depends_on: []
   status: deferred
   recommended_model: opus
   notes: 'Changes the per-argument cache (ontomatic-port eql-predicate-call-memo, commit 08f9178dd
@@ -67,8 +66,8 @@ items:
   recommended_model: opus
   notes: 'Test domains write each derived fact that passes the three-part rule (changes during
     a plan, used by a goal or precondition, relational) as an EQL body, not Python. PlanningBackend
-    implements EvaluatesUnderBindings (cram2#1074) and accepts state=, so a planner fills the
-    QueryBackend slot cramph statements are grounded through: https://claude.ai/artifact/Vv5dxWpA1gXJ2GFEGT8mMp'
+    implements EvaluatesUnderBindings (cram2#1074) and accepts state=, so a planner fills
+    the QueryBackend slot cramph statements are grounded through: https://claude.ai/artifact/Vv5dxWpA1gXJ2GFEGT8mMp'
 - id: regression-and-explanation
   branch: eql-planning/regression-and-explanation
   title: Successor state axioms generated from effects; regression explains each step
@@ -168,7 +167,6 @@ items:
     as attributes do.
 
     '
-
 - id: cheap-conditions-first
   branch: eql-planning/cheap-conditions-first
   title: A predicate declares its evaluation cost; EQL evaluates cheap where-conditions before
