@@ -1,12 +1,13 @@
 # krrood-classproperty-fix (PR #628)
 
 ## Plan
-- Failing-first tests: an inherited abstract classproperty keeps its subclass abstract; an abstract classproperty read on its class carries the accessor's docstring.
-- Fix `krrood.patterns.classproperty.classproperty`: answer with the descriptor while the accessor is abstract; carry the accessor's docstring.
-- Run the krrood test packages, then the packages declaring abstract classproperties, for classes the fix newly makes abstract.
+- Fix `classproperty` so an inherited abstract classproperty stays abstract and carries its docstring, with failing-first tests.
 
 ## Done
-- Branch bootstrapped from main b48f5d6, draft PR #628 labelled bug-fix, plan item recorded in progress.
+- Tests failed first, then passed; fix committed (0062aa02a) and pushed; pre-commit hooks pass.
+- krrood: only ConnectiveSourceEmitter and FillerRestriction become abstract, both intended ABCs.
+- Other packages (read statically): no concrete class loses its value; affected test dirs match the base.
 
 ## Next
-- Tests first, then the fix.
+- Review of the draft, then promotion to cram2 via stacked-PR maintenance.
+- Once a krrood-core release carries it, the plan's classproperty-from-krrood item can start.
