@@ -6,7 +6,7 @@ declaring it.
 
 from __future__ import annotations
 
-from collections.abc import Collection
+from collections.abc import Collection, Set
 from dataclasses import dataclass, is_dataclass
 
 from typing_extensions import Any
@@ -38,6 +38,14 @@ class ExchangeableRelation(Association):
     """
 
     @property
+    def is_ordered(self) -> bool:
+        """
+        Whether the order of the parts carries meaning: it does for every collection but
+        a set, so a list or a tuple is ordered and a set is not.
+        """
+        return not issubclass(self.wrapped_field.container_type, Set)
+
+    @property
     def counted_part_classes(self) -> tuple[type, ...]:
         """
         The part classes whose number of parts is modelled: every one, unless the parts
@@ -61,7 +69,9 @@ class ExchangeableRelation(Association):
         :return: The name of the column and the variable that hold the number of parts
             of exactly that class.
         """
-        return f"{self.source.name}.{self.wrapped_field.name}.{part_class.__name__}_count"
+        return (
+            f"{self.source.name}.{self.wrapped_field.name}.{part_class.__name__}_count"
+        )
 
     @property
     def count_names(self) -> list[str]:
@@ -94,6 +104,14 @@ class ExchangeableRelation(Association):
             for part in self.parts_in(instance=instance)
             if type(part) is part_class
         ]
+
+    def part_classes_in(self, *, instance: Any) -> list[type]:
+        """
+        :param instance: An object of the owner class.
+        :return: The concrete class of every part the relation of the object holds, in
+            their order in it.
+        """
+        return [type(part) for part in self.parts_in(instance=instance)]
 
     def counts_in(self, *, instance: Any) -> dict[str, int]:
         """
@@ -168,8 +186,8 @@ class ExchangeableRelation(Association):
 
     def __eq__(self, other: object) -> bool:
         """
-        Compare the relation by its field and part classes rather than by the indices
-        of its classes in a class diagram, as :meth:`Association.__eq__` does.
+        Compare the relation by its field and part classes rather than by the indices of
+        its classes in a class diagram, as :meth:`Association.__eq__` does.
         """
         if not isinstance(other, ExchangeableRelation):
             return False

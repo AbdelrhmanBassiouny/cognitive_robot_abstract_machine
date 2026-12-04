@@ -60,6 +60,9 @@ from krrood.probabilistic_models.probabilistic_circuit.relational.exchangeable_g
     GroundingMode,
     RelationalGrounding,
 )
+from krrood.probabilistic_models.probabilistic_circuit.relational.markov_chain import (
+    PartClassChain,
+)
 from krrood.probabilistic_models.probabilistic_circuit.relational.part_learning_methods import (
     PartLearningMethods,
 )
@@ -273,6 +276,23 @@ class ExchangeableDistributionTemplate(RelationalDistributionTemplate):
             name=part.prefix + variable.name[len(part.grounded_prefix) :],
             domain=variable.domain,
         )
+
+
+@dataclass(kw_only=True)
+class OrderedDistributionTemplate(ExchangeableDistributionTemplate):
+    """
+    The fitted templates of an ordered relation, such as a list, with a chain over the
+    concrete classes of its parts that gives the probability of every order of them.
+
+    Given the classes of the parts in order, their attributes stay exchangeable: the
+    template of a part depends on its class, never on its position.
+    """
+
+    part_class_chain: PartClassChain
+    """
+    The chain over the classes of the parts, fitted on their order in every training
+    instance.
+    """
 
 
 @dataclass
@@ -543,7 +563,9 @@ class RelationalProbabilisticCircuit:
         Fit an :class:`ExchangeableDistributionTemplate` for one exchangeable part: one
         :class:`RelationalProbabilisticCircuit` per concrete class of its parts, on
         their attributes and the parent's aggregation statistics, which are the latent
-        variables all of them share.
+        variables all of them share. An ordered relation gets an
+        :class:`OrderedDistributionTemplate`, which also learns the order of the
+        classes.
 
         :param relation: The relation whose parts are used to fit the template.
         :param instances: Training instances whose children are used to fit the
@@ -588,10 +610,23 @@ class RelationalProbabilisticCircuit:
                     part_circuit_type,
                 )
             part_class_templates.append(part_class_template)
-        return ExchangeableDistributionTemplate(
+        if not relation.is_ordered:
+            return ExchangeableDistributionTemplate(
+                relation=relation,
+                part_class_templates=part_class_templates,
+                latent_variables=latent_variables,
+            )
+        return OrderedDistributionTemplate(
             relation=relation,
             part_class_templates=part_class_templates,
             latent_variables=latent_variables,
+            part_class_chain=PartClassChain.from_sequences(
+                sequences=[
+                    relation.part_classes_in(instance=instance)
+                    for instance in instances
+                ],
+                part_classes=relation.part_classes,
+            ),
         )
 
     @staticmethod

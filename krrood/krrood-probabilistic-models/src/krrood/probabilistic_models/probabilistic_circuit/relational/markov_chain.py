@@ -1,10 +1,13 @@
 """
-A relational, EQL-grounded template for hidden Markov models expressed as probabilistic
-circuits.
+Markov chains over the parts of ordered relations: a relational, EQL-grounded template
+for hidden Markov models expressed as probabilistic circuits, and a chain over the
+concrete classes of the parts.
 """
 
 from __future__ import annotations
 
+from collections import Counter
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 import numpy as np
@@ -262,3 +265,203 @@ class MarkovChainDistributionTemplate(RelationalDistributionTemplate):
         joint.add_subcircuit(emission_given_state[position][state])
         joint.add_subcircuit(transition)
         return joint
+
+
+# %% a chain over the classes of the parts of an ordered relation
+
+
+@dataclass(kw_only=True)
+class PartClassProbability:
+    """
+    The probability of one concrete class of parts at a point of a sequence of parts.
+    """
+
+    part_class: type
+    """
+    The concrete class of the part.
+    """
+
+    probability: float
+    """
+    The probability of the class at that point.
+    """
+
+
+@dataclass(kw_only=True)
+class PartClassTransition:
+    """
+    The probability that a part of one concrete class directly follows a part of
+    another.
+    """
+
+    predecessor_class: type
+    """
+    The class of the earlier part.
+    """
+
+    successor_class: type
+    """
+    The class of the part that follows it.
+    """
+
+    probability: float
+    """
+    The probability of the successor class given the predecessor class.
+    """
+
+
+@dataclass(kw_only=True)
+class PartClassChain:
+    """
+    A Markov chain over the concrete classes of the parts of an ordered relation, with
+    an end state, so it gives the probability of every sequence of classes, its length
+    included.
+    """
+
+    empty_probability: float
+    """
+    The probability that the relation holds no part.
+    """
+
+    first_part_probabilities: list[PartClassProbability]
+    """
+    The probability of the class of the first part, for every class of the chain.
+    """
+
+    transitions: list[PartClassTransition]
+    """
+    The probability of the class of the next part given the class of a part, for every
+    pair of classes of the chain.
+    """
+
+    last_part_probabilities: list[PartClassProbability]
+    """
+    The probability that a part of each class of the chain is the last one.
+    """
+
+    @classmethod
+    def from_sequences(
+        cls, *, sequences: list[list[type]], part_classes: Sequence[type]
+    ) -> PartClassChain:
+        """
+        :param sequences: The class of every part of each training instance, in order.
+        :param part_classes: The classes of the chain; every class in the sequences is
+            one of them.
+        :return: The chain of the highest likelihood of the sequences.
+        """
+        first_classes = Counter(sequence[0] for sequence in sequences if sequence)
+        last_classes = Counter(sequence[-1] for sequence in sequences if sequence)
+        pairs = Counter(
+            (predecessor, successor)
+            for sequence in sequences
+            for predecessor, successor in zip(sequence, sequence[1:])
+        )
+        occurrences = Counter(
+            part_class for sequence in sequences for part_class in sequence
+        )
+        non_empty = sum(first_classes.values())
+        return cls(
+            empty_probability=(len(sequences) - non_empty) / len(sequences),
+            first_part_probabilities=[
+                PartClassProbability(
+                    part_class=part_class,
+                    probability=first_classes[part_class] / len(sequences),
+                )
+                for part_class in part_classes
+            ],
+            transitions=[
+                PartClassTransition(
+                    predecessor_class=predecessor,
+                    successor_class=successor,
+                    probability=pairs[predecessor, successor]
+                    / occurrences[predecessor],
+                )
+                for predecessor in part_classes
+                for successor in part_classes
+            ],
+            last_part_probabilities=[
+                PartClassProbability(
+                    part_class=part_class,
+                    probability=last_classes[part_class] / occurrences[part_class],
+                )
+                for part_class in part_classes
+            ],
+        )
+
+    @property
+    def part_classes(self) -> list[type]:
+        """
+        The classes of the chain, in the order it was fitted with.
+        """
+        return [first_part.part_class for first_part in self.first_part_probabilities]
+
+    def first_part_probability(self, *, part_class: type) -> float:
+        """
+        :param part_class: A concrete class of parts.
+        :return: The probability that the first part is of that class; ``0`` for a class
+            the chain does not know.
+        """
+        return next(
+            (
+                first_part.probability
+                for first_part in self.first_part_probabilities
+                if first_part.part_class is part_class
+            ),
+            0.0,
+        )
+
+    def last_part_probability(self, *, part_class: type) -> float:
+        """
+        :param part_class: A concrete class of parts.
+        :return: The probability that a part of that class is the last one; ``0`` for a
+            class the chain does not know.
+        """
+        return next(
+            (
+                last_part.probability
+                for last_part in self.last_part_probabilities
+                if last_part.part_class is part_class
+            ),
+            0.0,
+        )
+
+    def transition_probability(
+        self, *, predecessor_class: type, successor_class: type
+    ) -> float:
+        """
+        :param predecessor_class: The class of a part.
+        :param successor_class: The class of the part that follows it.
+        :return: The probability of the successor class given the predecessor class;
+            ``0`` for a class the chain does not know.
+        """
+        return next(
+            (
+                transition.probability
+                for transition in self.transitions
+                if transition.predecessor_class is predecessor_class
+                and transition.successor_class is successor_class
+            ),
+            0.0,
+        )
+
+    def log_probability(self, *, sequence: Sequence[type]) -> float:
+        """
+        :param sequence: The classes of the parts of a relation, in order.
+        :return: The log of the probability that the relation holds parts of exactly
+            these classes in this order, and no more.
+        """
+        if not sequence:
+            probabilities = [self.empty_probability]
+        else:
+            probabilities = [
+                self.first_part_probability(part_class=sequence[0]),
+                *(
+                    self.transition_probability(
+                        predecessor_class=predecessor, successor_class=successor
+                    )
+                    for predecessor, successor in zip(sequence, sequence[1:])
+                ),
+                self.last_part_probability(part_class=sequence[-1]),
+            ]
+        with np.errstate(divide="ignore"):
+            return float(np.sum(np.log(probabilities)))
