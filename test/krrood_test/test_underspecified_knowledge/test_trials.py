@@ -51,6 +51,14 @@ from ..dataset.throwing_trials import (
     ThrowParameters,
     ThrowSpace,
     ThrowsInADatabase,
+    ModelOfThrowsWithSteps,
+    Release,
+    ThrowsWithStepsInADatabase,
+    ThrowStep,
+    ThrowWithSteps,
+    WindUp,
+    WoundUpSteepThrowsLand,
+    ThrowParametersWithSteps,
 )
 
 # %% drawing parameters
@@ -681,3 +689,179 @@ def test_informing_a_field_the_action_does_not_declare_is_refused():
             parameter=variable(ThrowParameters, domain=[]).angle,
             informed=variable(ThrowBall, domain=[]).aim_angel,
         )
+
+
+# %% the steps of a trial
+
+
+def steep_throw_space() -> ThrowSpace:
+    """
+    :return: The throws a person can make at the angles that land the ball, so whether
+        a throw lands depends on its steps alone.
+    """
+    return ThrowSpace(angle=SteepThrowsLand().steepness)
+
+
+def throw_steps(
+    *, step_classes: list[type[ThrowStep]], backswing: float
+) -> list[ThrowStep]:
+    """
+    :param step_classes: The class of every step, in order.
+    :param backswing: How far every wind up swings the arm back.
+    :return: The steps, each taking a tenth of a second.
+    """
+    return [
+        WindUp(duration=0.1, backswing=backswing)
+        if step_class is WindUp
+        else step_class(duration=0.1)
+        for step_class in step_classes
+    ]
+
+
+@pytest.fixture
+def wound_up_throw() -> ThrowWithSteps:
+    """
+    A steep throw the arm wound up far enough for.
+    """
+    return WoundUpSteepThrowsLand().perform(
+        parameters=ThrowParametersWithSteps(
+            trial_parameters=ThrowParameters(
+                angle=0.7, speed=3.0, release=ReleasePoint(height=1.5)
+            ),
+            steps=throw_steps(step_classes=[WindUp, Release], backswing=0.8),
+        )
+    )
+
+
+def test_a_trial_keeps_its_steps_in_the_order_they_ran(wound_up_throw):
+    assert [type(step) for step in wound_up_throw.steps] == [WindUp, Release]
+    assert wound_up_throw.succeeded
+
+
+def test_a_trial_with_steps_round_trips_through_the_database(
+    database_url, court_id, wound_up_throw
+):
+    store = ThrowsWithStepsInADatabase(
+        database_url=database_url, starting_state_id=court_id
+    )
+    store.prepare()
+
+    store.add(trial=wound_up_throw)
+
+    [stored] = store.stored_trials()
+    assert stored.steps == wound_up_throw.steps
+
+
+# %% what the model of trials with steps tells
+
+
+@pytest.fixture(scope="module")
+def throws_of_several_structures() -> list[ThrowWithSteps]:
+    """
+    Steep throws drawn uniformly, cycling through a release alone, a wind up before the
+    release and a wind up after it.
+    """
+    np.random.seed(8)
+    drawn = steep_throw_space().drawn_parameters(
+        number_of_draws=240, model_registry=UniformPriorRegistry()
+    )
+    structures = [[Release], [WindUp, Release], [Release, WindUp]]
+    return [
+        WoundUpSteepThrowsLand().perform(
+            parameters=ThrowParametersWithSteps(
+                trial_parameters=parameters,
+                steps=throw_steps(
+                    step_classes=structures[index % len(structures)],
+                    backswing=float(np.random.uniform(0.0, 1.0)),
+                ),
+            )
+        )
+        for index, parameters in enumerate(drawn)
+    ]
+
+
+@pytest.fixture(scope="module")
+def model_with_steps(throws_of_several_structures) -> ModelOfThrowsWithSteps:
+    """
+    The model of the throws of several structures.
+    """
+    return ModelOfThrowsWithSteps(trials=throws_of_several_structures)
+
+
+def steps_field_name() -> str:
+    """
+    :return: The name of the field of a throw that holds its steps.
+    """
+    return variable(ThrowWithSteps, domain=[]).steps._attribute_name_
+
+
+def test_every_kind_of_step_gets_a_template_of_its_own(model_with_steps):
+    template = model_with_steps.circuit.exchangeable_distribution_templates[
+        steps_field_name()
+    ]
+    latent_names = {variable.name for variable in template.latent_variables}
+    step = variable(WindUp, domain=[])
+    assert {
+        part_class: {
+            circuit_variable.name
+            for circuit_variable in template.template_of_part_class(
+                part_class=part_class
+            ).class_probabilistic_circuit.variables
+        }
+        - latent_names
+        for part_class in (WindUp, Release)
+    } == {
+        WindUp: {
+            step.duration._attribute_name_,
+            step.backswing._attribute_name_,
+        },
+        Release: {step.duration._attribute_name_},
+    }
+
+
+def test_the_model_learns_the_order_of_the_steps(model_with_steps):
+    template = model_with_steps.circuit.exchangeable_distribution_templates[
+        steps_field_name()
+    ]
+    assert template.relation.is_ordered
+    chain = template.part_class_chain
+    assert chain.transition_probability(
+        predecessor_class=WindUp, successor_class=Release
+    ) == pytest.approx(0.5)
+    assert chain.transition_probability(
+        predecessor_class=Release, successor_class=WindUp
+    ) == pytest.approx(1 / 3)
+    assert chain.first_part_probability(part_class=WindUp) == pytest.approx(1 / 3)
+
+
+def test_the_counts_of_the_steps_are_decided_with_the_parameters(model_with_steps):
+    relation = model_with_steps.circuit.exchangeable_distribution_templates[
+        steps_field_name()
+    ].relation
+    [_, parameter_tier, _, _] = model_with_steps.domain_knowledge().tiers
+    assert set(relation.count_names) <= set(parameter_tier)
+
+
+def test_throws_that_wind_up_succeed_more_often(model_with_steps):
+    circuit = model_with_steps.circuit.class_probabilistic_circuit
+    relation = model_with_steps.circuit.exchangeable_distribution_templates[
+        steps_field_name()
+    ].relation
+    variable_of_name = {
+        circuit_variable.name: circuit_variable
+        for circuit_variable in circuit.variables
+    }
+    succeeded = variable_of_name[variable(ThrowWithSteps, domain=[]).succeeded._name_]
+    wind_up_count = variable_of_name[relation.count_name(part_class=WindUp)]
+
+    def success_rate(*, count: int) -> float:
+        return float(
+            np.exp(
+                circuit.log_conditional(
+                    {wind_up_count: count, succeeded: True}
+                ).log_likelihood
+                - circuit.log_conditional({wind_up_count: count}).log_likelihood
+            )
+        )
+
+    assert success_rate(count=1) > success_rate(count=0)

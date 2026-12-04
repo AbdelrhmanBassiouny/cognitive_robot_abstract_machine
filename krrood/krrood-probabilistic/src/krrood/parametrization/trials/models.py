@@ -145,13 +145,20 @@ class TrialModel(Generic[TrialTypeVar], SubClassSafeGeneric):
     def domain_knowledge(self) -> DomainCausalKnowledge:
         """
         :return: The order in time of the features: the starting state, then the
-            parameters, the measurements and last the outcome.
+            parameters with the counts of the parts of every relation of the trial,
+            such as its steps, and of their successions, the measurements and last the
+            outcome.
         """
         trial = variable(self.trial_type, domain=[])
         names = [
             circuit_variable.name
             for circuit_variable in self.circuit.class_probabilistic_circuit.variables
         ]
+        count_names = {
+            count_name
+            for relation in self.circuit.exchangeable_relations
+            for count_name in relation.count_names + relation.transition_count_names
+        }
         return DomainCausalKnowledge(
             tiers=[
                 [name for name in names if name == trial.starting_state_id._name_],
@@ -159,6 +166,7 @@ class TrialModel(Generic[TrialTypeVar], SubClassSafeGeneric):
                     name
                     for name in names
                     if name.startswith(f"{trial.parameters._name_}.")
+                    or name in count_names
                 ],
                 [
                     name

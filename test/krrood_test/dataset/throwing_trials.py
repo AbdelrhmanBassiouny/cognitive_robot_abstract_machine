@@ -5,6 +5,7 @@ to try parameter spaces, campaigns and analyses on without a simulation.
 
 from __future__ import annotations
 
+from abc import ABC
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from functools import cached_property
@@ -33,6 +34,11 @@ from krrood.parametrization.trials.records import (
     Trial,
     TrialMeasurements,
     TrialParameters,
+)
+from krrood.parametrization.trials.steps import (
+    ParametersWithSteps,
+    TrialStep,
+    TrialWithSteps,
 )
 
 # %% the parameters of a throw
@@ -372,3 +378,113 @@ class ThrowingSetup(TrialSetup[ThrowParameters, Throw]):
         return ThrowsInADatabase(
             database_url=self.database_url, starting_state_id=self.starting_state_id
         )
+
+
+# %% throws made of steps
+
+
+@dataclass(kw_only=True)
+class ThrowStep(TrialStep, ABC):
+    """
+    One step of a throw, of which only its concrete kinds are ever taken.
+    """
+
+    duration: float
+    """
+    How long the step took, in seconds.
+    """
+
+
+@dataclass(kw_only=True)
+class WindUp(ThrowStep):
+    """
+    Swinging the arm back before the ball is let go of.
+    """
+
+    backswing: float
+    """
+    How far the arm is swung back, in radians.
+    """
+
+
+@dataclass(kw_only=True)
+class Release(ThrowStep):
+    """
+    Letting go of the ball.
+    """
+
+
+@dataclass(kw_only=True)
+class ThrowWithSteps(TrialWithSteps[ThrowParameters, ThrowMeasurements, ThrowStep]):
+    """
+    One throw, with the steps the arm went through.
+    """
+
+
+@dataclass(kw_only=True)
+class ThrowParametersWithSteps(ParametersWithSteps[ThrowParameters, ThrowStep]):
+    """
+    What a throw made of steps is tried with.
+    """
+
+
+@dataclass(kw_only=True)
+class WoundUpSteepThrowsLand(TrialPerformer[ThrowParametersWithSteps, ThrowWithSteps]):
+    """
+    Throws that land the ball exactly when the angle the ball leaves the hand at is
+    steep enough and the ball is let go of once, right after a far enough wind up.
+    """
+
+    steep_throws: SteepThrowsLand = field(default_factory=SteepThrowsLand)
+    """
+    Decides whether the angle the ball leaves the hand at lands it.
+    """
+
+    minimum_backswing: float = 0.5
+    """
+    How far the arm is swung back at least for the ball to land, in radians.
+    """
+
+    def winds_up_before_release(self, *, steps: list[ThrowStep]) -> bool:
+        """
+        :param steps: The steps of a throw, in order.
+        :return: Whether the ball is let go of once, as the last step, right after a
+            wind up of at least :attr:`minimum_backswing`.
+        """
+        return (
+            len(steps) >= 2
+            and [type(step) for step in steps].count(Release) == 1
+            and isinstance(steps[-1], Release)
+            and isinstance(steps[-2], WindUp)
+            and steps[-2].backswing >= self.minimum_backswing
+        )
+
+    def perform(self, *, parameters: ThrowParametersWithSteps) -> ThrowWithSteps:
+        throw = self.steep_throws.perform(parameters=parameters.trial_parameters)
+        return ThrowWithSteps(
+            parameters=parameters.trial_parameters,
+            measurements=throw.measurements,
+            succeeded=throw.succeeded
+            and self.winds_up_before_release(steps=parameters.steps),
+            steps=parameters.steps,
+        )
+
+
+@dataclass(kw_only=True)
+class ModelOfThrowsWithSteps(TrialModel[ThrowWithSteps]):
+    """
+    What throws, with the steps of each, tell about which of them land.
+    """
+
+
+@dataclass(kw_only=True)
+class ThrowsWithStepsInADatabase(DatabaseTrialStore[ThrowWithSteps]):
+    """
+    Keeps throws with their steps in a database of the ORM interface of the krrood tests.
+    """
+
+    @property
+    def data_access_object_class(self) -> type[DataAccessObject]:
+        from .ormatic_interface import ThrowWithStepsDAO
+
+        return ThrowWithStepsDAO
