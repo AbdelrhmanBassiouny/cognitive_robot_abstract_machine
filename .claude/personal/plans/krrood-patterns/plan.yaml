@@ -19,6 +19,9 @@ waves:
 - id: wave-3
   name: Wave 3 - field metadata and mappings
   description: 'Survey and design; site migrations are added as items once the design lands.'
+- id: wave-4
+  name: Wave 4 - fixes to released patterns
+  description: 'Defects other projects hit in the patterns a krrood release ships.'
 tracks:
 - id: factory-classes
   name: Factory classes
@@ -29,6 +32,9 @@ tracks:
 - id: field-metadata
   name: Field metadata and mappings
   wave: wave-3
+- id: pattern-fixes
+  name: Fixes to the patterns krrood ships
+  wave: wave-4
 items:
 - id: factory-class-survey
   title: Survey where classes act as factories for other classes across cram
@@ -74,9 +80,22 @@ items:
   recommended_model: opus
   kind: feature
   depends_on: []
-  notes: 'From KAOS-repositories/basstler#387 review. Survey every form a krrood or basstler object is
-    written to and read back from: ORMatic (SQL, alternative mappings), krrood-serialization JSON, basstler''s
-    REST and GraphQL payload models (Field alias, RenamedKeys), EQL communication (eql-performatives),
+  notes: 'From KAOS-repositories/basstler#387, #388 reviews. Survey every form a krrood or basstler object is
+    written to and read from: ORMatic (SQL, alternative mappings), krrood-serialization JSON, basstler''s
+    REST and GraphQL payload models (Field alias, constraints, json_schema, RenamedKeys), EQL communication (eql-performatives),
     Python source (object_to_source, RDR rule-tree serialization), probabilistic-model adapters, and FieldMetadata.
     Design one queryable krrood.patterns concept for a field''s key per form, its constraints (domain,
     range, EQL) and mapping classes found through their subclasses.'
+
+- id: frozen-subclass-safe-generic
+  title: 'Keep a frozen subclass of SubClassSafeGeneric frozen, so frozen dataclasses can use HasName'
+  track: pattern-fixes
+  status: not started
+  recommended_model: sonnet
+  kind: bug
+  depends_on: []
+  notes: 'From KAOS-repositories/basstler#388 review. In krrood-core 26.11.0 SubClassSafeGeneric.__init_subclass__ makes
+    HasName and every subclass a non-frozen dataclass, so a frozen dataclass cannot inherit HasName:
+    basstler''s ValidatedJSONModel (a frozen pydantic dataclass) fails at import with "TypeError: cannot
+    inherit frozen dataclass from a non-frozen one". Fix it test-first and release it; basstler''s
+    work-recommender/adopt-krrood-has-name waits for that release.'
