@@ -140,6 +140,47 @@ def test_an_order_never_seen_is_impossible(courses_template):
     assert chain.log_probability(sequence=[]) == -np.inf
 
 
+# %% the successions of part classes
+
+
+def test_the_class_circuit_counts_the_successions_of_an_ordered_relation(
+    menu_circuit, courses_template
+):
+    names = {
+        variable.name for variable in menu_circuit.class_probabilistic_circuit.variables
+    }
+    relation = courses_template.relation
+    assert len(relation.transition_count_names) == len(relation.part_classes) ** 2
+    assert set(relation.transition_count_names) <= names
+
+
+def test_an_unordered_relation_counts_no_successions(plate_circuit):
+    relation = plate_circuit.exchangeable_distribution_templates["garnishes"].relation
+    assert relation.transition_count_names == []
+
+
+def test_a_succession_count_counts_how_often_one_class_follows_another(
+    courses_template, kitchen
+):
+    relation = courses_template.relation
+    menu = kitchen.menu(
+        serves_starter=True,
+        serves_dessert=True,
+        generator=np.random.default_rng(0),
+    )
+    counts = relation.transition_counts_in(instance=menu)
+    followed = {name for name, count in counts.items() if count == 1}
+    assert followed == {
+        relation.transition_count_name(
+            predecessor_class=Starter, successor_class=MainCourse
+        ),
+        relation.transition_count_name(
+            predecessor_class=MainCourse, successor_class=Dessert
+        ),
+    }
+    assert set(counts.values()) == {0, 1}
+
+
 # %% grounding
 
 
@@ -161,6 +202,25 @@ def test_an_ordered_relation_grounds_a_template_per_part(menu_circuit):
         "Menu.courses[1].calories",
         "Menu.courses[1].portion",
     } <= names
+
+
+def test_grounding_conditions_on_the_successions_of_the_query(menu_circuit):
+    relation = menu_circuit.exchangeable_distribution_templates["courses"].relation
+    query = a(Menu)(
+        price=...,
+        courses=[a(Starter)(calories=...), a(MainCourse)(calories=..., portion=...)],
+    )
+    query.resolve()
+    np.random.seed(0)
+    grounded = menu_circuit.ground(query)
+    variable_of_name = {variable.name: variable for variable in grounded.variables}
+    succession = variable_of_name[
+        relation.transition_count_name(
+            predecessor_class=Starter, successor_class=MainCourse
+        )
+    ]
+    samples = grounded.marginal([succession]).sample(50)
+    assert set(samples[:, 0]) == {1}
 
 
 # %% serialization and storage

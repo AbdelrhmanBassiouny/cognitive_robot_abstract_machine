@@ -390,8 +390,8 @@ class RelationalProbabilisticCircuit:
         :param instances: Training instances to extract features from.
         :param dataframe_from_parent: Pre-built dataframe from a parent fit call, or
             ``None``.
-        :param relations: The exchangeable relations of the instances, whose counts are
-            each a column of their own.
+        :param relations: The exchangeable relations of the instances, whose counts of
+            part classes and of successions of them are each a column of their own.
         :return: A preprocessed, column-sorted dataframe ready for JPT training.
         """
         if dataframe_from_parent is not None:
@@ -400,9 +400,15 @@ class RelationalProbabilisticCircuit:
         dataframe = feature_extractor.preprocess_dataframe(df=dataframe)
         for relation in relations:
             counts = pd.DataFrame(
-                [relation.counts_in(instance=instance) for instance in instances],
+                [
+                    {
+                        **relation.counts_in(instance=instance),
+                        **relation.transition_counts_in(instance=instance),
+                    }
+                    for instance in instances
+                ],
                 index=dataframe.index,
-                columns=relation.count_names,
+                columns=relation.count_names + relation.transition_count_names,
             )
             dataframe = pd.concat([dataframe, counts], axis=1)
         return dataframe.sort_index(axis=1)

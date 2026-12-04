@@ -6,7 +6,8 @@ declaring it.
 
 from __future__ import annotations
 
-from collections.abc import Collection, Set
+import itertools
+from collections.abc import Collection, Sequence, Set
 from dataclasses import dataclass, is_dataclass
 
 from typing_extensions import Any
@@ -71,6 +72,69 @@ class ExchangeableRelation(Association):
         """
         return (
             f"{self.source.name}.{self.wrapped_field.name}.{part_class.__name__}_count"
+        )
+
+    @property
+    def counted_transitions(self) -> list[tuple[type, type]]:
+        """
+        The pairs of part classes whose number of direct successions is modelled, which
+        tell the orders of the parts apart: every pair of the
+        :attr:`counted_part_classes` of an ordered relation of several of them.
+        """
+        if not self.is_ordered or len(self.counted_part_classes) < 2:
+            return []
+        return list(itertools.product(self.counted_part_classes, repeat=2))
+
+    def transition_count_name(
+        self, *, predecessor_class: type, successor_class: type
+    ) -> str:
+        """
+        :param predecessor_class: The class of a part.
+        :param successor_class: The class of the part directly after it.
+        :return: The name of the column and the variable that hold how often a part of
+            the successor class directly follows one of the predecessor class.
+        """
+        return (
+            f"{self.source.name}.{self.wrapped_field.name}."
+            f"{predecessor_class.__name__}_followed_by_{successor_class.__name__}_count"
+        )
+
+    @property
+    def transition_count_names(self) -> list[str]:
+        """
+        The names of the counts of the :attr:`counted_transitions`, in their order.
+        """
+        return [
+            self.transition_count_name(
+                predecessor_class=predecessor_class, successor_class=successor_class
+            )
+            for predecessor_class, successor_class in self.counted_transitions
+        ]
+
+    def transition_counts_of_part_classes(
+        self, *, part_classes: Sequence[type]
+    ) -> dict[str, int]:
+        """
+        :param part_classes: The concrete class of every part of the relation, in order.
+        :return: How often each of the :attr:`counted_transitions` occurs among them,
+            keyed by the name of its count.
+        """
+        successions = list(zip(part_classes, part_classes[1:]))
+        return {
+            self.transition_count_name(
+                predecessor_class=predecessor_class, successor_class=successor_class
+            ): successions.count((predecessor_class, successor_class))
+            for predecessor_class, successor_class in self.counted_transitions
+        }
+
+    def transition_counts_in(self, *, instance: Any) -> dict[str, int]:
+        """
+        :param instance: An object of the owner class.
+        :return: How often each of the :attr:`counted_transitions` occurs in the
+            relation of the object, keyed by the name of its count.
+        """
+        return self.transition_counts_of_part_classes(
+            part_classes=self.part_classes_in(instance=instance)
         )
 
     @property
