@@ -434,3 +434,48 @@ class UnknownPartClassError(ProbabilisticModelException):
             "Fit the circuit on instances that hold parts of this class, or ask only "
             "for parts of the fitted classes."
         )
+
+
+@dataclass(kw_only=True)
+class NoPossibleStructureError(ProbabilisticModelException):
+    """
+    Raised when the relational circuit gives every structure a query allows the
+    probability zero.
+    """
+
+    query: Any
+    """
+    The query whose structures are all impossible.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"The relational circuit gives every structure the query {self.query} "
+            f"allows the probability zero."
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "Allow a structure of part classes, counts and order that the training "
+            "instances had, or fit the circuit on instances that have the structures "
+            "the query allows."
+        )
+
+
+@dataclass(kw_only=True)
+class ImpossibleEvidenceError(ProbabilisticModelException):
+    """
+    Raised when every structure of a mixture rules out the evidence it is conditioned
+    on.
+    """
+
+    evidence: dict[str, Any]
+    """
+    The values of the variables the mixture was conditioned on, keyed by their names.
+    """
+
+    def error_message(self) -> str:
+        return f"Every structure of the mixture rules out the evidence {self.evidence}."
+
+    def suggest_correction(self) -> str:
+        return "Condition the mixture on values its structures give a probability."

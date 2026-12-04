@@ -183,11 +183,21 @@ class ExchangeableRelation(Association):
         :return: The number of parts of each of the :attr:`counted_part_classes` in the
             relation of the object, keyed by the name of the count.
         """
+        return self.counts_of_part_classes(
+            part_classes=self.part_classes_in(instance=instance)
+        )
+
+    def counts_of_part_classes(self, *, part_classes: Sequence[type]) -> dict[str, int]:
+        """
+        :param part_classes: The concrete class of every part of a relation.
+        :return: The number of parts of each of the :attr:`counted_part_classes` among
+            them, keyed by the name of the count.
+        """
         return {
-            self.count_name(part_class=part_class): len(
-                self.parts_of_class_in(instance=instance, part_class=part_class)
+            self.count_name(part_class=counted_class): sum(
+                part_class is counted_class for part_class in part_classes
             )
-            for part_class in self.counted_part_classes
+            for counted_class in self.counted_part_classes
         }
 
     @classmethod

@@ -54,6 +54,7 @@ from krrood.entity_query_language.core.mapped_variable import (
 from krrood.entity_query_language.core.variable import Literal, DomainType, Variable
 from krrood.entity_query_language.evaluable import Evaluable
 from krrood.entity_query_language.exceptions import (
+    AlternativeValuesResolved,
     CalledMatchAfterResolution,
     CalledMatchMultipleTimes,
     MatchTypeCannotBeDetermined,
@@ -66,6 +67,7 @@ from krrood.entity_query_language.operators.core_logical_operators import (
     chained_logic,
 )
 from krrood.entity_query_language.predicate import HasType
+from krrood.entity_query_language.query.alternative_values import AlternativeValues
 from krrood.entity_query_language.query.quantifiers import An, ResultQuantifier
 from krrood.entity_query_language.query.query import MatchedEntity
 from krrood.entity_query_language.query.query_modifiers import HasQueryModifiers
@@ -406,17 +408,21 @@ class Match(
         *,
         variable: Selectable | None = None,
         parent: Match | None = None,
-    ):
+    ) -> None:
         """
         Resolve the match by creating the variable and conditions expressions in-place.
 
         :param variable: An optional pre-existing variable to use for the match; if not
             provided, a new variable will be created.
         :param parent: The parent match if this is a nested match.
+        :raises AlternativeValuesResolved: If an attribute takes one of several
+            alternative values, which no single condition states.
         """
         parent = parent or self
         self._update_fields_(variable=variable, parent=parent)
         for attr_name, attr_assigned_value in self._kwargs_.items():
+            if isinstance(attr_assigned_value, AlternativeValues):
+                raise AlternativeValuesResolved(values=attr_assigned_value.values)
             if isinstance(attr_assigned_value, (list, tuple)) and any(
                 isinstance(element, AbstractMatchExpression)
                 for element in attr_assigned_value

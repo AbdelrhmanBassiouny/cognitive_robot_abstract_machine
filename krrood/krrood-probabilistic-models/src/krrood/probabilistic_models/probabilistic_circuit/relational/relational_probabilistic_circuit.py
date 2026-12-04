@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import copy
 import itertools
+from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
 
 import numpy as np
@@ -198,6 +199,15 @@ class ExchangeableDistributionTemplate(RelationalDistributionTemplate):
             ],
         )
 
+    def order_log_probability(self, *, part_classes: Sequence[type]) -> float | None:
+        """
+        :param part_classes: The concrete class of every part of the relation, in order.
+        :return: The log of the probability of exactly this order of the classes, as the
+            relation learned it; ``None``, since the order of the parts of an
+            exchangeable relation carries no meaning.
+        """
+        return None
+
     def aggregation_statistic_values(self, *, instance: Any) -> dict[Variable, Any]:
         """
         :param instance: An object holding the relation, such as one constructed from a
@@ -293,6 +303,13 @@ class OrderedDistributionTemplate(ExchangeableDistributionTemplate):
     The chain over the classes of the parts, fitted on their order in every training
     instance.
     """
+
+    def order_log_probability(self, *, part_classes: Sequence[type]) -> float:
+        """
+        Unlike :meth:`ExchangeableDistributionTemplate.order_log_probability`, the order
+        carries meaning: its log probability under :attr:`part_class_chain`.
+        """
+        return self.part_class_chain.log_probability(sequence=part_classes)
 
 
 @dataclass

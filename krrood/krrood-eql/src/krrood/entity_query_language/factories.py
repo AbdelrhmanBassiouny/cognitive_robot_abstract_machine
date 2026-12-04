@@ -77,6 +77,7 @@ from krrood.entity_query_language.predicate import (
     symbolic_callable_to_function,
     symbolic_function,
 )
+from krrood.entity_query_language.query.alternative_values import AlternativeValues
 from krrood.entity_query_language.query.match import (
     Match,
 )
@@ -108,6 +109,15 @@ The possible types for conditions.
 """
 
 # %% Query Construction
+
+
+def one_of(*values: Any) -> AlternativeValues:
+    """
+    :param values: The values an attribute of a match pattern may take.
+    :return: The statement that the attribute takes exactly one of them, as in
+        ``a(Toolbox)(tools=one_of([a(Hammer)()], [a(Screwdriver)()]))``.
+    """
+    return AlternativeValues(values=values)
 
 
 def entity(selected_variable: T) -> Entity[T]:
