@@ -18,9 +18,9 @@ the krrood family (`test/krrood_probabilistic_models_test`), and its run passed.
 - On that merge, Python 3.12: serializer + ORMatic field-storage and type-mapping tests
   184 passed; `test/krrood_probabilistic_models_test` 2180 passed, 198 skipped, 1 xfailed.
   Not run: its 5 torch files (torch unreachable from the session).
+- Pushed `e91121549` to the fork branch (user agreed), so #1095's CI reruns on it.
 
 ### Next
 
-- Push `e91121549` with `maintenance push`, once the user agrees, so #1095's CI reruns
-  against current main. The push may dismiss the two approvals if upstream dismisses
-  stale reviews.
+- Read #1095's new CI run and whether both approvals survived the push; nothing else
+  owed by this session.
