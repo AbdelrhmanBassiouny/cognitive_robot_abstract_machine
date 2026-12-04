@@ -4,6 +4,7 @@ Tests of finding out by trials what makes a behaviour succeed.
 
 from __future__ import annotations
 
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
@@ -34,6 +35,7 @@ from krrood.parametrization.trials.parameter_spaces import (
     GivenParameters,
 )
 from krrood.parametrization.trials.records import InformedField
+from krrood.parametrization.trials.structure_campaigns import StructureThenParameters
 from krrood_compute_resources.exceptions import NotEnoughMemoryForWorkers
 from krrood_compute_resources.workers import WorkerPool
 from ..dataset.throwing_trials import (
@@ -58,6 +60,8 @@ from ..dataset.throwing_trials import (
     ThrowWithSteps,
     WindUp,
     WoundUpSteepThrowsLand,
+    ThrowStructureSpace,
+    ThrowingWithStepsSetup,
     ThrowParametersWithSteps,
 )
 
@@ -702,6 +706,15 @@ def steep_throw_space() -> ThrowSpace:
     return ThrowSpace(angle=SteepThrowsLand().steepness)
 
 
+def steep_structure_space() -> ThrowStructureSpace:
+    """
+    :return: Steep throws of up to two steps.
+    """
+    return ThrowStructureSpace(
+        parameter_space=steep_throw_space(), maximum_number_of_steps=2
+    )
+
+
 def throw_steps(
     *, step_classes: list[type[ThrowStep]], backswing: float
 ) -> list[ThrowStep]:
@@ -865,3 +878,171 @@ def test_throws_that_wind_up_succeed_more_often(model_with_steps):
         )
 
     assert success_rate(count=1) > success_rate(count=0)
+
+
+def test_the_model_of_the_successes_holds_only_successful_orders(model_with_steps):
+    template = (
+        model_with_steps.circuit_of_successes.exchangeable_distribution_templates[
+            steps_field_name()
+        ]
+    )
+    successful_orders = {
+        tuple(type(step) for step in trial.steps)
+        for trial in model_with_steps.trials
+        if trial.succeeded
+    }
+    assert successful_orders == {(WindUp, Release)}
+    assert template.part_class_chain.log_probability(
+        sequence=[WindUp, Release]
+    ) == pytest.approx(0.0)
+
+
+def test_a_model_of_no_successes_has_no_model_of_the_successes(
+    throws_of_several_structures,
+):
+    failures = [trial for trial in throws_of_several_structures if not trial.succeeded]
+    with pytest.raises(NoSuccessfulTrials):
+        _ = ModelOfThrowsWithSteps(trials=failures).circuit_of_successes
+
+
+# %% trying the structure of trials
+
+
+def test_the_kinds_of_step_are_the_concrete_subclasses_of_the_step_class():
+    assert ThrowStructureSpace().step_classes == [Release, WindUp]
+
+
+def test_the_structures_are_every_sequence_of_kinds_up_to_the_maximum():
+    space = ThrowStructureSpace(maximum_number_of_steps=2)
+    assert space.structures() == [
+        (Release,),
+        (WindUp,),
+        (Release, Release),
+        (Release, WindUp),
+        (WindUp, Release),
+        (WindUp, WindUp),
+    ]
+
+
+def test_parameters_drawn_for_a_structure_lie_within_its_bounds():
+    space = ThrowStructureSpace()
+    np.random.seed(0)
+    drawn = space.drawn_parameters(
+        structure=(WindUp, Release),
+        number_of_draws=20,
+        model_registry=UniformPriorRegistry(),
+    )
+    assert len(drawn) == 20
+    for parameters in drawn:
+        wind_up, release = parameters.steps
+        assert [type(step) for step in parameters.steps] == [WindUp, Release]
+        assert space.backswing.lower <= wind_up.backswing < space.backswing.upper
+        assert space.duration.lower <= release.duration < space.duration.upper
+        assert (
+            space.parameter_space.angle.lower
+            <= parameters.trial_parameters.angle
+            < space.parameter_space.angle.upper
+        )
+
+
+def test_without_a_model_every_draw_explores():
+    source = StructureThenParameters(
+        structure_space=ThrowStructureSpace(), number_of_draws=30
+    )
+    drawn = source.parameters_to_try()
+    assert len(drawn) == source.number_of_draws
+    assert (
+        len({tuple(type(step) for step in parameters.steps) for parameters in drawn})
+        > 3
+    )
+
+
+@pytest.fixture(scope="module")
+def explored_throws() -> list[ThrowWithSteps]:
+    """
+    Steep throws of structures and parameters drawn uniformly from the structure space.
+    """
+    source = StructureThenParameters(
+        structure_space=steep_structure_space(), number_of_draws=600
+    )
+    np.random.seed(1)
+    performer = WoundUpSteepThrowsLand()
+    return [
+        performer.perform(parameters=parameters)
+        for parameters in source.parameters_to_try()
+    ]
+
+
+def success_rate_of(*, parameters: list[ThrowParametersWithSteps]) -> float:
+    """
+    :param parameters: The parameters to throw with.
+    :return: The share of the throws that land.
+    """
+    performer = WoundUpSteepThrowsLand()
+    return float(
+        np.mean([performer.perform(parameters=drawn).succeeded for drawn in parameters])
+    )
+
+
+def test_drawing_from_the_successes_finds_the_structure_that_works(explored_throws):
+    source = StructureThenParameters(
+        structure_space=steep_structure_space(),
+        trial_model=ModelOfThrowsWithSteps(trials=explored_throws),
+        number_of_draws=50,
+        exploration_share=0.0,
+    )
+    drawn = source.parameters_to_try()
+    structures = Counter(
+        tuple(type(step) for step in parameters.steps) for parameters in drawn
+    )
+    assert structures.most_common(1)[0][0] == (WindUp, Release)
+
+
+def test_drawing_from_the_successes_succeeds_more_often_than_exploring(
+    explored_throws,
+):
+    exploiting = StructureThenParameters(
+        structure_space=steep_structure_space(),
+        trial_model=ModelOfThrowsWithSteps(trials=explored_throws),
+        number_of_draws=50,
+        exploration_share=0.0,
+    )
+    exploring = StructureThenParameters(
+        structure_space=steep_structure_space(),
+        number_of_draws=50,
+    )
+    assert success_rate_of(parameters=exploiting.parameters_to_try()) > (
+        success_rate_of(parameters=exploring.parameters_to_try()) + 0.2
+    )
+
+
+def test_a_full_exploration_share_ignores_the_model(explored_throws):
+    source = StructureThenParameters(
+        structure_space=steep_structure_space(),
+        trial_model=ModelOfThrowsWithSteps(trials=explored_throws),
+        number_of_draws=30,
+        exploration_share=1.0,
+    )
+    drawn = source.parameters_to_try()
+    assert len(drawn) == source.number_of_draws
+    assert (
+        len({tuple(type(step) for step in parameters.steps) for parameters in drawn})
+        > 3
+    )
+
+
+def test_a_campaign_tries_the_structures_its_source_draws(database_url, court_id):
+    setup = ThrowingWithStepsSetup(
+        database_url=database_url, starting_state_id=court_id
+    )
+    source = StructureThenParameters(
+        structure_space=ThrowStructureSpace(), number_of_draws=6
+    )
+    campaign = TrialCampaign(setup=setup, parameter_source=source)
+
+    kept = campaign.run()
+
+    assert kept == source.number_of_draws
+    assert [trial.steps for trial in setup.create_store().stored_trials()] == [
+        parameters.steps for parameters in source.parameters_to_try()
+    ]

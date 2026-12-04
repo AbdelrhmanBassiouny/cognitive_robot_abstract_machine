@@ -40,6 +40,7 @@ from krrood.parametrization.trials.steps import (
     TrialStep,
     TrialWithSteps,
 )
+from krrood.parametrization.trials.structure_campaigns import StructureSpace
 
 # %% the parameters of a throw
 
@@ -488,3 +489,70 @@ class ThrowsWithStepsInADatabase(DatabaseTrialStore[ThrowWithSteps]):
         from .ormatic_interface import ThrowWithStepsDAO
 
         return ThrowWithStepsDAO
+
+
+# %% trying the structure of throws
+
+
+@dataclass(kw_only=True)
+class ThrowStructureSpace(StructureSpace[ThrowParametersWithSteps]):
+    """
+    The throws a person can make, with up to three steps of winding up and letting go.
+    """
+
+    parameter_space: ThrowSpace = field(default_factory=ThrowSpace)
+
+    duration: Bounds[float] = field(
+        default_factory=lambda: Bounds(lower=0.1, upper=0.5)
+    )
+    """
+    The values of :attr:`ThrowStep.duration`.
+    """
+
+    backswing: Bounds[float] = field(
+        default_factory=lambda: Bounds(lower=0.0, upper=1.0)
+    )
+    """
+    The values of :attr:`WindUp.backswing`.
+    """
+
+    def step_conditions(self, *, step: Match[ThrowStep]) -> list[ConditionType]:
+        conditions = ParameterSpace.conditions_within(
+            value=step.duration, bounds=self.duration
+        )
+        if issubclass(step._type_, WindUp):
+            conditions += ParameterSpace.conditions_within(
+                value=step.backswing, bounds=self.backswing
+            )
+        return conditions
+
+
+@dataclass(kw_only=True)
+class ThrowingWithStepsSetup(TrialSetup[ThrowParametersWithSteps, ThrowWithSteps]):
+    """
+    Throws made of steps landing, kept in a database.
+    """
+
+    database_url: str
+    """
+    Where the throws are kept.
+    """
+
+    starting_state_id: int | None = None
+    """
+    The database id of the court the throws are made on.
+    """
+
+    performer: WoundUpSteepThrowsLand = field(default_factory=WoundUpSteepThrowsLand)
+    """
+    Throws the ball, step by step.
+    """
+
+    @contextmanager
+    def performing(self) -> Iterator[WoundUpSteepThrowsLand]:
+        yield self.performer
+
+    def create_store(self) -> ThrowsWithStepsInADatabase:
+        return ThrowsWithStepsInADatabase(
+            database_url=self.database_url, starting_state_id=self.starting_state_id
+        )

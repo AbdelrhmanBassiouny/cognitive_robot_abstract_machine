@@ -1,0 +1,338 @@
+"""
+Campaigns that try the structure of a trial, which kinds of step it takes in which
+order, before the parameters of the trial and of its steps.
+"""
+
+from __future__ import annotations
+
+import inspect
+import itertools
+from abc import ABC, abstractmethod
+from collections import Counter
+from dataclasses import dataclass
+
+import numpy as np
+from typing_extensions import Generic
+
+from krrood.entity_query_language.factories import (
+    ConditionType,
+    underspecified_pattern,
+    variable,
+)
+from krrood.entity_query_language.query.match import Match
+from krrood.parametrization.model_registries import (
+    ModelRegistry,
+    RelationalCircuitRegistry,
+    UniformPriorRegistry,
+)
+from krrood.parametrization.probabilistic_backend import ProbabilisticBackend
+from krrood.parametrization.trials.models import TrialModel
+from krrood.parametrization.trials.parameter_spaces import (
+    ParameterSource,
+    ParameterSpace,
+)
+from krrood.parametrization.trials.records import ParametersTypeVar
+from krrood.parametrization.trials.steps import (
+    ParametersWithStepsTypeVar,
+    StepTypeVar,
+    TrialWithSteps,
+)
+from krrood.patterns.classproperty import classproperty
+from krrood.patterns.subclass_safe_generic import (
+    DerivedGenericParameter,
+    SubClassSafeGeneric,
+)
+from krrood.probabilistic_models.probabilistic_circuit.relational.structure_mixture import (
+    StructureGrounding,
+    StructureMixture,
+)
+
+# %% the structures and parameters a campaign may try
+
+
+@dataclass(kw_only=True)
+class StructureSpace(Generic[ParametersWithStepsTypeVar], SubClassSafeGeneric, ABC):
+    """
+    The trials with steps a campaign may try: the parameters of a parameter space, any
+    sequence of up to :attr:`maximum_number_of_steps` steps of the concrete step
+    classes, and the values the parameters of each step may take.
+
+    A subclass binds what the trials are tried with.
+    """
+
+    parameter_space: ParameterSpace[ParametersTypeVar]
+    """
+    The values the parameters of the trial may take.
+    """
+
+    maximum_number_of_steps: int = 3
+    """
+    The most steps a trial takes.
+    """
+
+    @classproperty
+    def derived_generic_parameters(cls) -> tuple[DerivedGenericParameter, ...]:
+        """
+        The parameters of the trial and the step class, read from what the trials are
+        tried with.
+        """
+        return (
+            DerivedGenericParameter(
+                parameter=ParametersTypeVar, source=ParametersWithStepsTypeVar
+            ),
+            DerivedGenericParameter(
+                parameter=StepTypeVar, source=ParametersWithStepsTypeVar
+            ),
+        )
+
+    @property
+    def parameters_with_steps_type(self) -> type[ParametersWithStepsTypeVar]:
+        """
+        What the trials are tried with, as the subclass binds it.
+        """
+        return self.get_type_of_generic_parameter(parameter=ParametersWithStepsTypeVar)
+
+    @abstractmethod
+    def step_conditions(self, *, step: Match[StepTypeVar]) -> list[ConditionType]:
+        """
+        :param step: The pattern of one step of one concrete kind, to reach every
+            parameter of the step from.
+        :return: The conditions the parameters of the step meet, such as the bounds of
+            each.
+        """
+
+    @property
+    def step_classes(self) -> list[type[StepTypeVar]]:
+        """
+        The concrete kinds of step: every subclass of the step class that neither has
+        abstract methods nor derives from :class:`~abc.ABC` directly, by name.
+        """
+        step_class = self.get_type_of_generic_parameter(parameter=StepTypeVar)
+        subclasses = []
+        unvisited = [step_class]
+        while unvisited:
+            visited = unvisited.pop()
+            subclasses.append(visited)
+            unvisited.extend(visited.__subclasses__())
+        return sorted(
+            (
+                subclass
+                for subclass in subclasses
+                if not inspect.isabstract(subclass) and ABC not in subclass.__bases__
+            ),
+            key=lambda subclass: subclass.__name__,
+        )
+
+    def structures(self) -> list[tuple[type[StepTypeVar], ...]]:
+        """
+        :return: Every sequence of one up to :attr:`maximum_number_of_steps` steps of
+            the concrete kinds of step, the shorter ones first.
+        """
+        return [
+            structure
+            for number_of_steps in range(1, self.maximum_number_of_steps + 1)
+            for structure in itertools.product(
+                self.step_classes, repeat=number_of_steps
+            )
+        ]
+
+    def step_statement(self, *, step_class: type[StepTypeVar]) -> Match[StepTypeVar]:
+        """
+        :param step_class: A concrete kind of step.
+        :return: The statement of every step of that kind this space allows.
+        """
+        step = underspecified_pattern(pattern_type=step_class)
+        return step.where(*self.step_conditions(step=step))
+
+    def drawn_parameters(
+        self,
+        *,
+        structure: tuple[type[StepTypeVar], ...],
+        number_of_draws: int,
+        model_registry: ModelRegistry,
+    ) -> list[ParametersWithStepsTypeVar]:
+        """
+        :param structure: The kind of every step, in order.
+        :param number_of_draws: How many parameters to draw.
+        :param model_registry: Answers the statement of the parameters of the trial and
+            :meth:`step_statement`, each drawn on its own.
+        :return: The parameters of the trial and of steps of these kinds; fewer than
+            asked for where the parameter space does not accept some.
+        """
+        backend = ProbabilisticBackend(model_registry=model_registry)
+        steps_at_each_position = [
+            list(
+                self.step_statement(step_class=step_class)
+                .limit(n=number_of_draws)
+                .evaluate(backend=backend)
+            )
+            for step_class in structure
+        ]
+        trial_parameters = self.parameter_space.drawn_parameters(
+            number_of_draws=number_of_draws, model_registry=model_registry
+        )
+        return [
+            self.parameters_with_steps_type(
+                trial_parameters=parameters, steps=list(steps)
+            )
+            for parameters, *steps in zip(trial_parameters, *steps_at_each_position)
+        ]
+
+
+# %% drawing the structure first and the parameters second
+
+
+@dataclass(kw_only=True)
+class StructureThenParameters(
+    ParameterSource[ParametersWithStepsTypeVar], Generic[ParametersWithStepsTypeVar]
+):
+    """
+    Draws the structure of every trial first and its parameters second, both from the
+    model of the earlier trials that succeeded.
+
+    An :attr:`exploration_share` of the draws instead comes uniformly from the structure
+    space, since the model gives a structure it never saw no probability.
+    """
+
+    structure_space: StructureSpace[ParametersWithStepsTypeVar]
+    """
+    The structures and parameters that may be tried.
+    """
+
+    trial_model: TrialModel[TrialWithSteps] | None = None
+    """
+    The model of the earlier trials; without one, or while no earlier trial succeeded,
+    every draw explores.
+    """
+
+    number_of_draws: int = 10
+    """
+    How many parameters to draw.
+    """
+
+    exploration_share: float = 0.2
+    """
+    The share of the draws that come uniformly from the structure space.
+    """
+
+    draw_seed: int = 0
+    """
+    Seeds the draws, so the same source draws the same parameters.
+    """
+
+    def parameters_to_try(self) -> list[ParametersWithStepsTypeVar]:
+        # the probabilistic models draw from numpy's global random state
+        np.random.seed(self.draw_seed)
+        generator = np.random.default_rng(self.draw_seed)
+        number_explored = (
+            round(self.exploration_share * self.number_of_draws)
+            if self.success_is_possible
+            else self.number_of_draws
+        )
+        return [
+            *self.explored(number_of_draws=number_explored, generator=generator),
+            *self.exploited(
+                number_of_draws=self.number_of_draws - number_explored,
+                generator=generator,
+            ),
+        ]
+
+    @property
+    def success_is_possible(self) -> bool:
+        """
+        Whether there is a model of earlier trials of which some succeeded.
+        """
+        return self.trial_model is not None and any(
+            trial.succeeded for trial in self.trial_model.trials
+        )
+
+    def explored(
+        self, *, number_of_draws: int, generator: np.random.Generator
+    ) -> list[ParametersWithStepsTypeVar]:
+        """
+        :param number_of_draws: How many parameters to draw.
+        :param generator: Where the draws of the structures come from.
+        :return: Parameters of structures drawn uniformly from the structure space, and
+            of values drawn uniformly from where it allows them.
+        """
+        structures = self.structure_space.structures()
+        drawn_structures = Counter(
+            structures[index]
+            for index in generator.integers(len(structures), size=number_of_draws)
+        )
+        return [
+            parameters
+            for structure, number_of_structure_draws in drawn_structures.items()
+            for parameters in self.structure_space.drawn_parameters(
+                structure=structure,
+                number_of_draws=number_of_structure_draws,
+                model_registry=UniformPriorRegistry(),
+            )
+        ]
+
+    def structures_given_success(self) -> StructureMixture:
+        """
+        :return: The structures of the successful earlier trials, each with the
+            probability the model of these trials gives it.
+        """
+        trial_type = self.trial_model.trial_type
+        steps_name = variable(trial_type, domain=[]).steps._attribute_name_
+        query = underspecified_pattern(
+            pattern_type=trial_type, stated_values={steps_name: ...}
+        )
+        return StructureGrounding(
+            relational_circuit=self.trial_model.circuit_of_successes
+        ).ground(query=query)
+
+    def exploited(
+        self, *, number_of_draws: int, generator: np.random.Generator
+    ) -> list[ParametersWithStepsTypeVar]:
+        """
+        :param number_of_draws: How many parameters to draw.
+        :param generator: Where the draws of the structures come from.
+        :return: Parameters of structures drawn from the model of the successful
+            earlier trials, each with values drawn from that model given its structure.
+        """
+        if number_of_draws == 0:
+            return []
+        steps_name = variable(
+            self.trial_model.trial_type, domain=[]
+        ).steps._attribute_name_
+        drawn_structures = Counter(
+            tuple(structure.part_classes(relation_name=steps_name))
+            for structure in self.structures_given_success().sample_structures(
+                number_of_samples=number_of_draws, generator=generator
+            )
+        )
+        registry = RelationalCircuitRegistry(
+            relational_probabilistic_circuit=self.trial_model.circuit_of_successes
+        )
+        return [
+            self.structure_space.parameters_with_steps_type(
+                trial_parameters=trial.parameters, steps=trial.steps
+            )
+            for structure, number_of_structure_draws in drawn_structures.items()
+            for trial in self.successful_trial_statement(structure=structure)
+            .limit(n=number_of_structure_draws)
+            .evaluate(backend=ProbabilisticBackend(model_registry=registry))
+        ]
+
+    def successful_trial_statement(
+        self, *, structure: tuple[type[StepTypeVar], ...]
+    ) -> Match[TrialWithSteps]:
+        """
+        :param structure: The kind of every step, in order.
+        :return: The statement of a successful trial with steps of these kinds, every
+            other value left to be drawn.
+        """
+        trial = variable(self.trial_model.trial_type, domain=[])
+        return underspecified_pattern(
+            pattern_type=self.trial_model.trial_type,
+            stated_values={
+                trial.steps._attribute_name_: [
+                    underspecified_pattern(pattern_type=step_class)
+                    for step_class in structure
+                ],
+                trial.succeeded._attribute_name_: True,
+            },
+        )

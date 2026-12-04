@@ -5,6 +5,7 @@ language ask what made the trials succeed and where to try next.
 
 from __future__ import annotations
 
+import copy
 from dataclasses import dataclass, field
 from functools import cached_property
 
@@ -99,6 +100,21 @@ class TrialModel(Generic[TrialTypeVar], SubClassSafeGeneric):
         return RelationalProbabilisticCircuit(
             self.trial_type, learning_method=self.learning_method
         ).fit(instances=self.trials)
+
+    @cached_property
+    def circuit_of_successes(self) -> RelationalProbabilisticCircuit:
+        """
+        The joint model of every feature of the successful trials, which is the model of
+        the trials given that they succeed.
+
+        :raises NoSuccessfulTrials: If no trial succeeded.
+        """
+        successful = [trial for trial in self.trials if trial.succeeded]
+        if not successful:
+            raise NoSuccessfulTrials(number_of_trials=len(self.trials))
+        return RelationalProbabilisticCircuit(
+            self.trial_type, learning_method=copy.deepcopy(self.learning_method)
+        ).fit(instances=successful)
 
     @cached_property
     def registry(self) -> DictRegistry:

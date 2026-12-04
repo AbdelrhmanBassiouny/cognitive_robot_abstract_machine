@@ -113,23 +113,26 @@ The possible types for conditions.
 # %% Query Construction
 
 
-def underspecified_pattern(*, pattern_type: type) -> Match:
+def underspecified_pattern(
+    *, pattern_type: type, stated_values: dict[str, Any] | None = None
+) -> Match:
     """
     :param pattern_type: A dataclass.
-    :return: The pattern of the dataclass with every field left to be drawn, as ``...``,
-        except a field holding a dataclass, which gets that dataclass's own pattern.
+    :param stated_values: Values of fields of the dataclass, keyed by the field name.
+    :return: The pattern of the dataclass with every field the stated values do not
+        give left to be drawn, as ``...``, except a field holding a dataclass, which
+        gets that dataclass's own pattern.
     """
     hints = get_type_hints(pattern_type)
-    return a(pattern_type)(
-        **{
-            pattern_field.name: (
-                underspecified_pattern(pattern_type=hints[pattern_field.name])
-                if dataclasses.is_dataclass(hints[pattern_field.name])
-                else ...
-            )
-            for pattern_field in dataclasses.fields(pattern_type)
-        }
-    )
+    left_open = {
+        pattern_field.name: (
+            underspecified_pattern(pattern_type=hints[pattern_field.name])
+            if dataclasses.is_dataclass(hints[pattern_field.name])
+            else ...
+        )
+        for pattern_field in dataclasses.fields(pattern_type)
+    }
+    return a(pattern_type)(**{**left_open, **(stated_values or {})})
 
 
 def one_of(*values: Any) -> AlternativeValues:
