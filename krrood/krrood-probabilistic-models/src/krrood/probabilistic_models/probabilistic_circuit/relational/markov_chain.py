@@ -6,6 +6,8 @@ concrete classes of the parts.
 
 from __future__ import annotations
 
+import heapq
+import itertools
 from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -465,3 +467,67 @@ class PartClassChain:
             ]
         with np.errstate(divide="ignore"):
             return float(np.sum(np.log(probabilities)))
+
+    def most_probable_sequences(
+        self, *, minimum_remaining_probability: float, maximum_number_of_sequences: int
+    ) -> list[tuple[type, ...]]:
+        """
+        :param minimum_remaining_probability: The probability of the sequences left out
+            below which no more are added.
+        :param maximum_number_of_sequences: The most sequences to return.
+        :return: The most probable sequences of classes, most probable first, until the
+            sequences left out hold less than the minimum probability or the maximum
+            number is reached.
+        """
+        tie_breaker = itertools.count()
+        # entries: negative probability, tie breaker, sequence, whether it is complete
+        queue = [(-self.empty_probability, next(tie_breaker), (), True)]
+        for first_part in self.first_part_probabilities:
+            queue.append(
+                (
+                    -first_part.probability,
+                    next(tie_breaker),
+                    (first_part.part_class,),
+                    False,
+                )
+            )
+        heapq.heapify(queue)
+        sequences = []
+        remaining_probability = 1.0
+        while (
+            queue
+            and remaining_probability >= minimum_remaining_probability
+            and len(sequences) < maximum_number_of_sequences
+        ):
+            negative_probability, _, sequence, complete = heapq.heappop(queue)
+            if negative_probability == 0.0:
+                break
+            if complete:
+                sequences.append(sequence)
+                remaining_probability += negative_probability
+                continue
+            last_class = sequence[-1]
+            heapq.heappush(
+                queue,
+                (
+                    negative_probability
+                    * self.last_part_probability(part_class=last_class),
+                    next(tie_breaker),
+                    sequence,
+                    True,
+                ),
+            )
+            for successor in self.part_classes:
+                heapq.heappush(
+                    queue,
+                    (
+                        negative_probability
+                        * self.transition_probability(
+                            predecessor_class=last_class, successor_class=successor
+                        ),
+                        next(tie_breaker),
+                        (*sequence, successor),
+                        False,
+                    ),
+                )
+        return sequences

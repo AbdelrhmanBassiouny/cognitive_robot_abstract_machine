@@ -25,6 +25,7 @@ from krrood.probabilistic_models.probabilistic_circuit.groundable_circuit import
 from krrood.probabilistic_models.probabilistic_circuit.relational.exceptions import (
     CircuitNotFittedError,
     InvalidMonteCarloSampleCountError,
+    OpenRelationNotGroundableError,
     PartCircuitGroundingFailedError,
     UndeterminedLatentsNotModeledError,
     UndeterminedLatentsNotPartitionedError,
@@ -569,6 +570,7 @@ class RelationalGrounding:
             contains.
         :return: The grounded circuit over all variables implied by the query.
         :raises CircuitNotFittedError: If the relational circuit is not fitted.
+        :raises OpenRelationNotGroundableError: If the query leaves a relation open.
         """
         relational_circuit = self.relational_circuit
         if relational_circuit.class_probabilistic_circuit is None:
@@ -576,6 +578,9 @@ class RelationalGrounding:
         circuit = copy.deepcopy(relational_circuit.class_probabilistic_circuit)
         if not relational_circuit.exchangeable_distribution_templates:
             return circuit
+        for relation_name in relational_circuit.exchangeable_distribution_templates:
+            if query._kwargs_[relation_name] is ...:
+                raise OpenRelationNotGroundableError(relation_name=relation_name)
         instance = query.construct_instance()
         transition_counts = self.transition_counts_of_query(
             circuit=circuit, instance=instance
@@ -631,6 +636,7 @@ class RelationalGrounding:
         :return: The grounder of the part, with the templates of its child objects
             grounded.
         """
+        parts = query._kwargs_[exchangeable_part_name]
         determined_statistics = {
             variable: value
             for variable, value in template.aggregation_statistic_values(
@@ -647,7 +653,7 @@ class RelationalGrounding:
             circuit=circuit,
             template=template,
             part_templates=template.grounded_templates_of_parts(
-                parts=query._kwargs_[exchangeable_part_name],
+                parts=parts,
                 ground=lambda part: self.ground_part(template=template, part=part),
             ),
             determined_statistics=determined_statistics,

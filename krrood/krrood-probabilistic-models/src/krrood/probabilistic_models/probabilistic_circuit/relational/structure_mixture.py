@@ -7,13 +7,13 @@ from __future__ import annotations
 
 import copy
 import itertools
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 from scipy.special import logsumexp
 from typing_extensions import TYPE_CHECKING, Any
 
-from krrood.entity_query_language.factories import a
+from krrood.entity_query_language.factories import a, underspecified_pattern
 from krrood.entity_query_language.query.alternative_values import AlternativeValues
 from krrood.entity_query_language.query.match import Match
 from krrood.probabilistic_models.probabilistic_circuit.groundable_circuit import (
@@ -56,6 +56,29 @@ class GroundedStructure:
     """
     The relational circuit grounded for :attr:`query`.
     """
+
+    set_density_log_constant: float = 0.0
+    """
+    The log of the constant the density of the parts of the set relations gets, since
+    the circuit numbers them while a set does not.
+    """
+
+    def log_density(self, *, point: dict[str, Any]) -> float:
+        """
+        :param point: A value of every variable of :attr:`circuit`, keyed by its name.
+        :return: The log of the density the mixture gives the structure with these
+            values, its parts of set relations counted as sets.
+        """
+        variable_of_name = {
+            variable.name: variable for variable in self.circuit.variables
+        }
+        return (
+            self.log_weight
+            + self.circuit.log_conditional(
+                {variable_of_name[name]: value for name, value in point.items()}
+            ).log_likelihood
+            + self.set_density_log_constant
+        )
 
     def part_classes(self, *, relation_name: str) -> list[type]:
         """
@@ -158,12 +181,49 @@ class StructureMixture:
 
 
 @dataclass(kw_only=True)
+class OpenStructureLimits:
+    """
+    How many structures of a relation left open with ``...`` are grounded, the most
+    probable first.
+    """
+
+    minimum_remaining_probability: float = 0.01
+    """
+    The probability of the structures left out below which no more are grounded.
+    """
+
+    maximum_number_of_structures: int = 64
+    """
+    The most structures grounded for one relation.
+    """
+
+    def most_probable_kept(self, *, probabilities: list[float]) -> int:
+        """
+        :param probabilities: The probabilities of structures, most probable first.
+        :return: How many of the first structures are kept, until those left out hold
+            less than :attr:`minimum_remaining_probability` or the maximum number is
+            reached.
+        """
+        remaining_probability = 1.0
+        for kept, probability in enumerate(probabilities):
+            if (
+                remaining_probability < self.minimum_remaining_probability
+                or kept == self.maximum_number_of_structures
+                or probability == 0.0
+            ):
+                return kept
+            remaining_probability -= probability
+        return len(probabilities)
+
+
+@dataclass(kw_only=True)
 class StructureGrounding:
     """
     Grounds a relational circuit into a mixture over the structures a query allows.
 
-    A relation of the query is given its parts, or several alternatives of them with
-    :func:`~krrood.entity_query_language.factories.one_of`.
+    A relation of the query is given its parts, several alternatives of them with
+    :func:`~krrood.entity_query_language.factories.one_of`, or is left open with
+    ``...``, which allows any parts of the classes the relation was fitted on.
     """
 
     relational_circuit: RelationalProbabilisticCircuit
@@ -175,6 +235,20 @@ class StructureGrounding:
     """
     How each structure's grounding represents the aggregation statistics its query
     leaves undetermined.
+    """
+
+    open_structure_limits: OpenStructureLimits = field(
+        default_factory=OpenStructureLimits
+    )
+    """
+    How many structures of a relation left open are grounded.
+    """
+
+    set_element_volume: float = 1.0
+    """
+    The constant :math:`c` the density of the parts of a set relation is measured in,
+    exactly ``1`` for parts of discrete features; it only matters for densities compared
+    across structures of different sizes.
     """
 
     def ground(self, *, query: Match) -> StructureMixture:
@@ -197,6 +271,9 @@ class StructureGrounding:
                     log_weight=log_weight,
                     circuit=self.relational_circuit.ground(
                         structure_query, self.grounding_mode
+                    ),
+                    set_density_log_constant=self.set_density_log_constant(
+                        structure_query=structure_query
                     ),
                 )
             )
@@ -226,18 +303,45 @@ class StructureGrounding:
             for parts_of_each_relation in itertools.product(*parts_of_relations)
         ]
 
-    @staticmethod
     def alternative_parts(
-        *, template: ExchangeableDistributionTemplate, value: Any
+        self, *, template: ExchangeableDistributionTemplate, value: Any
     ) -> list[list[Match]]:
         """
         :param template: The fitted template of a relation.
         :param value: What the query assigns the relation.
-        :return: The alternative parts of the relation the value allows.
+        :return: The alternative parts of the relation the value allows; a relation
+            left open gets every part an underspecified pattern of its class.
         """
         if isinstance(value, AlternativeValues):
             return [list(parts) for parts in value.values]
-        return [list(value)]
+        if value is not ...:
+            return [list(value)]
+        return [
+            [
+                underspecified_pattern(pattern_type=part_class)
+                for part_class in part_classes
+            ]
+            for part_classes in template.part_classes_left_open(
+                class_circuit=self.relational_circuit.class_probabilistic_circuit,
+                limits=self.open_structure_limits,
+            )
+        ]
+
+    def set_density_log_constant(self, *, structure_query: Match) -> float:
+        """
+        :param structure_query: A query giving every relation its parts.
+        :return: The log of the constant the density of the parts of every set relation
+            gets.
+        """
+        return sum(
+            template.set_density_log_constant(
+                part_classes=[
+                    part._type_ for part in structure_query._kwargs_[relation_name]
+                ],
+                set_element_volume=self.set_element_volume,
+            )
+            for relation_name, template in self.relational_circuit.exchangeable_distribution_templates.items()
+        )
 
     def structure_log_weight(self, *, structure_query: Match) -> float:
         """

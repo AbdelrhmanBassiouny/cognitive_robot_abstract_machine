@@ -13,11 +13,13 @@ from __future__ import annotations
 
 import copy
 import itertools
+from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
 
 import numpy as np
 import pandas as pd
+from scipy.special import gammaln
 from typing_extensions import TYPE_CHECKING, Any, Callable, Hashable
 
 from krrood.class_diagrams.utils import common_base_class
@@ -37,6 +39,9 @@ from krrood.patterns.field_metadata import JSONMetadata
 
 if TYPE_CHECKING:
     from krrood.entity_query_language.query.match import Match
+    from krrood.probabilistic_models.probabilistic_circuit.relational.structure_mixture import (
+        OpenStructureLimits,
+    )
 from krrood.probabilistic_models.learning.structure.jpt.jpt import JointProbabilityTree
 from krrood.probabilistic_models.learning.learning_method import LearningMethod
 from krrood.probabilistic_models.learning.structure.jpt.variables import (
@@ -51,6 +56,7 @@ from krrood.probabilistic_models.probabilistic_circuit.relational.exceptions imp
     InstanceNotOfClassError,
     MixedCircuitTypesError,
     NoCommonSuperclassError,
+    OpenRelationNotCountedError,
     SeveralPartClassesError,
     UnknownExchangeablePartsError,
     UnknownPartClassError,
@@ -70,6 +76,7 @@ from krrood.probabilistic_models.probabilistic_circuit.relational.part_learning_
 from krrood.probabilistic_models.probabilistic_circuit.relational.template import (
     RelationalDistributionTemplate,
 )
+from krrood.random_events.interval import Interval
 from krrood.random_events.variable import Variable
 
 
@@ -208,6 +215,99 @@ class ExchangeableDistributionTemplate(RelationalDistributionTemplate):
         """
         return None
 
+    def part_classes_left_open(
+        self, *, class_circuit: GroundableCircuit, limits: OpenStructureLimits
+    ) -> list[tuple[type, ...]]:
+        """
+        :param class_circuit: The fitted circuit of the owner class, which models the
+            counts of the relation.
+        :param limits: How many structures to give.
+        :return: The classes of the parts of every structure the relation may have, most
+            probable first: the counts of every part class the class circuit gives a
+            probability, until the limits are reached.
+        :raises OpenRelationNotCountedError: If the class circuit does not model the
+            counts of the relation.
+        """
+        if not self.relation.counted_part_classes:
+            raise OpenRelationNotCountedError(
+                relation_name=self.relation.wrapped_field.name
+            )
+        variable_of_name = {
+            variable.name: variable for variable in class_circuit.variables
+        }
+        count_variables = [variable_of_name[name] for name in self.relation.count_names]
+        counts_in_support = {
+            counts
+            for simple_event in class_circuit.marginal(
+                count_variables
+            ).support.simple_sets
+            for counts in itertools.product(
+                *(
+                    self._integers_in(interval=simple_event[variable])
+                    for variable in count_variables
+                )
+            )
+        }
+        log_probabilities = {
+            counts: class_circuit.log_conditional(
+                dict(zip(count_variables, counts))
+            ).log_likelihood
+            for counts in counts_in_support
+        }
+        most_probable_first = sorted(
+            log_probabilities, key=log_probabilities.get, reverse=True
+        )
+        kept = limits.most_probable_kept(
+            probabilities=[
+                float(np.exp(log_probabilities[counts]))
+                for counts in most_probable_first
+            ]
+        )
+        return [
+            tuple(
+                part_class
+                for part_class, count in zip(self.relation.counted_part_classes, counts)
+                for _ in range(count)
+            )
+            for counts in most_probable_first[:kept]
+        ]
+
+    @staticmethod
+    def _integers_in(*, interval: Interval) -> list[int]:
+        """
+        :param interval: A bounded set of numbers.
+        :return: The integers in it, in ascending order.
+        """
+        return sorted(
+            {
+                integer
+                for simple_interval in interval.simple_sets
+                for integer in range(
+                    int(np.ceil(simple_interval.lower)),
+                    int(np.floor(simple_interval.upper)) + 1,
+                )
+            }
+        )
+
+    def set_density_log_constant(
+        self, *, part_classes: Sequence[type], set_element_volume: float
+    ) -> float:
+        """
+        :param part_classes: The concrete class of every part of the relation.
+        :param set_element_volume: The constant :math:`c` the density of a set of parts
+            is measured in, exactly ``1`` for parts of discrete features.
+        :return: The log of the constant the density of the parts as a set gets over
+            their density as a sequence, the product over the part classes of
+            :math:`m_k! c^{m_k}` for :math:`m_k` parts of class :math:`k`.
+        """
+        counts = Counter(part_classes).values()
+        return float(
+            sum(
+                gammaln(count + 1) + count * np.log(set_element_volume)
+                for count in counts
+            )
+        )
+
     def aggregation_statistic_values(self, *, instance: Any) -> dict[Variable, Any]:
         """
         :param instance: An object holding the relation, such as one constructed from a
@@ -310,6 +410,27 @@ class OrderedDistributionTemplate(ExchangeableDistributionTemplate):
         carries meaning: its log probability under :attr:`part_class_chain`.
         """
         return self.part_class_chain.log_probability(sequence=part_classes)
+
+    def part_classes_left_open(
+        self, *, class_circuit: GroundableCircuit, limits: OpenStructureLimits
+    ) -> list[tuple[type, ...]]:
+        """
+        Unlike :meth:`ExchangeableDistributionTemplate.part_classes_left_open`, the
+        structures are the most probable sequences of :attr:`part_class_chain`.
+        """
+        return self.part_class_chain.most_probable_sequences(
+            minimum_remaining_probability=limits.minimum_remaining_probability,
+            maximum_number_of_sequences=limits.maximum_number_of_structures,
+        )
+
+    def set_density_log_constant(
+        self, *, part_classes: Sequence[type], set_element_volume: float
+    ) -> float:
+        """
+        Unlike :meth:`ExchangeableDistributionTemplate.set_density_log_constant`, the
+        parts are a sequence, whose density gets no constant.
+        """
+        return 0.0
 
 
 @dataclass

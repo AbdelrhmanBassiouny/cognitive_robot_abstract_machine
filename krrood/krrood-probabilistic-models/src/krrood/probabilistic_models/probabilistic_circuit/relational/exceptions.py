@@ -479,3 +479,54 @@ class ImpossibleEvidenceError(ProbabilisticModelException):
 
     def suggest_correction(self) -> str:
         return "Condition the mixture on values its structures give a probability."
+
+
+@dataclass(kw_only=True)
+class OpenRelationNotCountedError(ProbabilisticModelException):
+    """
+    Raised when a query leaves a relation open whose counts of parts the class circuit
+    does not model, so it gives no structures for it.
+    """
+
+    relation_name: str
+    """
+    The name of the relation left open.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"The relation {self.relation_name} is left open, but the class circuit "
+            f"does not model the counts of its parts."
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "Give the relation its parts or alternatives of them with `one_of`, or fit "
+            "the circuit on an owner class that declares no aggregation statistics of "
+            "the relation, so its counts are modelled."
+        )
+
+
+@dataclass(kw_only=True)
+class OpenRelationNotGroundableError(ProbabilisticModelException):
+    """
+    Raised when a relation left open with ``...`` is grounded into one circuit, which
+    only a mixture over its structures can represent.
+    """
+
+    relation_name: str
+    """
+    The name of the relation left open.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"The relation {self.relation_name} is left open, which one grounded "
+            f"circuit cannot represent."
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "Ground the query with `StructureGrounding`, which gives a mixture over "
+            "the structures of the relation, or give the relation its parts."
+        )

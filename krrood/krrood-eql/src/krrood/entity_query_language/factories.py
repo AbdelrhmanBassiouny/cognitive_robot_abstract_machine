@@ -4,6 +4,7 @@ User interface (grammar & vocabulary) for entity query language.
 
 from __future__ import annotations
 
+import dataclasses
 import operator
 from dataclasses import dataclass
 from inspect import isclass
@@ -19,6 +20,7 @@ from typing_extensions import (
     TYPE_CHECKING,
     TypeVar,
     deprecated,
+    get_type_hints,
     overload,
 )
 
@@ -109,6 +111,25 @@ The possible types for conditions.
 """
 
 # %% Query Construction
+
+
+def underspecified_pattern(*, pattern_type: type) -> Match:
+    """
+    :param pattern_type: A dataclass.
+    :return: The pattern of the dataclass with every field left to be drawn, as ``...``,
+        except a field holding a dataclass, which gets that dataclass's own pattern.
+    """
+    hints = get_type_hints(pattern_type)
+    return a(pattern_type)(
+        **{
+            pattern_field.name: (
+                underspecified_pattern(pattern_type=hints[pattern_field.name])
+                if dataclasses.is_dataclass(hints[pattern_field.name])
+                else ...
+            )
+            for pattern_field in dataclasses.fields(pattern_type)
+        }
+    )
 
 
 def one_of(*values: Any) -> AlternativeValues:
