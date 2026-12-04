@@ -168,3 +168,141 @@ class CRAMLiveSessionSkill(Skill):
             SettingUpRules,
             PerformingStepsRules,
         ]
+
+
+# %% trial campaign when stuck
+
+
+class ProblemKindRules(Section):
+    """
+    How to tell whether failing trials need other numbers or another structure.
+    """
+
+    DECIDE_FIRST = (
+        "**Decide first whether it is a numbers problem or a structure problem.** "
+        "Before any campaign, read the failed trials and say which one it is, with "
+        "the evidence. Never start a structure campaign for what other values of the "
+        "existing parameters could fix"
+    )
+
+    NUMBERS_PROBLEM = (
+        "**A numbers problem** is one where some trials succeed, or the failures "
+        "change with the values of the parameters: the causal query of the "
+        "`TrialModel` ranks a parameter as a cause, or the failures miss by an "
+        "amount that shrinks as a parameter moves"
+    )
+
+    STRUCTURE_PROBLEM = (
+        "**A structure problem** is one where no values of the parameters help: "
+        "every trial fails at the same point, the causal query ranks no parameter, "
+        "and the reason the failures give is a step that is missing or comes in the "
+        "wrong order, such as a grasp attempted without approaching first"
+    )
+
+
+class NumbersCampaignRules(Section):
+    """
+    How a campaign over the values of the parameters runs.
+    """
+
+    BOUNDED_SPACE = (
+        "Describe the parameters in a `ParameterSpace` with bounds the developer "
+        "agrees to, and run a `TrialCampaign` with `pilot_trials` first, so a "
+        "campaign whose outcome never varies stops early"
+    )
+
+    SAME_STARTING_STATE = (
+        "Every trial of a campaign starts from the same saved starting state; keep "
+        "its `starting_state_id` with the trials, so a later campaign can be "
+        "compared on exactly that state"
+    )
+
+    DRAW_NEAR_SUCCESSES = (
+        "Once some trials succeed, draw the next ones near them with "
+        "`TrialModel.registry_near_successes` and report the success rate of each "
+        "round"
+    )
+
+
+class StructureCampaignRules(Section):
+    """
+    The outer loop of a campaign that tries which steps a trial takes.
+    """
+
+    DIAGNOSE_THE_FAILURES = (
+        "**Diagnose the failed trials.** Say at which step they fail and what the "
+        "world looked like there (what is near, which joint is at its limit, what "
+        "was not reached); that is the evidence for a new kind of step"
+    )
+
+    PROPOSE_A_STEP_CLASS = (
+        "**Propose a new kind of step.** A kind of step is a concrete subclass of "
+        "the trial's step class, with its parameters as fields; its bounds go into "
+        "`StructureSpace.step_conditions`. Name what the step does and why the "
+        "diagnosis asks for it"
+    )
+
+    ASK_BEFORE_ADDING = (
+        "**Ask the developer before adding it.** Show the step class, its "
+        "parameters and their bounds, and wait for approval; never add a kind of "
+        "step on your own"
+    )
+
+    RERUN_AND_COMPARE = (
+        "**Rerun on the same saved starting state and compare.** Run a "
+        "`TrialCampaign` whose parameter source is a `StructureThenParameters` over "
+        "the extended `StructureSpace`, from the `starting_state_id` of the failed "
+        "campaign, and compare the success rates of the two campaigns"
+    )
+
+    REPORT_THE_STRUCTURE = (
+        "**Report the structure that works.** Name the most probable structure of "
+        "the successful trials (`structures_given_success().most_probable_structure`) "
+        "and its success rate. If it does not beat the previous campaign, go back to "
+        "the diagnosis instead of adding more kinds of step"
+    )
+
+
+class TrialCampaignWhenStuckSkill(Skill):
+    """
+    Running a trial campaign when a behaviour keeps failing, over numbers or structure.
+    """
+
+    @classproperty
+    def path(cls) -> Path:
+        return Path(".claude/skills/trial-campaign-when-stuck/SKILL.md")
+
+    @classproperty
+    def description(cls) -> str:
+        return (
+            "Run a trial campaign when a robot behaviour, such as an action in a "
+            "RoboCasa kitchen, keeps failing: decide whether other parameter values "
+            "or other steps are needed, then try them from the same starting state. "
+            'Use when the developer says a behaviour is "stuck", asks for a '
+            "campaign, or asks which steps a plan is missing."
+        )
+
+    @classproperty
+    def allowed_tools(cls) -> list[AgentTool]:
+        return [AgentTool.BASH, AgentTool.READ, AgentTool.WRITE, AgentTool.EDIT]
+
+    @classproperty
+    def introduction(cls) -> str:
+        return (
+            "A behaviour keeps failing and trying it by hand stopped helping. You run "
+            "*trial campaigns*: many trials of the behaviour from one saved starting "
+            "state, each kept with its parameters, measurements and outcome, and a "
+            "model of them that says what made trials succeed.\n\n"
+            "The data structures live in krrood "
+            "(`krrood.parametrization.trials`: `TrialCampaign`, `ParameterSpace`, "
+            "`TrialModel`, and for steps `TrialWithSteps`, `StructureSpace` and "
+            "`StructureThenParameters`); read them in the codebase."
+        )
+
+    @classproperty
+    def sections(cls) -> list[type[Section]]:
+        return [
+            ProblemKindRules,
+            NumbersCampaignRules,
+            StructureCampaignRules,
+        ]
