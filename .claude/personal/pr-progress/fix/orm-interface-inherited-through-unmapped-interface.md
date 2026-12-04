@@ -5,6 +5,6 @@
 - Upstream cram2#1091: approved by tomsch420 ("Nesting is deep") and LucaKro ("tests are failing :c"), with no unresolved threads.
 - CI failures at 378ea604e8 are all the CI image missing the ROS packages `iai_objects` and `iai_kitchen`, not the ORM change. CI at 9ca7eb29bd: not checked (still running).
 
-## Next
-- Close #620 and cram2#1091 as superseded by cram2#1019. Closing the upstream one needs the user's explicit permission.
+## Next (#620 closed 2026-12-04 as superseded)
+- cram2#1091 left open, as the user chose: close it yourself or leave it to the maintainers.
 - Optional follow-up on `main`: tomsch420's "Nesting is deep" remark on `ORMatic._add_field_typed_interfaces_to_class_diagram`.
