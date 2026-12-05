@@ -257,7 +257,8 @@ class StructureCampaignRules(Section):
 
     REPORT_THE_STRUCTURE = (
         "**Report the structure that works.** Name the most probable structure of "
-        "the successful trials (`structures_given_success().most_probable_structure`) "
+        "the successful trials "
+        "(`structures_given_success().most_probable_structure()`) "
         "and its success rate. If it does not beat the previous campaign, go back to "
         "the diagnosis instead of adding more kinds of step"
     )
