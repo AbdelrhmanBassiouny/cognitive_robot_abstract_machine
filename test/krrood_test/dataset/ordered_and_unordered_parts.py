@@ -124,14 +124,34 @@ class Plate:
     """
 
 
-# %% making menus and plates
+# %% the menus of a restaurant, each with its courses in order
+
+
+@dataclass(kw_only=True)
+class Restaurant:
+    """
+    A restaurant whose number of seats grows with the number of menus it offers.
+    """
+
+    seats: float
+    """
+    The number of seats of the restaurant.
+    """
+
+    menus: list[Menu]
+    """
+    The menus the restaurant offers, in the order of its menu card.
+    """
+
+
+# %% making menus, plates and restaurants
 
 
 @dataclass(kw_only=True)
 class Kitchen:
     """
     Writes menus that serve a starter or not, then a main course, then a dessert or not,
-    and garnishes plates with herbs and flowers.
+    garnishes plates with herbs and flowers, and opens restaurants offering menus.
     """
 
     price_per_course: float = 10.0
@@ -142,6 +162,11 @@ class Kitchen:
     centimetres_per_garnish: float = 2.0
     """
     How much wider a plate is for every garnish on it, in centimetres.
+    """
+
+    seats_per_menu: float = 20.0
+    """
+    How many more seats a restaurant has for every menu it offers.
     """
 
     def menus(self, *, count: int, seed: int) -> list[Menu]:
@@ -224,3 +249,25 @@ class Kitchen:
                 )
             )
         return plates
+
+    def restaurants(self, *, count: int, seed: int) -> list[Restaurant]:
+        """
+        :param count: The number of restaurants.
+        :param seed: The seed of the random draws.
+        :return: Restaurants offering two or three menus of the kinds
+            :meth:`menus` writes.
+        """
+        generator = np.random.default_rng(seed)
+        restaurants = []
+        for index in range(count):
+            menus = self.menus(
+                count=2 + index % 2, seed=int(generator.integers(0, 2**31))
+            )
+            restaurants.append(
+                Restaurant(
+                    seats=self.seats_per_menu * len(menus)
+                    + float(generator.uniform(0.0, 5.0)),
+                    menus=menus,
+                )
+            )
+        return restaurants

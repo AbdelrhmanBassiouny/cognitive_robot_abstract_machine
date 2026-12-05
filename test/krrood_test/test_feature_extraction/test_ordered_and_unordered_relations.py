@@ -27,6 +27,7 @@ from ..dataset.ordered_and_unordered_parts import (
     Kitchen,
     MainCourse,
     Menu,
+    Restaurant,
     Starter,
 )
 
@@ -221,6 +222,39 @@ def test_grounding_conditions_on_the_successions_of_the_query(menu_circuit):
     ]
     samples = grounded.marginal([succession]).sample(50)
     assert set(samples[:, 0]) == {1}
+
+
+def test_a_nested_ordered_relation_grounds_with_its_successions(kitchen):
+    circuit = RelationalProbabilisticCircuit().fit(
+        instances=kitchen.restaurants(count=30, seed=0)
+    )
+    courses_relation = (
+        circuit.exchangeable_distribution_templates["menus"]
+        .template_of_part_class(part_class=Menu)
+        .exchangeable_distribution_templates["courses"]
+        .relation
+    )
+    query = a(Restaurant)(
+        seats=...,
+        menus=[
+            a(Menu)(
+                price=...,
+                courses=[
+                    a(Starter)(calories=...),
+                    a(MainCourse)(calories=..., portion=...),
+                ],
+            )
+        ],
+    )
+    query.resolve()
+    np.random.seed(0)
+    grounded = circuit.ground(query)
+    names = {variable.name for variable in grounded.variables}
+    assert grounded.is_valid()
+    assert {
+        f"Restaurant.menus[0].{name}"
+        for name in courses_relation.transition_count_names
+    } <= names
 
 
 # %% serialization and storage

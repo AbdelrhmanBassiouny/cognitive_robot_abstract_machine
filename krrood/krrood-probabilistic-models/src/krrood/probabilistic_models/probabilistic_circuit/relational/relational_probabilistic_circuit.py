@@ -426,9 +426,9 @@ class RelationalProbabilisticCircuit:
     ) -> pd.DataFrame:
         """
         One row per child object of ``part_class``: the parent's aggregation values,
-        then the child's features and the counts of its own parts. Attributes are named
-        by their access path, the child's statistics by the ``_name_`` the template
-        nested below uses.
+        then the child's features and the counts of its own parts and of their
+        successions. Attributes are named by their access path, the child's statistics
+        by the ``_name_`` the template nested below uses.
 
         :param instances: Training instances from which rows are generated.
         :param relation: The relation holding the child objects.
@@ -439,7 +439,7 @@ class RelationalProbabilisticCircuit:
         :param child_feature_extractor: Feature extractor built from the child
             instances.
         :param child_relations: The exchangeable relations of the child instances, whose
-            counts are columns of their own.
+            counts of part classes and of successions of them are columns of their own.
         :return: A dataframe with one row per child object across all instances.
         """
         rows = []
@@ -454,7 +454,10 @@ class RelationalProbabilisticCircuit:
                 child_counts = [
                     count
                     for child_relation in child_relations
-                    for count in child_relation.counts_in(instance=child).values()
+                    for count in (
+                        *child_relation.counts_in(instance=child).values(),
+                        *child_relation.transition_counts_in(instance=child).values(),
+                    )
                 ]
                 rows.append(aggregation_row + child_features + child_counts)
         child_aggregation_features = child_feature_extractor.aggregation_features
@@ -469,6 +472,7 @@ class RelationalProbabilisticCircuit:
             name
             for child_relation in child_relations
             for name in child_relation.count_names
+            + child_relation.transition_count_names
         ]
         return pd.DataFrame(columns=aggregation_names + child_column_names, data=rows)
 
