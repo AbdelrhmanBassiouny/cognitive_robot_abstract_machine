@@ -397,6 +397,6 @@ class StructureGrounding:
         variable_of_name = {
             variable.name: variable for variable in class_circuit.variables
         }
-        return class_circuit.log_conditional(
-            {variable_of_name[name]: count for name, count in counts.items()}
-        ).log_likelihood
+        return class_circuit.marginal_log_likelihood(
+            point={variable_of_name[name]: count for name, count in counts.items()}
+        )

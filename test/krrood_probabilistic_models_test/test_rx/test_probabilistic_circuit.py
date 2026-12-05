@@ -264,6 +264,83 @@ def test_probability_of_a_point_that_only_one_component_supports(
     )
 
 
+# %% likelihood of a partial point
+
+
+@pytest.mark.parametrize("point_value", [0.5, 1.5, 2.5])
+def test_marginal_log_likelihood_is_the_likelihood_conditioning_reports(
+    mixture_of_nested_squares, x, point_value
+):
+    assert mixture_of_nested_squares.marginal_log_likelihood(
+        point={x: point_value}
+    ) == pytest.approx(
+        mixture_of_nested_squares.log_conditional({x: point_value}).log_likelihood
+    )
+
+
+def test_marginal_log_likelihood_of_a_full_point_is_its_log_likelihood(
+    mixture_of_nested_squares, x, y
+):
+    assert mixture_of_nested_squares.marginal_log_likelihood(
+        point={x: 0.5, y: 1.5}
+    ) == pytest.approx(
+        mixture_of_nested_squares.log_likelihood(events=np.array([[0.5, 1.5]]))[0]
+    )
+
+
+def test_marginal_log_likelihood_leaves_the_circuit_unchanged(
+    mixture_of_nested_squares, x
+):
+    nodes_before = len(mixture_of_nested_squares.nodes())
+    mixture_of_nested_squares.marginal_log_likelihood(point={x: 1.5})
+    assert len(mixture_of_nested_squares.nodes()) == nodes_before
+    assert mixture_of_nested_squares.log_conditional(
+        {x: 0.5}
+    ).log_likelihood == pytest.approx(np.log(0.5 * 1 + 0.5 * 0.5))
+
+
+def test_conditioning_on_an_impossible_point_in_place_keeps_the_circuit(
+    mixture_of_nested_squares, x, y
+):
+    nodes_before = len(mixture_of_nested_squares.nodes())
+    assert not mixture_of_nested_squares.condition_on_point_in_place({x: 2.5})
+    assert len(mixture_of_nested_squares.nodes()) == nodes_before
+
+
+# %% a copy conditioned on a point and restricted to some variables
+
+
+def test_restricted_conditional_is_the_conditioned_marginal(
+    mixture_of_nested_squares, x, y
+):
+    expected = copy.deepcopy(mixture_of_nested_squares)
+    expected.condition_on_point_in_place({x: 1.5})
+    expected.restrict_to_variables_in_place([y])
+    restricted = mixture_of_nested_squares.restricted_conditional(
+        point={x: 1.5}, variables=[y]
+    )
+    event = SimpleEvent.from_data({y: closed(0.0, 1.0)}).as_composite_set()
+    assert list(restricted.variables) == [y]
+    assert restricted.probability(event) == pytest.approx(expected.probability(event))
+
+
+def test_restricted_conditional_leaves_the_circuit_unchanged(
+    mixture_of_nested_squares, x, y
+):
+    nodes_before = len(mixture_of_nested_squares.nodes())
+    mixture_of_nested_squares.restricted_conditional(point={x: 1.5}, variables=[y])
+    assert len(mixture_of_nested_squares.nodes()) == nodes_before
+
+
+def test_restricted_conditional_on_an_impossible_point_is_nothing(
+    mixture_of_nested_squares, x, y
+):
+    assert (
+        mixture_of_nested_squares.restricted_conditional(point={x: 2.5}, variables=[y])
+        is None
+    )
+
+
 # %% expectation of a subset of variables
 
 
