@@ -11,9 +11,14 @@ import pytest
 from krrood.entity_query_language.exceptions import AlternativeValuesResolved
 from krrood.entity_query_language.factories import a, one_of
 from krrood.entity_query_language.query.match import Match
+from krrood.probabilistic_models.learning.learning_method import LayeredLearning
+from krrood.probabilistic_models.learning.structure.jpt.jpt import JointProbabilityTree
 from krrood.probabilistic_models.probabilistic_circuit.relational.exceptions import (
     ImpossibleEvidenceError,
     NoPossibleStructureError,
+)
+from krrood.probabilistic_models.probabilistic_circuit.relational.part_learning_methods import (
+    PartLearningMethods,
 )
 from krrood.probabilistic_models.probabilistic_circuit.relational.relational_probabilistic_circuit import (
     RelationalProbabilisticCircuit,
@@ -46,6 +51,16 @@ def menu_circuit(kitchen: Kitchen) -> RelationalProbabilisticCircuit:
     return RelationalProbabilisticCircuit().fit(
         instances=kitchen.menus(count=40, seed=0)
     )
+
+
+@pytest.fixture
+def layered_menu_circuit(kitchen: Kitchen) -> RelationalProbabilisticCircuit:
+    return RelationalProbabilisticCircuit(
+        learning_method=LayeredLearning(JointProbabilityTree()),
+        part_learning_methods=PartLearningMethods(
+            LayeredLearning(JointProbabilityTree())
+        ),
+    ).fit(instances=kitchen.menus(count=40, seed=0))
 
 
 @pytest.fixture
@@ -124,6 +139,18 @@ def test_the_weights_of_an_unordered_relation_follow_the_counts(plate_circuit):
     assert mixture.probabilities == pytest.approx(
         count_probabilities / count_probabilities.sum()
     )
+
+
+def test_a_layered_circuit_weighs_the_structures_as_a_node_based_one(
+    menu_circuit, layered_menu_circuit, one_or_two_courses
+):
+    node_based = StructureGrounding(relational_circuit=menu_circuit).ground(
+        query=one_or_two_courses
+    )
+    layered = StructureGrounding(relational_circuit=layered_menu_circuit).ground(
+        query=one_or_two_courses
+    )
+    assert layered.probabilities == pytest.approx(node_based.probabilities)
 
 
 def test_each_structure_is_grounded_for_its_own_parts(menu_circuit, one_or_two_courses):

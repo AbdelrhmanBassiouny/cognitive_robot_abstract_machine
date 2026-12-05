@@ -1650,12 +1650,7 @@ class ProbabilisticCircuit(GroundableCircuit[Unit], SubclassJSONSerializer):
         result = copy.deepcopy(self)
         return result.log_conditional_in_place(point)
 
-    def marginal_log_likelihood(self, *, point: dict[Variable, Any]) -> float:
-        """
-        :param point: A value for some of the variables of the circuit.
-        :return: The log-likelihood of the point, with every other variable
-            marginalized out; the circuit is left unchanged.
-        """
+    def marginal_log_likelihood(self, *, point: PartialPointType) -> float:
         return self._marginal_log_likelihoods_of_units(point=point)[self.root.index]
 
     def _marginal_log_likelihoods_of_units(

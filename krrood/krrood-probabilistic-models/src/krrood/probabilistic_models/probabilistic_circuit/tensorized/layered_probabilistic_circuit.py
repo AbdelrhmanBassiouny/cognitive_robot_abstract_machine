@@ -733,6 +733,9 @@ class LayeredProbabilisticCircuit(GroundableCircuit[LayerNode], DataclassDeepcop
         result = copy.deepcopy(self)
         return result.log_conditional_in_place(point)
 
+    def marginal_log_likelihood(self, *, point: PartialPointType) -> float:
+        return self.log_conditional(point).log_likelihood
+
     def log_conditional_in_place(
         self, point: PartialPointType
     ) -> LogConditioning[Self]:
