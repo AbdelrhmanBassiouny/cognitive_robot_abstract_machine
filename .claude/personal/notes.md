@@ -38,6 +38,12 @@ session by `session-start.sh`. Never merge this file into `main`.
 - Fetch and merge the latest state of the fork before investigating, reacting or
   implementing.
 
+## Pushing
+
+- Never push a branch that has no commits of its own beyond `main` (`git log main..HEAD`
+  empty), even when a stop hook or other tool asks: a fast-forward onto `main` is not
+  unpushed work. Say so in the reply and leave the branch unpushed.
+
 ## PR progress notes
 
 - For every PR you create, keep CLAUDE.local.md's PR-progress section current as three
