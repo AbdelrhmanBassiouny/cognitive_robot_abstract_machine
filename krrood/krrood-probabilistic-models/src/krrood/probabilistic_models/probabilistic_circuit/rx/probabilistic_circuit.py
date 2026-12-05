@@ -1610,8 +1610,10 @@ class ProbabilisticCircuit(GroundableCircuit[Unit], SubclassJSONSerializer):
             erasing which branch a unit belonged to. Keeps that structure, at the cost
             of leaving the conditioned variables' point leaves in place.
         :return: The conditioned circuit, or ``None`` if the point has no probability,
-            and the point's log-likelihood.
+            and the point's log-likelihood; an empty point leaves the circuit as it is.
         """
+        if not point:
+            return LogConditioning(self, 0.0)
         root = self._condition_leaves_in_place(point)
         if root is None:
             return LogConditioning.impossible()

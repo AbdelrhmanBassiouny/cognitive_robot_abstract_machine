@@ -752,8 +752,11 @@ class LayeredProbabilisticCircuit(GroundableCircuit[LayerNode], DataclassDeepcop
         reattached as Dirac layers under a new product root.
 
         :param point: The partial point.
-        :return: This circuit and the log-density at the point.
+        :return: This circuit and the log-density at the point; an empty point leaves
+            the circuit as it is.
         """
+        if not point:
+            return LogConditioning(self, 0.0)
         with self.parameters_moved_to_host():
             query = StructuralQuery(self.variables)
             conditioned = self.root.log_conditional_of_point(

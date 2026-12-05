@@ -17,11 +17,15 @@ from krrood.entity_query_language.factories import (
     average,
     probability_of,
     set_of,
+    underspecified_pattern,
     variable,
 )
 from krrood.entity_query_language.query.match import Match
 from krrood.parametrization.feature_extraction.feature_extractor import FeatureExtractor
-from krrood.parametrization.model_registries import UniformPriorRegistry
+from krrood.parametrization.model_registries import (
+    RelationalCircuitRegistry,
+    UniformPriorRegistry,
+)
 from krrood.parametrization.parameterizer import UnderspecifiedParameters
 from krrood.parametrization.probabilistic_backend import ProbabilisticBackend
 from krrood.parametrization.trials.campaigns import TrialCampaign
@@ -999,6 +1003,35 @@ def test_an_open_list_of_steps_is_no_longer_than_the_steps_of_any_trial(
     assert max(len(sequence) for sequence in sequences) == max(
         len(trial.steps) for trial in explored_throws
     )
+
+
+def test_a_statement_of_a_grounded_shape_is_drawn_from_a_copy_of_its_circuit(
+    explored_throws, monkeypatch
+):
+    circuit = ModelOfThrowsWithSteps(trials=explored_throws).circuit
+
+    def statement() -> Match[ThrowWithSteps]:
+        return underspecified_pattern(
+            pattern_type=ThrowWithSteps,
+            stated_values={"steps": [underspecified_pattern(pattern_type=Release)]},
+        )
+
+    grounded_statement = statement()
+    grounded_statement.resolve()
+    grounded = circuit.ground(grounded_statement)
+    names_before = [variable.name for variable in grounded.variables]
+    registry = RelationalCircuitRegistry(
+        relational_probabilistic_circuit=circuit,
+        grounded_circuits={circuit.query_shape(query=grounded_statement): grounded},
+    )
+    monkeypatch.setattr(circuit, "ground", lambda *_: pytest.fail("grounded again"))
+    drawn = list(
+        statement()
+        .limit(n=5)
+        .evaluate(backend=ProbabilisticBackend(model_registry=registry))
+    )
+    assert [len(trial.steps) for trial in drawn] == [1] * 5
+    assert [variable.name for variable in grounded.variables] == names_before
 
 
 def success_rate_of(*, parameters: list[ThrowParametersWithSteps]) -> float:

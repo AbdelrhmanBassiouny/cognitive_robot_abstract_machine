@@ -305,14 +305,22 @@ class StructureThenParameters(
         steps_name = variable(
             self.trial_model.trial_type, domain=[]
         ).steps._attribute_name_
+        structures = self.structures_given_success()
         drawn_structures = Counter(
             tuple(structure.part_classes(relation_name=steps_name))
-            for structure in self.structures_given_success().sample_structures(
+            for structure in structures.sample_structures(
                 number_of_samples=number_of_draws, generator=generator
             )
         )
+        circuit_of_successes = self.trial_model.circuit_of_successes
         registry = RelationalCircuitRegistry(
-            relational_probabilistic_circuit=self.trial_model.circuit_of_successes
+            relational_probabilistic_circuit=circuit_of_successes,
+            grounded_circuits={
+                circuit_of_successes.query_shape(query=structure.query): (
+                    structure.circuit
+                )
+                for structure in structures.structures
+            },
         )
         return [
             self.structure_space.parameters_with_steps_type(
@@ -329,8 +337,9 @@ class StructureThenParameters(
     ) -> Match[TrialWithSteps]:
         """
         :param structure: The kind of every step, in order.
-        :return: The statement of a successful trial with steps of these kinds, every
-            other value left to be drawn.
+        :return: The statement of a trial with steps of these kinds, every other value
+            left to be drawn; drawn from the model of the successful trials, the trial
+            succeeds without the statement saying so.
         """
         trial = variable(self.trial_model.trial_type, domain=[])
         return underspecified_pattern(
@@ -339,7 +348,6 @@ class StructureThenParameters(
                 trial.steps._attribute_name_: [
                     underspecified_pattern(pattern_type=step_class)
                     for step_class in structure
-                ],
-                trial.succeeded._attribute_name_: True,
+                ]
             },
         )

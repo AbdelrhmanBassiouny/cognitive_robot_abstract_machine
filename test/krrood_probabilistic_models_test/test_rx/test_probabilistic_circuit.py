@@ -171,6 +171,14 @@ def uniform_and_dirac_delta(x) -> ProbabilisticCircuit:
     return circuit
 
 
+def test_conditioning_on_no_value_leaves_the_circuit_as_it_is(uniform_and_dirac_delta):
+    root = uniform_and_dirac_delta.root
+    conditioning = uniform_and_dirac_delta.log_conditional_in_place({})
+    assert conditioning.log_likelihood == 0.0
+    assert conditioning.distribution is uniform_and_dirac_delta
+    assert uniform_and_dirac_delta.root is root
+
+
 def test_truncation_to_the_whole_support_keeps_all_mass(uniform_and_dirac_delta, x):
     event = SimpleEvent.from_data({x: closed(0.0, 1.0)}).as_composite_set()
     probability = uniform_and_dirac_delta.truncated(event).probability

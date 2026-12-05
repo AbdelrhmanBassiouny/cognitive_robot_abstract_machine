@@ -4,8 +4,11 @@ Registries that provide the probabilistic model of each parametrized class.
 
 from __future__ import annotations
 
+import copy
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+
+from typing_extensions import Hashable
 
 from krrood.parametrization.exceptions import (
     RelationalCircuitRegistryRequiresMatch,
@@ -145,6 +148,13 @@ class RelationalCircuitRegistry(ModelRegistry):
     :class:`~krrood.probabilistic_models.probabilistic_circuit.relational.relational_probabilistic_circuit.GroundingMode`.
     """
 
+    grounded_circuits: dict[Hashable, GroundableCircuit] = field(default_factory=dict)
+    """
+    Circuits already grounded with :attr:`grounding_mode`, keyed by the query shape they
+    were grounded for; a statement of one of these shapes is answered with a copy of its
+    circuit instead of a new grounding.
+    """
+
     def get_model(self, *, parameters: ModelQueryParameters) -> ProbabilisticModel:
         if not isinstance(parameters, UnderspecifiedParameters):
             raise RelationalCircuitRegistryRequiresMatch(parameters=parameters)
@@ -163,8 +173,17 @@ class RelationalCircuitRegistry(ModelRegistry):
         :param parameters: The parameters extracted from the queried statement.
         :return: The grounded, renamed circuit.
         """
-        grounded = self.relational_probabilistic_circuit.ground(
-            parameters.statement, self.grounding_mode
+        already_grounded = self.grounded_circuits.get(
+            self.relational_probabilistic_circuit.query_shape(
+                query=parameters.statement
+            )
+        )
+        grounded = (
+            self.relational_probabilistic_circuit.ground(
+                parameters.statement, self.grounding_mode
+            )
+            if already_grounded is None
+            else copy.deepcopy(already_grounded)
         )
         class_prefix = self.relational_probabilistic_circuit.class_.__name__
         rename_map = {}
