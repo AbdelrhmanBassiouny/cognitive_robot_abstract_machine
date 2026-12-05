@@ -1,1 +1,410 @@
-{"request_identifier": "f636c04b82428db1", "upstream_pull_requests": {"fork": "AbdelrhmanBassiouny/cognitive_robot_abstract_machine", "pull_request_by_branch": {"fix/eql-resolved-nested-pattern": 925, "ccr-b32c8432-18ncpi": 922, "D-core-corner-case": 921, "claude/keen-feynman-4xcf4m": 904, "claude/ecstatic-knuth-curscv": 804}}}
+{
+  "request_identifier": "a30988d44bdfcd74",
+  "error": null,
+  "responses": [
+    {
+      "query": "bd6202beca1b5638",
+      "variables": {
+        "owner": "cram2",
+        "name": "cognitive_robot_abstract_machine",
+        "number": 1154,
+        "threadCursor": null,
+        "reviewCursor": null
+      },
+      "data": {
+        "repository": {
+          "pullRequest": {
+            "number": 1154,
+            "title": "Abstract class properties enforced",
+            "url": "https://github.com/cram2/cognitive_robot_abstract_machine/pull/1154",
+            "commits": {
+              "nodes": [
+                {
+                  "commit": {
+                    "statusCheckRollup": {
+                      "state": "PENDING",
+                      "contexts": {
+                        "nodes": [
+                          {
+                            "__typename": "CheckRun",
+                            "name": "to-lowercase",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443085994/job/145425585466"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "to-lowercase",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443086315/job/145626165869"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "to-lowercase",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443085940/job/145425585500"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "find-api-breaks",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443086134/job/145425585296"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "krrood-core on ubuntu-latest",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443085926/job/145425586501"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "krrood-serialization on ubuntu-latest",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443085926/job/145425586647"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "krrood-code-generation on ubuntu-latest",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443085926/job/145425586440"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "krrood-symbolic-math on ubuntu-latest",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443085926/job/145425586001"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "krrood-rustworkx-utils on ubuntu-latest",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443085926/job/145425586500"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "krrood-eql on ubuntu-latest",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443085926/job/145425586790"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "krrood-planning on ubuntu-latest",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443085926/job/145425586568"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "krrood-ormatic on ubuntu-latest",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443085926/job/145425586652"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "krrood-probabilistic on ubuntu-latest",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443085926/job/145425586622"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "krrood-rdr on ubuntu-latest",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443085926/job/145425586432"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "krrood-ontomatic on ubuntu-latest",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443085926/job/145425586920"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "krrood-development-tools on ubuntu-latest",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443085926/job/145425586843"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "krrood-random-events on ubuntu-latest",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443085926/job/145425586518"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "krrood-probabilistic-models on ubuntu-latest",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443085926/job/145425586757"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "krrood-core on windows-latest",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443085926/job/145425586728"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "krrood-serialization on windows-latest",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443085926/job/145425586659"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "krrood-code-generation on windows-latest",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443085926/job/145425586794"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "krrood-symbolic-math on windows-latest",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443085926/job/145425586777"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "krrood-rustworkx-utils on windows-latest",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443085926/job/145425586839"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "krrood-eql on windows-latest",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443085926/job/145425586541"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "krrood-planning on windows-latest",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443085926/job/145425586569"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "krrood-ormatic on windows-latest",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443085926/job/145425586620"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "krrood-probabilistic on windows-latest",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443085926/job/145425586516"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "krrood-rdr on windows-latest",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443085926/job/145425586866"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "krrood-ontomatic on windows-latest",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443085926/job/145425586720"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "krrood-development-tools on windows-latest",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443085926/job/145425586624"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "krrood-random-events on windows-latest",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443085926/job/145425586810"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "krrood-probabilistic-models on windows-latest",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443085926/job/145425586520"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "build-docs (krrood, doc, krrood-doc, false) / build",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443085994/job/145425637250"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "select_test_jobs",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443086315/job/145626126875"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "run_examples_and_demos",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443085940/job/145425632618"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "build-docs (coraplex, doc/source, coraplex-doc, true) / build",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443085994/job/145425637133"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "build-docs (semantic_digital_twin, doc, semantic-digital-twin-doc, true) / build",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443085994/job/145425637225"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "build-docs (krrood/krrood-probabilistic-models, doc, probabilistic-model-doc, false) / build",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443085994/job/145425637292"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "build-docs (krrood/krrood-random-events, doc, random-events-doc, false) / build",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443085994/job/145425637710"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "build-docs (giskardpy, doc, giskardpy-doc, true) / build",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443085994/job/145425637115"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "build-docs (cramph, doc, cramph-doc, false) / build",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443085994/job/145425637237"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "build-docs (domain_models/krrood_spatial_math, doc, krrood-spatial-math-doc, false) / build",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443085994/job/145425637428"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "deploy-all-docs",
+                            "conclusion": "SKIPPED",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443085994/job/145437703991"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "check_generated_orm_interfaces_are_untracked",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443086315/job/145626155108"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "test_each_lib (coraplex, [\"coraplex\"], {\"coraplex\": [\"test/coraplex_test\"]}, false) / test",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443086315/job/145626159192"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "test_each_lib (giskardpy, [\"giskardpy\"], {\"giskardpy\": [\"test/giskardpy_test\"]}, false) / test",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443086315/job/145626156801"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "test_each_lib (cramph, [\"cramph\"], {\"cramph\": [\"test/cramph_test\"]}, false) / test",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443086315/job/145626127691"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "test_each_lib (semantic_digital_twin, [\"semantic_digital_twin\"], {\"semantic_digital_twin\": [\"test... / test",
+                            "conclusion": null,
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443086315/job/145626126745"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "test_each_lib (robokudo, [\"robokudo\"], {\"robokudo\": [\"test/robokudo_test\"]}, false) / test",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443086315/job/145626127500"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "test_each_lib (experiments, [\"experiments\"], {\"experiments\": [\"test/experiments_test\"]}, false) / test",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443086315/job/145626128122"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "test_each_lib (segmind, [\"segmind\"], {\"segmind\": [\"test/segmind_test\"]}, false) / test",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443086315/job/145626127448"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "test_each_lib (cramployer, [\"cramployer\"], {\"cramployer\": [\"test/cramployer_test\"]}, false) / test",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443086315/job/145626127671"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "test_each_lib (krrood_probabilistic_models, [\"krrood_probabilistic_models\"], {\"krrood_probabilist... / test",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443086315/job/145626127458"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "test_each_lib (krrood, [\"krrood\", \"krrood-core\", \"krrood-serialization\", \"krrood-code-generation\"... / test",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443086315/job/145626167809"
+                          },
+                          {
+                            "__typename": "CheckRun",
+                            "name": "test_each_lib (small_packages, [\"physics_simulators\", \"krrood_spatial_math\", \"krrood_compute_reso... / test",
+                            "conclusion": "SUCCESS",
+                            "detailsUrl": "https://github.com/cram2/cognitive_robot_abstract_machine/actions/runs/47443086315/job/145626153988"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "reviews": {
+              "pageInfo": {
+                "hasNextPage": false,
+                "endCursor": "Y3Vyc29yOnYyOpO0MjAyNi0xMi0wNVQwOTozMDoxMVq0MjAyNi0xMi0wNVQwOTozMDoxMVrPAAAAAXGrnOA="
+              },
+              "nodes": [
+                {
+                  "author": {
+                    "login": "LucaKro"
+                  },
+                  "state": "APPROVED",
+                  "body": "",
+                  "submittedAt": "2026-12-04T23:05:08Z"
+                },
+                {
+                  "author": {
+                    "login": "tomsch420"
+                  },
+                  "state": "APPROVED",
+                  "body": "",
+                  "submittedAt": "2026-12-05T09:14:35Z"
+                },
+                {
+                  "author": {
+                    "login": "davidprueser"
+                  },
+                  "state": "APPROVED",
+                  "body": "",
+                  "submittedAt": "2026-12-05T09:30:11Z"
+                }
+              ]
+            },
+            "reviewThreads": {
+              "pageInfo": {
+                "hasNextPage": false,
+                "endCursor": null
+              },
+              "nodes": []
+            }
+          }
+        }
+      }
+    }
+  ],
+  "job_logs": []
+}
