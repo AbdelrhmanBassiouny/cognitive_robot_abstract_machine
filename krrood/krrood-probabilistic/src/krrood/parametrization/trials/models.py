@@ -24,13 +24,19 @@ from krrood.probabilistic_models.learning.structure.jpt.jpt import JointProbabil
 from krrood.probabilistic_models.learning.structure.jpt.variables import (
     infer_variables_from_dataframe,
 )
-from krrood.probabilistic_models.learning.learning_method import LearningMethod
+from krrood.probabilistic_models.learning.learning_method import (
+    LayeredLearning,
+    LearningMethod,
+)
 from krrood.probabilistic_models.learning.structure.row_kernel_mixture import (
     RowKernelMixture,
 )
 from krrood.probabilistic_models.probabilistic_circuit.causal.causal_circuit import (
     CausalCircuit,
     MarginalDeterminismTreeNode,
+)
+from krrood.probabilistic_models.probabilistic_circuit.relational.part_learning_methods import (
+    PartLearningMethods,
 )
 from krrood.probabilistic_models.probabilistic_circuit.relational.relational_probabilistic_circuit import (
     RelationalProbabilisticCircuit,
@@ -70,11 +76,23 @@ class TrialModel(Generic[TrialTypeVar], SubClassSafeGeneric):
     """
 
     learning_method: LearningMethod = field(
-        default_factory=lambda: JointProbabilityTree(minimum_samples_per_leaf=20)
+        default_factory=lambda: LayeredLearning(
+            JointProbabilityTree(minimum_samples_per_leaf=20), folds_layers=True
+        )
     )
     """
     What the joint model is fitted with; leaves of at least 20 trials keep a success
     probability from resting on a handful of trials.
+    """
+
+    part_learning_methods: PartLearningMethods = field(
+        default_factory=lambda: PartLearningMethods(
+            LayeredLearning(JointProbabilityTree(), folds_layers=True)
+        )
+    )
+    """
+    What the parts of the trials, such as their steps, are fitted with; each fits the
+    same type of circuit as :attr:`learning_method`.
     """
 
     structure_learner: CausalStructureLearner = field(
@@ -117,11 +135,13 @@ class TrialModel(Generic[TrialTypeVar], SubClassSafeGeneric):
     ) -> RelationalProbabilisticCircuit:
         """
         :param trials: Trials of :attr:`trial_type`.
-        :return: The joint model of every feature of the trials, fitted with a copy of
-            :attr:`learning_method`, which itself stays unfitted.
+        :return: The joint model of every feature of the trials, fitted with copies of
+            :attr:`learning_method` and :attr:`part_learning_methods`, which themselves
+            stay unfitted.
         """
         return RelationalProbabilisticCircuit(
-            learning_method=copy.deepcopy(self.learning_method)
+            learning_method=copy.deepcopy(self.learning_method),
+            part_learning_methods=copy.deepcopy(self.part_learning_methods),
         ).fit(instances=trials, class_=self.trial_type)
 
     @cached_property

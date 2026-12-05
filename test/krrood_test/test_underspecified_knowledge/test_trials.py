@@ -38,6 +38,9 @@ from krrood.parametrization.trials.records import InformedField
 from krrood.parametrization.trials.structure_campaigns import StructureThenParameters
 from krrood_compute_resources.exceptions import NotEnoughMemoryForWorkers
 from krrood_compute_resources.workers import WorkerPool
+from krrood.probabilistic_models.probabilistic_circuit.relational.structure_mixture import (
+    OpenStructureLimits,
+)
 from ..dataset.throwing_trials import (
     Court,
     CourtRecipe,
@@ -924,13 +927,23 @@ def test_the_structures_are_every_sequence_of_kinds_up_to_the_maximum():
     ]
 
 
+def test_parameters_drawn_for_several_structures_follow_each_in_order():
+    space = ThrowStructureSpace()
+    structures = [(WindUp, Release), (Release,), (WindUp, WindUp, Release)]
+    np.random.seed(0)
+    drawn = space.drawn_parameters(
+        structures=structures, model_registry=UniformPriorRegistry()
+    )
+    assert [tuple(type(step) for step in parameters.steps) for parameters in drawn] == (
+        structures
+    )
+
+
 def test_parameters_drawn_for_a_structure_lie_within_its_bounds():
     space = ThrowStructureSpace()
     np.random.seed(0)
     drawn = space.drawn_parameters(
-        structure=(WindUp, Release),
-        number_of_draws=20,
-        model_registry=UniformPriorRegistry(),
+        structures=[(WindUp, Release)] * 20, model_registry=UniformPriorRegistry()
     )
     assert len(drawn) == 20
     for parameters in drawn:
@@ -971,6 +984,21 @@ def explored_throws() -> list[ThrowWithSteps]:
         performer.perform(parameters=parameters)
         for parameters in source.parameters_to_try()
     ]
+
+
+def test_an_open_list_of_steps_is_no_longer_than_the_steps_of_any_trial(
+    explored_throws,
+):
+    circuit = ModelOfThrowsWithSteps(trials=explored_throws).circuit
+    sequences = circuit.exchangeable_distribution_templates[
+        "steps"
+    ].part_classes_left_open(
+        class_circuit=circuit.class_probabilistic_circuit,
+        limits=OpenStructureLimits(),
+    )
+    assert max(len(sequence) for sequence in sequences) == max(
+        len(trial.steps) for trial in explored_throws
+    )
 
 
 def success_rate_of(*, parameters: list[ThrowParametersWithSteps]) -> float:

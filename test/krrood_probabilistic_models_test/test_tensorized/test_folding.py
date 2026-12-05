@@ -9,6 +9,7 @@ from __future__ import annotations
 import jax
 import jax.numpy as jnp
 import numpy as np
+import pandas as pd
 import pytest
 from krrood.random_events.interval import closed
 from krrood.random_events.product_algebra import SimpleEvent, VariableMap
@@ -16,6 +17,8 @@ from krrood.random_events.set import Set
 from krrood.random_events.variable import Continuous, Symbolic
 from sortedcontainers import SortedSet
 
+from krrood.probabilistic_models.learning.learning_method import LayeredLearning
+from krrood.probabilistic_models.learning.structure.jpt.jpt import JointProbabilityTree
 from krrood.probabilistic_models.learning.structure.hidden_chow_liu_tree.hidden_chow_liu_tree import (
     HiddenChowLiuTree,
 )
@@ -330,4 +333,25 @@ def test_folded_samples_follow_the_circuit(circuit):
     )
     np.testing.assert_allclose(
         samples[:, columns].mean(axis=0), [means[v] for v in continuous], atol=0.1
+    )
+
+
+# %% folding while learning
+
+
+def test_a_learning_method_that_folds_gives_the_likelihoods_of_one_that_does_not():
+    generator = np.random.default_rng(0)
+    data = pd.DataFrame(
+        {"x": generator.normal(size=200), "y": generator.normal(size=200)}
+    )
+    unfolded = LayeredLearning(JointProbabilityTree(minimum_samples_per_leaf=20)).fit(
+        data
+    )
+    folded = LayeredLearning(
+        JointProbabilityTree(minimum_samples_per_leaf=20), folds_layers=True
+    ).fit(data)
+    samples = data[[variable.name for variable in unfolded.variables]].to_numpy()
+    assert len(folded.layers) < len(unfolded.layers)
+    np.testing.assert_allclose(
+        folded.log_likelihood(events=samples), unfolded.log_likelihood(events=samples)
     )

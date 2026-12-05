@@ -228,30 +228,15 @@ class ExchangeableDistributionTemplate(RelationalDistributionTemplate):
         :raises OpenRelationNotCountedError: If the class circuit does not model the
             counts of the relation.
         """
-        if not self.relation.counted_part_classes:
-            raise OpenRelationNotCountedError(
-                relation_name=self.relation.wrapped_field.name
-            )
         variable_of_name = {
             variable.name: variable for variable in class_circuit.variables
         }
         count_variables = [variable_of_name[name] for name in self.relation.count_names]
-        counts_in_support = {
-            counts
-            for simple_event in class_circuit.marginal(
-                count_variables
-            ).support.simple_sets
-            for counts in itertools.product(
-                *(
-                    self._integers_in(interval=simple_event[variable])
-                    for variable in count_variables
-                )
-            )
-        }
+        counts_in_support = self.counts_in_support(class_circuit=class_circuit)
         log_probabilities = {
-            counts: class_circuit.log_conditional(
-                dict(zip(count_variables, counts))
-            ).log_likelihood
+            counts: class_circuit.marginal_log_likelihood(
+                point=dict(zip(count_variables, counts))
+            )
             for counts in counts_in_support
         }
         most_probable_first = sorted(
@@ -271,6 +256,38 @@ class ExchangeableDistributionTemplate(RelationalDistributionTemplate):
             )
             for counts in most_probable_first[:kept]
         ]
+
+    def counts_in_support(
+        self, *, class_circuit: GroundableCircuit
+    ) -> set[tuple[int, ...]]:
+        """
+        :param class_circuit: The fitted circuit of the owner class, which models the
+            counts of the relation.
+        :return: The numbers of parts of every counted class, in the order of the
+            relation's counted part classes, that the class circuit's support allows.
+        :raises OpenRelationNotCountedError: If the class circuit does not model the
+            counts of the relation.
+        """
+        if not self.relation.counted_part_classes:
+            raise OpenRelationNotCountedError(
+                relation_name=self.relation.wrapped_field.name
+            )
+        variable_of_name = {
+            variable.name: variable for variable in class_circuit.variables
+        }
+        count_variables = [variable_of_name[name] for name in self.relation.count_names]
+        return {
+            counts
+            for simple_event in class_circuit.marginal(
+                count_variables
+            ).support.simple_sets
+            for counts in itertools.product(
+                *(
+                    self._integers_in(interval=simple_event[variable])
+                    for variable in count_variables
+                )
+            )
+        }
 
     @staticmethod
     def _integers_in(*, interval: Interval) -> list[int]:
@@ -416,12 +433,25 @@ class OrderedDistributionTemplate(ExchangeableDistributionTemplate):
     ) -> list[tuple[type, ...]]:
         """
         Unlike :meth:`ExchangeableDistributionTemplate.part_classes_left_open`, the
-        structures are the most probable sequences of :attr:`part_class_chain`.
+        structures are the most probable sequences of :attr:`part_class_chain` whose
+        counts of every class the class circuit allows, if it models them.
         """
-        return self.part_class_chain.most_probable_sequences(
+        sequences = self.part_class_chain.most_probable_sequences(
             minimum_remaining_probability=limits.minimum_remaining_probability,
             maximum_number_of_sequences=limits.maximum_number_of_structures,
         )
+        if not self.relation.counted_part_classes:
+            return sequences
+        counts_in_support = self.counts_in_support(class_circuit=class_circuit)
+        return [
+            sequence
+            for sequence in sequences
+            if tuple(
+                sequence.count(part_class)
+                for part_class in self.relation.counted_part_classes
+            )
+            in counts_in_support
+        ]
 
     def set_density_log_constant(
         self, *, part_classes: Sequence[type], set_element_volume: float

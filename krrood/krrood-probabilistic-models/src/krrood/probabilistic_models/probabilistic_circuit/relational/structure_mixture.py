@@ -378,6 +378,8 @@ class StructureGrounding:
         counts_log_probability = self.counts_log_probability(counts=all_counts)
         if counts_log_probability == -np.inf or -np.inf in order_log_probabilities:
             return -np.inf
+        if ordered_counts == all_counts:
+            return sum(order_log_probabilities)
         return (
             counts_log_probability
             - self.counts_log_probability(counts=ordered_counts)
