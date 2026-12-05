@@ -97,9 +97,7 @@ class TrialModel(Generic[TrialTypeVar], SubClassSafeGeneric):
         """
         The joint model of every feature of the trials.
         """
-        return RelationalProbabilisticCircuit(
-            self.trial_type, learning_method=self.learning_method
-        ).fit(instances=self.trials)
+        return self.fit_circuit(trials=self.trials)
 
     @cached_property
     def circuit_of_successes(self) -> RelationalProbabilisticCircuit:
@@ -112,9 +110,19 @@ class TrialModel(Generic[TrialTypeVar], SubClassSafeGeneric):
         successful = [trial for trial in self.trials if trial.succeeded]
         if not successful:
             raise NoSuccessfulTrials(number_of_trials=len(self.trials))
+        return self.fit_circuit(trials=successful)
+
+    def fit_circuit(
+        self, *, trials: list[TrialTypeVar]
+    ) -> RelationalProbabilisticCircuit:
+        """
+        :param trials: Trials of :attr:`trial_type`.
+        :return: The joint model of every feature of the trials, fitted with a copy of
+            :attr:`learning_method`, which itself stays unfitted.
+        """
         return RelationalProbabilisticCircuit(
-            self.trial_type, learning_method=copy.deepcopy(self.learning_method)
-        ).fit(instances=successful)
+            learning_method=copy.deepcopy(self.learning_method)
+        ).fit(instances=trials, class_=self.trial_type)
 
     @cached_property
     def registry(self) -> DictRegistry:
