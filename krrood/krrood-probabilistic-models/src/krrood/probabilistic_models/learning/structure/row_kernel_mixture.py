@@ -15,6 +15,7 @@ from typing_extensions import Any, Iterable
 from krrood.patterns.called_positionally import called_positionally
 from krrood.probabilistic_models.distributions.binomial import BinomialDistribution
 from krrood.probabilistic_models.distributions.distributions import (
+    DiracDeltaDistribution,
     SymbolicDistribution,
     UnivariateDistribution,
 )
@@ -105,9 +106,15 @@ class RowKernelMixture(LearningMethod):
             deviation.
         :param value: The row's value of the variable.
         :param bandwidth: The width of the kernel, as in :attr:`bandwidth`.
-        :return: The kernel of the variable centred on the value.
+        :return: The kernel of the variable centred on the value; all of its probability
+            on the value for a continuous variable that does not vary.
         """
         variable = annotated_variable.variable
+        if (
+            isinstance(variable, Continuous)
+            and annotated_variable.standard_deviation == 0
+        ):
+            return DiracDeltaDistribution(variable=variable, location=float(value))
         if isinstance(variable, Continuous):
             return GaussianDistribution(
                 variable=variable,

@@ -23,3 +23,21 @@ def test_bounds_bound_to_a_type_store_corners_of_that_type():
 
     lower_field, upper_field = fields(IntegerBounds)
     assert (lower_field.type, upper_field.type) == (int, int)
+
+
+# %% positions within the region
+
+
+def test_a_share_of_the_region_is_the_point_that_far_from_the_lower_corner():
+    assert Bounds(lower=2.0, upper=6.0).interpolated(share=0.25) == 3.0
+
+
+def test_the_share_of_a_point_is_how_far_it_is_from_the_lower_corner():
+    assert Bounds(lower=2.0, upper=6.0).share_along_region(value=3.0) == 0.25
+
+
+def test_the_share_of_an_interpolated_point_is_the_share_it_was_interpolated_at():
+    bounds = Bounds(lower=-1.5, upper=0.5)
+    assert bounds.share_along_region(
+        value=bounds.interpolated(share=0.7)
+    ) == pytest.approx(0.7)
