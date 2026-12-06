@@ -265,6 +265,28 @@ def test_the_chain_enumerates_only_sequences_of_an_allowed_number_of_parts(
     ) == [sequence for sequence in every_sequence if len(sequence) == 2]
 
 
+def test_the_chain_enumerates_no_sequence_of_parts_when_none_is_allowed(menu_circuit):
+    chain = menu_circuit.exchangeable_distribution_templates["courses"].part_class_chain
+    assert (
+        chain.most_probable_sequences(
+            minimum_remaining_probability=0.0,
+            maximum_number_of_sequences=10,
+            minimum_number_of_parts=1,
+            maximum_number_of_parts=0,
+        )
+        == []
+    )
+
+
+def test_the_chain_enumerates_only_the_empty_sequence_for_no_parts(menu_circuit):
+    chain = menu_circuit.exchangeable_distribution_templates["courses"].part_class_chain
+    assert chain.most_probable_sequences(
+        minimum_remaining_probability=0.0,
+        maximum_number_of_sequences=10,
+        maximum_number_of_parts=0,
+    ) == ([()] if chain.empty_probability > 0.0 else [])
+
+
 def test_the_probability_of_a_number_of_parts_is_that_of_its_sequences(menu_circuit):
     chain = menu_circuit.exchangeable_distribution_templates["courses"].part_class_chain
     probabilities = chain.number_of_parts_probabilities(maximum_number_of_parts=3)

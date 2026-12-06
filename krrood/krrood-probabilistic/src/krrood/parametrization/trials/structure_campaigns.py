@@ -168,10 +168,10 @@ class StructureSpace(Generic[ParametersWithStepsTypeVar], SubClassSafeGeneric, A
         :param step_class: A concrete kind of step.
         :param number_of_steps: How many steps of that kind to draw.
         :param backend: Answers :meth:`step_statement`.
-        :return: The drawn steps; a kind of step without parameters has nothing to
-            draw, so its steps are created.
+        :return: The drawn steps; a kind of step without parameters, fields set when it
+            is created, has nothing to draw, so its steps are created.
         """
-        if not dataclasses.fields(step_class):
+        if not any(step_field.init for step_field in dataclasses.fields(step_class)):
             return [step_class() for _ in range(number_of_steps)]
         return list(
             self.step_statement(step_class=step_class)

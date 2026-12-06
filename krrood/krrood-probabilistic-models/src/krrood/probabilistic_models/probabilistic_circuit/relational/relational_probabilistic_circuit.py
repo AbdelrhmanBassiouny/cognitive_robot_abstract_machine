@@ -247,6 +247,8 @@ class ExchangeableDistributionTemplate(RelationalDistributionTemplate):
         probabilities = np.exp(
             [log_probabilities[counts] for counts in most_probable_first]
         )
+        if not probabilities.sum() > 0.0:
+            return []
         kept = limits.most_probable_kept(
             probabilities=list(probabilities / probabilities.sum())
         )

@@ -526,16 +526,17 @@ class PartClassChain:
             probable first, until those left out hold less than the minimum share or the
             maximum number is reached.
         """
-        shorter = self.number_of_parts_probabilities(
-            maximum_number_of_parts=minimum_number_of_parts
-        )[:minimum_number_of_parts].sum()
+        number_of_parts_probabilities = self.number_of_parts_probabilities(
+            maximum_number_of_parts=max(
+                minimum_number_of_parts, maximum_number_of_parts or 0
+            )
+        )
+        shorter = number_of_parts_probabilities[:minimum_number_of_parts].sum()
         longer = (
             0.0
             if maximum_number_of_parts is None
             else 1.0
-            - self.number_of_parts_probabilities(
-                maximum_number_of_parts=maximum_number_of_parts
-            ).sum()
+            - number_of_parts_probabilities[: maximum_number_of_parts + 1].sum()
         )
         allowed_probability = 1.0 - shorter - longer
         tie_breaker = itertools.count()
@@ -545,15 +546,16 @@ class PartClassChain:
             if minimum_number_of_parts > 0
             else [(-self.empty_probability, next(tie_breaker), (), True)]
         )
-        for first_part in self.first_part_probabilities:
-            queue.append(
-                (
-                    -first_part.probability,
-                    next(tie_breaker),
-                    (first_part.part_class,),
-                    False,
+        if maximum_number_of_parts != 0:
+            for first_part in self.first_part_probabilities:
+                queue.append(
+                    (
+                        -first_part.probability,
+                        next(tie_breaker),
+                        (first_part.part_class,),
+                        False,
+                    )
                 )
-            )
         heapq.heapify(queue)
         sequences = []
         remaining_probability = allowed_probability
