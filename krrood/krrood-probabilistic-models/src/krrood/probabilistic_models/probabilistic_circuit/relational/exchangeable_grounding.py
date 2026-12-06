@@ -26,7 +26,6 @@ from krrood.probabilistic_models.probabilistic_circuit.relational.exceptions imp
     CircuitNotFittedError,
     InvalidMonteCarloSampleCountError,
     OpenRelationNotGroundableError,
-    PartCircuitGroundingFailedError,
     UndeterminedLatentsNotModeledError,
     UndeterminedLatentsNotPartitionedError,
 )
@@ -259,12 +258,14 @@ class ExchangeablePartGrounder(Generic[NodeType], SubClassSafeGeneric):
 
     def single_instance(self):
         """
-        Mount the part as one instance at every mounting node.
+        Mount the part as one instance at every mounting node; an instance of nothing
+        but parts without variables of their own is a factor of one, and is left out.
         """
+        instances = self.instances(statistics=[self.determined_statistics])
+        if not instances.conditioned_copies:
+            return
         self.circuit.multiply_nodes_by_mixtures(
-            self.product_nodes_to_extend,
-            self.instances(statistics=[self.determined_statistics]),
-            None,
+            self.product_nodes_to_extend, instances, None
         )
 
     def sampled_mixture(self, mixture: InstanceMixture):
@@ -312,9 +313,8 @@ class ExchangeablePartGrounder(Generic[NodeType], SubClassSafeGeneric):
         :param statistics: The values of every aggregation statistic, one assignment per
             instance.
         :return: The instances, each multiplying the template of every child object
-            conditioned on its statistics.
-        :raises PartCircuitGroundingFailedError: If a template models nothing but the
-            aggregation statistics.
+            conditioned on its statistics; a template of nothing but the aggregation
+            statistics, such as that of a part without fields, adds no factor.
         """
         conditioned_copies = []
         for part in self.part_templates:
@@ -324,7 +324,7 @@ class ExchangeablePartGrounder(Generic[NodeType], SubClassSafeGeneric):
                 if variable not in self.template.latent_variables
             )
             if not variables:
-                raise PartCircuitGroundingFailedError(part.template_distribution.class_)
+                continue
             conditioned_copies.append(
                 ConditionedCopies(
                     part.circuit,

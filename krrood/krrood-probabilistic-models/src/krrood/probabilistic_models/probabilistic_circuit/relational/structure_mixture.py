@@ -184,7 +184,7 @@ class StructureMixture:
 class OpenStructureLimits:
     """
     How many structures of a relation left open with ``...`` are grounded, the most
-    probable first.
+    probable first among those of an allowed number of parts.
     """
 
     minimum_remaining_probability: float = 0.01
@@ -196,6 +196,26 @@ class OpenStructureLimits:
     """
     The most structures grounded for one relation.
     """
+
+    minimum_number_of_parts: int = 0
+    """
+    The fewest parts a structure gives a relation.
+    """
+
+    maximum_number_of_parts: int | None = None
+    """
+    The most parts a structure gives a relation; any number when ``None``.
+    """
+
+    def allows_number_of_parts(self, *, number_of_parts: int) -> bool:
+        """
+        :param number_of_parts: How many parts a structure gives a relation.
+        :return: Whether a structure of that many parts is grounded.
+        """
+        return number_of_parts >= self.minimum_number_of_parts and (
+            self.maximum_number_of_parts is None
+            or number_of_parts <= self.maximum_number_of_parts
+        )
 
     def most_probable_kept(self, *, probabilities: list[float]) -> int:
         """

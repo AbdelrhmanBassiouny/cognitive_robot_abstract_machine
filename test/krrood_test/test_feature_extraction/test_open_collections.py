@@ -6,6 +6,7 @@ of part classes for a list.
 
 from __future__ import annotations
 
+import itertools
 from collections import Counter
 
 import numpy as np
@@ -115,6 +116,25 @@ def test_the_structures_of_an_open_relation_weigh_by_their_counts(
     assert plate_mixture.probabilities == pytest.approx(
         count_probabilities / count_probabilities.sum()
     )
+
+
+def test_the_limits_keep_the_structures_of_an_allowed_number_of_parts(
+    plate_circuit, plate_mixture
+):
+    mixture = StructureGrounding(
+        relational_circuit=plate_circuit,
+        open_structure_limits=OpenStructureLimits(
+            minimum_number_of_parts=1, maximum_number_of_parts=1
+        ),
+    ).ground(query=a(Plate)(diameter=..., garnishes=...))
+    assert {
+        tuple(structure.part_classes(relation_name="garnishes"))
+        for structure in mixture.structures
+    } == {
+        tuple(structure.part_classes(relation_name="garnishes"))
+        for structure in plate_mixture.structures
+        if len(structure.part_classes(relation_name="garnishes")) == 1
+    }
 
 
 def test_the_parts_of_an_open_relation_are_left_to_be_drawn(plate_mixture):
@@ -228,6 +248,35 @@ def test_the_chain_enumerates_its_sequences_most_probable_first(menu_circuit):
     ]
     assert len(sequences) == 4
     assert log_probabilities == sorted(log_probabilities, reverse=True)
+
+
+def test_the_chain_enumerates_only_sequences_of_an_allowed_number_of_parts(
+    menu_circuit,
+):
+    chain = menu_circuit.exchangeable_distribution_templates["courses"].part_class_chain
+    every_sequence = chain.most_probable_sequences(
+        minimum_remaining_probability=0.0, maximum_number_of_sequences=10
+    )
+    assert chain.most_probable_sequences(
+        minimum_remaining_probability=0.0,
+        maximum_number_of_sequences=10,
+        minimum_number_of_parts=2,
+        maximum_number_of_parts=2,
+    ) == [sequence for sequence in every_sequence if len(sequence) == 2]
+
+
+def test_the_probability_of_a_number_of_parts_is_that_of_its_sequences(menu_circuit):
+    chain = menu_circuit.exchangeable_distribution_templates["courses"].part_class_chain
+    probabilities = chain.number_of_parts_probabilities(maximum_number_of_parts=3)
+    for number_of_parts, probability in enumerate(probabilities):
+        assert probability == pytest.approx(
+            sum(
+                np.exp(chain.log_probability(sequence=sequence))
+                for sequence in itertools.product(
+                    chain.part_classes, repeat=number_of_parts
+                )
+            )
+        )
 
 
 # %% an open relation outside a structure grounding

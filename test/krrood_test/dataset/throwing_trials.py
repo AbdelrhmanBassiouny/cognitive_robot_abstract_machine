@@ -556,3 +556,90 @@ class ThrowingWithStepsSetup(TrialSetup[ThrowParametersWithSteps, ThrowWithSteps
         return ThrowsWithStepsInADatabase(
             database_url=self.database_url, starting_state_id=self.starting_state_id
         )
+
+
+# %% catching, of steps without parameters
+
+
+@dataclass(kw_only=True)
+class CatchStep(TrialStep, ABC):
+    """
+    One step of catching a ball, of which no kind has parameters.
+    """
+
+
+@dataclass(kw_only=True)
+class Clap(CatchStep):
+    """
+    Clapping the hands together around the ball.
+    """
+
+
+@dataclass(kw_only=True)
+class Grab(CatchStep):
+    """
+    Closing one hand around the ball.
+    """
+
+
+@dataclass(kw_only=True)
+class CatchParametersWithSteps(ParametersWithSteps[ThrowParameters, CatchStep]):
+    """
+    What catching a throw, made of steps, is tried with.
+    """
+
+
+@dataclass(kw_only=True)
+class CatchStructureSpace(StructureSpace[CatchParametersWithSteps]):
+    """
+    The catches of the throws a person can make, of exactly two steps.
+    """
+
+    parameter_space: ThrowSpace = field(default_factory=ThrowSpace)
+    """
+    The throws that are caught.
+    """
+
+    minimum_number_of_steps: int = 2
+    """
+    Every catch takes two steps.
+    """
+
+    maximum_number_of_steps: int = 2
+    """
+    Every catch takes two steps.
+    """
+
+    def step_conditions(self, *, step: Match[CatchStep]) -> list[ConditionType]:
+        return []
+
+
+@dataclass(kw_only=True)
+class Catch(TrialWithSteps[ThrowParameters, ThrowMeasurements, CatchStep]):
+    """
+    One catch of a throw, with the steps the hands went through.
+    """
+
+
+@dataclass(kw_only=True)
+class ClapThenGrabHolds(TrialPerformer[CatchParametersWithSteps, Catch]):
+    """
+    Catches that hold the ball exactly when the hands clap around it and then grab it.
+    """
+
+    def perform(self, *, parameters: CatchParametersWithSteps) -> Catch:
+        return Catch(
+            parameters=parameters.trial_parameters,
+            measurements=ThrowMeasurements(
+                reached_angle=parameters.trial_parameters.angle
+            ),
+            succeeded=[type(step) for step in parameters.steps] == [Clap, Grab],
+            steps=parameters.steps,
+        )
+
+
+@dataclass(kw_only=True)
+class ModelOfCatches(TrialModel[Catch]):
+    """
+    What catches, with the steps of each, tell about which of them hold the ball.
+    """

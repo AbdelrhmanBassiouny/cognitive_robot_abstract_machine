@@ -64,7 +64,11 @@ from .dataset import (
     wrapped_fields,
 )
 from .dataset.throwing_trials import (
+    Catch,
+    CatchStep,
+    Clap,
     Court,
+    Grab,
     ReleasePoint,
     Throw,
     ThrowMeasurements,
@@ -146,6 +150,7 @@ def generate_sqlalchemy_interface():
     all_classes |= set(dependencies.classes)
     all_classes |= {Court, ReleasePoint, Throw, ThrowMeasurements, ThrowParameters}
     all_classes |= {ThrowStep, WindUp, Release, ThrowWithSteps}
+    all_classes |= {CatchStep, Clap, Grab, Catch}
 
     # remove classes that don't need persistence
     all_classes -= {HasType, HasTypes, ContainsType}

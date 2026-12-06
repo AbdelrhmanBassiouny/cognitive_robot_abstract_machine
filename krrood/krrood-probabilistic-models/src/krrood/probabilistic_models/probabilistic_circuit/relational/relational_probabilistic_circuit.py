@@ -224,7 +224,8 @@ class ExchangeableDistributionTemplate(RelationalDistributionTemplate):
         :param limits: How many structures to give.
         :return: The classes of the parts of every structure the relation may have, most
             probable first: the counts of every part class the class circuit gives a
-            probability, until the limits are reached.
+            probability, of as many parts as the limits allow, until the limits are
+            reached.
         :raises OpenRelationNotCountedError: If the class circuit does not model the
             counts of the relation.
         """
@@ -238,15 +239,16 @@ class ExchangeableDistributionTemplate(RelationalDistributionTemplate):
                 point=dict(zip(count_variables, counts))
             )
             for counts in counts_in_support
+            if limits.allows_number_of_parts(number_of_parts=sum(counts))
         }
         most_probable_first = sorted(
             log_probabilities, key=log_probabilities.get, reverse=True
         )
+        probabilities = np.exp(
+            [log_probabilities[counts] for counts in most_probable_first]
+        )
         kept = limits.most_probable_kept(
-            probabilities=[
-                float(np.exp(log_probabilities[counts]))
-                for counts in most_probable_first
-            ]
+            probabilities=list(probabilities / probabilities.sum())
         )
         return [
             tuple(
@@ -439,6 +441,8 @@ class OrderedDistributionTemplate(ExchangeableDistributionTemplate):
         sequences = self.part_class_chain.most_probable_sequences(
             minimum_remaining_probability=limits.minimum_remaining_probability,
             maximum_number_of_sequences=limits.maximum_number_of_structures,
+            minimum_number_of_parts=limits.minimum_number_of_parts,
+            maximum_number_of_parts=limits.maximum_number_of_parts,
         )
         if not self.relation.counted_part_classes:
             return sequences

@@ -5,6 +5,7 @@ order, before the parameters of the trial and of its steps.
 
 from __future__ import annotations
 
+import dataclasses
 import inspect
 import itertools
 from abc import ABC, abstractmethod
@@ -43,6 +44,7 @@ from krrood.patterns.subclass_safe_generic import (
     SubClassSafeGeneric,
 )
 from krrood.probabilistic_models.probabilistic_circuit.relational.structure_mixture import (
+    OpenStructureLimits,
     StructureGrounding,
     StructureMixture,
 )
@@ -54,8 +56,8 @@ from krrood.probabilistic_models.probabilistic_circuit.relational.structure_mixt
 class StructureSpace(Generic[ParametersWithStepsTypeVar], SubClassSafeGeneric, ABC):
     """
     The trials with steps a campaign may try: the parameters of a parameter space, any
-    sequence of up to :attr:`maximum_number_of_steps` steps of the concrete step
-    classes, and the values the parameters of each step may take.
+    sequence of :attr:`minimum_number_of_steps` to :attr:`maximum_number_of_steps` steps
+    of the concrete step classes, and the values the parameters of each step may take.
 
     A subclass binds what the trials are tried with.
     """
@@ -63,6 +65,11 @@ class StructureSpace(Generic[ParametersWithStepsTypeVar], SubClassSafeGeneric, A
     parameter_space: ParameterSpace[ParametersTypeVar]
     """
     The values the parameters of the trial may take.
+    """
+
+    minimum_number_of_steps: int = 1
+    """
+    The fewest steps a trial takes.
     """
 
     maximum_number_of_steps: int = 3
@@ -125,12 +132,15 @@ class StructureSpace(Generic[ParametersWithStepsTypeVar], SubClassSafeGeneric, A
 
     def structures(self) -> list[tuple[type[StepTypeVar], ...]]:
         """
-        :return: Every sequence of one up to :attr:`maximum_number_of_steps` steps of
-            the concrete kinds of step, the shorter ones first.
+        :return: Every sequence of :attr:`minimum_number_of_steps` up to
+            :attr:`maximum_number_of_steps` steps of the concrete kinds of step, the
+            shorter ones first.
         """
         return [
             structure
-            for number_of_steps in range(1, self.maximum_number_of_steps + 1)
+            for number_of_steps in range(
+                self.minimum_number_of_steps, self.maximum_number_of_steps + 1
+            )
             for structure in itertools.product(
                 self.step_classes, repeat=number_of_steps
             )
@@ -142,7 +152,32 @@ class StructureSpace(Generic[ParametersWithStepsTypeVar], SubClassSafeGeneric, A
         :return: The statement of every step of that kind this space allows.
         """
         step = underspecified_pattern(pattern_type=step_class)
-        return step.where(*self.step_conditions(step=step))
+        conditions = self.step_conditions(step=step)
+        if not conditions:
+            return step
+        return step.where(*conditions)
+
+    def drawn_steps(
+        self,
+        *,
+        step_class: type[StepTypeVar],
+        number_of_steps: int,
+        backend: ProbabilisticBackend,
+    ) -> list[StepTypeVar]:
+        """
+        :param step_class: A concrete kind of step.
+        :param number_of_steps: How many steps of that kind to draw.
+        :param backend: Answers :meth:`step_statement`.
+        :return: The drawn steps; a kind of step without parameters has nothing to
+            draw, so its steps are created.
+        """
+        if not dataclasses.fields(step_class):
+            return [step_class() for _ in range(number_of_steps)]
+        return list(
+            self.step_statement(step_class=step_class)
+            .limit(n=number_of_steps)
+            .evaluate(backend=backend)
+        )
 
     def drawn_parameters(
         self,
@@ -161,10 +196,8 @@ class StructureSpace(Generic[ParametersWithStepsTypeVar], SubClassSafeGeneric, A
             return []
         backend = ProbabilisticBackend(model_registry=model_registry)
         steps_of_each_class = {
-            step_class: list(
-                self.step_statement(step_class=step_class)
-                .limit(n=number_of_steps)
-                .evaluate(backend=backend)
+            step_class: self.drawn_steps(
+                step_class=step_class, number_of_steps=number_of_steps, backend=backend
             )
             for step_class, number_of_steps in Counter(
                 step_class for structure in structures for step_class in structure
@@ -279,8 +312,9 @@ class StructureThenParameters(
 
     def structures_given_success(self) -> StructureMixture:
         """
-        :return: The structures of the successful earlier trials, each with the
-            probability the model of these trials gives it.
+        :return: The structures of the successful earlier trials of as many steps as the
+            structure space allows, each with the probability the model of these trials
+            gives it among them.
         """
         trial_type = self.trial_model.trial_type
         steps_name = variable(trial_type, domain=[]).steps._attribute_name_
@@ -288,7 +322,11 @@ class StructureThenParameters(
             pattern_type=trial_type, stated_values={steps_name: ...}
         )
         return StructureGrounding(
-            relational_circuit=self.trial_model.circuit_of_successes
+            relational_circuit=self.trial_model.circuit_of_successes,
+            open_structure_limits=OpenStructureLimits(
+                minimum_number_of_parts=self.structure_space.minimum_number_of_steps,
+                maximum_number_of_parts=self.structure_space.maximum_number_of_steps,
+            ),
         ).ground(query=query)
 
     def exploited(

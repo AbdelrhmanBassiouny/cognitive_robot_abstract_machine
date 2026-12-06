@@ -166,28 +166,6 @@ class MissingPartLearningMethodError(ProbabilisticModelException):
 
 
 @dataclass
-class PartCircuitGroundingFailedError(ProbabilisticModelException):
-    """
-    Raised when grounding one exchangeable part leaves its circuit with no nodes at all.
-    """
-
-    class_: type
-    """The domain class of the exchangeable part that failed to ground."""
-
-    def error_message(self) -> str:
-        return (
-            f"Grounding the exchangeable part circuit for {self.class_.__name__} "
-            f"produced an empty circuit."
-        )
-
-    def suggest_correction(self) -> str:
-        return (
-            "Check that the conditioning aggregation statistics are consistent with "
-            "the fitted template's support."
-        )
-
-
-@dataclass
 class InvalidMonteCarloSampleCountError(ProbabilisticModelException):
     """
     Raised when grounding must integrate out undetermined aggregation statistics but the

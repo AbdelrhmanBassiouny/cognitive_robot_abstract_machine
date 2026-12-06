@@ -468,20 +468,83 @@ class PartClassChain:
         with np.errstate(divide="ignore"):
             return float(np.sum(np.log(probabilities)))
 
+    def number_of_parts_probabilities(
+        self, *, maximum_number_of_parts: int
+    ) -> np.ndarray:
+        """
+        :param maximum_number_of_parts: The most parts to give a probability.
+        :return: The probability of exactly ``n`` parts, at index ``n``, for every
+            number up to the maximum.
+        """
+        part_classes = self.part_classes
+        last_part = np.array(
+            [
+                self.last_part_probability(part_class=part_class)
+                for part_class in part_classes
+            ]
+        )
+        transitions = np.array(
+            [
+                [
+                    self.transition_probability(
+                        predecessor_class=predecessor, successor_class=successor
+                    )
+                    for successor in part_classes
+                ]
+                for predecessor in part_classes
+            ]
+        )
+        # the probability of every class of the last part of the sequences so far
+        last_class = np.array(
+            [
+                self.first_part_probability(part_class=part_class)
+                for part_class in part_classes
+            ]
+        )
+        probabilities = [self.empty_probability]
+        for _ in range(maximum_number_of_parts):
+            probabilities.append(float(last_class @ last_part))
+            last_class = last_class @ transitions
+        return np.array(probabilities)
+
     def most_probable_sequences(
-        self, *, minimum_remaining_probability: float, maximum_number_of_sequences: int
+        self,
+        *,
+        minimum_remaining_probability: float,
+        maximum_number_of_sequences: int,
+        minimum_number_of_parts: int = 0,
+        maximum_number_of_parts: int | None = None,
     ) -> list[tuple[type, ...]]:
         """
-        :param minimum_remaining_probability: The probability of the sequences left out
-            below which no more are added.
+        :param minimum_remaining_probability: The share of the probability of the
+            sequences of an allowed length left out below which no more are added.
         :param maximum_number_of_sequences: The most sequences to return.
-        :return: The most probable sequences of classes, most probable first, until the
-            sequences left out hold less than the minimum probability or the maximum
-            number is reached.
+        :param minimum_number_of_parts: The fewest parts of a sequence.
+        :param maximum_number_of_parts: The most parts of a sequence; any number when
+            ``None``.
+        :return: The most probable sequences of classes of an allowed length, most
+            probable first, until those left out hold less than the minimum share or the
+            maximum number is reached.
         """
+        shorter = self.number_of_parts_probabilities(
+            maximum_number_of_parts=minimum_number_of_parts
+        )[:minimum_number_of_parts].sum()
+        longer = (
+            0.0
+            if maximum_number_of_parts is None
+            else 1.0
+            - self.number_of_parts_probabilities(
+                maximum_number_of_parts=maximum_number_of_parts
+            ).sum()
+        )
+        allowed_probability = 1.0 - shorter - longer
         tie_breaker = itertools.count()
         # entries: negative probability, tie breaker, sequence, whether it is complete
-        queue = [(-self.empty_probability, next(tie_breaker), (), True)]
+        queue = (
+            []
+            if minimum_number_of_parts > 0
+            else [(-self.empty_probability, next(tie_breaker), (), True)]
+        )
         for first_part in self.first_part_probabilities:
             queue.append(
                 (
@@ -493,10 +556,11 @@ class PartClassChain:
             )
         heapq.heapify(queue)
         sequences = []
-        remaining_probability = 1.0
+        remaining_probability = allowed_probability
         while (
             queue
-            and remaining_probability >= minimum_remaining_probability
+            and remaining_probability
+            >= minimum_remaining_probability * allowed_probability
             and len(sequences) < maximum_number_of_sequences
         ):
             negative_probability, _, sequence, complete = heapq.heappop(queue)
@@ -507,16 +571,21 @@ class PartClassChain:
                 remaining_probability += negative_probability
                 continue
             last_class = sequence[-1]
-            heapq.heappush(
-                queue,
-                (
-                    negative_probability
-                    * self.last_part_probability(part_class=last_class),
-                    next(tie_breaker),
-                    sequence,
-                    True,
-                ),
-            )
+            if len(sequence) >= minimum_number_of_parts:
+                heapq.heappush(
+                    queue,
+                    (
+                        negative_probability
+                        * self.last_part_probability(part_class=last_class),
+                        next(tie_breaker),
+                        sequence,
+                        True,
+                    ),
+                )
+            if maximum_number_of_parts is not None and (
+                len(sequence) >= maximum_number_of_parts
+            ):
+                continue
             for successor in self.part_classes:
                 heapq.heappush(
                     queue,

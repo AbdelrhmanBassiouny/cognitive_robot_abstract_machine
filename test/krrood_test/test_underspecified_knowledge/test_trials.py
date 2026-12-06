@@ -4,6 +4,7 @@ Tests of finding out by trials what makes a behaviour succeed.
 
 from __future__ import annotations
 
+import itertools
 from collections import Counter
 from pathlib import Path
 
@@ -46,6 +47,11 @@ from krrood.probabilistic_models.probabilistic_circuit.relational.structure_mixt
     OpenStructureLimits,
 )
 from ..dataset.throwing_trials import (
+    CatchStructureSpace,
+    ClapThenGrabHolds,
+    Clap,
+    Grab,
+    ModelOfCatches,
     Court,
     CourtRecipe,
     CourtsInADatabase,
@@ -931,6 +937,25 @@ def test_the_structures_are_every_sequence_of_kinds_up_to_the_maximum():
     ]
 
 
+def test_the_structures_are_every_sequence_of_kinds_from_the_minimum():
+    assert CatchStructureSpace().structures() == [
+        (Clap, Clap),
+        (Clap, Grab),
+        (Grab, Clap),
+        (Grab, Grab),
+    ]
+
+
+def test_steps_of_kinds_without_parameters_are_created_instead_of_drawn():
+    np.random.seed(0)
+    drawn = CatchStructureSpace().drawn_parameters(
+        structures=[(Grab, Clap)] * 3, model_registry=UniformPriorRegistry()
+    )
+    assert [[type(step) for step in parameters.steps] for parameters in drawn] == [
+        [Grab, Clap]
+    ] * 3
+
+
 def test_parameters_drawn_for_several_structures_follow_each_in_order():
     space = ThrowStructureSpace()
     structures = [(WindUp, Release), (Release,), (WindUp, WindUp, Release)]
@@ -1077,6 +1102,19 @@ def test_drawing_from_the_successes_succeeds_more_often_than_exploring(
     )
 
 
+def test_drawing_from_the_successes_keeps_to_the_number_of_steps_of_the_space(
+    explored_throws,
+):
+    space = ThrowStructureSpace(minimum_number_of_steps=2, maximum_number_of_steps=2)
+    source = StructureThenParameters(
+        structure_space=space,
+        trial_model=ModelOfThrowsWithSteps(trials=explored_throws),
+        number_of_draws=50,
+        exploration_share=0.0,
+    )
+    assert {len(parameters.steps) for parameters in source.parameters_to_try()} == {2}
+
+
 def test_a_full_exploration_share_ignores_the_model(explored_throws):
     source = StructureThenParameters(
         structure_space=steep_structure_space(),
@@ -1090,6 +1128,26 @@ def test_a_full_exploration_share_ignores_the_model(explored_throws):
         len({tuple(type(step) for step in parameters.steps) for parameters in drawn})
         > 3
     )
+
+
+def test_drawing_from_the_successes_finds_a_structure_of_steps_without_parameters():
+    np.random.seed(0)
+    explored = StructureThenParameters(
+        structure_space=CatchStructureSpace(), number_of_draws=200
+    ).parameters_to_try()
+    performer = ClapThenGrabHolds()
+    source = StructureThenParameters(
+        structure_space=CatchStructureSpace(),
+        trial_model=ModelOfCatches(
+            trials=[performer.perform(parameters=drawn) for drawn in explored]
+        ),
+        number_of_draws=20,
+        exploration_share=0.0,
+    )
+    assert {
+        tuple(type(step) for step in parameters.steps)
+        for parameters in source.parameters_to_try()
+    } == {(Clap, Grab)}
 
 
 def test_a_campaign_tries_the_structures_its_source_draws(database_url, court_id):
