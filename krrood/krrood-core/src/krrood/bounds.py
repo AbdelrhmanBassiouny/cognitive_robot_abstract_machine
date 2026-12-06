@@ -48,7 +48,7 @@ class Bounds(BoundsInterface[T]):
     The corner with the largest coordinate on every axis.
     """
 
-    def interpolated(self, *, share: float) -> T:
+    def interpolate(self, *, share: float) -> T:
         """
         :param share: How far along the region, from ``0`` at :attr:`lower` to ``1`` at
             :attr:`upper`.
@@ -56,10 +56,10 @@ class Bounds(BoundsInterface[T]):
         """
         return self.lower + share * (self.upper - self.lower)
 
-    def share_along_region(self, *, value: T) -> T:
+    def measure_share(self, *, value: T) -> T:
         """
         :param value: A point.
         :return: How far along the region it lies on every axis, ``0`` at :attr:`lower`
-            and ``1`` at :attr:`upper`; the inverse of :meth:`interpolated`.
+            and ``1`` at :attr:`upper`; the inverse of :meth:`interpolate`.
         """
         return (value - self.lower) / (self.upper - self.lower)
