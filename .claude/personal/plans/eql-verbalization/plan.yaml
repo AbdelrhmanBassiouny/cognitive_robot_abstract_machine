@@ -20,6 +20,7 @@ tracks:
   wave: verbalization-framework
 items:
 - id: p4-sdt-migration
+  kind: maintenance
   title: 'P4: migrate semantic_digital_twin predicates off the framework'
   branch: eql-symbolic-function-sdt
   pull_request_number: 33
@@ -40,6 +41,7 @@ items:
     pr-progress/eql-symbolic-function-sdt.md. 2026-09-03 resolve run: the `Reachable` wording
     question this item was recorded as waiting on is no longer open.'
 - id: p5-first-mention-type-annotation
+  kind: feature
   title: 'P5: name a referent by value and type on first mention'
   branch: null
   pull_request_number: null
@@ -53,6 +55,7 @@ items:
     ReferringExpressions/coreference machinery P2 built, not in any one package''s predicate
     wordings, so it is its own item rather than part of P4''s sdt surface work.'
 - id: aggregate-repeat-reduction-ignores-same-kind-siblings
+  kind: bug
   title: 'Bug: reducing a repeated aggregate mention to "the sum" is ambiguous when another
     aggregate of the same kind is also selected'
   branch: claude/eql-verbalization-aggregate-repeat-gdz9g2
@@ -71,6 +74,7 @@ items:
     as referring to the just-mentioned net instead, since proximity is how anaphora normally
     resolves.'
 - id: aggregate-signature-reads-a-missing-attribute
+  kind: bug
   title: 'Bug: every aggregate of one kind gets the same structural signature'
   branch: claude/plan-item-kickoff-match-query-npzr78
   pull_request_number: 196
@@ -86,6 +90,7 @@ items:
     ((''_chain_expression_'', None),)) for *every* Sum - reproduced directly on two different
     aggregates.'
 - id: chain-signature-reads-attribute-only-names
+  kind: bug
   title: 'Bug: a structural signature cannot tell two chains apart unless every step is an
     attribute'
   branch: claude/match-query-ergonomics-chain-tozhhq
@@ -105,6 +110,7 @@ items:
     and order.lines[1].price get equal signatures.'
 
 - id: article-agreement-check
+  kind: feature
   title: "A check that a or an agrees with the entity it quantifies, correcting it where it can"
   branch: null
   track: framework-migration
