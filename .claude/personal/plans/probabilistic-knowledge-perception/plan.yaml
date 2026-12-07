@@ -23,6 +23,8 @@ tracks:
   wave: evidence
 items:
 - id: belief-counts-as-evidence
+  kind: feature
+  size: L
   title: Let a belief count as evidence for a candidate, not only as permission to consider
     it
   branch: null
@@ -38,3 +40,5 @@ items:
     real pieces from ghosts better than a level on the raw score does. Held out, since six
     captures fitted and evaluated on themselves would only be `required_lead` re-tuned with
     more steps.'
+
+focus: [phd]
