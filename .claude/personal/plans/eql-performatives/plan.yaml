@@ -93,6 +93,7 @@ items:
     plan nodes share them. PlanNode stays instantiable (notify kept concrete). Coraplex's
     own plan suites need the ROS container, so CI is the authoritative check for this item.
 - id: action-verbalization
+  size: M
   kind: feature
   title: 'Action verbalization: a Verbalizable action''s own fragment + operand aliasing'
   branch: null
@@ -106,6 +107,7 @@ items:
     action (e.g. NavigateAction) its own fragment instead of relying on the generic "given
     that"/"such that" rendering, including operand field-name aliasing.'
 - id: rdr-validation-verbalization
+  size: M
   kind: feature
   title: Verbalize RDR answer-validation feedback via performative assertion acts
   branch: null
@@ -121,6 +123,7 @@ items:
     and the DataclassException hierarchy in rdr/exceptions.py) currently build their hints/error
     text from hardcoded string templates.'
 - id: giskardpy-acts
+  size: M
   kind: feature
   title: Giskardpy performative acts (Achieve / Monitor)
   branch: null
@@ -133,6 +136,7 @@ items:
   notes: 'Deferred out of #14. Follows the same distributed placement as coraplex''s Perform
     - each act lives in the layer that owns the behaviour it names, not in a central registry.'
 - id: language-nodes-and-bridge
+  size: L
   kind: feature
   title: LanguageNodes verbalize through the shared shapes + the PerformativeNode bridge
   branch: null
@@ -150,6 +154,7 @@ items:
     than building a second success-count mechanism here. Two facts measured while raising
     it.'
 - id: demo-migration
+  size: M
   kind: maintenance
   title: Migrate the demo onto coraplex's combinators
   branch: null
@@ -161,3 +166,5 @@ items:
   recommended_model: sonnet
   notes: Phase E - the end-to-end proof that one tree executes and verbalizes, once the bridge
     exists.
+
+focus: [phd]
