@@ -41,6 +41,7 @@ items:
     pr-progress/eql-symbolic-function-sdt.md. 2026-09-03 resolve run: the `Reachable` wording
     question this item was recorded as waiting on is no longer open.'
 - id: p5-first-mention-type-annotation
+  size: M
   kind: feature
   title: 'P5: name a referent by value and type on first mention'
   branch: null
@@ -110,6 +111,7 @@ items:
     and order.lines[1].price get equal signatures.'
 
 - id: article-agreement-check
+  size: M
   kind: feature
   title: "A check that a or an agrees with the entity it quantifies, correcting it where it can"
   branch: null
@@ -125,3 +127,5 @@ items:
   depends_on: []
   status: not started
   recommended_model: sonnet
+
+focus: [phd]
