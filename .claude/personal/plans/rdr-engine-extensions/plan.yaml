@@ -57,6 +57,8 @@ tracks:
   description: The design document and its bibliography, re-landed.
 items:
 - id: rdr-feature-registry
+  kind: feature
+  size: L
   title: Feature layer core, the "poor man's Rete"
   branch: rdr/feature-registry
   pull_request_number: null
@@ -67,6 +69,8 @@ items:
   recommended_model: opus
   notes: Registry + CaseView memoization + EQL name resolution.
 - id: rdr-feature-capture
+  kind: feature
+  size: M
   title: KA-time feature capture
   branch: rdr/feature-capture
   pull_request_number: null
@@ -77,6 +81,8 @@ items:
   recommended_model: sonnet
   notes: '%feature magic, AST-hash dedup, registry autocomplete.'
 - id: rdr-multi-class
+  kind: feature
+  size: M
   title: 'MCRDR port: multi-valued attributes'
   branch: rdr/multi-class
   pull_request_number: null
@@ -87,6 +93,8 @@ items:
   recommended_model: sonnet
   notes: Lifts the single-valued guard in underspecified.py.
 - id: rdr-general-fixpoint
+  kind: feature
+  size: L
   title: GRDR naive fixpoint engine
   branch: rdr/general-fixpoint
   pull_request_number: null
@@ -97,6 +105,8 @@ items:
   recommended_model: opus
   notes: Monotonic-conclusions contract + recorded dependency edges.
 - id: rdr-concept-trees
+  kind: feature
+  size: XL
   title: NRDR concept layer
   branch: rdr/concept-trees
   pull_request_number: null
@@ -112,6 +122,8 @@ items:
     cornerstone-regression gate on shared-feature/ concept edits. Likely splits into 2-3 stacked
     PRs at execution time; this item is the umbrella placeholder.
 - id: rdr-oo-definitions
+  kind: feature
+  size: L
   title: 'OO integration: definitions, candidate generators, taxonomy discriminators'
   branch: rdr/oo-definitions
   pull_request_number: null
@@ -125,6 +137,8 @@ items:
   notes: 'Harvests prototypes #21/#22 (rdr-oo-recognition, rdr-backend-unification), then
     closes both.'
 - id: rdr-justifications
+  kind: feature
+  size: L
   title: TMS (JTMS) justification recording
   branch: rdr/justifications
   pull_request_number: null
@@ -136,6 +150,7 @@ items:
   notes: Justification value object + JustificationRecorder(EvaluationObserver) + retraction
     propagation over the dependency graph.
 - id: rdr-oo-recognition
+  kind: feature
   title: 'OO recognition layer: candidate generators + definitions'
   branch: rdr/oo-recognition
   pull_request_number: 21
@@ -151,6 +166,7 @@ items:
   notes: Prototype input for Wave 3's rdr/oo-definitions, then close. Base is stale (rdr/oo-plan),
     do not merge as-is.
 - id: rdr-backend-unification
+  kind: feature
   title: Unify recognition with the query/reasoning backend frontend
   branch: rdr/backend-unification
   pull_request_number: 22
@@ -163,6 +179,8 @@ items:
     is the QueryBackend / ChildChooser slot cramph statements and Achieve are grounded through,
     with RDR Refinement as failure-handling rules learned from failed trials: https://claude.ai/artifact/Vv5dxWpA1gXJ2GFEGT8mMp'
 - id: rdr-architecture-brief
+  kind: maintenance
+  size: M
   title: Re-land RDR architecture brief and its bibliography as a docs-only page
   branch: rdr/architecture-brief
   pull_request_number: null
@@ -179,3 +197,5 @@ items:
     is kept so the content can be re-landed without redoing the work. depends_on is a best-guess
     placeholder for "engine stable" (Wave 3''s two tips) — revisit the exact edge when this
     item is picked up.'
+
+focus: [phd]
