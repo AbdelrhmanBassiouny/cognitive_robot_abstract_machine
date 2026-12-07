@@ -30,6 +30,7 @@ tracks:
   wave: evaluation
 items:
 - id: state-aware-predicate-cache
+  size: M
   kind: bug
   branch: eql-planning/state-aware-predicate-cache
   title: Predicate results cached per state, not per argument tuple alone
@@ -41,6 +42,7 @@ items:
     on aamas27-unification-revision): fold into whichever PR lands that cache. Keys on the
     State that fluent-state-overlay introduces. Deferred at kickoff on 2026-10-20.'
 - id: declared-setter-implications
+  size: M
   kind: feature
   branch: eql-planning/declared-setter-implications
   title: Assignments follow the implications a setter declares, such as ontomatic inverse
@@ -60,6 +62,7 @@ items:
 
     '
 - id: planning-backend-search
+  size: L
   kind: feature
   branch: eql-planning/planning-backend-search
   title: PlanningBackend answers a goal query with plans; breadth-first search on test domains
@@ -72,6 +75,7 @@ items:
     implements EvaluatesUnderBindings (cram2#1074) and accepts state=, so a planner fills
     the QueryBackend slot cramph statements are grounded through: https://claude.ai/artifact/Vv5dxWpA1gXJ2GFEGT8mMp'
 - id: regression-and-explanation
+  size: L
   kind: feature
   branch: eql-planning/regression-and-explanation
   title: Successor state axioms generated from effects; regression explains each step
@@ -80,6 +84,7 @@ items:
   status: not_started
   recommended_model: opus
 - id: compiled-search-ff
+  size: XL
   kind: feature
   branch: eql-planning/compiled-search-ff
   title: Grounding through EQL, compiled integer state, greedy best-first and A* with the
@@ -94,6 +99,7 @@ items:
     before search: they see through EQL bodies only; Python bodies are attachments. Field
     types give grounding and finite domains.'
 - id: trajectory-constraints
+  size: L
   kind: feature
   branch: eql-planning/trajectory-constraints
   title: Trajectory constraints (PDDL3 subset) checked in search and monitored during execution
@@ -103,6 +109,7 @@ items:
   status: not_started
   recommended_model: opus
 - id: unified-planning-backend
+  size: L
   kind: feature
   branch: eql-planning/unified-planning-backend
   title: Compile EQL domains to unified-planning; cross-check against Fast Downward on IPC
@@ -113,6 +120,7 @@ items:
   status: not_started
   recommended_model: sonnet
 - id: planning-query-verbalization
+  size: L
   kind: feature
   branch: eql-planning/planning-query-verbalization
   title: Hierarchical, natural verbalization of the composed queries action application builds
@@ -145,6 +153,7 @@ items:
 
     '
 - id: shared-attribute-diff
+  size: M
   kind: maintenance
   branch: eql-planning/shared-attribute-diff
   title: One diff of an attribute's added and removed elements, shared by StateChange and
@@ -162,6 +171,7 @@ items:
 
     '
 - id: typed-index-and-call-terms
+  size: M
   kind: feature
   branch: eql-planning/typed-index-and-call-terms
   title: Type-check index and call ground terms from their declared types
@@ -179,6 +189,7 @@ items:
 
     '
 - id: cheap-conditions-first
+  size: M
   kind: feature
   branch: eql-planning/cheap-conditions-first
   title: A predicate declares its evaluation cost; EQL evaluates cheap where-conditions before
@@ -192,3 +203,5 @@ items:
     and once coraplex grounds with SucceedsItsTrial (cram2#1074), the costliest predicate.
     Predicate migration in database terms. Design: https://claude.ai/artifact/Vv5dxWpA1gXJ2GFEGT8mMp'
 landed_item_count: 1
+
+focus: [phd]
