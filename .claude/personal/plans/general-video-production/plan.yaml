@@ -22,6 +22,7 @@ tracks:
   wave: wave-3
 items:
 - id: icra-video-on-core
+  kind: maintenance
   title: '#429 rebuilt on the general package, keeping only the ICRA scenes'
   branch: claude/the-icra-video-shows-the-plan-being-answered
   pull_request_number: 429
@@ -37,6 +38,7 @@ items:
     ICRA branch keeps sources, perception, twin, grasp, rules, attribution, perturbations, long_term,
     script, icra_video, the framework.typ changes, backend inks, TABLE_FRAMING and the icra_2027 limits.'
 - id: figure-stages-general
+  kind: maintenance
   title: Typst-figure close-ups (magnify, pointer, answering) made general
   branch: claude/general-figure-scenes
   track: figure-scenes
