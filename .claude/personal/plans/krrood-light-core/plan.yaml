@@ -36,6 +36,8 @@ tracks:
   wave: extras
 items:
 - id: core-weight-regression-check
+  kind: maintenance
+  size: M
   title: CI compares core install size and import time against the base branch
   branch: null
   status: not_started
@@ -48,6 +50,8 @@ items:
     only past a relative and an absolute threshold, both named settings; prints both numbers
     in the job summary. Catches a heavy package added to core''s own dependencies.'
 - id: command-line-on-cyclopts
+  kind: maintenance
+  size: M
   title: krrood's command line is built on cyclopts
   branch: null
   status: deferred
@@ -57,6 +61,8 @@ items:
   notes: 'Asked in review of #547. Absorbed by development-tools-on-basstler-rules: krrood''s
     command is then mounted on basstler-rules'' cyclopts commands. Delete once that item starts.'
 - id: development-tools-on-basstler-rules
+  kind: maintenance
+  size: XL
   title: krrood-development-tools builds on basstler-rules' rule engine
   branch: null
   status: blocked
@@ -73,6 +79,7 @@ items:
     mounted on basstler-rules'' commands. Absorbs command-line-on-cyclopts.'
 
 - id: eql-verbalization-extra
+  size: S
   title: EQL without verbalization's libraries, which move to a krrood-eql verbalization extra
   track: optional-imports
   depends_on: []
@@ -87,3 +94,5 @@ items:
     imports none of them. Tools that query without speaking, such as basstler's recipe
     preconditions and design-review queries, then stay light.
 landed_item_count: 7
+
+focus: [phd]
