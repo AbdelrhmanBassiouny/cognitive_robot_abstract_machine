@@ -33,6 +33,7 @@ tracks:
   wave: animation
 items:
 - id: krrood-units
+  kind: maintenance
   title: krrood.units (Quantity, DataSize, BitRate) and the exceptions it raises land in krrood
   branch: claude/krrood-units
   track: krrood
@@ -44,6 +45,7 @@ items:
     on main with its tests and promote it to cram2, so the standalone repository depends on
     a released krrood instead of a branch.'
 - id: krrimage
+  kind: feature
   title: domain_models/krrood_image (images, colours, pixels) with Color moved out of SemDT
   pull_request_number: 524
   track: image
@@ -61,6 +63,7 @@ items:
     PixelBox, Resolution and largest_centred stay numeric), test-first with sm.Scalar.'
   branch: claude/crollywood-refactor-shared-classes-e8jtm9
 - id: krrollywood-repository
+  kind: maintenance
   title: 'The krrollywood repository holds #472''s crollywood package and tests, renamed krrollywood,
     with its own CI'
   repository: cram2/crollywood
@@ -77,6 +80,7 @@ items:
     there.'
   branch: claude/krrollywood-repository
 - id: krrollywood-on-krrimage
+  kind: maintenance
   title: krrollywood depends on krrood_image instead of semantic_digital_twin and its own
     frame types
   repository: cram2/crollywood
@@ -92,6 +96,7 @@ items:
     on #471.'
   branch: claude/krrollywood-on-krrimage
 - id: manim-scenes
+  kind: feature
   title: Animated explainer scenes drawn with Manim, narrated and timed by the package
   repository: cram2/crollywood
   track: explainer-animation
@@ -105,3 +110,5 @@ items:
     beats-used check becomes an exception), no sound or captions of its own, rendered to PNG
     frames or a lossless clip and read back so the picture is compressed once.'
   branch: claude/video-manim-scenes
+
+focus: [phd]
