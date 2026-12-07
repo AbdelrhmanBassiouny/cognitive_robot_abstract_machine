@@ -19,6 +19,8 @@ tracks:
     answers about an expert.
 items:
 - id: expert-capability-guards
+  kind: feature
+  size: L
   title: 'Capability-guarded Expert: EQL eligibility guards, resolver-as-expert'
   branch: null
   pull_request_number: null
@@ -30,6 +32,8 @@ items:
   notes: 'Abstract Expert declares full question vocabulary; each impl carries an evaluable
     EQL capability guard. Lit: blackboard activation conditions, Contract-Net, Chain-of-Responsibility.'
 - id: expert-ensembles
+  kind: feature
+  size: L
   title: 'Cooperating experts: Hint mode as composition, multi-expert ensembles'
   branch: null
   pull_request_number: null
@@ -42,6 +46,8 @@ items:
   - Blocked on expert-capability-guards.
   notes: 'Multiple experts assisting each other. Lit: mixed-initiative / critiquing systems.'
 - id: expert-capability-verbalization
+  kind: feature
+  size: M
   title: 'Verbalize expert capabilities: why-can / why-cannot handle a situation'
   branch: null
   pull_request_number: null
@@ -52,3 +58,5 @@ items:
   status: not started
   recommended_model: sonnet
   notes: The guard is EQL, so it is inspectable and verbalizable. Ties to the Why track.
+
+focus: [phd]
