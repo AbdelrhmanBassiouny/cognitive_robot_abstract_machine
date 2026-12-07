@@ -37,6 +37,8 @@ tracks:
   wave: wave-4
 items:
 - id: factory-class-survey
+  kind: maintenance
+  size: M
   title: Survey where classes act as factories for other classes across cram
   track: factory-classes
   status: not started
@@ -48,6 +50,8 @@ items:
     vs Match) - with the condition each uses, and how each relates to HasFactoryAndKwargs, which
     holds one deferred build. Output: the survey on the PR and #552; no code change.'
 - id: factory-class-pattern
+  kind: feature
+  size: M
   title: A krrood pattern where a factory class declares the types it builds and when
   track: factory-classes
   status: not started
@@ -60,6 +64,8 @@ items:
     InstantiatedVariable. Shape follows the survey. Off main; migrations become their own items.'
 
 - id: rule-exception-model
+  kind: feature
+  size: L
   title: A krrood pattern for rules, their exceptions, the circumstance behind each and what it changed
   track: rule-exceptions
   status: not started
@@ -73,6 +79,7 @@ items:
     stated vs inferred exceptions, ORM-mapped provenance.'
 
 - id: field-metadata-mapping
+  size: L
   title: 'A krrood pattern for what a field carries: its key in each mapped form, its constraints, and
     the mappings built from them'
   track: field-metadata
@@ -88,6 +95,7 @@ items:
     range, EQL) and mapping classes found through their subclasses.'
 
 - id: frozen-subclass-safe-generic
+  size: S
   title: 'Keep a frozen subclass of SubClassSafeGeneric frozen, so frozen dataclasses can use HasName'
   track: pattern-fixes
   status: not started
@@ -99,3 +107,5 @@ items:
     basstler''s ValidatedJSONModel (a frozen pydantic dataclass) fails at import with "TypeError: cannot
     inherit frozen dataclass from a non-frozen one". Fix it test-first and release it; basstler''s
     work-recommender/adopt-krrood-has-name waits for that release.'
+
+focus: [phd]
