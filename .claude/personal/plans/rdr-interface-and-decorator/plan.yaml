@@ -22,6 +22,7 @@ tracks:
   description: '@rdr, its template, and the RDRFileStore lifecycle.'
 items:
 - id: D-ui-rendering
+  kind: feature
   title: 'RDR engine: case-table rendering + serialization test coverage'
   branch: D-ui-rendering
   pull_request_number: 79
@@ -39,6 +40,7 @@ items:
     #79''s diff; pre-rebuild tip `0a305c68` if it is ever wanted back. `depends_on` now names
     `d-core-backend`, which is where the branch actually sits.'
 - id: D-ui
+  kind: feature
   title: 'RDR engine: interactive expert interface (IPython shell, magics, prompt sections/examples)'
   branch: D-ui
   pull_request_number: 76
@@ -58,6 +60,7 @@ items:
   - CI has never run on this branch - the pull request reports zero check runs on any head
     it has had - so every figure recorded for it is a local measurement.
 - id: D-store
+  kind: feature
   title: 'D-store: RDRFileStore for the @rdr model-file lifecycle'
   branch: D-store
   pull_request_number: 80
@@ -73,6 +76,7 @@ items:
     before any work started.'
   session: https://claude.ai/code/session_01Lr5K9cBX5g6YrFEErmJMYZ
 - id: D-deco
+  kind: feature
   title: 'D-deco: @rdr decorator + RDR file store (final rdr-engine slice)'
   branch: D-deco
   pull_request_number: 77
@@ -89,3 +93,5 @@ items:
     passes had each hit 44 conflicting files and left it `needs- resolution`. Rebuilt as a
     branch reset onto `ae3fdb05`, per decision 1, never a merge; pre- rebuild tip `c46c0c5b`.
     The slice''s own work replays as one commit, 1,529 lines in 6 files.'
+
+focus: [phd]
