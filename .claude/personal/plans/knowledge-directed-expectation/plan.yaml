@@ -28,6 +28,7 @@ tracks:
   wave: expectation
 items:
 - id: episode-replayed-into-the-world
+  kind: feature
   title: Replay a recorded episode into the world so Segmind can say what happened
   branch: claude/episode-replayed-world-kickoff-6ye5bb
   pull_request_number: 246
@@ -47,6 +48,7 @@ items:
     insertion events over it unchanged. Touches only segmind, so it started immediately, off
     `main`.
 - id: expectations-from-events
+  kind: feature
   title: Expect what the action promised, and report the difference as a failure
   branch: claude/plan-item-kickoff-expectations-2zvpmn
   pull_request_number: 257
@@ -69,6 +71,7 @@ items:
     it. The same mechanism is free failure detection: perception looked exactly where the
     action promised, found nothing (or something else), and says so.'
 - id: predicted-state-from-declared-effects
+  kind: feature
   title: Predict the twin's current state from what the actions and the events declared, and
     ask perception from it
   branch: null
@@ -82,6 +85,7 @@ items:
     expectations-from-events keeps what holds of one piece the robot acted on, from the action''s
     declared effect and each event''s declared Effect, both stated as the twin''s own relations.'
 - id: robokudo-detector
+  kind: feature
   title: Answer a request with a RoboKudo analysis engine
   branch: perception_robokudo_detector
   pull_request_number: null
@@ -99,6 +103,7 @@ items:
     last and expected to fall after it: nothing else depends on it, no demo item needs it,
     and it is the first thing to drop if the deadline tightens.'
 - id: demo-detects-and-recovers-a-failed-insert
+  kind: feature
   title: A failed insertion is noticed because perception looked where the action promised
   branch: tracy_icra
   pull_request_number: null
@@ -116,6 +121,7 @@ items:
     re-asking rather than a policy of its own. If the deadline forces a cut, this is the item
     to protect and robokudo-detector is the one to drop.'
 - id: translation-detector-answers-snapshot-corrections
+  kind: maintenance
   title: TranslationDetector decides whether a piece moved, not SnapshotWorkingMemory
   branch: null
   pull_request_number: null
