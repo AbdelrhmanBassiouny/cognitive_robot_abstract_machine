@@ -16,6 +16,8 @@ tracks:
     wave: semantics
 items:
   - id: infer-required-attributes
+    kind: feature
+    size: M
     branch: infer-required-match-attributes
     title: Infer required fields and expand required nested objects in generative backends
     track: match
@@ -34,6 +36,8 @@ items:
       inferred.
 
   - id: complete-domain-objects
+    kind: feature
+    size: M
     branch: complete-domain-objects
     title: Generative backends complete the missing attributes of domain objects
     track: match
@@ -49,3 +53,5 @@ items:
       enumerates; probabilistic samples the missing attribute given the object's known
       fields. Replaces #557's GenerativeBackendCannotFillInADomainObject; fixes the
       top-level TypeError on main. Settle at kickoff: is a nested completed copy fine?
+
+focus: [phd]
