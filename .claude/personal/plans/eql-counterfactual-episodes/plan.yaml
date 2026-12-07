@@ -17,6 +17,7 @@ tracks:
   wave: counterfactuals
 items:
 - id: owner-identity-across-reloads
+  size: M
   kind: bug
   title: A ground term's owner keeps its identity when its object is reloaded or copied
   track: counterfactual-core
@@ -30,6 +31,7 @@ items:
 
     '
 - id: episode-counterfactuals
+  size: L
   kind: feature
   title: Evaluate a query on a stored episode's objects under a State of counterfactual facts
   track: counterfactual-core
@@ -43,6 +45,7 @@ items:
 
     '
 - id: state-in-sql-backend
+  size: L
   kind: feature
   title: 'SQLAlchemyBackend reads a State: assigned ground terms override the stored values'
   track: counterfactual-core
@@ -56,6 +59,7 @@ items:
 
     '
 - id: state-as-intervention
+  size: L
   kind: feature
   title: ProbabilisticBackend reads a State as an intervention on its causal model
   track: counterfactual-core
@@ -68,3 +72,5 @@ items:
     tracking issue before implementing.
 
     '
+
+focus: [phd]
