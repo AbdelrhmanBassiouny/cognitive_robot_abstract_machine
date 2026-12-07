@@ -69,6 +69,7 @@ tracks:
     '
 items:
 - id: evaluation-benchmark
+  kind: maintenance
   title: Benchmark harness and baseline for EQL evaluation cost
   branch: null
   pull_request_number: null
@@ -84,6 +85,7 @@ items:
     one. (b) Whether pytest-benchmark is already a dependency anywhere in the workspace, or
     whether a plain timeit-based harness is the lighter fit.'
 - id: binding-order-planner
+  kind: maintenance
   title: Bind a query's selected variables before evaluating its filter conditions
   branch: null
   pull_request_number: null
@@ -100,6 +102,7 @@ items:
     once against an empty context, answers "true", and then the selected variable enumerates
     freely.'
 - id: argument-position-correlation
+  kind: bug
   title: A nested query is correlated on every variable it shares with its enclosing query
   branch: null
   pull_request_number: null
@@ -114,6 +117,7 @@ items:
     2. Cache results keyed on shared values. Rewrite aggregators.md mode example with a fresh
     variable. api-break. BLOCKED BY: #541 landing.'
 - id: disjunction-range-restriction
+  kind: bug
   title: 'Range-restrict disjunction: characterize OR, then reject unsafe branches'
   branch: null
   pull_request_number: null
@@ -128,6 +132,7 @@ items:
     today, but incidentally so: nothing states or enforces it, and the docstring says something
     else.'
 - id: exists-semijoin
+  kind: bug
   title: 'Make exists() a semi-join: per outer binding, no escaping locals'
   branch: null
   pull_request_number: null
@@ -143,6 +148,7 @@ items:
     after the first witness is global rather than per outer binding, so an(entity(box).where(exists(fruit,
     HasType(fruit, Apple)))) over three boxes returns only the first matching box.'
 - id: plain-where-locals-existential
+  kind: bug
   title: A variable only a plain where uses is existential, not a cross product
   branch: null
   pull_request_number: null
@@ -158,6 +164,7 @@ items:
     variables, not their values; whether aggregates see deduplicated rows; the memory of remembering
     returned rows. api-break: every unselected join variable.'
 - id: negation-antijoin
+  kind: bug
   title: Make negated exists an antijoin, and fix for_all the same way
   branch: null
   pull_request_number: null
@@ -173,6 +180,7 @@ items:
     node if the planner needs to recognize it — "not_(exists(...))" is the shape an optimizer
     must see to avoid materializing the inner side.'
 - id: exists-single-argument
+  kind: maintenance
   title: Drop exists()'s redundant first argument
   branch: null
   pull_request_number: null
@@ -189,6 +197,7 @@ items:
     this session (explanation.py:70, test_queries.py:772, test_queries.py:1052, test_eql.py:1444,
     inference_explanation.md:237).'
 - id: exists-consumers
+  kind: maintenance
   title: Rederive the verbalization and SQL-translation consumers from the condition
   branch: null
   pull_request_number: null
@@ -205,6 +214,7 @@ items:
     needs the variable *passed in*; both need it *known*, and it is derivable as free(condition)
     minus outer-visible.'
 - id: benchmark-regression-report
+  kind: maintenance
   title: Re-measure and report the evaluation-cost delta across the whole plan
   branch: null
   pull_request_number: null
@@ -223,6 +233,7 @@ items:
     lowers condition evaluations). Call out any shape that regressed and say whether it is
     acceptable.'
 - id: threshold-connective
+  kind: feature
   title: 'A threshold connective: at least k of n, with Or and And as its ends'
   branch: null
   pull_request_number: null
@@ -239,6 +250,7 @@ items:
     is And, k=ceil(n/2) is majority. Giskardpy already has both ends on one dial: Parallel.minimum_success=None
     means all nodes must be True.'
 - id: match-collection-attributes
+  kind: bug
   title: match on a collection-valued attribute matches by element
   branch: fix/eql-match-collection-attributes
   pull_request_number: 556
@@ -260,6 +272,7 @@ items:
     and left open for the owner.
   depends_on: []
 - id: match-generation
+  kind: bug
   title: Generative backends construct collection attributes and take a nested domain's object
   branch: fix/eql-match-generation
   pull_request_number: 557
