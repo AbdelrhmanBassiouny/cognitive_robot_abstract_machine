@@ -29,6 +29,7 @@ tracks:
   wave: evaluation
 items:
 - id: montessori-planning-domain
+  size: M
   kind: feature
   branch: eql-planning-robots/montessori-planning-domain
   title: 'Montessori sorting as a planning domain: SortPieceAction effects and the for_all
@@ -42,6 +43,7 @@ items:
   depends_on:
   - eql-planning/planning-backend-search
 - id: planner-as-showcase-backend
+  size: M
   kind: feature
   branch: eql-planning-robots/planner-as-showcase-backend
   title: 'The planner answers the plan''s open steps as #511''s fifth backend, through the
@@ -53,6 +55,7 @@ items:
   status: not_started
   recommended_model: opus
 - id: blocking-restores-world-state
+  size: S
   kind: bug
   branch: eql-planning-robots/blocking-restores-world-state
   title: blocking leaves its IK solution in the live world state
@@ -63,6 +66,7 @@ items:
     into world.state inside modify_world() and never restores it. Bug-fix PR off main with
     the bug label; failing test first.'
 - id: world-collections-as-expressions
+  size: M
   kind: maintenance
   branch: eql-planning-robots/world-collections-as-expressions
   title: World-scoped EQL domains (world.connections, world.semantic_annotations) written
@@ -75,6 +79,7 @@ items:
     queries.py, robot_parts.py and coraplex training_environment.py. Mechanical once variable(Type,
     expression) evaluates its expression.
 - id: relational-predicates-in-eql
+  size: L
   kind: feature
   branch: eql-planning-robots/relational-predicates-in-eql
   title: Robot relational predicates the planner reasons through (GripperHolds, IsPartOfARobot)
@@ -87,6 +92,7 @@ items:
     bodies. 12 of the 57 workspace predicates and symbolic functions are relational; inventory
     in https://claude.ai/artifact/3zhr45pHQ9P9mdqxtJs5L5'
 - id: geometric-attachments
+  size: L
   kind: feature
   branch: eql-planning-robots/geometric-attachments
   title: Geometric predicates as attachments that receive the state and declare what they
@@ -101,6 +107,7 @@ items:
     bodies, inventory in the design. coraplex''s SucceedsItsTrial (cram2#1074) is opaque code
     too, so it declares the inputs it reads under the same contract.'
 - id: coraplex-action-effects
+  size: L
   kind: feature
   branch: eql-planning-robots/coraplex-action-effects
   title: Effects for pick, place, open, close and navigate, separate from post_condition monitors
@@ -115,6 +122,7 @@ items:
   notes: Attaching a body removes a Connection and adds a FixedConnection, so pick and place
     need objects in a state.
 - id: cramph-achieve-node
+  size: L
   kind: feature
   branch: eql-planning-robots/cramph-achieve-node
   title: A cramph Achieve(goal) node that plans when expanded and replans when a step fails
@@ -130,6 +138,7 @@ items:
     the slot StatementNode is grounded through (cram2#1074); design it with eql-performatives/plannode-performable.
     If #1074 has not landed, build on main''s StatementNode and say so in the PR. Design: https://claude.ai/artifact/Vv5dxWpA1gXJ2GFEGT8mMp'
 - id: robocasa-goals
+  size: L
   kind: feature
   branch: eql-planning-robots/robocasa-goals
   title: RoboCasa task goals as EQL conditions, read from the tasks' success checks
@@ -139,6 +148,7 @@ items:
   notes: Builds on Tom Schierenbeck's RoboCasa condition survey (#523, on main) and the semantic_digital_twin
     RoboCasa loader; its predicates are also the transfer-domain estimators of concept-theory/robocasa-transfer.
 - id: robocasa-slice
+  size: XL
   kind: feature
   branch: eql-planning-robots/robocasa-slice
   title: '5-10 RoboCasa tasks end to end on the #261 scenario harness'
@@ -152,6 +162,7 @@ items:
   recommended_model: sonnet
   notes: Feature freeze 2026-12-18.
 - id: iros-experiments
+  size: XL
   kind: feature
   branch: eql-planning-robots/iros-experiments
   title: IROS 2027 experiments, ablations and writing
@@ -162,6 +173,7 @@ items:
   recommended_model: opus
 
 - id: symbolic-check-before-trial
+  size: M
   kind: feature
   branch: eql-planning-robots/symbolic-check-before-trial
   title: Check a candidate's EQL precondition in the predicted State before SucceedsItsTrial
@@ -176,6 +188,7 @@ items:
     reaches the physics trial in the world copy (cram2#1074). Design: https://claude.ai/artifact/Vv5dxWpA1gXJ2GFEGT8mMp'
 
 - id: execution-monitoring
+  size: L
   kind: feature
   branch: eql-planning-robots/execution-monitoring
   title: Check the regressed conditions of the remaining steps on change and trigger Achieve's
@@ -190,3 +203,5 @@ items:
     unassigned fluents live, so it drifts otherwise). Re-check only when a fluent a remaining
     step reads changes; read through only, never put the world into a state during real
     ticks. Design: https://claude.ai/artifact/Vv5dxWpA1gXJ2GFEGT8mMp'
+
+focus: [phd]
