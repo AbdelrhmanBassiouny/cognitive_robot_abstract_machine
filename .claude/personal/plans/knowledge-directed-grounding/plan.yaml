@@ -35,6 +35,7 @@ tracks:
     into tracy_icra when it works, not when its pull request lands.'
 items:
 - id: surfaces-from-world
+  kind: bug
   title: Take the workspace from the table the robot knows about, not from a constant
   branch: perception_surfaces_from_world
   pull_request_number: 205
@@ -55,6 +56,7 @@ items:
     from the world, and from HasSupportingSurface.supporting_surface where one exists. The
     review round of 2026-08-29 is answered in full.'
 - id: detect-per-supporting-surface
+  kind: bug
   title: Look at every supporting surface, not only the table
   branch: perception_per_supporting_surface
   pull_request_number: 221
@@ -72,6 +74,7 @@ items:
     height, with detections attributed to the surface supporting them. Built 2026-08-30 as
     #221, 2744c23d.'
 - id: one-detection-per-thing
+  kind: bug
   title: One physical thing, one detection, and none inside a body already known
   branch: claude/plan-item-kickoff-kdp-z4pv7l
   pull_request_number: 225
@@ -89,6 +92,7 @@ items:
     and resolves overlapping detections against each other. semantic_digital_twin.reasoning.predicates.is_place_occupied
     already exists for the first half.'
 - id: holes-fitted-like-pieces
+  kind: feature
   title: Find the board's holes by fitting its whole known layout, not one contour at a time
   branch: claude/plan-item-kickoff-ge8541
   pull_request_number: 236
@@ -105,6 +109,7 @@ items:
     laid anywhere near the board''s middle reaches 0.85-0.89 agreement in every capture, higher
     than any genuine piece on the lid, and converges on the same spot each time.'
 - id: pieces-looked-for-where-expected
+  kind: feature
   title: Look for a piece where it is expected, not only where a colour blob appears
   branch: claude/plan-item-kickoff-kdp-o4l189
   pull_request_number: 232
@@ -118,6 +123,7 @@ items:
     is only found where colour segmentation isolated a blob, so one wearing the lid's own
     hue, or touching another piece, is never fitted however plainly its edges show.
 - id: competing-explanations
+  kind: feature
   title: Decide a detection by comparing explanations, not against a fixed threshold
   branch: claude/plan-item-kickoff-kdp-r8nttk
   pull_request_number: 270
@@ -136,6 +142,7 @@ items:
     above every genuine piece detection on the lid in the same captures, which run 0.64 to
     0.71 for the most part.'
 - id: montessori-classes-in-the-orm
+  kind: bug
   title: Map the Montessori package's own classes, which the ORM has never seen
   branch: claude/montessori-classes-orm-s7vxu1
   pull_request_number: 223
@@ -150,6 +157,8 @@ items:
     package walk skips the whole thing. Nothing under experiments.montessori is in experiments/orm/ormatic_interface.py
     - not MontessoriShape, not CubeShape, not ShapeSortingBoard.
 - id: demo-runs-on-grounded-perception
+  kind: feature
+  size: L
   title: The demo sees only the table, finds pieces on the lid, and reports each once
   pull_request_number: null
   track: demo-grounding
@@ -162,3 +171,5 @@ items:
     their pull requests are approved: the clipped windows show the table and nothing beyond
     it, a cube resting on the board''s lid is detected there, and no detection rides the board''s
     borders. Verified against the live camera, with a captured frame kept for the tests.'
+
+focus: [phd]
