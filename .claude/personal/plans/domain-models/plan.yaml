@@ -35,6 +35,7 @@ tracks:
   wave: perception
 items:
 - id: image-extensions
+  kind: feature
   title: Depth and segmentation images, camera intrinsics, SemDT's CameraResolution and VideoResolution
     collapsed into Resolution
   track: image-consumers
@@ -51,6 +52,7 @@ items:
     scaled() an ImageCoordinateChange. Adds the Image base (ColorImage, DepthImage, SegmentationImage)
     and Capture, a Role[Image]; Ray3D. Old imports stay.
 - id: video-on-a-plane
+  kind: feature
   title: Show a video on a plane of the world (a wall, a table top) in a camera image or through
     a projector
   branch: claude/krrood-image-video-on-a-plane
@@ -66,6 +68,7 @@ items:
     of its own pickup; the robot''s live capture projected onto the apartment walls while
     it works.'
 - id: image-coordinate-change
+  kind: feature
   title: krrood_image's ImageCoordinateChange (scale and shift per axis) for crops and resizes,
     with cv2 resampling
   branch: claude/krrood-image-coordinate-change
@@ -80,6 +83,7 @@ items:
     work with cv2 and return the change; it also yields the 2x3 matrix cv2.warpAffine takes.
     Pasting one image into another maps between two planes: a SpaceMap, not a change.'
 - id: perception-typed-images
+  kind: maintenance
   title: SemDT's ray tracer renders, and RoboKudo's CAS holds, krrood_image images instead
     of bare arrays
   branch: claude/perception-typed-images
@@ -96,6 +100,7 @@ items:
     mask; ColorToDepthRatio and crops become ImageCoordinateChanges on one ImagePlane. Old
     views stay readable.'
 - id: robokudo-captures
+  kind: maintenance
   title: RoboKudo's CameraObservation becomes krrood_image's Capture, and camera placement
     takes it
   branch: claude/robokudo-captures
