@@ -20,6 +20,7 @@ tracks:
     main.
 items:
 - id: ormatic-collection-translation
+  kind: feature
   branch: ormatic-collection-translation
   title: 'ORMatic: translate EQL over collection-valued attributes to SQL'
   track: paper-eql-ormatic
@@ -28,6 +29,7 @@ items:
   recommended_model: sonnet
   notes: Source commits 5f4cfb9aee, eeeb2e48db.
 - id: ormatic-identifier-selection
+  kind: feature
   branch: ormatic-identifier-selection
   title: 'ORMatic: select identifiers such as IRIs and join only the tables a query needs'
   track: paper-eql-ormatic
@@ -37,6 +39,7 @@ items:
   recommended_model: sonnet
   notes: Source commits aa8e9299a3, 67a666b1e2, 20f6990f69, f083e650c4.
 - id: ormatic-reference-fixes
+  kind: bug
   branch: ormatic-reference-fixes
   title: 'ORMatic: keep same-class references, reject a variable used as a condition'
   track: paper-eql-ormatic
@@ -46,6 +49,7 @@ items:
   recommended_model: sonnet
   notes: Source commits 8316e4c8b8, 9936287aac.
 - id: eql-inference-object-per-binding
+  kind: bug
   branch: eql-inference-object-per-binding
   title: 'EQL: one inferred object per class and argument binding'
   track: paper-eql-ormatic
@@ -55,3 +59,5 @@ items:
   notes: 'Source commit 3308cb252f: inference(H)(k=t, ...) denotes a function term, so re-evaluating
     a rule returns the object it inferred before instead of a duplicate. Not on main yet.'
 landed_item_count: 1
+
+focus: [phd]
