@@ -24,6 +24,7 @@ tracks:
   wave: recognition
 items:
 - id: knowledge-action-base
+  size: M
   title: "One KnowledgeAction base that assertive and terminological actions share"
   track: actions
   depends_on: []
@@ -38,6 +39,7 @@ items:
     before renaming public API.
 
 - id: terminological-state
+  size: L
   title: "Hold a class model as a State: classes, fields, bases, members and generic bindings as fluents"
   track: actions
   depends_on:
@@ -51,6 +53,7 @@ items:
     (including DerivedGenericParameter) as fluents. Built here from imported classes; basstler
     builds the same model from source without importing.
 - id: terminological-knowledge-action
+  size: L
   title: "TerminologicalKnowledgeAction: a precondition and effects over the class model"
   track: actions
   depends_on:
@@ -64,6 +67,7 @@ items:
     field two classes share or deriving a redundant generic parameter. Applying one changes
     the TBox state, never source files; source edits are basstler's recipes.
 - id: knowledge-actions-docs
+  size: M
   title: "Document assertive and terminological knowledge actions in krrood's planning docs"
   track: actions
   depends_on:
@@ -76,6 +80,7 @@ items:
     a terminological action pulling a shared field into a mixin in a class model, and how a
     query finds where each applies.
 - id: terminological-plan-recognition
+  size: L
   title: "Explain the difference between two class models as a plan of terminological actions"
   track: recognition
   depends_on:
@@ -89,3 +94,5 @@ items:
     whose effects reproduce the head, with the eql-planning backend; what no plan explains is
     the residue. Evaluated on the class models before and after cram2#1019 and cram2#346,
     against the corpus in basstler's design-review plan.
+
+focus: [phd]
