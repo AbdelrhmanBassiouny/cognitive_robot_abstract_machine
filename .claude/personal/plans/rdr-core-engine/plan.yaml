@@ -33,6 +33,7 @@ tracks:
     a conclusion came from.
 items:
 - id: D-core-support
+  kind: feature
   title: 'RDR engine: observer, rule-tree view, and remaining support modules'
   branch: D-core-support
   pull_request_number: 67
@@ -48,6 +49,7 @@ items:
   blockers:
   - 'Descendants #98, #159, #210, #68 and `claude/rdr-why-answer-6fnw2o` are not carried: `maintenance restack --stacked-on D-core-support` stopped at `D-core-engine` (git-command-failed). Each is still in the old `krrood/src` layout and meets the same rename conflict.'
 - id: d-core-expert
+  kind: feature
   title: 'RDR engine: Expert policy split'
   branch: D-core-expert
   pull_request_number: 98
@@ -63,6 +65,7 @@ items:
     and a `ProgressReporter` as its own collaborators with Null-Object defaults — which deletes
     the engine''s `expert.interface.on_save` reach-through.'
 - id: d-core-single-class
+  kind: feature
   title: 'RDR engine: EQLSingleClassRDR core inference engine'
   branch: D-core-single-class
   pull_request_number: 159
@@ -78,6 +81,7 @@ items:
     because saving unconditionally let `EmptyRuleTreeError` replace the exception the caller
     needed to see. `TemporaryModelSaver` is the default.'
 - id: d-core-backend
+  kind: feature
   title: 'RDR engine: underspecified-query RDR backend'
   branch: D-core-backend
   pull_request_number: 210
@@ -100,6 +104,7 @@ items:
     constructs new instances where this completes an attribute on existing ones, but neither
     of those reaches `QueryBackend` itself.
 - id: rdr-engine-umbrella
+  kind: feature
   title: RDR/EQL engine umbrella (superseded by the split stack)
   branch: rdr-engine
   pull_request_number: 38
@@ -111,6 +116,8 @@ items:
     of eql-core-prep (#28), now in the eql-core-and-code-generation plan; that dependency
     has merged.'
 - id: no-rule-fired-resolution
+  kind: feature
+  size: M
   title: 'No-rule-fired handling: warn / ask-expert / default-conclusion modes + provenance'
   branch: null
   pull_request_number: null
@@ -127,3 +134,5 @@ items:
     being spelled the same way as "generate one". Two consequences it owns. (1) Expert delegation:
     once ...'
 landed_item_count: 1
+
+focus: [phd]
