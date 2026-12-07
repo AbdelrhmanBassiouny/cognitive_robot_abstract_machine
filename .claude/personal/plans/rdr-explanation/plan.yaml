@@ -31,6 +31,7 @@ tracks:
   description: Policy RDRs as decision queries, and a narrated demo loop.
 items:
 - id: rdr-why-answer
+  kind: feature
   title: 'Why-question core: WhyQuestion/WhyAnswer, EQLSingleClassRDR.why(case)'
   branch: claude/rdr-why-answer-6fnw2o
   pull_request_number: 81
@@ -45,6 +46,7 @@ items:
     drift class this system exists to catch. This entry reflects the verified live state,
     not that note.'
 - id: eql-causal-verbalization
+  kind: feature
   title: '"because" vocabulary + causal grammar assembler, WhyAnswer.verbalize()'
   branch: eql/causal-verbalization
   pull_request_number: 82
@@ -56,6 +58,7 @@ items:
   notes: 'W2. Deep in review: 20/22 threads resolved, 2 blocked on PR #83''s boolean-predicate
     goldens.'
 - id: rdr-why-query-surface
+  kind: feature
   title: why(...) EQL factory + docs + bibliography
   branch: rdr/why-query-surface
   pull_request_number: 84
@@ -67,6 +70,7 @@ items:
   session: https://claude.ai/code/session_0148J38dvujaob3AYJqfNzwa
   notes: W3. %why magic deferred until D-ui (#76) lands.
 - id: rdr-decision-queries
+  kind: feature
   title: Backend explanation semantics + the decision-query pattern
   branch: rdr/decision-queries
   pull_request_number: 85
@@ -79,6 +83,8 @@ items:
   notes: C1. Reframed 2026-07-17 (ExplainableChoice protocol dropped as YAGNI). Coordinates
     with W3 via a shared ExplanationCarrier seam.
 - id: explanation-rendering-by-audience
+  kind: feature
+  size: L
   title: 'Explanation rendering by recipient: NL for humans, EQL for programs'
   branch: null
   pull_request_number: null
@@ -92,6 +98,8 @@ items:
   notes: 'Separate explanation content from rendering, chosen from the recipient model. Lit:
     user-tailored NLG (Paris), Reiter & Dale, Grice, Sperber & Wilson.'
 - id: montessori-choice-policies
+  kind: feature
+  size: M
   title: 'Demo policy wiring: pick/hole policy RDRs as decision queries'
   branch: montessori/choice-policies
   pull_request_number: null
@@ -105,6 +113,8 @@ items:
   notes: M1. The generic half (decision-query semantics) already proceeds as C1; only the
     demo-specific remainder is left here.
 - id: montessori-why-demo
+  kind: feature
+  size: M
   title: Narrated demo loop, headless CI mode, README
   branch: montessori/why-demo
   pull_request_number: null
@@ -115,3 +125,5 @@ items:
   status: deferred
   recommended_model: haiku
   notes: M2.
+
+focus: [phd]
