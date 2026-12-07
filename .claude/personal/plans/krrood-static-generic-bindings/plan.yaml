@@ -21,6 +21,8 @@ tracks:
   wave: wave-1
 items:
 - id: generic-binding-core
+  kind: maintenance
+  size: L
   recommended_model: opus
   title: SubClassSafeGeneric computes its bindings on a class model a runtime reader builds
   track: krrood-bindings
@@ -35,6 +37,8 @@ items:
 
     '
 - id: derived-parameter-declaration-rule
+  kind: feature
+  size: M
   recommended_model: sonnet
   title: 'krrood check: derived parameters and type parameters are declared statically readably'
   track: krrood-bindings
@@ -46,6 +50,8 @@ items:
 
     '
 - id: static-generic-binding-reader
+  kind: feature
+  size: L
   recommended_model: opus
   title: A libcst reader builds the class model from source, without importing it
   track: krrood-bindings
@@ -60,6 +66,8 @@ items:
 
     '
 - id: triage-receiver-resolver-extension-point
+  kind: feature
+  size: M
   recommended_model: sonnet
   title: The review triage asks registered resolvers for receivers the type checker leaves
     open
@@ -74,6 +82,8 @@ items:
 
     '
 - id: krrood-receiver-resolver
+  kind: feature
+  size: M
   recommended_model: sonnet
   title: krrood development tools resolve receivers typed by derived type parameters
   track: krrood-bindings
@@ -90,6 +100,8 @@ items:
 
     '
 - id: member-type-hint-resolution
+  kind: feature
+  size: M
   title: krrood's type hint of a member resolves the type parameters its owning class binds
   branch: null
   track: krrood-bindings
@@ -105,3 +117,5 @@ items:
     ...], in krrood and in EQL.
 
     '
+
+focus: [phd]
