@@ -27,6 +27,7 @@ tracks:
   description: Sound always, complete where a tractable procedure exists, explicit otherwise.
 items:
 - id: rl-unsupported-constructs
+  kind: feature
   branch: rl-unsupported-constructs
   title: oneOf, someValuesFrom owl:Thing, owl:Nothing, subclass and subproperty cycles
   track: rl-gaps
@@ -37,6 +38,7 @@ items:
   - Waits on closure-verification in Sorin Arion's ontomatic-port plan (sorinar329's notes, tracking issue
     sorinar329#26).
 - id: rl-data-properties
+  kind: feature
   branch: rl-data-properties
   title: Multi-valued data properties, datatype check, data-property cardinality and disjointness
   track: rl-gaps
@@ -47,6 +49,7 @@ items:
   - Waits on closure-verification in Sorin Arion's ontomatic-port plan (sorinar329's notes, tracking issue
     sorinar329#26).
 - id: rl-nested-expressions
+  kind: feature
   branch: rl-nested-expressions
   title: Unions and complements inside class expressions, intersections as equivalent classes
   track: rl-gaps
@@ -57,6 +60,7 @@ items:
   - Waits on closure-verification in Sorin Arion's ontomatic-port plan (sorinar329's notes, tracking issue
     sorinar329#26).
 - id: rl-runtime-classification
+  kind: feature
   branch: rl-runtime-classification
   title: Evaluate every compiled class axiom at runtime, not only hasValue
   track: rl-gaps
@@ -67,6 +71,7 @@ items:
   - Waits on closure-verification in Sorin Arion's ontomatic-port plan (sorinar329's notes, tracking issue
     sorinar329#26).
 - id: roles-without-markers
+  kind: feature
   branch: roles-without-markers
   title: Designate roles without roleFor markers, keep multiply classified individuals whole
   track: rl-gaps
@@ -77,6 +82,7 @@ items:
   - Waits on closure-verification in Sorin Arion's ontomatic-port plan (sorinar329's notes, tracking issue
     sorinar329#26).
 - id: inference-retraction
+  kind: feature
   branch: inference-retraction
   title: Retract inferred facts incrementally over recorded provenance
   track: rl-gaps
@@ -87,6 +93,7 @@ items:
   - Waits on closure-verification, descriptor-provenance in Sorin Arion's ontomatic-port plan (sorinar329's
     notes, tracking issue sorinar329#26).
 - id: owl-profile-detection
+  kind: feature
   branch: owl-profile-detection
   title: Classify the ontology and each axiom into OWL 2 EL/QL/RL/DL with reasons
   track: dl-extensions
@@ -97,6 +104,7 @@ items:
   - Waits on terminology-model in Sorin Arion's ontomatic-port plan (sorinar329's notes, tracking issue
     sorinar329#26).
 - id: el-classification
+  kind: feature
   branch: el-classification
   title: Consequence-based OWL 2 EL TBox classification compiled as inheritance
   track: dl-extensions
@@ -108,6 +116,7 @@ items:
   blockers:
   - Waits on model-compiler in Sorin Arion's ontomatic-port plan (sorinar329's notes, tracking issue sorinar329#26).
 - id: existential-witnesses
+  kind: feature
   branch: existential-witnesses
   title: Witness objects for existentials in superclass position, chase with blocking
   track: dl-extensions
@@ -118,6 +127,7 @@ items:
   blockers:
   - Waits on abox-loader in Sorin Arion's ontomatic-port plan (sorinar329's notes, tracking issue sorinar329#26).
 - id: open-world-query-answers
+  kind: feature
   branch: open-world-query-answers
   title: Unions, complements and allValuesFrom as three-valued query-time conditions
   track: dl-extensions
@@ -126,6 +136,7 @@ items:
   status: not_started
   recommended_model: opus
 - id: sroiq-classification
+  kind: feature
   branch: sroiq-classification
   title: 'Research: Python hypertableau for full SROIQ TBox classification'
   track: dl-extensions
@@ -134,3 +145,5 @@ items:
   status: deferred
   recommended_model: opus
   notes: Optional; decide after open-world-query-answers on evidence from real ontologies.
+
+focus: [phd]
