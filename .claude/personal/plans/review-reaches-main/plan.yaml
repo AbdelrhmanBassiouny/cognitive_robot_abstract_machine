@@ -49,6 +49,8 @@ tracks:
   wave: orphans
 items:
 - id: front-line-landed
+  kind: maintenance
+  size: XL
   title: Drive the thirty-six pull requests based on main to landing, shallowest first
   branch: null
   pull_request_number: null
@@ -62,6 +64,8 @@ items:
     capacity here before anywhere else, and to re-measure chain depth after each landing.
     Most of these belong to other plans, so this item tracks the ordering, not the work.'
 - id: orphan-subprs-triaged
+  kind: maintenance
+  size: M
   title: Triage the thirty-one closed sub-pull-requests nothing tracks
   branch: null
   pull_request_number: null
@@ -75,6 +79,8 @@ items:
     #344''s is a full problem/fix/tests writeup with the production stack trace. Per orphan:
     harvest the description, decide re-cut or drop, record the branch SHA.'
 - id: dead-weight-closed
+  kind: maintenance
+  size: M
   title: Close what the recovery supersedes, naming the replacement
   branch: null
   pull_request_number: null
@@ -88,6 +94,8 @@ items:
     is the cheapest item here and the one that makes the queue readable, which is the precondition
     for review being fast at all. The Tracy demo''s replacement is icra-upstream''s tracy-lab-and-demos.'
 - id: base-rule
+  kind: maintenance
+  size: S
   title: Write down that a pull request is based on main or on an approved pull request
   branch: null
   pull_request_number: null
@@ -101,3 +109,5 @@ items:
     to happen at write time, in one pull request, in front of a reviewer, instead of silently
     at integration time on a branch that then cannot merge. Belongs in AGENTS.md, so it is
     a reviewed change rather than a personal note.'
+
+focus: [phd]
