@@ -35,6 +35,8 @@ tracks:
   wave: wave-1
 items:
 - id: quantified-conditional-and-audit
+  kind: bug
+  size: M
   title: Fix QuantifiedConditional cache staleness + systematic shared-node audit
   branch: null
   pull_request_number: null
@@ -50,6 +52,8 @@ items:
     fold the records into a single ownership collaborator on EvaluationContext instead of
     growing a sixth parallel class.'
 - id: non-mutating-negation
+  kind: bug
+  size: M
   title: Negating a live expression must not reparent it
   branch: null
   pull_request_number: null
@@ -64,6 +68,8 @@ items:
     belongs to a live tree reparents it. The developer kept the flag on that basis and asked
     for the underlying defect to be filed here.'
 - id: facade-rename-and-guard
+  kind: maintenance
+  size: L
   title: Rename structural accessors + reusable ownership accessor + guard test
   branch: null
   pull_request_number: null
@@ -79,6 +85,7 @@ items:
     EvaluationContext accessor (Open/Closed), behaviour-preserving - generalize from is_child_of_truth_value_operator,
     its first slice (landed via #90''s review round, commit 58671190).'
 - id: rule-tree-context-stack-ownership
+  kind: maintenance
   title: Replace the class-level with-context stack with a root-owned RuleTreeContextStack
   branch: claude/symbolic-expression-stack-refactor-ridull
   pull_request_number: 142
@@ -94,3 +101,5 @@ items:
     reached from freshly built, unattached nodes - the three selectors through classmethods
     with no instance at all - so the only route to an enclosing root is _conditions_root_/_root_,
     this plan''s own facade.'
+
+focus: [phd]
