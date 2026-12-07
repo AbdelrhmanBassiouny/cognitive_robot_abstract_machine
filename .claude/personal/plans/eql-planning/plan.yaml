@@ -30,6 +30,7 @@ tracks:
   wave: evaluation
 items:
 - id: state-aware-predicate-cache
+  kind: bug
   branch: eql-planning/state-aware-predicate-cache
   title: Predicate results cached per state, not per argument tuple alone
   track: eql-prerequisites
@@ -40,6 +41,7 @@ items:
     on aamas27-unification-revision): fold into whichever PR lands that cache. Keys on the
     State that fluent-state-overlay introduces. Deferred at kickoff on 2026-10-20.'
 - id: declared-setter-implications
+  kind: feature
   branch: eql-planning/declared-setter-implications
   title: Assignments follow the implications a setter declares, such as ontomatic inverse
     properties
@@ -58,6 +60,7 @@ items:
 
     '
 - id: planning-backend-search
+  kind: feature
   branch: eql-planning/planning-backend-search
   title: PlanningBackend answers a goal query with plans; breadth-first search on test domains
   track: planning-core
@@ -69,6 +72,7 @@ items:
     implements EvaluatesUnderBindings (cram2#1074) and accepts state=, so a planner fills
     the QueryBackend slot cramph statements are grounded through: https://claude.ai/artifact/Vv5dxWpA1gXJ2GFEGT8mMp'
 - id: regression-and-explanation
+  kind: feature
   branch: eql-planning/regression-and-explanation
   title: Successor state axioms generated from effects; regression explains each step
   track: planning-core
@@ -76,6 +80,7 @@ items:
   status: not_started
   recommended_model: opus
 - id: compiled-search-ff
+  kind: feature
   branch: eql-planning/compiled-search-ff
   title: Grounding through EQL, compiled integer state, greedy best-first and A* with the
     FF heuristic
@@ -89,6 +94,7 @@ items:
     before search: they see through EQL bodies only; Python bodies are attachments. Field
     types give grounding and finite domains.'
 - id: trajectory-constraints
+  kind: feature
   branch: eql-planning/trajectory-constraints
   title: Trajectory constraints (PDDL3 subset) checked in search and monitored during execution
   track: evaluation
@@ -97,6 +103,7 @@ items:
   status: not_started
   recommended_model: opus
 - id: unified-planning-backend
+  kind: feature
   branch: eql-planning/unified-planning-backend
   title: Compile EQL domains to unified-planning; cross-check against Fast Downward on IPC
     domains
@@ -106,6 +113,7 @@ items:
   status: not_started
   recommended_model: sonnet
 - id: planning-query-verbalization
+  kind: feature
   branch: eql-planning/planning-query-verbalization
   title: Hierarchical, natural verbalization of the composed queries action application builds
   track: planning-core
@@ -117,6 +125,7 @@ items:
     query action-application-query builds reads naturally, nested as the query is, with nothing
     hard-coded.'
 - id: action-application-query
+  kind: feature
   branch: ccr-4d1fa182-9cvutk
   title: Applying an action is one EQL query, from its precondition to the new State
   track: planning-core
@@ -136,6 +145,7 @@ items:
 
     '
 - id: shared-attribute-diff
+  kind: maintenance
   branch: eql-planning/shared-attribute-diff
   title: One diff of an attribute's added and removed elements, shared by StateChange and
     JSONAttributeDiff
@@ -152,6 +162,7 @@ items:
 
     '
 - id: typed-index-and-call-terms
+  kind: feature
   branch: eql-planning/typed-index-and-call-terms
   title: Type-check index and call ground terms from their declared types
   track: planning-core
@@ -168,6 +179,7 @@ items:
 
     '
 - id: cheap-conditions-first
+  kind: feature
   branch: eql-planning/cheap-conditions-first
   title: A predicate declares its evaluation cost; EQL evaluates cheap where-conditions before
     costly ones
