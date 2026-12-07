@@ -19,6 +19,7 @@ tracks:
     wave: patterns
 items:
   - id: pattern-union
+    kind: feature
     branch: feature/eql-pattern-union
     title: A union of patterns, a(X)(...) | a(Y)(...)
     track: syntax
@@ -35,6 +36,7 @@ items:
       doc/eql/user/match.md, a new test in test_eql/test_core.
 
   - id: generative-element-quantifiers
+    kind: feature
     branch: feature/eql-generative-element-quantifiers
     title: Generative backends respect every_is and none_is
     track: generation
