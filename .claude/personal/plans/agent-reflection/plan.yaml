@@ -29,6 +29,7 @@ tracks:
   wave: thesis
 items:
 - id: decision-provenance
+  size: L
   title: "Every conclusion a rule engine reaches records the rule, its bindings and where the rule is defined"
   track: introspection
   depends_on:
@@ -42,6 +43,7 @@ items:
     from, as a queryable record rather than text. The record is what an agent reads to
     answer why it decided something; nothing is reconstructed after the fact.
 - id: assumption-location
+  size: L
   title: "From a decision, find the assumptions it rested on and the code that states them"
   track: introspection
   depends_on:
@@ -56,6 +58,7 @@ items:
     and the class model held as a State. Answers "which assumption made me choose this, and
     where do I edit it".
 - id: self-change-actions
+  size: L
   title: "A change to the decision process is a knowledge action: an RDR refinement or a terminological change"
   track: self-change
   depends_on:
@@ -70,6 +73,7 @@ items:
     is applied through krrood, recorded with the decision that prompted it, and reversible, so
     the agent's own change history is as queryable as its decisions.
 - id: cornerstone-invariants
+  size: M
   title: "A self-change keeps the decisions on recorded cases, the cornerstone cases as golden outputs"
   track: self-change
   depends_on:
@@ -82,6 +86,7 @@ items:
     its conclusion unless the change declares otherwise. Checked before a self-change is
     accepted, the same invariant model basstler's invariants plan declares for code.
 - id: reflective-agent-evaluation
+  size: L
   title: "Evaluate an agent that explains, locates and changes its decisions on recorded sessions"
   track: thesis
   depends_on:
@@ -97,6 +102,7 @@ items:
   blockers:
   - Waits for basstler's rule-enforcement/decision-log and rule-enforcement/rdr-engine for session rules; cross-repository dependencies are not supported yet.
 - id: thesis-outline
+  size: M
   title: "Outline the thesis: explicit knowledge, deterministic tools, reflective agents"
   track: thesis
   depends_on: []
@@ -108,3 +114,5 @@ items:
     deterministic (design-review, knowledge-actions), controlled authoring keeps it that way
     (authoring-profile), invariants keep changes honest, and the same holds for an agent's own
     decision process (this plan). Each chapter names its experiment and the plan item behind it.
+
+focus: [phd]
