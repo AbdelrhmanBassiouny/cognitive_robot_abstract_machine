@@ -37,6 +37,7 @@ tracks:
   wave: requests
 items:
 - id: perception-backend
+  kind: feature
   title: Answer a query by looking, as a backend of the entity query language
   branch: perception_eql_backend
   pull_request_number: 222
@@ -52,6 +53,7 @@ items:
     reports what is really there and cannot invent an attribute nobody can see (the plan''s
     own open question, answered here).'
 - id: perception-predicates-guide-the-search
+  kind: feature
   title: Guide the search by predicates and annotations, not by attribute names
   branch: claude/plan-item-kickoff-perception-ogf2g9
   pull_request_number: 227
@@ -68,6 +70,7 @@ items:
     source of truth condemns them independently of the redesign, and #222 leaves them standing
     with a test asserting the name is a real field.'
 - id: search-clipped-to-a-predicates-region
+  kind: feature
   title: Clip the search to the region a spatial predicate allows
   branch: claude/kdp-search-constraints-pfaph7
   pull_request_number: 238
@@ -89,6 +92,7 @@ items:
     expected` (which owns the *believed place* type this item's clip is built from) - building
     either half twice is the duplication this plan has already paid for.
 - id: imagination-world-rejects-what-a-predicate-refuses
+  kind: feature
   title: Reject what a predicate refuses, by testing it in a copy of the world
   branch: claude/knowledge-directed-perception-imagination-g9hsnr
   pull_request_number: 255
@@ -105,6 +109,7 @@ items:
     the world, evaluating the predicate there against real Body and SemanticAnnotations, and
     deleting what it rejects. It is what closes the gap #227 leaves open.'
 - id: how-to-look-concluded-from-the-request
+  kind: feature
   title: Work out how to answer a look from the request, instead of being handed a pipeline
   branch: claude/plan-item-kickoff-perception-idzwsk
   pull_request_number: 266
@@ -120,6 +125,7 @@ items:
     supplies the table, lid, world and reference frame (`of_world`); `detector-parameters-
     from-knowledge` concludes `headroom`; only the two detectors are genuinely hand-wired.'
 - id: surfaces-found-by-looking
+  kind: feature
   title: Find a surface in the image from what the world says it is like
   branch: claude/plan-item-kickoff-kdp-34snn0
   pull_request_number: 259
@@ -137,6 +143,7 @@ items:
     drifted from its own model once. `SurfaceFinder`/`SurfaceRules` is `choose-detection-method`'s
     claim turned on the surface itself.
 - id: choose-detection-method
+  kind: feature
   title: Choose the detector by rule from the target and the surface
   branch: claude/choose-detection-method-gf64yp
   pull_request_number: 231
@@ -154,6 +161,7 @@ items:
     and a ripple-down tree chooses among the ones that can (the item''s own original design).
     Built 2026-08-31 as PR #231, `69f30348a`.'
 - id: detector-parameters-from-knowledge
+  kind: feature
   title: Take the detectors' numbers from the objects and the surfaces they look at
   branch: claude/knowledge-directed-perception-detector-zrm57t
   pull_request_number: 239
@@ -171,6 +179,7 @@ items:
     way `choose-detection-method`'s tree concludes which detector runs; the contour accept/reject
     chain (`pipeline.py:619`) becomes rules the same way.
 - id: tune-detection-rules-against-the-camera
+  kind: feature
   title: Conclude a detection rule while watching the camera, with its numbers on sliders
   branch: perception_interactive_rule_tuning
   pull_request_number: null
@@ -187,6 +196,7 @@ items:
     store, the `@rdr` decorator - is already written, open, out of draft and reviewed on the
     RDR stack.'
 - id: a-look-is-described-by-a-match
+  kind: feature
   title: Describe a look by an underspecified match over the twin's own entities, not by a
     case class
   branch: claude/knowledge-directed-perception-vz2hhq
@@ -207,6 +217,7 @@ items:
     flattens what the world already states, because the tree needs one variable to bind: TargetOnSurface
     on #231, RequestedLook on #266, and SoughtSurface on…'
 - id: camera-pose-fitted-to-the-model
+  kind: feature
   title: Correct where the camera stands by fitting what is seen to what the twin models
   branch: claude/camera-pose-fitted-p2mk7d
   pull_request_number: 286
@@ -221,6 +232,7 @@ items:
     he asked to keep together (r3940349876 and r3940351882): "since we have a 3d model of
     the world, we can use this information to maybe even calibrate the camera ...'
 - id: observation-matched-against-the-piece-set
+  kind: feature
   title: Recognise a piece by matching what was seen against the piece set's instances, in
     EQL
   branch: null
@@ -239,6 +251,7 @@ items:
     exact colour equality. #265 is an integration branch, so the parts it needs are taken
     from #222/#275, not from #265.'
 - id: demo-asks-by-query
+  kind: feature
   title: The demo's perception runs because a query was evaluated
   pull_request_number: null
   track: demo-requests
@@ -254,6 +267,7 @@ items:
     the board''s lid. This is the wave''s claim made demonstrable: the same question, answered
     differently because the robot knows what it is looking at.'
 - id: perception-join
+  kind: maintenance
   title: Join the two perception lineages, in the pull request that already is the join
   branch: claude/detector-consolidation-analysis-rgg3xg
   pull_request_number: 299
@@ -273,6 +287,7 @@ items:
   - 'Eleven commits on #265 touch #299''s own eight files and are on no lineage branch. Four
     are convergence glue a correctly ordered stack does not need; the other seven are perception-direct-commits.'
 - id: perception-direct-commits
+  kind: feature
   title: Replay the seven perception features that reached no pull request
   branch: null
   pull_request_number: null
@@ -286,3 +301,5 @@ items:
     of the eleven (0e4d632b3f, a3acc06fbe, 83c3eae1b7, 5f63f0f503) are reconciliation glue
     that exists only because the lineages were merged all at once, and a correctly ordered
     stack should not need them.'
+
+focus: [phd]
