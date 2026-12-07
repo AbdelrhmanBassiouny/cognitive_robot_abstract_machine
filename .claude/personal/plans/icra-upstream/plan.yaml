@@ -33,6 +33,8 @@ tracks:
   wave: tracy-and-paper
 items:
 - id: probabilistic-relational-circuit
+  kind: feature
+  size: L
   title: probabilistic_model gains the relational circuit
   branch: icra-upstream/probabilistic-relational-circuit
   track: libraries
@@ -40,6 +42,8 @@ items:
   recommended_model: haiku
   notes: 'About 660 lines, all from #265. First to promote to cram2: smallest and self-contained.'
 - id: giskardpy-executor-statecharts
+  kind: feature
+  size: M
   title: giskardpy executor and motion statechart changes
   branch: icra-upstream/giskardpy-executor-statecharts
   track: libraries
@@ -48,6 +52,8 @@ items:
   notes: 'About 290 source lines from #265. Overlaps Simon''s statechart work on his fork:
     send him the patch first and land whatever he does not absorb.'
 - id: krrood-eql-changes
+  kind: feature
+  size: XL
   title: 'krrood EQL: backends, match, mapped variables, predicates, JSON serializer'
   branch: icra-upstream/krrood-eql-changes
   track: libraries
@@ -57,6 +63,7 @@ items:
     two if review needs it. Check each change against ontomatic-port first, which lands the
     AAMAS EQL work, and fold any overlap into that item instead.'
 - id: place-grasp-rebased
+  kind: maintenance
   title: Settle how a place learns the grasp it carries, against main rather than a branch
   branch: claude/the-place-an-insertion-builds-on
   pull_request_number: 422
@@ -73,6 +80,7 @@ items:
     stated-grasp preference in as its first branch, which is how #355 resolved it on the integration
     branch.'
 - id: insertion-action
+  kind: feature
   title: An insertion is an action of its own
   branch: claude/an-insertion-is-an-action-of-its-own
   pull_request_number: 423
@@ -89,6 +97,8 @@ items:
     needs #229 and PlaceAction(grasp_description=...) needs #296, both keywords whose fields
     live in files the commit never touches.'
 - id: coraplex-actions-on-cramph
+  kind: feature
+  size: XL
   title: coraplex pick-up, place and insertion, ported onto cramph statechart nodes
   branch: icra-upstream/coraplex-actions-on-cramph
   track: libraries
@@ -104,6 +114,8 @@ items:
     (decided Oct 20) rather than landed on the classes cramph retires; eql-planning builds
     on the same actions.'
 - id: montessori-world-and-actions
+  kind: feature
+  size: XL
   title: Montessori world, board and insert action
   branch: icra-upstream/montessori-world-and-actions
   track: montessori
@@ -117,6 +129,8 @@ items:
     (Panda, bounds, MuJoCo pacing; without the numeric spatial types, dropped Oct 20 since
     CasADi is locked on main).'
 - id: montessori-monitoring-and-results
+  kind: feature
+  size: XL
   title: Montessori scenarios, monitoring and results database
   branch: icra-upstream/montessori-monitoring-and-results
   track: montessori
@@ -132,6 +146,8 @@ items:
     (segmind detectors and hole events, numeric poses dropped), the RDR backend from rdr-core-engine
     and the ORMatic EQL interface from ontomatic-port. Supersedes #256 and #296.'
 - id: scenarios-and-episodes
+  kind: feature
+  size: XL
   title: Scenario model, episodes recorded and asked
   branch: icra-upstream/scenarios-and-episodes
   track: experiments
@@ -143,6 +159,8 @@ items:
     icra-foundation''s simulated-tracy-demo-runs-scenarios (TracyOnItsOwnTable is already
     on the ICRA tip).'
 - id: questions-and-corpus
+  kind: feature
+  size: XL
   title: Question set and headless episode corpus generation
   branch: icra-upstream/questions-and-corpus
   track: experiments
@@ -154,6 +172,8 @@ items:
     and experiment_definitions, newer than any PR. Supersedes #295 and the corpus chain #344-#356;
     replaces icra-foundation''s episode-corpus-generated-at-scale (run_corpus.py).'
 - id: tracy-lab-and-demos
+  kind: feature
+  size: XL
   title: 'Tracy lab: equipment, gripper, recording, pick-up, sorting and stacking in MuJoCo
     and on the robot'
   branch: icra-upstream/tracy-lab-and-demos
@@ -168,6 +188,8 @@ items:
     demo re-cut and icra-foundation''s integration items. Needs Montessori perception: montessori-perception-split
     and the perception join''s replayed commits.'
 - id: open-slots
+  kind: feature
+  size: L
   title: 'Open slots: one backend per open part of a plan'
   branch: icra-upstream/open-slots
   track: tracy-and-paper
@@ -178,6 +200,8 @@ items:
   notes: 'About 740 lines from #366 and #368. #511 (EQL showcase) carries overlapping open-slots
     code: reconcile so #511 lands after this item or keeps only the showcase.'
 - id: paper-and-reproduction
+  kind: feature
+  size: XL
   title: Paper tables, figures, reproduction scripts and README
   branch: icra-upstream/paper-and-reproduction
   track: tracy-and-paper
@@ -190,3 +214,5 @@ items:
   notes: 'About 11,600 source lines from #297, #388-#396 and the ICRA tip, plus MONOREPO.md
     and the reproduction scripts. The 16 MB video stays out of git; the README links to it,
     published through general-video-production.'
+
+focus: [phd]
