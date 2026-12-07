@@ -71,6 +71,7 @@ items:
     it. The same mechanism is free failure detection: perception looked exactly where the
     action promised, found nothing (or something else), and says so.'
 - id: predicted-state-from-declared-effects
+  size: L
   kind: feature
   title: Predict the twin's current state from what the actions and the events declared, and
     ask perception from it
@@ -85,6 +86,7 @@ items:
     expectations-from-events keeps what holds of one piece the robot acted on, from the action''s
     declared effect and each event''s declared Effect, both stated as the twin''s own relations.'
 - id: robokudo-detector
+  size: M
   kind: feature
   title: Answer a request with a RoboKudo analysis engine
   branch: perception_robokudo_detector
@@ -103,6 +105,7 @@ items:
     last and expected to fall after it: nothing else depends on it, no demo item needs it,
     and it is the first thing to drop if the deadline tightens.'
 - id: demo-detects-and-recovers-a-failed-insert
+  size: L
   kind: feature
   title: A failed insertion is noticed because perception looked where the action promised
   branch: tracy_icra
@@ -121,6 +124,7 @@ items:
     re-asking rather than a policy of its own. If the deadline forces a cut, this is the item
     to protect and robokudo-detector is the one to drop.'
 - id: translation-detector-answers-snapshot-corrections
+  size: M
   kind: maintenance
   title: TranslationDetector decides whether a piece moved, not SnapshotWorkingMemory
   branch: null
@@ -135,3 +139,5 @@ items:
     actually moved -- versus perception noise -- is `TranslationDetector`''s question (`segmind/src/segmind/detectors/atomic_event_detectors_nodes.py`),
     not perception''s. Quoted from the review thread: "translation event should happen by
     segmind...'
+
+focus: [phd]
