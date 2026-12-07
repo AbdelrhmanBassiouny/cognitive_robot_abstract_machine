@@ -22,6 +22,7 @@ tracks:
   description: The modules still written against unittest.
 items:
 - id: mcrdr-stop-only-flaky-skip
+  kind: maintenance
   title: Extend the flaky-test skip to test_rdr_alchemy's test_fit_mcrdr_stop_only
   branch: claude/mcrdr-stop-only-flaky-skip
   pull_request_number: 189
@@ -38,6 +39,8 @@ items:
     eighteen and the run fell through to a live prompt. Reproduced by restoring the pre-fix
     fixture.'
 - id: pytest-conversion-sweep
+  kind: maintenance
+  size: L
   title: Convert the remaining unittest modules outside test_eql_rdr to pytest
   branch: null
   pull_request_number: null
@@ -50,3 +53,5 @@ items:
     test_eql_rdr half landed on #67 and #98 while they were still unlanded, and this is the
     rest. Deliberately off main rather than stacked: it touches files the D-core stack does
     not, so stacking it would add a seventh cascade for nothing. Not started.'
+
+focus: [phd]
