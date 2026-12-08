@@ -83,4 +83,13 @@ items:
     status: in progress
     recommended_model: sonnet
     kind: bug
+
+  - id: class-intersection
+    title: "An intersection of classes in a pattern, an object of every class listed"
+    branch: null
+    track: syntax
+    depends_on: []
+    status: not started
+    recommended_model: sonnet
+    kind: feature
 focus: [phd]
