@@ -51,4 +51,12 @@ items:
       every_is must constrain each constructed element, none_is exclude matching ones.
       Touches backends.py and query/match.py, with tests.
 
+  - id: implicit-collection-element
+    title: "Read an attribute of a collection's elements through a path (#605)"
+    branch: null
+    track: syntax
+    depends_on: []
+    status: in progress
+    recommended_model: sonnet
+    kind: feature
 focus: [phd]
