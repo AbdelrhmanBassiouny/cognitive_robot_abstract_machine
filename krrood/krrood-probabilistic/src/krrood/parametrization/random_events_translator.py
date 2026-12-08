@@ -63,19 +63,21 @@ class WhereExpressionToRandomEventTranslator:
         The random variable of every attribute a comparison of the query that this
         translator translates constrains.
         """
-        result = {}
         if self.conditions_root is None:
-            return result
-        for comparator in itertools.chain(
+            return {}
+        expressions = itertools.chain(
             [self.conditions_root], self.conditions_root._descendants_
-        ):
-            if not self.translates(expression=comparator):
-                continue
-            result[comparator.left] = self.random_variable_of(comparator=comparator)
-        return result
+        )
+        return {
+            comparator.left: self.random_variable_of(comparator=comparator)
+            for comparator in expressions
+            if self.translates(expression=comparator)
+        }
 
     def translates(self, *, expression: SymbolicExpression) -> bool:
         """
+        Tell whether this translator gives an expression an event.
+
         :param expression: A part of the query that is not a logical operator.
         :return: Whether the expression is a comparison this translator gives an event,
             here one of an attribute with a literal.
@@ -89,6 +91,8 @@ class WhereExpressionToRandomEventTranslator:
         self, *, comparator: BinaryExpression
     ) -> krrood.random_events.variable.Variable:
         """
+        Give the random variable a comparison constrains.
+
         :param comparator: A comparison :meth:`translates`.
         :return: The random variable the comparison constrains.
         """

@@ -59,6 +59,7 @@ from krrood.parametrization.parameterizer import (
     SelectedAttributesParameters,
 )
 from krrood.probabilistic_models.probabilistic_circuit.relational.structure_distribution import (
+    DrawnStructure,
     StructureDistribution,
 )
 from krrood.probabilistic_models.probabilistic_model import ProbabilisticModel
@@ -130,32 +131,40 @@ class ProbabilisticBackend(GenerativeBackend):
         answers a probabilistic query and a bare ``average(...)`` selection, each with
         its single resolved value.
         """
+        yield from self._answer(expression=expression)
+
+    def _answer(self, *, expression: Evaluable) -> Iterable[T]:
+        """
+        Give the values that answer an expression.
+
+        :param expression: The expression being evaluated.
+        :return: The values :meth:`evaluate` yields for the expression.
+        """
         if isinstance(expression, ProbabilisticQuery):
-            yield expression._resolve_(model_registry=self.model_registry)
-            return
+            return [expression._resolve_(model_registry=self.model_registry)]
         bare_average = self._bare_average_selection(expression=expression)
         if bare_average is not None:
-            yield self._resolve_average(average=bare_average)
-            return
+            return [self._resolve_average(average=bare_average)]
         structures = self.structure_distribution(expression=expression)
         if structures is not None:
-            yield from self._evaluate_drawn_structures(
+            return self._evaluate_drawn_structures(
                 expression=expression, structures=structures
             )
-            return
-        yield from super().evaluate(expression=expression)
+        return super().evaluate(expression=expression)
 
     def structure_distribution(
         self, *, expression: Evaluable
     ) -> StructureDistribution | None:
         """
+        Give the distribution over the structures an expression leaves open.
+
         :param expression: The expression being evaluated.
         :return: The distribution over the structures the expression leaves open, if
             the model registry gives structures; ``None`` otherwise.
         """
-        if not isinstance(self.model_registry, StructureRegistry) or not isinstance(
-            expression, (Match, OR)
-        ):
+        if not isinstance(self.model_registry, StructureRegistry):
+            return None
+        if not isinstance(expression, (Match, OR)):
             return None
         return self.model_registry.structure_distribution(statement=expression)
 
@@ -171,15 +180,33 @@ class ProbabilisticBackend(GenerativeBackend):
         :param structures: The distribution over the structures the expression allows.
         :return: The instances.
         """
-        number_of_samples = (
-            expression._limit_ if isinstance(expression, Match) else None
-        ) or self.number_of_samples
         for structure in structures.sample_structures(
-            number_of_samples=number_of_samples
+            number_of_samples=self._number_of_structures_to_draw(expression=expression)
         ):
-            yield from self._evaluate(
-                expression=structure.query.limit(n=structure.number_of_draws)
-            )
+            yield from self._evaluate_drawn_structure(structure=structure)
+
+    def _number_of_structures_to_draw(self, *, expression: Match[T] | OR) -> int:
+        """
+        Give how many structures to draw for an expression.
+
+        :param expression: A statement that leaves its structure open, or alternatives
+            of statements.
+        :return: The limit of the statement, if it has one; :attr:`number_of_samples`
+            otherwise.
+        """
+        limit = expression._limit_ if isinstance(expression, Match) else None
+        return limit or self.number_of_samples
+
+    def _evaluate_drawn_structure(self, *, structure: DrawnStructure) -> Iterable[T]:
+        """
+        Draw the instances of one drawn structure.
+
+        :param structure: A structure, with how often it was drawn.
+        :return: As many instances of the structure as it was drawn.
+        """
+        return self._evaluate(
+            expression=structure.query.limit(n=structure.number_of_draws)
+        )
 
     @staticmethod
     def _bare_average_selection(*, expression: Evaluable) -> Average | None:

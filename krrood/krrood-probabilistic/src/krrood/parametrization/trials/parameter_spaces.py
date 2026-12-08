@@ -51,6 +51,8 @@ class ParameterSpace(Generic[ParametersTypeVar], SubClassSafeGeneric, ABC):
 
     def pattern(self) -> Match[ParametersTypeVar]:
         """
+        State the parameters with nothing fixed.
+
         :return: The pattern of the parameters, with every field left to be drawn.
         """
         return a(self.get_type_of_generic_parameter(parameter=ParametersTypeVar))(...)

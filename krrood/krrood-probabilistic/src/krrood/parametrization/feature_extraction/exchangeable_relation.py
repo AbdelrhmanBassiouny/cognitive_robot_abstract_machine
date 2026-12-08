@@ -103,6 +103,8 @@ class ExchangeableRelation(Association):
 
     def count_name(self, *, part_class: type) -> str:
         """
+        Name the count of the parts of one class.
+
         :param part_class: A concrete class of the parts.
         :return: The name of the column and the variable that hold the number of parts
             of exactly that class.
@@ -119,7 +121,9 @@ class ExchangeableRelation(Association):
         tell the orders of the parts apart: every pair of the
         :attr:`counted_part_classes` of an ordered relation of several of them.
         """
-        if not self.is_ordered or len(self.counted_part_classes) < 2:
+        if not self.is_ordered:
+            return []
+        if len(self.counted_part_classes) < 2:
             return []
         return list(itertools.product(self.counted_part_classes, repeat=2))
 
@@ -127,6 +131,8 @@ class ExchangeableRelation(Association):
         self, *, predecessor_class: type, successor_class: type
     ) -> str:
         """
+        Name the count of the successions of two part classes.
+
         :param predecessor_class: The class of a part.
         :param successor_class: The class of the part directly after it.
         :return: The name of the column and the variable that hold how often a part of
@@ -154,20 +160,22 @@ class ExchangeableRelation(Association):
         self, *, part_classes: Sequence[type]
     ) -> dict[str, int]:
         """
+        Count the successions among the part classes of a relation.
+
         :param part_classes: The concrete class of every part of the relation, in order.
         :return: How often each of the :attr:`counted_transitions` occurs among them,
             keyed by the name of its count.
         """
         successions = list(zip(part_classes, part_classes[1:]))
-        return {
-            self.transition_count_name(
-                predecessor_class=predecessor_class, successor_class=successor_class
-            ): successions.count((predecessor_class, successor_class))
-            for predecessor_class, successor_class in self.counted_transitions
-        }
+        counts = [
+            successions.count(transition) for transition in self.counted_transitions
+        ]
+        return dict(zip(self.transition_count_names, counts))
 
     def transition_counts_in(self, *, instance: Any) -> dict[str, int]:
         """
+        Count the successions among the parts an object holds in the relation.
+
         :param instance: An object of the owner class.
         :return: How often each of the :attr:`counted_transitions` occurs in the
             relation of the object, keyed by the name of its count.
@@ -178,6 +186,8 @@ class ExchangeableRelation(Association):
 
     def position_variables(self, *, number_of_positions: int) -> list[Symbolic]:
         """
+        Create the variable of the part class at every position.
+
         :param number_of_positions: How many positions to give a variable.
         :return: The variable of the class of the part at every position, in order,
             whose value past the last part is :attr:`EmptyPosition.PAST_THE_LAST_PART`.
@@ -197,6 +207,8 @@ class ExchangeableRelation(Association):
         self, *, part_classes: Sequence[type], number_of_positions: int
     ) -> list[type | EmptyPosition]:
         """
+        Fill the positions of the relation with the classes of its parts.
+
         :param part_classes: The concrete class of every part of the relation, in order;
             at most as many as there are positions.
         :param number_of_positions: How many positions to fill.
@@ -205,13 +217,28 @@ class ExchangeableRelation(Association):
             relation come in the order of :attr:`part_classes`, since its order carries
             no meaning.
         """
-        if not self.is_ordered:
-            part_classes = sorted(part_classes, key=self.part_classes.index)
+        part_classes_by_position = self.part_classes_by_position(
+            part_classes=part_classes
+        )
         return [
-            *part_classes,
+            *part_classes_by_position,
             *[EmptyPosition.PAST_THE_LAST_PART]
-            * (number_of_positions - len(part_classes)),
+            * (number_of_positions - len(part_classes_by_position)),
         ]
+
+    def part_classes_by_position(
+        self, *, part_classes: Sequence[type]
+    ) -> Sequence[type]:
+        """
+        Put the classes of the parts of the relation in the order of their positions.
+
+        :param part_classes: The concrete class of every part of the relation, in order.
+        :return: The classes as given if the relation is ordered, otherwise in the order
+            of :attr:`part_classes`.
+        """
+        if self.is_ordered:
+            return part_classes
+        return sorted(part_classes, key=self.part_classes.index)
 
     @property
     def count_names(self) -> list[str]:
@@ -247,6 +274,8 @@ class ExchangeableRelation(Association):
 
     def part_classes_in(self, *, instance: Any) -> list[type]:
         """
+        List the classes of the parts an object holds in the relation.
+
         :param instance: An object of the owner class.
         :return: The concrete class of every part the relation of the object holds, in
             their order in it.
@@ -255,6 +284,8 @@ class ExchangeableRelation(Association):
 
     def counts_in(self, *, instance: Any) -> dict[str, int]:
         """
+        Count the parts of each class an object holds in the relation.
+
         :param instance: An object of the owner class.
         :return: The number of parts of each of the :attr:`counted_part_classes` in the
             relation of the object, keyed by the name of the count.
@@ -265,16 +296,32 @@ class ExchangeableRelation(Association):
 
     def counts_of_part_classes(self, *, part_classes: Sequence[type]) -> dict[str, int]:
         """
+        Count the parts of each class among the part classes of a relation.
+
         :param part_classes: The concrete class of every part of a relation.
         :return: The number of parts of each of the :attr:`counted_part_classes` among
             them, keyed by the name of the count.
         """
-        return {
-            self.count_name(part_class=counted_class): sum(
-                part_class is counted_class for part_class in part_classes
+        counts = [
+            self.number_of_parts_of_class(
+                part_classes=part_classes, counted_class=counted_class
             )
             for counted_class in self.counted_part_classes
-        }
+        ]
+        return dict(zip(self.count_names, counts))
+
+    @staticmethod
+    def number_of_parts_of_class(
+        *, part_classes: Sequence[type], counted_class: type
+    ) -> int:
+        """
+        Count the parts of one class among the part classes of a relation.
+
+        :param part_classes: The concrete class of every part of a relation.
+        :param counted_class: A concrete class of the parts.
+        :return: How many of the part classes are exactly that class.
+        """
+        return sum(part_class is counted_class for part_class in part_classes)
 
     @classmethod
     def relations_holding_parts(

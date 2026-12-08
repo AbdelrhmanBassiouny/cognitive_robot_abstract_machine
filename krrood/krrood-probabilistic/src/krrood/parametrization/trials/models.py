@@ -6,6 +6,7 @@ language ask what made the trials succeed and where to try next.
 from __future__ import annotations
 
 import copy
+import itertools
 from dataclasses import dataclass, field
 from functools import cached_property
 
@@ -134,6 +135,8 @@ class TrialModel(Generic[TrialTypeVar], SubClassSafeGeneric):
         self, *, trials: list[TrialTypeVar]
     ) -> RelationalProbabilisticCircuit:
         """
+        Fit the joint model of every feature of the given trials.
+
         :param trials: Trials of :attr:`trial_type`.
         :return: The joint model of every feature of the trials, fitted with copies of
             :attr:`learning_method` and :attr:`part_learning_methods`, which themselves
@@ -188,6 +191,8 @@ class TrialModel(Generic[TrialTypeVar], SubClassSafeGeneric):
 
     def domain_knowledge(self) -> DomainCausalKnowledge:
         """
+        Order the features of the trials in time.
+
         :return: The order in time of the features: the starting state, then the
             parameters with the counts of the parts of every relation of the trial,
             such as its steps, and of their successions, the measurements and last the
@@ -198,19 +203,23 @@ class TrialModel(Generic[TrialTypeVar], SubClassSafeGeneric):
             circuit_variable.name
             for circuit_variable in self.circuit.class_probabilistic_circuit.variables
         ]
-        count_names = {
-            count_name
-            for relation in self.circuit.exchangeable_relations
-            for count_name in relation.count_names + relation.transition_count_names
-        }
+        count_names = set(
+            itertools.chain.from_iterable(
+                relation.count_names + relation.transition_count_names
+                for relation in self.circuit.exchangeable_relations
+            )
+        )
         return DomainCausalKnowledge(
             tiers=[
                 [name for name in names if name == trial.starting_state_id._name_],
                 [
                     name
                     for name in names
-                    if name.startswith(f"{trial.parameters._name_}.")
-                    or name in count_names
+                    if self.is_parameter_or_count_name(
+                        name=name,
+                        parameters_prefix=f"{trial.parameters._name_}.",
+                        count_names=count_names,
+                    )
                 ],
                 [
                     name
@@ -220,6 +229,20 @@ class TrialModel(Generic[TrialTypeVar], SubClassSafeGeneric):
                 [name for name in names if name == trial.succeeded._name_],
             ]
         )
+
+    @staticmethod
+    def is_parameter_or_count_name(
+        *, name: str, parameters_prefix: str, count_names: set[str]
+    ) -> bool:
+        """
+        Tell whether a feature is known when the trial starts with its parameters.
+
+        :param name: The name of a feature of the trials.
+        :param parameters_prefix: What the name of every parameter starts with.
+        :param count_names: The names of the counts of the relations of the trial.
+        :return: Whether the feature is a parameter or one of the counts.
+        """
+        return name.startswith(parameters_prefix) or name in count_names
 
     @cached_property
     def causal_structure(self) -> LearnedCausalStructure:

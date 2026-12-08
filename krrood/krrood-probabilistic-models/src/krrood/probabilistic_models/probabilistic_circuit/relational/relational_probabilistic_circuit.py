@@ -14,7 +14,7 @@ from __future__ import annotations
 import copy
 import itertools
 from abc import ABC, abstractmethod
-from collections.abc import Sequence
+from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass, field, replace
 
 import numpy as np
@@ -46,6 +46,7 @@ if TYPE_CHECKING:
     from krrood.probabilistic_models.probabilistic_circuit.rx.probabilistic_circuit import (
         ProbabilisticCircuit,
     )
+    from krrood.random_events.product_algebra import SimpleEvent
 from krrood.probabilistic_models.learning.structure.jpt.jpt import JointProbabilityTree
 from krrood.probabilistic_models.learning.learning_method import LearningMethod
 from krrood.probabilistic_models.learning.structure.jpt.variables import (
@@ -214,6 +215,8 @@ class ExchangeableDistributionTemplate(RelationalDistributionTemplate, ABC):
         self, *, sequences: Sequence[Sequence[type]]
     ) -> npt.NDArray[np.float64]:
         """
+        Score the order of the classes of several structures.
+
         :param sequences: The concrete class of every part of the relation, in order,
             for several structures of it.
         :return: For every structure, the log of the probability of the order of its
@@ -226,6 +229,8 @@ class ExchangeableDistributionTemplate(RelationalDistributionTemplate, ABC):
         self, *, part_classes: Sequence[type]
     ) -> dict[str, int]:
         """
+        Give the counts the order of the classes already determines.
+
         :param part_classes: The concrete class of every part of the relation, in order.
         :return: The counts of the class circuit, keyed by their names, whose
             probability :meth:`order_log_probabilities` already gives.
@@ -240,6 +245,8 @@ class ExchangeableDistributionTemplate(RelationalDistributionTemplate, ABC):
         admitted: Callable[[tuple[type, ...]], bool] | None = None,
     ) -> list[tuple[type, ...]]:
         """
+        List the structures a relation left open may have.
+
         :param class_circuit: The fitted circuit of the owner class, which models the
             counts of the relation.
         :param limits: How many structures to give.
@@ -253,6 +260,8 @@ class ExchangeableDistributionTemplate(RelationalDistributionTemplate, ABC):
         self, *, class_circuit: GroundableCircuit
     ) -> set[tuple[int, ...]]:
         """
+        Collect the counts of the relation the class circuit allows.
+
         :param class_circuit: The fitted circuit of the owner class, which models the
             counts of the relation.
         :return: The numbers of parts of every counted class, in the order of the
@@ -265,21 +274,59 @@ class ExchangeableDistributionTemplate(RelationalDistributionTemplate, ABC):
                 relation_name=self.relation.wrapped_field.name
             )
         count_variables = self.count_variables(class_circuit=class_circuit)
-        return {
-            counts
-            for simple_event in class_circuit.marginal(
-                count_variables
-            ).support.simple_sets
-            for counts in itertools.product(
-                *(
-                    list(simple_event[variable].contained_integers())
-                    for variable in count_variables
+        return set(
+            itertools.chain.from_iterable(
+                self.counts_in_simple_event(
+                    simple_event=simple_event, count_variables=count_variables
                 )
+                for simple_event in class_circuit.marginal(
+                    count_variables
+                ).support.simple_sets
             )
-        }
+        )
+
+    @staticmethod
+    def counts_in_simple_event(
+        *, simple_event: SimpleEvent, count_variables: list[Variable]
+    ) -> Iterator[tuple[int, ...]]:
+        """
+        Enumerate the counts one simple event of the support allows.
+
+        :param simple_event: A simple event over the count variables.
+        :param count_variables: The variables of the counts, in their order.
+        :return: Every combination of integers the event holds, one per variable.
+        """
+        return itertools.product(
+            *(
+                simple_event[variable].contained_integers()
+                for variable in count_variables
+            )
+        )
+
+    @staticmethod
+    def admits_part_classes(
+        *,
+        part_classes: tuple[type, ...],
+        limits: OpenStructureLimits,
+        admitted: Callable[[tuple[type, ...]], bool] | None,
+    ) -> bool:
+        """
+        Decide whether a structure may be given for a relation left open.
+
+        :param part_classes: The classes of the parts of the structure, in order.
+        :param limits: The limits on the number of parts.
+        :param admitted: Whether a structure may be given at all; every structure may
+            if ``None``.
+        :return: Whether the structure has an allowed number of parts and is admitted.
+        """
+        return limits.allows_number_of_parts(number_of_parts=len(part_classes)) and (
+            admitted is None or admitted(part_classes)
+        )
 
     def count_variables(self, *, class_circuit: GroundableCircuit) -> list[Variable]:
         """
+        Look up the count variables of the relation in the class circuit.
+
         :param class_circuit: The fitted circuit of the owner class.
         :return: The variables of the counts of the relation's counted part classes, in
             their order.
@@ -405,15 +452,18 @@ class UnorderedDistributionTemplate(ExchangeableDistributionTemplate):
             counts of the relation.
         """
         count_variables = self.count_variables(class_circuit=class_circuit)
-        log_probabilities = {
-            counts: class_circuit.marginal_log_likelihood(
-                point=dict(zip(count_variables, counts))
-            )
+        allowed_counts = [
+            counts
             for counts in self.counts_in_support(class_circuit=class_circuit)
-            if limits.allows_number_of_parts(number_of_parts=sum(counts))
-            and (
-                admitted is None or admitted(self.part_classes_of_counts(counts=counts))
+            if self.admits_counts(counts=counts, limits=limits, admitted=admitted)
+        ]
+        log_probabilities = {
+            counts: self.log_probability_of_counts(
+                class_circuit=class_circuit,
+                count_variables=count_variables,
+                counts=counts,
             )
+            for counts in allowed_counts
         }
         most_probable_first = sorted(
             log_probabilities, key=log_probabilities.get, reverse=True
@@ -431,16 +481,59 @@ class UnorderedDistributionTemplate(ExchangeableDistributionTemplate):
             for counts in most_probable_first[:kept]
         ]
 
+    @staticmethod
+    def log_probability_of_counts(
+        *,
+        class_circuit: GroundableCircuit,
+        count_variables: list[Variable],
+        counts: tuple[int, ...],
+    ) -> float:
+        """
+        Evaluate the class circuit at some counts of the relation.
+
+        :param class_circuit: The fitted circuit of the owner class.
+        :param count_variables: The variables of the counts, in their order.
+        :param counts: The number of parts of every counted part class.
+        :return: The log of the probability the class circuit gives the counts.
+        """
+        return class_circuit.marginal_log_likelihood(
+            point=dict(zip(count_variables, counts))
+        )
+
+    def admits_counts(
+        self,
+        *,
+        counts: tuple[int, ...],
+        limits: OpenStructureLimits,
+        admitted: Callable[[tuple[type, ...]], bool] | None,
+    ) -> bool:
+        """
+        Decide whether the structure of some counts may be given.
+
+        :param counts: The number of parts of every counted part class.
+        :param limits: The limits on the number of parts.
+        :param admitted: Whether a structure may be given at all; every structure may
+            if ``None``.
+        :return: Whether the counts sum to an allowed number of parts and their
+            structure is admitted.
+        """
+        return limits.allows_number_of_parts(number_of_parts=sum(counts)) and (
+            admitted is None or admitted(self.part_classes_of_counts(counts=counts))
+        )
+
     def part_classes_of_counts(self, *, counts: tuple[int, ...]) -> tuple[type, ...]:
         """
+        Spell out the structure that some counts of part classes describe.
+
         :param counts: The number of parts of every counted part class, in the order of
             the relation's counted part classes.
         :return: The class of every part, those of one class next to each other.
         """
         return tuple(
-            part_class
-            for part_class, count in zip(self.relation.counted_part_classes, counts)
-            for _ in range(count)
+            itertools.chain.from_iterable(
+                itertools.repeat(part_class, count)
+                for part_class, count in zip(self.relation.counted_part_classes, counts)
+            )
         )
 
 
@@ -534,8 +627,9 @@ class OrderedDistributionTemplate(ExchangeableDistributionTemplate):
         sequences = [
             sequence
             for sequence in self.sequences_in_support(circuit=circuit)
-            if limits.allows_number_of_parts(number_of_parts=len(sequence))
-            and (admitted is None or admitted(sequence))
+            if self.admits_part_classes(
+                part_classes=sequence, limits=limits, admitted=admitted
+            )
         ]
         if not sequences:
             return []
@@ -563,26 +657,75 @@ class OrderedDistributionTemplate(ExchangeableDistributionTemplate):
         *, circuit: ProbabilisticCircuit
     ) -> list[tuple[type, ...]]:
         """
+        List the sequences of classes a chain allows.
+
         :param circuit: The circuit of a chain over positions.
         :return: Every sequence of classes the circuit gives a probability, each up to
             its first empty position.
         """
-        sequences = {
-            tuple(
-                itertools.takewhile(
-                    lambda value: value is not EmptyPosition.PAST_THE_LAST_PART,
-                    positions,
-                )
+        positions_in_support = itertools.chain.from_iterable(
+            OrderedDistributionTemplate.positions_in_simple_event(
+                simple_event=simple_event, variables=circuit.variables
             )
             for simple_event in circuit.support.simple_sets
-            for positions in itertools.product(
-                *(
-                    [element.element for element in simple_event[variable].simple_sets]
-                    for variable in circuit.variables
-                )
+        )
+        sequences = {
+            OrderedDistributionTemplate.part_classes_before_empty_position(
+                positions=positions
             )
+            for positions in positions_in_support
         }
         return sorted(sequences, key=lambda sequence: (len(sequence), str(sequence)))
+
+    @staticmethod
+    def positions_in_simple_event(
+        *, simple_event: SimpleEvent, variables: Iterable[Variable]
+    ) -> Iterator[tuple[Any, ...]]:
+        """
+        Enumerate the values of the positions one simple event of the support allows.
+
+        :param simple_event: A simple event over the position variables.
+        :param variables: The position variables, in order.
+        :return: Every combination of values the event holds, one per position.
+        """
+        return itertools.product(
+            *(
+                OrderedDistributionTemplate.values_of_position(
+                    simple_event=simple_event, variable=variable
+                )
+                for variable in variables
+            )
+        )
+
+    @staticmethod
+    def values_of_position(
+        *, simple_event: SimpleEvent, variable: Variable
+    ) -> list[Any]:
+        """
+        List the values a simple event allows at one position.
+
+        :param simple_event: A simple event over the position variables.
+        :param variable: The variable of the position.
+        :return: The classes, or the marker of an empty position, the event holds.
+        """
+        return [element.element for element in simple_event[variable].simple_sets]
+
+    @staticmethod
+    def part_classes_before_empty_position(
+        *, positions: tuple[Any, ...]
+    ) -> tuple[type, ...]:
+        """
+        Cut the values of the positions at the first empty one.
+
+        :param positions: The value of every position, in order.
+        :return: The classes of the parts before the first empty position.
+        """
+        return tuple(
+            itertools.takewhile(
+                lambda value: value is not EmptyPosition.PAST_THE_LAST_PART,
+                positions,
+            )
+        )
 
 
 @dataclass
@@ -688,20 +831,52 @@ class RelationalProbabilisticCircuit:
             return dataframe_from_parent
         dataframe = feature_extractor.create_dataframe(instances=instances)
         dataframe = feature_extractor.preprocess_dataframe(df=dataframe)
-        for relation in relations:
-            counts = pd.DataFrame(
-                [
-                    {
-                        **relation.counts_in(instance=instance),
-                        **relation.transition_counts_in(instance=instance),
-                    }
-                    for instance in instances
-                ],
-                index=dataframe.index,
-                columns=relation.count_names + relation.transition_count_names,
+        count_columns = [
+            RelationalProbabilisticCircuit._count_columns(
+                relation=relation, instances=instances, index=dataframe.index
             )
-            dataframe = pd.concat([dataframe, counts], axis=1)
-        return dataframe.sort_index(axis=1)
+            for relation in relations
+        ]
+        return pd.concat([dataframe, *count_columns], axis=1).sort_index(axis=1)
+
+    @staticmethod
+    def _count_columns(
+        *, relation: ExchangeableRelation, instances: list[Any], index: pd.Index
+    ) -> pd.DataFrame:
+        """
+        Tabulate the counts of one relation in every instance.
+
+        :param relation: The relation whose parts and successions are counted.
+        :param instances: Training instances, one row each.
+        :param index: The index of the rows.
+        :return: One column per count of a part class and of a succession of them.
+        """
+        return pd.DataFrame(
+            [
+                RelationalProbabilisticCircuit._counts_by_name(
+                    relation=relation, instance=instance
+                )
+                for instance in instances
+            ],
+            index=index,
+            columns=relation.count_names + relation.transition_count_names,
+        )
+
+    @staticmethod
+    def _counts_by_name(
+        *, relation: ExchangeableRelation, instance: Any
+    ) -> dict[str, int]:
+        """
+        Count the part classes of a relation and their successions in an instance.
+
+        :param relation: The relation whose parts are counted.
+        :param instance: An object holding the relation.
+        :return: Every count keyed by its column name.
+        """
+        return {
+            **relation.counts_in(instance=instance),
+            **relation.transition_counts_in(instance=instance),
+        }
 
     def _build_child_joint_dataframe(
         self,
@@ -732,24 +907,24 @@ class RelationalProbabilisticCircuit:
             counts of part classes and of successions of them are columns of their own.
         :return: A dataframe with one row per child object across all instances.
         """
-        rows = []
-        for instance in instances:
-            feature_vector = self.feature_extractor.apply_mapping(instance=instance)
-            aggregation_row = [feature_vector[index] for index in aggregation_indices]
-            aggregation_row += list(relation.counts_in(instance=instance).values())
-            for child in relation.parts_of_class_in(
-                instance=instance, part_class=part_class
-            ):
-                child_features = child_feature_extractor.apply_mapping(instance=child)
-                child_counts = [
-                    count
-                    for child_relation in child_relations
-                    for count in (
-                        *child_relation.counts_in(instance=child).values(),
-                        *child_relation.transition_counts_in(instance=child).values(),
-                    )
-                ]
-                rows.append(aggregation_row + child_features + child_counts)
+        children_with_aggregation_row = itertools.chain.from_iterable(
+            self._children_with_aggregation_row(
+                instance=instance,
+                relation=relation,
+                part_class=part_class,
+                aggregation_indices=aggregation_indices,
+            )
+            for instance in instances
+        )
+        rows = [
+            aggregation_row
+            + self._child_row(
+                child=child,
+                child_feature_extractor=child_feature_extractor,
+                child_relations=child_relations,
+            )
+            for aggregation_row, child in children_with_aggregation_row
+        ]
         child_aggregation_features = child_feature_extractor.aggregation_features
         child_column_names = [
             (
@@ -758,13 +933,84 @@ class RelationalProbabilisticCircuit:
                 else feature.get_clean_name_from_mapped_variable()
             )
             for feature in child_feature_extractor.features
-        ] + [
-            name
-            for child_relation in child_relations
-            for name in child_relation.count_names
-            + child_relation.transition_count_names
-        ]
+        ] + list(
+            itertools.chain.from_iterable(
+                child_relation.count_names + child_relation.transition_count_names
+                for child_relation in child_relations
+            )
+        )
         return pd.DataFrame(columns=aggregation_names + child_column_names, data=rows)
+
+    def _children_with_aggregation_row(
+        self,
+        *,
+        instance: Any,
+        relation: ExchangeableRelation,
+        part_class: type,
+        aggregation_indices: list[int],
+    ) -> Iterator[tuple[list[Any], Any]]:
+        """
+        Pair every child of an instance with the aggregation values of the instance.
+
+        :param instance: The object holding the relation.
+        :param relation: The relation holding the child objects.
+        :param part_class: The concrete class of the child objects.
+        :param aggregation_indices: Positions of the declared aggregation features of
+            the relation in the feature vector.
+        :return: For every child, the aggregation values and counts of the instance,
+            then the child.
+        """
+        feature_vector = self.feature_extractor.apply_mapping(instance=instance)
+        aggregation_row = [feature_vector[index] for index in aggregation_indices]
+        aggregation_row += list(relation.counts_in(instance=instance).values())
+        return (
+            (aggregation_row, child)
+            for child in relation.parts_of_class_in(
+                instance=instance, part_class=part_class
+            )
+        )
+
+    @staticmethod
+    def _child_row(
+        *,
+        child: Any,
+        child_feature_extractor: FeatureExtractor,
+        child_relations: list[ExchangeableRelation],
+    ) -> list[Any]:
+        """
+        Extract the values one child object contributes to its row.
+
+        :param child: The child object.
+        :param child_feature_extractor: Feature extractor built from the child
+            instances.
+        :param child_relations: The exchangeable relations of the child.
+        :return: The features of the child, then the counts of its own parts and of
+            their successions.
+        """
+        child_features = child_feature_extractor.apply_mapping(instance=child)
+        child_counts = itertools.chain.from_iterable(
+            RelationalProbabilisticCircuit._count_values(
+                relation=child_relation, instance=child
+            )
+            for child_relation in child_relations
+        )
+        return child_features + list(child_counts)
+
+    @staticmethod
+    def _count_values(
+        *, relation: ExchangeableRelation, instance: Any
+    ) -> tuple[int, ...]:
+        """
+        Count the part classes of a relation and their successions in an instance.
+
+        :param relation: The relation whose parts are counted.
+        :param instance: An object holding the relation.
+        :return: The counts of the part classes, then those of their successions.
+        """
+        return (
+            *relation.counts_in(instance=instance).values(),
+            *relation.transition_counts_in(instance=instance).values(),
+        )
 
     def _part_training_table(
         self,
@@ -889,27 +1135,12 @@ class RelationalProbabilisticCircuit:
                 )
             )
         ]
-        part_class_templates = []
-        for part_table in part_tables:
-            part_class_template = RelationalProbabilisticCircuit(
-                learning_method=copy.deepcopy(
-                    self.part_learning_methods.method_of_path(relation_name)
-                ),
-                part_learning_methods=self.part_learning_methods.of_part(relation_name),
+        part_class_templates = [
+            self._fit_part_class_template(
+                relation_name=relation_name, part_table=part_table
             )
-            part_class_template.fit(
-                instances=part_table.part_instances,
-                dataframe_from_parent=part_table.rows,
-            )
-            part_circuit_type = type(part_class_template.class_probabilistic_circuit)
-            if part_circuit_type is not type(self.class_probabilistic_circuit):
-                raise MixedCircuitTypesError(
-                    self.class_,
-                    relation_name,
-                    type(self.class_probabilistic_circuit),
-                    part_circuit_type,
-                )
-            part_class_templates.append(part_class_template)
+            for part_table in part_tables
+        ]
         if not relation.is_ordered:
             return UnorderedDistributionTemplate(
                 relation=relation,
@@ -928,6 +1159,38 @@ class RelationalProbabilisticCircuit:
                 part_classes=relation.part_classes,
             ),
         )
+
+    def _fit_part_class_template(
+        self, *, relation_name: str, part_table: PartTrainingTable
+    ) -> RelationalProbabilisticCircuit:
+        """
+        Fit the template of the parts of one concrete class of a relation.
+
+        :param relation_name: The name of the field holding the relation.
+        :param part_table: The parts of that class and their training rows.
+        :return: The fitted template of those parts.
+        :raises MixedCircuitTypesError: If the circuit of the parts is of another
+            type than the class circuit.
+        """
+        part_class_template = RelationalProbabilisticCircuit(
+            learning_method=copy.deepcopy(
+                self.part_learning_methods.method_of_path(relation_name)
+            ),
+            part_learning_methods=self.part_learning_methods.of_part(relation_name),
+        )
+        part_class_template.fit(
+            instances=part_table.part_instances,
+            dataframe_from_parent=part_table.rows,
+        )
+        part_circuit_type = type(part_class_template.class_probabilistic_circuit)
+        if part_circuit_type is not type(self.class_probabilistic_circuit):
+            raise MixedCircuitTypesError(
+                self.class_,
+                relation_name,
+                type(self.class_probabilistic_circuit),
+                part_circuit_type,
+            )
+        return part_class_template
 
     @staticmethod
     def _class_of(instances: list[Any], class_: type | None) -> type:
