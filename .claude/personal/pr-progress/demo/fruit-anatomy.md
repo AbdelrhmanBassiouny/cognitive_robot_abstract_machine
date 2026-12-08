@@ -1,6 +1,6 @@
 Plan
-- Fruit anatomy environment for the cramera EQL demo: every fruit part a real annotation, on the apartment's dining table.
+- Fruits with their whole anatomy on the apartment's kitchen table, for the cramera EQL demo.
 Done
-- experiments/fruit_anatomy (tissue geometry, fruit models, FruitsOnKitchenTable), 17 tests; merged the EQL fix #629; draft PR #630 on eql/collection-element-patterns.
+- Merged #629; cherry-picked #631 (e3618738ef) so replayed fruit meshes keep their colour; draft PR #630.
 Next
-- Review; land #629 first so the merge drops out of the diff.
+- Drop the cherry-pick once #631 lands on main and main is merged in.
