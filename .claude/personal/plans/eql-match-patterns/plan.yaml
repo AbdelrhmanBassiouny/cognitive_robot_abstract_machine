@@ -59,4 +59,13 @@ items:
     status: in progress
     recommended_model: sonnet
     kind: feature
+
+  - id: every-and-none-patterns
+    title: "every_is and none_is patterns, and unions of classes in a pattern (#606)"
+    branch: null
+    track: syntax
+    depends_on: []
+    status: in progress
+    recommended_model: sonnet
+    kind: feature
 focus: [phd]
