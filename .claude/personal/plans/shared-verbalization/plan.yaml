@@ -1,0 +1,108 @@
+schema_version: 1
+id: shared-verbalization
+title: 'One verbalization library with EQL and Python syntax as two front ends'
+description: >
+  The words flow_review writes for Python code and the words krrood writes for an EQL query come
+  from one library: the fragment tree, the realisation passes (coreference, determiners,
+  morphology, orthography), the renderers and a grammar framework generic over the node type move
+  out of krrood-eql into a distribution of their own; EQL keeps its grammar as one front end and
+  Python syntax becomes a second. A spike in flow_review (scripts/trial/spike_verbalize.py) showed
+  the passes already work on a tree built from Python conditions.
+default_repository: AbdelrhmanBassiouny/cognitive_robot_abstract_machine
+waves:
+- id: core
+  name: 'Wave 1: a core that stands without EQL'
+- id: python
+  name: 'Wave 2: the Python front end'
+tracks:
+- id: split
+  name: Split the neutral core out of krrood-eql
+  wave: core
+- id: front-end
+  name: Python front end
+  wave: python
+items:
+- id: neutral-imports
+  title: The neutral verbalization modules import without EQL
+  track: split
+  depends_on: []
+  status: not started
+  kind: maintenance
+  recommended_model: opus
+  notes: >
+    No file moves. Generalise the fragments' source field and FoldNode to a type parameter; move
+    RoleFragment.for_variable and the EQL-keyed tables (Aggregations.for_aggregator, not_contains,
+    FallbackNouns) to the EQL side; move camel_case_to_words and is_iterable to krrood-core; split
+    navigation_path into its data (PathStep) and its EQL builder. Check: a test that imports the
+    fragments, parts of speech, passes and renderers with the EQL package blocked. The golden
+    strings of test_eql/test_verbalization stay as they are.
+- id: generic-grammar-framework
+  title: The grammar framework takes the node type as a parameter and a registry per front end
+  track: split
+  depends_on: [neutral-imports]
+  status: not started
+  kind: maintenance
+  recommended_model: opus
+  notes: >
+    Planner, RuleContext.recurse, engine.fold and UnverbalizableExpressionError name
+    SymbolicExpression today; make them generic over the node type. The rule registry is built
+    per front end instead of collecting every rule in the process. MicroplanningServices splits
+    into a neutral interface and the EQL implementation; the passes read discourse through
+    DiscourseView only. No wording changes.
+- id: verbalization-distribution
+  title: A krrood-verbalization distribution holding the core, with krrood-eql depending on it
+  track: split
+  depends_on: [generic-grammar-framework]
+  status: not started
+  kind: maintenance
+  recommended_model: sonnet
+  blockers:
+  - 'The krrood code owners agree to the new distribution and its name; the move breaks imports of the old paths.'
+  notes: >
+    Depends only on krrood-core, inflect and lemminflect. Moves the fragment tree, parts of
+    speech, neutral vocabulary, morphology, the passes, the renderers, the generic grammar
+    framework and the neutral half of referring, with their tests. Old import paths in krrood-eql
+    stay as re-exports for one release. krrood-probabilistic and krrood-development-tools import
+    verbalization names and move in the same pull request.
+- id: python-front-end-incubation
+  title: Grammar rules keyed on Python syntax, built in flow_review against the released krrood
+  repository: KAOS-repositories/flow_review
+  track: front-end
+  depends_on: []
+  status: not started
+  kind: feature
+  recommended_model: opus
+  notes: >
+    Grows scripts/trial/spike_verbalize.py into rules for:
+    comparisons, membership, type tests, negation, name and attribute chains, entries, reductions
+    (any, all, sum, max, min), conditional expressions, calls by name. Number of a noun from its
+    annotation (the spike says "the templates contains"). A pre-scan gives referent ids to
+    parameters and locals. Measure coreference across the steps of one chart on
+    tomsch420/cognitive_robot_abstract_machine#76 before switching it on: "it" across boxes may
+    read worse than the name. Chart labels need a register without articles.
+- id: flow-review-uses-front-end
+  title: flow_review's chart words come from the front end, not from its own word tables
+  repository: KAOS-repositories/flow_review
+  track: front-end
+  depends_on: [python-front-end-incubation]
+  status: not started
+  kind: maintenance
+  recommended_model: sonnet
+  blockers:
+  - 'The user rewords flow_review goal G-EXT-03 (no generated prose) so it admits rule-built text and still excludes free generation.'
+  notes: >
+    condition_words, operand_words, fold_words and type_words in scripts/trial/extract.py are
+    replaced by the front end. A construct without a rule stays "unnamed" and counted. The tests
+    in tests/python/test_trial_chart.py pin the wording.
+- id: python-front-end-distribution
+  title: The Python front end moves into krrood as a distribution beside the core
+  track: front-end
+  depends_on: [verbalization-distribution, python-front-end-incubation]
+  status: not started
+  kind: feature
+  recommended_model: sonnet
+  notes: >
+    Decided by the user on 2026-12-08: the front end lives in krrood, working name
+    krrood-python-verbalization, depending only on the core and the standard library, so it needs
+    nothing from basstler and the order krrood-core, basstler, krrood-development-tools holds.
+    flow_review then imports it instead of carrying it.
