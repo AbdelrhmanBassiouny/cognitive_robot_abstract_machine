@@ -68,4 +68,13 @@ items:
     status: in progress
     recommended_model: sonnet
     kind: feature
+
+  - id: optional-attribute-pattern-fix
+    title: "Keep a nested pattern on an optional attribute from matching None (#629)"
+    branch: null
+    track: syntax
+    depends_on: []
+    status: in progress
+    recommended_model: sonnet
+    kind: bug
 focus: [phd]
