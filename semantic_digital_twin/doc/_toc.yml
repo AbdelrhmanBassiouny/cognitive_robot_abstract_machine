@@ -13,6 +13,7 @@ parts:
         - file: examples/loading_worlds
         - file: examples/visualizing_worlds
         - file: examples/world_structure_manipulation
+        - file: examples/screw_axis_connections
         - file: examples/semantic_annotations_overview
           sections:
             - file: examples/semantic_annotations
@@ -34,7 +35,7 @@ parts:
 - caption: Concepts
   chapters:
     - file: kinematic_world
-    - file: semantic_annotations
+    - file: semantic_annotation
     - file: world_reasoner
     - file: world_synchronization
     - file: style_guide

@@ -15,6 +15,7 @@ import numpy as np
 from typing_extensions import Self
 
 import krrood.symbolic_math.symbolic_math as sm
+from giskardpy.ticked_node import GiskardTickedNode
 from giskardpy.motion_statechart.binding_policy import GoalBindingPolicy
 from giskardpy.motion_statechart.forward_kinematics_binding import (
     ForwardKinematicsBinding,
@@ -37,12 +38,12 @@ from krrood.symbolic_math.symbolic_math import (
 )
 from semantic_digital_twin.datastructures.prefixed_name import PrefixedName
 from krrood_spatial_math.spatial_types import (
-    Point3,
-    Vector3,
+    Point3Dimensional,
+    Vector3Dimensional,
     Quaternion,
     RotationMatrix,
-    HomogeneousTransformationMatrix,
-    Pose,
+    HomogeneousTransformationMatrix3Dimensional,
+    Pose3Dimensional,
 )
 from semantic_digital_twin.world_description.degree_of_freedom import DegreeOfFreedom
 from semantic_digital_twin.world_description.geometry import Color
@@ -50,8 +51,9 @@ from semantic_digital_twin.world_description.world_entity import (
     KinematicStructureEntity,
 )
 
-from cramph.node import NodeArtifacts, StatechartNode, EndStatechart
+from cramph.node import NodeArtifacts, EndStatechart
 from semantic_digital_twin.world_description.kinematic_chain import KinematicChain
+from cramph.world_access import WorldAccess
 
 
 @dataclass(kw_only=True)
@@ -69,12 +71,12 @@ class DebugExpression:
 
     expression: (
         Scalar
-        | Point3
-        | Vector3
+        | Point3Dimensional
+        | Vector3Dimensional
         | Quaternion
         | RotationMatrix
-        | HomogeneousTransformationMatrix
-        | Pose
+        | HomogeneousTransformationMatrix3Dimensional
+        | Pose3Dimensional
     )
     """
     The tracked expression; spatial types are additionally rendered as RViz markers.
@@ -147,7 +149,7 @@ class MotionNodeArtifacts(NodeArtifacts):
 
 
 @dataclass(repr=False, eq=False, kw_only=True)
-class MotionStatechartNode(StatechartNode):
+class MotionStatechartNode(GiskardTickedNode):
     """
     A node of a motion statechart, which may contribute constraints, an error signal and
     debug expressions to motion control.
@@ -173,6 +175,44 @@ class MotionStatechartNode(StatechartNode):
             directly affect the motion to return empty artifacts.
         """
         return MotionNodeArtifacts()
+
+    def compute_world_access(self) -> WorldAccess:
+        """
+        :return: What :meth:`~cramph.node.StatechartNode.compute_world_access`
+            returns, with the degrees of freedom of a connection with an active one that
+            its constraints move, and the degrees of freedom its error reads or its
+            constraints depend on but cannot move.
+        """
+        artifacts = self.artifacts
+        in_constraints = frozenset(
+            degree_of_freedom
+            for constraint in [
+                *artifacts.constraints.equality_constraints,
+                *artifacts.constraints.inequality_constraints,
+            ]
+            for degree_of_freedom in WorldAccess.degrees_of_freedom_in_expression(
+                expression=constraint.expression
+            )
+        )
+        moved = in_constraints & frozenset(
+            degree_of_freedom
+            for connection in self.context.world.connections
+            if connection.active_dofs
+            for degree_of_freedom in connection.dofs
+        )
+        return (
+            super()
+            .compute_world_access()
+            .union_with(
+                other=WorldAccess(
+                    moved_degrees_of_freedom=moved,
+                    read_degrees_of_freedom=WorldAccess.degrees_of_freedom_in_expression(
+                        expression=artifacts.error
+                    )
+                    | (in_constraints - moved),
+                )
+            )
+        )
 
     @property
     def constraint_collection(self) -> ConstraintCollection:
@@ -263,7 +303,7 @@ def velocity_convergence_expression(
 
 
 @dataclass(eq=False, repr=False, kw_only=True)
-class StructureCopyMotionStatechartNode(EndedByOwner, MotionStatechartNode):
+class StructureCopyMotionStatechartNode(MotionStatechartNode, EndedByOwner):
     """
     Stands in for a motion statechart node in a structure copy, see
     :meth:`~cramph.statechart.Statechart.create_structure_copy`.
@@ -271,7 +311,7 @@ class StructureCopyMotionStatechartNode(EndedByOwner, MotionStatechartNode):
 
 
 @dataclass(eq=False, repr=False, kw_only=True)
-class Task(EndedByOwner, MotionStatechartNode, HasWeightParameter):
+class Task(MotionStatechartNode, EndedByOwner, HasWeightParameter):
     """
     Tasks are MotionStatechartNodes that add motion constraints.
 
@@ -361,16 +401,18 @@ class ConvergingTask(Task, HasThresholdParameter, ABC):
 
 
 @dataclass(eq=False, repr=False, kw_only=True)
-class BindsGoalReferenceFrame(StatechartNode, HasGoalBindingPolicyParameter, ABC):
+class BindsGoalReferenceFrame(GiskardTickedNode, HasGoalBindingPolicyParameter, ABC):
     """
     A node whose goal is given in a frame that may move, and which reads where that
     frame lies as :attr:`goal_binding_policy` says.
     """
 
-    root_T_goal_reference_frame: HomogeneousTransformationMatrix | None = field(
-        default=None,
-        init=False,
-        repr=False,
+    root_T_goal_reference_frame: HomogeneousTransformationMatrix3Dimensional | None = (
+        field(
+            default=None,
+            init=False,
+            repr=False,
+        )
     )
     """
     The pose of :attr:`goal_reference_frame` relative to :attr:`goal_binding_root`, as
@@ -383,6 +425,14 @@ class BindsGoalReferenceFrame(StatechartNode, HasGoalBindingPolicyParameter, ABC
     """
     Fixes :attr:`root_T_goal_reference_frame` to the current pose of
     :attr:`goal_reference_frame`.
+    """
+
+    _goal_binding_world_access: WorldAccess = field(
+        default_factory=WorldAccess, init=False, repr=False
+    )
+    """
+    The degrees of freedom and frames the latest binding of the goal reference frame
+    read.
     """
 
     @property
@@ -405,11 +455,11 @@ class BindsGoalReferenceFrame(StatechartNode, HasGoalBindingPolicyParameter, ABC
         :return: The name the variables of :attr:`root_T_goal_reference_frame` are
             created under.
         """
-        return PrefixedName("root_T_goal_ref", str(self.name))
+        return PrefixedName(name="root_T_goal_ref", prefix=str(self.name))
 
     def _root_T_goal_reference_frame_to_bind(
         self,
-    ) -> HomogeneousTransformationMatrix | None:
+    ) -> HomogeneousTransformationMatrix3Dimensional | None:
         """
         :return: The matrix :meth:`set_up` binds, or None to bind one over new
             variables.
@@ -430,7 +480,7 @@ class BindsGoalReferenceFrame(StatechartNode, HasGoalBindingPolicyParameter, ABC
             root_T_tip=self._root_T_goal_reference_frame_to_bind(),
         )
         self.root_T_goal_reference_frame = self._goal_reference_frame_binding.root_T_tip
-        self._goal_reference_frame_binding.bind(world=self.context.world)
+        self._bind_goal_reference_frame()
 
     def on_start(self) -> None:
         """
@@ -440,7 +490,43 @@ class BindsGoalReferenceFrame(StatechartNode, HasGoalBindingPolicyParameter, ABC
         """
         super().on_start()
         if self.goal_binding_policy == GoalBindingPolicy.Bind_on_start:
-            self._goal_reference_frame_binding.bind(world=self.context.world)
+            self._bind_goal_reference_frame()
+
+    def _bind_goal_reference_frame(self) -> None:
+        """
+        Fix :attr:`root_T_goal_reference_frame` to where the goal reference frame lies
+        now, and remember the degrees of freedom and frames between
+        :attr:`goal_binding_root` and :attr:`goal_reference_frame` that this read.
+        """
+        self._goal_reference_frame_binding.bind(world=self.context.world)
+        root_chain, tip_chain = self.context.world.compute_split_chain_of_connections(
+            root=self.goal_binding_root, tip=self.goal_reference_frame
+        )
+        chain = [*root_chain, *tip_chain]
+        self._goal_binding_world_access = WorldAccess(
+            read_degrees_of_freedom=frozenset(
+                degree_of_freedom
+                for connection in chain
+                for degree_of_freedom in connection.dofs
+            ),
+            read_frames=frozenset(
+                frame
+                for connection in chain
+                for frame in (connection.parent, connection.child)
+            ),
+        )
+
+    def compute_world_access(self) -> WorldAccess:
+        """
+        :return: What :meth:`~cramph.node.StatechartNode.compute_world_access`
+            returns, with the degrees of freedom and frames the latest binding of the
+            goal reference frame read.
+        """
+        return (
+            super()
+            .compute_world_access()
+            .union_with(other=self._goal_binding_world_access)
+        )
 
 
 @dataclass(eq=False, repr=False, kw_only=True)

@@ -46,7 +46,14 @@ class WorldVisualizer(robokudo.annotators.core.ThreadedAnnotator):
         super().__init__(name=name, descriptor=descriptor)
 
     @staticmethod
-    def _body_size(body: Body) -> np.ndarray | None:
+    def _body_size(*, body: Body) -> np.ndarray | None:
+        """
+        :return: The extent of the bounding box around the collision shapes of *body*,
+            or
+            around its visual shapes if it has no collision shapes, or ``None`` if it
+            has
+            neither.
+        """
         shape_collection = (
             body.collision
             if body.collision is not None and len(body.collision) > 0
@@ -54,7 +61,9 @@ class WorldVisualizer(robokudo.annotators.core.ThreadedAnnotator):
         )
         if shape_collection is None or len(shape_collection) == 0:
             return None
-        bb = shape_collection.as_bounding_box_collection_in_frame(body).bounding_box()
+        bb = shape_collection.bounding_box_collection_in_frame(
+            reference_frame=body
+        ).bounding_box()
         return np.array([bb.scale.x, bb.scale.y, bb.scale.z], dtype=float)
 
     @robokudo.utils.error_handling.catch_and_raise_to_blackboard
@@ -66,7 +75,7 @@ class WorldVisualizer(robokudo.annotators.core.ThreadedAnnotator):
         Overrides :meth:`ThreadedAnnotator.compute`.
         """
         start_timer = default_timer()
-        cloud = self.get_cas().get(CASViews.CLOUD)
+        cloud = self.get_cas().get(view_name=CASViews.CLOUD)
 
         try:
             world_to_camera_transform = (
@@ -84,13 +93,13 @@ class WorldVisualizer(robokudo.annotators.core.ThreadedAnnotator):
 
         if self.descriptor.parameters.visualize_objects:
             predefined_objects = self.world.get_semantic_annotations_by_type(
-                PredefinedObject
+                semantic_annotation_type=PredefinedObject
             )
             for predefined_object in predefined_objects:
                 body = predefined_object.body
                 if body is None:
                     continue
-                size = self._body_size(body)
+                size = self._body_size(body=body)
                 if size is None:
                     continue
                 world_T_body = body.global_pose.to_np()
@@ -101,7 +110,9 @@ class WorldVisualizer(robokudo.annotators.core.ThreadedAnnotator):
                 visualized_geometries.append({"name": str(body.name), "geometry": obb})
 
         if self.descriptor.parameters.visualize_regions:
-            regions = self.world.get_kinematic_structure_entity_by_type(Region)
+            regions = self.world.get_kinematic_structure_entity_by_type(
+                entity_type=Region
+            )
             for region in regions:
                 obb = region_obb_in_camera_coordinates(
                     self.world, region, world_to_camera_transform
@@ -120,7 +131,9 @@ class WorldVisualizer(robokudo.annotators.core.ThreadedAnnotator):
             }
         )
 
-        self.get_annotator_output_struct().set_geometries(visualized_geometries)
+        self.get_annotator_output_struct().set_geometries(
+            geometries=visualized_geometries
+        )
 
         end_timer = default_timer()
         self.feedback_message = f"Processing took {(end_timer - start_timer):.4f}s"

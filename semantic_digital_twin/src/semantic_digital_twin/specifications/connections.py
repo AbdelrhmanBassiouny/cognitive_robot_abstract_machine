@@ -6,24 +6,27 @@ from __future__ import annotations
 
 from abc import ABC
 from dataclasses import dataclass, field, fields
-from typing_extensions import TypeVar, Any, Generic, cast
+from typing_extensions import TypeVar, Any, Generic, Self, cast
 
 
 from krrood.class_diagrams.attribute_introspector import DataclassOnlyIntrospector
 from krrood.patterns.subclass_safe_generic import SubClassSafeGeneric
 from krrood.utils import get_generic_type_parameters
 from semantic_digital_twin.exceptions import MissingConnectionParentError
-from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix, Vector3
+from krrood_spatial_math.spatial_types import (
+    HomogeneousTransformationMatrix3Dimensional,
+    ScrewAxis,
+)
 from semantic_digital_twin.specifications.base import NamedSpecification
 from semantic_digital_twin.world import World
 from semantic_digital_twin.world_description.connections import (
     Connection6DoF,
     FixedConnection,
-    PrismaticConnection,
-    RevoluteConnection,
-    ScrewConnection,
+    ScrewAxisConnection,
 )
-from semantic_digital_twin.world_description.connection_properties import JointDynamics
+from semantic_digital_twin.world_description.connection_properties import (
+    JointDynamics,
+)
 from semantic_digital_twin.world_description.degree_of_freedom import (
     DegreeOfFreedomLimits,
 )
@@ -40,7 +43,7 @@ TConnection = TypeVar("TConnection", bound=Connection)
 # %% connection specifications
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ConnectionSpecification(
     NamedSpecification, Generic[TConnection], SubClassSafeGeneric, ABC
 ):
@@ -65,7 +68,7 @@ class ConnectionSpecification(
     a :class:`PrefixedName` only at materialization time.
     """
 
-    connection_T_child: HomogeneousTransformationMatrix | None = field(
+    connection_T_child: HomogeneousTransformationMatrix3Dimensional | None = field(
         default=None, kw_only=True
     )
     """
@@ -111,8 +114,8 @@ class ConnectionSpecification(
         return result
 
     def parent_T_connection_for_child_at(
-        self, parent_T_child: HomogeneousTransformationMatrix
-    ) -> HomogeneousTransformationMatrix:
+        self, *, parent_T_child: HomogeneousTransformationMatrix3Dimensional
+    ) -> HomogeneousTransformationMatrix3Dimensional:
         """
         Compute where the connection frame has to sit so that the child is at
         ``parent_T_child`` while the connection is at its zero position.
@@ -122,11 +125,13 @@ class ConnectionSpecification(
         """
         if self.connection_T_child is None:
             return parent_T_child
-        return HomogeneousTransformationMatrix(
+        return HomogeneousTransformationMatrix3Dimensional(
             (parent_T_child @ self.connection_T_child.inverse()).evaluate()
         )
 
-    def reconnect(self, world: World, child: KinematicStructureEntity) -> TConnection:
+    def reconnect(
+        self, *, world: World, child: KinematicStructureEntity
+    ) -> TConnection:
         """
         Replace the connection ``child`` hangs from with one built from this
         specification, under the same parent.
@@ -144,21 +149,21 @@ class ConnectionSpecification(
         replaced_connection = child.parent_connection
         parent = replaced_connection.parent
         parent_T_child = world.compute_forward_kinematics(
-            parent, child, enable_unsafe_inside_world_block=True
+            root=parent, tip=child, enable_unsafe_inside_world_block=True
         )
         with world.modify_world():
-            world.remove_connection(replaced_connection)
+            world.remove_connection(connection=replaced_connection)
             connection = self.connect(
-                world,
+                world=world,
                 child=child,
                 parent=parent,
                 parent_T_connection=self.parent_T_connection_for_child_at(
-                    parent_T_child
+                    parent_T_child=parent_T_child
                 ),
             )
             placed_connection = connection.copy_with_new_parent(
-                parent,
-                HomogeneousTransformationMatrix(
+                new_parent=parent,
+                parent_T_connection_expression=HomogeneousTransformationMatrix3Dimensional(
                     (
                         parent_T_child
                         @ connection.origin_expression.inverse()
@@ -166,16 +171,17 @@ class ConnectionSpecification(
                     ).evaluate()
                 ),
             )
-            world.remove_connection(connection)
-            world.add_connection(placed_connection)
+            world.remove_connection(connection=connection)
+            world.add_connection(connection=placed_connection)
         return placed_connection
 
     def connect(
         self,
+        *,
         world: World,
         child: KinematicStructureEntity,
         parent: KinematicStructureEntity | None = None,
-        parent_T_connection: HomogeneousTransformationMatrix | None = None,
+        parent_T_connection: HomogeneousTransformationMatrix3Dimensional | None = None,
         name: str | None = None,
     ) -> TConnection:
         """
@@ -207,7 +213,7 @@ class ConnectionSpecification(
                 new_reference_frame=parent, new_child_frame=child
             )
             if parent_T_connection is not None
-            else HomogeneousTransformationMatrix(
+            else HomogeneousTransformationMatrix3Dimensional(
                 reference_frame=parent, child_frame=child
             )
         )
@@ -217,7 +223,7 @@ class ConnectionSpecification(
                 world=world,
                 parent=parent,
                 child=child,
-                name=self._resolved_name(name),
+                name=self._resolved_name(name=name),
                 parent_T_connection_expression=parent_T_connection,
                 connection_T_child_expression=(
                     self.connection_T_child.copy_with_new_reference_frames(
@@ -228,11 +234,11 @@ class ConnectionSpecification(
                 ),
                 **self._create_with_dofs_kwargs(),
             )
-            world.add_connection(connection)
+            world.add_connection(connection=connection)
         return connection
 
 
-@dataclass
+@dataclass(kw_only=True)
 class FixedConnectionSpecification(ConnectionSpecification[FixedConnection]):
     """
     Declares a rigid
@@ -243,7 +249,7 @@ class FixedConnectionSpecification(ConnectionSpecification[FixedConnection]):
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class Connection6DoFSpecification(ConnectionSpecification[Connection6DoF]):
     """
     Declares a free-floating
@@ -254,21 +260,13 @@ class Connection6DoFSpecification(ConnectionSpecification[Connection6DoF]):
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ActiveConnection1DOFSpecification(ConnectionSpecification[TConnection], ABC):
     """
     Specification for a single-DoF active connection.
 
     Concrete leaf subclasses bind the connection type as their generic parameter (e.g.
     prismatic or revolute).
-    """
-
-    axis: Vector3 = field(kw_only=True)
-    """
-    Movement axis of the connection.
-
-    Mandatory: a single-DoF connection without an axis has no meaning, so it cannot be
-    constructed.
     """
 
     multiplier: float = 1.0
@@ -292,56 +290,28 @@ class ActiveConnection1DOFSpecification(ConnectionSpecification[TConnection], AB
     """
 
 
-@dataclass
-class PrismaticConnectionSpecification(
-    ActiveConnection1DOFSpecification[PrismaticConnection]
+@dataclass(kw_only=True)
+class ScrewAxisConnectionSpecification(
+    ActiveConnection1DOFSpecification[ScrewAxisConnection]
 ):
     """
     Declares a
-    :class:`~semantic_digital_twin.world_description.connections.PrismaticConnection`.
-
-    Use this for a single translational degree of freedom along the connection axis,
-    such as a drawer sliding in or out.
+    :class:`~semantic_digital_twin.world_description.connections.ScrewAxisConnection`:
+    a door swinging on its hinge, a drawer sliding in or out, or a cap turning on the
+    thread of its bottle, depending on its :attr:`screw_axis`.
     """
 
-
-@dataclass
-class RevoluteConnectionSpecification(
-    ActiveConnection1DOFSpecification[RevoluteConnection]
-):
+    screw_axis: ScrewAxis
     """
-    Declares a
-    :class:`~semantic_digital_twin.world_description.connections.RevoluteConnection`.
-
-    Use this for a single rotational degree of freedom about the connection axis, such
-    as a door swinging on its hinge.
-    """
-
-
-@dataclass
-class ScrewConnectionSpecification(ActiveConnection1DOFSpecification[ScrewConnection]):
-    """
-    Declares a
-    :class:`~semantic_digital_twin.world_description.connections.ScrewConnection`.
-
-    Use this where rotation about the connection axis and translation along it are
-    coupled into a single degree of freedom, such as the thread between a bottle and its
-    cap.
-    """
-
-    screw_pitch: float = field(kw_only=True)
-    """
-    The distance between adjacent threads along the connection axis in meters.
-
-    Mandatory: a thread without a pitch couples no translation to its rotation, so it
-    cannot be constructed.
+    How the child's pose changes per unit of position, see
+    :attr:`~semantic_digital_twin.world_description.connections.ScrewAxisConnection.screw_axis`.
     """
 
 
 # %% connection specifications with endpoints
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ConnectionSpecificationWithEndpoints:
     """
     A connection specification together with the two bodies it joins and where it sits
@@ -366,12 +336,12 @@ class ConnectionSpecificationWithEndpoints:
     The body the joint moves.
     """
 
-    parent_T_connection: HomogeneousTransformationMatrix
+    parent_T_connection: HomogeneousTransformationMatrix3Dimensional
     """
     The pose of the joint relative to the parent body.
     """
 
-    def connect(self, world: World) -> Connection:
+    def connect(self, *, world: World) -> Connection:
         """
         Add the connection this joint becomes to ``world``.
 
@@ -379,7 +349,7 @@ class ConnectionSpecificationWithEndpoints:
         :return: The added connection.
         """
         return self.connection_specification.connect(
-            world,
+            world=world,
             child=self.child,
             parent=self.parent,
             parent_T_connection=self.parent_T_connection,

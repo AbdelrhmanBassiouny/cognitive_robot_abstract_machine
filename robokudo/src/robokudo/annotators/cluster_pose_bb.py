@@ -102,7 +102,7 @@ class ClusterPoseBBAnnotator(BaseAnnotator):
         logger.debug("%s.__init__()" % self.__class__.__name__)
 
     def adjust_bb_orientation_by_bb_size(
-        self, pose_orientation: npt.NDArray, bounding_box_extents: list
+        self, *, pose_orientation: npt.NDArray, bounding_box_extents: list
     ) -> tuple[npt.NDArray, list]:
         """Align bounding box axes with extent dimensions.
 
@@ -155,11 +155,13 @@ class ClusterPoseBBAnnotator(BaseAnnotator):
         """
         start_timer = default_timer()
 
-        cloud = self.get_cas().get(CASViews.CLOUD)
+        cloud = self.get_cas().get(view_name=CASViews.CLOUD)
         geometries_to_visualize = []
 
         # Iterate over everything that is an Object hypothesis and calculate the centroid
-        object_hypotheses = self.get_cas().filter_annotations_by_type(ObjectHypothesis)
+        object_hypotheses = self.get_cas().filter_annotations_by_type(
+            type_to_include=ObjectHypothesis
+        )
         for object_hypothesis in object_hypotheses:
             if (
                 object_hypothesis.points is None
@@ -264,7 +266,7 @@ class ClusterPoseBBAnnotator(BaseAnnotator):
             pose_annotation.rotation = list(
                 get_quaternion_from_rotation_matrix(cluster_rotation_in_camera)
             )
-            pose_annotation.source = type(self).__name__
+            pose_annotation.source = self.get_class_name()
             object_hypothesis.annotations.append(pose_annotation)
 
             # Generate a BB from the cluster info for visualization
@@ -283,7 +285,7 @@ class ClusterPoseBBAnnotator(BaseAnnotator):
             rk_bb.z_length = bounding_box_extents[2]
             rk_bb.pose.translation = cluster_translation_in_camera
             rk_bb.pose.rotation = pose_annotation.rotation
-            rk_bb.source = type(self).__name__
+            rk_bb.source = self.get_class_name()
 
             object_hypothesis.annotations.append(rk_bb)
 
@@ -295,7 +297,7 @@ class ClusterPoseBBAnnotator(BaseAnnotator):
         ]
         vis_geometries.extend(geometries_to_visualize)
 
-        self.get_annotator_output_struct().set_geometries(vis_geometries)
+        self.get_annotator_output_struct().set_geometries(geometries=vis_geometries)
 
         end_timer = default_timer()
         self.feedback_message = f"Processing took {(end_timer - start_timer):.4f}s"

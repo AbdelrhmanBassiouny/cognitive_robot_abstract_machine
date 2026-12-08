@@ -51,10 +51,13 @@ from semantic_digital_twin.datastructures.camera_resolution import CameraResolut
 from semantic_digital_twin.datastructures.field_of_view import FieldOfView
 from semantic_digital_twin.datastructures.prefixed_name import PrefixedName
 from semantic_digital_twin.robots.robot_parts import Camera
-from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix
+from krrood_spatial_math.spatial_types import (
+    HomogeneousTransformationMatrix3Dimensional,
+)
 from semantic_digital_twin.world import World
 from semantic_digital_twin.world_description.connections import Connection6DoF
 from semantic_digital_twin.world_description.world_entity import Body
+from krrood.patterns.called_positionally import called_positionally
 
 
 @dataclass(kw_only=True)
@@ -79,7 +82,7 @@ class SynchronizedImageConfiguration(TfComponent):
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class LiveColorCameraConfig:
     """
     Provide the options consumed by the RGB-only reader's frame conversion.
@@ -96,7 +99,7 @@ class LiveColorCameraConfig:
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class OpenCVCameraTestConfig:
     """
     Provide the options consumed by one OpenCV frame conversion.
@@ -138,7 +141,7 @@ class OpenCVCameraTestConfig:
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class SeekableImageSequence:
     """
     Provide the metadata operations used after an OpenCV frame is retrieved.
@@ -154,6 +157,7 @@ class SeekableImageSequence:
     Number of frames in the source.
     """
 
+    @called_positionally
     def get(self, property_identifier: int) -> float:
         """
         Return the requested playback metadata.
@@ -165,6 +169,7 @@ class SeekableImageSequence:
             return self.frame_position
         return self.frame_count
 
+    @called_positionally
     def set(self, property_identifier: int, value: float) -> bool:
         """
         Accept a playback-position update.
@@ -206,7 +211,7 @@ def test_camera_info_conversion_preserves_effective_calibration(
     """
     The semantic pinhole model represents every relevant CameraInfo value.
     """
-    camera_model = RosCameraModelAdapter.from_camera_info(camera_info)
+    camera_model = RosCameraModelAdapter.from_camera_info(camera_info=camera_info)
 
     assert camera_model.resolution == CameraResolution(width=640, height=480)
     assert camera_model.focal_length_x == camera_info.k[0]
@@ -225,10 +230,10 @@ def test_camera_model_conversion_preserves_ros_calibration(
     """
     The reverse conversion recreates the ROS calibration values.
     """
-    camera_model = RosCameraModelAdapter.from_camera_info(camera_info)
+    camera_model = RosCameraModelAdapter.from_camera_info(camera_info=camera_info)
 
     converted_info = RosCameraModelAdapter.to_camera_info(
-        camera_model,
+        camera_model=camera_model,
         frame_id=camera_info.header.frame_id,
     )
 
@@ -252,13 +257,15 @@ def _mounted_camera_bodies(world: World) -> tuple[Body, Body]:
     camera_body = Body(name=PrefixedName(name="color_optical_frame"))
     with world.modify_world():
         for body in (reference, robot_body, camera_body):
-            world.add_body(body)
+            world.add_body(body=body)
         for parent, child in (
             (reference, robot_body),
             (robot_body, camera_body),
         ):
             world.add_connection(
-                Connection6DoF.create_with_dofs(parent=parent, child=child, world=world)
+                connection=Connection6DoF.create_with_dofs(
+                    parent=parent, child=child, world=world
+                )
             )
     return reference, camera_body
 
@@ -278,7 +285,7 @@ def test_ros_frame_alias_reuses_robot_optical_body(
     interface.store_camera_observation(
         cas=cas,
         world=runtime_world,
-        camera_model=RosCameraModelAdapter.from_camera_info(camera_info),
+        camera_model=RosCameraModelAdapter.from_camera_info(camera_info=camera_info),
         camera_frame=camera_info.header.frame_id,
         timestamp_nanoseconds=123,
         modalities=(CameraModality.COLOR,),
@@ -299,10 +306,10 @@ def test_tf_binding_places_robot_camera_where_tf_located_it(
     reference, camera_body = _mounted_camera_bodies(runtime_world)
     original_parent = camera_body.parent_connection
     head_connection = original_parent.parent.parent_connection
-    head_connection.origin = HomogeneousTransformationMatrix.from_xyz_rpy(
+    head_connection.origin = HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
         z=1.5, reference_frame=reference
     )
-    numeric_pose = HomogeneousTransformationMatrix.from_xyz_quaternion(
+    numeric_pose = HomogeneousTransformationMatrix3Dimensional.from_xyz_quaternion(
         pos_x=0.4,
         pos_y=0.2,
         pos_z=1.3,
@@ -336,10 +343,10 @@ def test_tf_binding_keeps_robot_camera_attached_to_the_world_frame(
     reference = Body(name=PrefixedName(name="map"))
     camera_body = Body(name=PrefixedName(name="color_optical_frame"))
     with runtime_world.modify_world():
-        runtime_world.add_body(reference)
-        runtime_world.add_body(camera_body)
+        runtime_world.add_body(body=reference)
+        runtime_world.add_body(body=camera_body)
         runtime_world.add_connection(
-            Connection6DoF.create_with_dofs(
+            connection=Connection6DoF.create_with_dofs(
                 parent=reference, child=camera_body, world=runtime_world
             )
         )
@@ -349,7 +356,7 @@ def test_tf_binding_keeps_robot_camera_attached_to_the_world_frame(
         world=runtime_world,
         reference_frame="map",
         camera_frame="color_optical_frame",
-        world_T_camera=HomogeneousTransformationMatrix.from_xyz_rpy(x=0.4),
+        world_T_camera=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(x=0.4),
     )
 
     np.testing.assert_array_equal(
@@ -366,7 +373,7 @@ def test_mismatched_pose_child_is_rejected_at_acquisition(
     """
     reference, camera_body = _mounted_camera_bodies(runtime_world)
     other_frame = camera_body.parent_connection.parent
-    pose = HomogeneousTransformationMatrix(
+    pose = HomogeneousTransformationMatrix3Dimensional(
         reference_frame=reference, child_frame=other_frame
     )
     interface = CameraInterface(BaseCameraConfig(interface_type="test"))
@@ -375,13 +382,18 @@ def test_mismatched_pose_child_is_rejected_at_acquisition(
         interface.store_camera_observation(
             cas=CAS(),
             world=runtime_world,
-            camera_model=RosCameraModelAdapter.from_camera_info(camera_info),
+            camera_model=RosCameraModelAdapter.from_camera_info(
+                camera_info=camera_info
+            ),
             camera_frame=camera_info.header.frame_id,
             timestamp_nanoseconds=123,
             modalities=(CameraModality.COLOR,),
             world_T_camera=pose,
         )
-    assert runtime_world.get_semantic_annotations_by_type(Camera) == []
+    assert (
+        runtime_world.get_semantic_annotations_by_type(semantic_annotation_type=Camera)
+        == []
+    )
 
 
 def test_camera_observation_reuses_camera_rooted_in_stream_frame(
@@ -403,8 +415,8 @@ def test_camera_observation_reuses_camera_rooted_in_stream_frame(
         modalities=(CameraModality.COLOR,),
     )
     with runtime_world.modify_world():
-        runtime_world.add_body(camera_body)
-        runtime_world.add_semantic_annotation(camera)
+        runtime_world.add_body(body=camera_body)
+        runtime_world.add_semantic_annotation(semantic_annotation=camera)
     cas = CAS()
     world_T_camera = camera_body.global_transform
     interface = CameraInterface(BaseCameraConfig(interface_type="test"))
@@ -412,7 +424,7 @@ def test_camera_observation_reuses_camera_rooted_in_stream_frame(
     interface.store_camera_observation(
         cas=cas,
         world=runtime_world,
-        camera_model=RosCameraModelAdapter.from_camera_info(camera_info),
+        camera_model=RosCameraModelAdapter.from_camera_info(camera_info=camera_info),
         camera_frame=camera_info.header.frame_id,
         timestamp_nanoseconds=123,
         modalities=(CameraModality.COLOR,),
@@ -441,14 +453,16 @@ def test_camera_observation_creates_standalone_camera_without_world_pose(
     interface.store_camera_observation(
         cas=cas,
         world=runtime_world,
-        camera_model=RosCameraModelAdapter.from_camera_info(camera_info),
+        camera_model=RosCameraModelAdapter.from_camera_info(camera_info=camera_info),
         camera_frame=camera_info.header.frame_id,
         timestamp_nanoseconds=456,
         modalities=(CameraModality.COLOR,),
         world_T_camera=None,
     )
 
-    cameras = runtime_world.get_semantic_annotations_by_type(Camera)
+    cameras = runtime_world.get_semantic_annotations_by_type(
+        semantic_annotation_type=Camera
+    )
     assert cameras == [cas.camera_observation.camera]
     assert cas.camera_observation.camera.root.name.name == camera_info.header.frame_id
     assert cas.camera_observation.world_T_camera is None
@@ -467,14 +481,14 @@ def test_camera_observation_connects_new_camera_in_rooted_world_without_pose(
     """
     world_root = Body(name=PrefixedName(name="world"))
     with runtime_world.modify_world():
-        runtime_world.add_body(world_root)
+        runtime_world.add_body(body=world_root)
     interface = CameraInterface(BaseCameraConfig(interface_type="test"))
     cas = CAS()
 
     interface.store_camera_observation(
         cas=cas,
         world=runtime_world,
-        camera_model=RosCameraModelAdapter.from_camera_info(camera_info),
+        camera_model=RosCameraModelAdapter.from_camera_info(camera_info=camera_info),
         camera_frame=camera_info.header.frame_id,
         timestamp_nanoseconds=456,
         modalities=(CameraModality.COLOR,),
@@ -844,8 +858,8 @@ def test_tf_binding_attaches_existing_camera_root_to_new_reference(
     """
     camera_body = Body(name=PrefixedName(name="standalone_camera"))
     with runtime_world.modify_world():
-        runtime_world.add_body(camera_body)
-    numeric_pose = HomogeneousTransformationMatrix()
+        runtime_world.add_body(body=camera_body)
+    numeric_pose = HomogeneousTransformationMatrix3Dimensional()
 
     pose = CameraInterface(BaseCameraConfig(interface_type="test")).bind_world_T_camera(
         world=runtime_world,
@@ -1046,7 +1060,7 @@ def test_world_turning_the_camera_beyond_tolerance_logs_a_warning(
     """
     reference, camera_body = _mounted_camera_bodies(runtime_world)
     head_connection = camera_body.parent_connection.parent.parent_connection
-    head_connection.origin = HomogeneousTransformationMatrix.from_xyz_rpy(
+    head_connection.origin = HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
         yaw=2 * robot_camera.camera_config.tolerated_camera_pose_angle,
         reference_frame=reference,
     )
@@ -1110,7 +1124,7 @@ def test_rgb_only_reader_keeps_receiving_after_an_undecodable_frame() -> None:
     interface = object.__new__(ROSCameraWithoutDepthInterface)
     interface.lock = Lock()
     undecodable_color_image = CVBridgeWorkaround().cv2_to_imgmsg(
-        np.zeros((4, 4), dtype=np.float32), "32FC1"
+        cv_image=np.zeros((4, 4), dtype=np.float32), encoding="32FC1"
     )
 
     with pytest.raises(ValueError):
@@ -1134,12 +1148,12 @@ class TestCameraFrameFromMessages:
         bridge = CVBridgeWorkaround()
         color = np.arange(48, dtype=np.uint8).reshape((4, 4, 3))
         depth = np.arange(16, dtype=np.float32).reshape((4, 4))
-        color_data = bridge.cv2_to_imgmsg(color, "bgr8")
+        color_data = bridge.cv2_to_imgmsg(cv_image=color, encoding="bgr8")
         color_data.header.stamp = Time(sec=3, nanosec=4)
 
         frame = CameraFrame.from_messages(
             color_data=color_data,
-            depth_data=bridge.cv2_to_imgmsg(depth, "32FC1"),
+            depth_data=bridge.cv2_to_imgmsg(cv_image=depth, encoding="32FC1"),
             camera_info=camera_info,
         )
 
@@ -1153,7 +1167,7 @@ class TestCameraFrameFromMessages:
         A camera without depth delivers a frame without a depth image.
         """
         color_data = CVBridgeWorkaround().cv2_to_imgmsg(
-            np.zeros((4, 4, 3), dtype=np.uint8), "bgr8"
+            cv_image=np.zeros((4, 4, 3), dtype=np.uint8), encoding="bgr8"
         )
 
         assert CameraFrame.from_messages(color_data=color_data).depth_image is None

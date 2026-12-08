@@ -22,6 +22,7 @@ from rosidl_runtime_py.convert import message_to_ordereddict
 from semantic_digital_twin.adapters.ros.node_registry import ROSNodeRegistry
 
 from robokudo_msgs.action import Query
+from krrood.patterns.called_positionally import called_positionally
 
 
 if TYPE_CHECKING:
@@ -38,6 +39,7 @@ class ResultQueue(Protocol):
     Queue-like object receiving the action client's final result dictionary.
     """
 
+    @called_positionally
     def put(self, item: dict[str, Any]) -> None:
         """
         Store one result dictionary.
@@ -58,12 +60,19 @@ class ReadinessSignal(Protocol):
 
 
 class PrettyResultPrinter:
-    def pretty_print_result(self, result: Query_Result) -> str:
+    """
+    Formats a query result for the console.
+    """
+
+    def pretty_print_result(self, *, result: Query_Result) -> str:
+        """
+        :return: *result* as indented JSON.
+        """
         result_dict = message_to_ordereddict(result)
         return json.dumps(result_dict, indent=2)
 
 
-@dataclass(eq=False)
+@dataclass(eq=False, kw_only=True)
 class RoboKudoActionClient:
     """
     Send dynamic goals to the RoboKudo query action server.
@@ -125,9 +134,11 @@ class RoboKudoActionClient:
         """
         Create the ROS action client associated with the supplied node.
         """
-        self._action_client = ActionClient(self.node, Query, "/robokudo/query")
+        self._action_client = ActionClient(
+            node=self.node, action_type=Query, action_name="/robokudo/query"
+        )
 
-    def send_goal(self, goal_type: str) -> None:
+    def send_goal(self, *, goal_type: str) -> None:
         """
         Waits for the action server and sends a dynamic goal.
 
@@ -150,6 +161,7 @@ class RoboKudoActionClient:
         )
         send_goal_future.add_done_callback(self.goal_response_callback)
 
+    @called_positionally
     def goal_response_callback(self, future: Future) -> None:
         """
         Handles the response from the action server regarding goal acceptance.
@@ -175,6 +187,7 @@ class RoboKudoActionClient:
         result_future = self._goal_handle.get_result_async()
         result_future.add_done_callback(self.result_callback)
 
+    @called_positionally
     def feedback_callback(self, feedback_msg: Query_FeedbackMessage) -> None:
         """
         Processes feedback messages from the action server.
@@ -201,6 +214,7 @@ class RoboKudoActionClient:
         if self._cancel_timer:
             self._cancel_timer.cancel()
 
+    @called_positionally
     def cancel_done_callback(self, future: Future) -> None:
         """
         Handles the response from the action server regarding goal cancellation.
@@ -215,6 +229,7 @@ class RoboKudoActionClient:
         else:
             logger.warning("Goal cancellation was not successful.")
 
+    @called_positionally
     def result_callback(self, future: Future) -> None:
         """
         Processes the result from the action server.
@@ -228,7 +243,7 @@ class RoboKudoActionClient:
             result = result_future.result
 
             prp = PrettyResultPrinter()
-            pretty_result_str = prp.pretty_print_result(result)
+            pretty_result_str = prp.pretty_print_result(result=result)
 
             self.goal_status = status
             self.goal_result = result
@@ -257,6 +272,12 @@ class RoboKudoActionClient:
 
 
 def main_cli(args: list[str] | None = None) -> None:
+    """
+    Send one test query from the command line and wait until it is done;
+    ``--preempt_timer`` cancels it after that many seconds.
+
+    :param args: The ROS arguments ``rclpy`` is initialized with.
+    """
     parser = argparse.ArgumentParser(description="RoboKudo Action Client")
     parser.add_argument(
         "--preempt_timer",
@@ -268,7 +289,7 @@ def main_cli(args: list[str] | None = None) -> None:
     rclpy.init(args=args)
     node_registry = ROSNodeRegistry()
     node = Node("robokudo_query_test_client")
-    node_registry.register(node)
+    node_registry.register(node=node)
     action_client = RoboKudoActionClient(
         node=node, preempt_timer=cli_args.preempt_timer
     )
@@ -284,7 +305,7 @@ def main_cli(args: list[str] | None = None) -> None:
         pass
     finally:
         action_client.close()
-        node_registry.clear(node)
+        node_registry.clear(expected_node=node)
         node.destroy_node()
         if rclpy.ok():
             rclpy.shutdown()
@@ -308,7 +329,7 @@ def main(
     rclpy.init(context=ros_context)
     node_registry = ROSNodeRegistry()
     node = Node("robokudo_query_test_client", context=ros_context)
-    node_registry.register(node)
+    node_registry.register(node=node)
     action_client = RoboKudoActionClient(node=node, preempt_timer=None)
     executor = SingleThreadedExecutor(context=ros_context)
     executor.add_node(node)
@@ -339,7 +360,7 @@ def main(
         action_client.close()
         executor.remove_node(node)
         executor.shutdown()
-        node_registry.clear(node)
+        node_registry.clear(expected_node=node)
         node.destroy_node()
         if rclpy.ok(context=ros_context):
             rclpy.shutdown(context=ros_context)

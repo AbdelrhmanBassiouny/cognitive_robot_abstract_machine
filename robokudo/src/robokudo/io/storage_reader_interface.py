@@ -65,7 +65,7 @@ logger = logging.getLogger(__name__)
 # %% Snapshot restoration
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class RestoredWorld:
     """
     Capture the lookup context and duration of one snapshot restoration.
@@ -141,17 +141,17 @@ class StorageReaderInterface(CameraInterface):
         :raises InvalidCameraObservation: If recorded sensor identities or names
             conflict.
         """
-        camera_payload = self._load_camera_payload(cas_frame)
+        camera_payload = self._load_camera_payload(cas_frame=cas_frame)
         recorded_world = World()
         restored = self._restore_world(
-            cas_frame[StorageDocumentField.WORLD], recorded_world
+            snapshot=cas_frame[StorageDocumentField.WORLD], target_world=recorded_world
         )
         observation = CameraObservationCodec().decode_with_tracker(
-            camera_payload, restored.tracker
+            payload=camera_payload, tracker=restored.tracker
         )
         projection_started = perf_counter()
-        self._check_sensor_conflicts(observation, world)
-        RecordedCameraWorld(observation).install(world)
+        self._check_sensor_conflicts(observation=observation, reasoning_world=world)
+        RecordedCameraWorld(observation=observation).install(reasoning_world=world)
         self._recorded_camera_id = observation.camera.id
         logger.debug(
             "MongoDB sensor replay restored full world in %.6f s and projected camera in %.6f s",
@@ -159,7 +159,7 @@ class StorageReaderInterface(CameraInterface):
             perf_counter() - projection_started,
         )
 
-    def _load_camera_payload(self, cas_frame: dict[str, Any]) -> ViewPayload:
+    def _load_camera_payload(self, *, cas_frame: dict[str, Any]) -> ViewPayload:
         """
         Load the camera observation document referenced by a recorded frame.
 
@@ -170,13 +170,13 @@ class StorageReaderInterface(CameraInterface):
         if CASViews.CAMERA_OBSERVATION not in cas_frame[StorageDocumentField.VIEW_IDS]:
             raise CameraObservationMissing()
         camera_document = self.storage.load_view_document(
-            cas_frame, CASViews.CAMERA_OBSERVATION
+            cas_document=cas_frame, view_name=CASViews.CAMERA_OBSERVATION
         )
-        return ViewPayload.from_document(camera_document)
+        return ViewPayload.from_document(document=camera_document)
 
     @staticmethod
     def _check_sensor_conflicts(
-        observation: CameraObservation, reasoning_world: World
+        *, observation: CameraObservation, reasoning_world: World
     ) -> None:
         """
         Reject recorded sensor identities or names already present in the target world.
@@ -191,26 +191,28 @@ class StorageReaderInterface(CameraInterface):
             if observation.pose_child is not observation.camera.root:
                 recorded_entities.append(observation.pose_child)
         if any(
-            reasoning_world.find_world_entity_with_id(entity.id) is not None
+            reasoning_world.find_world_entity_with_id(entity_id=entity.id) is not None
             for entity in recorded_entities
         ):
             raise InvalidCameraObservation(
                 reason="recorded sensor entity already exists in the reasoning world"
             )
         if any(
-            reasoning_world.get_bodies_by_name(entity.name)
+            reasoning_world.get_bodies_by_name(name=entity.name)
             for entity in recorded_entities
             if entity is not observation.camera
         ) or any(
             camera.name == observation.camera.name
-            for camera in reasoning_world.get_semantic_annotations_by_type(Camera)
+            for camera in reasoning_world.get_semantic_annotations_by_type(
+                semantic_annotation_type=Camera
+            )
         ):
             raise InvalidCameraObservation(
                 reason="recorded sensor name already exists in the reasoning world"
             )
 
     @staticmethod
-    def _restore_world(snapshot: str, target_world: World) -> RestoredWorld:
+    def _restore_world(*, snapshot: str, target_world: World) -> RestoredWorld:
         """
         Apply a recorded snapshot into the supplied world.
 
@@ -219,9 +221,11 @@ class StorageReaderInterface(CameraInterface):
         :return: Entity tracker and elapsed duration of the restoration.
         """
         started = perf_counter()
-        tracker = WorldEntityWithIDKwargsTracker.from_world(target_world)
+        tracker = WorldEntityWithIDKwargsTracker.from_world(world=target_world)
         WorldModelSnapshot.apply_to_json_snapshot_to_world(
-            target_world, json.loads(snapshot), **tracker.create_kwargs()
+            world=target_world,
+            json_data=json.loads(snapshot),
+            **tracker.create_kwargs(),
         )
         return RestoredWorld(
             tracker=tracker, duration=timedelta(seconds=perf_counter() - started)
@@ -235,7 +239,9 @@ class StorageReaderInterface(CameraInterface):
         :param world: The world perception perceives into.
         """
         world.clear()
-        restored = self._restore_world(cas_frame[StorageDocumentField.WORLD], world)
+        restored = self._restore_world(
+            snapshot=cas_frame[StorageDocumentField.WORLD], target_world=world
+        )
         logger.debug(
             "MongoDB full replay restored world in %.3f ms",
             restored.duration.total_seconds() * 1000.0,
@@ -266,7 +272,7 @@ class StorageReaderInterface(CameraInterface):
             replayed into
         :raises ReplayWorldShared: If other processes share ``world``.
         """
-        if WorldSynchronizer.all_callbacks_of_this_type_from_world(world):
+        if WorldSynchronizer.all_callbacks_of_this_type_from_world(world=world):
             raise ReplayWorldShared()
         cas_frame = self.reader.get_next_frame()
         if cas_frame is None:
@@ -294,14 +300,14 @@ class StorageReaderInterface(CameraInterface):
             if view_name == CASViews.CAMERA_OBSERVATION:
                 cas.camera_observation = view_content
             else:
-                cas.set(view_name, view_content)
+                cas.set(view_name=view_name, value=view_content)
         observation = cas.require_camera_observation()
         if self.camera_config.replay_mode == MongoReplayMode.SENSOR_CONTEXT:
             if observation.camera.id != self._recorded_camera_id:
                 raise InvalidCameraObservation(
                     reason="recorded camera identity changed during playback"
                 )
-            RecordedCameraWorld.apply_pose(world, observation)
+            RecordedCameraWorld.apply_pose(world=world, observation=observation)
 
         # Restore annotations
         if self.camera_config.restore_annotations:

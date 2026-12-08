@@ -15,10 +15,10 @@ from pathlib import Path
 import numpy
 from krrood.patterns.classproperty import classproperty
 from krrood_spatial_math.spatial_types import (
-    HomogeneousTransformationMatrix,
-    Point2,
-    Pose,
+    HomogeneousTransformationMatrix3Dimensional,
+    Pose3Dimensional,
 )
+from krrood_spatial_math.spatial_types_2_dimensional import Point2Dimensional
 from robokudo_foundation_pose_tensorrt import FoundationPose, ensure_engines
 from semantic_digital_twin.datastructures.camera_model import (
     CameraRange,
@@ -54,7 +54,7 @@ class EnginePrecision(StrEnum):
 # %% FoundationPose estimator
 
 
-@dataclass
+@dataclass(kw_only=True)
 class FoundationPoseEstimator(MeshBasedPoseEstimator):
     """
     FoundationPose with its refine and score networks running as TensorRT engines.
@@ -103,24 +103,28 @@ class FoundationPoseEstimator(MeshBasedPoseEstimator):
             max_depth=self.usable_depth_range.maximum_distance,
         )
 
-    def load_meshes(self, mesh_files: list[Path]) -> None:
+    def load_meshes(self, *, mesh_files: list[Path]) -> None:
         """
         Like :meth:`MeshBasedPoseEstimator.load_meshes`, and also run a first estimate and
         track, since the first TensorRT inferences are slow.
         """
         for mesh_file in mesh_files:
-            self.select_mesh(mesh_file)
+            self.select_mesh(mesh_file=mesh_file)
         if not mesh_files:
             return
         warm_up_object_observation = self.warm_up_object_observation
-        pose = self.estimate_pose(warm_up_object_observation)
+        pose = self.estimate_pose(object_observation=warm_up_object_observation)
         if pose is not None:
-            self.track_pose(warm_up_object_observation, pose)
+            self.track_pose(
+                object_observation=warm_up_object_observation, previous_pose=pose
+            )
 
-    def select_mesh(self, mesh_file: Path) -> None:
+    def select_mesh(self, *, mesh_file: Path) -> None:
         self.foundation_pose.set_mesh(mesh_file_path=str(mesh_file))
 
-    def estimate_pose(self, object_observation: ObjectObservation) -> Pose | None:
+    def estimate_pose(
+        self, *, object_observation: ObjectObservation
+    ) -> Pose3Dimensional | None:
         frame = object_observation.frame
         result = self.foundation_pose.estimate(
             rgb=frame.color_image,
@@ -131,11 +135,11 @@ class FoundationPoseEstimator(MeshBasedPoseEstimator):
         if result is None:
             return None
         pose_matrix, _, _ = result
-        return HomogeneousTransformationMatrix(data=pose_matrix).pose
+        return HomogeneousTransformationMatrix3Dimensional(data=pose_matrix).pose
 
     def track_pose(
-        self, object_observation: ObjectObservation, previous_pose: Pose
-    ) -> Pose:
+        self, *, object_observation: ObjectObservation, previous_pose: Pose3Dimensional
+    ) -> Pose3Dimensional:
         frame = object_observation.frame
         pose_matrix, _, _ = self.foundation_pose.track(
             rgb=frame.color_image,
@@ -145,7 +149,7 @@ class FoundationPoseEstimator(MeshBasedPoseEstimator):
             previous_pose=previous_pose.to_np(),
             iterations=self.track_iterations,
         )
-        return HomogeneousTransformationMatrix(data=pose_matrix).pose
+        return HomogeneousTransformationMatrix3Dimensional(data=pose_matrix).pose
 
     @classproperty
     def warm_up_object_observation(cls) -> ObjectObservation:
@@ -172,7 +176,7 @@ class FoundationPoseEstimator(MeshBasedPoseEstimator):
                 image_resolution=resolution,
                 focal_length_x=focal_length,
                 focal_length_y=focal_length,
-                principal_point=Point2(x=float(center_x), y=float(center_y)),
+                principal_point=Point2Dimensional(x=float(center_x), y=float(center_y)),
             ),
         )
         return ObjectObservation(frame=frame, mask=mask)

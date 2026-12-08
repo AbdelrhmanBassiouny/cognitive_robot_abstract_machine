@@ -130,7 +130,9 @@ def main() -> None:
     # 3. Logging setup
     logger = logging.getLogger(LOGGING_IDENTIFIER_MAIN_EXECUTABLE)
 
-    log_cfg_file = ModuleLoader.get_module_path(PACKAGE_NAME) / "logging_levels.yaml"
+    log_cfg_file = (
+        ModuleLoader.get_module_path(module_name=PACKAGE_NAME) / "logging_levels.yaml"
+    )
     configure_logging(logging_config_file_name=str(log_cfg_file))
 
     # 4. Create a main ROS node
@@ -147,7 +149,7 @@ def main() -> None:
             ),
         ],
     )
-    node_registry.register(node1)
+    node_registry.register(node=node1)
     logger.info(f"Created node: {node_name}")
 
     # 5. Create any action servers or supporting nodes
@@ -214,7 +216,7 @@ def main() -> None:
         thread_asrv.join()
 
         # 13. Clean up nodes
-        node_registry.clear(node1)
+        node_registry.clear(expected_node=node1)
         node1.destroy_node()
         query_action_server.destroy_node()
 

@@ -219,7 +219,9 @@ def scale_camera_intrinsics(annotator: BaseAnnotator) -> None:
         scale_x=color_to_depth_ratio.horizontal,
         scale_y=color_to_depth_ratio.vertical,
     )
-    annotator.camera_intrinsics = Open3DCameraModelAdapter.to_intrinsic(camera_model)
+    annotator.camera_intrinsics = Open3DCameraModelAdapter.to_intrinsic(
+        camera_model=camera_model
+    )
 
 
 def get_color_image(annotator: BaseAnnotator) -> npt.NDArray:
@@ -237,7 +239,7 @@ def get_color_image(annotator: BaseAnnotator) -> npt.NDArray:
     :param annotator: Annotator to get image from
     :return: The resized color image.
     """
-    img = annotator.get_cas().get_copy(CASViews.COLOR_IMAGE)
+    img = annotator.get_cas().get_copy(view_name=CASViews.COLOR_IMAGE)
     resized_color = None
 
     if annotator.descriptor.parameters.global_with_depth:
@@ -286,13 +288,3 @@ def resize_mask(annotator: BaseAnnotator, mask: npt.NDArray) -> npt.NDArray:
         fy=1 / color_to_depth_ratio.vertical,
         interpolation=cv2.INTER_NEAREST,
     )
-
-
-def generate_source_name(annotator: BaseAnnotator) -> str:
-    """
-    Helper to create the standard name for the 'source' field of Annotations.
-
-    :param annotator: The annotator to generate the source name for
-    :return: The source name as string
-    """
-    return type(annotator).__name__

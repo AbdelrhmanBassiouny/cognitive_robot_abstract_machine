@@ -6,7 +6,6 @@ servos move its joints and its drive moves its base across the floor.
 from __future__ import annotations
 
 import pytest
-from typing_extensions import Iterator
 
 from ...plan_running import perform_in_physics, robot_extensions
 from ...pytest_environment import runs_in_continuous_integration
@@ -17,26 +16,8 @@ from coraplex.robot_plans.actions.core.robot_body import (
     ParkArmsAction,
 )
 from cramph.composites import Sequence
-from semantic_digital_twin.adapters.multi_sim import MujocoSim
 from semantic_digital_twin.datastructures.definitions import TorsoState
-from semantic_digital_twin.datastructures.prefixed_name import PrefixedName
-from semantic_digital_twin.robots.hsrb import HSRB
-from krrood_spatial_math.spatial_types import Pose
-from semantic_digital_twin.specifications.robots import RobotSpecification
-from semantic_digital_twin.world import World
-from semantic_digital_twin.world_description.world_entity import Body
-
-
-@pytest.fixture
-def simulated_hsrb() -> Iterator[tuple[HSRB, MujocoSim]]:
-    world = World()
-    with world.modify_world():
-        world.add_kinematic_structure_entity(Body(name=PrefixedName("floor")))
-    hsrb = RobotSpecification(HSRB).spawn(world)
-    simulation = MujocoSim(world=world, headless=True)
-    simulation.start_stepped_simulation()
-    yield hsrb, simulation
-    simulation.stop_simulation()
+from krrood_spatial_math.spatial_types import Pose3Dimensional
 
 
 @pytest.mark.skipif(
@@ -51,8 +32,10 @@ def test_the_hsrb_raises_its_torso_and_drives_to_where_it_is_sent(
     """
     hsrb, simulation = simulated_hsrb
     world = hsrb._world
-    goal = Pose.from_xyz_rpy(1.0, 0.5, 0.0, yaw=0.5, reference_frame=world.root)
-    raised = hsrb.mobile_base.torso.get_joint_state_by_type(TorsoState.HIGH)
+    goal = Pose3Dimensional.from_xyz_rpy(
+        x=1.0, y=0.5, z=0.0, yaw=0.5, reference_frame=world.root
+    )
+    raised = hsrb.mobile_base.torso.get_joint_state_by_type(state_type=TorsoState.HIGH)
     plan = Sequence(
         nodes=[
             ParkArmsAction(arms=hsrb.all_arms),
@@ -63,10 +46,10 @@ def test_the_hsrb_raises_its_torso_and_drives_to_where_it_is_sent(
 
     perform_in_physics(plan, robot_extensions(hsrb), simulation)
 
-    world_T_base = world.compute_forward_kinematics_np(world.root, hsrb.root)
+    world_T_base = world.compute_forward_kinematics_np(root=world.root, tip=hsrb.root)
     simulated_torso_lift = {
         connection.name.name: simulation.simulator.get_joint_value(
-            connection.name.name
+            joint_name=connection.name.name
         ).result
         for connection in raised.connections
     }
