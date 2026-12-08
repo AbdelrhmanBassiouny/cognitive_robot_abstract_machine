@@ -36,6 +36,7 @@ from krrood.entity_query_language.query.match import Match
 from krrood.entity_query_language.query.query_modifiers import HasQueryModifiers
 from krrood.entity_query_language.core.base_expressions import UnificationDict
 from ..dataset.example_classes import KRROODPositions, KRROODPosition
+from ..dataset.optional_parts import OptionalPart, OwnerOfAnOptionalPart
 from ..dataset.semantic_world_like_classes import (
     FixedConnection,
     Container,
@@ -242,6 +243,44 @@ def test_a_pattern_evaluated_before_it_is_nested_still_restricts_the_parent(
         and isinstance(connection.child, Handle)
         and connection.child.name == "Handle1"
     ]
+
+
+# %% a nested pattern on an optional attribute
+
+
+@pytest.fixture
+def owners_with_and_without_a_part() -> list[OwnerOfAnOptionalPart]:
+    """
+    :return: An owner holding a part, followed by one whose part is ``None``.
+    """
+    return [
+        OwnerOfAnOptionalPart(name="with part", part=OptionalPart()),
+        OwnerOfAnOptionalPart(name="without part"),
+    ]
+
+
+def test_a_nested_pattern_on_an_optional_attribute_skips_owners_holding_none(
+    owners_with_and_without_a_part,
+):
+    owner_with_part = owners_with_and_without_a_part[0]
+
+    owners = a(OwnerOfAnOptionalPart)(part=a(OptionalPart)).from_(
+        domain=owners_with_and_without_a_part
+    )
+
+    assert owners.tolist() == [owner_with_part]
+
+
+def test_a_constrained_nested_pattern_on_an_optional_attribute_skips_owners_holding_none(
+    owners_with_and_without_a_part,
+):
+    owner_with_part = owners_with_and_without_a_part[0]
+
+    owners = a(OwnerOfAnOptionalPart)(
+        part=a(OptionalPart)(size=owner_with_part.part.size)
+    ).from_(domain=owners_with_and_without_a_part)
+
+    assert owners.tolist() == [owner_with_part]
 
 
 def test_from_restricts_the_search():

@@ -69,6 +69,7 @@ from krrood.entity_query_language.class_diagram_lookup import (
 )
 
 if TYPE_CHECKING:
+    from krrood.class_diagrams.wrapped_field import WrappedField
     from krrood.entity_query_language.operators.arithmetic import (
         ArithmeticOperation,
     )
@@ -469,6 +470,15 @@ class CanBehaveLikeAVariable(
         """
         return self
 
+    @property
+    def _is_declared_optional_(self) -> bool:
+        """
+        Whether this expression is declared to evaluate to ``None`` in place of its
+        value, which is false unless the expression reads a value whose annotation says
+        so.
+        """
+        return False
+
     def _get_mapped_variable_(
         self, *, type_: type[MappedVariable], **kwargs
     ) -> MappedVariable:
@@ -815,17 +825,32 @@ class Attribute(SingleValueMapping[T, AttributeTerm]):
         self._type_ = get_field_type_endpoint(self._owner_class_, self._attribute_name_)
 
     @cached_property
+    def _wrapped_field_(self) -> WrappedField | None:
+        """
+        The field of the owner class this attribute reads, or ``None`` when the owner is
+        not a class or declares no field of that name.
+        """
+        if not isinstance(self._owner_class_, type):
+            return None
+        return get_wrapped_field(self._owner_class_, self._attribute_name_)
+
+    @cached_property
     def _declared_value_kind_(self) -> DeclaredValueKind:
         """
         Overrides :attr:`CanBehaveLikeAVariable._declared_value_kind_`: the kind the
         annotation of the attribute's field declares.
         """
-        if not isinstance(self._owner_class_, type):
+        if self._wrapped_field_ is None:
             return DeclaredValueKind.UNDECLARED
-        wrapped_field = get_wrapped_field(self._owner_class_, self._attribute_name_)
-        if wrapped_field is None:
-            return DeclaredValueKind.UNDECLARED
-        return wrapped_field.declared_value_kind
+        return self._wrapped_field_.declared_value_kind
+
+    @cached_property
+    def _is_declared_optional_(self) -> bool:
+        """
+        Overrides :attr:`CanBehaveLikeAVariable._is_declared_optional_`: whether the
+        annotation of the attribute's field declares it optional.
+        """
+        return self._wrapped_field_ is not None and self._wrapped_field_.is_optional
 
     @cached_property
     def _element_sequence_class_(self) -> type | None:
@@ -835,7 +860,9 @@ class Attribute(SingleValueMapping[T, AttributeTerm]):
         """
         if not isinstance(self._owner_class_, type):
             return None
-        wrapped_field = get_wrapped_field(owner_class=self._owner_class_, field_name=self._attribute_name_)
+        wrapped_field = get_wrapped_field(
+            owner_class=self._owner_class_, field_name=self._attribute_name_
+        )
         if wrapped_field is None:
             return None
         return wrapped_field.element_sequence_class
