@@ -44,3 +44,12 @@ items:
       on the GARMI apartment's dining_table_0. Merges the EQL fix #629
       (eql-match-patterns/optional-attribute-pattern-fix). cramera#1 queries it and draws its
       classes as a UML diagram.
+
+  - id: mesh-json-color-fix
+    title: "Keep a mesh's color when it is read back from its serialized geometry"
+    branch: null
+    track: worlds
+    depends_on: []
+    status: in progress
+    recommended_model: sonnet
+    kind: bug
