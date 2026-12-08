@@ -306,9 +306,9 @@ class Match(
 
     def __call__(self, *args: Any, **kwargs: Any) -> T | Self:
         """
-        State the pattern the first time, as in ``a(Drawer)(handle=...)``, where a single
-        positional ``...`` leaves every field it does not state to be drawn, as in
-        ``a(Throw)(..., speed=2.0)``; every later call calls the matched instance
+        State the pattern the first time, as in ``a(Drawer)(handle=...)``, where a
+        single positional ``...`` leaves every field it does not state to be drawn, as
+        in ``a(Throw)(..., speed=2.0)``; every later call calls the matched instance
         symbolically, as in ``an(Adder)(offset=1)(2)``.
 
         :param args: The positional arguments of a symbolic call, or the single ``...``
@@ -340,16 +340,26 @@ class Match(
             self._create_or_update_variable_()
         return self
 
-    def _pattern_copy_(self, *, replaced_values: dict[str, Any]) -> Match[T]:
+    def _pattern_copy_(
+        self,
+        *,
+        replaced_values: dict[str, Any],
+        satisfied_conditions: tuple[ConditionType, ...] = (),
+    ) -> Match[T]:
         """
         :param replaced_values: Values that replace those the pattern states, keyed by
             the field name.
+        :param satisfied_conditions: Conditions of this match that the pattern of the
+            copy satisfies, so that the copy does without them.
         :return: An unresolved match of the same class and pattern, every pattern nested
             in it copied the same way, with the replaced values.
         :raises PatternWithConditionsCopied: If the match or a pattern nested in it has
-            conditions of its own, which a copy of its pattern loses.
+            other conditions of its own, which a copy of its pattern loses.
         """
-        if self._where_conditions_:
+        if any(
+            all(condition is not satisfied for satisfied in satisfied_conditions)
+            for condition in self._where_conditions_
+        ):
             raise PatternWithConditionsCopied(match=self)
         copied_values = {
             name: self._copied_value_(value=value)

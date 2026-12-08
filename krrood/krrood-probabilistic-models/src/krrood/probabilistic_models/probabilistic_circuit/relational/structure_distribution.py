@@ -6,7 +6,9 @@ of which concrete classes each relation holds, and in which order.
 from __future__ import annotations
 
 import itertools
+from abc import ABC, abstractmethod
 from collections import Counter
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -14,6 +16,7 @@ import numpy.typing as npt
 from scipy.special import logsumexp
 from typing_extensions import TYPE_CHECKING, Any
 
+from krrood.entity_query_language.factories import and_
 from krrood.entity_query_language.operators.core_logical_operators import (
     OR,
     flatten_operands,
@@ -31,6 +34,9 @@ from krrood.probabilistic_models.probabilistic_circuit.relational.exceptions imp
 )
 from krrood.probabilistic_models.probabilistic_circuit.relational.open_structure_limits import (
     OpenStructureLimits,
+)
+from krrood.probabilistic_models.probabilistic_circuit.relational.structure_conditions import (
+    PartClassConditionTranslator,
 )
 from krrood.probabilistic_models.probabilistic_circuit.rx.probabilistic_circuit import (
     ProbabilisticCircuit,
@@ -133,6 +139,136 @@ class StructureDistribution:
         ]
 
 
+# %% the parts a query states for a relation
+
+
+@dataclass(kw_only=True)
+class StatedParts(ABC):
+    """
+    The parts a query states for a relation, among which ``...`` stands for any number
+    of further parts, of any class the relation was fitted on.
+    """
+
+    parts: list[Any]
+    """
+    The stated parts, in order; ``[...]`` for a relation left open.
+    """
+
+    @classmethod
+    def from_value(cls, *, value: Any, is_ordered: bool) -> StatedParts:
+        """
+        :param value: What a query assigns a relation: its parts, or ``...``.
+        :param is_ordered: Whether the order of the parts of the relation carries
+            meaning.
+        :return: The parts the value states.
+        """
+        parts = [...] if value is ... else list(value)
+        if is_ordered:
+            return StatedSequence(parts=parts)
+        return StatedCollection(parts=parts)
+
+    @property
+    def is_open(self) -> bool:
+        """
+        Whether the relation may have parts besides the stated ones.
+        """
+        return any(part is ... for part in self.parts)
+
+    @abstractmethod
+    def parts_of(self, *, part_classes: Sequence[type]) -> list[Any] | None:
+        """
+        :param part_classes: The classes of the parts of a structure of the relation,
+            in order.
+        :return: The parts of that structure: every stated part, and a pattern of its
+            class with all of its fields left to be drawn for every other part;
+            ``None`` if the stated parts do not allow the structure.
+        """
+
+    @staticmethod
+    def class_of(*, part: Any) -> type:
+        """
+        :param part: A part, or a pattern of one.
+        :return: The class of the part.
+        """
+        return part._type_ if isinstance(part, Match) else type(part)
+
+    @staticmethod
+    def drawn_part(*, part_class: type) -> Match:
+        """
+        :param part_class: The class of a part no query states.
+        :return: The pattern of the part, with all of its fields left to be drawn.
+        """
+        return Match(_factory_=part_class)(...)
+
+
+@dataclass(kw_only=True)
+class StatedSequence(StatedParts):
+    """
+    The parts a query states for an ordered relation, where every ``...`` stands for
+    further parts at its place, as in ``[a(WindUp)(...), ...]`` for the structures that
+    begin with a wind-up.
+    """
+
+    def parts_of(self, *, part_classes: Sequence[type]) -> list[Any] | None:
+        """
+        The first ``...`` takes as few parts as it can.
+        """
+        return self.aligned_parts(parts=self.parts, part_classes=list(part_classes))
+
+    def aligned_parts(
+        self, *, parts: list[Any], part_classes: list[type]
+    ) -> list[Any] | None:
+        """
+        :param parts: Stated parts, among them ``...``.
+        :param part_classes: The classes of the parts the stated parts are aligned with.
+        :return: The parts, as :meth:`parts_of` gives them.
+        """
+        if not parts:
+            return None if part_classes else []
+        first, *rest = parts
+        if first is not ...:
+            if not part_classes or self.class_of(part=first) is not part_classes[0]:
+                return None
+            tail = self.aligned_parts(parts=rest, part_classes=part_classes[1:])
+            return None if tail is None else [first, *tail]
+        for number_drawn in range(len(part_classes) + 1):
+            tail = self.aligned_parts(
+                parts=rest, part_classes=part_classes[number_drawn:]
+            )
+            if tail is not None:
+                return [
+                    *(
+                        self.drawn_part(part_class=part_class)
+                        for part_class in part_classes[:number_drawn]
+                    ),
+                    *tail,
+                ]
+        return None
+
+
+@dataclass(kw_only=True)
+class StatedCollection(StatedParts):
+    """
+    The parts a query states for an unordered relation, where a ``...`` allows further
+    parts besides them.
+    """
+
+    def parts_of(self, *, part_classes: Sequence[type]) -> list[Any] | None:
+        stated = [part for part in self.parts if part is not ...]
+        remaining = list(part_classes)
+        for part in stated:
+            part_class = self.class_of(part=part)
+            if part_class not in remaining:
+                return None
+            remaining.remove(part_class)
+        if remaining and not self.is_open:
+            return None
+        return [
+            *stated,
+            *(self.drawn_part(part_class=part_class) for part_class in remaining),
+        ]
+
+
 # %% grounding the structures of a query
 
 
@@ -164,8 +300,10 @@ class StructureGrounding:
     """
     Gives the distribution over the structures a query of a relational circuit allows.
 
-    A relation of the query is given its parts or left open with ``...``, which allows
-    any parts of the classes the relation was fitted on; alternative structures are the
+    A relation of the query is given its parts, among which ``...`` allows further parts
+    of the classes the relation was fitted on, as :class:`StatedParts` reads them; the
+    query's conditions constrain the classes of the parts, as
+    :class:`PartClassConditionTranslator` reads them, and alternative structures are the
     alternatives of an :func:`~krrood.entity_query_language.factories.or_` of patterns.
     """
 
@@ -198,7 +336,13 @@ class StructureGrounding:
             return True
         if query._type_ is not self.relational_circuit.class_:
             return False
-        return any(query._kwargs_.get(name) is ... for name in self.templates)
+        return any(
+            name in query._kwargs_
+            and StatedParts.from_value(
+                value=query._kwargs_[name], is_ordered=template.relation.is_ordered
+            ).is_open
+            for name, template in self.templates.items()
+        )
 
     def ground(self, *, query: Match | OR) -> StructureDistribution:
         """
@@ -328,58 +472,105 @@ class StructureGrounding:
     ) -> list[WeighedStructure]:
         """
         :param alternative: A query of the class of the circuit.
-        :return: The query of every structure it allows; the alternative itself, if it
-            gives every relation its parts.
+        :return: The query of every structure it allows that satisfies its conditions;
+            the alternative itself, if it gives every relation its parts.
         """
-        parts_of_relations = [
-            [
-                (name, parts)
-                for parts in self.alternative_parts(
-                    template=template, value=alternative._kwargs_[name]
-                )
-            ]
-            for name, template in self.templates.items()
-        ]
         if not self.leaves_structure_open(query=alternative):
             return [
                 WeighedStructure(
                     query=alternative,
-                    part_classes={
-                        name: [part._type_ for part in parts]
-                        for [(name, parts)] in parts_of_relations
-                    },
+                    part_classes=self.classes_of_parts(
+                        parts={
+                            name: alternative._kwargs_[name] for name in self.templates
+                        }
+                    ),
                 )
             ]
-        return [
-            WeighedStructure(
-                query=alternative._pattern_copy_(
-                    replaced_values=dict(parts_of_each_relation)
-                ),
-                part_classes={
-                    name: [part._type_ for part in parts]
-                    for name, parts in parts_of_each_relation
-                },
-            )
-            for parts_of_each_relation in itertools.product(*parts_of_relations)
+        condition = self.part_class_condition(alternative=alternative)
+        parts_of_relations = [
+            [
+                (name, parts)
+                for parts in self.alternative_parts(
+                    name=name, value=alternative._kwargs_[name], condition=condition
+                )
+            ]
+            for name in self.templates
         ]
+        structures = []
+        for parts_of_each_relation in itertools.product(*parts_of_relations):
+            parts = dict(parts_of_each_relation)
+            part_classes = self.classes_of_parts(parts=parts)
+            if not condition.admits(part_classes=part_classes):
+                continue
+            structures.append(
+                WeighedStructure(
+                    query=alternative._pattern_copy_(
+                        replaced_values=parts,
+                        satisfied_conditions=tuple(alternative._where_conditions_),
+                    ),
+                    part_classes=part_classes,
+                )
+            )
+        return structures
+
+    @staticmethod
+    def classes_of_parts(*, parts: dict[str, Sequence[Any]]) -> dict[str, list[type]]:
+        """
+        :param parts: The parts of every relation, in order, keyed by its name.
+        :return: The class of every part of every relation, in the same order.
+        """
+        return {
+            name: [StatedParts.class_of(part=part) for part in relation_parts]
+            for name, relation_parts in parts.items()
+        }
+
+    def part_class_condition(
+        self, *, alternative: Match
+    ) -> PartClassConditionTranslator:
+        """
+        :param alternative: A query of the class of the circuit.
+        :return: The translator of the alternative's conditions on the classes of its
+            parts.
+        :raises UnsupportedConditionOnOpenStructureError: If a condition of the
+            alternative is on something else.
+        """
+        condition = PartClassConditionTranslator(
+            conditions_root=(
+                and_(*alternative._where_conditions_)
+                if alternative._where_conditions_
+                else None
+            ),
+            owner_class=self.relational_circuit.class_,
+            templates=self.templates,
+        )
+        condition.check_every_condition_is_on_part_classes()
+        return condition
 
     def alternative_parts(
-        self, *, template: ExchangeableDistributionTemplate, value: Any
-    ) -> list[list[Match]]:
+        self, *, name: str, value: Any, condition: PartClassConditionTranslator
+    ) -> list[list[Any]]:
         """
-        :param template: The fitted template of a relation.
+        :param name: The name of a relation of the circuit.
         :param value: What the query assigns the relation.
-        :return: The alternative parts of the relation the value allows; a relation
-            left open gets every part a pattern of its class with all of its fields left
-            to be drawn.
+        :param condition: The query's conditions on the classes of its parts.
+        :return: The alternative parts of the relation the value and the conditions
+            allow, as :meth:`StatedParts.parts_of` gives them.
         """
-        if value is not ...:
+        template = self.templates[name]
+        stated = StatedParts.from_value(
+            value=value, is_ordered=template.relation.is_ordered
+        )
+        if not stated.is_open:
             return [list(value)]
         return [
-            [Match(_factory_=part_class)(...) for part_class in part_classes]
+            stated.parts_of(part_classes=part_classes)
             for part_classes in template.part_classes_left_open(
                 class_circuit=self.relational_circuit.class_probabilistic_circuit,
                 limits=self.open_structure_limits,
+                admitted=lambda part_classes: (
+                    stated.parts_of(part_classes=part_classes) is not None
+                    and condition.admits(part_classes={name: part_classes})
+                ),
             )
         ]
 

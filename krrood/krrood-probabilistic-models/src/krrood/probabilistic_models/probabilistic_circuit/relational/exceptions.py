@@ -493,6 +493,32 @@ class AlternativeIsNotAPatternError(ProbabilisticModelException):
 
 
 @dataclass(kw_only=True)
+class UnsupportedConditionOnOpenStructureError(ProbabilisticModelException):
+    """
+    Raised when a query that leaves its structure open has a condition on something
+    other than the classes of the parts at positions of its relations.
+    """
+
+    condition: SymbolicExpression
+    """
+    The condition on something other than the classes of parts.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"The condition {self.condition} of a query that leaves its structure open "
+            f"is not on the class of a part at a position of one of its relations."
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "Constrain the structure with conditions such as "
+            "`type_(toolbox.tools[0]) == Hammer`, and the values of the parts in their "
+            "patterns, as in `tools=[a(Hammer)(weight=1.0), ...]`."
+        )
+
+
+@dataclass(kw_only=True)
 class OpenRelationNotCountedError(ProbabilisticModelException):
     """
     Raised when a query leaves a relation open whose counts of parts the class circuit

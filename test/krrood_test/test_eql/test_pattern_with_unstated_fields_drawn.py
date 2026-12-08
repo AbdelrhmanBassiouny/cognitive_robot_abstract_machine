@@ -68,3 +68,14 @@ def test_copying_a_pattern_with_conditions_raises():
     pattern.where(pattern.speed > 1.0)
     with pytest.raises(PatternWithConditionsCopied):
         pattern._pattern_copy_(replaced_values={})
+
+
+def test_a_copy_does_without_the_conditions_its_pattern_satisfies():
+    pattern = a(ThrowParameters)(...)
+    pattern.where(pattern.speed > 1.0)
+    copy = pattern._pattern_copy_(
+        replaced_values={"speed": 2.0},
+        satisfied_conditions=tuple(pattern._where_conditions_),
+    )
+    assert copy._kwargs_["speed"] == 2.0
+    assert copy._where_conditions_ == []

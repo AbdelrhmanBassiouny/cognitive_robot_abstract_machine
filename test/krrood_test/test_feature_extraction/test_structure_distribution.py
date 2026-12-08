@@ -8,7 +8,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from krrood.entity_query_language.factories import a, or_, variable
+from krrood.entity_query_language.factories import a, not_, or_, type_, variable
 from krrood.entity_query_language.query.match import Match
 from krrood.parametrization.model_registries import RelationalCircuitRegistry
 from krrood.parametrization.probabilistic_backend import ProbabilisticBackend
@@ -18,6 +18,7 @@ from krrood.probabilistic_models.probabilistic_circuit.relational.exceptions imp
     AlternativeIsNotAPatternError,
     NoPossibleStructureError,
     SameStructureTwiceError,
+    UnsupportedConditionOnOpenStructureError,
 )
 from krrood.probabilistic_models.probabilistic_circuit.relational.part_learning_methods import (
     PartLearningMethods,
@@ -176,6 +177,161 @@ def test_an_alternative_that_is_no_pattern_raises(menu_circuit):
     )
     with pytest.raises(AlternativeIsNotAPatternError):
         StructureGrounding(relational_circuit=menu_circuit).ground(query=query)
+
+
+# %% constraining the structure
+
+
+def structures_of_courses(structures) -> set[tuple[type, ...]]:
+    """
+    :return: The classes of the courses of every structure of the distribution.
+    """
+    return {
+        tuple(part_classes(structure, relation_name="courses"))
+        for structure in structures.structures
+    }
+
+
+def open_structures_of_courses(menu_circuit) -> set[tuple[type, ...]]:
+    """
+    :return: The classes of the courses of every structure of a menu left open.
+    """
+    return structures_of_courses(
+        StructureGrounding(relational_circuit=menu_circuit).ground(
+            query=a(Menu)(..., courses=...)
+        )
+    )
+
+
+def test_a_condition_on_the_class_of_a_part_keeps_the_structures_that_satisfy_it(
+    menu_circuit,
+):
+    menu = a(Menu)(..., courses=...)
+    menu.where(type_(menu.courses[0]) == Starter)
+    structures = StructureGrounding(relational_circuit=menu_circuit).ground(query=menu)
+    assert structures_of_courses(structures) == {
+        courses
+        for courses in open_structures_of_courses(menu_circuit)
+        if courses[0] is Starter
+    }
+
+
+def test_the_structures_that_satisfy_a_condition_keep_their_relative_probabilities(
+    menu_circuit,
+):
+    menu = a(Menu)(..., courses=...)
+    menu.where(type_(menu.courses[0]) == Starter)
+    structures = StructureGrounding(relational_circuit=menu_circuit).ground(query=menu)
+    sequences = [
+        part_classes(structure, relation_name="courses")
+        for structure in structures.structures
+    ]
+    order_probabilities = np.exp(
+        menu_circuit.exchangeable_distribution_templates[
+            "courses"
+        ].order_log_probabilities(sequences=sequences)
+    )
+    assert structures.probabilities == pytest.approx(
+        order_probabilities / order_probabilities.sum()
+    )
+
+
+def test_conditions_on_part_classes_combine_as_propositions(menu_circuit):
+    menu = a(Menu)(..., courses=...)
+    menu.where(
+        or_(
+            type_(menu.courses[0]) == MainCourse,
+            not_(type_(menu.courses[2]) == Dessert),
+        )
+    )
+    structures = StructureGrounding(relational_circuit=menu_circuit).ground(query=menu)
+    assert structures_of_courses(structures) == {
+        courses
+        for courses in open_structures_of_courses(menu_circuit)
+        if courses[0] is MainCourse or courses[2:3] != (Dessert,)
+    }
+
+
+def test_a_condition_on_a_position_past_the_last_part_bounds_the_parts(menu_circuit):
+    menu = a(Menu)(..., courses=...)
+    menu.where(type_(menu.courses[1]) != MainCourse, type_(menu.courses[1]) != Dessert)
+    structures = StructureGrounding(relational_circuit=menu_circuit).ground(query=menu)
+    assert structures_of_courses(structures) == {
+        courses
+        for courses in open_structures_of_courses(menu_circuit)
+        if len(courses) < 2
+    }
+
+
+def test_a_condition_on_something_else_than_part_classes_raises(menu_circuit):
+    menu = a(Menu)(..., courses=...)
+    menu.where(menu.price > 3.0)
+    with pytest.raises(UnsupportedConditionOnOpenStructureError):
+        StructureGrounding(relational_circuit=menu_circuit).ground(query=menu)
+
+
+def test_a_list_ending_in_an_ellipsis_begins_with_its_parts(menu_circuit):
+    query = a(Menu)(..., courses=[a(Starter)(...), ...])
+    structures = StructureGrounding(relational_circuit=menu_circuit).ground(query=query)
+    assert structures_of_courses(structures) == {
+        courses
+        for courses in open_structures_of_courses(menu_circuit)
+        if courses[0] is Starter
+    }
+
+
+def test_a_list_beginning_with_an_ellipsis_ends_with_its_parts(menu_circuit):
+    query = a(Menu)(..., courses=[..., a(Dessert)(...)])
+    structures = StructureGrounding(relational_circuit=menu_circuit).ground(query=query)
+    assert structures_of_courses(structures) == {
+        courses
+        for courses in open_structures_of_courses(menu_circuit)
+        if courses[-1] is Dessert
+    }
+
+
+def test_a_stated_part_of_a_partly_open_list_keeps_its_pattern(menu_circuit):
+    starter = a(Starter)(calories=300.0)
+    query = a(Menu)(..., courses=[starter, ...])
+    structures = StructureGrounding(relational_circuit=menu_circuit).ground(query=query)
+    assert all(
+        structure._kwargs_["courses"][0] is starter
+        for structure in structures.structures
+    )
+
+
+def test_a_partly_open_unordered_relation_holds_its_parts(plate_circuit):
+    grounding = StructureGrounding(relational_circuit=plate_circuit)
+    open_structures = grounding.ground(query=a(Plate)(..., garnishes=...))
+    structures = grounding.ground(query=a(Plate)(..., garnishes=[a(Flower)(...), ...]))
+
+    def garnish_counts(distribution) -> set[tuple[int, int]]:
+        return {
+            (classes.count(Herb), classes.count(Flower))
+            for classes in (
+                part_classes(structure, relation_name="garnishes")
+                for structure in distribution.structures
+            )
+        }
+
+    assert garnish_counts(structures) == {
+        counts for counts in garnish_counts(open_structures) if counts[1] >= 1
+    }
+
+
+def test_the_backend_draws_instances_that_satisfy_a_condition_on_part_classes(
+    menu_circuit,
+):
+    backend = ProbabilisticBackend(
+        model_registry=RelationalCircuitRegistry(
+            relational_probabilistic_circuit=menu_circuit
+        )
+    )
+    menu = a(Menu)(..., courses=...)
+    menu.where(type_(menu.courses[0]) == Starter)
+    menus = list(menu.limit(n=20).evaluate(backend=backend))
+    assert len(menus) == 20
+    assert {type(menu.courses[0]) for menu in menus} == {Starter}
 
 
 # %% the circuit over the structures

@@ -233,14 +233,20 @@ class ExchangeableDistributionTemplate(RelationalDistributionTemplate, ABC):
 
     @abstractmethod
     def part_classes_left_open(
-        self, *, class_circuit: GroundableCircuit, limits: OpenStructureLimits
+        self,
+        *,
+        class_circuit: GroundableCircuit,
+        limits: OpenStructureLimits,
+        admitted: Callable[[tuple[type, ...]], bool] | None = None,
     ) -> list[tuple[type, ...]]:
         """
         :param class_circuit: The fitted circuit of the owner class, which models the
             counts of the relation.
         :param limits: How many structures to give.
-        :return: The classes of the parts of the most probable structures the relation
-            may have, most probable first, as many as the limits allow.
+        :param admitted: Whether a structure, given by the classes of its parts in
+            order, may be given at all; every structure may if ``None``.
+        :return: The classes of the parts of the most probable admitted structures the
+            relation may have, most probable first, as many as the limits allow.
         """
 
     def counts_in_support(
@@ -385,7 +391,11 @@ class UnorderedDistributionTemplate(ExchangeableDistributionTemplate):
         return {}
 
     def part_classes_left_open(
-        self, *, class_circuit: GroundableCircuit, limits: OpenStructureLimits
+        self,
+        *,
+        class_circuit: GroundableCircuit,
+        limits: OpenStructureLimits,
+        admitted: Callable[[tuple[type, ...]], bool] | None = None,
     ) -> list[tuple[type, ...]]:
         """
         The structures are the numbers of parts of every class the class circuit gives a
@@ -401,6 +411,9 @@ class UnorderedDistributionTemplate(ExchangeableDistributionTemplate):
             )
             for counts in self.counts_in_support(class_circuit=class_circuit)
             if limits.allows_number_of_parts(number_of_parts=sum(counts))
+            and (
+                admitted is None or admitted(self.part_classes_of_counts(counts=counts))
+            )
         }
         most_probable_first = sorted(
             log_probabilities, key=log_probabilities.get, reverse=True
@@ -414,13 +427,21 @@ class UnorderedDistributionTemplate(ExchangeableDistributionTemplate):
             probabilities=probabilities / probabilities.sum()
         )
         return [
-            tuple(
-                part_class
-                for part_class, count in zip(self.relation.counted_part_classes, counts)
-                for _ in range(count)
-            )
+            self.part_classes_of_counts(counts=counts)
             for counts in most_probable_first[:kept]
         ]
+
+    def part_classes_of_counts(self, *, counts: tuple[int, ...]) -> tuple[type, ...]:
+        """
+        :param counts: The number of parts of every counted part class, in the order of
+            the relation's counted part classes.
+        :return: The class of every part, those of one class next to each other.
+        """
+        return tuple(
+            part_class
+            for part_class, count in zip(self.relation.counted_part_classes, counts)
+            for _ in range(count)
+        )
 
 
 @dataclass(kw_only=True)
@@ -490,7 +511,11 @@ class OrderedDistributionTemplate(ExchangeableDistributionTemplate):
         }
 
     def part_classes_left_open(
-        self, *, class_circuit: GroundableCircuit, limits: OpenStructureLimits
+        self,
+        *,
+        class_circuit: GroundableCircuit,
+        limits: OpenStructureLimits,
+        admitted: Callable[[tuple[type, ...]], bool] | None = None,
     ) -> list[tuple[type, ...]]:
         """
         The structures are the sequences the circuit of :attr:`part_class_chain` gives a
@@ -510,6 +535,7 @@ class OrderedDistributionTemplate(ExchangeableDistributionTemplate):
             sequence
             for sequence in self.sequences_in_support(circuit=circuit)
             if limits.allows_number_of_parts(number_of_parts=len(sequence))
+            and (admitted is None or admitted(sequence))
         ]
         if not sequences:
             return []

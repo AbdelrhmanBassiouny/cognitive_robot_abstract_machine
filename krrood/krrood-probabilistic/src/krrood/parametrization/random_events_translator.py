@@ -60,8 +60,8 @@ class WhereExpressionToRandomEventTranslator:
     @cached_property
     def variables(self) -> dict[MappedVariable, krrood.random_events.variable.Variable]:
         """
-        The random variable of every attribute a literal comparison of the query
-        constrains.
+        The random variable of every attribute a comparison of the query that this
+        translator translates constrains.
         """
         result = {}
         if self.conditions_root is None:
@@ -69,22 +69,36 @@ class WhereExpressionToRandomEventTranslator:
         for comparator in itertools.chain(
             [self.conditions_root], self.conditions_root._descendants_
         ):
-            if (
-                not isinstance(comparator, BinaryExpression)
-                or not comparator._is_literal_comparator_()
-            ):
+            if not self.translates(expression=comparator):
                 continue
-            # A random-events variable is identified by its name, so the two spellings
-            # of one field have to arrive here as one: a chain taken from a query is
-            # read in the variable-rooted form the same chain taken from the variable
-            # already has.
-            subject = comparator.left._variable_rooted_
-            result[comparator.left] = (
-                krrood.random_events.variable.variable_from_name_and_type(
-                    subject._name_, subject._type_
-                )
-            )
+            result[comparator.left] = self.random_variable_of(comparator=comparator)
         return result
+
+    def translates(self, *, expression: SymbolicExpression) -> bool:
+        """
+        :param expression: A part of the query that is not a logical operator.
+        :return: Whether the expression is a comparison this translator gives an event,
+            here one of an attribute with a literal.
+        """
+        return (
+            isinstance(expression, BinaryExpression)
+            and expression._is_literal_comparator_()
+        )
+
+    def random_variable_of(
+        self, *, comparator: BinaryExpression
+    ) -> krrood.random_events.variable.Variable:
+        """
+        :param comparator: A comparison :meth:`translates`.
+        :return: The random variable the comparison constrains.
+        """
+        # A random-events variable is identified by its name, so a chain taken from
+        # a query is read in the variable-rooted form that the same chain taken from
+        # the variable already has.
+        subject = comparator.left._variable_rooted_
+        return krrood.random_events.variable.variable_from_name_and_type(
+            subject._name_, subject._type_
+        )
 
     def _get_variable_from_comparator(
         self, *, expression: Comparator
@@ -143,10 +157,7 @@ class WhereExpressionToRandomEventTranslator:
                 else self.impossible_event()
             )
 
-        if (
-            not isinstance(expression, BinaryExpression)
-            or not expression._is_literal_comparator_()
-        ):
+        if not self.translates(expression=expression):
             raise WhereExpressionHasNoRandomEventRepresentation(
                 where_expression=expression
             )
