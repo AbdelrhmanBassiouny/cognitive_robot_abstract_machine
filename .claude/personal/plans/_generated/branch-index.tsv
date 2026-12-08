@@ -26,6 +26,9 @@ fix/eql-match-collection-attributes	eql-existential-semantics
 fix/eql-match-generation	eql-existential-semantics
 feature/eql-pattern-union	eql-match-patterns
 feature/eql-generative-element-quantifiers	eql-match-patterns
+feature/eql-implicit-collection-element	eql-match-patterns
+feature/eql-every-and-no-patterns	eql-match-patterns
+fix/eql-optional-attribute-pattern	eql-match-patterns
 claude/split-performatives-prs-xbluus-agreement	eql-performatives
 claude/split-performatives-prs-xbluus	eql-performatives
 claude/performatives-clean	eql-performatives
