@@ -14,6 +14,7 @@ concept-theory/robocasa-transfer	concept-theory
 concept-theory/paper	concept-theory
 claude/practical-gauss-1jyyr0	cramera-eql-demo-scenes
 demo/fruit-anatomy	cramera-eql-demo-scenes
+fix/sdt-mesh-json-color	cramera-eql-demo-scenes
 cramph-eql-semantics/grounding-groups-from-shared-variables	cramph-eql-semantics
 cramph-eql-semantics/plan-language-semantics	cramph-eql-semantics
 cramph-eql-semantics/compiled-eql-conditions	cramph-eql-semantics

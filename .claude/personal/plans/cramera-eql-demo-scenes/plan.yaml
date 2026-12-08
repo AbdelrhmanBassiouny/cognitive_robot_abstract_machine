@@ -47,8 +47,14 @@ items:
 
   - id: mesh-json-color-fix
     title: "Keep a mesh's color when it is read back from its serialized geometry"
-    branch: null
+    branch: fix/sdt-mesh-json-color
     track: worlds
+    pull_request_number: 631
+    notes: >
+      Draft PR #631 off main (bug, bug-fix). Mesh._from_json dropped color, texture and simulator
+      properties of a mesh stored with its geometry, so replayed recordings showed every coloured
+      mesh white. Cherry-picked onto demo/fruit-anatomy (test adapted to its older Color.from_rgba);
+      apartment_fruit_anatomy re-recorded and answers peel colours.
     depends_on: []
     status: in progress
     recommended_model: sonnet
