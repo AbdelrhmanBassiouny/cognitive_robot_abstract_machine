@@ -99,6 +99,8 @@ class StructureSpace(Generic[ParametersWithStepsTypeVar], SubClassSafeGeneric, A
     @abstractmethod
     def step_conditions(self, *, step: Match[StepTypeVar]) -> list[ConditionType]:
         """
+        Give the conditions the parameters of a step meet.
+
         :param step: The pattern of one step of one concrete kind, to reach every
             parameter of the step from.
         :return: The conditions the parameters of the step meet, such as the bounds of
@@ -112,39 +114,64 @@ class StructureSpace(Generic[ParametersWithStepsTypeVar], SubClassSafeGeneric, A
         abstract methods nor derives from :class:`~abc.ABC` directly, by name.
         """
         step_class = self.get_type_of_generic_parameter(parameter=StepTypeVar)
-        subclasses = []
-        unvisited = [step_class]
-        while unvisited:
-            visited = unvisited.pop()
-            subclasses.append(visited)
-            unvisited.extend(visited.__subclasses__())
         return sorted(
             (
                 subclass
-                for subclass in subclasses
-                if not inspect.isabstract(subclass) and ABC not in subclass.__bases__
+                for subclass in self.class_with_subclasses(class_=step_class)
+                if self.is_concrete(class_=subclass)
             ),
             key=lambda subclass: subclass.__name__,
         )
 
+    @staticmethod
+    def class_with_subclasses(*, class_: type) -> list[type]:
+        """
+        List a class and everything that derives from it.
+
+        :param class_: Any class.
+        :return: The class, then each of its direct subclasses, the last declared
+            first, each followed the same way by its own subclasses.
+        """
+        return [
+            class_,
+            *itertools.chain.from_iterable(
+                StructureSpace.class_with_subclasses(class_=subclass)
+                for subclass in reversed(class_.__subclasses__())
+            ),
+        ]
+
+    @staticmethod
+    def is_concrete(*, class_: type) -> bool:
+        """
+        Tell whether a class is a concrete kind.
+
+        :param class_: Any class.
+        :return: Whether the class neither has abstract methods nor derives from
+            :class:`~abc.ABC` directly.
+        """
+        return not inspect.isabstract(class_) and ABC not in class_.__bases__
+
     def structures(self) -> list[tuple[type[StepTypeVar], ...]]:
         """
+        List every structure a trial may have.
+
         :return: Every sequence of :attr:`minimum_number_of_steps` up to
             :attr:`maximum_number_of_steps` steps of the concrete kinds of step, the
             shorter ones first.
         """
-        return [
-            structure
-            for number_of_steps in range(
-                self.minimum_number_of_steps, self.maximum_number_of_steps + 1
+        return list(
+            itertools.chain.from_iterable(
+                itertools.product(self.step_classes, repeat=number_of_steps)
+                for number_of_steps in range(
+                    self.minimum_number_of_steps, self.maximum_number_of_steps + 1
+                )
             )
-            for structure in itertools.product(
-                self.step_classes, repeat=number_of_steps
-            )
-        ]
+        )
 
     def step_statement(self, *, step_class: type[StepTypeVar]) -> Match[StepTypeVar]:
         """
+        State every step of one kind this space allows.
+
         :param step_class: A concrete kind of step.
         :return: The statement of every step of that kind this space allows.
         """
@@ -162,6 +189,8 @@ class StructureSpace(Generic[ParametersWithStepsTypeVar], SubClassSafeGeneric, A
         backend: ProbabilisticBackend,
     ) -> list[StepTypeVar]:
         """
+        Draw steps of one kind.
+
         :param step_class: A concrete kind of step.
         :param number_of_steps: How many steps of that kind to draw.
         :param backend: Answers :meth:`step_statement`.
@@ -183,6 +212,8 @@ class StructureSpace(Generic[ParametersWithStepsTypeVar], SubClassSafeGeneric, A
         model_registry: ModelRegistry,
     ) -> list[ParametersWithStepsTypeVar]:
         """
+        Draw the parameters of a trial of every given structure.
+
         :param structures: The kind of every step of every trial to draw, in order.
         :param model_registry: Answers the statement of the parameters of the trial and
             :meth:`step_statement`, every step drawn independently of the others.
@@ -197,29 +228,62 @@ class StructureSpace(Generic[ParametersWithStepsTypeVar], SubClassSafeGeneric, A
                 step_class=step_class, number_of_steps=number_of_steps, backend=backend
             )
             for step_class, number_of_steps in Counter(
-                step_class for structure in structures for step_class in structure
+                itertools.chain.from_iterable(structures)
             ).items()
         }
         trial_parameters = self.parameter_space.drawn_parameters(
             number_of_draws=len(structures), model_registry=model_registry
         )
-        parameters_of_the_structures = []
-        for parameters, structure in zip(trial_parameters, structures):
-            if any(
-                len(steps_of_each_class[step_class]) < number_of_steps
-                for step_class, number_of_steps in Counter(structure).items()
-            ):
-                continue
-            parameters_of_the_structures.append(
-                self.parameters_with_steps_type(
-                    trial_parameters=parameters,
-                    steps=[
-                        steps_of_each_class[step_class].pop()
-                        for step_class in structure
-                    ],
-                )
+        return [
+            self.parameters_of_structure(
+                trial_parameters=parameters,
+                structure=structure,
+                steps_of_each_class=steps_of_each_class,
             )
-        return parameters_of_the_structures
+            for parameters, structure in zip(trial_parameters, structures)
+            if self.has_steps_of_structure(
+                structure=structure, steps_of_each_class=steps_of_each_class
+            )
+        ]
+
+    @staticmethod
+    def has_steps_of_structure(
+        *,
+        structure: tuple[type[StepTypeVar], ...],
+        steps_of_each_class: dict[type[StepTypeVar], list[StepTypeVar]],
+    ) -> bool:
+        """
+        Tell whether enough drawn steps are left for a structure.
+
+        :param structure: The kind of every step of a trial, in order.
+        :param steps_of_each_class: The drawn steps not yet taken, by their kind.
+        :return: Whether there are as many steps of every kind as the structure has.
+        """
+        return not any(
+            len(steps_of_each_class[step_class]) < number_of_steps
+            for step_class, number_of_steps in Counter(structure).items()
+        )
+
+    def parameters_of_structure(
+        self,
+        *,
+        trial_parameters: ParametersTypeVar,
+        structure: tuple[type[StepTypeVar], ...],
+        steps_of_each_class: dict[type[StepTypeVar], list[StepTypeVar]],
+    ) -> ParametersWithStepsTypeVar:
+        """
+        Build what a trial of a structure is tried with.
+
+        :param trial_parameters: The parameters of the trial.
+        :param structure: The kind of every step of the trial, in order.
+        :param steps_of_each_class: The drawn steps not yet taken, by their kind; the
+            steps of the trial are taken out of it, the last of a kind first.
+        :return: The parameters of the trial with a step of every kind of the structure.
+        """
+        return self.parameters_with_steps_type(
+            trial_parameters=trial_parameters,
+            steps=[steps_of_each_class[step_class].pop() for step_class in structure],
+        )
 
 
 # %% drawing the structure first and the parameters second
@@ -290,6 +354,8 @@ class StructureThenParameters(
         self, *, number_of_draws: int, generator: np.random.Generator
     ) -> list[ParametersWithStepsTypeVar]:
         """
+        Draw parameters uniformly from the structure space.
+
         :param number_of_draws: How many parameters to draw.
         :param generator: Where the draws of the structures come from.
         :return: Parameters of structures drawn uniformly from the structure space, and
@@ -306,6 +372,8 @@ class StructureThenParameters(
 
     def registry_of_successes(self) -> RelationalCircuitRegistry:
         """
+        Build the registry that answers queries of the successful earlier trials.
+
         :return: The registry of the model of the successful earlier trials, whose
             structures have as many steps as the structure space allows.
         """
@@ -319,6 +387,8 @@ class StructureThenParameters(
 
     def structures_given_success(self) -> StructureDistribution:
         """
+        Give the distribution over the structures of the successful earlier trials.
+
         :return: The distribution over the structures of the successful earlier trials
             of as many steps as the structure space allows.
         """
@@ -328,6 +398,8 @@ class StructureThenParameters(
 
     def exploited(self, *, number_of_draws: int) -> list[ParametersWithStepsTypeVar]:
         """
+        Draw parameters from the model of the successful earlier trials.
+
         :param number_of_draws: How many parameters to draw.
         :return: Parameters of trials drawn from the model of the successful earlier
             trials of as many steps as the structure space allows, the structure of

@@ -778,12 +778,11 @@ class LayeredProbabilisticCircuit(GroundableCircuit[LayerNode], DataclassDeepcop
                 variable for variable in self.variables if variable not in point
             ]
 
-            children: list[Layer] = []
-            if remaining:
-                if self.marginal_in_place(remaining) is None:
-                    return LogConditioning.impossible()
-                self.restore_variables(original_variables)
-                children.append(self.root)
+            children = self.layers_of_remaining_variables(
+                remaining=remaining, original_variables=original_variables
+            )
+            if children is None:
+                return LogConditioning.impossible()
 
             for variable, value in point.items():
                 children.append(
@@ -796,6 +795,24 @@ class LayeredProbabilisticCircuit(GroundableCircuit[LayerNode], DataclassDeepcop
             self.root = ProductLayer.product_of(children).simplify()
             self.root.normalize()
             return LogConditioning(self, log_probability)
+
+    def layers_of_remaining_variables(
+        self, *, remaining: list[Variable], original_variables: list[Variable]
+    ) -> list[Layer] | None:
+        """
+        Restrict this circuit in place to the variables a point leaves free.
+
+        :param remaining: The variables the point gives no value.
+        :param original_variables: The variables of the circuit before conditioning.
+        :return: The root over the remaining variables, if there are any, or ``None``
+            if the circuit models none of them.
+        """
+        if not remaining:
+            return []
+        if self.marginal_in_place(remaining) is None:
+            return None
+        self.restore_variables(original_variables)
+        return [self.root]
 
     @staticmethod
     def point_masses_layer(

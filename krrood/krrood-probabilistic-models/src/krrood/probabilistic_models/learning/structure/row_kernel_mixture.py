@@ -9,12 +9,14 @@ import math
 from dataclasses import dataclass
 
 import pandas as pd
+from krrood.random_events.set import SetElement
 from krrood.random_events.variable import Continuous, Integer
 from typing_extensions import Any, Iterable
 
 from krrood.patterns.called_positionally import called_positionally
 from krrood.probabilistic_models.distributions.binomial import BinomialDistribution
 from krrood.probabilistic_models.distributions.distributions import (
+    ContinuousDistribution,
     DiracDeltaDistribution,
     SymbolicDistribution,
     UnivariateDistribution,
@@ -102,6 +104,8 @@ class RowKernelMixture(LearningMethod):
         *, annotated_variable: AnnotatedVariable, value: Any, bandwidth: float
     ) -> UnivariateDistribution:
         """
+        Build the kernel of one variable for one row.
+
         :param annotated_variable: The variable of the kernel, with its standard
             deviation.
         :param value: The row's value of the variable.
@@ -110,16 +114,9 @@ class RowKernelMixture(LearningMethod):
             on the value for a continuous variable that does not vary.
         """
         variable = annotated_variable.variable
-        if (
-            isinstance(variable, Continuous)
-            and annotated_variable.standard_deviation == 0
-        ):
-            return DiracDeltaDistribution(variable=variable, location=float(value))
         if isinstance(variable, Continuous):
-            return GaussianDistribution(
-                variable=variable,
-                location=float(value),
-                scale=bandwidth * annotated_variable.standard_deviation,
+            return RowKernelMixture.continuous_kernel(
+                annotated_variable=annotated_variable, value=value, bandwidth=bandwidth
             )
         if isinstance(variable, Integer):
             return BinomialDistribution.from_location(
@@ -127,19 +124,72 @@ class RowKernelMixture(LearningMethod):
                 location=int(value),
                 standard_deviation=bandwidth * annotated_variable.standard_deviation,
             )
-        symbols = list(variable.domain.simple_sets)
-        spread = bandwidth * (len(symbols) - 1) / len(symbols)
         return SymbolicDistribution(
             variable=variable,
-            probabilities=MissingDict(
-                float,
-                {
-                    hash(symbol): (
-                        1 - spread
-                        if symbol.element == value
-                        else spread / (len(symbols) - 1)
-                    )
-                    for symbol in symbols
-                },
+            probabilities=RowKernelMixture.symbol_probabilities(
+                symbols=list(variable.domain.simple_sets),
+                value=value,
+                bandwidth=bandwidth,
             ),
         )
+
+    @staticmethod
+    def continuous_kernel(
+        *, annotated_variable: AnnotatedVariable, value: Any, bandwidth: float
+    ) -> ContinuousDistribution:
+        """
+        Build the kernel of a continuous variable for one row.
+
+        :param annotated_variable: The continuous variable of the kernel, with its
+            standard deviation.
+        :param value: The row's value of the variable.
+        :param bandwidth: The width of the kernel, as in :attr:`bandwidth`.
+        :return: A Gaussian centred on the value; all of its probability on the value
+            for a variable that does not vary.
+        """
+        if annotated_variable.standard_deviation == 0:
+            return DiracDeltaDistribution(
+                variable=annotated_variable.variable, location=float(value)
+            )
+        return GaussianDistribution(
+            variable=annotated_variable.variable,
+            location=float(value),
+            scale=bandwidth * annotated_variable.standard_deviation,
+        )
+
+    @staticmethod
+    def symbol_probabilities(
+        *, symbols: list[SetElement], value: Any, bandwidth: float
+    ) -> MissingDict:
+        """
+        Spread the probability of a symbolic kernel over the symbols of its variable.
+
+        :param symbols: Every symbol of the variable.
+        :param value: The row's value of the variable.
+        :param bandwidth: The width of the kernel, as in :attr:`bandwidth`.
+        :return: The probability of every symbol, keyed by the hash of the symbol.
+        """
+        spread = bandwidth * (len(symbols) - 1) / len(symbols)
+        probabilities = MissingDict(float)
+        for symbol in symbols:
+            probabilities[hash(symbol)] = RowKernelMixture.symbol_probability(
+                symbol=symbol, value=value, spread=spread, symbol_count=len(symbols)
+            )
+        return probabilities
+
+    @staticmethod
+    def symbol_probability(
+        *, symbol: SetElement, value: Any, spread: float, symbol_count: int
+    ) -> float:
+        """
+        Give the probability a symbolic kernel puts on one symbol.
+
+        :param symbol: The symbol.
+        :param value: The row's value of the variable.
+        :param spread: The probability the kernel puts on all symbols but the row's.
+        :param symbol_count: The number of symbols of the variable.
+        :return: The probability of the symbol.
+        """
+        if symbol.element == value:
+            return 1 - spread
+        return spread / (symbol_count - 1)

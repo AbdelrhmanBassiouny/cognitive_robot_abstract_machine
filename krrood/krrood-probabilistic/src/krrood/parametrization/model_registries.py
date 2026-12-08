@@ -142,6 +142,8 @@ class StructureRegistry(ABC):
         self, *, statement: Match | OR
     ) -> StructureDistribution | None:
         """
+        Give the distribution over the structures a statement leaves open.
+
         :param statement: A statement, or alternatives of statements.
         :return: The distribution over the structures the statement allows; ``None``
             when the statement states its one structure.

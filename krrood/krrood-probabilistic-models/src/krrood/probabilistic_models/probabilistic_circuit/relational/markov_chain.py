@@ -9,6 +9,7 @@ from __future__ import annotations
 from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+from itertools import chain, product
 
 import numpy as np
 from typing_extensions import TYPE_CHECKING
@@ -355,6 +356,8 @@ class PartClassChain:
         cls, *, sequences: list[list[type]], part_classes: Sequence[type]
     ) -> PartClassChain:
         """
+        Fit a chain on the orders of the training instances.
+
         :param sequences: The class of every part of each training instance, in order.
         :param part_classes: The classes of the chain; every class in the sequences is
             one of them.
@@ -363,20 +366,17 @@ class PartClassChain:
         first_classes = Counter(sequence[0] for sequence in sequences if sequence)
         last_classes = Counter(sequence[-1] for sequence in sequences if sequence)
         pairs = Counter(
-            (predecessor, successor)
-            for sequence in sequences
-            for predecessor, successor in zip(sequence, sequence[1:])
+            chain.from_iterable(zip(sequence, sequence[1:]) for sequence in sequences)
         )
-        occurrences = Counter(
-            part_class for sequence in sequences for part_class in sequence
-        )
+        occurrences = Counter(chain.from_iterable(sequences))
         non_empty = sum(first_classes.values())
+        number_of_sequences = len(sequences)
         return cls(
             empty_probability=(len(sequences) - non_empty) / len(sequences),
             first_part_probabilities=[
                 PartClassProbability(
                     part_class=part_class,
-                    probability=first_classes[part_class] / len(sequences),
+                    probability=first_classes[part_class] / number_of_sequences,
                 )
                 for part_class in part_classes
             ],
@@ -387,8 +387,7 @@ class PartClassChain:
                     probability=pairs[predecessor, successor]
                     / occurrences[predecessor],
                 )
-                for predecessor in part_classes
-                for successor in part_classes
+                for predecessor, successor in product(part_classes, repeat=2)
             ],
             last_part_probabilities=[
                 PartClassProbability(
@@ -402,6 +401,8 @@ class PartClassChain:
 
     def to_circuit(self, *, positions: Sequence[Symbolic]) -> ProbabilisticCircuit:
         """
+        Translate the chain into a circuit over the classes at the given positions.
+
         :param positions: The variable of the class of the part at every position, at
             least one, in order, each with the classes of the chain and
             :attr:`~krrood.parametrization.feature_extraction.exchangeable_relation.EmptyPosition.PAST_THE_LAST_PART`
@@ -452,6 +453,8 @@ class _PartClassChainCircuitBuilder:
 
     def build(self) -> ProbabilisticCircuit:
         """
+        Build the circuit of the whole sequence.
+
         :return: The circuit of the chain over :attr:`positions`.
         """
         self.remaining_distribution(position=0, previous_class=None)
@@ -459,6 +462,8 @@ class _PartClassChainCircuitBuilder:
 
     def immediate_ending_probability(self, *, previous_class: type | None) -> float:
         """
+        Give the probability that no part follows a part of a class.
+
         :param previous_class: The class of the last part, ``None`` for no part.
         :return: The probability that the sequence ends after it.
         """
@@ -474,6 +479,8 @@ class _PartClassChainCircuitBuilder:
         self, *, previous_class: type | None
     ) -> list[PartClassProbability]:
         """
+        Give the distribution of the class of the part after a part of a class.
+
         :param previous_class: The class of a part, ``None`` before the first part.
         :return: The probability of every class of the next part.
         """
@@ -492,36 +499,54 @@ class _PartClassChainCircuitBuilder:
         self, *, position: int, previous_class: type | None
     ) -> float:
         """
+        Give the probability that the sequence ends within the positions left.
+
         :param position: The first position still to fill.
         :param previous_class: The class of the part before it, ``None`` for no part.
         :return: The probability that the sequence ends within the positions from
             ``position`` on.
         """
         key = (position, previous_class)
-        if key not in self.ending_probabilities:
-            continuing = (
-                0.0
-                if position == len(self.positions)
-                else sum(
-                    next_class.probability
-                    * self.probability_of_ending(
-                        position=position + 1, previous_class=next_class.part_class
-                    )
-                    for next_class in self.next_class_probabilities(
-                        previous_class=previous_class
-                    )
-                )
-            )
-            self.ending_probabilities[key] = (
-                self.immediate_ending_probability(previous_class=previous_class)
-                + continuing
-            )
+        if key in self.ending_probabilities:
+            return self.ending_probabilities[key]
+        continuing = self.probability_of_ending_after_another_part(
+            position=position, previous_class=previous_class
+        )
+        self.ending_probabilities[key] = (
+            self.immediate_ending_probability(previous_class=previous_class)
+            + continuing
+        )
         return self.ending_probabilities[key]
+
+    def probability_of_ending_after_another_part(
+        self, *, position: int, previous_class: type | None
+    ) -> float:
+        """
+        Give the probability that a part fills a position and the sequence still ends.
+
+        :param position: The first position still to fill.
+        :param previous_class: The class of the part before it, ``None`` for no part.
+        :return: The probability that the sequence holds a part at ``position`` and
+            ends within the positions after it; 0 past the last position.
+        """
+        if position == len(self.positions):
+            return 0.0
+        return sum(
+            next_class.probability
+            * self.probability_of_ending(
+                position=position + 1, previous_class=next_class.part_class
+            )
+            for next_class in self.next_class_probabilities(
+                previous_class=previous_class
+            )
+        )
 
     def remaining_distribution(
         self, *, position: int, previous_class: type | None
     ) -> Unit:
         """
+        Give the shared distribution of the positions left, building it once.
+
         :param position: The first position still to fill; there is one.
         :param previous_class: The class of the part before it, ``None`` for no part.
         :return: The distribution of the positions from ``position`` on, given that the
@@ -530,33 +555,122 @@ class _PartClassChainCircuitBuilder:
         key = (position, previous_class)
         if key in self.remaining_distributions:
             return self.remaining_distributions[key]
+        self.remaining_distributions[key] = self.mixture_of_endings(
+            position=position, previous_class=previous_class
+        )
+        return self.remaining_distributions[key]
+
+    def mixture_of_endings(self, *, position: int, previous_class: type | None) -> Unit:
+        """
+        Build the distribution of the positions left as a mixture of the ways to end.
+
+        :param position: The first position still to fill; there is one.
+        :param previous_class: The class of the part before it, ``None`` for no part.
+        :return: The mixture of ending at once and of continuing with a part of every
+            class, given that the sequence ends within the positions from ``position``.
+        """
         normalizer = self.probability_of_ending(
             position=position, previous_class=previous_class
         )
         mixture = SumUnit(probabilistic_circuit=self.circuit)
-        ending = self.immediate_ending_probability(previous_class=previous_class)
-        if ending > 0.0:
-            mixture.add_subcircuit(
-                self.empty_tail(position=position), np.log(ending / normalizer)
-            )
-        for next_class in self.next_class_probabilities(previous_class=previous_class):
-            weight = next_class.probability * (
-                self.probability_of_ending(
-                    position=position + 1, previous_class=next_class.part_class
-                )
-            )
-            if weight > 0.0:
-                mixture.add_subcircuit(
-                    self.continuation_given_part(
-                        position=position, part_class=next_class.part_class
-                    ),
-                    np.log(weight / normalizer),
-                )
-        self.remaining_distributions[key] = mixture
+        self.add_immediate_ending(
+            mixture=mixture,
+            position=position,
+            previous_class=previous_class,
+            normalizer=normalizer,
+        )
+        self.add_continuations(
+            mixture=mixture,
+            position=position,
+            previous_class=previous_class,
+            normalizer=normalizer,
+        )
         return mixture
+
+    def add_continuations(
+        self,
+        *,
+        mixture: SumUnit,
+        position: int,
+        previous_class: type | None,
+        normalizer: float,
+    ) -> None:
+        """
+        Add the continuation with a part of every possible class to a mixture.
+
+        :param mixture: The mixture of the ways to end from ``position`` on.
+        :param position: The first position still to fill.
+        :param previous_class: The class of the part before it, ``None`` for no part.
+        :param normalizer: The probability that the sequence ends within the positions
+            from ``position`` on.
+        """
+        for next_class in self.next_class_probabilities(previous_class=previous_class):
+            self.add_continuation(
+                mixture=mixture,
+                position=position,
+                next_class=next_class,
+                normalizer=normalizer,
+            )
+
+    def add_immediate_ending(
+        self,
+        *,
+        mixture: SumUnit,
+        position: int,
+        previous_class: type | None,
+        normalizer: float,
+    ) -> None:
+        """
+        Add the empty rest of the sequence to a mixture, unless it is impossible.
+
+        :param mixture: The mixture of the ways to end from ``position`` on.
+        :param position: The first position still to fill.
+        :param previous_class: The class of the part before it, ``None`` for no part.
+        :param normalizer: The probability that the sequence ends within the positions
+            from ``position`` on.
+        """
+        ending = self.immediate_ending_probability(previous_class=previous_class)
+        if not ending > 0.0:
+            return
+        mixture.add_subcircuit(
+            self.empty_tail(position=position), np.log(ending / normalizer)
+        )
+
+    def add_continuation(
+        self,
+        *,
+        mixture: SumUnit,
+        position: int,
+        next_class: PartClassProbability,
+        normalizer: float,
+    ) -> None:
+        """
+        Add the continuation with a part of one class to a mixture, if it is possible.
+
+        :param mixture: The mixture of the ways to end from ``position`` on.
+        :param position: The first position still to fill.
+        :param next_class: The class of the part at ``position`` and its probability.
+        :param normalizer: The probability that the sequence ends within the positions
+            from ``position`` on.
+        """
+        weight = next_class.probability * (
+            self.probability_of_ending(
+                position=position + 1, previous_class=next_class.part_class
+            )
+        )
+        if not weight > 0.0:
+            return
+        mixture.add_subcircuit(
+            self.continuation_given_part(
+                position=position, part_class=next_class.part_class
+            ),
+            np.log(weight / normalizer),
+        )
 
     def continuation_given_part(self, *, position: int, part_class: type) -> Unit:
         """
+        Give the distribution of the sequence from a part of a class on.
+
         :param position: A position.
         :param part_class: The class of the part at it.
         :return: The distribution of the positions from ``position`` on, given the class
@@ -565,17 +679,19 @@ class _PartClassChainCircuitBuilder:
         part = self.position_leaf(position=position, value=part_class)
         if position + 1 == len(self.positions):
             return part
-        product = ProductUnit(probabilistic_circuit=self.circuit)
-        product.add_subcircuit(part)
-        product.add_subcircuit(
+        continuation = ProductUnit(probabilistic_circuit=self.circuit)
+        continuation.add_subcircuit(part)
+        continuation.add_subcircuit(
             self.remaining_distribution(
                 position=position + 1, previous_class=part_class
             )
         )
-        return product
+        return continuation
 
     def empty_tail(self, *, position: int) -> Unit:
         """
+        Give the distribution of a sequence that has ended.
+
         :param position: A position.
         :return: The distribution that leaves every position from ``position`` on
             empty.
@@ -584,17 +700,29 @@ class _PartClassChainCircuitBuilder:
             return self.position_leaf(
                 position=position, value=EmptyPosition.PAST_THE_LAST_PART
             )
-        product = ProductUnit(probabilistic_circuit=self.circuit)
+        return self.product_of_empty_positions(position=position)
+
+    def product_of_empty_positions(self, *, position: int) -> ProductUnit:
+        """
+        Build the product that leaves several positions empty.
+
+        :param position: A position.
+        :return: The product of the empty leaves of every position from ``position``
+            on.
+        """
+        empty_positions = ProductUnit(probabilistic_circuit=self.circuit)
         for empty_position in range(position, len(self.positions)):
-            product.add_subcircuit(
+            empty_positions.add_subcircuit(
                 self.position_leaf(
                     position=empty_position, value=EmptyPosition.PAST_THE_LAST_PART
                 )
             )
-        return product
+        return empty_positions
 
     def position_leaf(self, *, position: int, value: type | EmptyPosition) -> Unit:
         """
+        Build the leaf that fixes the value at a position.
+
         :param position: A position.
         :param value: The value of its variable.
         :return: The leaf that gives the variable of the position that value.

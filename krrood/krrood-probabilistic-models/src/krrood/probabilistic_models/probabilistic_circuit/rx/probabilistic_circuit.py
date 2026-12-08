@@ -40,6 +40,7 @@ from krrood.probabilistic_models.distributions.distributions import (
 from krrood.probabilistic_models.distributions.helper import make_dirac
 from krrood.probabilistic_models.exceptions import IntractableError
 from krrood.probabilistic_models.probabilistic_circuit.groundable_circuit import (
+    ConditionedCopies,
     GroundableCircuit,
     ProductsOfCopies,
 )
@@ -1619,34 +1620,72 @@ class ProbabilisticCircuit(GroundableCircuit[Unit], SubclassJSONSerializer):
             return LogConditioning.impossible()
         # read before marginalizing, which may simplify the root away
         log_probability = root.result_of_current_query
-
         if preserve_structure:
-            self.normalize()
-            return LogConditioning(self, log_probability)
+            return self._normalized_log_conditioning(log_probability=log_probability)
+        self._replace_conditioned_variables_by_point_masses(
+            point=point, log_probability=log_probability
+        )
+        return self._normalized_log_conditioning(log_probability=log_probability)
 
-        # simplify dirac parts
-        remaining_variables = [v for v in self.variables if v not in point]
+    def _normalized_log_conditioning(
+        self, *, log_probability: float
+    ) -> LogConditioning[Self]:
+        """
+        Normalize the conditioned circuit, in place.
 
-        self.marginal_in_place(remaining_variables)
-
-        if len(remaining_variables) > 0:
-            root = self.root
-
-        # add dirac parts
-        new_root = ProductUnit(probabilistic_circuit=self)
-
-        if len(remaining_variables) > 0:
-            new_root.add_subcircuit(root)
-
-        for variable, value in point.items():
-            new_root.add_subcircuit(leaf(make_dirac(variable, value), self))
-
-        new_root.result_of_current_query = log_probability
-
-        self.simplify()
+        :param log_probability: The log-likelihood of the point conditioned on.
+        :return: The normalized circuit and the log-likelihood.
+        """
         self.normalize()
-
         return LogConditioning(self, log_probability)
+
+    def _replace_conditioned_variables_by_point_masses(
+        self, *, point: dict[Variable, Any], log_probability: float
+    ) -> None:
+        """
+        Marginalize the conditioned variables out and multiply the rest by a point mass
+        of each of them, in place.
+
+        :param point: The value each conditioned variable was conditioned on.
+        :param log_probability: The log-likelihood of the point.
+        """
+        remaining_variables = [
+            variable for variable in self.variables if variable not in point
+        ]
+        self.marginal_in_place(remaining_variables)
+        new_root = self._product_above_root(remaining_variables=remaining_variables)
+        self._add_point_masses(product=new_root, point=point)
+        new_root.result_of_current_query = log_probability
+        self.simplify()
+
+    def _product_above_root(
+        self, *, remaining_variables: list[Variable]
+    ) -> ProductUnit:
+        """
+        Add a product unit that becomes the root of the circuit.
+
+        :param remaining_variables: The variables the circuit still models.
+        :return: The product, with the previous root as its factor if any variables
+            remain and without factors otherwise.
+        """
+        if len(remaining_variables) == 0:
+            return ProductUnit(probabilistic_circuit=self)
+        root = self.root
+        new_root = ProductUnit(probabilistic_circuit=self)
+        new_root.add_subcircuit(root)
+        return new_root
+
+    def _add_point_masses(
+        self, *, product: ProductUnit, point: dict[Variable, Any]
+    ) -> None:
+        """
+        Multiply a product by a point mass of every variable of a point.
+
+        :param product: The product to extend.
+        :param point: The value of each variable.
+        """
+        for variable, value in point.items():
+            product.add_subcircuit(leaf(make_dirac(variable, value), self))
 
     def log_conditional(self, point: dict[Variable, Any]) -> LogConditioning[Self]:
         result = copy.deepcopy(self)
@@ -1659,33 +1698,73 @@ class ProbabilisticCircuit(GroundableCircuit[Unit], SubclassJSONSerializer):
         self, *, point: dict[Variable, Any]
     ) -> dict[int, float]:
         """
+        Evaluate the log-likelihood of a partial point at every unit.
+
         :param point: A value for some of the variables of the circuit.
         :return: The log-likelihood of the point under the subcircuit of every unit,
             keyed by the index of the unit; the circuit is left unchanged.
         """
-        for layer in reversed(self.layers):
-            for unit in layer:
-                if not unit.is_leaf:
-                    unit.log_forward()
-                    continue
-                leaf_point = {
-                    variable: point[variable]
-                    for variable in unit.distribution.variables
-                    if variable in point
-                }
-                unit.result_of_current_query = (
-                    unit.distribution.log_conditional(leaf_point).log_likelihood
-                    if leaf_point
-                    else 0.0
-                )
+        self._forward_marginal_log_likelihood(point=point)
         return {
             unit.index: float(unit.result_of_current_query) for unit in self.nodes()
         }
+
+    def _forward_marginal_log_likelihood(self, *, point: dict[Variable, Any]) -> None:
+        """
+        Store the log-likelihood of a partial point in every unit, leaves first.
+
+        :param point: A value for some of the variables of the circuit.
+        """
+        for unit in itertools.chain.from_iterable(reversed(self.layers)):
+            self._store_marginal_log_likelihood(unit=unit, point=point)
+
+    @staticmethod
+    def _store_marginal_log_likelihood(
+        *, unit: Unit, point: dict[Variable, Any]
+    ) -> None:
+        """
+        Store the log-likelihood of a partial point in a unit whose subcircuits hold
+        theirs.
+
+        :param unit: The unit to evaluate.
+        :param point: A value for some of the variables of the circuit.
+        """
+        if unit.is_leaf:
+            unit.result_of_current_query = (
+                ProbabilisticCircuit._marginal_log_likelihood_of_leaf(
+                    unit=unit, point=point
+                )
+            )
+        else:
+            unit.log_forward()
+
+    @staticmethod
+    def _marginal_log_likelihood_of_leaf(
+        *, unit: LeafUnit, point: dict[Variable, Any]
+    ) -> float:
+        """
+        Evaluate the log-likelihood of a partial point at a leaf.
+
+        :param unit: The leaf.
+        :param point: A value for some of the variables of the circuit.
+        :return: The log-likelihood of the values of the leaf's variables; zero if the
+            point has none of them.
+        """
+        leaf_point = {
+            variable: point[variable]
+            for variable in unit.distribution.variables
+            if variable in point
+        }
+        if not leaf_point:
+            return 0.0
+        return unit.distribution.log_conditional(leaf_point).log_likelihood
 
     def restricted_conditional(
         self, *, point: dict[Variable, Any], variables: Iterable[Variable]
     ) -> Self | None:
         """
+        Condition a copy of the circuit on a point and restrict it to variables.
+
         :param point: A value for some of the variables of the circuit.
         :param variables: The variables to keep.
         :return: A copy of the circuit conditioned on the point, keeping the structure
@@ -1701,20 +1780,56 @@ class ProbabilisticCircuit(GroundableCircuit[Unit], SubclassJSONSerializer):
         log_likelihoods = self._marginal_log_likelihoods_of_units(point=point)
         if log_likelihoods[self.root.index] == -np.inf:
             return None
-        indices_of_possible_units = {self.root.index}
-        for layer in self.layers:
-            for unit in layer:
-                if unit.index not in indices_of_possible_units:
-                    continue
-                indices_of_possible_units.update(
-                    subcircuit.index
-                    for subcircuit in unit.subcircuits
-                    if log_likelihoods[subcircuit.index] > -np.inf
-                )
+        indices_of_possible_units = self._indices_of_possible_units(
+            log_likelihoods=log_likelihoods
+        )
         result = self.empty_copy()
         result.add_from_subgraph(self.graph.subgraph(list(indices_of_possible_units)))
         result.condition_on_point_in_place(point)
         return result.restrict_to_variables_in_place(variables)
+
+    def _indices_of_possible_units(
+        self, *, log_likelihoods: dict[int, float]
+    ) -> set[int]:
+        """
+        Find the units that a point with the given log-likelihoods can reach.
+
+        :param log_likelihoods: The log-likelihood of the point under the subcircuit of
+            every unit, keyed by the index of the unit.
+        :return: The indices of the root and of every unit below it that is reached
+            through units under which the point has probability.
+        """
+        indices_of_possible_units = {self.root.index}
+        for unit in itertools.chain.from_iterable(self.layers):
+            self._add_indices_of_possible_subcircuits(
+                unit=unit,
+                indices_of_possible_units=indices_of_possible_units,
+                log_likelihoods=log_likelihoods,
+            )
+        return indices_of_possible_units
+
+    @staticmethod
+    def _add_indices_of_possible_subcircuits(
+        *,
+        unit: Unit,
+        indices_of_possible_units: set[int],
+        log_likelihoods: dict[int, float],
+    ) -> None:
+        """
+        Add the subcircuits of a possible unit under which the point has probability.
+
+        :param unit: The unit whose subcircuits to add; an impossible one adds nothing.
+        :param indices_of_possible_units: The indices found so far, extended in place.
+        :param log_likelihoods: The log-likelihood of the point under the subcircuit of
+            every unit, keyed by the index of the unit.
+        """
+        if unit.index not in indices_of_possible_units:
+            return
+        indices_of_possible_units.update(
+            subcircuit.index
+            for subcircuit in unit.subcircuits
+            if log_likelihoods[subcircuit.index] > -np.inf
+        )
 
     # %% operations on nodes
 
@@ -1788,26 +1903,93 @@ class ProbabilisticCircuit(GroundableCircuit[Unit], SubclassJSONSerializer):
 
     def _mounted_product(self, products: ProductsOfCopies, index: int) -> ProductUnit:
         """
+        Build one of the products in this circuit.
+
         :param products: The products.
         :param index: The index of a product.
         :return: The root of the product, mounted into this circuit.
         """
         root = ProductUnit(probabilistic_circuit=self)
-        point = products.points[index]
-        for copies in products.conditioned_copies:
-            conditioned = copies.circuit.restricted_conditional(
-                point=point, variables=copies.variables
-            )
-            if conditioned is None:
-                conditioned = copies.circuit.restrict_to_variables(copies.variables)
-            conditioned.update_variables(copies.renaming)
-            root.add_subcircuit(self.mount(conditioned.root)[conditioned.root.index])
-        for variable, values in products.point_masses.items():
-            root.add_subcircuit(leaf(make_dirac(variable, values[index]), self))
-        if products.components:
-            component = products.components[index]
-            root.add_subcircuit(self.mount(component.root)[component.root.index])
+        self._mount_conditioned_copies(
+            product=root,
+            conditioned_copies=products.conditioned_copies,
+            point=products.points[index],
+        )
+        self._add_point_masses(
+            product=root,
+            point={
+                variable: values[index]
+                for variable, values in products.point_masses.items()
+            },
+        )
+        self._mount_component(product=root, products=products, index=index)
         return root
+
+    def _mount_conditioned_copies(
+        self,
+        *,
+        product: ProductUnit,
+        conditioned_copies: list[ConditionedCopies],
+        point: PartialPointType,
+    ) -> None:
+        """
+        Multiply a product by a copy of every given circuit, conditioned on a point.
+
+        :param product: The product to extend.
+        :param conditioned_copies: The circuits to copy, with what their copies keep.
+        :param point: The point to condition every copy on.
+        """
+        for copies in conditioned_copies:
+            product.add_subcircuit(
+                self._mounted_conditioned_copy(copies=copies, point=point)
+            )
+
+    def _mounted_conditioned_copy(
+        self, *, copies: ConditionedCopies, point: PartialPointType
+    ) -> Unit:
+        """
+        Mount a renamed copy of a circuit, conditioned on a point, into this circuit.
+
+        :param copies: The circuit to copy, with what its copy keeps.
+        :param point: The point to condition the copy on.
+        :return: The root of the copy in this circuit.
+        """
+        conditioned = self._conditioned_copy(copies=copies, point=point)
+        conditioned.update_variables(copies.renaming)
+        return self.mount(conditioned.root)[conditioned.root.index]
+
+    @staticmethod
+    def _conditioned_copy(
+        *, copies: ConditionedCopies, point: PartialPointType
+    ) -> ProbabilisticCircuit:
+        """
+        Copy a circuit, conditioned on a point and restricted to the variables it keeps.
+
+        :param copies: The circuit to copy, with what its copy keeps.
+        :param point: The point to condition the copy on.
+        :return: The copy; left unconditioned if the point has no probability.
+        """
+        conditioned = copies.circuit.restricted_conditional(
+            point=point, variables=copies.variables
+        )
+        if conditioned is None:
+            return copies.circuit.restrict_to_variables(copies.variables)
+        return conditioned
+
+    def _mount_component(
+        self, *, product: ProductUnit, products: ProductsOfCopies, index: int
+    ) -> None:
+        """
+        Multiply a product by its component, if the products have components.
+
+        :param product: The product to extend.
+        :param products: The products.
+        :param index: The index of the product.
+        """
+        if not products.components:
+            return
+        component = products.components[index]
+        product.add_subcircuit(self.mount(component.root)[component.root.index])
 
     # %% reading the mixtures
 

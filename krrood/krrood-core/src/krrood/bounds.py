@@ -50,6 +50,8 @@ class Bounds(BoundsInterface[T]):
 
     def denormalize(self, *, normalized_value: float) -> T:
         """
+        Give the value at a position relative to the bounds.
+
         :param normalized_value: A position relative to the bounds, ``0`` at
             :attr:`lower` and ``1`` at :attr:`upper`.
         :return: The value at that position; the inverse of :meth:`normalize`.
@@ -58,6 +60,8 @@ class Bounds(BoundsInterface[T]):
 
     def normalize(self, *, value: T) -> T:
         """
+        Give the position of a value relative to the bounds.
+
         :param value: A value.
         :return: Its position relative to the bounds, ``0`` at :attr:`lower` and ``1``
             at :attr:`upper`.

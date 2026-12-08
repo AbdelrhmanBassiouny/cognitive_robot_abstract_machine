@@ -25,7 +25,7 @@ from krrood.parametrization.random_events_translator import (
 from krrood.probabilistic_models.probabilistic_circuit.relational.exceptions import (
     UnsupportedConditionOnOpenStructureError,
 )
-from krrood.random_events.product_algebra import Event
+from krrood.random_events.product_algebra import Event, SimpleEvent
 from krrood.random_events.set import SetElement
 from krrood.random_events.variable import Variable
 
@@ -102,28 +102,29 @@ class PartClassConditionTranslator(WhereExpressionToRandomEventTranslator):
 
     def position_of(self, *, subject: SymbolicExpression) -> PartPosition | None:
         """
+        Find the position whose part's class an expression stands for.
+
         :param subject: The left side of a comparison.
         :return: The position whose part's class the subject is, or ``None`` if it is
             not the class of a part at a position of a relation of :attr:`owner_class`.
         """
-        if (
-            not isinstance(subject, InstantiatedVariable)
-            or subject._declared_factory_ is not type_
-        ):
+        if not isinstance(subject, InstantiatedVariable):
+            return None
+        if subject._declared_factory_ is not type_:
             return None
         (indexed,) = subject._kwargs_.values()
-        if (
-            not isinstance(indexed, IndexByValue)
-            or type(indexed._key_) is not int
-            or indexed._key_ < 0
-        ):
+        if not isinstance(indexed, IndexByValue):
+            return None
+        if type(indexed._key_) is not int:
+            return None
+        if indexed._key_ < 0:
             return None
         relation = indexed._child_
-        if (
-            not isinstance(relation, Attribute)
-            or relation._owner_class_ is not self.owner_class
-            or relation._attribute_name_ not in self.templates
-        ):
+        if not isinstance(relation, Attribute):
+            return None
+        if relation._owner_class_ is not self.owner_class:
+            return None
+        if relation._attribute_name_ not in self.templates:
             return None
         return PartPosition(
             relation_name=relation._attribute_name_, index=indexed._key_
@@ -131,16 +132,31 @@ class PartClassConditionTranslator(WhereExpressionToRandomEventTranslator):
 
     def check_every_condition_is_on_part_classes(self) -> None:
         """
+        Check that every comparison of the conditions compares the class of a part.
+
         :raises UnsupportedConditionOnOpenStructureError: If a comparison of the
             conditions is not one :meth:`translates`.
         """
         if self.conditions_root is None:
             return
         for expression in [self.conditions_root, *self.conditions_root._descendants_]:
-            if isinstance(expression, Comparator) and not self.translates(
-                expression=expression
-            ):
-                raise UnsupportedConditionOnOpenStructureError(condition=expression)
+            self.check_comparison_is_on_part_classes(expression=expression)
+
+    def check_comparison_is_on_part_classes(
+        self, *, expression: SymbolicExpression
+    ) -> None:
+        """
+        Check that an expression, if it is a comparison, compares the class of a part.
+
+        :param expression: An expression of the conditions.
+        :raises UnsupportedConditionOnOpenStructureError: If the expression is a
+            comparison that is not one :meth:`translates`.
+        """
+        if not isinstance(expression, Comparator):
+            return
+        if self.translates(expression=expression):
+            return
+        raise UnsupportedConditionOnOpenStructureError(condition=expression)
 
     @cached_property
     def positions(self) -> dict[Variable, PartPosition]:
@@ -161,6 +177,8 @@ class PartClassConditionTranslator(WhereExpressionToRandomEventTranslator):
 
     def admits(self, *, part_classes: Mapping[str, Sequence[type]]) -> bool:
         """
+        Decide whether parts of the given classes can satisfy the conditions.
+
         :param part_classes: The classes of the parts of some relations, in order, keyed
             by the name of the relation.
         :return: Whether a structure whose parts of these relations are of these classes
@@ -169,20 +187,59 @@ class PartClassConditionTranslator(WhereExpressionToRandomEventTranslator):
         if self.conditions_root is None:
             return True
         return any(
-            all(
-                simple_set[variable].contains(
-                    item=self.class_at(variable=variable, part_classes=part_classes)
-                )
-                for variable in simple_set.variables
-                if self.positions[variable].relation_name in part_classes
-            )
+            self.simple_event_admits(simple_event=simple_set, part_classes=part_classes)
             for simple_set in self.event.simple_sets
+        )
+
+    def simple_event_admits(
+        self, *, simple_event: SimpleEvent, part_classes: Mapping[str, Sequence[type]]
+    ) -> bool:
+        """
+        Decide whether parts of the given classes can lie in one simple event.
+
+        :param simple_event: A simple event of :attr:`event`.
+        :param part_classes: The classes of the parts of some relations, in order, keyed
+            by the name of the relation.
+        :return: Whether the class at the position of every variable of the simple event
+            whose relation is in ``part_classes`` is in the set of that variable.
+        """
+        return all(
+            self.position_admits(
+                simple_event=simple_event, variable=variable, part_classes=part_classes
+            )
+            for variable in simple_event.variables
+        )
+
+    def position_admits(
+        self,
+        *,
+        simple_event: SimpleEvent,
+        variable: Variable,
+        part_classes: Mapping[str, Sequence[type]],
+    ) -> bool:
+        """
+        Decide whether the class at one position can lie in a simple event.
+
+        :param simple_event: A simple event of :attr:`event`.
+        :param variable: A variable of the simple event.
+        :param part_classes: The classes of the parts of some relations, in order, keyed
+            by the name of the relation.
+        :return: Whether the class at the position of the variable is in the set of the
+            variable; ``True`` if the relation of the position is not in
+            ``part_classes``.
+        """
+        if self.positions[variable].relation_name not in part_classes:
+            return True
+        return simple_event[variable].contains(
+            item=self.class_at(variable=variable, part_classes=part_classes)
         )
 
     def class_at(
         self, *, variable: Variable, part_classes: Mapping[str, Sequence[type]]
     ) -> SetElement:
         """
+        Give the value the class of a part takes in the variable of its position.
+
         :param variable: The variable of a position of a relation in ``part_classes``.
         :param part_classes: The classes of the parts of some relations, in order, keyed
             by the name of the relation.

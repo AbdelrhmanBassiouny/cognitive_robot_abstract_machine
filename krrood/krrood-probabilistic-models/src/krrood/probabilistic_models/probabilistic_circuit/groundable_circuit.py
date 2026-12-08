@@ -125,6 +125,8 @@ class GroundableCircuit(ProbabilisticCircuitRepresentation[NodeType], ABC):
     @abstractmethod
     def marginal_log_likelihood(self, *, point: PartialPointType) -> float:
         """
+        Evaluate a partial point without conditioning the circuit.
+
         :param point: A value for some of the variables of the circuit.
         :return: The log-likelihood of the point, with every other variable
             marginalized out; the circuit is left unchanged.

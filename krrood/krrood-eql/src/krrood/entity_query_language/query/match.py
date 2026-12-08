@@ -322,23 +322,60 @@ class Match(
         :raises CalledMatchAfterResolution: If the pattern of such a match is stated
             after the match was lowered into conditions.
         """
-        if self._has_been_called or self._resolved_:
-            if not self._matched_instances_are_callable_:
-                raise (
-                    CalledMatchAfterResolution(match=self)
-                    if self._resolved_
-                    else CalledMatchMultipleTimes(match=self)
-                )
-            return HasSymbolicOperations.__call__(self, *args, **kwargs)
-        if args == (...,):
-            kwargs = {**self._unstated_fields_left_to_be_drawn_(), **kwargs}
-        elif args:
-            raise PositionalArgumentsInMatchPattern(match=self, arguments=args)
-        self._kwargs_ = kwargs
+        if self._has_been_called:
+            return self._call_beyond_the_pattern_(*args, **kwargs)
+        if self._resolved_:
+            return self._call_beyond_the_pattern_(*args, **kwargs)
+        self._kwargs_ = self._stated_pattern_(arguments=args, keyword_arguments=kwargs)
         self._has_been_called = True
-        if self._variable_ is None:
-            self._create_or_update_variable_()
+        self._create_variable_if_missing_()
         return self
+
+    def _call_beyond_the_pattern_(self, *args: Any, **kwargs: Any) -> T:
+        """
+        Call the matched instance symbolically.
+
+        :param args: The positional arguments of the symbolic call.
+        :param kwargs: The keyword arguments of the symbolic call.
+        :return: The symbolic call.
+        :raises CalledMatchMultipleTimes: If the matched instances are not callable.
+        :raises CalledMatchAfterResolution: If they are not and the match was lowered
+            into conditions.
+        """
+        if not self._matched_instances_are_callable_:
+            raise (
+                CalledMatchAfterResolution(match=self)
+                if self._resolved_
+                else CalledMatchMultipleTimes(match=self)
+            )
+        return HasSymbolicOperations.__call__(self, *args, **kwargs)
+
+    def _stated_pattern_(
+        self, *, arguments: tuple[Any, ...], keyword_arguments: dict[str, Any]
+    ) -> dict[str, Any]:
+        """
+        Give the value the first call of the match states for every field.
+
+        :param arguments: The positional arguments of the call.
+        :param keyword_arguments: The keyword arguments of the call.
+        :return: The keyword arguments, after every unstated field left to be drawn if
+            the positional arguments are a single ``...``.
+        :raises PositionalArgumentsInMatchPattern: If there is any other positional
+            argument.
+        """
+        if arguments == (...,):
+            return {**self._unstated_fields_left_to_be_drawn_(), **keyword_arguments}
+        if arguments:
+            raise PositionalArgumentsInMatchPattern(match=self, arguments=arguments)
+        return keyword_arguments
+
+    def _create_variable_if_missing_(self) -> None:
+        """
+        Create the variable this match describes unless it has one.
+        """
+        if self._variable_ is not None:
+            return
+        self._create_or_update_variable_()
 
     def _pattern_copy_(
         self,
@@ -347,6 +384,8 @@ class Match(
         satisfied_conditions: tuple[ConditionType, ...] = (),
     ) -> Match[T]:
         """
+        Copy the pattern of this match into a new match.
+
         :param replaced_values: Values that replace those the pattern states, keyed by
             the field name.
         :param satisfied_conditions: Conditions of this match that the pattern of the
@@ -372,6 +411,8 @@ class Match(
     @staticmethod
     def _copied_value_(*, value: Any) -> Any:
         """
+        Copy a value a pattern states.
+
         :param value: A value a pattern states for a field.
         :return: The value, a pattern in it copied with :meth:`_pattern_copy_`.
         """
@@ -383,19 +424,32 @@ class Match(
 
     def _unstated_fields_left_to_be_drawn_(self) -> dict[str, Any]:
         """
+        Leave every field of the matched dataclass to be drawn.
+
         :return: Every field of the matched dataclass assigned ``...``, except a field
             holding a dataclass, which is assigned the pattern of that dataclass with
             all of its own fields left to be drawn.
         """
         type_hints = get_type_hints_of_object(self._type_)
         return {
-            pattern_field.name: (
-                Match(_factory_=type_hints[pattern_field.name])(...)
-                if dataclasses.is_dataclass(type_hints[pattern_field.name])
-                else ...
+            pattern_field.name: Match._value_left_to_be_drawn_(
+                field_type=type_hints[pattern_field.name]
             )
             for pattern_field in dataclasses.fields(self._type_)
         }
+
+    @staticmethod
+    def _value_left_to_be_drawn_(*, field_type: Any) -> Any:
+        """
+        Give what a pattern assigns a field it leaves to be drawn.
+
+        :param field_type: The type hint of the field.
+        :return: The pattern of the type with all of its own fields left to be drawn if
+            it is a dataclass, otherwise ``...``.
+        """
+        if dataclasses.is_dataclass(field_type):
+            return Match(_factory_=field_type)(...)
+        return ...
 
     @property
     def _matched_instances_are_callable_(self) -> bool:
@@ -442,14 +496,23 @@ class Match(
         if self._expression is not None:
             return self._expression
 
-        if not self._resolved_:
-            self.resolve()
-        entity_ = MatchedEntity(_selected_variables_=(self._variable_,), _match_=self)
-        if self._conditions_:
-            entity_ = entity_.where(*self._conditions_)
+        self.resolve()
+        entity_ = self._matched_entity_()
         entity_._quantify_(quantifier_type=self._quantifier_type_)
         self._expression = entity_
         return entity_
+
+    def _matched_entity_(self) -> Entity[T]:
+        """
+        Select the variable this resolved match describes.
+
+        :return: The selection of the variable, under the conditions of the pattern if
+            it has any.
+        """
+        entity_ = MatchedEntity(_selected_variables_=(self._variable_,), _match_=self)
+        if not self._conditions_:
+            return entity_
+        return entity_.where(*self._conditions_)
 
     def _get_expression_(self) -> SymbolicExpression:
         return self._symbolic_expression_
@@ -469,19 +532,66 @@ class Match(
         """
         parent = parent or self
         self._update_fields_(variable=variable, parent=parent)
+        self._resolve_assigned_values_(parent=parent)
+
+    def _resolve_assigned_values_(self, *, parent: Match) -> None:
+        """
+        Resolve the value the pattern states for every field.
+
+        :param parent: The parent match instance.
+        """
         for attr_name, attr_assigned_value in self._kwargs_.items():
-            if isinstance(attr_assigned_value, (list, tuple)) and any(
-                isinstance(element, AbstractMatchExpression)
-                for element in attr_assigned_value
-            ):
-                self._resolve_list_like_value(
-                    key=attr_name, value=attr_assigned_value, parent=parent
-                )
-                continue
-            self._create_attribute_match_and_resolve(
+            self._resolve_assigned_value_(
                 parent=parent,
                 attribute_name=attr_name,
                 assigned_value=attr_assigned_value,
+            )
+
+    def _resolve_assigned_value_(
+        self, *, parent: Match, attribute_name: str, assigned_value: Any
+    ) -> None:
+        """
+        Resolve the value the pattern states for one field.
+
+        :param parent: The parent match instance.
+        :param attribute_name: The name of the field.
+        :param assigned_value: The value the pattern states for the field.
+        """
+        if isinstance(assigned_value, (list, tuple)):
+            self._resolve_list_or_tuple_value_(
+                parent=parent,
+                attribute_name=attribute_name,
+                assigned_value=assigned_value,
+            )
+        else:
+            self._create_attribute_match_and_resolve(
+                parent=parent,
+                attribute_name=attribute_name,
+                assigned_value=assigned_value,
+            )
+
+    def _resolve_list_or_tuple_value_(
+        self, *, parent: Match, attribute_name: str, assigned_value: list | tuple
+    ) -> None:
+        """
+        Resolve the list or tuple the pattern states for one field.
+
+        :param parent: The parent match instance.
+        :param attribute_name: The name of the field.
+        :param assigned_value: The stated value, resolved element by element if any
+            element is a match and as one value otherwise.
+        """
+        if any(
+            isinstance(element, AbstractMatchExpression) for element in assigned_value
+        ):
+            self._resolve_list_like_value(
+                key=attribute_name, value=assigned_value, parent=parent
+            )
+        else:
+            self._create_attribute_match_and_resolve(
+                parent=parent,
+                attribute_name=attribute_name,
+                assigned_value=assigned_value,
             )
 
     def _create_attribute_match_and_resolve(

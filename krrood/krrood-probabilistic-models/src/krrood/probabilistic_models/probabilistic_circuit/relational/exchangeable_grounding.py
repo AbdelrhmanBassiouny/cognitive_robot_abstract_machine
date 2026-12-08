@@ -310,34 +310,51 @@ class ExchangeablePartGrounder(Generic[NodeType], SubClassSafeGeneric):
 
     def instances(self, *, statistics: list[PartialPointType]) -> ProductsOfCopies:
         """
+        Build the instances of the part for the given statistics.
+
         :param statistics: The values of every aggregation statistic, one assignment per
             instance.
         :return: The instances, each multiplying the template of every child object
             conditioned on its statistics; a template of nothing but the aggregation
             statistics, such as that of a part without fields, adds no factor.
         """
-        conditioned_copies = []
-        for part in self.part_templates:
-            variables = SortedSet(
-                variable
-                for variable in part.circuit.variables
-                if variable not in self.template.latent_variables
+        conditioned_copies = list(
+            itertools.chain.from_iterable(
+                self.conditioned_copies_of_part(part=part)
+                for part in self.part_templates
             )
-            if not variables:
-                continue
-            conditioned_copies.append(
-                ConditionedCopies(
-                    part.circuit,
-                    variables,
-                    {
-                        variable: self.template.variable_of_part(
-                            variable=variable, part=part
-                        )
-                        for variable in variables
-                    },
-                )
-            )
+        )
         return ProductsOfCopies(statistics, conditioned_copies)
+
+    def conditioned_copies_of_part(
+        self, *, part: GroundedPartTemplate
+    ) -> list[ConditionedCopies]:
+        """
+        Build the factor the template of one child object adds to every instance.
+
+        :param part: The grounded template of a child object.
+        :return: The copies of the template over its variables other than the
+            aggregation statistics; nothing if it has no other variables.
+        """
+        variables = SortedSet(
+            variable
+            for variable in part.circuit.variables
+            if variable not in self.template.latent_variables
+        )
+        if not variables:
+            return []
+        return [
+            ConditionedCopies(
+                part.circuit,
+                variables,
+                {
+                    variable: self.template.variable_of_part(
+                        variable=variable, part=part
+                    )
+                    for variable in variables
+                },
+            )
+        ]
 
     # %% weighing the instances
 
@@ -565,6 +582,8 @@ class RelationalGrounding:
 
     def ground(self, query: Match) -> GroundableCircuit:
         """
+        Ground the relational circuit for a query.
+
         :param query: An underspecified, resolved query whose structure determines which
             parts are grounded and how many child objects every exchangeable relation
             contains.
@@ -578,19 +597,55 @@ class RelationalGrounding:
         circuit = copy.deepcopy(relational_circuit.class_probabilistic_circuit)
         if not relational_circuit.exchangeable_distribution_templates:
             return circuit
-        for relation_name in relational_circuit.exchangeable_distribution_templates:
+        self.raise_if_relation_is_open(query=query)
+        instance = query.construct_instance()
+        self.condition_on_transition_counts(circuit=circuit, instance=instance)
+        self.ground_exchangeable_parts(circuit=circuit, query=query, instance=instance)
+        return circuit
+
+    def raise_if_relation_is_open(self, *, query: Match) -> None:
+        """
+        Check that the query determines every exchangeable relation.
+
+        :param query: The grounding query.
+        :raises OpenRelationNotGroundableError: If the query leaves a relation open.
+        """
+        for (
+            relation_name
+        ) in self.relational_circuit.exchangeable_distribution_templates:
             if query._kwargs_[relation_name] is ...:
                 raise OpenRelationNotGroundableError(relation_name=relation_name)
-        instance = query.construct_instance()
+
+    def condition_on_transition_counts(
+        self, *, circuit: GroundableCircuit, instance: Any
+    ) -> None:
+        """
+        Condition the circuit, in place, on the transition counts of the instance.
+
+        :param circuit: The working class circuit.
+        :param instance: The instance constructed from the query.
+        """
         transition_counts = self.transition_counts_of_query(
             circuit=circuit, instance=instance
         )
-        if transition_counts:
-            circuit.condition_on_point_in_place(transition_counts)
+        if not transition_counts:
+            return
+        circuit.condition_on_point_in_place(transition_counts)
+
+    def ground_exchangeable_parts(
+        self, *, circuit: GroundableCircuit, query: Match, instance: Any
+    ) -> None:
+        """
+        Ground every exchangeable relation into the circuit, in place.
+
+        :param circuit: The working class circuit.
+        :param query: The grounding query.
+        :param instance: The instance constructed from the query.
+        """
         for (
             exchangeable_part_name,
             template,
-        ) in relational_circuit.exchangeable_distribution_templates.items():
+        ) in self.relational_circuit.exchangeable_distribution_templates.items():
             self.part_grounder(
                 circuit=circuit,
                 exchangeable_part_name=exchangeable_part_name,
@@ -598,20 +653,47 @@ class RelationalGrounding:
                 query=query,
                 instance=instance,
             ).ground(self.grounding_mode)
-        return circuit
 
     def transition_counts_of_query(
         self, *, circuit: GroundableCircuit, instance: Any
     ) -> PartialPointType:
         """
+        Count the transitions of every ordered relation of an instance.
+
         :param circuit: The working class circuit.
         :param instance: The instance constructed from the query.
         :return: How often each counted succession of part classes occurs in every
             ordered relation of the instance, keyed by the variable of its count.
         """
+        transition_counts = {}
+        for (
+            template
+        ) in self.relational_circuit.exchangeable_distribution_templates.values():
+            transition_counts.update(
+                self.transition_counts_of_relation(
+                    circuit=circuit, template=template, instance=instance
+                )
+            )
+        return transition_counts
+
+    @staticmethod
+    def transition_counts_of_relation(
+        *,
+        circuit: GroundableCircuit,
+        template: ExchangeableDistributionTemplate,
+        instance: Any,
+    ) -> PartialPointType:
+        """
+        Count the transitions of one relation of an instance.
+
+        :param circuit: The working class circuit.
+        :param template: The fitted template of the relation.
+        :param instance: The instance constructed from the query.
+        :return: How often each counted succession of part classes occurs in the
+            relation of the instance, keyed by the variable of its count.
+        """
         return {
             circuit.get_variable_by_name(name): count
-            for template in self.relational_circuit.exchangeable_distribution_templates.values()
             for name, count in template.relation.transition_counts_in(
                 instance=instance
             ).items()
@@ -627,6 +709,8 @@ class RelationalGrounding:
         instance: Any,
     ) -> ExchangeablePartGrounder:
         """
+        Build the grounder of one exchangeable relation.
+
         :param circuit: The working class circuit.
         :param exchangeable_part_name: Field name of the exchangeable relation.
         :param template: The fitted template of the relation.
