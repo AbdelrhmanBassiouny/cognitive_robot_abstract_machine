@@ -11,6 +11,6 @@ permissions:
 
 jobs:
   read:
-    uses: KAOS-repositories/basstler/.github/workflows/upstream-reviews-action.yml@v4.17.2
+    uses: KAOS-repositories/basstler/.github/workflows/upstream-reviews-action.yml@v5.1.0
     with:
-      basstler_branch_or_tag: v4.17.2
+      basstler_branch_or_tag: v5.1.0
