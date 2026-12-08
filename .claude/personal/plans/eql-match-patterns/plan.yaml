@@ -52,6 +52,8 @@ items:
       Touches backends.py and query/match.py, with tests.
 
   - id: implicit-collection-element
+    notes: >
+      new-feature, draft PR #605 stacked on #556 (fix/eql-match-collection-attributes). Read an attribute of a collection's elements through a path. Carried by the integration branch eql/collection-element-patterns, which the cramera EQL demo runs on.
     title: "Read an attribute of a collection's elements through a path (#605)"
     branch: null
     track: syntax
@@ -61,6 +63,8 @@ items:
     kind: feature
 
   - id: every-and-none-patterns
+    notes: >
+      new-feature, draft PR #606 stacked on #605. every_is, none_is and unions of classes a(A | B) in a pattern; the fruit demo's a(Fruit)(seeds=none_is(Seed)) and a(Seed | Pit) use them. Carried by eql/collection-element-patterns.
     title: "every_is and none_is patterns, and unions of classes in a pattern (#606)"
     branch: null
     track: syntax
@@ -70,6 +74,8 @@ items:
     kind: feature
 
   - id: optional-attribute-pattern-fix
+    notes: >
+      bug-fix, draft PR #629 based on main. A nested pattern on an optional attribute, e.g. a(Fruit)(pit=a(Pit)), matched owners whose attribute is None; is_type_filter_needed now filters declared-optional single values. Found writing the fruit demo's queries; merged into demo/fruit-anatomy (#630). Not fixed here: a nested pattern on set[X] | None raises TypeError, and a(S)(xs=a(X)) matches an empty set.
     title: "Keep a nested pattern on an optional attribute from matching None (#629)"
     branch: null
     track: syntax
