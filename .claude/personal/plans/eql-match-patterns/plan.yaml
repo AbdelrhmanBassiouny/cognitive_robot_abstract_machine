@@ -96,7 +96,7 @@ items:
       TypeError on plain classes and a(A, B) collides with quantification, so all_of(A, B) /
       Intersection[A, B], or a keyword-only quantification. Touches match.py, factories.py,
       match.md, test_match.py.
-    depends_on: []
+    depends_on: [every-and-none-patterns]
     status: not started
     recommended_model: sonnet
     kind: feature
