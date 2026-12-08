@@ -1,0 +1,46 @@
+schema_version: 1
+id: cramera-eql-demo-scenes
+title: "Worlds and showcases the cramera EQL demo queries"
+description: >
+  The CRAM side of the cramera EQL demo: the scenes and showcases whose worlds cramera
+  publishes and asks entity queries of, all running on the integration branch
+  eql/collection-element-patterns (cram2/main merged in). The cramera side is
+  AICOR-Solutions/cramera#128 and AbdelrhmanBassiouny/cramera#1.
+default_repository: AbdelrhmanBassiouny/cognitive_robot_abstract_machine
+focus: [phd]
+waves:
+  - id: scenes
+    name: Demo scenes
+tracks:
+  - id: worlds
+    name: Worlds queried in cramera
+    wave: scenes
+items:
+  - id: tracy-montessori-showcase
+    title: "EQL showcase in cramera: every query Tracy asks while its Montessori plan is resolved and carried out"
+    branch: claude/practical-gauss-1jyyr0
+    pull_request_number: 511
+    track: worlds
+    depends_on: []
+    status: in progress
+    recommended_model: sonnet
+    kind: feature
+    notes: >
+      Draft PR #511 based on main. The Tracy Montessori episode that cramera#128 replays
+      and asks questions of; the demo runs it on eql/collection-element-patterns.
+  - id: fruit-anatomy-kitchen-table
+    title: "Fruits with their whole anatomy on the apartment's kitchen table"
+    branch: demo/fruit-anatomy
+    pull_request_number: 630
+    track: worlds
+    depends_on: []
+    status: in progress
+    recommended_model: sonnet
+    kind: feature
+    notes: >
+      Draft PR #630 stacked on eql/collection-element-patterns. experiments/fruit_anatomy:
+      procedural tissue meshes, one model per fruit class spawning every part as its own
+      annotation (peel thickness from the class's PhysicalThickness), FruitsOnKitchenTable
+      on the GARMI apartment's dining_table_0. Merges the EQL fix #629
+      (eql-match-patterns/optional-attribute-pattern-fix). cramera#1 queries it and draws its
+      classes as a UML diagram.
