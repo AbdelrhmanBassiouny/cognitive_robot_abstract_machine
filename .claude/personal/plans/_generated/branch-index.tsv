@@ -31,6 +31,7 @@ feature/eql-generative-element-quantifiers	eql-match-patterns
 feature/eql-implicit-collection-element	eql-match-patterns
 feature/eql-every-and-no-patterns	eql-match-patterns
 fix/eql-optional-attribute-pattern	eql-match-patterns
+feature/eql-class-intersection	eql-match-patterns
 claude/split-performatives-prs-xbluus-agreement	eql-performatives
 claude/split-performatives-prs-xbluus	eql-performatives
 claude/performatives-clean	eql-performatives

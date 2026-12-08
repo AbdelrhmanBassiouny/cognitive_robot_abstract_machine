@@ -86,8 +86,16 @@ items:
 
   - id: class-intersection
     title: "An intersection of classes in a pattern, an object of every class listed"
-    branch: null
+    branch: feature/eql-class-intersection
     track: syntax
+    notes: >
+      new-feature, stacked on #606 until it lands. An object of every listed class: and_ of one
+      HasType per class, beside _type_union_conditions_ in query/match.py. Matched type: the most
+      specific class if one subclasses the rest, else the first; hints and keywords offer every
+      listed class's attributes. Works in every_is/none_is. Settle at kickoff: a(A & B) is a
+      TypeError on plain classes and a(A, B) collides with quantification, so all_of(A, B) /
+      Intersection[A, B], or a keyword-only quantification. Touches match.py, factories.py,
+      match.md, test_match.py.
     depends_on: []
     status: not started
     recommended_model: sonnet
