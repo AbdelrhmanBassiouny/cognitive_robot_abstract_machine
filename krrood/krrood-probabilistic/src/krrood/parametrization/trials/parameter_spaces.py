@@ -11,10 +11,7 @@ import numpy as np
 from typing_extensions import TYPE_CHECKING, Generic
 
 from krrood.bounds import Bounds
-from krrood.entity_query_language.factories import (
-    ConditionType,
-    underspecified_pattern,
-)
+from krrood.entity_query_language.factories import ConditionType, a
 from krrood.entity_query_language.query.match import Match
 from krrood.parametrization.model_registries import ModelRegistry
 from krrood.parametrization.probabilistic_backend import ProbabilisticBackend
@@ -56,9 +53,7 @@ class ParameterSpace(Generic[ParametersTypeVar], SubClassSafeGeneric, ABC):
         """
         :return: The pattern of the parameters, with every field left to be drawn.
         """
-        return underspecified_pattern(
-            pattern_type=self.get_type_of_generic_parameter(parameter=ParametersTypeVar)
-        )
+        return a(self.get_type_of_generic_parameter(parameter=ParametersTypeVar))(...)
 
     @classproperty
     def informed_fields(cls) -> list[InformedField]:

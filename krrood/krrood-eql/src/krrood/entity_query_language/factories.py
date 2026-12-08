@@ -4,7 +4,6 @@ User interface (grammar & vocabulary) for entity query language.
 
 from __future__ import annotations
 
-import dataclasses
 import operator
 from dataclasses import dataclass
 from inspect import isclass
@@ -20,7 +19,6 @@ from typing_extensions import (
     TYPE_CHECKING,
     TypeVar,
     deprecated,
-    get_type_hints,
     overload,
 )
 
@@ -79,7 +77,6 @@ from krrood.entity_query_language.predicate import (
     symbolic_callable_to_function,
     symbolic_function,
 )
-from krrood.entity_query_language.query.alternative_values import AlternativeValues
 from krrood.entity_query_language.query.match import (
     Match,
 )
@@ -111,37 +108,6 @@ The possible types for conditions.
 """
 
 # %% Query Construction
-
-
-def underspecified_pattern(
-    *, pattern_type: type, stated_values: dict[str, Any] | None = None
-) -> Match:
-    """
-    :param pattern_type: A dataclass.
-    :param stated_values: Values of fields of the dataclass, keyed by the field name.
-    :return: The pattern of the dataclass with every field the stated values do not
-        give left to be drawn, as ``...``, except a field holding a dataclass, which
-        gets that dataclass's own pattern.
-    """
-    hints = get_type_hints(pattern_type)
-    left_open = {
-        pattern_field.name: (
-            underspecified_pattern(pattern_type=hints[pattern_field.name])
-            if dataclasses.is_dataclass(hints[pattern_field.name])
-            else ...
-        )
-        for pattern_field in dataclasses.fields(pattern_type)
-    }
-    return a(pattern_type)(**{**left_open, **(stated_values or {})})
-
-
-def one_of(*values: Any) -> AlternativeValues:
-    """
-    :param values: The values an attribute of a match pattern may take.
-    :return: The statement that the attribute takes exactly one of them, as in
-        ``a(Toolbox)(tools=one_of([a(Hammer)()], [a(Screwdriver)()]))``.
-    """
-    return AlternativeValues(values=values)
 
 
 def entity(selected_variable: T) -> Entity[T]:

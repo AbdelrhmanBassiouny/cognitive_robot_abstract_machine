@@ -13,6 +13,7 @@ fields are reachable directly as symbolic attributes.
 
 from __future__ import annotations
 
+import dataclasses
 import uuid
 from abc import ABC, abstractmethod
 from collections import deque
@@ -54,11 +55,11 @@ from krrood.entity_query_language.core.mapped_variable import (
 from krrood.entity_query_language.core.variable import Literal, DomainType, Variable
 from krrood.entity_query_language.evaluable import Evaluable
 from krrood.entity_query_language.exceptions import (
-    AlternativeValuesResolved,
     CalledMatchAfterResolution,
     CalledMatchMultipleTimes,
     MatchTypeCannotBeDetermined,
     PositionalArgumentsInMatchPattern,
+    PatternWithConditionsCopied,
     NoAttributeWithAccessPathName,
     UnboundPatternVariable,
 )
@@ -67,7 +68,6 @@ from krrood.entity_query_language.operators.core_logical_operators import (
     chained_logic,
 )
 from krrood.entity_query_language.predicate import HasType
-from krrood.entity_query_language.query.alternative_values import AlternativeValues
 from krrood.entity_query_language.query.quantifiers import An, ResultQuantifier
 from krrood.entity_query_language.query.query import MatchedEntity
 from krrood.entity_query_language.query.query_modifiers import HasQueryModifiers
@@ -306,29 +306,21 @@ class Match(
 
     def __call__(self, *args: Any, **kwargs: Any) -> T | Self:
         """
-        Set the pattern the match looks for, the first time; call the matched instance
-        symbolically, every time after that.
+        State the pattern the first time, as in ``a(Drawer)(handle=...)``, where a single
+        positional ``...`` leaves every field it does not state to be drawn, as in
+        ``a(Throw)(..., speed=2.0)``; every later call calls the matched instance
+        symbolically, as in ``an(Adder)(offset=1)(2)``.
 
-        The first parentheses after ``a(Drawer)`` state the pattern, so a matched class
-        that is itself callable is called through a second pair - ``an(Adder)(offset=1)(2)``,
-        or ``an(Adder)()(2)`` where the pattern is empty. The pattern parentheses take
-        keyword arguments only, since a pattern names fields.
-
-        A matched class whose instances are not callable has nothing a second call could
-        mean, so it still raises: writing the pattern twice is
-        :class:`~krrood.entity_query_language.exceptions.CalledMatchMultipleTimes`, and
-        writing it after the match was lowered is
-        :class:`~krrood.entity_query_language.exceptions.CalledMatchAfterResolution`.
-
-        Setting the pattern eagerly creates the match's subject variable so it can be
-        referenced in ``where`` conditions immediately (lowering the pattern into
-        conditions stays lazy, tracked by ``_resolved_``). If this match is later nested
-        under a parent, the parent overwrites the subject with its own attribute during
-        resolution.
-
-        :param args: The positional arguments of a symbolic call; never part of a pattern.
+        :param args: The positional arguments of a symbolic call, or the single ``...``
+            of a pattern.
         :param kwargs: The pattern's keyword arguments, or a symbolic call's.
         :return: This match when the pattern was set, otherwise the symbolic call.
+        :raises PositionalArgumentsInMatchPattern: If the pattern is given any other
+            positional argument.
+        :raises CalledMatchMultipleTimes: If the pattern of a match whose instances are
+            not callable is stated twice.
+        :raises CalledMatchAfterResolution: If the pattern of such a match is stated
+            after the match was lowered into conditions.
         """
         if self._has_been_called or self._resolved_:
             if not self._matched_instances_are_callable_:
@@ -338,13 +330,62 @@ class Match(
                     else CalledMatchMultipleTimes(match=self)
                 )
             return HasSymbolicOperations.__call__(self, *args, **kwargs)
-        if args:
+        if args == (...,):
+            kwargs = {**self._unstated_fields_left_to_be_drawn_(), **kwargs}
+        elif args:
             raise PositionalArgumentsInMatchPattern(match=self, arguments=args)
         self._kwargs_ = kwargs
         self._has_been_called = True
         if self._variable_ is None:
             self._create_or_update_variable_()
         return self
+
+    def _pattern_copy_(self, *, replaced_values: dict[str, Any]) -> Match[T]:
+        """
+        :param replaced_values: Values that replace those the pattern states, keyed by
+            the field name.
+        :return: An unresolved match of the same class and pattern, every pattern nested
+            in it copied the same way, with the replaced values.
+        :raises PatternWithConditionsCopied: If the match or a pattern nested in it has
+            conditions of its own, which a copy of its pattern loses.
+        """
+        if self._where_conditions_:
+            raise PatternWithConditionsCopied(match=self)
+        copied_values = {
+            name: self._copied_value_(value=value)
+            for name, value in self._kwargs_.items()
+        }
+        return Match(_factory_=self._factory_, _declared_type_=self._declared_type_)(
+            **{**copied_values, **replaced_values}
+        )
+
+    @staticmethod
+    def _copied_value_(*, value: Any) -> Any:
+        """
+        :param value: A value a pattern states for a field.
+        :return: The value, a pattern in it copied with :meth:`_pattern_copy_`.
+        """
+        if isinstance(value, Match):
+            return value._pattern_copy_(replaced_values={})
+        if isinstance(value, (list, tuple)):
+            return type(value)(Match._copied_value_(value=element) for element in value)
+        return value
+
+    def _unstated_fields_left_to_be_drawn_(self) -> dict[str, Any]:
+        """
+        :return: Every field of the matched dataclass assigned ``...``, except a field
+            holding a dataclass, which is assigned the pattern of that dataclass with
+            all of its own fields left to be drawn.
+        """
+        type_hints = get_type_hints_of_object(self._type_)
+        return {
+            pattern_field.name: (
+                Match(_factory_=type_hints[pattern_field.name])(...)
+                if dataclasses.is_dataclass(type_hints[pattern_field.name])
+                else ...
+            )
+            for pattern_field in dataclasses.fields(self._type_)
+        }
 
     @property
     def _matched_instances_are_callable_(self) -> bool:
@@ -393,7 +434,7 @@ class Match(
 
         if not self._resolved_:
             self.resolve()
-        entity_ = MatchedEntity(_selected_variables_=(self._variable_,))
+        entity_ = MatchedEntity(_selected_variables_=(self._variable_,), _match_=self)
         if self._conditions_:
             entity_ = entity_.where(*self._conditions_)
         entity_._quantify_(quantifier_type=self._quantifier_type_)
@@ -415,14 +456,10 @@ class Match(
         :param variable: An optional pre-existing variable to use for the match; if not
             provided, a new variable will be created.
         :param parent: The parent match if this is a nested match.
-        :raises AlternativeValuesResolved: If an attribute takes one of several
-            alternative values, which no single condition states.
         """
         parent = parent or self
         self._update_fields_(variable=variable, parent=parent)
         for attr_name, attr_assigned_value in self._kwargs_.items():
-            if isinstance(attr_assigned_value, AlternativeValues):
-                raise AlternativeValuesResolved(values=attr_assigned_value.values)
             if isinstance(attr_assigned_value, (list, tuple)) and any(
                 isinstance(element, AbstractMatchExpression)
                 for element in attr_assigned_value

@@ -609,9 +609,8 @@ class RelationalGrounding:
         :return: How often each counted succession of part classes occurs in every
             ordered relation of the instance, keyed by the variable of its count.
         """
-        variable_of_name = {variable.name: variable for variable in circuit.variables}
         return {
-            variable_of_name[name]: count
+            circuit.get_variable_by_name(name): count
             for template in self.relational_circuit.exchangeable_distribution_templates.values()
             for name, count in template.relation.transition_counts_in(
                 instance=instance

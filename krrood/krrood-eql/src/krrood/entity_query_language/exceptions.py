@@ -1600,25 +1600,25 @@ class ProbabilisticLibrariesNotInstalled(DataclassException):
 
 
 @dataclass(kw_only=True)
-class AlternativeValuesResolved(DataclassException, TypeError):
+class PatternWithConditionsCopied(DataclassException, TypeError):
     """
-    Raised when a match pattern whose attribute takes one of several alternative values
-    is resolved into conditions, which only one value per attribute can be.
+    Raised when the pattern of a match is copied while the match has conditions of its
+    own, which refer to its variables and are not part of the copy.
     """
 
-    values: tuple[Any, ...]
+    match: AbstractMatchExpression
     """
-    The alternative values of the attribute.
+    The match whose pattern was copied.
     """
 
     def error_message(self) -> str:
         return (
-            f"A pattern assigned one of the alternative values {self.values} was "
-            f"resolved into conditions, which only one value per attribute can be."
+            f"The pattern of '{self.match}' was copied, but the match has conditions "
+            f"of its own, which the copy would lose."
         )
 
     def suggest_correction(self) -> str:
         return (
-            "Ground the pattern with a model that weighs the alternatives, such as a "
-            "`StructureGrounding` of a relational circuit, or assign one value."
+            "State the constraints in the pattern itself, or add the conditions to the "
+            "copy with `where`."
         )

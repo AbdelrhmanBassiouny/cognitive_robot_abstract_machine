@@ -11,6 +11,9 @@ from typing_extensions import TYPE_CHECKING, Any
 from krrood.probabilistic_models.exceptions import ProbabilisticModelException
 
 if TYPE_CHECKING:
+    from krrood.entity_query_language.core.base_expressions import SymbolicExpression
+    from krrood.entity_query_language.operators.core_logical_operators import OR
+    from krrood.entity_query_language.query.match import Match
     from krrood.random_events.variable import Variable
 
 
@@ -421,9 +424,9 @@ class NoPossibleStructureError(ProbabilisticModelException):
     probability zero.
     """
 
-    query: Any
+    query: Match | OR
     """
-    The query whose structures are all impossible.
+    The query, or the alternatives of queries, whose structures are all impossible.
     """
 
     def error_message(self) -> str:
@@ -441,22 +444,52 @@ class NoPossibleStructureError(ProbabilisticModelException):
 
 
 @dataclass(kw_only=True)
-class ImpossibleEvidenceError(ProbabilisticModelException):
+class SameStructureTwiceError(ProbabilisticModelException):
     """
-    Raised when every structure of a mixture rules out the evidence it is conditioned
-    on.
+    Raised when two alternatives of a query give every relation parts of the same
+    classes, which makes them one structure.
     """
 
-    evidence: dict[str, Any]
+    first: Match
     """
-    The values of the variables the mixture was conditioned on, keyed by their names.
+    The first alternative of the structure.
+    """
+
+    second: Match
+    """
+    The second alternative of the structure.
     """
 
     def error_message(self) -> str:
-        return f"Every structure of the mixture rules out the evidence {self.evidence}."
+        return (
+            f"The alternatives {self.first} and {self.second} give every relation "
+            f"parts of the same classes, in the same order."
+        )
 
     def suggest_correction(self) -> str:
-        return "Condition the mixture on values its structures give a probability."
+        return "Give each structure one alternative."
+
+
+@dataclass(kw_only=True)
+class AlternativeIsNotAPatternError(ProbabilisticModelException):
+    """
+    Raised when an alternative of the structures of a query is not the pattern of a
+    match.
+    """
+
+    alternative: SymbolicExpression
+    """
+    The alternative that is not a pattern.
+    """
+
+    def error_message(self) -> str:
+        return f"The alternative {self.alternative} is not the pattern of a match."
+
+    def suggest_correction(self) -> str:
+        return (
+            "Give the alternatives as patterns, as in "
+            "`or_(a(Toolbox)(tools=[a(Hammer)(...)]), a(Toolbox)(tools=[a(Saw)(...)]))`."
+        )
 
 
 @dataclass(kw_only=True)
@@ -479,7 +512,7 @@ class OpenRelationNotCountedError(ProbabilisticModelException):
 
     def suggest_correction(self) -> str:
         return (
-            "Give the relation its parts or alternatives of them with `one_of`, or fit "
+            "Give the relation its parts, or alternatives of them with `or_`, or fit "
             "the circuit on an owner class that declares no aggregation statistics of "
             "the relation, so its counts are modelled."
         )
@@ -505,6 +538,7 @@ class OpenRelationNotGroundableError(ProbabilisticModelException):
 
     def suggest_correction(self) -> str:
         return (
-            "Ground the query with `StructureGrounding`, which gives a mixture over "
-            "the structures of the relation, or give the relation its parts."
+            "Draw the structure first with `StructureGrounding`, which gives the "
+            "distribution over the structures of the relation, or give the relation "
+            "its parts."
         )

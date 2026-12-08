@@ -4,11 +4,8 @@ Registries that provide the probabilistic model of each parametrized class.
 
 from __future__ import annotations
 
-import copy
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
-
-from typing_extensions import Hashable
 
 from krrood.parametrization.exceptions import (
     RelationalCircuitRegistryRequiresMatch,
@@ -18,6 +15,8 @@ from krrood.parametrization.parameterizer import (
     ModelQueryParameters,
     UnderspecifiedParameters,
 )
+from krrood.entity_query_language.operators.core_logical_operators import OR
+from krrood.entity_query_language.query.match import Match
 from krrood.utils import get_class_and_attribute_name
 from krrood.probabilistic_models.probabilistic_circuit.causal.causal_circuit import (
     CausalCircuit,
@@ -31,6 +30,13 @@ from krrood.probabilistic_models.probabilistic_circuit.relational.relational_pro
 )
 from krrood.probabilistic_models.probabilistic_circuit.groundable_circuit import (
     GroundableCircuit,
+)
+from krrood.probabilistic_models.probabilistic_circuit.relational.open_structure_limits import (
+    OpenStructureLimits,
+)
+from krrood.probabilistic_models.probabilistic_circuit.relational.structure_distribution import (
+    StructureDistribution,
+    StructureGrounding,
 )
 from krrood.probabilistic_models.probabilistic_circuit.probabilistic_circuit_representation import (
     RepresentationType,
@@ -125,7 +131,25 @@ class DictRegistry(ModelRegistry):
 
 
 @dataclass(kw_only=True)
-class RelationalCircuitRegistry(ModelRegistry):
+class StructureRegistry(ABC):
+    """
+    A registry that also gives the distribution over the structures of a statement that
+    leaves them open, so the structure is drawn before the parameters.
+    """
+
+    @abstractmethod
+    def structure_distribution(
+        self, *, statement: Match | OR
+    ) -> StructureDistribution | None:
+        """
+        :param statement: A statement, or alternatives of statements.
+        :return: The distribution over the structures the statement allows; ``None``
+            when the statement states its one structure.
+        """
+
+
+@dataclass(kw_only=True)
+class RelationalCircuitRegistry(ModelRegistry, StructureRegistry):
     """
     A registry that grounds a relational circuit for the queried statement, with
     :attr:`grounding_mode`, in the circuit type it was fitted in.
@@ -148,12 +172,23 @@ class RelationalCircuitRegistry(ModelRegistry):
     :class:`~krrood.probabilistic_models.probabilistic_circuit.relational.relational_probabilistic_circuit.GroundingMode`.
     """
 
-    grounded_circuits: dict[Hashable, GroundableCircuit] = field(default_factory=dict)
+    open_structure_limits: OpenStructureLimits = field(
+        default_factory=OpenStructureLimits
+    )
     """
-    Circuits already grounded with :attr:`grounding_mode`, keyed by the query shape they
-    were grounded for; a statement of one of these shapes is answered with a copy of its
-    circuit instead of a new grounding.
+    How many structures of a relation a statement leaves open are drawn from.
     """
+
+    def structure_distribution(
+        self, *, statement: Match | OR
+    ) -> StructureDistribution | None:
+        grounding = StructureGrounding(
+            relational_circuit=self.relational_probabilistic_circuit,
+            open_structure_limits=self.open_structure_limits,
+        )
+        if not grounding.leaves_structure_open(query=statement):
+            return None
+        return grounding.ground(query=statement)
 
     def get_model(self, *, parameters: ModelQueryParameters) -> ProbabilisticModel:
         if not isinstance(parameters, UnderspecifiedParameters):
@@ -173,17 +208,8 @@ class RelationalCircuitRegistry(ModelRegistry):
         :param parameters: The parameters extracted from the queried statement.
         :return: The grounded, renamed circuit.
         """
-        already_grounded = self.grounded_circuits.get(
-            self.relational_probabilistic_circuit.query_shape(
-                query=parameters.statement
-            )
-        )
-        grounded = (
-            self.relational_probabilistic_circuit.ground(
-                parameters.statement, self.grounding_mode
-            )
-            if already_grounded is None
-            else copy.deepcopy(already_grounded)
+        grounded = self.relational_probabilistic_circuit.ground(
+            parameters.statement, self.grounding_mode
         )
         class_prefix = self.relational_probabilistic_circuit.class_.__name__
         rename_map = {}

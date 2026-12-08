@@ -38,6 +38,7 @@ from krrood.entity_query_language.exceptions import (
     NoCausesEffectConditionForCause,
     NoSolutionFound,
 )
+from krrood.entity_query_language.operators.core_logical_operators import OR
 from krrood.entity_query_language.query.match import Match
 from krrood.entity_query_language.query.query import Entity
 
@@ -51,10 +52,14 @@ from krrood.parametrization.exceptions import (
 from krrood.parametrization.model_registries import (
     ModelRegistry,
     FullyFactorizedRegistry,
+    StructureRegistry,
 )
 from krrood.parametrization.parameterizer import (
     UnderspecifiedParameters,
     SelectedAttributesParameters,
+)
+from krrood.probabilistic_models.probabilistic_circuit.relational.structure_distribution import (
+    StructureDistribution,
 )
 from krrood.probabilistic_models.probabilistic_model import ProbabilisticModel
 from krrood.probabilistic_models.causal_structure.graph import (
@@ -132,7 +137,49 @@ class ProbabilisticBackend(GenerativeBackend):
         if bare_average is not None:
             yield self._resolve_average(average=bare_average)
             return
+        structures = self.structure_distribution(expression=expression)
+        if structures is not None:
+            yield from self._evaluate_drawn_structures(
+                expression=expression, structures=structures
+            )
+            return
         yield from super().evaluate(expression=expression)
+
+    def structure_distribution(
+        self, *, expression: Evaluable
+    ) -> StructureDistribution | None:
+        """
+        :param expression: The expression being evaluated.
+        :return: The distribution over the structures the expression leaves open, if
+            the model registry gives structures; ``None`` otherwise.
+        """
+        if not isinstance(self.model_registry, StructureRegistry) or not isinstance(
+            expression, (Match, OR)
+        ):
+            return None
+        return self.model_registry.structure_distribution(statement=expression)
+
+    def _evaluate_drawn_structures(
+        self, *, expression: Match[T] | OR, structures: StructureDistribution
+    ) -> Iterable[T]:
+        """
+        Draw the structure of every instance first, then the instances of each drawn
+        structure from the model of its statement.
+
+        :param expression: A statement that leaves its structure open, or alternatives
+            of statements.
+        :param structures: The distribution over the structures the expression allows.
+        :return: The instances.
+        """
+        number_of_samples = (
+            expression._limit_ if isinstance(expression, Match) else None
+        ) or self.number_of_samples
+        for structure in structures.sample_structures(
+            number_of_samples=number_of_samples
+        ):
+            yield from self._evaluate(
+                expression=structure.query.limit(n=structure.number_of_draws)
+            )
 
     @staticmethod
     def _bare_average_selection(*, expression: Evaluable) -> Average | None:

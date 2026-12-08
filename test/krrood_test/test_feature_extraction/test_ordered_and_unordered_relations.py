@@ -15,9 +15,9 @@ from krrood.adapters.json_serializer import from_json, to_json
 from krrood.entity_query_language.factories import a
 from krrood.ormatic.data_access_objects.helper import to_dao
 from krrood.probabilistic_models.probabilistic_circuit.relational.relational_probabilistic_circuit import (
-    ExchangeableDistributionTemplate,
     OrderedDistributionTemplate,
     RelationalProbabilisticCircuit,
+    UnorderedDistributionTemplate,
 )
 
 from ..dataset.ordered_and_unordered_parts import (
@@ -72,7 +72,7 @@ def test_a_list_relation_is_ordered(courses_template):
 def test_a_set_relation_is_unordered(plate_circuit):
     template = plate_circuit.exchangeable_distribution_templates["garnishes"]
     assert not template.relation.is_ordered
-    assert type(template) is ExchangeableDistributionTemplate
+    assert isinstance(template, UnorderedDistributionTemplate)
 
 
 def test_the_parts_of_a_set_relation_get_a_template_per_class(plate_circuit):
@@ -86,59 +86,120 @@ def test_the_parts_of_a_set_relation_get_a_template_per_class(plate_circuit):
 # %% the chain over the classes of the parts
 
 
-def test_the_chain_learns_which_class_comes_first(courses_template, menus):
-    chain = courses_template.part_class_chain
-    starts_with_starter = np.mean([type(menu.courses[0]) is Starter for menu in menus])
-    assert chain.first_part_probability(part_class=Starter) == starts_with_starter
-    assert chain.first_part_probability(part_class=MainCourse) == pytest.approx(
-        1 - starts_with_starter
+def chain_probabilities(
+    template: OrderedDistributionTemplate,
+    *,
+    sequences: list[list[type]],
+    number_of_positions: int,
+) -> np.ndarray:
+    """
+    :return: The probability the circuit of the chain over that many positions gives
+        every sequence.
+    """
+    circuit = template.part_class_chain.to_circuit(
+        positions=template.relation.position_variables(
+            number_of_positions=number_of_positions
+        )
     )
-    assert chain.first_part_probability(part_class=Dessert) == 0.0
+    return np.exp(
+        circuit.log_likelihood(
+            events=np.array(
+                [
+                    template.relation.positions_of_part_classes(
+                        part_classes=sequence, number_of_positions=number_of_positions
+                    )
+                    for sequence in sequences
+                ],
+                dtype=object,
+            )
+        )
+    )
+
+
+def test_the_chain_learns_which_class_comes_first(courses_template, menus):
+    first_part = {
+        first_part.part_class: first_part.probability
+        for first_part in courses_template.part_class_chain.first_part_probabilities
+    }
+    starts_with_starter = np.mean([type(menu.courses[0]) is Starter for menu in menus])
+    assert first_part[Starter] == starts_with_starter
+    assert first_part[MainCourse] == pytest.approx(1 - starts_with_starter)
+    assert first_part[Dessert] == 0.0
 
 
 def test_the_chain_learns_which_class_follows_which(courses_template):
-    chain = courses_template.part_class_chain
-    assert (
-        chain.transition_probability(
-            predecessor_class=Starter, successor_class=MainCourse
+    transition = {
+        (transition.predecessor_class, transition.successor_class): (
+            transition.probability
         )
-        == 1.0
-    )
-    assert (
-        chain.transition_probability(
-            predecessor_class=MainCourse, successor_class=Starter
-        )
-        == 0.0
-    )
+        for transition in courses_template.part_class_chain.transitions
+    }
+    assert transition[Starter, MainCourse] == 1.0
+    assert transition[MainCourse, Starter] == 0.0
 
 
 def test_the_chain_learns_where_a_sequence_ends(courses_template, menus):
-    chain = courses_template.part_class_chain
+    last_part = {
+        last_part.part_class: last_part.probability
+        for last_part in courses_template.part_class_chain.last_part_probabilities
+    }
     without_dessert = np.mean([type(menu.courses[-1]) is MainCourse for menu in menus])
-    assert chain.last_part_probability(part_class=MainCourse) == pytest.approx(
-        without_dessert
+    assert last_part[MainCourse] == pytest.approx(without_dessert)
+    assert last_part[Dessert] == 1.0
+    assert last_part[Starter] == 0.0
+
+
+def test_the_chain_learns_the_most_parts_of_a_training_instance(
+    courses_template, menus
+):
+    assert courses_template.part_class_chain.maximum_number_of_parts == max(
+        len(menu.courses) for menu in menus
     )
-    assert chain.last_part_probability(part_class=Dessert) == 1.0
-    assert chain.last_part_probability(part_class=Starter) == 0.0
 
 
-def test_the_probabilities_of_the_orders_seen_sum_to_one(courses_template):
-    chain = courses_template.part_class_chain
+def test_the_circuit_of_the_chain_gives_the_orders_seen_all_probability(
+    courses_template,
+):
     orders = [
         [MainCourse],
         [Starter, MainCourse],
         [MainCourse, Dessert],
         [Starter, MainCourse, Dessert],
     ]
-    assert sum(
-        np.exp(chain.log_probability(sequence=order)) for order in orders
-    ) == pytest.approx(1.0)
+    assert chain_probabilities(
+        courses_template, sequences=orders, number_of_positions=4
+    ).sum() == pytest.approx(1.0)
 
 
-def test_an_order_never_seen_is_impossible(courses_template):
-    chain = courses_template.part_class_chain
-    assert chain.log_probability(sequence=[Dessert, MainCourse]) == -np.inf
-    assert chain.log_probability(sequence=[]) == -np.inf
+def test_the_circuit_of_the_chain_gives_an_order_never_seen_no_probability(
+    courses_template,
+):
+    assert list(
+        chain_probabilities(
+            courses_template,
+            sequences=[[Dessert, MainCourse], []],
+            number_of_positions=4,
+        )
+    ) == [0.0, 0.0]
+
+
+def test_the_circuit_of_the_chain_holds_as_many_parts_as_positions(
+    courses_template,
+):
+    orders_of_two_parts_at_most = [
+        [MainCourse],
+        [Starter, MainCourse],
+        [MainCourse, Dessert],
+    ]
+    every_order = chain_probabilities(
+        courses_template,
+        sequences=[*orders_of_two_parts_at_most, [Starter, MainCourse, Dessert]],
+        number_of_positions=4,
+    )
+    two_positions = chain_probabilities(
+        courses_template, sequences=orders_of_two_parts_at_most, number_of_positions=2
+    )
+    assert two_positions == pytest.approx(every_order[:3] / every_order[:3].sum())
 
 
 # %% the successions of part classes

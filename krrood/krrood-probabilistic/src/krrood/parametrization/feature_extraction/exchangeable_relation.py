@@ -6,9 +6,11 @@ declaring it.
 
 from __future__ import annotations
 
+import collections.abc
 import itertools
-from collections.abc import Collection, Sequence, Set
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass, is_dataclass
+from enum import Enum, StrEnum
 
 from typing_extensions import Any
 
@@ -19,6 +21,41 @@ from krrood.class_diagrams.class_diagram import (
 )
 from krrood.class_diagrams.wrapped_field import WrappedField
 from krrood.parametrization.feature_extraction.aggregations import get_aggregation_class
+from krrood.random_events.set import Set
+from krrood.random_events.variable import Symbolic
+
+# %% the names of the variables of a relation
+
+
+class RelationVariableNamePart(StrEnum):
+    """
+    The fixed words in the names of the variables a relation adds to the circuit of its
+    owner class.
+    """
+
+    COUNT = "_count"
+    """
+    Ends the name of a count of parts or of successions of parts.
+    """
+
+    FOLLOWED_BY = "_followed_by_"
+    """
+    Joins the two part classes in the name of a count of successions.
+    """
+
+
+class EmptyPosition(Enum):
+    """
+    What a position of a relation holds when the relation has fewer parts.
+    """
+
+    PAST_THE_LAST_PART = "past the last part"
+    """
+    The position comes after the last part of the relation.
+    """
+
+
+# %% exchangeable relations
 
 
 @dataclass(kw_only=True, eq=False)
@@ -44,7 +81,7 @@ class ExchangeableRelation(Association):
         Whether the order of the parts carries meaning: it does for every collection but
         a set, so a list or a tuple is ordered and a set is not.
         """
-        return not issubclass(self.wrapped_field.container_type, Set)
+        return not issubclass(self.wrapped_field.container_type, collections.abc.Set)
 
     @property
     def counted_part_classes(self) -> tuple[type, ...]:
@@ -71,7 +108,8 @@ class ExchangeableRelation(Association):
             of exactly that class.
         """
         return (
-            f"{self.source.name}.{self.wrapped_field.name}.{part_class.__name__}_count"
+            f"{self.source.name}.{self.wrapped_field.name}."
+            f"{part_class.__name__}{RelationVariableNamePart.COUNT}"
         )
 
     @property
@@ -96,7 +134,8 @@ class ExchangeableRelation(Association):
         """
         return (
             f"{self.source.name}.{self.wrapped_field.name}."
-            f"{predecessor_class.__name__}_followed_by_{successor_class.__name__}_count"
+            f"{predecessor_class.__name__}{RelationVariableNamePart.FOLLOWED_BY}"
+            f"{successor_class.__name__}{RelationVariableNamePart.COUNT}"
         )
 
     @property
@@ -136,6 +175,43 @@ class ExchangeableRelation(Association):
         return self.transition_counts_of_part_classes(
             part_classes=self.part_classes_in(instance=instance)
         )
+
+    def position_variables(self, *, number_of_positions: int) -> list[Symbolic]:
+        """
+        :param number_of_positions: How many positions to give a variable.
+        :return: The variable of the class of the part at every position, in order,
+            whose value past the last part is :attr:`EmptyPosition.PAST_THE_LAST_PART`.
+        """
+        domain = Set.from_iterable(
+            iterable=(*self.part_classes, EmptyPosition.PAST_THE_LAST_PART)
+        )
+        return [
+            Symbolic(
+                name=f"{self.source.name}.{self.wrapped_field.name}[{position}]",
+                domain=domain,
+            )
+            for position in range(number_of_positions)
+        ]
+
+    def positions_of_part_classes(
+        self, *, part_classes: Sequence[type], number_of_positions: int
+    ) -> list[type | EmptyPosition]:
+        """
+        :param part_classes: The concrete class of every part of the relation, in order;
+            at most as many as there are positions.
+        :param number_of_positions: How many positions to fill.
+        :return: The class at every position, followed by
+            :attr:`EmptyPosition.PAST_THE_LAST_PART`; the classes of an unordered
+            relation come in the order of :attr:`part_classes`, since its order carries
+            no meaning.
+        """
+        if not self.is_ordered:
+            part_classes = sorted(part_classes, key=self.part_classes.index)
+        return [
+            *part_classes,
+            *[EmptyPosition.PAST_THE_LAST_PART]
+            * (number_of_positions - len(part_classes)),
+        ]
 
     @property
     def count_names(self) -> list[str]:

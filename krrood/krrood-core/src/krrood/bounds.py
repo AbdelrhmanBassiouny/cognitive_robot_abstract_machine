@@ -48,18 +48,18 @@ class Bounds(BoundsInterface[T]):
     The corner with the largest coordinate on every axis.
     """
 
-    def interpolate(self, *, share: float) -> T:
+    def denormalize(self, *, normalized_value: float) -> T:
         """
-        :param share: How far along the region, from ``0`` at :attr:`lower` to ``1`` at
-            :attr:`upper`.
-        :return: The point that far along on every axis.
+        :param normalized_value: A position relative to the bounds, ``0`` at
+            :attr:`lower` and ``1`` at :attr:`upper`.
+        :return: The value at that position; the inverse of :meth:`normalize`.
         """
-        return self.lower + share * (self.upper - self.lower)
+        return self.lower + normalized_value * (self.upper - self.lower)
 
-    def measure_share(self, *, value: T) -> T:
+    def normalize(self, *, value: T) -> T:
         """
-        :param value: A point.
-        :return: How far along the region it lies on every axis, ``0`` at :attr:`lower`
-            and ``1`` at :attr:`upper`; the inverse of :meth:`interpolate`.
+        :param value: A value.
+        :return: Its position relative to the bounds, ``0`` at :attr:`lower` and ``1``
+            at :attr:`upper`.
         """
         return (value - self.lower) / (self.upper - self.lower)

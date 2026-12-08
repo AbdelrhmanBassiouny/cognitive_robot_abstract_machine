@@ -6,11 +6,9 @@ concrete classes of the parts.
 
 from __future__ import annotations
 
-import heapq
-import itertools
 from collections import Counter
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 from typing_extensions import TYPE_CHECKING
@@ -23,12 +21,17 @@ from krrood.probabilistic_models.exceptions import ShapeMismatchError
 from krrood.probabilistic_models.probabilistic_circuit.relational.template import (
     RelationalDistributionTemplate,
 )
+from krrood.parametrization.feature_extraction.exchangeable_relation import (
+    EmptyPosition,
+)
 from krrood.probabilistic_models.probabilistic_circuit.rx.probabilistic_circuit import (
     ProbabilisticCircuit,
     ProductUnit,
     SumUnit,
     Unit,
+    leaf,
 )
+from krrood.random_events.variable import Symbolic
 
 if TYPE_CHECKING:
     from krrood.entity_query_language.query.match import Match
@@ -316,8 +319,9 @@ class PartClassTransition:
 class PartClassChain:
     """
     A Markov chain over the concrete classes of the parts of an ordered relation, with
-    an end state, so it gives the probability of every sequence of classes, its length
-    included.
+    an end state, fitted on the orders of the training instances.
+
+    It is queried as the circuit :meth:`to_circuit` translates it into.
     """
 
     empty_probability: float
@@ -339,6 +343,11 @@ class PartClassChain:
     last_part_probabilities: list[PartClassProbability]
     """
     The probability that a part of each class of the chain is the last one.
+    """
+
+    maximum_number_of_parts: int
+    """
+    The most parts any training instance held in the relation.
     """
 
     @classmethod
@@ -388,217 +397,211 @@ class PartClassChain:
                 )
                 for part_class in part_classes
             ],
+            maximum_number_of_parts=max(len(sequence) for sequence in sequences),
         )
 
-    @property
-    def part_classes(self) -> list[type]:
+    def to_circuit(self, *, positions: Sequence[Symbolic]) -> ProbabilisticCircuit:
         """
-        The classes of the chain, in the order it was fitted with.
+        :param positions: The variable of the class of the part at every position, at
+            least one, in order, each with the classes of the chain and
+            :attr:`~krrood.parametrization.feature_extraction.exchangeable_relation.EmptyPosition.PAST_THE_LAST_PART`
+            as its values.
+        :return: The distribution of the chain over the sequences of at most as many
+            parts as there are positions, every position past the last part empty.
         """
-        return [first_part.part_class for first_part in self.first_part_probabilities]
+        return _PartClassChainCircuitBuilder(chain=self, positions=positions).build()
 
-    def first_part_probability(self, *, part_class: type) -> float:
+
+@dataclass(kw_only=True)
+class _PartClassChainCircuitBuilder:
+    """
+    Builds the circuit of a :class:`PartClassChain`, sharing the circuit of the rest of
+    a sequence among every way of reaching its first position with the same class.
+    """
+
+    chain: PartClassChain
+    """
+    The chain to translate.
+    """
+
+    positions: Sequence[Symbolic]
+    """
+    The variable of the class of the part at every position, in order.
+    """
+
+    circuit: ProbabilisticCircuit = field(default_factory=ProbabilisticCircuit)
+    """
+    The circuit being built.
+    """
+
+    remaining_distributions: dict[tuple[int, type | None], Unit] = field(
+        default_factory=dict
+    )
+    """
+    The distribution of the positions from a position on, keyed by that position and the
+    class of the part before it, ``None`` before the first part.
+    """
+
+    ending_probabilities: dict[tuple[int, type | None], float] = field(
+        default_factory=dict
+    )
+    """
+    The probability that the sequence ends within the positions from a position on,
+    keyed like :attr:`remaining_distributions`.
+    """
+
+    def build(self) -> ProbabilisticCircuit:
         """
-        :param part_class: A concrete class of parts.
-        :return: The probability that the first part is of that class; ``0`` for a class
-            the chain does not know.
+        :return: The circuit of the chain over :attr:`positions`.
         """
+        self.remaining_distribution(position=0, previous_class=None)
+        return self.circuit
+
+    def immediate_ending_probability(self, *, previous_class: type | None) -> float:
+        """
+        :param previous_class: The class of the last part, ``None`` for no part.
+        :return: The probability that the sequence ends after it.
+        """
+        if previous_class is None:
+            return self.chain.empty_probability
         return next(
-            (
-                first_part.probability
-                for first_part in self.first_part_probabilities
-                if first_part.part_class is part_class
-            ),
-            0.0,
+            last_part.probability
+            for last_part in self.chain.last_part_probabilities
+            if last_part.part_class is previous_class
         )
 
-    def last_part_probability(self, *, part_class: type) -> float:
+    def next_class_probabilities(
+        self, *, previous_class: type | None
+    ) -> list[PartClassProbability]:
         """
-        :param part_class: A concrete class of parts.
-        :return: The probability that a part of that class is the last one; ``0`` for a
-            class the chain does not know.
+        :param previous_class: The class of a part, ``None`` before the first part.
+        :return: The probability of every class of the next part.
         """
-        return next(
-            (
-                last_part.probability
-                for last_part in self.last_part_probabilities
-                if last_part.part_class is part_class
-            ),
-            0.0,
-        )
+        if previous_class is None:
+            return self.chain.first_part_probabilities
+        return [
+            PartClassProbability(
+                part_class=transition.successor_class,
+                probability=transition.probability,
+            )
+            for transition in self.chain.transitions
+            if transition.predecessor_class is previous_class
+        ]
 
-    def transition_probability(
-        self, *, predecessor_class: type, successor_class: type
+    def probability_of_ending(
+        self, *, position: int, previous_class: type | None
     ) -> float:
         """
-        :param predecessor_class: The class of a part.
-        :param successor_class: The class of the part that follows it.
-        :return: The probability of the successor class given the predecessor class;
-            ``0`` for a class the chain does not know.
+        :param position: The first position still to fill.
+        :param previous_class: The class of the part before it, ``None`` for no part.
+        :return: The probability that the sequence ends within the positions from
+            ``position`` on.
         """
-        return next(
-            (
-                transition.probability
-                for transition in self.transitions
-                if transition.predecessor_class is predecessor_class
-                and transition.successor_class is successor_class
-            ),
-            0.0,
-        )
-
-    def log_probability(self, *, sequence: Sequence[type]) -> float:
-        """
-        :param sequence: The classes of the parts of a relation, in order.
-        :return: The log of the probability that the relation holds parts of exactly
-            these classes in this order, and no more.
-        """
-        if not sequence:
-            probabilities = [self.empty_probability]
-        else:
-            probabilities = [
-                self.first_part_probability(part_class=sequence[0]),
-                *(
-                    self.transition_probability(
-                        predecessor_class=predecessor, successor_class=successor
+        key = (position, previous_class)
+        if key not in self.ending_probabilities:
+            continuing = (
+                0.0
+                if position == len(self.positions)
+                else sum(
+                    next_class.probability
+                    * self.probability_of_ending(
+                        position=position + 1, previous_class=next_class.part_class
                     )
-                    for predecessor, successor in zip(sequence, sequence[1:])
-                ),
-                self.last_part_probability(part_class=sequence[-1]),
-            ]
-        with np.errstate(divide="ignore"):
-            return float(np.sum(np.log(probabilities)))
-
-    def number_of_parts_probabilities(
-        self, *, maximum_number_of_parts: int
-    ) -> np.ndarray:
-        """
-        :param maximum_number_of_parts: The most parts to give a probability.
-        :return: The probability of exactly ``n`` parts, at index ``n``, for every
-            number up to the maximum.
-        """
-        part_classes = self.part_classes
-        last_part = np.array(
-            [
-                self.last_part_probability(part_class=part_class)
-                for part_class in part_classes
-            ]
-        )
-        transitions = np.array(
-            [
-                [
-                    self.transition_probability(
-                        predecessor_class=predecessor, successor_class=successor
+                    for next_class in self.next_class_probabilities(
+                        previous_class=previous_class
                     )
-                    for successor in part_classes
-                ]
-                for predecessor in part_classes
-            ]
-        )
-        # the probability of every class of the last part of the sequences so far
-        last_class = np.array(
-            [
-                self.first_part_probability(part_class=part_class)
-                for part_class in part_classes
-            ]
-        )
-        probabilities = [self.empty_probability]
-        for _ in range(maximum_number_of_parts):
-            probabilities.append(float(last_class @ last_part))
-            last_class = last_class @ transitions
-        return np.array(probabilities)
+                )
+            )
+            self.ending_probabilities[key] = (
+                self.immediate_ending_probability(previous_class=previous_class)
+                + continuing
+            )
+        return self.ending_probabilities[key]
 
-    def most_probable_sequences(
-        self,
-        *,
-        minimum_remaining_probability: float,
-        maximum_number_of_sequences: int,
-        minimum_number_of_parts: int = 0,
-        maximum_number_of_parts: int | None = None,
-    ) -> list[tuple[type, ...]]:
+    def remaining_distribution(
+        self, *, position: int, previous_class: type | None
+    ) -> Unit:
         """
-        :param minimum_remaining_probability: The share of the probability of the
-            sequences of an allowed length left out below which no more are added.
-        :param maximum_number_of_sequences: The most sequences to return.
-        :param minimum_number_of_parts: The fewest parts of a sequence.
-        :param maximum_number_of_parts: The most parts of a sequence; any number when
-            ``None``.
-        :return: The most probable sequences of classes of an allowed length, most
-            probable first, until those left out hold less than the minimum share or the
-            maximum number is reached.
+        :param position: The first position still to fill; there is one.
+        :param previous_class: The class of the part before it, ``None`` for no part.
+        :return: The distribution of the positions from ``position`` on, given that the
+            sequence ends within them.
         """
-        number_of_parts_probabilities = self.number_of_parts_probabilities(
-            maximum_number_of_parts=max(
-                minimum_number_of_parts, maximum_number_of_parts or 0
+        key = (position, previous_class)
+        if key in self.remaining_distributions:
+            return self.remaining_distributions[key]
+        normalizer = self.probability_of_ending(
+            position=position, previous_class=previous_class
+        )
+        mixture = SumUnit(probabilistic_circuit=self.circuit)
+        ending = self.immediate_ending_probability(previous_class=previous_class)
+        if ending > 0.0:
+            mixture.add_subcircuit(
+                self.empty_tail(position=position), np.log(ending / normalizer)
+            )
+        for next_class in self.next_class_probabilities(previous_class=previous_class):
+            weight = next_class.probability * (
+                self.probability_of_ending(
+                    position=position + 1, previous_class=next_class.part_class
+                )
+            )
+            if weight > 0.0:
+                mixture.add_subcircuit(
+                    self.continuation_given_part(
+                        position=position, part_class=next_class.part_class
+                    ),
+                    np.log(weight / normalizer),
+                )
+        self.remaining_distributions[key] = mixture
+        return mixture
+
+    def continuation_given_part(self, *, position: int, part_class: type) -> Unit:
+        """
+        :param position: A position.
+        :param part_class: The class of the part at it.
+        :return: The distribution of the positions from ``position`` on, given the class
+            at it.
+        """
+        part = self.position_leaf(position=position, value=part_class)
+        if position + 1 == len(self.positions):
+            return part
+        product = ProductUnit(probabilistic_circuit=self.circuit)
+        product.add_subcircuit(part)
+        product.add_subcircuit(
+            self.remaining_distribution(
+                position=position + 1, previous_class=part_class
             )
         )
-        shorter = number_of_parts_probabilities[:minimum_number_of_parts].sum()
-        longer = (
-            0.0
-            if maximum_number_of_parts is None
-            else 1.0
-            - number_of_parts_probabilities[: maximum_number_of_parts + 1].sum()
+        return product
+
+    def empty_tail(self, *, position: int) -> Unit:
+        """
+        :param position: A position.
+        :return: The distribution that leaves every position from ``position`` on
+            empty.
+        """
+        if position + 1 == len(self.positions):
+            return self.position_leaf(
+                position=position, value=EmptyPosition.PAST_THE_LAST_PART
+            )
+        product = ProductUnit(probabilistic_circuit=self.circuit)
+        for empty_position in range(position, len(self.positions)):
+            product.add_subcircuit(
+                self.position_leaf(
+                    position=empty_position, value=EmptyPosition.PAST_THE_LAST_PART
+                )
+            )
+        return product
+
+    def position_leaf(self, *, position: int, value: type | EmptyPosition) -> Unit:
+        """
+        :param position: A position.
+        :param value: The value of its variable.
+        :return: The leaf that gives the variable of the position that value.
+        """
+        return leaf(
+            SymbolicDistribution(
+                variable=self.positions[position], probabilities={hash(value): 1.0}
+            ),
+            probabilistic_circuit=self.circuit,
         )
-        allowed_probability = 1.0 - shorter - longer
-        tie_breaker = itertools.count()
-        # entries: negative probability, tie breaker, sequence, whether it is complete
-        queue = (
-            []
-            if minimum_number_of_parts > 0
-            else [(-self.empty_probability, next(tie_breaker), (), True)]
-        )
-        if maximum_number_of_parts != 0:
-            for first_part in self.first_part_probabilities:
-                queue.append(
-                    (
-                        -first_part.probability,
-                        next(tie_breaker),
-                        (first_part.part_class,),
-                        False,
-                    )
-                )
-        heapq.heapify(queue)
-        sequences = []
-        remaining_probability = allowed_probability
-        while (
-            queue
-            and remaining_probability
-            >= minimum_remaining_probability * allowed_probability
-            and len(sequences) < maximum_number_of_sequences
-        ):
-            negative_probability, _, sequence, complete = heapq.heappop(queue)
-            if negative_probability == 0.0:
-                break
-            if complete:
-                sequences.append(sequence)
-                remaining_probability += negative_probability
-                continue
-            last_class = sequence[-1]
-            if len(sequence) >= minimum_number_of_parts:
-                heapq.heappush(
-                    queue,
-                    (
-                        negative_probability
-                        * self.last_part_probability(part_class=last_class),
-                        next(tie_breaker),
-                        sequence,
-                        True,
-                    ),
-                )
-            if maximum_number_of_parts is not None and (
-                len(sequence) >= maximum_number_of_parts
-            ):
-                continue
-            for successor in self.part_classes:
-                heapq.heappush(
-                    queue,
-                    (
-                        negative_probability
-                        * self.transition_probability(
-                            predecessor_class=last_class, successor_class=successor
-                        ),
-                        next(tie_breaker),
-                        (*sequence, successor),
-                        False,
-                    ),
-                )
-        return sequences

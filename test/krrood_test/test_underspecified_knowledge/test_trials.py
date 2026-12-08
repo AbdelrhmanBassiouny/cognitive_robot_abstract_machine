@@ -18,13 +18,11 @@ from krrood.entity_query_language.factories import (
     average,
     probability_of,
     set_of,
-    underspecified_pattern,
     variable,
 )
 from krrood.entity_query_language.query.match import Match
 from krrood.parametrization.feature_extraction.feature_extractor import FeatureExtractor
 from krrood.parametrization.model_registries import (
-    RelationalCircuitRegistry,
     UniformPriorRegistry,
 )
 from krrood.parametrization.parameterizer import UnderspecifiedParameters
@@ -43,7 +41,7 @@ from krrood.parametrization.trials.records import InformedField
 from krrood.parametrization.trials.structure_campaigns import StructureThenParameters
 from krrood_compute_resources.exceptions import NotEnoughMemoryForWorkers
 from krrood_compute_resources.workers import WorkerPool
-from krrood.probabilistic_models.probabilistic_circuit.relational.structure_mixture import (
+from krrood.probabilistic_models.probabilistic_circuit.relational.open_structure_limits import (
     OpenStructureLimits,
 )
 from ..dataset.throwing_trials import (
@@ -851,13 +849,19 @@ def test_the_model_learns_the_order_of_the_steps(model_with_steps):
     ]
     assert template.relation.is_ordered
     chain = template.part_class_chain
-    assert chain.transition_probability(
-        predecessor_class=WindUp, successor_class=Release
-    ) == pytest.approx(0.5)
-    assert chain.transition_probability(
-        predecessor_class=Release, successor_class=WindUp
-    ) == pytest.approx(1 / 3)
-    assert chain.first_part_probability(part_class=WindUp) == pytest.approx(1 / 3)
+    transition = {
+        (transition.predecessor_class, transition.successor_class): (
+            transition.probability
+        )
+        for transition in chain.transitions
+    }
+    first_part = {
+        first_part.part_class: first_part.probability
+        for first_part in chain.first_part_probabilities
+    }
+    assert transition[WindUp, Release] == pytest.approx(0.5)
+    assert transition[Release, WindUp] == pytest.approx(1 / 3)
+    assert first_part[WindUp] == pytest.approx(1 / 3)
 
 
 def test_the_counts_of_the_steps_are_decided_with_the_parameters(model_with_steps):
@@ -905,9 +909,10 @@ def test_the_model_of_the_successes_holds_only_successful_orders(model_with_step
         if trial.succeeded
     }
     assert successful_orders == {(WindUp, Release)}
-    assert template.part_class_chain.log_probability(
-        sequence=[WindUp, Release]
-    ) == pytest.approx(0.0)
+    assert template.part_classes_left_open(
+        class_circuit=model_with_steps.circuit_of_successes.class_probabilistic_circuit,
+        limits=OpenStructureLimits(),
+    ) == [(WindUp, Release)]
 
 
 def test_a_model_of_no_successes_has_no_model_of_the_successes(
@@ -1028,35 +1033,6 @@ def test_an_open_list_of_steps_is_no_longer_than_the_steps_of_any_trial(
     assert max(len(sequence) for sequence in sequences) == max(
         len(trial.steps) for trial in explored_throws
     )
-
-
-def test_a_statement_of_a_grounded_shape_is_drawn_from_a_copy_of_its_circuit(
-    explored_throws, monkeypatch
-):
-    circuit = ModelOfThrowsWithSteps(trials=explored_throws).circuit
-
-    def statement() -> Match[ThrowWithSteps]:
-        return underspecified_pattern(
-            pattern_type=ThrowWithSteps,
-            stated_values={"steps": [underspecified_pattern(pattern_type=Release)]},
-        )
-
-    grounded_statement = statement()
-    grounded_statement.resolve()
-    grounded = circuit.ground(grounded_statement)
-    names_before = [variable.name for variable in grounded.variables]
-    registry = RelationalCircuitRegistry(
-        relational_probabilistic_circuit=circuit,
-        grounded_circuits={circuit.query_shape(query=grounded_statement): grounded},
-    )
-    monkeypatch.setattr(circuit, "ground", lambda *_: pytest.fail("grounded again"))
-    drawn = list(
-        statement()
-        .limit(n=5)
-        .evaluate(backend=ProbabilisticBackend(model_registry=registry))
-    )
-    assert [len(trial.steps) for trial in drawn] == [1] * 5
-    assert [variable.name for variable in grounded.variables] == names_before
 
 
 def success_rate_of(*, parameters: list[ThrowParametersWithSteps]) -> float:
