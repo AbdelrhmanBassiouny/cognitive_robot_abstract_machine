@@ -388,6 +388,7 @@ def test_the_backend_draws_instances_of_the_structures_of_alternatives(kitchen):
         "What does the kitchen know before anyone asks?",
         why="A shape nobody stated can only be chosen among shapes that are known.",
         answer="A model fitted on 40 served menus: which shapes exist and how often each was served.",
+        draws={"of": "RelationalProbabilisticCircuit.fit", "read": "given.instances", "tiles": "courses", "tally": True},
     ):
         served_menus = kitchen.menus(count=40, seed=0)
         menu_circuit = RelationalProbabilisticCircuit().fit(instances=served_menus)
@@ -408,13 +409,28 @@ def test_the_backend_draws_instances_of_the_structures_of_alternatives(kitchen):
             ),
             number_of_samples=20,
         )
-        menus = list(backend.evaluate(expression=question))
+        with part(
+            "Which shapes does the question allow, and how often was each served?",
+            why="A shape can only be drawn if the question allows it, and it is drawn as often as it was served.",
+            answer="The question allows three shapes; the one never served drops out, the other two are equally likely.",
+            draws={"of": "StructureGrounding.weighed_structures", "tiles": "part_classes.courses", "share": "log_weight", "struck": "never served"},
+        ):
+            shapes = backend.structure_distribution(expression=question)
+        with part(
+            "How does each menu get its shape?",
+            why="Each menu needs one of the allowed shapes before anything is cooked.",
+            answer="A die over the shapes is rolled once per menu, and each roll is cooked into a menu.",
+            draws={"of": "StructureDistribution.sample_structures", "tiles": "query._kwargs_.courses._declared_type_", "dots": "number_of_draws"},
+        ):
+            menus = list(backend.evaluate(expression=question))
     with part(
         "Does every menu have a shape the question allowed?",
         why="Drawing a shape must never leave what the question allows.",
         answer="20 menus come back, each a main course alone or a starter and a main course.",
+        draws={"of": "ProbabilisticBackend._evaluate_drawn_structures", "read": "gave", "tiles": "courses", "tally": True},
     ):
         assert len(menus) == 20
+        assert len(shapes.structures) == 2
         assert {tuple(type(course) for course in menu.courses) for menu in menus} <= {
             (MainCourse,),
             (Starter, MainCourse),
