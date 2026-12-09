@@ -40,6 +40,7 @@ from ..dataset.ordered_and_unordered_parts import (
     Plate,
     Starter,
 )
+from ..story import part
 
 # %% fixtures
 
@@ -377,19 +378,27 @@ def test_the_most_probable_structure_has_the_highest_probability(menu_circuit):
 # %% drawing the structure before the parameters
 
 
-def test_the_backend_draws_instances_of_the_structures_of_alternatives(menu_circuit):
-    backend = ProbabilisticBackend(
-        model_registry=RelationalCircuitRegistry(
-            relational_probabilistic_circuit=menu_circuit
-        ),
-        number_of_samples=20,
-    )
-    menus = list(backend.evaluate(expression=one_or_two_courses()))
-    assert len(menus) == 20
-    assert {tuple(type(course) for course in menu.courses) for menu in menus} <= {
-        (MainCourse,),
-        (Starter, MainCourse),
-    }
+@pytest.mark.story("A kitchen is asked for a menu whose shape is left open")
+def test_the_backend_draws_instances_of_the_structures_of_alternatives(kitchen):
+    with part("What does the kitchen know before anyone asks?"):
+        served_menus = kitchen.menus(count=40, seed=0)
+        menu_circuit = RelationalProbabilisticCircuit().fit(instances=served_menus)
+    with part("What is asked of it?"):
+        question = one_or_two_courses()
+    with part("How does one question with many possible shapes become menus?"):
+        backend = ProbabilisticBackend(
+            model_registry=RelationalCircuitRegistry(
+                relational_probabilistic_circuit=menu_circuit
+            ),
+            number_of_samples=20,
+        )
+        menus = list(backend.evaluate(expression=question))
+    with part("Does every menu have a shape the question allowed?"):
+        assert len(menus) == 20
+        assert {tuple(type(course) for course in menu.courses) for menu in menus} <= {
+            (MainCourse,),
+            (Starter, MainCourse),
+        }
 
 
 def test_the_backend_draws_instances_of_an_open_relation(menu_circuit):
