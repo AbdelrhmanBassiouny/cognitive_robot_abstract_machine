@@ -395,7 +395,9 @@ def test_the_backend_draws_instances_of_the_structures_of_alternatives(kitchen):
     with part(
         "What is asked of it?",
         why="With the model learned, a question can leave the shape open.",
-        answer="A menu of one or two courses; which of the two shapes is not said.",
+        answer="A menu of one of three shapes: a main course alone, a starter and a main course, or a dessert and a main course; which one is not said.",
+        draws={"of": "StructureGrounding.alternatives", "tiles": "_kwargs_.courses._declared_type_"},
+        example="query",
     ):
         question = one_or_two_courses()
     with part(
@@ -428,6 +430,7 @@ def test_the_backend_draws_instances_of_the_structures_of_alternatives(kitchen):
         why="Drawing a shape must never leave what the question allows.",
         answer="20 menus come back, each a main course alone or a starter and a main course.",
         draws={"of": "ProbabilisticBackend._evaluate_drawn_structures", "read": "gave", "tiles": "courses", "tally": True},
+        example="result",
     ):
         assert len(menus) == 20
         assert len(shapes.structures) == 2
