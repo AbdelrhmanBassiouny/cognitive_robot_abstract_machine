@@ -378,14 +378,30 @@ def test_the_most_probable_structure_has_the_highest_probability(menu_circuit):
 # %% drawing the structure before the parameters
 
 
-@pytest.mark.story("A kitchen is asked for a menu whose shape is left open")
+@pytest.mark.story(
+    "A kitchen is asked for a menu whose shape is left open",
+    goal="Understand how the backend answers a question that leaves the shape of its answer open.",
+    result="A menu is asked for and its courses are left open. What comes back?",
+)
 def test_the_backend_draws_instances_of_the_structures_of_alternatives(kitchen):
-    with part("What does the kitchen know before anyone asks?"):
+    with part(
+        "What does the kitchen know before anyone asks?",
+        why="A shape nobody stated can only be chosen among shapes that are known.",
+        answer="A model fitted on 40 served menus: which shapes exist and how often each was served.",
+    ):
         served_menus = kitchen.menus(count=40, seed=0)
         menu_circuit = RelationalProbabilisticCircuit().fit(instances=served_menus)
-    with part("What is asked of it?"):
+    with part(
+        "What is asked of it?",
+        why="With the model learned, a question can leave the shape open.",
+        answer="A menu of one or two courses; which of the two shapes is not said.",
+    ):
         question = one_or_two_courses()
-    with part("How does one question with many possible shapes become menus?"):
+    with part(
+        "How does one question with many possible shapes become menus?",
+        why="The model and the question are both known; the backend brings them together.",
+        answer="The backend asks its registry for the shapes the question allows and draws 20 menus from them.",
+    ):
         backend = ProbabilisticBackend(
             model_registry=RelationalCircuitRegistry(
                 relational_probabilistic_circuit=menu_circuit
@@ -393,7 +409,11 @@ def test_the_backend_draws_instances_of_the_structures_of_alternatives(kitchen):
             number_of_samples=20,
         )
         menus = list(backend.evaluate(expression=question))
-    with part("Does every menu have a shape the question allowed?"):
+    with part(
+        "Does every menu have a shape the question allowed?",
+        why="Drawing a shape must never leave what the question allows.",
+        answer="20 menus come back, each a main course alone or a starter and a main course.",
+    ):
         assert len(menus) == 20
         assert {tuple(type(course) for course in menu.courses) for menu in menus} <= {
             (MainCourse,),
