@@ -303,3 +303,6 @@ items:
     stack should not need them.'
 
 focus: [phd]
+handed_over:
+  receiver_login: davidprueser
+  pull_request_url: https://github.com/davidprueser/cognitive_robot_abstract_machine/pull/31
