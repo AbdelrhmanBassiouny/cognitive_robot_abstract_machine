@@ -42,8 +42,7 @@ items:
   track: image-consumers
   status: not_started
   recommended_model: sonnet
-  depends_on:
-  - krrollywood/krrimage
+  depends_on: []
   branch: claude/krrood-image-depth-segmentation
   notes: Moves cram2#761's (merged) SemDT CameraModel family into krrood_image's camera extra
     as a PerspectiveProjection SpaceMap onto the sensor's ImagePlane. The pixel coordinate
@@ -78,8 +77,7 @@ items:
   track: image
   status: not_started
   recommended_model: sonnet
-  depends_on:
-  - krrollywood/krrimage
+  depends_on: []
   notes: 'Implements AffineCoordinateChange[ImageCoordinateSystem], the pixel AffineFrame:
     a crop or resize is a new ImageCoordinateSystem on the same ImagePlane, so an ImagePoint
     found in a crop maps back to the whole image. ColorImage.cropped/resized do the pixel
@@ -120,5 +118,5 @@ items:
     exists (live ROS, replay). The ray tracer and MuJoCo recorder yield captures; #795''s
     CameraPlacement and RecordedCameraWorld take them instead of frame-name strings.'
 landed_item_count: 1
-
-focus: [phd]
+focus:
+- phd

@@ -44,24 +44,6 @@ items:
     there: krrood/src/krrood/units.py and its exceptions in krrood/exceptions.py). Land it
     on main with its tests and promote it to cram2, so the standalone repository depends on
     a released krrood instead of a branch.'
-- id: krrimage
-  kind: feature
-  title: domain_models/krrood_image (images, colours, pixels) with Color moved out of SemDT
-  pull_request_number: 524
-  track: image
-  status: in progress
-  recommended_model: sonnet
-  blockers:
-  - 'Opens to cram2 only after #527 merges there.'
-  depends_on: []
-  session: https://claude.ai/code/session_018wfiv6J6Mq2STmirioFcCn
-  notes: 'krrood_image with ImagePlane, ImageCoordinateSystem an AffineFrame, ImagePoint/ImageVector;
-    HSV Color moved keyword-only with every import and call migrated (api-break). Head 9796a142
-    is 291 commits behind #527''s 0e5450d6: it still uses EuclideanSpace2Dimensional, Point[frame,
-    float, vector] and its own arithmetic. Next: merge #527, port to Point[vector] and frame
-    axes, and make ImageVector, ImagePoint and ImageBox generic over the coordinate type (Pixel,
-    PixelBox, Resolution and largest_centred stay numeric), test-first with sm.Scalar.'
-  branch: claude/crollywood-refactor-shared-classes-e8jtm9
 - id: krrollywood-repository
   kind: maintenance
   title: 'The krrollywood repository holds #472''s crollywood package and tests, renamed krrollywood,
@@ -89,7 +71,6 @@ items:
   recommended_model: sonnet
   depends_on:
   - krrollywood-repository
-  - krrimage
   notes: 'Color, Point2, PlanarBoundingBox and HomogeneousTransformationMatrix come from krrood_image
     (or krrood_spatial_math) instead of semantic_digital_twin, which leaves the dependencies;
     the frame types moved to krrood_image in #524. Post every API change #429 must follow
@@ -110,5 +91,9 @@ items:
     beats-used check becomes an exception), no sound or captions of its own, rendered to PNG
     frames or a lossless clip and read back so the picture is compressed once.'
   branch: claude/video-manim-scenes
-
-focus: [phd]
+focus:
+- phd
+handed_over:
+  receiver_login: Narenvasant
+  pull_request_url: https://github.com/Narenvasant/cognitive_robot_abstract_machine/pull/2
+landed_item_count: 1
