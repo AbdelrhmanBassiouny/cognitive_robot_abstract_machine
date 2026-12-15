@@ -72,6 +72,7 @@ from krrood.entity_query_language.query.query_modifiers import HasQueryModifiers
 from krrood.entity_query_language.utils import T
 from krrood.patterns.factory_and_kwargs import HasFactoryAndKwargs
 from krrood.class_diagrams.call_signature import CallSignature
+from krrood.class_diagrams.collection_kind import DeclaredValueKind
 from krrood.rustworkx_utils.rxnode import RWXNode
 from krrood.entity_query_language.class_diagram_lookup import get_field_type_endpoint
 
@@ -977,14 +978,26 @@ class AttributeMatch(AbstractMatchExpression[T]):
         return self.assigned_value is ...
 
     @cached_property
-    def is_type_filter_needed(self):
+    def is_type_filter_needed(self) -> bool:
         """
-        :return: True if a type filter condition is needed for the attribute assignment, else False.
+        Whether the attribute has to be filtered by the type of the nested pattern: when
+        the attribute's type is unknown, when the pattern names a strict subclass of it,
+        or when the attribute holds one value that is declared optional, so that an
+        attribute holding ``None`` does not match.
         """
-        attr_type = self._type_
-        return (not attr_type) or (
-            (self.assigned_value._type_ and self.assigned_value._type_ is not attr_type)
-            and issubclass(self.assigned_value._type_, attr_type)
+        attribute_type = self._type_
+        if not attribute_type:
+            return True
+        pattern_type = self.assigned_value._type_
+        if not pattern_type:
+            return False
+        if (
+            self.attribute._is_declared_optional_
+            and self.attribute._declared_value_kind_ is DeclaredValueKind.SINGLE_VALUE
+        ):
+            return True
+        return pattern_type is not attribute_type and issubclass(
+            pattern_type, attribute_type
         )
 
     @property
