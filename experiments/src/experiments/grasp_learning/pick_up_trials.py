@@ -312,7 +312,7 @@ class NearSuccessfulPickUps(ModelRegistry):
                     raise UnboundedParameterError(parameter_name=name)
                 [interval] = box[variable].simple_sets
                 component.add_subcircuit(
-                    leaf(
+                    subcircuit=leaf(
                         GaussianDistribution(
                             variable=variable,
                             location=values[path],
@@ -321,7 +321,9 @@ class NearSuccessfulPickUps(ModelRegistry):
                         circuit,
                     )
                 )
-            mixture.add_subcircuit(component, -math.log(len(self.centres)))
+            mixture.add_subcircuit(
+                subcircuit=component, log_weight=-math.log(len(self.centres))
+            )
         return circuit
 
 

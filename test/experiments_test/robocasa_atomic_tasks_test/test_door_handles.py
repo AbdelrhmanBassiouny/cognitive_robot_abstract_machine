@@ -50,7 +50,7 @@ def door_T_bar() -> NDArray[np.float64]:
         its axis along the door's width.
     """
     return HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
-        -0.05, 0.0, 0.2, roll=np.pi / 2
+        x=-0.05, y=0.0, z=0.2, roll=np.pi / 2
     ).to_np()
 
 

@@ -102,7 +102,7 @@ class GraspModelLearner:
             learning_method=JointProbabilityTree(
                 min_samples_per_leaf=self.minimum_attempts_per_leaf
             ),
-        ).fit(grasps, SurfaceGrasp)
+        ).fit(instances=grasps, class_=SurfaceGrasp)
         return GraspModel(
             task=task,
             circuit=json.dumps(to_json(relational_circuit)),

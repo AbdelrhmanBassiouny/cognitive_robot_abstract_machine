@@ -245,9 +245,9 @@ class StandFinder:
                 )
                 world_T_stand = (
                     HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
-                        position[0],
-                        position[1],
-                        base_height,
+                        x=position[0],
+                        y=position[1],
+                        z=base_height,
                         yaw=angle + math.pi,
                         reference_frame=self.world.root,
                     )

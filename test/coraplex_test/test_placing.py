@@ -183,7 +183,9 @@ def test_a_place_that_rises_off_the_object_withdraws_straight_up(pr2_holding_mil
     object at the height they held it, so a place may lift off it instead.
     """
     world, robot, milk, extensions = pr2_holding_milk
-    target = Pose3Dimensional.from_xyz_rpy(1.2, 0.4, 0.9, reference_frame=world.root)
+    target = Pose3Dimensional.from_xyz_rpy(
+        x=1.2, y=0.4, z=0.9, reference_frame=world.root
+    )
     place = _start(
         PlaceAction(
             arm=robot.left_arm,
@@ -216,7 +218,9 @@ def test_a_place_moving_straight_around_objects_comes_down_and_withdraws_straigh
     out: a free path, or fingers left to drift, sweeps it off its place.
     """
     world, robot, milk, extensions = pr2_holding_milk
-    target = Pose3Dimensional.from_xyz_rpy(1.2, 0.4, 0.9, reference_frame=world.root)
+    target = Pose3Dimensional.from_xyz_rpy(
+        x=1.2, y=0.4, z=0.9, reference_frame=world.root
+    )
     place = PlaceAction(arm=robot.left_arm, graspable=milk, goal_pose=target)
     executor = simulated_executor(
         extensions, plan_adaptations=[MoveStraightAroundObjects()]
@@ -236,7 +240,9 @@ def test_a_place_moving_straight_around_objects_comes_down_and_withdraws_straigh
 
 def test_a_place_leaves_the_paths_around_the_object_free_by_default(pr2_holding_milk):
     world, robot, milk, extensions = pr2_holding_milk
-    target = Pose3Dimensional.from_xyz_rpy(1.2, 0.4, 0.9, reference_frame=world.root)
+    target = Pose3Dimensional.from_xyz_rpy(
+        x=1.2, y=0.4, z=0.9, reference_frame=world.root
+    )
     place = PlaceAction(arm=robot.left_arm, graspable=milk, goal_pose=target)
     expand(Sequence(nodes=[place]), extensions)
 

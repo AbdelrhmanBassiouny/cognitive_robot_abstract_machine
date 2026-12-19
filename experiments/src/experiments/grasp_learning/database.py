@@ -28,7 +28,7 @@ from experiments.grasp_learning.records import (
     ReleaseTrial,
 )
 from experiments.physical_pick_up.objects import GraspableRoboCasaCategory
-from krrood.ormatic.data_access_objects.helper import to_dao
+from krrood.ormatic.data_access_objects.helper import to_data_access_object
 from krrood.ormatic.utils import create_engine
 from semantic_digital_twin.world import World
 
@@ -90,7 +90,9 @@ class GraspDatabase:
 
         :param attempts: The attempts to store.
         """
-        self.session.add_all([to_dao(attempt) for attempt in attempts])
+        self.session.add_all(
+            [to_data_access_object(source_object=attempt) for attempt in attempts]
+        )
         self.session.commit()
 
     def attempts(self, task: GraspLearningTask) -> List[GraspAttempt]:
@@ -111,7 +113,7 @@ class GraspDatabase:
         stored = self.session.get(RecordedGraspAttemptDAO, database_id)
         if stored is None:
             raise NoRecordedGraspAttempt(database_id=database_id)
-        return stored.from_dao()
+        return stored.from_data_access_object()
 
     def starting_world(self, *, database_id: int) -> World:
         """
@@ -124,7 +126,7 @@ class GraspDatabase:
         stored = self.session.get(WorldMappingDAO, database_id)
         if stored is None:
             raise NoStoredWorld(database_id=database_id)
-        return stored.from_dao()
+        return stored.from_data_access_object()
 
     def add_trial(self, *, trial: PickUpTrial | ReleaseTrial) -> None:
         """
@@ -132,7 +134,7 @@ class GraspDatabase:
 
         :param trial: The trial to store.
         """
-        self.session.add(to_dao(trial))
+        self.session.add(to_data_access_object(source_object=trial))
         self.session.commit()
 
     def pick_up_trial(self, *, database_id: int) -> PickUpTrial:
@@ -146,7 +148,7 @@ class GraspDatabase:
         stored = self.session.get(PickUpTrialDAO, database_id)
         if stored is None:
             raise NoPickUpTrial(database_id=database_id)
-        return stored.from_dao()
+        return stored.from_data_access_object()
 
     def numbered_attempts(self, task: GraspLearningTask) -> Dict[int, GraspAttempt]:
         """
@@ -170,7 +172,10 @@ class GraspDatabase:
             )
             .order_by(GraspAttemptDAO.database_id)
         )
-        return {dao.database_id: dao.from_dao() for dao in self.session.scalars(query)}
+        return {
+            dao.database_id: dao.from_data_access_object()
+            for dao in self.session.scalars(query)
+        }
 
     def attempts_on_category(
         self, category: GraspableRoboCasaCategory
@@ -195,7 +200,7 @@ class GraspDatabase:
             .where(GraspAttemptDAO.object_name.in_(object_names))
             .order_by(GraspAttemptDAO.database_id)
         )
-        return [dao.from_dao() for dao in self.session.scalars(query)]
+        return [dao.from_data_access_object() for dao in self.session.scalars(query)]
 
     def sampled_attempts(
         self,
@@ -239,7 +244,9 @@ class GraspDatabase:
                 )
                 .order_by(GraspAttemptDAO.database_id)
             )
-            attempts.extend(dao.from_dao() for dao in self.session.scalars(query))
+            attempts.extend(
+                dao.from_data_access_object() for dao in self.session.scalars(query)
+            )
         return attempts
 
     def last_attempt_number(self) -> int:
@@ -259,7 +266,7 @@ class GraspDatabase:
 
         :param model: The model to store.
         """
-        self.session.add(to_dao(model))
+        self.session.add(to_data_access_object(source_object=model))
         self.session.commit()
 
     def model_library(self) -> GraspModelLibrary:
@@ -270,7 +277,9 @@ class GraspDatabase:
 
         query = select(GraspModelDAO).order_by(GraspModelDAO.database_id)
         return GraspModelLibrary(
-            models=[dao.from_dao() for dao in self.session.scalars(query)]
+            models=[
+                dao.from_data_access_object() for dao in self.session.scalars(query)
+            ]
         )
 
 

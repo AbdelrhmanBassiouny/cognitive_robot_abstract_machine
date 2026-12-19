@@ -279,7 +279,7 @@ def test_the_base_stops_from_top_speed_within_a_stands_tolerance():
 def test_the_panda_omron_stands_on_a_drive_at_the_start_pose():
     world = World.create_with_root_body()
     start_pose = HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
-        1.0, -0.5, 0.0, yaw=0.3, reference_frame=world.root
+        x=1.0, y=-0.5, z=0.0, yaw=0.3, reference_frame=world.root
     )
 
     robot = PandaOmronRobot().place_in(world, start_pose)

@@ -124,10 +124,10 @@ class LiftProbability:
             seen a grasp.
         """
         points = SurfaceGraspVariables(self.all_grasps).points(grasps)
-        everywhere = self.all_grasps.likelihood(points)
+        everywhere = self.all_grasps.likelihood(events=points)
         return np.clip(
             np.divide(
-                self.lift_probability * self.lifting_grasps.likelihood(points),
+                self.lift_probability * self.lifting_grasps.likelihood(events=points),
                 everywhere,
                 out=np.zeros(len(points)),
                 where=everywhere > 0,

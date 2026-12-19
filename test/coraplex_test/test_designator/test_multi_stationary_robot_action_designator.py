@@ -607,7 +607,7 @@ def physically_simulated_slider_context(stationary_block_context):
             parent=world.root,
             child=slider_box,
             parent_T_connection_expression=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
-                2.0, 2.0, 1.0
+                x=2.0, y=2.0, z=1.0
             ),
             screw_axis=ScrewAxisConnection.create_prismatic_screw_axis(
                 axis=Vector3Dimensional.X(reference_frame=slider_box)

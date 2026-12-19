@@ -81,7 +81,7 @@ with world.modify_world():
         parent=world.root,
         child=pr2_world.root,
         parent_T_connection_expression=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
-            robot_x, robot_y, 0.0, 0.0, 0.0, math.pi / 2
+            x=robot_x, y=robot_y, z=0.0, roll=0.0, pitch=0.0, yaw=math.pi / 2
         ),
     )
     world.merge_world(other=pr2_world, root_connection=placement)

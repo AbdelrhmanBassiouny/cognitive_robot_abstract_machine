@@ -69,7 +69,7 @@ def turned_box(*, scale: Scale, middle: np.ndarray, yaw: float) -> Body:
                 parent=root,
                 child=box,
                 parent_T_connection_expression=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
-                    *middle, yaw=yaw, reference_frame=root
+                    x=middle[0], y=middle[1], z=middle[2], yaw=yaw, reference_frame=root
                 ),
             )
         )

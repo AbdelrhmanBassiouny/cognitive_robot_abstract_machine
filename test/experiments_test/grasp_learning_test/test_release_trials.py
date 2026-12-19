@@ -174,7 +174,7 @@ def test_a_stored_release_trial_reads_back_as_it_was_stored():
     database.add_trial(trial=trial)
     [stored] = database.session.scalars(select(ReleaseTrialDAO)).all()
 
-    read = stored.from_dao()
+    read = stored.from_data_access_object()
 
     assert read.parameters == trial.parameters
     assert read.result == trial.result

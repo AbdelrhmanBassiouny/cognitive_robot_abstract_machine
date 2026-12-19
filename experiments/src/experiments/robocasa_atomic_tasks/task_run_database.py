@@ -15,7 +15,7 @@ from experiments.robocasa_atomic_tasks.exceptions import (
     UnknownStoredRunIdentifier,
 )
 from experiments.robocasa_atomic_tasks.stored_runs import StoredTaskRun
-from krrood.ormatic.data_access_objects.helper import to_dao
+from krrood.ormatic.data_access_objects.helper import to_data_access_object
 from krrood.ormatic.utils import create_engine
 
 # %% the database
@@ -48,7 +48,7 @@ class TaskRunDatabase:
 
         :param run: The run.
         """
-        self.session.add(to_dao(run))
+        self.session.add(to_data_access_object(source_object=run))
         self.session.commit()
 
     def latest_run_of(self, task: str) -> StoredTaskRun:
@@ -66,7 +66,7 @@ class TaskRunDatabase:
         stored = self.session.scalars(query).first()
         if stored is None:
             raise NoStoredRun(task=task)
-        return stored.from_dao()
+        return stored.from_data_access_object()
 
     def stored_run_listings(self) -> list[StoredRunListing]:
         """
@@ -97,7 +97,7 @@ class TaskRunDatabase:
         )
         if stored is None:
             raise UnknownStoredRunIdentifier(identifier=identifier)
-        return stored.from_dao()
+        return stored.from_data_access_object()
 
 
 # %% listing the stored runs

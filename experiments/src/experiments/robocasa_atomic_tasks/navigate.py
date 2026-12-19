@@ -256,9 +256,9 @@ class NavigateKitchen(RoboCasaAtomicTask):
         with episode.world.reset_state_context():
             for candidate in self.spots_around(spot, self.tolerance):
                 drive.origin = HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
-                    candidate[0],
-                    candidate[1],
-                    height,
+                    x=candidate[0],
+                    y=candidate[1],
+                    z=height,
                     yaw=yaw,
                     reference_frame=episode.world.root,
                 )
@@ -277,9 +277,9 @@ class NavigateKitchen(RoboCasaAtomicTask):
         :return: The pose of the base there, at the height it stands at now.
         """
         return HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
-            spot[0],
-            spot[1],
-            float(episode.robot.root.global_pose.to_np()[2, 3]),
+            x=spot[0],
+            y=spot[1],
+            z=float(episode.robot.root.global_pose.to_np()[2, 3]),
             yaw=yaw,
             reference_frame=episode.world.root,
         ).pose

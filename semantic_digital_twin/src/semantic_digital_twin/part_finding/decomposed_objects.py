@@ -25,7 +25,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 from typing_extensions import List, Optional, Type
 
-from krrood.ormatic.data_access_objects.helper import to_dao
+from krrood.ormatic.data_access_objects.helper import to_data_access_object
 from semantic_digital_twin.datastructures.prefixed_name import PrefixedName
 from semantic_digital_twin.part_finding.relationships import PartRelationshipInspector
 from semantic_digital_twin.semantic_annotations.mixins import (
@@ -378,7 +378,7 @@ class DecomposedObjectStore:
         :param decomposed: The object.
         """
         self._keep_mesh_files(decomposed.world)
-        self.session.add(to_dao(decomposed))
+        self.session.add(to_data_access_object(source_object=decomposed))
         self.session.commit()
 
     def _keep_mesh_files(self, world: World) -> None:
@@ -419,8 +419,8 @@ class DecomposedObjectStore:
             .order_by(DecomposedObjectDAO.database_id.desc())
         )
         for candidate in candidates:
-            if candidate.fingerprint.from_dao().matches(fingerprint):
-                return candidate.from_dao()
+            if candidate.fingerprint.from_data_access_object().matches(fingerprint):
+                return candidate.from_data_access_object()
         return None
 
     def whole_types(self) -> set[Type[HasParts]]:

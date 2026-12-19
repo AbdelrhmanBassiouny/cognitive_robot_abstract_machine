@@ -167,7 +167,7 @@ class SamplingDensities:
             )
         truncated = parameters.resolve_conditioned_and_truncated_model(model=model)
         self.circuits[key] = truncated.marginal(
-            SurfaceGraspVariables(truncated).of_the_grasp
+            variables=SurfaceGraspVariables(truncated).of_the_grasp
         )
         return self.circuits[key]
 
@@ -184,7 +184,7 @@ class SamplingDensities:
         points = SurfaceGraspVariables(circuit).points(
             [attempt.grasp for attempt in attempts]
         )
-        return circuit.likelihood(points)
+        return circuit.likelihood(events=points)
 
 
 @dataclass
@@ -285,13 +285,13 @@ class Distance:
         :return: The L1 distance of the two: twice the difference of the probabilities
             they give the region where the first is more likely.
         """
-        first_samples = first.sample(sample_size)
-        first_more_likely = first.likelihood(first_samples) > second.likelihood(
-            first_samples
+        first_samples = first.sample(amount=sample_size)
+        first_more_likely = first.likelihood(events=first_samples) > second.likelihood(
+            events=first_samples
         )
-        second_samples = second.sample(sample_size)
-        second_in_region = first.likelihood(second_samples) > second.likelihood(
-            second_samples
+        second_samples = second.sample(amount=sample_size)
+        second_in_region = first.likelihood(events=second_samples) > second.likelihood(
+            events=second_samples
         )
         return cls(
             value=float(2 * (first_more_likely.mean() - second_in_region.mean())),
@@ -325,16 +325,20 @@ class Distance:
         """
         columns = SurfaceGraspVariables(first).columns_of_the_grasp
         marginals = {
-            id(first): first.marginal(SurfaceGraspVariables(first).of_the_grasp),
-            id(second): second.marginal(SurfaceGraspVariables(second).of_the_grasp),
+            id(first): first.marginal(
+                variables=SurfaceGraspVariables(first).of_the_grasp
+            ),
+            id(second): second.marginal(
+                variables=SurfaceGraspVariables(second).of_the_grasp
+            ),
         }
 
         def conditional(
             joint: ProbabilisticCircuit, samples: NDArray[np.float64]
         ) -> Tuple[NDArray[np.float64], NDArray[np.float64]]:
-            marginal = marginals[id(joint)].likelihood(samples[:, columns])
+            marginal = marginals[id(joint)].likelihood(events=samples[:, columns])
             density = np.divide(
-                joint.likelihood(samples),
+                joint.likelihood(events=samples),
                 marginal,
                 out=np.zeros(len(samples)),
                 where=marginal > 0,
@@ -342,12 +346,12 @@ class Distance:
             return density, marginal
 
         def share_in_region(joint: ProbabilisticCircuit) -> Tuple[float, float]:
-            samples = joint.sample(sample_size)
+            samples = joint.sample(amount=sample_size)
             first_conditional, first_marginal = conditional(first, samples)
             second_conditional, second_marginal = conditional(second, samples)
             own_marginal = first_marginal if joint is first else second_marginal
             weights = np.divide(
-                uniform.likelihood(samples[:, columns]),
+                uniform.likelihood(events=samples[:, columns]),
                 own_marginal,
                 out=np.zeros(len(samples)),
                 where=own_marginal > 0,

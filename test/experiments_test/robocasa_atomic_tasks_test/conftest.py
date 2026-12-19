@@ -89,7 +89,7 @@ def box_body(
             parent=root,
             child=body,
             parent_T_connection_expression=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
-                *center, reference_frame=root
+                x=center[0], y=center[1], z=center[2], reference_frame=root
             ),
         )
     )

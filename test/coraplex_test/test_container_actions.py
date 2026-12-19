@@ -221,7 +221,7 @@ def pr2_at_a_handle_below_an_empty_body(simple_pr2_context):
                     axis=Vector3Dimensional.X()
                 ),
                 parent_T_connection_expression=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
-                    1, 0, 1, reference_frame=world.root
+                    x=1, y=0, z=1, reference_frame=world.root
                 ),
             )
         )

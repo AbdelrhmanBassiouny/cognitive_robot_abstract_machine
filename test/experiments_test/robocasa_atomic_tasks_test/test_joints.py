@@ -70,7 +70,7 @@ def lever() -> ScrewAxisConnection:
                 axis=Vector3Dimensional.X()
             ),
             parent_T_connection_expression=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
-                1.0, 2.0, 3.0, yaw=np.pi / 2, reference_frame=root
+                x=1.0, y=2.0, z=3.0, yaw=np.pi / 2, reference_frame=root
             ),
             dof_limits=DegreeOfFreedomLimits.from_position_range_and_speed(
                 lower_position=-1.0, upper_position=1.0, maximum_speed=1.0

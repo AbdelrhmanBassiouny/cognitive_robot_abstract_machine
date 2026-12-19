@@ -105,7 +105,7 @@ def handle_on_a_let_down_door() -> Handle:
                     axis=Vector3Dimensional.X()
                 ),
                 parent_T_connection_expression=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
-                    1.0, 2.0, 0.5, reference_frame=oven
+                    x=1.0, y=2.0, z=0.5, reference_frame=oven
                 ),
                 dof_limits=DegreeOfFreedomLimits.from_position_range_and_speed(
                     lower_position=0.0, upper_position=1.05, maximum_speed=1.0

@@ -37,7 +37,7 @@ from experiments.robocasa_atomic_tasks.stored_runs import (
     StoredTaskRun,
 )
 from experiments.orm.ormatic_interface import PickUpTrialDAO
-from krrood.ormatic.data_access_objects.helper import to_dao
+from krrood.ormatic.data_access_objects.helper import to_data_access_object
 from krrood.parametrization.model_registries import UniformPriorRegistry
 from krrood.parametrization.parameterizer import UnderspecifiedParameters
 from krrood_spatial_math.spatial_types import Displacement, Vector3Dimensional
@@ -61,7 +61,7 @@ def stored_world_id(episode, database) -> int:
     """
     The database id the episode's world is stored under.
     """
-    dao = to_dao(episode.world)
+    dao = to_data_access_object(source_object=episode.world)
     database.session.add(dao)
     database.session.commit()
     return dao.database_id
