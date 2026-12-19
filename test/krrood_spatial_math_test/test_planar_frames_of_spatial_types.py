@@ -45,7 +45,7 @@ from .dataset.mounted_frames import MountedFrame, MountFrame
 
 @pytest.fixture
 def floor_frame(room) -> MountFrame:
-    return MountFrame("floor", space=room)
+    return MountFrame(name="floor", space=room)
 
 
 def mounted_on(
@@ -59,7 +59,7 @@ def mounted_on(
     :return: A frame fixed on the floor, in the floor's room.
     """
     return MountedFrame(
-        name,
+        name=name,
         space=floor_frame.space,
         mount_T_self=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
             **pose_on_floor, reference_frame=floor_frame
@@ -150,7 +150,7 @@ def test_the_planes_of_frames_in_two_rooms_are_two_planes(floor_frame):
     """
     Frames of two spaces share no plane.
     """
-    floor_of_another_room = MountFrame("floor", space=Room())
+    floor_of_another_room = MountFrame(name="floor", space=Room())
 
     assert floor_frame.embedded_plane != floor_of_another_room.embedded_plane
 
@@ -159,7 +159,7 @@ def test_a_frame_in_no_space_lies_only_on_its_own_plane(floor_frame):
     """
     A frame that charts no known space shares its plane with no other frame.
     """
-    nowhere = NamedFrame("nowhere")
+    nowhere = NamedFrame(name="nowhere")
 
     assert (
         nowhere.embedded_plane == nowhere.embedded_plane,
@@ -586,7 +586,7 @@ def test_a_planar_transformation_refuses_a_frame_in_no_space(floor_frame):
     """
     with pytest.raises(FramesOnDifferentPlanesError):
         HomogeneousTransformationMatrix2Dimensional.from_xy_yaw(
-            reference_frame=floor_frame, child_frame=NamedFrame("nowhere")
+            reference_frame=floor_frame, child_frame=NamedFrame(name="nowhere")
         )
 
 
@@ -696,7 +696,7 @@ def test_a_transformation_turns_a_vector_on_a_plane_without_shifting_it(
 
     vector_on_floor = Vector2Dimensional(
         1, 0, reference_frame=robot_base_frame
-    ).transform(floor_T_robot_base)
+    ).transform(target_frame_T_reference_frame=floor_T_robot_base)
 
     assert vector_on_floor.reference_frame is floor_frame
     assert np.allclose(coordinates(vector_on_floor.x, vector_on_floor.y), [0, 1])

@@ -1,0 +1,61 @@
+name: Label pull requests
+
+# workflow_run gets a token that can label pull requests from forks, which pull_request does
+# not, and GitHub blocks pull_request_target on public repositories by default. This workflow
+# never checks out or runs the pull request's code: it runs scripts/label_pull_request.py
+# and reads .github/framework_labels.toml from the default branch, and reads the changed
+# files through the API. A fork runs its own copy of pr_api_break_check.yml, so the pull
+# request is looked up from the commit that check ran on, and a fork can only ever label its
+# own pull request.
+on:
+  workflow_run:
+    workflows: ["Find API breaks in pull requests"]
+    types: [completed]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  label:
+    # a cancelled check was superseded by a newer commit, whose own run labels the pull request
+    if: contains(fromJSON('["success", "failure"]'), github.event.workflow_run.conclusion)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Find the pull request the check ran on
+        id: pull-request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          pull_request_number="$(gh pr list --repo "${{ github.repository }}" --state open \
+            --search "$HEAD_SHA" --json number --jq '.[0].number')"
+          if [ -z "$pull_request_number" ]; then
+            echo "No open pull request has head commit $HEAD_SHA"
+          fi
+          echo "number=$pull_request_number" >> "$GITHUB_OUTPUT"
+
+      # the default branch, never the pull request's code
+      - uses: actions/checkout@v4
+        if: steps.pull-request.outputs.number != ''
+
+      - uses: actions/setup-python@v5
+        if: steps.pull-request.outputs.number != ''
+        with:
+          python-version: '3.12'
+
+      - name: Install what the script imports
+        if: steps.pull-request.outputs.number != ''
+        run: pip install packaging typing_extensions
+
+      # sets exactly the most relevant framework labels; labels that name no framework stay
+      - name: Set the framework labels
+        if: steps.pull-request.outputs.number != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # the script loads with krrood-core alone, so the job needs no install of the
+          # workspace
+          PYTHONPATH: ${{ github.workspace }}:${{ github.workspace }}/krrood/krrood-core/src
+        run: |
+          python scripts/label_pull_request.py --repository "${{ github.repository }}" \
+            --pull-request "${{ steps.pull-request.outputs.number }}"

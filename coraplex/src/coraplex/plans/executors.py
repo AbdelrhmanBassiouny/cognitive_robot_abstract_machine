@@ -26,6 +26,7 @@ from coraplex.plans.failures import (
     MotionMadeNoProgress,
     MotionViolatedCollisionAvoidance,
     MotionWasInfeasible,
+    ObjectNotHeld,
     PlanFailure,
 )
 from coraplex.plans.plan_transformation import PlanRewriting, PlanTransformation
@@ -35,6 +36,7 @@ from coraplex.robot_plans.plan_transformations import (
     CloseFingersToObjectWidth,
     DetectWithRoboKudo,
     LetContactCarryTheBodies,
+    WatchThatTheGraspHoldsItsObject,
     WriteTheOdometryInsteadOfCommandingAPose,
 )
 from coraplex.robot_plans.robot_specific_plan_transformations import (
@@ -44,6 +46,7 @@ from coraplex.robot_plans.robot_specific_plan_transformations import (
     KeepTheTorsoUprightWhileUsingATool,
     MoveStretchToolCenterPointInAStraightLine,
 )
+from coraplex.pr2_grippers import DrivePR2GrippersThroughTheirActionServers
 from coraplex.robotiq_grippers import DriveRobotiqGrippersThroughTheirActionServers
 from cramph.composites import ChildChooserAccess, StatementNode
 from cramph.context import ContextExtension
@@ -62,6 +65,7 @@ from giskardpy.motion_control import MotionControl
 from giskardpy.motion_statechart.exceptions import (
     CollisionViolatedError,
     NoProgressError,
+    ObjectNotHeldError,
 )
 from giskardpy.motion_statechart.tasks.collision_avoidance import (
     BufferZoneScaling,
@@ -269,8 +273,14 @@ class PlanExecutor(Executor, ABC):
         rewriting = self.context.require_extension(extension_type=PlanRewriting)
         for plan_node in plan_nodes:
             rewriting.rewrite(root=plan_node)
-        # a transformation may have put a plan node below a node holding it
-        self.plan_nodes = list(statechart.top_level_nodes)
+        # a transformation may have put a plan node below a node holding it, or added
+        # nodes next to the plan
+        self.plan_nodes = list(
+            dict.fromkeys(
+                plan_node.path[-1] if plan_node.path else plan_node
+                for plan_node in plan_nodes
+            )
+        )
         if self.collision_avoidance:
             robot = self.context.require_extension(extension_type=RobotAccess).robot
             statechart.add_node(
@@ -367,6 +377,10 @@ class PlanExecutor(Executor, ABC):
                     violation=violation, world=self.context.world
                 ),
                 cause=violation,
+            )
+        except ObjectNotHeldError as not_held:
+            return PlanOutcome.failed_by(
+                failure=ObjectNotHeld(not_held=not_held), cause=not_held
             )
         except InfeasibleException as infeasibility:
             return PlanOutcome.failed_by(
@@ -607,7 +621,10 @@ class PhysicallySimulatedPlanExecutor(SimulatedPlanExecutor):
     """
 
     plan_adaptations: list[PlanTransformation] = field(
-        default_factory=lambda: [LetContactCarryTheBodies()],
+        default_factory=lambda: [
+            LetContactCarryTheBodies(),
+            WatchThatTheGraspHoldsItsObject(),
+        ],
         kw_only=True,
     )
     """
@@ -707,12 +724,19 @@ class RealRobotPlanExecutor(PlanExecutor):
 
     plan_adaptations: list[PlanTransformation] = field(
         default_factory=lambda: [
+            DrivePR2GrippersThroughTheirActionServers(),
             DriveRobotiqGrippersThroughTheirActionServers(),
             CloseFingersToObjectWidth(),
             DetectWithRoboKudo(),
+            WatchThatTheGraspHoldsItsObject(),
         ],
         kw_only=True,
     )
+    """
+    The plan transformations adapting every plan to the real robot's drivers: grippers
+    driven through their action servers, objects perceived by RoboKudo, and grasps
+    watched for whether they hold their object.
+    """
 
     def compile(self, *, statechart: Statechart) -> None:
         """

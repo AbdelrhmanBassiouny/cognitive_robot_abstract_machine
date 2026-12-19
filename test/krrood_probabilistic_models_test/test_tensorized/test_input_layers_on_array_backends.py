@@ -52,6 +52,9 @@ from krrood.probabilistic_models.probabilistic_circuit.tensorized.input_layer.ga
 from krrood.probabilistic_models.probabilistic_circuit.tensorized.input_layer.probability_table import (
     DenseProbabilityTable,
 )
+from krrood.probabilistic_models.probabilistic_circuit.tensorized.input_layer.linear_density_layer import (
+    LinearDensityLayer,
+)
 from krrood.probabilistic_models.probabilistic_circuit.tensorized.input_layer.uniform_layer import (
     UniformLayer,
 )
@@ -120,7 +123,9 @@ class InputLayerQueryCase:
         :return: The second moment of the variable, centered at a half.
         """
         return MomentQuery.from_maps(
-            {self.variable: 2}, {self.variable: 0.5}, self.variables
+            order={self.variable: 2},
+            center={self.variable: 0.5},
+            variables=self.variables,
         )
 
 
@@ -132,7 +137,9 @@ def convert_table_to_namespace(layer: DiscreteLayer, namespace: ModuleType) -> A
     """
     return dataclasses.replace(
         layer,
-        table=DenseProbabilityTable(namespace.asarray(layer.table.log_probabilities)),
+        table=DenseProbabilityTable(
+            log_probabilities=namespace.asarray(layer.table.log_probabilities)
+        ),
     )
 
 
@@ -143,9 +150,9 @@ def gaussian_case() -> InputLayerQueryCase:
     """
     return InputLayerQueryCase(
         build=lambda namespace: GaussianLayer(
-            np.zeros(2, dtype=np.int64),
-            namespace.asarray([-1.0, 2.0]),
-            namespace.asarray(np.log([0.5, 1.5])),
+            node_variables=np.zeros(2, dtype=np.int64),
+            location=namespace.asarray([-1.0, 2.0]),
+            log_scale=namespace.asarray(np.log([0.5, 1.5])),
         ),
         variable=Continuous(name="x"),
         values=[-3.0, -1.0, 0.0, 0.5, 2.0, 7.0],
@@ -160,9 +167,9 @@ def truncated_gaussian_case() -> InputLayerQueryCase:
     """
     return InputLayerQueryCase(
         build=lambda namespace: TruncatedGaussianLayer(
-            np.zeros(3, dtype=np.int64),
-            namespace.asarray([[-1.0, 0.5], [0.0, 3.0], [2.0, 10.0]]),
-            np.array(
+            node_variables=np.zeros(3, dtype=np.int64),
+            interval=namespace.asarray([[-1.0, 0.5], [0.0, 3.0], [2.0, 10.0]]),
+            bounds=np.array(
                 [
                     [int(Bound.CLOSED), int(Bound.OPEN)],
                     [int(Bound.OPEN), int(Bound.CLOSED)],
@@ -170,8 +177,8 @@ def truncated_gaussian_case() -> InputLayerQueryCase:
                 ],
                 dtype=np.int64,
             ),
-            namespace.asarray([0.0, 2.5, 0.0]),
-            namespace.asarray(np.log([1.0, 0.5, 2.0])),
+            location=namespace.asarray([0.0, 2.5, 0.0]),
+            log_scale=namespace.asarray(np.log([1.0, 0.5, 2.0])),
         ),
         variable=Continuous(name="x"),
         values=[-2.0, -1.0, 0.0, 0.5, 2.0, 3.0, 11.0],
@@ -186,9 +193,9 @@ def uniform_case() -> InputLayerQueryCase:
     """
     return InputLayerQueryCase(
         build=lambda namespace: UniformLayer(
-            np.zeros(2, dtype=np.int64),
-            namespace.asarray([[0.0, 2.0], [1.0, 5.0]]),
-            np.array(
+            node_variables=np.zeros(2, dtype=np.int64),
+            interval=namespace.asarray([[0.0, 2.0], [1.0, 5.0]]),
+            bounds=np.array(
                 [
                     [int(Bound.CLOSED), int(Bound.OPEN)],
                     [int(Bound.OPEN), int(Bound.CLOSED)],
@@ -203,15 +210,41 @@ def uniform_case() -> InputLayerQueryCase:
 
 
 @pytest.fixture
+def linear_density_case() -> InputLayerQueryCase:
+    """
+    The density rising as x on [0, 2) and the density falling as 6 - x on (1, 5].
+    """
+    return InputLayerQueryCase(
+        build=lambda namespace: LinearDensityLayer(
+            node_variables=np.zeros(2, dtype=np.int64),
+            interval=namespace.asarray([[0.0, 2.0], [1.0, 5.0]]),
+            bounds=np.array(
+                [
+                    [int(Bound.CLOSED), int(Bound.OPEN)],
+                    [int(Bound.OPEN), int(Bound.CLOSED)],
+                ],
+                dtype=np.int64,
+            ),
+            anchor=namespace.asarray([0.0, 0.0]),
+            height=namespace.asarray([0.0, 6.0]),
+            slope=namespace.asarray([1.0, -1.0]),
+        ),
+        variable=Continuous(name="x"),
+        values=[-1.0, 0.0, 1.0, 1.5, 2.0, 5.0, 6.0],
+        assignment=open(0.5, 1.5) | closed(4.0, 8.0),
+    )
+
+
+@pytest.fixture
 def dirac_delta_case() -> InputLayerQueryCase:
     """
     Dirac deltas at 0.5 and 3.
     """
     return InputLayerQueryCase(
         build=lambda namespace: DiracDeltaLayer(
-            np.zeros(2, dtype=np.int64),
-            namespace.asarray([0.5, 3.0]),
-            namespace.asarray([1.0, 2.0]),
+            node_variables=np.zeros(2, dtype=np.int64),
+            location=namespace.asarray([0.5, 3.0]),
+            density_cap=namespace.asarray([1.0, 2.0]),
         ),
         variable=Continuous(name="x"),
         values=[0.0, 0.5, 1.0, 3.0, 4.0],
@@ -322,17 +355,11 @@ def symbolic_case() -> InputLayerQueryCase:
     """
     letter = Symbolic(name="s", domain=Set.from_iterable(iterable=Letter))
     distributions = [
-        SymbolicDistribution(
-            variable=letter,
-            probabilities=MissingDict(
-                float, {hash(Letter.A): 0.3, hash(Letter.B): 0.7}
-            ),
+        SymbolicDistribution.from_probabilities_of_elements(
+            variable=letter, probabilities={Letter.A: 0.3, Letter.B: 0.7}
         ),
-        SymbolicDistribution(
-            variable=letter,
-            probabilities=MissingDict(
-                float, {hash(Letter.B): 0.4, hash(Letter.C): 0.6}
-            ),
+        SymbolicDistribution.from_probabilities_of_elements(
+            variable=letter, probabilities={Letter.B: 0.4, Letter.C: 0.6}
         ),
     ]
     layer = SymbolicLayer.from_distributions(
@@ -351,6 +378,7 @@ def symbolic_case() -> InputLayerQueryCase:
         "gaussian_case",
         "truncated_gaussian_case",
         "uniform_case",
+        "linear_density_case",
         "dirac_delta_case",
         "integer_case",
         "binomial_case",
@@ -370,6 +398,7 @@ def input_layer_case(request) -> InputLayerQueryCase:
         "gaussian_case",
         "truncated_gaussian_case",
         "uniform_case",
+        "linear_density_case",
         "dirac_delta_case",
         "integer_case",
         "binomial_case",
@@ -447,8 +476,12 @@ def test_moment_of_nodes_on_every_backend(ordered_input_layer_case, array_backen
     """
     case = ordered_input_layer_case
     assert_result_of_backend_equals(
-        case.build(array_backend).moment_of_nodes(case.moment_query, case.variables),
-        case.build(np).moment_of_nodes(case.moment_query, case.variables),
+        case.build(array_backend).moment_of_nodes(
+            query=case.moment_query, variables=case.variables
+        ),
+        case.build(np).moment_of_nodes(
+            query=case.moment_query, variables=case.variables
+        ),
         array_backend,
     )
 

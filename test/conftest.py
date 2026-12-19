@@ -34,12 +34,13 @@ from .living_worlds import (
     LivingWorlds,
 )
 from .orm_interface_build import ORM_BUILD_OPTION, OrmBuild
-from .pytest_environment import PytestEnvironmentVariable
+from .ros_domain import RosDomainClaim, RosDomainRange
 
 try:
     from semantic_digital_twin.robots.garmi import Garmi
 except ImportError:
     Garmi = None
+from semantic_digital_twin.robots.franka_mobile_fr3_duo import FrankaMobileFR3Duo
 
 from .sampling import SAMPLING_SEED
 
@@ -131,8 +132,8 @@ from semantic_digital_twin.world_description.geometry import (
     Scale,
     Cylinder,
     Sphere,
-    Color,
 )
+from krrood_image.color import NamedColor
 from semantic_digital_twin.world_description.shape_collection import ShapeCollection
 from semantic_digital_twin.world_description.world_entity import (
     Body,
@@ -180,6 +181,11 @@ LIVING_WORLDS = pytest.StashKey[LivingWorlds]()
 Where a run keeps the record of which test created each world.
 """
 
+ROS_DOMAIN_CLAIM = pytest.StashKey[RosDomainClaim]()
+"""
+Where a process keeps the ROS domain id it holds until it ends.
+"""
+
 
 def pytest_addoption(parser: pytest.Parser) -> None:
     """
@@ -211,15 +217,18 @@ def pytest_configure(config: pytest.Config) -> None:
     ..note:: The record starts here rather than in a fixture so that it also sees the
         worlds a test module creates while it is being imported.
     """
-    worker = os.environ.get(PytestEnvironmentVariable.XDIST_WORKER)
-
-    if worker:
-        worker_num = int(worker.removeprefix("gw"))
-        os.environ["ROS_DOMAIN_ID"] = str(100 + worker_num)
+    config.stash[ROS_DOMAIN_CLAIM] = RosDomainRange().claim_free_domain()
 
     living_worlds = LivingWorlds(world_type=World)
     living_worlds.watch()
     config.stash[LIVING_WORLDS] = living_worlds
+
+
+def pytest_unconfigure(config: pytest.Config) -> None:
+    """
+    Give the run's ROS domain back to other runs.
+    """
+    config.stash[ROS_DOMAIN_CLAIM].release()
 
 
 def pytest_runtest_setup(item: pytest.Item) -> None:
@@ -323,7 +332,7 @@ def cylinder_bot_world():
             parent=body,
             child=environment,
             parent_T_connection_expression=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
-                1
+                x=1
             ),
         )
         world.add_connection(connection=env_connection)
@@ -486,6 +495,13 @@ def supported_abstract_robots():
         MMPDresden,
         DAiSy,
         Garmi,
+        # Its description is cloned by .github/docker/setup_workspace.py, so an image
+        # built before that clone was added does not have it.
+        *(
+            [FrankaMobileFR3Duo]
+            if FrankaMobileFR3Duo.is_description_installed()
+            else []
+        ),
     ]
 
 
@@ -512,7 +528,7 @@ def cylinder_bot_diff_world():
             parent=body,
             child=environment,
             parent_T_connection_expression=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
-                1
+                x=1
             ),
         )
         world.add_connection(connection=env_connection)
@@ -698,13 +714,13 @@ def _apartment_world_setup():
     apartment_world.merge_world_at_pose(
         other=milk_world,
         pose=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
-            2.37, 2, 1.05, reference_frame=apartment_world.root
+            x=2.37, y=2, z=1.05, reference_frame=apartment_world.root
         ),
     )
     apartment_world.merge_world_at_pose(
         other=cereal_world,
         pose=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
-            2.37, 2.5, 1.05, reference_frame=apartment_world.root
+            x=2.37, y=2.5, z=1.05, reference_frame=apartment_world.root
         ),
     )
     apartment_world.merge_world(
@@ -713,7 +729,7 @@ def _apartment_world_setup():
             parent=apartment_world.get_body_by_name(name="cabinet10_drawer_top"),
             child=spoon_world.root,
             parent_T_connection_expression=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
-                -0.05, -0.05, -0.02
+                x=-0.05, y=-0.05, z=-0.02
             ),
         ),
     )
@@ -735,9 +751,9 @@ def _apartment_world_setup():
             world=apartment_world,
             scale=Scale(x=footprint.depth, y=footprint.width, z=0.01),
             world_root_T_self=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
-                float(footprint.center.x),
-                float(footprint.center.y),
-                -0.01 / 2,
+                x=float(footprint.center.x),
+                y=float(footprint.center.y),
+                z=-0.01 / 2,
                 reference_frame=apartment_world.root,
             ),
         )
@@ -796,7 +812,7 @@ def _elevator_world_setup():
                 name=f"{name.name}_door{i}",
                 world=world,
                 world_root_T_self=HomogeneousTransformationMatrix3Dimensional.from_point_rotation_matrix(
-                    Point3Dimensional(-scale.x / 2, door_y, 0),
+                    point=Point3Dimensional(-scale.x / 2, door_y, 0),
                     reference_frame=world.root,
                 ),
                 parent_connection_specification=ScrewAxisConnectionSpecification(
@@ -865,14 +881,14 @@ def _simple_apartment_setup():
             parent=world.root,
             child=box,
             parent_T_connection_expression=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
-                2, 0, 0.375, reference_frame=world.root
+                x=2, y=0, z=0.375, reference_frame=world.root
             ),
         )
         box_2_connection = FixedConnection(
             parent=root,
             child=box_2,
             parent_T_connection_expression=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
-                -2, 0, 0.375
+                x=-2, y=0, z=0.375
             ),
         )
 
@@ -901,28 +917,28 @@ def _simple_apartment_setup():
             parent=root,
             child=wall1,
             parent_T_connection_expression=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
-                0, -4, 1
+                x=0, y=-4, z=1
             ),
         )
         wall_2_connection = FixedConnection(
             parent=root,
             child=wall2,
             parent_T_connection_expression=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
-                0, 4, 1
+                x=0, y=4, z=1
             ),
         )
         wall_3_connection = FixedConnection(
             parent=root,
             child=wall3,
             parent_T_connection_expression=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
-                -4, 0, 1, yaw=np.pi / 2
+                x=-4, y=0, z=1, yaw=np.pi / 2
             ),
         )
         wall_4_connection = FixedConnection(
             parent=root,
             child=wall4,
             parent_T_connection_expression=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
-                4, 0, 1, yaw=np.pi / 2
+                x=4, y=0, z=1, yaw=np.pi / 2
             ),
         )
 
@@ -939,7 +955,7 @@ def _simple_apartment_setup():
     world.merge_world_at_pose(
         other=milk_world,
         pose=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
-            -1.7, 0, 1.02, yaw=np.pi
+            x=-1.7, y=0, z=1.02, yaw=np.pi
         ),
     )
     return world
@@ -972,7 +988,9 @@ def multi_story_building(_elevator_world_setup):
     BuildingFloor().spawn(
         world=world,
         name="floor_2",
-        parent_T_self=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(0, 0, 3),
+        parent_T_self=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
+            x=0, y=0, z=3
+        ),
     )
     world.merge_world(
         other=elevator_copy,
@@ -980,7 +998,7 @@ def multi_story_building(_elevator_world_setup):
             parent=world.root,
             child=elevator_copy.root,
             parent_T_connection_expression=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
-                -5, 0, 1, yaw=np.pi
+                x=-5, y=0, z=1, yaw=np.pi
             ),
         ),
     )
@@ -1002,7 +1020,7 @@ def multi_story_building(_elevator_world_setup):
                 parent=world.root,
                 child=region,
                 parent_T_connection_expression=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
-                    0, 0, center_height
+                    x=0, y=0, z=center_height
                 ),
             )
         )
@@ -1049,7 +1067,7 @@ def pr2_apartment_world(_pr2_world_setup, _apartment_world_setup):
     pr2_copy.get_body_by_name(
         name="base_footprint"
     ).parent_connection.origin = (
-        HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(1.3, 2, 0)
+        HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(x=1.3, y=2, z=0)
     )
     return pr2_copy
 
@@ -1079,7 +1097,7 @@ def hsr_apartment_world(_hsr_world_setup, _apartment_world_setup):
 
     apartment_copy.merge_world_at_pose(
         other=hsr_copy,
-        pose=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(1.5, 2, 0),
+        pose=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(x=1.5, y=2, z=0),
     )
 
     return (
@@ -1096,7 +1114,7 @@ def stretch_apartment_world(_stretch_world_setup, _apartment_world_setup):
 
     apartment_copy.merge_world_at_pose(
         other=stretch_copy,
-        pose=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(1.5, 2, 0),
+        pose=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(x=1.5, y=2, z=0),
     )
 
     return apartment_copy
@@ -1137,7 +1155,7 @@ def pr2_apartment_state_reset(pr2_apartment_world):
 ###############################
 
 
-@dataclass
+@dataclass(kw_only=True)
 class RosPublishers:
     """
     Keeps the ros publishers a test started and stops them when the test ends.
@@ -1151,7 +1169,7 @@ class RosPublishers:
     The publishers started so far, in the order they were started.
     """
 
-    def adopt(self, publisher: CallbackT) -> CallbackT:
+    def adopt(self, *, publisher: CallbackT) -> CallbackT:
         """
         :param publisher: The publisher whose lifetime ends with the test.
         :return: the publisher itself, so it can be adopted where it is created.
@@ -1292,7 +1310,7 @@ def kitchen_environment_fixture():
             scale=Scale(x=0.10, y=0.10, z=0.10),
         )
         for color in apple.bodies[0].visual.shapes:
-            color.color = Color.RED()
+            color.color = NamedColor.RED.color
 
         orange = Orange.create_with_new_body_in_world(
             world=world,
@@ -1303,7 +1321,7 @@ def kitchen_environment_fixture():
             scale=Scale(x=0.10, y=0.10, z=0.10),
         )
         for color in orange.bodies[0].visual.shapes:
-            color.color = Color.ORANGE()
+            color.color = NamedColor.ORANGE.color
 
         banana1 = Banana.create_with_new_body_in_world(
             world=world,
@@ -1314,7 +1332,7 @@ def kitchen_environment_fixture():
             scale=Scale(x=0.10, y=0.10, z=0.60),
         )
         for color in banana1.bodies[0].visual.shapes:
-            color.color = Color.YELLOW()
+            color.color = NamedColor.YELLOW.color
 
         carrot = Carrot.create_with_new_body_in_world(
             world=world,
@@ -1325,7 +1343,7 @@ def kitchen_environment_fixture():
             scale=Scale(x=0.05, y=0.05, z=0.20),
         )
         for color in carrot.bodies[0].visual.shapes:
-            color.color = Color.ORANGE()
+            color.color = NamedColor.ORANGE.color
 
         lettuce = Lettuce.create_with_new_body_in_world(
             world=world,
@@ -1336,7 +1354,7 @@ def kitchen_environment_fixture():
             scale=Scale(x=0.15, y=0.15, z=0.10),
         )
         for color in lettuce.bodies[0].visual.shapes:
-            color.color = Color.GREEN()
+            color.color = NamedColor.GREEN.color
 
         banana = Banana.create_with_new_body_in_world(
             world=world,
@@ -1347,7 +1365,7 @@ def kitchen_environment_fixture():
             scale=Scale(x=0.20, y=0.05, z=0.05),
         )
         for color in banana.bodies[0].visual.shapes:
-            color.color = Color.YELLOW()
+            color.color = NamedColor.YELLOW.color
 
     fake_robot = Cylinder(width=0.45, height=1.5)
     shape_geometry = ShapeCollection(shapes=[fake_robot])

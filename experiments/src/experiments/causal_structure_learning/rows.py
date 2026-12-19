@@ -5,7 +5,7 @@ the learner, the knowledge it was given, how the run ended and what it measured.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from krrood.probabilistic_models.seed_sequence import ComparableSeedSequence
 
@@ -16,6 +16,7 @@ from experiments.causal_structure_learning.learners import (
 )
 from experiments.causal_structure_learning.networks import BayesianNetworkName
 from experiments.causal_structure_learning.metrics import (
+    AdjustmentDistances,
     GraphScores,
     IdentificationShares,
     InterventionalErrors,
@@ -24,6 +25,8 @@ from enum import StrEnum
 
 from krrood.probabilistic_models.causal_structure.exceptions import (
     EquivalenceClassTooLarge,
+    InconsistentGraph,
+    LearnedGraphViolatesEdgeConstraints,
 )
 
 from experiments.experiment_definitions import ExperimentResult, RunStatus
@@ -39,6 +42,19 @@ class RefusalReason(StrEnum):
     EQUIVALENCE_CLASS_TOO_LARGE = EquivalenceClassTooLarge.__name__
     """
     The learned graph stands for more directed graphs than identification enumerates.
+    """
+
+    LEARNED_GRAPH_VIOLATES_EDGE_CONSTRAINTS = (
+        LearnedGraphViolatesEdgeConstraints.__name__
+    )
+    """
+    The graph the learner's search found breaks the required or forbidden edges.
+    """
+
+    INCONSISTENT_GRAPH = InconsistentGraph.__name__
+    """
+    A graph the learner relies on stands for no directed acyclic graph, as a graph
+    learned from finitely many rows may.
     """
 
     @classmethod
@@ -84,6 +100,29 @@ class StructureRun(ExperimentResult):
     expected_parent_count: float
     """
     How many parents a node of the true graph has on average.
+    """
+
+    regime_count: int
+    """
+    How many regimes the rows were drawn from.
+    """
+
+    deterministic_count: int = 0
+    """
+    How many observed nodes are functions of their parents without noise.
+    """
+
+    column_order_seed_sequence: ComparableSeedSequence | None = None
+    """
+    The seed sequence of the order the learner was handed the columns in; ``None`` for
+    the order of their names.
+    """
+
+    self_incompatibility: float | None = None
+    """
+    The mean structural Hamming distance between the graphs the learner learned over
+    subsets of half the variables and its graph projected onto them; ``None`` where it
+    was not measured.
     """
 
     network: BayesianNetworkName | None
@@ -146,4 +185,11 @@ class StructureRun(ExperimentResult):
     interventional: InterventionalErrors
     """
     How far the effects estimated with its adjustment sets are from the truth.
+    """
+
+    adjustment_distances: AdjustmentDistances = field(
+        default_factory=AdjustmentDistances.absent
+    )
+    """
+    How many effects the learned graph infers wrongly by each adjustment strategy.
     """

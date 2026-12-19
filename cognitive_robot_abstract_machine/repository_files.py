@@ -21,19 +21,26 @@ class RepositoryFile(PathEnumeration):
     The code owners of each part of the repository.
     """
 
-    LABELER_CONFIGURATION = Path(".github") / "labeler.yml"
+    FRAMEWORK_LABELS = Path(".github") / "framework_labels.toml"
     """
-    The labels set automatically on a pull request from the files it changes.
+    The framework labels a pull request can carry, and the files of each framework.
     """
 
-    API_BREAK_CHECK_WORKFLOW = Path(".github") / "workflows" / "pr_api_break_check.yml"
+    LABEL_WORKFLOW = Path(".github") / "workflows" / "pr_label.yml"
     """
-    The workflow that finds the public signatures a pull request breaks.
+    The workflow that sets the framework labels of a pull request.
     """
 
     CONTINUOUS_INTEGRATION_JOBS = Path(".github") / "continuous_integration_jobs.toml"
     """
     The CI jobs that run the tests of several libraries together.
+    """
+
+    SEMANTIC_ANNOTATION_GUIDE = (
+        Path("semantic_digital_twin") / "doc" / "semantic_annotation.md"
+    )
+    """
+    What a semantic annotation is and how to design one.
     """
 
     PYPROJECT = Path("pyproject.toml")

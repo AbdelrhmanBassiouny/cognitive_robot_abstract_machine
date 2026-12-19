@@ -44,7 +44,7 @@ class MountFrame(NamedFrame):
 # %% frames fixed on another frame
 
 
-@dataclass(eq=False)
+@dataclass(eq=False, kw_only=True)
 class MountedFrame(NamedFrame):
     """
     A Cartesian frame fixed on another frame, so it expresses values given in itself, in
@@ -59,7 +59,7 @@ class MountedFrame(NamedFrame):
 
     def __post_init__(self):
         self.mount_T_self = self.mount_T_self.copy_with_new_reference_frames(
-            self.mount_T_self.reference_frame, self
+            new_reference_frame=self.mount_T_self.reference_frame, new_child_frame=self
         )
 
     @property

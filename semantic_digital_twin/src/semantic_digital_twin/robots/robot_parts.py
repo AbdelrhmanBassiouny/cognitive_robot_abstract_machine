@@ -12,6 +12,7 @@ from abc import ABC, abstractmethod
 from collections import defaultdict
 from copy import deepcopy
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing_extensions import (
     TYPE_CHECKING,
     Any,
@@ -34,6 +35,7 @@ from krrood.entity_query_language.factories import a, contains, entity, variable
 from krrood.patterns.classproperty import classproperty
 from krrood.patterns.subclass_safe_generic import SubClassSafeGeneric
 from krrood.utils import get_generic_type_parameters
+from semantic_digital_twin.adapters.srdf import CollisionSRDF
 from semantic_digital_twin.datastructures.camera_model import (
     CameraModel,
     CameraModality,
@@ -1317,8 +1319,8 @@ class MobileBase(
         )
         reference_T_heading = heading_3_dimensional.to_coordinate_change()
         return HomogeneousTransformationMatrix3Dimensional.from_point_rotation_matrix(
-            reference_T_heading.position,
-            reference_T_heading.rotation @ self.base_R_front.inverse(),
+            point=reference_T_heading.position,
+            rotation_matrix=reference_T_heading.rotation @ self.base_R_front.inverse(),
             reference_frame=heading.reference_frame,
         ).pose
 
@@ -1484,6 +1486,26 @@ class AbstractRobot(Agent, HasRobotParts, ABC):
         """
         return False
 
+    @classproperty
+    def collision_srdf_file(cls) -> Path | None:
+        """
+        :return: The SRDF file holding the collision configuration of this robot, such
+            as its self-collision matrix and the collision spheres its links are given
+            when it is created, or None if none is saved for it.
+        """
+        return None
+
+    def _setup_collision_spheres(self) -> None:
+        """
+        Give the links of this robot the collision spheres its
+        :attr:`collision_srdf_file` saves for them.
+        """
+        if self.collision_srdf_file is None:
+            return
+        CollisionSRDF(srdf_file=self.collision_srdf_file).load_collision_spheres(
+            bodies=self.bodies
+        )
+
     @classmethod
     def from_description(cls) -> Self:
         """
@@ -1549,6 +1571,7 @@ class AbstractRobot(Agent, HasRobotParts, ABC):
                 )
                 robot_part._setup_servos()
                 robot_part._setup_contact_surfaces()
+            self._setup_collision_spheres()
             self._setup_collision_rules()
             self._setup_velocity_limits()
             return self

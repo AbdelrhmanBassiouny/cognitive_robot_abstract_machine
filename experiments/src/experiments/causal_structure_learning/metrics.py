@@ -26,6 +26,7 @@ from krrood.probabilistic_models.causal_structure.domain_causal_knowledge import
     DomainCausalKnowledge,
 )
 from krrood.probabilistic_models.causal_structure.graph import (
+    CausalGraph,
     EdgeMarkedGraph,
     GraphNode,
 )
@@ -50,6 +51,11 @@ from krrood.probabilistic_models.probabilistic_circuit.causal.causal_circuit imp
     MarginalDeterminismTreeNode,
 )
 
+from experiments.causal_structure_learning.adjustment_distance import (
+    AdjustmentIdentificationDistance,
+    IdentificationStrategy,
+)
+from experiments.causal_structure_learning.learners import BenchmarkLearner
 from experiments.causal_structure_learning.structural_causal_models import (
     StructuralCausalModel,
 )
@@ -89,8 +95,9 @@ class GraphScores(ExperimentResult):
     structural_hamming_distance: int | None
     """
     How many pairs of nodes show other marks than in the true graph of the learned
-    graph's class :cite:p:`tsamardinos2006max`, a reversed edge counting once; ``None``
-    where that class has no true graph.
+    graph's class, or in the true graph itself where the learner identifies it
+    :cite:p:`tsamardinos2006max`, a reversed edge counting once; ``None`` where that
+    class has no true graph.
     """
 
     @classmethod
@@ -98,20 +105,31 @@ class GraphScores(ExperimentResult):
         cls,
         *,
         learned: EdgeMarkedGraph,
+        learner: BenchmarkLearner,
         truth: GraphTruth,
         knowledge: DomainCausalKnowledge,
     ) -> GraphScores:
         """
         :param learned: The learned graph over the observed nodes.
+        :param learner: What learned it.
         :param truth: The truth of the dataset it was learned from.
         :param knowledge: What its learner was told in advance.
-        :return: Its scores.
+        :return: Its scores over the truth's scored nodes.
         """
-        learned_graph = learned.to_causal_learn_graph()
-        maximal = truth.maximal_ancestral_graph.to_causal_learn_graph()
+        scored_names = [node.name for node in truth.scored_nodes]
+        learned_graph = learned.induced_subgraph(
+            names=scored_names
+        ).to_causal_learn_graph()
+        maximal = truth.maximal_ancestral_graph.induced_subgraph(
+            names=scored_names
+        ).to_causal_learn_graph()
         adjacencies = AdjacencyConfusion(maximal, learned_graph)
         arrowheads = ArrowConfusion(maximal, learned_graph)
-        target = truth.graph_in_class_of(learned=learned, knowledge=knowledge)
+        target = (
+            truth.observed_graph
+            if learner.identifies_the_graph_itself
+            else truth.graph_in_class_of(learned=learned, knowledge=knowledge)
+        )
         return cls(
             adjacency_precision=cls.share(
                 hits=adjacencies.get_adj_tp(),
@@ -130,7 +148,10 @@ class GraphScores(ExperimentResult):
             structural_hamming_distance=(
                 None
                 if target is None
-                else SHD(target.to_causal_learn_graph(), learned_graph).get_shd()
+                else SHD(
+                    target.induced_subgraph(names=scored_names).to_causal_learn_graph(),
+                    learned_graph,
+                ).get_shd()
             ),
         )
 
@@ -155,6 +176,75 @@ class GraphScores(ExperimentResult):
         if hits + misses == 0:
             return None
         return float(hits / (hits + misses))
+
+
+# %% adjustment identification distances
+
+
+@dataclass(kw_only=True)
+class AdjustmentDistances(ExperimentResult):
+    """
+    The adjustment identification distances of a learned graph from the true graph
+    :cite:p:`henckel2024adjustment`, one per strategy: the share of ordered pairs of
+    nodes whose effect the learned graph infers wrongly.
+    """
+
+    parent_adjustment_distance: float | None
+    """
+    The share where the learned graph adjusts for the cause's parents; ``None`` for a
+    graph of another kind than a causal graph, or a truth with hidden nodes or a
+    context.
+    """
+
+    ancestor_adjustment_distance: float | None
+    """
+    The share where the learned graph adjusts for the cause's ancestors.
+    """
+
+    optimal_adjustment_distance: float | None
+    """
+    The share where the learned graph adjusts for the optimal set.
+    """
+
+    @classmethod
+    def between(
+        cls, *, learned: EdgeMarkedGraph, truth: GraphTruth
+    ) -> AdjustmentDistances:
+        """
+        :param learned: The learned graph.
+        :param truth: The truth of the dataset it was learned from.
+        :return: The distances, absent for a graph of another kind than a causal graph,
+            or a truth with hidden nodes or a context.
+        """
+        if (
+            not isinstance(learned, CausalGraph)
+            or truth.observed_graph is None
+            or truth.context_name is not None
+        ):
+            return cls.absent()
+        distance = AdjustmentIdentificationDistance(truth=truth)
+        return cls(
+            parent_adjustment_distance=distance.distance(
+                learned=learned, strategy=IdentificationStrategy.PARENT
+            ),
+            ancestor_adjustment_distance=distance.distance(
+                learned=learned, strategy=IdentificationStrategy.ANCESTOR
+            ),
+            optimal_adjustment_distance=distance.distance(
+                learned=learned, strategy=IdentificationStrategy.OPTIMAL
+            ),
+        )
+
+    @classmethod
+    def absent(cls) -> AdjustmentDistances:
+        """
+        :return: The distances of a run that measured none.
+        """
+        return cls(
+            parent_adjustment_distance=None,
+            ancestor_adjustment_distance=None,
+            optimal_adjustment_distance=None,
+        )
 
 
 # %% identified effects against the true graph
@@ -464,19 +554,21 @@ class InterventionalEstimator:
             method=JointProbabilityTree(
                 minimum_samples_per_leaf=self.minimum_samples_per_leaf
             ),
-        ).fit(rows[columns], annotated_variables)
+        ).fit(data=rows[columns], variables=annotated_variables)
         causal_circuit = CausalCircuit.from_probabilistic_circuit(
-            circuit,
-            MarginalDeterminismTreeNode.from_variable_order(causes),
-            causes,
-            [variable_of[effect]],
+            circuit=circuit,
+            marginal_determinism_tree=MarginalDeterminismTreeNode.from_variable_order(
+                causal_variables=causes
+            ),
+            causal_variables=causes,
+            effect_variables=[variable_of[effect]],
         )
         return [
             self.table_of(
                 interventional=causal_circuit.backdoor_adjustment(
-                    variable_of[cause],
-                    variable_of[effect],
-                    [variable_of[name] for name in adjustment],
+                    cause_variable=variable_of[cause],
+                    effect_variable=variable_of[effect],
+                    adjustment_variables=[variable_of[name] for name in adjustment],
                 ),
                 cause=variable_of[cause],
                 effect=variable_of[effect],
@@ -506,8 +598,10 @@ class InterventionalEstimator:
         [outcome_effect] = ConditionParameters(
             condition=outcome.effect == 0
         ).variables.values()
-        circuit = interventional.marginal([cause, effect])
-        circuit.update_variables({cause: outcome_cause, effect: outcome_effect})
+        circuit = interventional.marginal(variables=[cause, effect])
+        circuit.update_variables(
+            new_variables={cause: outcome_cause, effect: outcome_effect}
+        )
         backend = ProbabilisticBackend(
             model_registry=DictRegistry(models={InterventionalOutcome: circuit})
         )

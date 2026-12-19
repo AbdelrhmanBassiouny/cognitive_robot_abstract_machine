@@ -311,7 +311,7 @@ def test_constrain_to_free_space_adds_a_where_condition(table_world: World):
         world=table_world, search_space=search_space
     )
 
-    query = a(Point3Dimensional)(x=..., y=..., z=..., reference_frame=None)
+    query = a(Point3Dimensional)(reference_frame=None)
 
     condition = graph_of_convex_sets.constrain_to_free_space(
         variable=query._get_expression_()
@@ -456,7 +456,13 @@ def test_from_world_with_rotated_box():
         rotated_box_body = Body(name=PrefixedName(name="box_two"))
         rotated_box_body_pose = (
             HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
-                2, 0, 0, 0, np.pi / 4, np.pi / 4, reference_frame=root_body
+                x=2,
+                y=0,
+                z=0,
+                roll=0,
+                pitch=np.pi / 4,
+                yaw=np.pi / 4,
+                reference_frame=root_body,
             )
         )
         world.add_connection(
@@ -582,6 +588,56 @@ def test_path_from_to_prefers_shorter_distance_over_fewer_hops():
     assert total_length < 30
 
 
+# %% boxes apart by a rounding error
+
+
+def graph_of_two_unit_boxes(
+    *, second_box_min_x: float
+) -> VolumetricGraphOfBoundingBoxes:
+    """
+    The connected graph of a unit box at the origin and a unit box from
+    ``second_box_min_x`` along x.
+    """
+    world = World()
+    with world.modify_world():
+        world.add_kinematic_structure_entity(kinematic_structure_entity=Body())
+    graph_of_convex_sets = VolumetricGraphOfBoundingBoxes(world=world)
+    origin = world.root.global_pose
+    for min_x in (0, second_box_min_x):
+        graph_of_convex_sets.add_node(
+            box=VolumetricBoundingBox(
+                min_x=min_x,
+                min_y=0,
+                min_z=0,
+                max_x=min_x + 1,
+                max_y=1,
+                max_z=1,
+                origin=origin,
+            )
+        )
+    graph_of_convex_sets.calculate_connectivity()
+    return graph_of_convex_sets
+
+
+def test_boxes_apart_by_a_rounding_error_are_connected():
+    """
+    Boxes whose shared face was computed along different paths miss each other by a
+    rounding error; they are still neighbours.
+    """
+    graph_of_convex_sets = graph_of_two_unit_boxes(
+        second_box_min_x=float(np.nextafter(1.0, 2.0))
+    )
+    assert len(graph_of_convex_sets.graph.edge_list()) == 1
+
+
+def test_boxes_apart_by_a_real_gap_are_not_connected():
+    """
+    Boxes with a gap between them, however narrow, are not neighbours.
+    """
+    graph_of_convex_sets = graph_of_two_unit_boxes(second_box_min_x=1.0005)
+    assert len(graph_of_convex_sets.graph.edge_list()) == 0
+
+
 def test_path_from_to_shortcuts_redundant_waypoints():
     """
     Waypoints that a straight line can bypass without leaving free space must be dropped
@@ -689,7 +745,7 @@ def _floor_with_an_obstacle_standing_on_it() -> Floor:
                 parent=world.root,
                 child=obstacle,
                 parent_T_connection_expression=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
-                    0.0, 0.0, 0.5, reference_frame=world.root
+                    x=0.0, y=0.0, z=0.5, reference_frame=world.root
                 ),
             )
         )
@@ -849,7 +905,7 @@ def test_path_from_to_answers_every_waypoint_in_the_search_spaces_frame():
             world=world,
             scale=Scale(x=6, y=6, z=0.01),
             world_root_T_self=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
-                10.0, 0.0, 0.0, reference_frame=world.root
+                x=10.0, y=0.0, z=0.0, reference_frame=world.root
             ),
         )
         wall = Body(name=PrefixedName(name="wall"))
@@ -859,7 +915,7 @@ def test_path_from_to_answers_every_waypoint_in_the_search_spaces_frame():
                 parent=world.root,
                 child=wall,
                 parent_T_connection_expression=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
-                    10.0, 0.0, 0.5, reference_frame=world.root
+                    x=10.0, y=0.0, z=0.5, reference_frame=world.root
                 ),
             )
         )

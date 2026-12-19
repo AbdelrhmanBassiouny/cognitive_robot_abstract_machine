@@ -53,7 +53,7 @@ from cramph.composites import Sequence
 from cramph.node import StatechartNode
 
 
-@dataclass
+@dataclass(kw_only=True)
 class Sage10kAbstractDemoHSRB:
     """
     Base class for all Sage10k demos with the HSRB robot.
@@ -107,7 +107,9 @@ class Sage10kAbstractDemoHSRB:
             )
         )
 
-        self.remove_rooted_annotations(obstacles_of_main_entrance.evaluate())
+        self.remove_rooted_annotations(
+            semantic_annotations=obstacles_of_main_entrance.evaluate()
+        )
 
     @cached_property
     def robot(self) -> HSRB:
@@ -125,7 +127,9 @@ class Sage10kAbstractDemoHSRB:
         """
         return self.robot.all_arms[0]
 
-    def remove_rooted_annotations(self, semantic_annotations: Iterable[HasRootBody]):
+    def remove_rooted_annotations(
+        self, *, semantic_annotations: Iterable[HasRootBody]
+    ) -> None:
         """
         Remove the given semantic annotations and their root bodies from the world.
         Updated self.world `in-place`.
@@ -141,6 +145,9 @@ class Sage10kAbstractDemoHSRB:
 
     @property
     def robot_starting_pose(self) -> Pose3Dimensional:
+        """
+        The pose the robot starts the demo from.
+        """
         raise NotImplementedError
 
     @cached_property
@@ -172,7 +179,7 @@ class Sage10kAbstractDemoHSRB:
         raise NotImplementedError
 
 
-@dataclass
+@dataclass(kw_only=True)
 class Sage10kGymDemo(Sage10kAbstractDemoHSRB):
     """
     Collect a bottle from the bench and put it in the bin.
@@ -182,6 +189,9 @@ class Sage10kGymDemo(Sage10kAbstractDemoHSRB):
 
     @property
     def robot_starting_pose(self) -> Pose3Dimensional:
+        """
+        The pose the robot starts the demo from.
+        """
         return Pose3Dimensional.from_xyz_rpy(
             x=3, y=-7, z=0, reference_frame=self.world.root
         )
@@ -201,8 +211,11 @@ class Sage10kGymDemo(Sage10kAbstractDemoHSRB):
 
     @property
     def place_pose(self) -> Pose3Dimensional:
+        """
+        The pose at which the demo places the object.
+        """
         return Pose3Dimensional.from_xyz_rpy(
-            -0.15, 4.55, 0.865, yaw=np.pi / 2, reference_frame=self.world.root
+            x=-0.15, y=4.55, z=0.865, yaw=np.pi / 2, reference_frame=self.world.root
         )
 
     @property
@@ -281,7 +294,7 @@ class Sage10kGymDemo(Sage10kAbstractDemoHSRB):
         return plan
 
 
-@dataclass
+@dataclass(kw_only=True)
 class Sage10kTVStudioDemo(Sage10kAbstractDemoHSRB):
     """
     Get the book from the table and present it to the audience.
@@ -291,6 +304,9 @@ class Sage10kTVStudioDemo(Sage10kAbstractDemoHSRB):
 
     @property
     def robot_starting_pose(self) -> Pose3Dimensional:
+        """
+        The pose the robot starts the demo from.
+        """
         return Pose3Dimensional.from_xyz_rpy(
             x=12.5, y=3, z=0, reference_frame=self.world.root
         )
@@ -360,7 +376,7 @@ class Sage10kTVStudioDemo(Sage10kAbstractDemoHSRB):
         return Sequence(nodes=[open_door, mpa, present_book])
 
 
-@dataclass
+@dataclass(kw_only=True)
 class Sage10kCraftsmanLobbyDemo(Sage10kAbstractDemoHSRB):
     """
     Put something to read next to the clean couch.
@@ -370,6 +386,9 @@ class Sage10kCraftsmanLobbyDemo(Sage10kAbstractDemoHSRB):
 
     @property
     def robot_starting_pose(self) -> Pose3Dimensional:
+        """
+        The pose the robot starts the demo from.
+        """
         return Pose3Dimensional.from_xyz_rpy(
             x=14, y=6, z=0, reference_frame=self.world.root
         )
@@ -453,7 +472,7 @@ class Sage10kCraftsmanLobbyDemo(Sage10kAbstractDemoHSRB):
         return Sequence(nodes=[open_door, mpu, mpp])
 
 
-@dataclass
+@dataclass(kw_only=True)
 class Sage10kTropicalWarehouse(Sage10kAbstractDemoHSRB):
     """
     Fetch me a cup from the warehouse.
@@ -463,6 +482,9 @@ class Sage10kTropicalWarehouse(Sage10kAbstractDemoHSRB):
 
     @property
     def robot_starting_pose(self) -> Pose3Dimensional:
+        """
+        The pose the robot starts the demo from.
+        """
         return Pose3Dimensional.from_xyz_rpy(
             x=14, y=4.5, z=0, reference_frame=self.world.root
         )
@@ -539,7 +561,7 @@ class Sage10kTropicalWarehouse(Sage10kAbstractDemoHSRB):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class Sage10kVaporwave(Sage10kAbstractDemoHSRB):
     """
     Fetch me a cup from the warehouse.
@@ -549,6 +571,9 @@ class Sage10kVaporwave(Sage10kAbstractDemoHSRB):
 
     @property
     def robot_starting_pose(self) -> Pose3Dimensional:
+        """
+        The pose the robot starts the demo from.
+        """
         return Pose3Dimensional.from_xyz_rpy(
             x=4.4, y=10, z=0, reference_frame=self.world.root
         )
@@ -622,7 +647,7 @@ class Sage10kVaporwave(Sage10kAbstractDemoHSRB):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class Sage10kEclecticResidence(Sage10kAbstractDemoHSRB):
     """
     Fetch me a cup from the warehouse.
@@ -632,6 +657,9 @@ class Sage10kEclecticResidence(Sage10kAbstractDemoHSRB):
 
     @property
     def robot_starting_pose(self) -> Pose3Dimensional:
+        """
+        The pose the robot starts the demo from.
+        """
         return Pose3Dimensional.from_xyz_rpy(
             x=1.5, y=8, z=0, yaw=np.pi / 2, reference_frame=self.world.root
         )
@@ -716,7 +744,7 @@ class Sage10kEclecticResidence(Sage10kAbstractDemoHSRB):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class Sage10kSouthwesternStoreDemo(Sage10kAbstractDemoHSRB):
     """
     Moves an object from one place to another in the southwestern store scene.
@@ -798,7 +826,10 @@ class Sage10kSouthwesternStoreDemo(Sage10kAbstractDemoHSRB):
 
     @property
     def robot_starting_pose(self):
-        return Pose3Dimensional.from_xyz_rpy(3.8, 6.5)
+        """
+        The pose the robot starts the demo from.
+        """
+        return Pose3Dimensional.from_xyz_rpy(x=3.8, y=6.5)
 
     @property
     def pickup_navigation_pose(self) -> Pose2Dimensional:
@@ -811,8 +842,11 @@ class Sage10kSouthwesternStoreDemo(Sage10kAbstractDemoHSRB):
 
     @property
     def place_pose(self) -> Pose3Dimensional:
+        """
+        The pose at which the demo places the object.
+        """
         return Pose3Dimensional.from_xyz_rpy(
-            4.41, 4.46, z=0.368, reference_frame=self.world.root
+            x=4.41, y=4.46, z=0.368, reference_frame=self.world.root
         )
 
     @property
@@ -835,7 +869,10 @@ class Sage10kSouthwesternStoreDemo(Sage10kAbstractDemoHSRB):
         ).first()
         return main_entrance
 
-    def preprocess_world(self):
+    def preprocess_world(self) -> None:
+        """
+        Also remove the benches, see :meth:`Sage10kAbstractDemoHSRB.preprocess_world`.
+        """
         super().preprocess_world()
         v = variable(
             NaturalLanguageWithTypeDescription,
@@ -850,11 +887,13 @@ class Sage10kSouthwesternStoreDemo(Sage10kAbstractDemoHSRB):
             )
         )
         benches = an(entity(v).where(contains(v.type_description, "bench")))
-        self.remove_rooted_annotations(obstacles_of_main_entrance.evaluate())
-        self.remove_rooted_annotations(benches.evaluate())
+        self.remove_rooted_annotations(
+            semantic_annotations=obstacles_of_main_entrance.evaluate()
+        )
+        self.remove_rooted_annotations(semantic_annotations=benches.evaluate())
 
 
-@dataclass
+@dataclass(kw_only=True)
 class Sage10kBrutalistStoreDemo(Sage10kAbstractDemoHSRB):
     """
     Moves an object from one place to another in the brutalist store scene.
@@ -930,7 +969,10 @@ class Sage10kBrutalistStoreDemo(Sage10kAbstractDemoHSRB):
 
     @property
     def robot_starting_pose(self):
-        return Pose3Dimensional.from_xyz_rpy(18.5, 8)
+        """
+        The pose the robot starts the demo from.
+        """
+        return Pose3Dimensional.from_xyz_rpy(x=18.5, y=8)
 
     @property
     def pickup_navigation_pose(self) -> Pose2Dimensional:
@@ -943,8 +985,11 @@ class Sage10kBrutalistStoreDemo(Sage10kAbstractDemoHSRB):
 
     @property
     def place_pose(self) -> Pose3Dimensional:
+        """
+        The pose at which the demo places the object.
+        """
         return Pose3Dimensional.from_xyz_rpy(
-            0.32, 5.81, 0.588, yaw=np.pi / 2, reference_frame=self.world.root
+            x=0.32, y=5.81, z=0.588, yaw=np.pi / 2, reference_frame=self.world.root
         )
 
     @property
@@ -970,7 +1015,7 @@ class Sage10kBrutalistStoreDemo(Sage10kAbstractDemoHSRB):
         return main_entrance
 
 
-@dataclass
+@dataclass(kw_only=True)
 class Sage10kAmericanBuffetDemo(Sage10kAbstractDemoHSRB):
     """
     Moves an object from one place to another in the American buffet restaurant scene.
@@ -1012,8 +1057,11 @@ class Sage10kAmericanBuffetDemo(Sage10kAbstractDemoHSRB):
 
     @property
     def robot_starting_pose(self):
+        """
+        The pose the robot starts the demo from.
+        """
         return Pose3Dimensional.from_xyz_rpy(
-            5.45, 13.00, reference_frame=self.world.root
+            x=5.45, y=13.00, reference_frame=self.world.root
         )
 
     @property
@@ -1066,8 +1114,11 @@ class Sage10kAmericanBuffetDemo(Sage10kAbstractDemoHSRB):
 
     @property
     def place_pose(self) -> Pose3Dimensional:
+        """
+        The pose at which the demo places the object.
+        """
         return Pose3Dimensional.from_xyz_rpy(
-            7.61, 0.997, 0.6, yaw=np.pi / 2, reference_frame=self.world.root
+            x=7.61, y=0.997, z=0.6, yaw=np.pi / 2, reference_frame=self.world.root
         )
 
     @property

@@ -43,7 +43,7 @@ from semantic_digital_twin.predefined_maps.kitchen_environment import (
     KitchenEnvironment,
 )
 from semantic_digital_twin.world_source import WorldSource
-from krrood.ormatic.data_access_objects.helper import to_dao
+from krrood.ormatic.data_access_objects.helper import to_data_access_object
 
 from .test_adapters.test_mjcf import VISUAL_ONLY_GEOM_SCENE
 from .test_adapters.test_urdf import VISUAL_ONLY_LINK_URDF
@@ -111,7 +111,11 @@ from semantic_digital_twin.world_description.connection_properties import JointD
 from semantic_digital_twin.world_description.degree_of_freedom import (
     DegreeOfFreedomLimits,
 )
-from semantic_digital_twin.world_description.geometry import Color, Scale, Box
+from semantic_digital_twin.world_description.geometry import (
+    Scale,
+    Box,
+)
+from krrood_image.color import Color
 from semantic_digital_twin.world_description.inertial_properties import Inertial
 from semantic_digital_twin.world_description.shape_collection import ShapeCollection
 from semantic_digital_twin.world_description.world_entity import (
@@ -1187,7 +1191,9 @@ def test_a_robot_specification_survives_orm_round_trip():
         localization_connection_type=Connection6DoF,
     )
 
-    reconstructed = to_dao(specification).from_dao()
+    reconstructed = to_data_access_object(
+        source_object=specification
+    ).from_data_access_object()
 
     assert (
         reconstructed.localization_connection_type
@@ -1716,7 +1722,11 @@ def test_connection_T_child_survives_orm_round_trip(empty_world):
         ),
     )
 
-    door = to_dao(specification).from_dao().spawn(world=empty_world)
+    door = (
+        to_data_access_object(source_object=specification)
+        .from_data_access_object()
+        .spawn(world=empty_world)
+    )
 
     np.testing.assert_allclose(
         door.root.parent_connection.connection_T_child_expression.to_np(),
@@ -2517,7 +2527,9 @@ def _door_on_hinge(world: World, name: str) -> Door:
         name=name,
         root_specification=Door.get_default_root_kinematic_structure_entity_specification(),
         parent_connection_specification=ScrewAxisConnectionSpecification(
-            screw_axis=ScrewAxisConnection.create_revolute_screw_axis(axis=Vector3Dimensional.Z()),
+            screw_axis=ScrewAxisConnection.create_revolute_screw_axis(
+                axis=Vector3Dimensional.Z()
+            ),
             connection_T_child=_hinge_T_door(),
         ),
     ).spawn(world=world)
@@ -2626,7 +2638,7 @@ def test_entry_way_is_coextensive_with_the_door_leaf(empty_world):
 def test_entry_way_geometry_is_translucent_white(empty_world):
     with empty_world.modify_world():
         door = Door.create_with_new_body_in_world(name="door", world=empty_world)
-    assert door.entry_way.root.area[0].color == Color.from_rgba(
+    assert door.entry_way.root.area[0].color == Color.from_red_green_blue(
         red=1.0, green=1.0, blue=1.0, opacity=0.2
     )
 
@@ -2758,14 +2770,18 @@ def _drawer_specification_with_handle() -> SemanticAnnotationWithRootSpecificati
 def test_part_bindings_survive_orm_round_trip():
     # The parts a specification declares are part of what is persisted: the annotation
     # type and the part-whole fields the parts were bound to come back unchanged.
-    reconstructed = to_dao(_drawer_specification_with_handle()).from_dao()
+    reconstructed = to_data_access_object(
+        source_object=_drawer_specification_with_handle()
+    ).from_data_access_object()
 
     assert reconstructed.semantic_annotation_type is Drawer
     assert [binding.field_name for binding in reconstructed.part_bindings] == ["handle"]
 
 
 def test_annotation_specification_survives_orm_round_trip(empty_world):
-    reconstructed = to_dao(_drawer_specification_with_handle()).from_dao()
+    reconstructed = to_data_access_object(
+        source_object=_drawer_specification_with_handle()
+    ).from_data_access_object()
 
     drawer = reconstructed.spawn(world=empty_world)
     assert isinstance(drawer, Drawer)

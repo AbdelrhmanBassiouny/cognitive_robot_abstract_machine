@@ -10,7 +10,7 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
-from krrood.ormatic.data_access_objects.helper import to_dao
+from krrood.ormatic.data_access_objects.helper import to_data_access_object
 from semantic_digital_twin.datastructures.camera_rendering import (
     BodyColorAssignment,
     RenderedColorFrame,
@@ -21,7 +21,7 @@ from semantic_digital_twin.datastructures.camera_model import PinholeCameraModel
 from semantic_digital_twin.datastructures.camera_resolution import CameraResolution
 from semantic_digital_twin.datastructures.field_of_view import FieldOfView
 from semantic_digital_twin.datastructures.prefixed_name import PrefixedName
-from semantic_digital_twin.world_description.geometry import Color
+from krrood_image.color import Color, NamedColor
 from semantic_digital_twin.world_description.world_entity import Body
 
 # %% Frame persistence
@@ -37,12 +37,12 @@ def test_segmentation_depth_frame_database_roundtrip(
         segmentation=np.array([[1, -1], [2, 1]], dtype=np.int32),
         depth=np.array([[1.5, -1.0], [2.5, 1.0]], dtype=np.float32),
     )
-    stored = to_dao(frame)
+    stored = to_data_access_object(source_object=frame)
     with in_memory_session_maker() as session:
         session.add(stored)
         session.commit()
     with in_memory_session_maker() as session:
-        restored = session.scalar(select(type(stored))).from_dao()
+        restored = session.scalar(select(type(stored))).from_data_access_object()
     np.testing.assert_array_equal(restored.segmentation, frame.segmentation)
     np.testing.assert_array_equal(restored.depth, frame.depth)
     assert restored.segmentation.dtype == frame.segmentation.dtype
@@ -67,7 +67,7 @@ def test_rendered_frame_retains_body_color_assignments(
             ],
         ),
         BodyColorAssignment(
-            color=Color.BLUE(), bodies=[Body(name=PrefixedName(name="third"))]
+            color=NamedColor.BLUE.color, bodies=[Body(name=PrefixedName(name="third"))]
         ),
     ]
     color_image = np.zeros((2, 2, 3), dtype=np.uint8)
@@ -85,12 +85,12 @@ def test_rendered_frame_retains_body_color_assignments(
             ),
         )
     )
-    stored = to_dao(frame)
+    stored = to_data_access_object(source_object=frame)
     with in_memory_session_maker() as session:
         session.add(stored)
         session.commit()
     with in_memory_session_maker() as session:
-        restored = session.scalar(select(type(stored))).from_dao()
+        restored = session.scalar(select(type(stored))).from_data_access_object()
 
     assert len(restored.body_colors) == len(body_colors)
     for actual, expected in zip(restored.body_colors, body_colors, strict=True):

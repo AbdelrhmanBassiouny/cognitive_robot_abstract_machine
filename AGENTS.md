@@ -113,7 +113,7 @@
   - the current callers or consumers ("used by X and Y") - that goes stale and reads as exhaustive
   - justification of design decisions, comparison with rejected or hypothetical designs, or review and implementation history
   - type information - the type hints carry it
-- A docstring holds at most 4 lines of prose, field lists and literal blocks aside, and a comment block at most 3 lines (checked by `krrood check`)
+- A docstring holds at most 4 lines of prose, field lists, literal blocks and doctest examples aside, and a comment block at most 3 lines (checked by `krrood check`)
 - Comments are meaningful and DRY; remove comments that restate the code
 - Never leave code commented out; delete it (checked by `krrood check`)
 - Reference code with Sphinx roles (`:func:`, `:class:`, `:attr:`, `:meth:`), never with plain backticks, and use directives such as `.. note::` and `.. warning::` for notes and warnings
@@ -193,9 +193,15 @@
 - When you work in a fork, never push to the upstream repository - no branch, no tag, whatever the reason. Push only to the fork; work reaches upstream only through a pull request opened from the fork. Before any push, read the full, untruncated `git remote -v` output and confirm the target remote is the fork
 - Never comment on or modify pull requests on the upstream repository unless the user has explicitly allowed it - through existing personal notes or instructions, or by accepting when you ask
 
+# API breaks
+<!-- from APIBreaksRules in agent_rules.py -->
+- Before review is requested on a pull request that can break existing users - it removes or renames a public module, class, method, field or parameter, changes a signature incompatibly, changes the documented behaviour or return value of a public method, or changes an ORM schema or a serialized format:
+  - its description states what breaks and how users migrate
+  - tell the user to discuss the break with the code owners of the affected frameworks, listed in `.github/CODEOWNERS`, or in the Cramgineers channel
+
 # Cramph isolation
 <!-- from CramphIsolationRules in agent_rules.py -->
-- `cramph`, including its tests under `test/cramph_test`, imports only `krrood`, `krrood_synchronization` and `semantic_digital_twin` among the workspace packages - in particular not `giskardpy`, `coraplex`, `segmind`, `physics_simulators`, `robokudo` or `experiments`
+- `cramph`, including its tests under `test/cramph_test`, imports only `krrood`, the domain models under `domain_models` and `semantic_digital_twin` among the workspace packages - in particular not `giskardpy`, `coraplex`, `segmind`, `physics_simulators`, `robokudo` or `experiments`
 - ROS is a soft dependency of `cramph`: only a tool that needs it, such as the statechart inspector, imports ROS packages, and nothing else in `cramph` imports that tool
 - Generic statechart behaviour (life cycles, transition conditions, ticking, composite nodes, generic monitors, plotting) belongs in `cramph`; motion-specific behaviour (QP constraints, tasks, world and robot monitors) belongs in `giskardpy`, built on top of `cramph`
 
@@ -220,16 +226,15 @@
 
 # Pull request labels
 <!-- from PullRequestLabelsRules in agent_rules.py -->
-- Label every pull request you open with its kinds of change. Where you cannot set a label, because the repository lacks it or the pull request is opened through a link, name the labels to the user instead
-- On a pull request you do not open yourself - one you prepare for the developer to open, review, or are asked about - set no labels; suggest to its developer which labels to add and, for an `api-break`, what the rules below ask of it
-- Apply every kind-of-change label that describes a part of the change:
-  - `api-break`: the change can break code that already uses it - it removes or renames a public module, class, method, field or parameter, changes a signature incompatibly, changes the documented behaviour or return value of a public method, or changes an ORM schema or a serialized format
-  - `new-feature`: the change adds public API or user-visible behaviour without breaking existing users
-  - `bug-fix`: the change makes existing behaviour match its documented or intended contract
-  - `maintenance`: the change modifies code without changing its behaviour or API - refactoring, cleanup, dependency updates
-- Apply `api-break` whenever any part of the change breaks existing users, however small that part is
-- The workflow `.github/workflows/pr_api_break_check.yml` adds `api-break` when a public signature breaks; look for the breaks it cannot see: changed documented behaviour or return values, ORM schemas and serialized formats
-- Never set or suggest framework labels, `documentation` or `dev-tools`: the labeler sets them on every pull request from the files it changes, as `.github/labeler.yml` maps them
-- Before review is requested on an `api-break` pull request:
-  - its description states what breaks and how users migrate
-  - tell the user to discuss the break with the code owners of the affected frameworks, listed in `.github/CODEOWNERS`, or in the Cramgineers channel
+- Never set or suggest labels on a pull request: `.github/workflows/pr_label.yml` sets its framework labels on every push, from the frameworks whose files the change touches the most lines in, as `.github/framework_labels.toml` maps them. When it picks the wrong frameworks, fix that mapping
+
+# Semantic annotations
+<!-- from SemanticAnnotationsRules in agent_rules.py -->
+- Before adding or changing a semantic annotation, read `semantic_digital_twin/doc/semantic_annotation.md`
+- A semantic annotation is a typed claim about entities of the world that gives them a meaning without owning them: its fields are the kinematic structure entities it gives meaning to, the annotations it is made of, and qualities of what it describes that no entity holds - never state some caller needs alongside it
+- Not every annotation has a root; one that inherits `HasRootKinematicStructureEntity` does. Its root is the smallest part without which nothing is left to call by its name: a door's root is its door plane, never its handle. Such an annotation built on its root alone is valid, and every other part may be missing and added later
+- An annotation holds only behaviour that follows from what it means. Sampling, planning, collision geometry or simulation helpers are classes of their own that take the annotation, even when only one annotation needs them
+- A method that needs one optional part belongs on that part's annotation, not on the whole
+- Add an annotation only for a meaning no existing annotation or mixin expresses - never as a new name for an existing one, nor as a place for one caller's code
+- A capability of an annotation, such as having a handle, is a `Has...` or `Is...` mixin from the first annotation that has it, never a field declared on that annotation alone. Each mixin stands for one capability
+- The identity of an annotation is its type and its root, or its type and its entities where it has no root; no annotation type overrides the `__hash__` or `__eq__` it inherits

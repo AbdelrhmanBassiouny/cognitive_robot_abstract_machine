@@ -65,10 +65,10 @@ from semantic_digital_twin.world_description.geometry import (
     Cylinder,
     Scale,
     Shape,
-    Color,
     Mesh,
     Texture,
 )
+from krrood_image.color import Color
 from semantic_digital_twin.world_description.inertial_properties import (
     Inertial,
     InertiaTensor,
@@ -520,7 +520,10 @@ class MJCFParser(WorldModelParser):
         for i in range(len(size)):
             if numpy.isclose(size[i], 0.0):
                 size[i] = 100.0  # Handle infinite size
-        color = Color.from_list(color=mujoco_geom.rgba)
+        red, green, blue, opacity = mujoco_geom.rgba
+        color = Color.from_red_green_blue(
+            red=red, green=green, blue=blue, opacity=opacity
+        )
         match mujoco_geom.type:
             case mujoco.mjtGeom.mjGEOM_PLANE:
                 return Box(
@@ -600,7 +603,10 @@ class MJCFParser(WorldModelParser):
                     texture_name = mujoco_material.textures[1]
                     mujoco_texture: mujoco.MjsTexture = self.spec.texture(texture_name)
                     if mujoco_texture is None:
-                        color = Color.from_list(color=mujoco_material.rgba)
+                        red, green, blue, opacity = mujoco_material.rgba
+                        color = Color.from_red_green_blue(
+                            red=red, green=green, blue=blue, opacity=opacity
+                        )
                         return Mesh(
                             filename=filename,
                             origin=origin_transform,
@@ -976,6 +982,7 @@ class MJCFParser(WorldModelParser):
             dof = DegreeOfFreedom(
                 name=PrefixedName(name=tendon.name),
             )
+            red, green, blue, opacity = tendon.rgba
             self.world.add_degree_of_freedom(dof=dof)
             self.world.add_simulator_property(
                 simulator_property=MujocoTendon(
@@ -994,7 +1001,9 @@ class MJCFParser(WorldModelParser):
                     margin=tendon.margin,
                     material=tendon.material,
                     range=tendon.range.tolist(),
-                    rgba=Color.from_list(color=tendon.rgba),
+                    rgba=Color.from_red_green_blue(
+                        red=red, green=green, blue=blue, opacity=opacity
+                    ),
                     solver_impedance_friction=tendon.solimp_friction.tolist(),
                     solver_impedance_limit=tendon.solimp_limit.tolist(),
                     solver_reference_friction=tendon.solref_friction.tolist(),
