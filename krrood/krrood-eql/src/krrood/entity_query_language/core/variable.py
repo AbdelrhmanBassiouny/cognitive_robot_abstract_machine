@@ -377,6 +377,27 @@ class Variable(CanHaveDomainSource[T]):
 
 
 @dataclass(kw_only=True, eq=False, repr=False)
+class ElementVariable(Variable[T]):
+    """
+    A variable over the elements of the collection its domain expression holds, named
+    after that expression, so an attribute of an element is named by its path.
+    """
+
+    _domain_: HasSymbolicOperations
+    """
+    The expression holding the collection.
+    """
+
+    @property
+    def _name_(self) -> str:
+        """
+        Overrides :attr:`Variable._name_`: the name of the expression the elements are
+        read from.
+        """
+        return self._domain_._name_
+
+
+@dataclass(kw_only=True, eq=False, repr=False)
 class Literal(Variable[T]):
     """
     Literals are variables that do not necessarily have a type but they must have a

@@ -94,3 +94,57 @@ class LightRow:
     """
     The lights of the row, from left to right.
     """
+
+
+# %% lights in every kind of collection
+
+
+@dataclass(kw_only=True, eq=False)
+class DimmableLight(Light):
+    """
+    A light whose brightness can be changed.
+    """
+
+
+@dataclass(kw_only=True, eq=False)
+class LightStore:
+    """
+    A store that keeps its lights in several kinds of collections.
+    """
+
+    name: str
+    """
+    The name of the store.
+    """
+
+    light_set: set[Light] = field(default_factory=set)
+    """
+    The lights, without order.
+    """
+
+    light_list: list[Light] = field(default_factory=list)
+    """
+    The lights, in order.
+    """
+
+    optional_lights: set[Light] | None = None
+    """
+    The lights, if the store keeps any collection of them.
+    """
+
+    racks: list[LightRack] = field(default_factory=list)
+    """
+    The racks of the store, all holding the same lights.
+    """
+
+    labels: tuple[str, ...] = ()
+    """
+    What is written on the store.
+    """
+
+    @property
+    def lights(self) -> list[Light]:
+        """
+        The lights, in order, read from a property.
+        """
+        return self.light_list

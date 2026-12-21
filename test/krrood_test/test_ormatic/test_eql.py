@@ -13,7 +13,12 @@ from sqlalchemy.orm import aliased
 from sqlalchemy.dialects import postgresql
 
 from krrood.entity_query_language.exceptions import MultipleSolutionFound
-from ..dataset.example_classes import KRROODPosition, KRROODPose, NestedAction
+from ..dataset.example_classes import (
+    KRROODPosition,
+    KRROODPositions,
+    KRROODPose,
+    NestedAction,
+)
 from ..dataset.semantic_world_like_classes import (
     World,
     Body,
@@ -1820,6 +1825,17 @@ def test_match_with_limit_wrapped_in_entity_raises(
     query = an(entity(a(KRROODPosition)(x=0.0).limit(n=1)))
 
     with pytest.raises(UnsupportedNestedQueryError):
+        eql_to_sql(query, session)
+
+
+def test_pattern_of_an_element_of_a_collection_raises(session):
+    """
+    A pattern for some element of a collection is not translated: selecting from all
+    stored elements instead would select owners that do not hold a matching one.
+    """
+    query = a(KRROODPositions)(positions=a(KRROODPosition)(z=30.0))
+
+    with pytest.raises(UnsupportedQueryTypeError):
         eql_to_sql(query, session)
 
 

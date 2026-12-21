@@ -37,6 +37,49 @@ A field the pattern does not state takes any value: a selective backend finds ev
 instance with any value there, and a generative backend generates one, as its
 `unstated_field_treatment` says (see [Underspecified Queries](underspecified.md)).
 
+## Some element of a collection
+
+On a field declared to hold a collection, a single value or a nested pattern describes *some
+element* of it:
+
+```{code-cell} ipython3
+from dataclasses import dataclass, field
+from krrood.entity_query_language.factories import a, an
+
+@dataclass(kw_only=True, eq=False)
+class ExampleCourse:
+    name: str
+
+@dataclass(kw_only=True, eq=False)
+class ExampleStudent:
+    name: str
+    courses: list[ExampleCourse] = field(default_factory=list)
+
+logic, planning = ExampleCourse(name="Logic"), ExampleCourse(name="Planning")
+students = [
+    ExampleStudent(name="Alice", courses=[planning, logic]),
+    ExampleStudent(name="Bob", courses=[planning]),
+    ExampleStudent(name="Carol"),
+]
+
+takes_logic = an(ExampleStudent)(courses=logic).from_(domain=students)
+takes_planning = an(ExampleStudent)(courses=a(ExampleCourse)(name="Planning")).from_(domain=students)
+takes_any_course = an(ExampleStudent)(courses=a(ExampleCourse)).from_(domain=students)
+print([student.name for student in takes_logic.evaluate()])
+print([student.name for student in takes_planning.evaluate()])
+print([student.name for student in takes_any_course.evaluate()])
+```
+
+Each student is found once, however many courses match, and one with no courses, or `None`
+instead of a collection, is not found. A string is a single value.
+
+A collection still describes the whole field, and so does an expression whose values are
+collections or whose type is not known, such as `variable_from([...])` over plain values. Give
+such an expression a type, as in `variable(ExampleCourse, domain=[...])`, to describe an element.
+
+A pattern of some element is not translated to SQL: `eql_to_sql` raises
+`UnsupportedQueryTypeError`.
+
 ## Any number of elements with `...`
 
 `...` stands for elements of a list, tuple or set, or for the value of a field that holds

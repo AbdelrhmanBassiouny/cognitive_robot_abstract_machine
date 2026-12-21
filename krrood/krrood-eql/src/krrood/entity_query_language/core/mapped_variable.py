@@ -487,6 +487,16 @@ class CanBehaveLikeAVariable(
         """
         return DeclaredValueKind.UNDECLARED
 
+    @property
+    def _value_kind_(self) -> DeclaredValueKind:
+        """
+        What this expression evaluates to: :attr:`_declared_value_kind_`, or the kind of
+        :attr:`_type_` when nothing declares it, as for a property.
+        """
+        if self._declared_value_kind_ is not DeclaredValueKind.UNDECLARED:
+            return self._declared_value_kind_
+        return DeclaredValueKind.from_annotation(annotation=self._type_)
+
     def _get_mapped_variable_(
         self, *, type_: type[MappedVariable], **kwargs
     ) -> MappedVariable:

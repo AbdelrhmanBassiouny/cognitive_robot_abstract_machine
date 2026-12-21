@@ -20,7 +20,7 @@ from typing_extensions import (
     get_origin,
 )
 
-from krrood.class_diagrams.collection_kind import CollectionKind
+from krrood.class_diagrams.collection_kind import CollectionKind, DeclaredValueKind
 from krrood.entity_query_language.core.base_expressions import Bindings
 from krrood.entity_query_language.core.mapped_variable import CanBehaveLikeAVariable
 from krrood.entity_query_language.core.variable import Variable
@@ -33,10 +33,11 @@ from krrood.entity_query_language.operators.core_logical_operators import (
     chained_logic,
 )
 from krrood.entity_query_language.operators.logical_quantifiers import (
+    Exists,
     ExistsDistinctElements,
     QuantifiedElement,
 )
-from krrood.entity_query_language.predicate import Length
+from krrood.entity_query_language.predicate import HasType, Length
 from krrood.entity_query_language.query.match_expression import (
     AbstractMatchExpression,
 )
@@ -133,8 +134,9 @@ class StatedValue(ABC):
 @dataclass(kw_only=True)
 class SingleStatedValue(StatedValue):
     """
-    A value a pattern states for a field as a whole, such as a literal, a variable or a
-    nested pattern.
+    A single value a pattern states for a field, such as a literal, a variable or a
+    nested pattern: the value of the field, or, unless it is a collection itself, some
+    element of the collection the field holds.
     """
 
     value: Any
@@ -149,13 +151,53 @@ class SingleStatedValue(StatedValue):
     def resolve(
         self, *, match: Match, field_name: str, parent: AbstractMatchExpression
     ) -> ResolvedStatedValue:
+        states_an_element = (
+            self._can_be_an_element
+            and getattr(parent._variable_, field_name)._value_kind_
+            is DeclaredValueKind.COLLECTION
+        )
         attribute_match = match._match_attribute_(
-            parent=parent, attribute_name=field_name, assigned_value=self.value
+            parent=parent,
+            attribute_name=field_name,
+            assigned_value=self.value,
+            ranges_over_elements=states_an_element,
         )
+        conditions = list(attribute_match._conditions_)
+        if states_an_element:
+            conditions = [self._some_element_satisfies(element_match=attribute_match)]
         return ResolvedStatedValue(
-            attribute_matches=[attribute_match],
-            conditions=list(attribute_match._conditions_),
+            attribute_matches=[attribute_match], conditions=conditions
         )
+
+    @property
+    def _can_be_an_element(self) -> bool:
+        """
+        Whether the value stands for one element of a collection rather than for a whole
+        collection; ``None``, ``...`` and an expression of unknown type do not.
+        """
+        if self.value is None or self.is_left_open(value=self.value):
+            return False
+        if isinstance(self.value, AbstractMatchExpression):
+            return True
+        if isinstance(self.value, CanBehaveLikeAVariable):
+            return self.value._value_kind_ is DeclaredValueKind.SINGLE_VALUE
+        return (
+            DeclaredValueKind.from_annotation(annotation=type(self.value))
+            is DeclaredValueKind.SINGLE_VALUE
+        )
+
+    @staticmethod
+    def _some_element_satisfies(*, element_match: AttributeMatch) -> Exists:
+        """
+        :param element_match: The resolved match of an element of a collection.
+        :return: The condition that some element has what the match states, which for a
+            pattern stating nothing is only its type.
+        """
+        element = element_match.attribute
+        conditions = element_match._conditions_ or [
+            HasType(variable=element, types_=element_match.assigned_value._type_)
+        ]
+        return Exists(left=element, right=chained_logic(AND, *conditions))
 
     def construct_value(
         self, *, attribute_matches: list[AttributeMatch], bindings: Bindings
