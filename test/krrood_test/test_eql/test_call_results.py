@@ -9,6 +9,7 @@ import pytest
 
 from krrood.entity_query_language.factories import (
     an,
+    and_,
     contains,
     entity,
     inference,
@@ -19,6 +20,7 @@ from krrood.entity_query_language.predicate import symbolic_function
 from krrood.planning.state import State
 
 from ..dataset.counted_calls import (
+    IsNearby,
     IsWithinReach,
     Place,
     TravelTime,
@@ -136,6 +138,74 @@ def test_query_started_during_an_evaluation_reuses_its_calls(visits, places, rea
 
     assert answers == [v for v in visits if v.place.distance <= reach]
     assert times_asked(places) == [1, 1, 1]
+
+
+# %% states
+
+
+def moved_beyond_reach(place: Place, *, reach: float) -> State:
+    """
+    :param place: The place to move.
+    :param reach: The greatest distance that is within reach.
+    :return: The state in which *place* is beyond *reach*.
+    """
+    return State().add_facts(literal(place).distance == reach + 1)
+
+
+def test_predicate_is_called_once_per_state(visits, places, reach):
+    """
+    One query evaluated in two states calls the predicate about each place once in each
+    state, and each state gets its own answer.
+    """
+    visit = variable(Visit, domain=visits)
+    nearby = an(entity(visit).where(IsNearby(place=visit.place, reach=reach)))
+    first_state = moved_beyond_reach(places[0], reach=reach)
+    second_state = moved_beyond_reach(places[1], reach=reach)
+
+    in_first_state = nearby.tolist(state=first_state)
+    in_second_state = nearby.tolist(state=second_state)
+
+    assert in_first_state == [v for v in visits if v.place is places[1]]
+    assert in_second_state == [v for v in visits if v.place is places[0]]
+    assert times_asked(places) == [2, 2, 2]
+
+
+def test_query_nested_with_another_state_does_not_reuse_the_outer_calls(
+    visits, places, reach
+):
+    """
+    A query a symbolic function runs under another state asks again about the places the
+    outer evaluation already asked about.
+    """
+    later_state = moved_beyond_reach(places[0], reach=reach)
+
+    @symbolic_function
+    def is_nearby_later(checked: Place) -> bool:
+        """
+        :param checked: The place asked about.
+        :return: Whether a query finds *checked* nearby in the later state.
+        """
+        place = variable(Place, domain=[checked])
+        return (
+            an(entity(place).where(IsNearby(place=place, reach=reach))).tolist(
+                state=later_state
+            )
+            != []
+        )
+
+    visit = variable(Visit, domain=visits)
+
+    answers = an(
+        entity(visit).where(
+            and_(
+                IsNearby(place=visit.place, reach=reach),
+                is_nearby_later(visit.place),
+            )
+        )
+    ).tolist()
+
+    assert answers == [v for v in visits if v.place is places[1]]
+    assert times_asked(places) == [2, 2, 1]
 
 
 # %% symbolic functions
