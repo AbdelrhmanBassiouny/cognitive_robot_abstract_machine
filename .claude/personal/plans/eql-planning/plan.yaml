@@ -36,11 +36,17 @@ items:
   title: Predicate results cached per state, not per argument tuple alone
   track: eql-prerequisites
   depends_on: []
-  status: deferred
+  status: not started
   recommended_model: opus
-  notes: 'Changes the per-argument cache (ontomatic-port eql-predicate-call-memo, commit 08f9178dd
-    on aamas27-unification-revision): fold into whichever PR lands that cache. Keys on the
-    State that fluent-state-overlay introduces. Deferred at kickoff on 2026-10-20.'
+  notes: >
+    Scope is regression tests only, in test/krrood_test/test_eql/test_call_results.py; no production
+    change (decided 2026-12-21). On main 051cf23cdb the call cache (CallResults, #553) lives for one
+    evaluation and each evaluate/tolist(state=...) builds its own, so per-state caching already
+    holds: a probe called the predicate again in each state.
+
+    Pin two behaviours: evaluating one query in two States calls the predicate once per State; a
+    query nested with a different state= never reuses the outer evaluation's calls. Use an
+    EQL-bodied predicate whose answer differs between the States.
 - id: declared-setter-implications
   size: M
   kind: feature
