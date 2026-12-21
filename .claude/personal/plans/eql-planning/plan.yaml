@@ -32,12 +32,14 @@ items:
 - id: state-aware-predicate-cache
   size: M
   kind: maintenance
-  branch: eql-planning/state-aware-predicate-cache
+  branch: claude/jolly-galileo-gkk8x1
   title: Predicate results cached per state, not per argument tuple alone
   track: eql-prerequisites
   difficulty: mechanical
+  pull_request_number: 634
+  session: https://claude.ai/code/session_018wfiv8EgH3kGRBL7eUPzg2
   depends_on: []
-  status: not started
+  status: in progress
   recommended_model: opus
   notes: >
     Scope is regression tests only, in test/krrood_test/test_eql/test_call_results.py; no production
