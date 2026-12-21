@@ -1,0 +1,29 @@
+# Written by basstler's /setup-personal-notes (python -m basstler.setup.steps
+# install-upstream-reviews-action); re-run that to update it rather than editing it here.
+#
+# Runs only on pushes of the refresh branches basstler's mirror pushes in this fork, so
+# it carries no fork guard: a fork is the only place it is meant to run. An Actions
+# secret BASSTLER_UPSTREAM_READ_TOKEN, a token of yours, lets it quote the upstream's job logs.
+name: Upstream reviews mirror
+
+on:
+  push:
+    branches: ["basstler/upstream-reviews-refresh/**"]
+
+concurrency:
+  group: upstream-reviews-mirror-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  mirror:
+    if: ${{ !github.event.deleted }}
+    uses: KAOS-public/basstler/.github/workflows/upstream-reviews-mirror.yml@v6.14.3
+    with:
+      basstler_branch_or_tag: v6.14.3
+    secrets:
+      upstream_read_token: ${{ secrets.BASSTLER_UPSTREAM_READ_TOKEN }}
