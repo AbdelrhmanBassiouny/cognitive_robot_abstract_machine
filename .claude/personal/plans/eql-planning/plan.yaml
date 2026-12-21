@@ -31,10 +31,11 @@ tracks:
 items:
 - id: state-aware-predicate-cache
   size: M
-  kind: bug
+  kind: maintenance
   branch: eql-planning/state-aware-predicate-cache
   title: Predicate results cached per state, not per argument tuple alone
   track: eql-prerequisites
+  difficulty: mechanical
   depends_on: []
   status: not started
   recommended_model: opus
