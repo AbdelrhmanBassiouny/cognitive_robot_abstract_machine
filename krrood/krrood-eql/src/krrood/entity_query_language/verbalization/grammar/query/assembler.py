@@ -1,3 +1,7 @@
+"""
+How a planned query is put together into the sentence or report that verbalizes it.
+"""
+
 from __future__ import annotations
 
 from dataclasses import replace
@@ -275,32 +279,20 @@ class QueryAssembler(Assembler[Query, QueryPlan]):
         )
 
     def _is_order_key(
-        self, *, selection: SymbolicExpression, order_key: SymbolicExpression | None
+        self, *, selection: SymbolicExpression, order_key: Aggregator
     ) -> bool:
-        """:return: whether *selection* is the column the query is ordered by — matched
-        structurally, not by identity, so a re-stated aggregate (``ordered_by(sum(x))`` for a
-        selected ``sum(x)``) still lines up."""
-        if order_key is None:
-            return False
-        if selection._id_ == order_key._id_:
-            return True
-        return self._expression_signature(
-            expression=selection
-        ) == self._expression_signature(expression=order_key)
-
-    def _expression_signature(self, *, expression: SymbolicExpression) -> tuple:
-        """:return: a structural key for *expression* — its kind, root variable, and attribute path —
-        so two distinct objects describing the same navigation/aggregate compare equal.
         """
-        if isinstance(expression, Aggregator):
-            kind = type(expression).__name__
-            chain, root = walk_chain(expression._chain_expression_)
-        else:
-            kind = ""
-            chain, root = walk_chain(expression)
-        root_id = root._id_ if isinstance(root, Variable) else None
-        path = tuple((step._attribute_name_, step._owner_class_) for step in chain)
-        return (kind, root_id, path)
+        :param selection: A selected column.
+        :param order_key: The aggregate the query is ordered by.
+        :return: Whether both are the same kind of aggregate over the same expression,
+            which also holds for two objects restating one aggregate.
+        """
+        # An expression keeps the mappings taken from it, so a restated chain is the
+        # same node as the one it repeats.
+        return (
+            type(selection) is type(order_key)
+            and selection._child_ is order_key._child_
+        )
 
     def _with_superlative(
         self, *, fragment: VerbalizationFragment, direction: SortDirection
