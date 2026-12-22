@@ -71,11 +71,19 @@ print([student.name for student in takes_any_course.evaluate()])
 ```
 
 Each student is found once, however many courses match, and one with no courses, or `None`
-instead of a collection, is not found. A string is a single value.
+instead of a collection, is not found. A variable stated for two collections of one pattern
+stands for an element they share, and the owner is found once per shared element.
 
-A collection still describes the whole field, and so does an expression whose values are
-collections or whose type is not known, such as `variable_from([...])` over plain values. Give
-such an expression a type, as in `variable(ExampleCourse, domain=[...])`, to describe an element.
+The elements of a dictionary are its keys, so a single value or pattern is matched against the
+keys, never the values.
+
+A collection still describes the whole field. Anything that can be iterated is a collection,
+such as a list, a `deque`, a `range`, `dictionary.values()` or an array, except a string, bytes
+or a class, which are single values.
+
+An expression whose values are collections or whose type is not known, such as
+`variable_from([...])` over plain values, describes the whole field too. Give it a type, as in
+`variable(ExampleCourse, domain=[...])`, to describe an element.
 
 A pattern of some element is not translated to SQL: `eql_to_sql` raises
 `UnsupportedQueryTypeError`.
@@ -121,6 +129,8 @@ print(list(last_part_a_gripper.evaluate()) == [gripper_last])
 A set has no order: each pattern it states is matched by a distinct element, and a `...` in
 it allows further elements besides them. Without `...`, the set holds exactly the stated
 elements. A list stated for a set field raises `SequencePatternForUnorderedCollection`.
+`ProbabilisticBackend` samples a set of one pattern; two patterns of one set give their fields
+the same variable names, which raises `AmbiguousVariableName`.
 
 ```{code-cell} ipython3
 @dataclass(kw_only=True, eq=False)

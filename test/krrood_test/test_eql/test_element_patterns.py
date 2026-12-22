@@ -5,13 +5,23 @@ the collection is that value or matches that pattern.
 
 from __future__ import annotations
 
+from collections import deque
+
+import numpy as np
 import pytest
 from typing_extensions import Any
 
 from krrood.entity_query_language.backends import EntityQueryLanguageBackend
-from krrood.entity_query_language.factories import a, set_of, variable, variable_from
+from krrood.entity_query_language.factories import (
+    a,
+    exists,
+    set_of,
+    variable,
+    variable_from,
+)
 from krrood.entity_query_language.verbalization.pipeline import verbalize_expression
 
+from ..dataset.classes_with_generic import FirstGeneric
 from ..dataset.set_patterns import (
     DimmableLight,
     Light,
@@ -39,6 +49,7 @@ def store_of(*lights: Light) -> LightStore:
         optional_lights=set(lights),
         racks=[LightRack(lights=set(lights))],
         labels=colours,
+        notes=list(colours),
     )
 
 
@@ -102,6 +113,32 @@ def test_a_variable_selected_with_its_owner_is_an_element_of_it():
     assert rows == {("BLUE RED", RED), ("BLUE RED", BLUE), ("BLUE", BLUE)}
 
 
+def test_a_variable_stated_for_two_collections_is_an_element_of_both():
+    light = variable(Light, domain=[RED, BLUE])
+    apart = LightStore(name="apart", light_set={RED}, light_list=[BLUE])
+    query = a(LightStore)(light_set=light, light_list=light)
+    names = [store.name for store in query.from_(domain=[*STORES, apart]).evaluate()]
+    assert names == ["RED BLUE", "RED BLUE", "BLUE RED", "BLUE RED", "BLUE"]
+
+
+def test_the_leaves_are_the_values_of_elements_and_the_fields_of_their_patterns():
+    query = a(LightStore)(labels="RED", light_set=a(Light)(colour=LightColour.RED))
+    assert [
+        attribute_match.name_from_variable_access_path
+        for attribute_match in query._matches_with_variables_
+    ] == ["LightStore.labels", "LightStore.light_set.colour"]
+
+
+def test_a_quantifier_evaluated_alone_sees_the_variables_of_the_match_it_restricts():
+    light = variable(Light, domain=[RED, BLUE])
+    element = variable(Light, domain=[RED, BLUE])
+    some_element_is_the_light = exists(element, element == light)
+    store = a(LightStore)(light_set=light).from_(domain=STORES)
+    names = store.where(some_element_is_the_light).name
+    assert some_element_is_the_light._root_ is names
+    assert len(list(some_element_is_the_light.evaluate())) == 2
+
+
 # %% what states the whole collection still does
 
 
@@ -114,14 +151,42 @@ def test_a_list_of_patterns_matches_by_position():
     "collection",
     [
         {BLUE},
+        deque([BLUE]),
+        {"last": BLUE}.values(),
+        np.array([BLUE]),
         variable(set, domain=[{BLUE}]),
+        variable(deque, domain=[deque([BLUE])]),
         variable_from([[BLUE]]),
         variable(LightRack, domain=[LightRack(lights={BLUE})]).lights,
+        variable(LightStore, domain=[LightStore(name="", notes=[BLUE])]).notes,
     ],
-    ids=["value", "variable of collections", "variable of no type", "field"],
+    ids=[
+        "set",
+        "deque",
+        "values of a dictionary",
+        "array",
+        "variable of sets",
+        "variable of deques",
+        "variable of no type",
+        "field",
+        "field of undeclared type",
+    ],
 )
 def test_a_collection_is_the_whole_collection(collection):
     assert selected_names(light_set=collection) == ["BLUE"]
+
+
+def test_a_value_of_a_field_of_undeclared_type_is_the_whole_value():
+    assert selected_names(notes="RED") == []
+    assert selected_names(notes=["BLUE"]) == ["BLUE"]
+
+
+def test_a_value_of_a_field_typed_by_a_type_variable_is_the_whole_value():
+    holder = FirstGeneric(attribute_using_generic=[1])
+    of_the_element = a(FirstGeneric)(attribute_using_generic=1)
+    of_the_whole = a(FirstGeneric)(attribute_using_generic=[1])
+    assert list(of_the_element.from_(domain=[holder]).evaluate()) == []
+    assert list(of_the_whole.from_(domain=[holder]).evaluate()) == [holder]
 
 
 def test_none_is_an_absent_collection():

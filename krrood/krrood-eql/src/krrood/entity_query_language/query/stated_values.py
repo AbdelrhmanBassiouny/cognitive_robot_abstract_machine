@@ -41,6 +41,7 @@ from krrood.entity_query_language.predicate import HasType, Length
 from krrood.entity_query_language.query.match_expression import (
     AbstractMatchExpression,
 )
+from krrood.entity_query_language.utils import is_iterable
 
 if TYPE_CHECKING:
     from krrood.entity_query_language.factories import ConditionType
@@ -173,17 +174,36 @@ class SingleStatedValue(StatedValue):
     def _can_be_an_element(self) -> bool:
         """
         Whether the value stands for one element of a collection rather than for a whole
-        collection; ``None``, ``...`` and an expression of unknown type do not.
+        collection.
+
+        ``None``, ``...``, an expression of unknown type and anything that can be
+        iterated, other than strings, bytes and classes, do not.
         """
         if self.value is None or self.is_left_open(value=self.value):
             return False
         if isinstance(self.value, AbstractMatchExpression):
             return True
         if isinstance(self.value, CanBehaveLikeAVariable):
-            return self.value._value_kind_ is DeclaredValueKind.SINGLE_VALUE
+            return (
+                self.value._value_kind_ is DeclaredValueKind.SINGLE_VALUE
+                and not self._may_be_a_collection(annotation=self.value._type_)
+            )
+        return not is_iterable(self.value)
+
+    @staticmethod
+    def _may_be_a_collection(*, annotation: Any) -> bool:
+        """
+        :param annotation: The type of an expression.
+        :return: Whether the type says nothing about its values, or
+            :func:`~krrood.entity_query_language.utils.is_iterable` holds for them.
+        """
+        if annotation in (Any, object):
+            return True
+        declared_class = get_origin(annotation) or annotation
         return (
-            DeclaredValueKind.from_annotation(annotation=type(self.value))
-            is DeclaredValueKind.SINGLE_VALUE
+            isclass(declared_class)
+            and issubclass(declared_class, collections.abc.Iterable)
+            and not issubclass(declared_class, (str, bytes, bytearray, type))
         )
 
     @staticmethod

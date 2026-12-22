@@ -10,6 +10,7 @@ import enum
 from dataclasses import dataclass, field
 
 from sortedcontainers import SortedSet
+from typing_extensions import Any
 
 # %% lights in a collection without order
 
@@ -140,6 +141,11 @@ class LightStore:
     labels: tuple[str, ...] = ()
     """
     What is written on the store.
+    """
+
+    notes: Any = None
+    """
+    What is noted about the store, in no declared form.
     """
 
     @property
