@@ -153,7 +153,7 @@ Failed one-fault runs and runs without a fault; right / wrong / cannot tell:
 |---|---|---|---|---|---|
 | another actor (10) | 0 / 6 / 4 | 8 / 0 / 2 | 5 / 0 / 5 | 3 / 0 / 7 | 8 / 0 / 2 |
 | the object (10) | 0 / 1 / 9 | 9 / 0 / 1 | 7 / 0 / 3 | 0 / 0 / 10 | 10 / 0 / 0 |
-| the robot itself (34) | see `score.txt` | | | | 31 / 1 / 2 |
+| the robot itself (34) | 12 / 0 / 22 | 30 / 1 / 3 | 19 / 0 / 15 | 31 / 0 / 3 | 31 / 1 / 2 |
 | nobody, no fault (8) | 8 / 0 / 0 | 8 / 0 / 0 | 0 / 0 / 8 | 5 / 0 / 3 | 8 / 0 / 0 |
 
 `score.txt` counts the two robot-only two-fault runs with the robot's 34. The forest was trained on
@@ -178,7 +178,7 @@ first source: 0.57: 12 of 17; 0.78: 7 of 8; 0.93: 27 of 27. All 155 observations
 | (d): probe, then the recovery suited to the answer | 26 | 34 s with the probes |
 
 No recovery here helps when the can is gone, lies or rolls, when the wrong item already stands in the
-can's compartment, or when the gripper is too weak. In 22 of those 26 runs (d) still named the source.
+can's compartment, when the gripper is too weak, or when the can is very slippery. In 22 of those 26 runs (d) still named the source.
 
 ### Outcome by the decision rule
 
