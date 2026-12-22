@@ -16,7 +16,7 @@ and every part keeps its `krrood.*` import path:
 
 | distribution | modules |
 |---|---|
-| `krrood-core` | `krrood.class_diagrams`, `krrood.exceptions`, `krrood.patterns`, `krrood.singleton`, `krrood.source_analysis`, `krrood.symbol_graph`, `krrood.utils`, `krrood.bounds` |
+| `krrood-core` | `krrood.class_diagrams`, `krrood.exceptions`, `krrood.knowledge_action`, `krrood.patterns`, `krrood.singleton`, `krrood.source_analysis`, `krrood.symbol_graph`, `krrood.utils`, `krrood.bounds` |
 | `krrood-serialization` | `krrood.adapters` |
 | `krrood-code-generation` | `krrood.code_generation` |
 | `krrood-symbolic-math` | `krrood.symbolic_math` |
