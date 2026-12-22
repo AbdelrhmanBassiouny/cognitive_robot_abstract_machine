@@ -1,0 +1,97 @@
+{
+ "identifier": "p021",
+ "seed": 913087278,
+ "faults": [
+  {
+   "kind": "object_taken",
+   "strength": 0.5,
+   "direction": 3.5707639868027763,
+   "variant": 2
+  }
+ ],
+ "sources": [
+  "external"
+ ],
+ "succeeded": false,
+ "simulated_seconds": 17.75,
+ "wall_seconds": 5.7,
+ "true_final_position": [
+  2.002,
+  -0.004,
+  0.04
+ ],
+ "evidence": {
+  "plan_differs": 0.0,
+  "lag_above_object": 0.0246,
+  "commanded_closing_width": 0.0,
+  "opening_after_closing": 0.0013,
+  "closing_still_moving": 0.001,
+  "opening_after_lift": 0.0008,
+  "opening_after_transfer": 0.001,
+  "load_after_lift": -0.0314,
+  "largest_load_while_held": -1.0,
+  "contact_while_descending": 0.3452,
+  "shift_before_descending": -1.0,
+  "shift_after_grasping": -1.0,
+  "rise_with_lift": -1.0,
+  "seen_after_lift": 0.0,
+  "seen_at_the_end": 0.0,
+  "final_distance_to_goal": -1.0
+ },
+ "compare_cameras": {
+  "fixed_camera_sees_can": false,
+  "wrist_camera_sees_can": false,
+  "disagreement": -1.0,
+  "nearest_label": "nothing"
+ },
+ "lift_test_10": null,
+ "lift_test_40": null,
+ "recoveries": {
+  "retry": {
+   "succeeded": false,
+   "simulated_seconds": 9.35
+  },
+  "retry_three_times": {
+   "succeeded": false,
+   "simulated_seconds": 28.05
+  },
+  "look_closer": {
+   "succeeded": false,
+   "simulated_seconds": 9.35
+  },
+  "squeeze_harder": {
+   "succeeded": false,
+   "simulated_seconds": 9.35
+  },
+  "slower": {
+   "succeeded": false,
+   "simulated_seconds": 16.3
+  },
+  "reset_parameters": {
+   "succeeded": false,
+   "simulated_seconds": 9.35
+  },
+  "correct_plan": {
+   "succeeded": false,
+   "simulated_seconds": 9.35
+  },
+  "careful": {
+   "succeeded": false,
+   "simulated_seconds": 16.3
+  },
+  "everything": {
+   "succeeded": false,
+   "simulated_seconds": 16.3
+  }
+ },
+ "probe_then_recover": {
+  "candidates": [
+   "external"
+  ],
+  "probes": 0,
+  "recovery": "retry",
+  "succeeded": false,
+  "simulated_seconds": 9.35
+ },
+ "largest_joint_error_at_home": 0.00026057723157468793
+}

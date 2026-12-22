@@ -1,0 +1,118 @@
+{
+ "identifier": "p019",
+ "seed": 842865377,
+ "faults": [
+  {
+   "kind": "wrong_tool_offset",
+   "strength": 0.6666666666666666,
+   "direction": 3.4584022058051085,
+   "variant": 2
+  },
+  {
+   "kind": "slippery_object",
+   "strength": 0.6666666666666666,
+   "direction": 5.576739909229877,
+   "variant": 2
+  }
+ ],
+ "sources": [
+  "parameter",
+  "object"
+ ],
+ "succeeded": false,
+ "simulated_seconds": 15.8,
+ "wall_seconds": 4.4,
+ "true_final_position": [
+  0.013,
+  -0.086,
+  0.86
+ ],
+ "evidence": {
+  "plan_differs": 0.0,
+  "lag_above_object": 0.023,
+  "commanded_closing_width": 0.0,
+  "opening_after_closing": 0.0015,
+  "closing_still_moving": 0.0002,
+  "opening_after_lift": 0.0009,
+  "opening_after_transfer": 0.001,
+  "load_after_lift": -0.1471,
+  "largest_load_while_held": -1.0,
+  "contact_while_descending": 6.2967,
+  "shift_before_descending": 0.0035,
+  "shift_after_grasping": 0.0023,
+  "rise_with_lift": 0.0014,
+  "seen_after_lift": 1.0,
+  "seen_at_the_end": 1.0,
+  "final_distance_to_goal": 0.5233
+ },
+ "compare_cameras": {
+  "fixed_camera_sees_can": true,
+  "wrist_camera_sees_can": true,
+  "disagreement": 0.004680272635373346,
+  "nearest_label": "Can"
+ },
+ "lift_test_10": {
+  "grip_force": 10.0,
+  "opening_after_closing": 0.0008894017926504279,
+  "opening_while_holding": 0.0010759140949866785,
+  "load_while_holding": 0.12458652005708508,
+  "closed_on_nothing": true,
+  "held": false
+ },
+ "lift_test_40": {
+  "grip_force": 40.0,
+  "opening_after_closing": 0.0008189120053033823,
+  "opening_while_holding": 0.0010758931239816356,
+  "load_while_holding": 0.12458639023377023,
+  "closed_on_nothing": true,
+  "held": false
+ },
+ "recoveries": {
+  "retry": {
+   "succeeded": false,
+   "simulated_seconds": 21.7
+  },
+  "retry_three_times": {
+   "succeeded": false,
+   "simulated_seconds": 65.05
+  },
+  "look_closer": {
+   "succeeded": false,
+   "simulated_seconds": 22.55
+  },
+  "squeeze_harder": {
+   "succeeded": false,
+   "simulated_seconds": 21.8
+  },
+  "slower": {
+   "succeeded": false,
+   "simulated_seconds": 47.7
+  },
+  "reset_parameters": {
+   "succeeded": false,
+   "simulated_seconds": 21.75
+  },
+  "correct_plan": {
+   "succeeded": false,
+   "simulated_seconds": 21.8
+  },
+  "careful": {
+   "succeeded": false,
+   "simulated_seconds": 49.7
+  },
+  "everything": {
+   "succeeded": false,
+   "simulated_seconds": 49.65
+  }
+ },
+ "probe_then_recover": {
+  "candidates": [
+   "parameter"
+  ],
+  "probes": 2,
+  "recovery": "reset_parameters",
+  "succeeded": false,
+  "simulated_seconds": 52.2
+ },
+ "largest_joint_error_at_home": 0.0002606043258794877
+}

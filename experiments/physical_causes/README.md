@@ -100,3 +100,122 @@ faults and the decision rule stayed as they were. The first attempts, and so eve
    Otherwise: stop or change.
 
 The numbers are pilot numbers: about 5 runs per kind, one task, one robot.
+
+## Results
+
+Everything below is `results/pilot/score.txt`, the third pilot run.
+
+**Feasibility.** 10 of 10. One run is 16-18 s of robot time and 6-14 s of computing. The controller is
+hand-written on the real side. That costs this: nothing here says how well coraplex would plan or move.
+
+**Pilot.** 69 runs: all 8 runs without a fault succeeded; 54 of the 55 one-fault runs failed (a
+missing "open" step did no harm); all 6 two-fault runs failed.
+
+### Which source? (54 failed runs with one fault)
+
+| Method | right | wrong | cannot tell, true source listed | cannot tell, true source left out | no idea |
+|---|---|---|---|---|---|
+| (a) coraplex `failure_diagnosis` | 0 | 0 | 17 | 23 | 14 |
+| (b1) threshold rule | 39 (72 %) | 1 | 14 | 0 | 0 |
+| (b2) random forest | 26 (48 %) | 1 | 25 | 2 | 0 |
+| (c) language model | 26 (48 %) | 0 | 27 | 1 | 0 |
+| (d) threshold rule and probes | 49 (91 %) | 1 | 4 | 0 | 0 |
+
+The *first* source the language model names is the true one in 48 of 54 runs (89 %), the forest's in 43.
+
+Answers of (d) by fault:
+
+| Fault (true source) | right | other answers |
+|---|---|---|
+| biased pose, confused object (perception) | 10 of 10 | |
+| heavy, slippery object (object) | 10 of 10 | |
+| weak gripper (capability) | 4 of 5 | 1 "object" |
+| sluggish arm (control) | 5 of 5 | |
+| object pushed (external) | 3 of 5 | 2 "parameter or external" |
+| object taken (external) | 5 of 5 | |
+| wrong tool offset (parameter) | 3 of 5 | 2 "parameter or external" |
+| wrong closing width (parameter) | 5 of 5 | |
+| wrong plan (plan) | 4 of 4 | |
+
+- Without probing, a wrong camera pose and a wrong tool offset look the same: the fingers close on air
+  while the can stands still. Comparing the cameras separates them.
+- A slippery can and a knocked can may look the same too: the can has moved and the fingers closed.
+  The small lift separates "closes on the can and slips" from "closes on nothing".
+- Neither probe tells a can knocked by someone else from one knocked by the robot's own wrong offset.
+- 14 runs needed a probe; 10 were settled, 4 honestly stayed "cannot tell".
+- With two faults, (d) named one of the two in 6 of 6 runs, (b1) in 4. No rule ever names both.
+
+### Who caused it?
+
+Failed one-fault runs and runs without a fault; right / wrong / cannot tell:
+
+| Truth | (a) | (b1) | (b2) | (c) | (d) |
+|---|---|---|---|---|---|
+| another actor (10) | 0 / 6 / 4 | 8 / 0 / 2 | 5 / 0 / 5 | 3 / 0 / 7 | 8 / 0 / 2 |
+| the object (10) | 0 / 1 / 9 | 9 / 0 / 1 | 7 / 0 / 3 | 0 / 0 / 10 | 10 / 0 / 0 |
+| the robot itself (34) | see `score.txt` | | | | 31 / 1 / 2 |
+| nobody, no fault (8) | 8 / 0 / 0 | 8 / 0 / 0 | 0 / 0 / 8 | 5 / 0 / 3 | 8 / 0 / 0 |
+
+`score.txt` counts the two robot-only two-fault runs with the robot's 34. The forest was trained on
+failed runs only, so it cannot say "nobody".
+
+### Confidence and citations
+
+(b1) stated 0.89 on average and was right in 35 of 36, 0.75 in 4 of 4. (d) stated 0.90 and was right in
+49 of 50. The forest was too modest (0.36: 17 of 27; 0.59: 14 of 15; 0.76: 11 of 11). The language model's
+first source: 0.57: 12 of 17; 0.78: 7 of 8; 0.93: 27 of 27. All 155 observations it cites are in the traces.
+
+### Does knowing the source help?
+
+28 of the 54 failures could be solved by some recovery.
+
+| Recovery | solved of 28 | mean robot time |
+|---|---|---|
+| retry once / up to three times | 1 / 0 | 23 s / 68 s |
+| look closer, squeeze harder, slower, factory parameters, reference plan | 6, 6, 4, 8, 1 | 23 s, slower 50 s |
+| careful (closer look, harder squeeze, slower) | 17 | 52 s |
+| everything (careful, factory parameters, reference plan) | 26 | 52 s |
+| (d): probe, then the recovery suited to the answer | 26 | 34 s with the probes |
+
+No recovery here helps when the can is gone, lies or rolls, when the wrong item already stands in the
+can's compartment, or when the gripper is too weak. In 22 of those 26 runs (d) still named the source.
+
+### Outcome by the decision rule
+
+1. The source can be told apart: 91 %, at least 70 % was asked.
+2. Probing helps: 19 points more than the best passive method, at least 10 were asked.
+3. No simple baseline is enough: 72 %, below 90 %.
+4. Attribution is worth it, but only through time: it solves as many as "everything", in 35 % less time.
+
+What tempers this:
+
+- Every fault but the external ones is permanent, so a retry was nearly bound to fail.
+- "Everything" loses its time by moving slowly. "Everything at normal speed" and "the cheap repairs one
+  after the other" were not tested and may do as well.
+- The language model's first guess was nearly as often right without any probe as (d) with probes. Here
+  probing mostly turns a good guess into a certain answer.
+- The success of (d) rests on rules written by the same person who chose the faults.
+
+## Where our own code still touches the real world
+
+- The hand-written robot side sends hand goals to robosuite's controller, and homes the joints with motor
+  torques. It never writes positions into the simulation.
+- The faults do change the simulation: mass, friction, controller stiffness, force limit. A push is a
+  sudden velocity given to the can; "taken" ends by moving the can out of the scene.
+- The cameras are true poses with an error added, not images.
+- "Factory parameters" assumes that a recalibration exists, is right to 1.5 mm and costs no time.
+- For (a), coraplex and semantic_digital_twin ran with stand-ins for ROS and a PR2 hand, on 5 samples per
+  step and without a declared `GraspingAction`, so it could not use declared causes.
+
+## Limits
+
+One task, one robot, one object, about 5 runs per kind, mostly strong faults, nothing on a real robot.
+The probe thresholds were tuned on development runs made with the stuck arm and not tuned again. The
+allowed jitter in the success check was set while building, on seed 5, before the feasibility runs. There
+are no unit tests; `check_success_check.py` checks the judge on four built states.
+
+## Pictures
+
+`pictures/` holds two runs that look the same at first: p061 (wrong tool offset) and p065 (biased camera).
+`make_pictures.py` performs such a run again and saves its pictures; these are cropped from a larger
+rendering.
