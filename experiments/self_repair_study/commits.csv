@@ -1,0 +1,99 @@
+draw,commit,date,subject,kept,cause,findable,small_and_checkable,symptom,changed_lines,changed_files,note
+1,78863674,2025-04-29,[tests] Fixed all tests from merge,no,,,,,,,orm/serialization
+2,6aedf138,2026-02-22,fixed cache issue,yes,controller,n,n,-,302,1,collision variables cached across goals
+3,54a2dae5,2022-06-13,"rotation fixed""",yes,controller,y,n,-,226,13,base trajectory follower ignores the reference velocity
+4,3c830c72,2023-06-02,fixed collision avoidance config,yes,constant,y,n,-,56,6,collision settings looked up under the wrong group
+5,e158f21e,2024-12-20,"added assignments to python_objects dictionary, fixed bugs",no,,,,,,,ontology/inference rules
+6,c795fac7,2021-07-31,fixed wrong function call,yes,logic,y,y,crash,3,2,calls a method that does not exist
+7,6c461219,2021-08-12,[cplex_solver] fixed depend,no,,,,,,,dependency or interface version
+8,cf0972b8,2022-09-27,fixed bug in set prediction horizon goal,yes,controller,y,y,silent,1,1,control horizon not shortened with the prediction horizon
+9,629816ea,2022-12-14,[fluent] fixed _ast typing,no,,,,,,,import/type/docs/format
+10,edec11cc,2025-03-21,Fixed type hints of create_ontology_from_performables,no,,,,,,,import/type/docs/format
+11,52415cbc,2026-02-06,junie fix costmap test,yes,logic,y,y,silent,20,1,costmap index turned into a wrong position
+12,592fd4a7,2025-05-23,[RDRViews] need to fix rdr name problem.,no,,,,,,,ontology/inference rules
+13,7efd3715,2025-04-14,fixed bug where self.nlbA_filter_half wasn't set,yes,controller,y,y,crash,3,2,solver filter never set
+14,609da38d,2026-02-20,Add fix for mujoco3.5.0,no,,,,,,,dependency or interface version
+15,9ffd8b95,2021-08-13,fixed pointing,yes,controller,y,n,-,121,4,pointing goal reads a renamed parameter
+16,5d2335be,2026-05-03,[PyCRAM] Fixed handles for sage10k,yes,world_model,y,y,silent,5,1,"door opens the wrong way, handle misplaced"
+17,22fe8436,2025-07-21,[View] fixed aggregation of bodies,no,,,,,,,"test repair, refactoring or library work"
+18,551a228c,2025-11-13,fixed goals,no,,,,,,,"test repair, refactoring or library work"
+19,78ef23aa,2023-03-30,[pose-gen] fixed bug in pose generation from costmap,yes,logic,y,y,silent,11,1,costmap sample transformed in the wrong frame
+20,077cde54,2025-05-27,[ORM] Fixed orm and tests it for move and pickup.,no,,,,,,,orm/serialization
+21,6057bbae,2026-03-05,fix qpalm,yes,controller,y,n,-,24,2,solver reads the wrong slice of the constraints
+22,3ccfeba0,2026-04-11,"refactored world model serialization logic, and updated tests. fixed semdt orm test",no,,,,,,,orm/serialization
+23,36a637d4,2023-01-04,fixed pretty_str for expression matrices,no,,,,,,,plot/display/reporting
+24,dba6efbf,2026-06-04,fix a few more tests,no,,,,,,,"test repair, refactoring or library work"
+25,6743dd70,2026-12-09,implemented fix for newer trimesh version,no,,,,,,,dependency or interface version
+26,e1997372,2026-02-12,fixed tests?,no,,,,,,,"test repair, refactoring or library work"
+27,0bdd585e,2026-02-03,fixed update_collision_groups,yes,controller,y,n,-,34,1,collision groups keyed so that bodies are lost
+28,088e86fa,2021-12-10,fixed some shaking tests,yes,controller,n,y,-,17,2,"shaking detectors switched off, threshold per joint missing"
+29,9ded2b0f,2023-08-03,fixed bug where sync tf frames sync the wrong frames,yes,world_model,y,n,silent,9,1,"looks up the frames of the joint instead of the configured ones (small, but no simulation shows it)"
+30,81738d60,2025-12-22,[Giskard] fixed symbolic math types after recent merge. Refactored lifecycletransitions in MotionStatechartNode,no,,,,,,,"test repair, refactoring or library work"
+31,8f422099,2017-10-23,:bug: Wrong superclass call in Frame3,yes,controller,y,y,crash,2,1,superclass call names the wrong class
+32,2432c1c2,2025-05-13,fixed bugs,no,,,,,,,"test repair, refactoring or library work"
+33,0aa457d8,2025-09-18,fixed test_bodies,no,,,,,,,"test repair, refactoring or library work"
+34,faf1c0e4,2024-11-26,[property] Fixed wrong import,no,,,,,,,import/type/docs/format
+35,549eb2ac,2024-09-13,[designator][orm] fixed an issue where the PickUpAction was not properly mapped; updated views,no,,,,,,,orm/serialization
+36,15b0699b,2024-02-09,fixed qpalm retry,yes,controller,n,n,-,33,3,solver retry drops limits it should keep
+37,2da70213,2019-03-15,fixed cart movements,yes,controller,n,n,-,52,5,missing goals raise instead of weighing zero
+38,66b1f677,2023-02-15,fixed test_out_of_joint_soft_limits7,yes,controller,y,y,crash,1,1,attribute read before it is set
+39,607fe367,2026-05-28,[InferenceExplanation] fix rdr rules.,no,,,,,,,ontology/inference rules
+40,6a39ef77,2026-08-06,Fix O(n^2) shortcutting: use linear-time greedy string pulling,no,,,,,,,"test repair, refactoring or library work"
+41,11013f3d,2019-07-22,fixed plot trajectory and moved it into its own plugin,no,,,,,,,plot/display/reporting
+42,1b14b8a4,2020-04-16,fix to prevent recurion error,yes,world_model,y,y,crash,8,1,attached objects update each other for ever
+43,8063b77d,2026-06-13,fixed tests,no,,,,,,,"test repair, refactoring or library work"
+44,ee408c47,2026-01-06,fixed tree,no,,,,,,,plot/display/reporting
+45,5d5b2863,2025-07-31,fixed ormatic UnitVector3 Vector3 inheritance,no,,,,,,,orm/serialization
+46,fac2c62c,2023-04-20,[location-designators] fixed import,no,,,,,,,import/type/docs/format
+47,61088268,2024-01-12,[process-modules] Fixed wrong name and clean up of imports,no,,,,,,,import/type/docs/format
+48,a2fbb13e,2024-02-07,fixed casadi tests,no,,,,,,,import/type/docs/format
+49,f1faae7e,2022-03-01,fixed test_allow_self_collision,yes,controller,n,n,-,32,2,collision objects compared by identity
+50,cdc3eaa2,2021-03-04,reimplemented qpbuilder to be less bug prone,no,,,,,,,"test repair, refactoring or library work"
+51,1cbc8e49,2026-05-03,[SemDT] Fixed pose publishing,no,,,,,,,plot/display/reporting
+52,d1dff840,2021-10-29,fixed bug when loading default.yaml,no,,,,,,,loading of configuration or models
+53,9f71216c,2023-09-01,[bullet_world] Added GUI fix,no,,,,,,,plot/display/reporting
+54,f020a97d,2024-06-25,fixed bug where add_urdf can't actually handle group_name none,no,,,,,,,loading of configuration or models
+55,06949b43,2021-10-13,fixed bug when loading config file to param server,no,,,,,,,loading of configuration or models
+56,7c8e1f31,2022-12-09,fixed test bowl and cup with mujoco sim,yes,logic,n,y,-,3,2,length of a symbol counts both dimensions
+57,69b20c5e,2024-09-29,fixed scheduling bugs,yes,step,n,n,-,192,11,monitors and tasks scheduled in the wrong order
+58,4e35c962,2026-05-05,[PyCRAM] Fixed demo,no,,,,,,,"test repair, refactoring or library work"
+59,5ea84aca,2026-02-27,Fix surface samples,yes,world_model,y,y,silent,10,1,supporting surface placed at the centre of its body
+60,f10c8eba,2025-07-08,[grasp] fixed causes of CI failure,yes,logic,y,y,crash,6,2,no alignment passed as None
+61,a4e5ab54,2022-01-07,[costmap] fixed visibility costmap diagonal error,yes,logic,y,n,-,52,1,visibility map wrong along the diagonal
+62,8f6a508f,2025-07-30,fixed all the tests,no,,,,,,,"test repair, refactoring or library work"
+63,77d555cd,2024-06-07,[tests] Fixed performable imports and test cases,no,,,,,,,"test repair, refactoring or library work"
+64,acde905a,2026-10-21,Hold a kitchen island's cabinets as cabinets and fix the part-whole example handle,no,,,,,,,"test repair, refactoring or library work"
+65,63f804be,2025-11-11,fixes for semdt update,no,,,,,,,dependency or interface version
+66,9b0f90d2,2024-06-27,[PMs] Fixed formula for stretch move head,yes,logic,y,y,silent,2,1,square root missing in the head tilt
+67,ad26dd0a,2023-09-01,[ext/giskard] fixed giskard interface,yes,logic,y,n,-,21,1,pose passed without its frame (21 lines)
+68,36b10a4a,2023-08-28,[demos] improved demos and small fixes,no,,,,,,,"test repair, refactoring or library work"
+69,c95fd7ca,2025-07-17,fixed multiverse parser,no,,,,,,,dependency or interface version
+70,12790531,2023-06-12,fixed bug that ignored collision avoidance config,yes,logic,y,n,-,22,3,choosing the checker wipes the collision settings
+71,3ff4bba9,2026-01-10,fixed pycram tests,no,,,,,,,"test repair, refactoring or library work"
+72,070468bb,2026-08-25,Fix daisy.py and daisy collision config to current working version,yes,constant,y,n,-,192,1,collision settings of one robot
+73,a89fa349,2026-04-26,[KRROOD] Fixed on Generating dataclass modules from memory,no,,,,,,,orm/serialization
+74,b2aa211d,2025-03-18,[PR] Implemented small fixes for last review,no,,,,,,,"test repair, refactoring or library work"
+75,0a54bd94,2025-01-17,[world_object] fixed wrong color parametr,no,,,,,,,plot/display/reporting
+76,3e265fbf,2023-01-05,fixed bug in get group info,no,,,,,,,plot/display/reporting
+77,57e20393,2023-09-27,fixed is_closed_loop and is_standalone calls,yes,logic,y,n,-,10,4,method tested instead of called (4 files)
+78,7a500433,2026-04-26,Fix formatting,no,,,,,,,import/type/docs/format
+79,c7676693,2019-07-22,fixed waypoints,yes,step,n,n,-,377,17,waypoints not followed in turn
+80,ac8f6458,2023-05-31,pr2 head joints are not flagged as fixed for collision avoidance anymore,yes,constant,y,y,silent,10,1,head joints listed as fixed for self collision
+81,fc809c9f,2020-10-23,fixed giskard to use the same namespace for all topics,no,,,,,,,loading of configuration or models
+82,526bd572,2022-11-29,fixed test_CartesianPoseStraight1,yes,logic,y,y,crash,19,2,rotation from three axes refused
+83,60854c63,2025-05-23,[RDRViews] fixed tests.,no,,,,,,,ontology/inference rules
+84,c8308679,2020-09-11,fixed bug in self collision avoidance,yes,controller,y,y,silent,7,1,contact point transformed twice
+85,49405b6e,2025-09-24,fixed factory mixin docstrings,no,,,,,,,import/type/docs/format
+86,4fe201fa,2025-12-09,[Predicate] fixed wrong containment condition in blocking.,yes,logic,y,y,unclear,2,1,membership test on a symbolic variable
+87,055289cf,2025-12-08,Fix merge,no,,,,,,,import/type/docs/format
+88,2bbe4ea3,2026-11-25,Add missing docstrings and fix lint findings in touched files,no,,,,,,,import/type/docs/format
+89,b1b9e9c2,2018-09-12,fixed hot init failed bug,yes,controller,n,n,-,55,4,warm start keeps contacts of the last goal
+90,cff62f1f,2024-11-24,[LocalTransformer] solved bug where world objects were used instead of prospection objects.,yes,world_model,y,y,silent,2,1,frame name cached across worlds
+91,efb020b2,2026-08-06,fix tests,yes,perception,y,y,silent,6,1,detected position overwritten in x and z
+92,ad3bbdc2,2025-09-01,Added tests for world modifications and fixed a bug regarding the DOFs.,no,,,,,,,orm/serialization
+93,d30ae41e,2025-12-19,New order of fixtures and different fixes,no,,,,,,,"test repair, refactoring or library work"
+94,d17512e6,2025-05-14,fixed bug in world state,no,,,,,,,"test repair, refactoring or library work"
+95,64de97aa,2023-04-05,fixed joint limit violation recovery,yes,controller,n,n,-,91,2,recovery from a violated joint limit
+96,2aa608f0,2026-02-02,fixed more dataclass definitons,no,,,,,,,import/type/docs/format
+97,fa6679a0,2025-10-24,fixed world from dao,no,,,,,,,orm/serialization
+98,806d666b,2023-10-06,fixed pointing,yes,step,n,n,-,88,4,pointing has no monitor saying it is reached

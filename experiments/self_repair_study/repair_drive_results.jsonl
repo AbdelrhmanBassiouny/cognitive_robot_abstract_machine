@@ -1,0 +1,33 @@
+{"robot": "pr2", "change": "no change", "claimed": 6, "reached": 6, "of": 6, "largest_step_metres": 0.028, "seconds": 0.85}
+{"robot": "pr2", "change": "base_goal_type = SetOdometry", "claimed": 6, "reached": 6, "of": 6, "largest_step_metres": 2.828, "seconds": 0.11}
+{"robot": "pr2", "change": "base_goal_type = HolonomicBaseGoal", "claimed": 6, "reached": 6, "of": 6, "largest_step_metres": 0.028, "seconds": 0.85}
+{"robot": "pr2", "change": "base_goal_type = DifferentialDriveBaseGoal", "claimed": 6, "reached": 6, "of": 6, "largest_step_metres": 0.028, "seconds": 1.6}
+{"robot": "pr2", "change": "base_goal_type = WithoutOrientation", "claimed": 6, "reached": 3, "of": 6, "largest_step_metres": 0.028, "seconds": 0.77}
+{"robot": "pr2", "change": "base_goal_type = PositionThenOrientation", "claimed": 6, "reached": 6, "of": 6, "largest_step_metres": 0.028, "seconds": 1.53}
+{"robot": "pr2", "change": "base_goal_type = OrientationThenPosition", "claimed": 6, "reached": 6, "of": 6, "largest_step_metres": 0.028, "seconds": 1.15}
+{"robot": "pr2", "change": "position_threshold x 3", "claimed": 6, "reached": 6, "of": 6, "largest_step_metres": 0.028, "seconds": 0.95}
+{"robot": "pr2", "change": "position_threshold x 30", "claimed": 6, "reached": 2, "of": 6, "largest_step_metres": 0.028, "seconds": 1.27}
+{"robot": "pr2", "change": "orientation_threshold x 3", "claimed": 6, "reached": 6, "of": 6, "largest_step_metres": 0.028, "seconds": 1.35}
+{"robot": "pr2", "change": "orientation_threshold x 30", "claimed": 6, "reached": 4, "of": 6, "largest_step_metres": 0.028, "seconds": 1.05}
+{"robot": "stretch", "change": "no change", "claimed": 0, "reached": 0, "of": 6, "largest_step_metres": 0.028, "seconds": 1.71}
+{"robot": "stretch", "change": "base_goal_type = SetOdometry", "claimed": 6, "reached": 6, "of": 6, "largest_step_metres": 2.828, "seconds": 0.12}
+{"robot": "stretch", "change": "base_goal_type = HolonomicBaseGoal", "claimed": 0, "reached": 0, "of": 6, "largest_step_metres": 0.028, "seconds": 1.77}
+{"robot": "stretch", "change": "base_goal_type = DifferentialDriveBaseGoal", "claimed": 6, "reached": 6, "of": 6, "largest_step_metres": 0.028, "seconds": 1.53}
+{"robot": "stretch", "change": "base_goal_type = WithoutOrientation", "claimed": 1, "reached": 0, "of": 6, "largest_step_metres": 0.02, "seconds": 1.25}
+{"robot": "stretch", "change": "base_goal_type = PositionThenOrientation", "claimed": 1, "reached": 1, "of": 6, "largest_step_metres": 0.02, "seconds": 1.58}
+{"robot": "stretch", "change": "base_goal_type = OrientationThenPosition", "claimed": 1, "reached": 1, "of": 6, "largest_step_metres": 0.023, "seconds": 1.59}
+{"robot": "stretch", "change": "position_threshold x 3", "claimed": 0, "reached": 0, "of": 6, "largest_step_metres": 0.028, "seconds": 2.1}
+{"robot": "stretch", "change": "position_threshold x 30", "claimed": 4, "reached": 0, "of": 6, "largest_step_metres": 0.028, "seconds": 1.42}
+{"robot": "stretch", "change": "orientation_threshold x 3", "claimed": 0, "reached": 0, "of": 6, "largest_step_metres": 0.028, "seconds": 1.96}
+{"robot": "stretch", "change": "orientation_threshold x 30", "claimed": 0, "reached": 0, "of": 6, "largest_step_metres": 0.028, "seconds": 1.95}
+{"robot": "tiago", "change": "no change", "claimed": 1, "reached": 1, "of": 6, "largest_step_metres": 0.027, "seconds": 1.42}
+{"robot": "tiago", "change": "base_goal_type = SetOdometry", "claimed": 6, "reached": 6, "of": 6, "largest_step_metres": 2.828, "seconds": 0.11}
+{"robot": "tiago", "change": "base_goal_type = HolonomicBaseGoal", "claimed": 1, "reached": 1, "of": 6, "largest_step_metres": 0.027, "seconds": 1.44}
+{"robot": "tiago", "change": "base_goal_type = DifferentialDriveBaseGoal", "claimed": 6, "reached": 6, "of": 6, "largest_step_metres": 0.028, "seconds": 1.95}
+{"robot": "tiago", "change": "base_goal_type = WithoutOrientation", "claimed": 1, "reached": 1, "of": 6, "largest_step_metres": 0.02, "seconds": 1.48}
+{"robot": "tiago", "change": "base_goal_type = PositionThenOrientation", "claimed": 1, "reached": 1, "of": 6, "largest_step_metres": 0.02, "seconds": 1.54}
+{"robot": "tiago", "change": "base_goal_type = OrientationThenPosition", "claimed": 1, "reached": 1, "of": 6, "largest_step_metres": 0.025, "seconds": 1.5}
+{"robot": "tiago", "change": "position_threshold x 3", "claimed": 1, "reached": 1, "of": 6, "largest_step_metres": 0.027, "seconds": 1.69}
+{"robot": "tiago", "change": "position_threshold x 30", "claimed": 2, "reached": 0, "of": 6, "largest_step_metres": 0.027, "seconds": 1.42}
+{"robot": "tiago", "change": "orientation_threshold x 3", "claimed": 1, "reached": 1, "of": 6, "largest_step_metres": 0.027, "seconds": 1.76}
+{"robot": "tiago", "change": "orientation_threshold x 30", "claimed": 1, "reached": 1, "of": 6, "largest_step_metres": 0.027, "seconds": 1.87}

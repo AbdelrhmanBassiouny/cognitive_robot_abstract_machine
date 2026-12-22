@@ -19,8 +19,13 @@ def framed_commits(*, revision: str) -> list[str]:
     """
     log = subprocess.run(
         [
-            "git", "log", "--no-merges", "--date=short", "--name-only",
-            "--format=@%H%x09%ad%x09%s", revision,
+            "git",
+            "log",
+            "--no-merges",
+            "--date=short",
+            "--name-only",
+            "--format=@%H%x09%ad%x09%s",
+            revision,
         ],  # fmt: skip
         capture_output=True,
         text=True,
