@@ -148,6 +148,15 @@ class EffectClassifier:
             return Attribution(candidates=sources[:1])
         return Attribution(candidates=sources[:3])
 
+    def probability_of(self, *, source: Source, evidence: dict[str, float]) -> float:
+        """
+        :param source: The source to look up.
+        :param evidence: The numbers of an :class:`~evidence.Evidence`.
+        :return: How probable the forest finds ``source``.
+        """
+        [probabilities] = self.forest.predict_proba([list(evidence.values())])
+        return float(dict(zip(self.forest.classes_, probabilities))[source])
+
 
 # %% the rule with probes
 

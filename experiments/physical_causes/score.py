@@ -10,6 +10,7 @@ import json
 import sys
 from collections import Counter
 from dataclasses import dataclass, field
+from enum import StrEnum
 from math import comb
 from pathlib import Path
 
@@ -82,7 +83,7 @@ class Methods:
 
     def answer(self, *, result: dict) -> dict[str, Attribution]:
         """
-        :param result: The results of a failed run.
+        :param result: The results of a run.
         :return: The answer of every method.
         """
         evidence = result["evidence"]
@@ -100,6 +101,9 @@ class Methods:
                     for candidate in self.readings[result["identifier"]]["candidates"]
                 ]
             )
+        if result["succeeded"]:
+            answers["d_rule_with_probes"] = answers["b1_effect_rule"]
+            return answers
         answers["d_rule_with_probes"] = self.rule.attribute(
             evidence=evidence,
             compare_cameras=result["compare_cameras"],
@@ -126,6 +130,53 @@ def verdict_of(*, attribution: Attribution, sources: list[str]) -> str:
     return "cannot tell, true source left out"
 
 
+class Actor(StrEnum):
+    """
+    Who caused an unexpected effect.
+    """
+
+    ROBOT = "robot itself"
+    """
+    Its perception, abilities, control, settings or plan.
+    """
+
+    ANOTHER_ACTOR = "another actor"
+    """
+    Somebody else.
+    """
+
+    ENVIRONMENT = "environment or object"
+    """
+    What the object is like.
+    """
+
+    NOBODY = "nobody"
+    """
+    Nothing unexpected happened.
+    """
+
+    @classmethod
+    def from_source(cls, *, source: Source) -> Actor:
+        """
+        :return: Who is behind ``source``.
+        """
+        return {
+            Source.EXTERNAL: cls.ANOTHER_ACTOR,
+            Source.OBJECT: cls.ENVIRONMENT,
+            Source.NONE: cls.NOBODY,
+        }.get(source, cls.ROBOT)
+
+    @classmethod
+    def describe_answer(cls, *, attribution: Attribution, succeeded: bool) -> str:
+        """
+        :return: The one actor all candidates share, or that the method cannot tell.
+        """
+        if not attribution.candidates:
+            return cls.NOBODY if succeeded else "cannot tell"
+        actors = {cls.from_source(source=source) for source in attribution.candidates}
+        return actors.pop() if len(actors) == 1 else "cannot tell"
+
+
 def sign_test(*, wins: int, losses: int) -> float:
     """
     :return: The two-sided probability of a split at least this uneven by chance.
@@ -136,6 +187,105 @@ def sign_test(*, wins: int, losses: int) -> float:
 
 
 # %% the report
+
+
+def report_actors(*, runs: list[dict], methods: Methods) -> None:
+    """
+    Prints, for every method, who really caused the effect against who it says did.
+    """
+    counts: dict[str, dict[str, Counter]] = {}
+    for result in runs:
+        actors = {
+            Actor.from_source(source=Source(source)) for source in result["sources"]
+        } or {Actor.NOBODY}
+        true = " + ".join(sorted(actors))
+        true += ", went well" if result["succeeded"] else ", failed"
+        for name, answer in methods.answer(result=result).items():
+            said = Actor.describe_answer(
+                attribution=answer, succeeded=result["succeeded"]
+            )
+            counts.setdefault(name, {}).setdefault(true, Counter())[str(said)] += 1
+    for name, by_actor in counts.items():
+        print(f"\n## {name}")
+        for true, said in sorted(by_actor.items()):
+            print(f"  {true:45s} {dict(said)}")
+
+
+def report_confidence(
+    *, failed: list[dict], development: list[dict], methods: Methods
+) -> None:
+    """
+    Prints how sure every method was of its single answers, and how often it was right.
+    """
+    given: dict[tuple[str, Source], list[bool]] = {}
+    for result in development:
+        if result["succeeded"]:
+            continue
+        evidence = result["evidence"]
+        for name, answer in (
+            ("b1_effect_rule", methods.rule.effect_rule.attribute(evidence=evidence)),
+            (
+                "d_rule_with_probes",
+                methods.rule.attribute(
+                    evidence=evidence,
+                    compare_cameras=result["compare_cameras"],
+                    lift_test=result["lift_test_10"],
+                )[0],
+            ),
+        ):
+            given.setdefault((name, answer.answer), []).append(
+                answer.answer in result["sources"]
+            )
+    stated: dict[str, list[tuple[float, bool]]] = {}
+    for result in failed:
+        answers = methods.answer(result=result)
+        for name in ("b1_effect_rule", "d_rule_with_probes"):
+            source = answers[name].answer
+            if source is not None:
+                right = given.get((name, source), [])
+                stated.setdefault(name, []).append(
+                    ((sum(right) + 1) / (len(right) + 2), source in result["sources"])
+                )
+        classified = answers["b2_classifier"].candidates[0]
+        stated.setdefault("b2_classifier, always asked", []).append(
+            (
+                methods.classifier.probability_of(
+                    source=classified, evidence=result["evidence"]
+                ),
+                classified in result["sources"],
+            )
+        )
+        if methods.readings:
+            reading = methods.readings[result["identifier"]]
+            stated.setdefault("c_language_model, first source", []).append(
+                (reading["confidence"], reading["candidates"][0] in result["sources"])
+            )
+    for name, pairs in stated.items():
+        print(f"\n## {name}: {len(pairs)} answers")
+        for low, high in ((0, 0.5), (0.5, 0.7), (0.7, 0.85), (0.85, 1.01)):
+            inside = [pair for pair in pairs if low <= pair[0] < high]
+            if inside:
+                print(
+                    f"  stated {low:.2f} to {min(high, 1):.2f}: mean"
+                    f" {sum(pair[0] for pair in inside) / len(inside):.2f}, right"
+                    f" {sum(pair[1] for pair in inside)}/{len(inside)}"
+                )
+
+
+def report_citations(*, runs: list[dict], methods: Methods, traces: Path) -> None:
+    """
+    Prints how many of the observations the language model cites are in the trace.
+    """
+    cited, missing = 0, []
+    for result in runs:
+        trace = " ".join((traces / f"{result['identifier']}.txt").read_text().split())
+        for citation in methods.readings[result["identifier"]]["cited"]:
+            cited += 1
+            if " ".join(citation.split()) not in trace:
+                missing.append((result["identifier"], citation))
+    print(f"{cited - len(missing)} of {cited} cited observations are in the trace")
+    for identifier, citation in missing:
+        print(f"  not found, {identifier}: {citation}")
 
 
 def report_attribution(*, failed: list[dict], methods: Methods) -> dict[str, dict]:
@@ -260,6 +410,13 @@ if __name__ == "__main__":
     print("\n# failed runs with two faults")
     report_attribution(failed=pairs, methods=methods)
     report_confusions(failed=failed, methods=methods)
+    print("\n# who caused the unexpected effect, all runs")
+    report_actors(runs=pilot, methods=methods)
+    print("\n# confidence, failed runs with one fault")
+    report_confidence(failed=single, development=development, methods=methods)
+    if methods.readings:
+        print("\n# citations")
+        report_citations(runs=pilot, methods=methods, traces=directory / "traces")
     print("\n# recoveries, one fault")
     report_recoveries(failed=single, methods=methods)
     print("\n# recoveries, two faults")

@@ -62,6 +62,21 @@ parameters, reference plan). With it: the recovery suited to the source. Weak gr
 which counts as not solved. (d) really performs its probes and goes on from where they leave the scene.
 A failed run counts as solvable if any recovery solved it.
 
+**Added on request after the pilot had started, before any answer was read or scored.** About ten of the
+69 trials had run. No trial was changed or repeated, and the decision rule below does not use these.
+
+- Who caused the unexpected effect? The sources are grouped: the robot itself (perception, capability,
+  control, parameter, plan), another actor (external), the environment or object (object), nobody (none).
+  This is scored over all runs, those without a fault included. A method that says nothing about a run
+  that went well counts as "nobody"; probes are only made after a failure.
+- Every method states a confidence with a single answer. The classifier states its probability and the
+  language model a number. The rules state how often that answer was right on the development runs,
+  (right + 1) / (given + 2). coraplex's diagnosis states none.
+- The language model copies the observations it relies on, and `score.py` counts how many are really
+  in the trace. That a citation is there does not show that it supports the explanation.
+- So the reader prompt changed: it asks for those two things, and it also gets the runs that went well,
+  with a first line saying what a person told the robot about the outcome.
+
 **Decision rule.**
 
 1. The source can be told apart if the best method is right in at least 70 % of failed one-fault runs.
