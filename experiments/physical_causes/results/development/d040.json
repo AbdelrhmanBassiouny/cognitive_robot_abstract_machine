@@ -1,0 +1,63 @@
+{
+ "identifier": "d040",
+ "seed": 766693280,
+ "faults": [
+  {
+   "kind": "sluggish_arm",
+   "strength": 0.8,
+   "direction": 6.1856727385571295,
+   "variant": 4
+  }
+ ],
+ "sources": [
+  "control"
+ ],
+ "succeeded": false,
+ "simulated_seconds": 17.15,
+ "wall_seconds": 10.9,
+ "true_final_position": [
+  0.04,
+  -0.346,
+  0.86
+ ],
+ "evidence": {
+  "plan_differs": 0.0,
+  "lag_above_object": 0.1453,
+  "commanded_closing_width": 0.0,
+  "opening_after_closing": 0.0019,
+  "closing_still_moving": 0.001,
+  "opening_after_lift": 0.001,
+  "opening_after_transfer": 0.0009,
+  "load_after_lift": 0.1996,
+  "largest_load_while_held": -1.0,
+  "contact_while_descending": 0.8434,
+  "shift_before_descending": 0.0023,
+  "shift_after_grasping": 0.0039,
+  "rise_with_lift": 0.002,
+  "seen_after_lift": 1.0,
+  "seen_at_the_end": 1.0,
+  "final_distance_to_goal": 0.7695
+ },
+ "compare_cameras": {
+  "fixed_camera_sees_can": true,
+  "wrist_camera_sees_can": true,
+  "disagreement": 0.0018135138272334617,
+  "nearest_label": "Cereal"
+ },
+ "lift_test_10": {
+  "grip_force": 10.0,
+  "opening_after_closing": 0.0011486322587091753,
+  "opening_while_holding": 0.000712823381089737,
+  "load_while_holding": -0.08162038937987859,
+  "closed_on_nothing": true,
+  "held": false
+ },
+ "lift_test_40": {
+  "grip_force": 40.0,
+  "opening_after_closing": 0.0008920117823222739,
+  "opening_while_holding": 0.0007128753502038227,
+  "load_while_holding": -2.2459976234619123,
+  "closed_on_nothing": true,
+  "held": false
+ }
+}

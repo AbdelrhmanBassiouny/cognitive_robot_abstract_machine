@@ -1,0 +1,63 @@
+{
+ "identifier": "d037",
+ "seed": 1645655298,
+ "faults": [
+  {
+   "kind": "sluggish_arm",
+   "strength": 0.0,
+   "direction": 5.8905640295948265,
+   "variant": 0
+  }
+ ],
+ "sources": [
+  "control"
+ ],
+ "succeeded": false,
+ "simulated_seconds": 17.45,
+ "wall_seconds": 7.4,
+ "true_final_position": [
+  -0.009,
+  -0.368,
+  0.86
+ ],
+ "evidence": {
+  "plan_differs": 0.0,
+  "lag_above_object": 0.0623,
+  "commanded_closing_width": 0.0,
+  "opening_after_closing": 0.0014,
+  "closing_still_moving": 0.0014,
+  "opening_after_lift": 0.0012,
+  "opening_after_transfer": 0.0011,
+  "load_after_lift": 0.0467,
+  "largest_load_while_held": -1.0,
+  "contact_while_descending": 0.491,
+  "shift_before_descending": 0.0036,
+  "shift_after_grasping": 0.0038,
+  "rise_with_lift": 0.0044,
+  "seen_after_lift": 1.0,
+  "seen_at_the_end": 1.0,
+  "final_distance_to_goal": 0.7901
+ },
+ "compare_cameras": {
+  "fixed_camera_sees_can": true,
+  "wrist_camera_sees_can": true,
+  "disagreement": 0.0037946659882705583,
+  "nearest_label": "Bread"
+ },
+ "lift_test_10": {
+  "grip_force": 10.0,
+  "opening_after_closing": 0.049136673172585466,
+  "opening_while_holding": 0.04871033003019922,
+  "load_while_holding": 3.3184256916879575,
+  "closed_on_nothing": false,
+  "held": true
+ },
+ "lift_test_40": {
+  "grip_force": 40.0,
+  "opening_after_closing": 0.04354419303417334,
+  "opening_while_holding": 0.04308028518857789,
+  "load_while_holding": 3.320905222048629,
+  "closed_on_nothing": false,
+  "held": true
+ }
+}

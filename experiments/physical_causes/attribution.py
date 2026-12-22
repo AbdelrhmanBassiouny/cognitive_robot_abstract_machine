@@ -49,7 +49,7 @@ class EffectRule:
     How wide the can is, in metres.
     """
 
-    largest_usual_lag: float = 0.04
+    largest_usual_lag: float = 0.033
     """
     The largest lag of a healthy arm above the can, in metres.
     """
@@ -195,10 +195,12 @@ class ProbingRule:
             return Attribution(candidates=[Source.PERCEPTION]), 1
         if lift_test is None:
             return Attribution(candidates=passive.candidates), 2
+        moved = evidence["shift_after_grasping"] > self.effect_rule.noticeable_shift
         if lift_test["opening_after_closing"] < self.effect_rule.can_width - 0.004:
-            return Attribution(candidates=[Source.PARAMETER]), 2
+            sources = [Source.PARAMETER] + ([Source.EXTERNAL] if moved else [])
+            return Attribution(candidates=sources), 2
         if not lift_test["held"]:
             return Attribution(candidates=[Source.OBJECT]), 2
-        if evidence["shift_after_grasping"] > self.effect_rule.noticeable_shift:
+        if moved:
             return Attribution(candidates=[Source.EXTERNAL]), 2
         return Attribution(candidates=[]), 2

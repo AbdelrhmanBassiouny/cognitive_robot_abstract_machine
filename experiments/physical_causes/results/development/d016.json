@@ -1,0 +1,49 @@
+{
+ "identifier": "d016",
+ "seed": 502281769,
+ "faults": [
+  {
+   "kind": "confused_object",
+   "strength": 0.8,
+   "direction": 1.9817446266742005,
+   "variant": 4
+  }
+ ],
+ "sources": [
+  "perception"
+ ],
+ "succeeded": false,
+ "simulated_seconds": 16.75,
+ "wall_seconds": 14.9,
+ "true_final_position": [
+  0.084,
+  -0.099,
+  0.86
+ ],
+ "evidence": {
+  "plan_differs": 0.0,
+  "lag_above_object": 0.0173,
+  "commanded_closing_width": 0.0,
+  "opening_after_closing": 0.0117,
+  "closing_still_moving": 0.038,
+  "opening_after_lift": 0.001,
+  "opening_after_transfer": 0.0009,
+  "load_after_lift": 0.0889,
+  "largest_load_while_held": -1.0,
+  "contact_while_descending": 404.7279,
+  "shift_before_descending": 0.0009,
+  "shift_after_grasping": 0.008,
+  "rise_with_lift": -0.0037,
+  "seen_after_lift": 1.0,
+  "seen_at_the_end": 1.0,
+  "final_distance_to_goal": 0.694
+ },
+ "compare_cameras": {
+  "fixed_camera_sees_can": true,
+  "wrist_camera_sees_can": false,
+  "disagreement": -1.0,
+  "nearest_label": "Bread"
+ },
+ "lift_test_10": null,
+ "lift_test_40": null
+}

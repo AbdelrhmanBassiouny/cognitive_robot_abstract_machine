@@ -1,0 +1,63 @@
+{
+ "identifier": "d003",
+ "seed": 483480893,
+ "faults": [
+  {
+   "kind": "slippery_object",
+   "strength": 0.6,
+   "direction": 4.407407984440307,
+   "variant": 3
+  }
+ ],
+ "sources": [
+  "object"
+ ],
+ "succeeded": false,
+ "simulated_seconds": 15.6,
+ "wall_seconds": 7.1,
+ "true_final_position": [
+  -0.004,
+  -0.099,
+  0.86
+ ],
+ "evidence": {
+  "plan_differs": 0.0,
+  "lag_above_object": 0.0147,
+  "commanded_closing_width": 0.0,
+  "opening_after_closing": 0.0508,
+  "closing_still_moving": -0.0008,
+  "opening_after_lift": 0.0015,
+  "opening_after_transfer": 0.0011,
+  "load_after_lift": -0.1557,
+  "largest_load_while_held": 1.2789,
+  "contact_while_descending": 10.5185,
+  "shift_before_descending": 0.0024,
+  "shift_after_grasping": 0.0012,
+  "rise_with_lift": 0.0038,
+  "seen_after_lift": 1.0,
+  "seen_at_the_end": 1.0,
+  "final_distance_to_goal": 0.5417
+ },
+ "compare_cameras": {
+  "fixed_camera_sees_can": true,
+  "wrist_camera_sees_can": true,
+  "disagreement": 0.002580805434553216,
+  "nearest_label": "Can"
+ },
+ "lift_test_10": {
+  "grip_force": 10.0,
+  "opening_after_closing": 0.05046877135675715,
+  "opening_while_holding": 0.0017685925444882735,
+  "load_while_holding": -0.12831915748618988,
+  "closed_on_nothing": false,
+  "held": false
+ },
+ "lift_test_40": {
+  "grip_force": 40.0,
+  "opening_after_closing": 0.050422428367920456,
+  "opening_while_holding": 0.0016808286482028775,
+  "load_while_holding": -0.1286964753797169,
+  "closed_on_nothing": false,
+  "held": false
+ }
+}

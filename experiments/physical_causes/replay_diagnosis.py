@@ -229,7 +229,7 @@ if __name__ == "__main__":
         world=URDFParser.from_file(file_path=sys.argv[3]).create_world()
     )
     diagnoses = {}
-    for file in sorted(Path(sys.argv[1]).glob("*.json")):
+    for file in sorted(Path(sys.argv[1]).glob("[dfp][0-9]*.json")):
         if json.loads(file.read_text())["succeeded"]:
             continue
         trace = file.parent / "traces" / f"{file.stem}.txt"
