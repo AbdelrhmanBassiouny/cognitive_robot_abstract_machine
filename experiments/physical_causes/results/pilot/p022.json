@@ -1,0 +1,34 @@
+{
+ "identifier": "p022",
+ "seed": 1758389412,
+ "faults": [],
+ "sources": [
+  "none"
+ ],
+ "succeeded": true,
+ "simulated_seconds": 16.1,
+ "wall_seconds": 10.9,
+ "true_final_position": [
+  0.218,
+  0.475,
+  0.845
+ ],
+ "evidence": {
+  "plan_differs": 0.0,
+  "lag_above_object": 0.0223,
+  "commanded_closing_width": 0.0,
+  "opening_after_closing": 0.0514,
+  "closing_still_moving": 0.0003,
+  "opening_after_lift": 0.0514,
+  "opening_after_transfer": 0.0512,
+  "load_after_lift": 2.5396,
+  "largest_load_while_held": 4.0592,
+  "contact_while_descending": 36.3304,
+  "shift_before_descending": 0.0015,
+  "shift_after_grasping": 0.0017,
+  "rise_with_lift": 0.2214,
+  "seen_after_lift": 1.0,
+  "seen_at_the_end": 1.0,
+  "final_distance_to_goal": 0.0765
+ }
+}

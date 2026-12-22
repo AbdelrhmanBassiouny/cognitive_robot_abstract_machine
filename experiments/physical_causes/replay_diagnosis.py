@@ -230,8 +230,6 @@ if __name__ == "__main__":
     )
     diagnoses = {}
     for file in sorted(Path(sys.argv[1]).glob("[dfp][0-9]*.json")):
-        if json.loads(file.read_text())["succeeded"]:
-            continue
         trace = file.parent / "traces" / f"{file.stem}.txt"
         steps = RecordedStep.from_trace(text=trace.read_text())
         diagnoses[file.stem] = Replay(steps=steps, robot=robot).diagnose()
