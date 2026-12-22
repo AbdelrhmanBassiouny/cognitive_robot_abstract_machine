@@ -155,6 +155,59 @@ the causal circuit, and most of `cramph/causal_edges.py`. jonas Dech wrote most 
 models). To agree first: who owns the step from a value to its source line; that a blamed conflict is
 tested like the other causes; where a record of tested repairs lives.
 
+## 5. Could ripple-down rules hold the repairs?
+
+The idea: a failed case gets a repair as its conclusion, later exceptions refine it, and the old failed
+cases are replayed as cornerstone cases. Checked by hand and with nine more runs; no rule engine was built.
+
+**What the conditions look like.** Of the 21 concrete transformations in coraplex's source (three in demos
+left out, all always applied; one reader):
+
+- 5 always apply: `DetectBeforeGrasp`, `ParkArmsAroundPickAndPlaceSteps`, `WriteTheOdometryInsteadOfDriving`,
+  `DetectWithRoboKudo`, `LetContactCarryTheBodies`. Their real condition is hidden in who adds them to
+  an executor (physics, real robot, a trial).
+- 10 have a plain condition: the Griplink, PR2, Robotiq and two Garmi gripper ones, `KeepTheTorsoUprightWhileUsingATool`,
+  `DriveWithTheDifferentialDrive`, `KeepStretchInFrontOfTheContainerItCloses`,
+  `WriteTheOdometryInsteadOfCommandingAPose`, `WatchThatTheGraspHoldsItsObject`.
+- 6 are a rule with exceptions: `KeepStretchFromTurningWhileMovingItsTool`, `MoveStretchToolCenterPointInAStraightLine`,
+  `CloseFingersToObjectWidth`, `OpenDrawerBeforePickUp`, `OpenDrawerBeforeMoveAndPickUp`, `ParkArmsBeforeFirstAction`.
+
+**Which facts the conditions of the tried fixes read.**
+
+| Fix | Reads | Known at the moment of failure? |
+|---|---|---|
+| differential drive | the type of the robot's drive | yes |
+| keep Stretch from turning | robot type, whether the base moves with the arm, the actions above and below the node | yes |
+| straight line | robot type, type of goal, owning action, root of the chain | yes |
+| in front of the container | robot type | yes |
+| open the drawer | which drawer holds the object, how far it is open | only as it is *now*: the run may have moved both |
+
+The failed node is a task deep inside the action. `Action.enclosing_action_of` leads from one to the other.
+The conditions are asked when a plan expands, before it runs, so a case must keep the world from before
+the failed step. That a value is a default nobody chose is recorded nowhere.
+
+**Is the condition needed?** Each fix applied without it, on plans that already ran:
+
+| Fix, without | Plan | Result |
+|---|---|---|
+| its condition | drives on PR2 | no break, 6 of 6 |
+| its condition: in front of the container | PR2 closes a drawer | no break, but the base turns 90 instead of 38 degrees |
+| its condition: keep from turning | PR2: two reaches, closing a drawer | same results as before (PR2's base stands still while reaching, so a weak test) |
+| **its container exception: keep from turning** | **Stretch closes a drawer** | **breaks: `EmptyUnderspecified`, the drawer stays 30 cm open** |
+
+So "only this robot" was never needed for a plan to succeed. One exception inside a robot was.
+
+**Worked example.** Cornerstone case 1: Stretch reaches for milk and swings its base. Rule: *Stretch moves its
+tool: hold the heading.* Case 2: Stretch closes a drawer, and the rule makes it fail. Exception: *unless it
+moves a container by its handle.* The human's `is_applicable` holds this very exception, two more
+("unless the action drives the base", "unless something above holds it already"), and one more condition
+(the base moves with the arm).
+
+**Reading.** The form fits: about three in ten are already rules with exceptions, written as `and not`. Two
+limits. Case 1 is no reported failure, so a person or a side-effect check has to raise it. And replaying
+cornerstones by success alone would miss the drawer front, the teleport and the 90 degrees: each case must
+keep its side-effect checks too.
+
 ## Corrections to the starting claims
 
 1. Holds. The parts exist, but the circuit and the plan diagnosis are not connected.
@@ -176,7 +229,7 @@ moving that nobody moves). Compare a coding agent given the trace with the same 
 
 ## Not checked
 
-- Physics simulation and a real robot. Only the drive was tried on more than one robot.
+- Physics simulation and a real robot. Only the drive, the reach and closing a drawer ran on more than one robot.
 - The repository's own tests were not run: they need generated ORM files. The scenarios were rebuilt from them.
 - Four ROS message packages that a kinematic run never uses were replaced by empty stand-ins.
 - HACKER, RR-941, the 1982 paper and Beetz's book could not be opened; only their descriptions were read.
@@ -188,6 +241,7 @@ Python 3.12 from `uv sync --extra dev`, ROS 2 Jazzy's `rclpy` and message packag
 `.github/docker/setup_workspace.py` on `AMENT_PREFIX_PATH`. From the repository's root, with it on `PYTHONPATH`:
 
     python experiments/self_repair_study/switch_off.py fetch_spoon stretch OpenDrawerBeforeMoveAndPickUp
+    python experiments/self_repair_study/switch_off.py close_drawer stretch --without-container-exception
     python experiments/self_repair_study/repair_drive.py stretch
     python experiments/self_repair_study/draw_commits.py d2043a041 20261222
 

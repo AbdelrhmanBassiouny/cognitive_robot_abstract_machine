@@ -16,6 +16,7 @@ import numpy as np
 from coraplex.plans.executors import KinematicallySimulatedPlanExecutor
 from coraplex.plans.failure_diagnosis.diagnosis import FailureDiagnoser
 from coraplex.plans.plan_transformation import PlanRewriting, PlanTransformation
+from coraplex.robot_plans import robot_specific_plan_transformations
 from coraplex.robot_plans.actions.composite.transporting import TransportAction
 from coraplex.robot_plans.actions.core.container import CloseAction
 from coraplex.robot_plans.actions.core.navigation import NavigateAction
@@ -31,6 +32,7 @@ from coraplex.robot_plans.plan_transformations import (
 from cramph.composites import Sequence
 from cramph.context import StatechartContext
 from cramph.node import StatechartNode
+from krrood.utils import recursive_subclasses
 from krrood_spatial_math.spatial_types import (
     HomogeneousTransformationMatrix3Dimensional,
     Pose3Dimensional,
@@ -432,10 +434,16 @@ if __name__ == "__main__":
     }
     scenario, robot_name, *names = sys.argv[1:]
     avoids_collisions = "--avoid-collisions" in names
+    unconditional = [
+        name.removeprefix("--always=") for name in names if name.startswith("--always=")
+    ]
+    ignores_containers = "--without-container-exception" in names
     names = [name for name in names if not name.startswith("--")]
     run_record = RunRecord(
         scenario=f"{scenario}/{robot_name}"
-        + ("/avoiding collisions" if avoids_collisions else ""),
+        + ("/avoiding collisions" if avoids_collisions else "")
+        + "".join(f"/always {name}" for name in unconditional)
+        + ("/without the container exception" if ignores_containers else ""),
         switched_off=names,
     )
     scenario_runner = ScenarioRunner.in_apartment(
@@ -444,5 +452,13 @@ if __name__ == "__main__":
         height=0.005 if avoids_collisions else 0.0,
     )
     scenario_runner.avoids_collisions = avoids_collisions
+    if ignores_containers:
+        # no node is of this new type, so the exception never holds
+        robot_specific_plan_transformations.MovesContainerByItsHandle = type(
+            "NoNode", (), {}
+        )
+    for transformation_type in recursive_subclasses(PlanTransformation):
+        if transformation_type.__name__ in unconditional:
+            transformation_type.is_applicable = lambda self, *, plan_node: True
     scenario_runner.run(plan=scenarios[scenario](scenario_runner), switched_off=names)
     print("RECORD " + json.dumps(asdict(run_record)))
