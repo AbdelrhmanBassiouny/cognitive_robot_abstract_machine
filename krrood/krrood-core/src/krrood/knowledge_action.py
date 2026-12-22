@@ -6,12 +6,11 @@ it changes and however its precondition is stated.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from dataclasses import Field, dataclass, fields
+from dataclasses import Field, fields
 
 from typing_extensions import Any, Generic, TypeVar
 
 from krrood.patterns.classproperty import classproperty
-from krrood.patterns.subclass_safe_generic import SubClassSafeGeneric
 
 # %% types an action binds
 
@@ -28,11 +27,12 @@ What a kind of knowledge action states each of its effects as.
 # %% knowledge actions
 
 
-@dataclass(kw_only=True)
-class KnowledgeAction(Generic[PreconditionType, EffectType], SubClassSafeGeneric, ABC):
+class KnowledgeAction(Generic[PreconditionType, EffectType], ABC):
     """
     An action that changes knowledge, whose init dataclass fields are its parameters; an
     instance whose fields hold objects is a *ground action*.
+
+    It is no dataclass, so that its subclasses may be frozen or mutable ones.
     """
 
     @abstractmethod

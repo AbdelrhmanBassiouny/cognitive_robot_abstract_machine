@@ -1,7 +1,6 @@
 """
 Tests for :class:`~krrood.knowledge_action.KnowledgeAction`: the parameters every kind
-of knowledge action has, the types a kind binds, and that the base needs no query
-language.
+of knowledge action has, frozen or mutable, and that the base needs no query language.
 """
 
 from __future__ import annotations
@@ -10,18 +9,12 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pytest
-from typing_extensions import Any
-
 import krrood.entity_query_language
 import krrood.knowledge_action
-from krrood.entity_query_language.factories import ConditionType
-from krrood.knowledge_action import EffectType, KnowledgeAction, PreconditionType
-from krrood.planning.assertive_knowledge_action import AssertiveKnowledgeAction
-from krrood.planning.effect import Effect
+from krrood.knowledge_action import KnowledgeAction
 
 from .dataset import import_with_blocked_modules
-from .dataset.door_actions import HingedDoor, OpenDoor, OpeningAngleChange
+from .dataset.door_actions import CloseDoor, HingedDoor, OpenDoor
 
 # %% parameters
 
@@ -45,6 +38,16 @@ def test_parameter_values_are_the_objects_a_ground_action_holds() -> None:
     assert action.parameter_values == {"door": door, "target_opening_angle": 1.5}
 
 
+def test_a_frozen_action_has_parameters_and_parameter_values() -> None:
+    """
+    A kind of knowledge action may be a frozen dataclass.
+    """
+    door = HingedDoor(opening_angle=1.5)
+    action = CloseDoor(door=door)
+    assert [parameter.name for parameter in CloseDoor.parameters] == ["door"]
+    assert action.parameter_values == {"door": door}
+
+
 # %% kinds of knowledge actions
 
 
@@ -56,25 +59,6 @@ def test_a_kind_of_action_states_its_precondition_and_effects() -> None:
         KnowledgeAction.precondition.__name__,
         KnowledgeAction.effects.__name__,
     }
-
-
-@pytest.mark.parametrize(
-    "action_class, precondition_type, effect_type",
-    [
-        (OpenDoor, bool, OpeningAngleChange),
-        (AssertiveKnowledgeAction, ConditionType, Effect),
-    ],
-)
-def test_a_kind_of_action_binds_the_types_of_its_precondition_and_effects(
-    action_class: type[KnowledgeAction], precondition_type: Any, effect_type: type
-) -> None:
-    """
-    An assertive knowledge action is one kind, on query conditions and state effects.
-    """
-    assert (
-        action_class.get_type_of_generic_parameter(parameter=PreconditionType),
-        action_class.get_type_of_generic_parameter(parameter=EffectType),
-    ) == (precondition_type, effect_type)
 
 
 # %% independence of the query language

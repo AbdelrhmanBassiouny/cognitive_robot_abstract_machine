@@ -1,5 +1,5 @@
 """
-Mimics of a door and a knowledge action on it that states its precondition and effects
+Mimics of a door and knowledge actions on it that state their precondition and effects
 as plain Python values instead of query expressions.
 """
 
@@ -76,3 +76,21 @@ class OpenDoor(KnowledgeAction[bool, OpeningAngleChange]):
                 door=self.door, new_opening_angle=self.target_opening_angle
             )
         ]
+
+
+@dataclass(kw_only=True, frozen=True)
+class CloseDoor(KnowledgeAction[bool, OpeningAngleChange]):
+    """
+    Closes a door, as an action that cannot be changed once built.
+    """
+
+    door: HingedDoor
+    """
+    The door that is closed.
+    """
+
+    def precondition(self) -> bool:
+        return self.door.opening_angle > 0.0
+
+    def effects(self) -> list[OpeningAngleChange]:
+        return [OpeningAngleChange(door=self.door, new_opening_angle=0.0)]
