@@ -1,0 +1,96 @@
+{
+ "identifier": "p044",
+ "seed": 749393107,
+ "faults": [
+  {
+   "kind": "object_taken",
+   "strength": 0.75,
+   "direction": 5.956368814769635,
+   "variant": 3
+  }
+ ],
+ "sources": [
+  "external"
+ ],
+ "succeeded": false,
+ "simulated_seconds": 17.8,
+ "wall_seconds": 6.0,
+ "true_final_position": [
+  2.001,
+  -0.003,
+  0.025
+ ],
+ "evidence": {
+  "plan_differs": 0.0,
+  "lag_above_object": 0.0196,
+  "commanded_closing_width": 0.0,
+  "opening_after_closing": 0.051,
+  "closing_still_moving": 0.0006,
+  "opening_after_lift": 0.051,
+  "opening_after_transfer": 0.001,
+  "load_after_lift": 2.4417,
+  "largest_load_while_held": 3.2341,
+  "contact_while_descending": 126.2761,
+  "shift_before_descending": 0.0028,
+  "shift_after_grasping": 0.0041,
+  "rise_with_lift": 0.221,
+  "seen_after_lift": 1.0,
+  "seen_at_the_end": 0.0,
+  "final_distance_to_goal": -1.0
+ },
+ "compare_cameras": {
+  "fixed_camera_sees_can": false,
+  "wrist_camera_sees_can": false,
+  "disagreement": -1.0,
+  "nearest_label": "nothing"
+ },
+ "lift_test_10": null,
+ "lift_test_40": null,
+ "recoveries": {
+  "retry": {
+   "succeeded": false,
+   "simulated_seconds": 6.05
+  },
+  "retry_three_times": {
+   "succeeded": false,
+   "simulated_seconds": 13.85
+  },
+  "look_closer": {
+   "succeeded": false,
+   "simulated_seconds": 6.05
+  },
+  "squeeze_harder": {
+   "succeeded": false,
+   "simulated_seconds": 6.05
+  },
+  "slower": {
+   "succeeded": false,
+   "simulated_seconds": 14.6
+  },
+  "reset_parameters": {
+   "succeeded": false,
+   "simulated_seconds": 6.05
+  },
+  "correct_plan": {
+   "succeeded": false,
+   "simulated_seconds": 6.05
+  },
+  "careful": {
+   "succeeded": false,
+   "simulated_seconds": 14.6
+  },
+  "everything": {
+   "succeeded": false,
+   "simulated_seconds": 14.6
+  }
+ },
+ "probe_then_recover": {
+  "candidates": [
+   "external"
+  ],
+  "probes": 0,
+  "recovery": "retry",
+  "succeeded": false,
+  "simulated_seconds": 6.05
+ }
+}

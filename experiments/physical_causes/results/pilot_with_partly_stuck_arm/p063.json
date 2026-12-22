@@ -1,0 +1,110 @@
+{
+ "identifier": "p063",
+ "seed": 122250383,
+ "faults": [
+  {
+   "kind": "slippery_object",
+   "strength": 0.5,
+   "direction": 1.6602872608992614,
+   "variant": 2
+  }
+ ],
+ "sources": [
+  "object"
+ ],
+ "succeeded": false,
+ "simulated_seconds": 16.1,
+ "wall_seconds": 11.4,
+ "true_final_position": [
+  0.265,
+  -0.111,
+  0.86
+ ],
+ "evidence": {
+  "plan_differs": 0.0,
+  "lag_above_object": 0.024,
+  "commanded_closing_width": 0.0,
+  "opening_after_closing": 0.0017,
+  "closing_still_moving": 0.0004,
+  "opening_after_lift": 0.001,
+  "opening_after_transfer": 0.0011,
+  "load_after_lift": -0.1407,
+  "largest_load_while_held": -1.0,
+  "contact_while_descending": 30.9349,
+  "shift_before_descending": 0.0026,
+  "shift_after_grasping": 0.0487,
+  "rise_with_lift": -0.0021,
+  "seen_after_lift": 1.0,
+  "seen_at_the_end": 1.0,
+  "final_distance_to_goal": 0.5285
+ },
+ "compare_cameras": {
+  "fixed_camera_sees_can": true,
+  "wrist_camera_sees_can": true,
+  "disagreement": 0.004449633560039598,
+  "nearest_label": "Can"
+ },
+ "lift_test_10": {
+  "grip_force": 10.0,
+  "opening_after_closing": 0.050762574783177916,
+  "opening_while_holding": 0.002217205865082389,
+  "load_while_holding": 0.05223722532426471,
+  "closed_on_nothing": false,
+  "held": false
+ },
+ "lift_test_40": {
+  "grip_force": 40.0,
+  "opening_after_closing": 0.050692965456356216,
+  "opening_while_holding": 0.002424709440265112,
+  "load_while_holding": 0.04343556679456082,
+  "closed_on_nothing": false,
+  "held": false
+ },
+ "recoveries": {
+  "retry": {
+   "succeeded": false,
+   "simulated_seconds": 19.1
+  },
+  "retry_three_times": {
+   "succeeded": false,
+   "simulated_seconds": 57.4
+  },
+  "look_closer": {
+   "succeeded": false,
+   "simulated_seconds": 19.75
+  },
+  "squeeze_harder": {
+   "succeeded": true,
+   "simulated_seconds": 19.05
+  },
+  "slower": {
+   "succeeded": false,
+   "simulated_seconds": 47.65
+  },
+  "reset_parameters": {
+   "succeeded": false,
+   "simulated_seconds": 19.05
+  },
+  "correct_plan": {
+   "succeeded": false,
+   "simulated_seconds": 19.05
+  },
+  "careful": {
+   "succeeded": false,
+   "simulated_seconds": 49.65
+  },
+  "everything": {
+   "succeeded": false,
+   "simulated_seconds": 49.6
+  }
+ },
+ "probe_then_recover": {
+  "candidates": [
+   "object"
+  ],
+  "probes": 2,
+  "recovery": "squeeze_harder",
+  "succeeded": false,
+  "simulated_seconds": 42.45
+ }
+}

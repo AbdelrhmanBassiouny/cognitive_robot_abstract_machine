@@ -292,7 +292,7 @@ class Robot:
 
     home_position: np.ndarray = field(init=False)
     """
-    Where its fingertips were at the start, at the travelling height.
+    Where its fingertips were at the start.
     """
 
     commanded_opening: float = field(default=0.08, init=False)
@@ -322,7 +322,6 @@ class Robot:
             self.settings.tool_offset_error
         )
         self.home_position = self.commanded_position.copy()
-        self.home_position[2] = self.travelling_height
 
     # %% commands
 
@@ -420,13 +419,15 @@ class Robot:
 
     def return_home(self) -> None:
         """
-        Rises and drives back to where the arm stood at the start, so that its elbow is
-        bent again, and forgets the correction of the last motion.
+        Rises, drives its joints back to where they were at the start, so that its elbow
+        is bent again, and forgets the correction of the last motion.
         """
         self.yaw = 0.0
         self.go_to_ready_pose()
-        self.move_to(step="get_ready", target=self.home_position)
+        self.world.drive_joints_home()
+        self.commanded_position = self.home_position.copy()
         self.correction = np.zeros(3)
+        self.go_to_ready_pose()
 
     def perform_plan(self) -> None:
         """

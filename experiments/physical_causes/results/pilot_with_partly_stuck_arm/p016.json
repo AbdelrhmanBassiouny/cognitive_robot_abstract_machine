@@ -1,0 +1,117 @@
+{
+ "identifier": "p016",
+ "seed": 1082064854,
+ "faults": [
+  {
+   "kind": "wrong_closing_width",
+   "strength": 0.6666666666666666,
+   "direction": 2.8895532815328764,
+   "variant": 2
+  },
+  {
+   "kind": "object_pushed",
+   "strength": 0.6666666666666666,
+   "direction": 1.5684227760788347,
+   "variant": 2
+  }
+ ],
+ "sources": [
+  "parameter",
+  "external"
+ ],
+ "succeeded": false,
+ "simulated_seconds": 17.75,
+ "wall_seconds": 17.6,
+ "true_final_position": [
+  0.194,
+  -0.336,
+  0.845
+ ],
+ "evidence": {
+  "plan_differs": 0.0,
+  "lag_above_object": 0.0265,
+  "commanded_closing_width": 0.0634,
+  "opening_after_closing": 0.0623,
+  "closing_still_moving": -0.0013,
+  "opening_after_lift": 0.0633,
+  "opening_after_transfer": 0.0632,
+  "load_after_lift": 0.0216,
+  "largest_load_while_held": 0.4458,
+  "contact_while_descending": 27.2221,
+  "shift_before_descending": 0.0853,
+  "shift_after_grasping": 0.0176,
+  "rise_with_lift": 0.0031,
+  "seen_after_lift": 1.0,
+  "seen_at_the_end": 1.0,
+  "final_distance_to_goal": 0.7375
+ },
+ "compare_cameras": {
+  "fixed_camera_sees_can": true,
+  "wrist_camera_sees_can": true,
+  "disagreement": 0.004944838288278049,
+  "nearest_label": "Can"
+ },
+ "lift_test_10": {
+  "grip_force": 10.0,
+  "opening_after_closing": 0.0011856272305339956,
+  "opening_while_holding": 0.00065587866095799,
+  "load_while_holding": -0.01149082523265088,
+  "closed_on_nothing": true,
+  "held": false
+ },
+ "lift_test_40": {
+  "grip_force": 40.0,
+  "opening_after_closing": 0.0010726453582701053,
+  "opening_while_holding": 0.0006559057095721887,
+  "load_while_holding": -0.011487184989418165,
+  "closed_on_nothing": true,
+  "held": false
+ },
+ "recoveries": {
+  "retry": {
+   "succeeded": false,
+   "simulated_seconds": 20.4
+  },
+  "retry_three_times": {
+   "succeeded": false,
+   "simulated_seconds": 61.9
+  },
+  "look_closer": {
+   "succeeded": false,
+   "simulated_seconds": 21.2
+  },
+  "squeeze_harder": {
+   "succeeded": false,
+   "simulated_seconds": 20.45
+  },
+  "slower": {
+   "succeeded": false,
+   "simulated_seconds": 51.1
+  },
+  "reset_parameters": {
+   "succeeded": false,
+   "simulated_seconds": 20.4
+  },
+  "correct_plan": {
+   "succeeded": false,
+   "simulated_seconds": 20.4
+  },
+  "careful": {
+   "succeeded": false,
+   "simulated_seconds": 53.2
+  },
+  "everything": {
+   "succeeded": false,
+   "simulated_seconds": 53.3
+  }
+ },
+ "probe_then_recover": {
+  "candidates": [
+   "parameter"
+  ],
+  "probes": 0,
+  "recovery": "reset_parameters",
+  "succeeded": false,
+  "simulated_seconds": 20.4
+ }
+}

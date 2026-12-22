@@ -86,6 +86,7 @@ def perform_setting(setting: RunSetting, output: Path, recoveries: bool) -> str:
             result["probe_then_recover"]["simulated_seconds"] = (
                 run.world.elapsed_steps - before
             ) / run.world.control_frequency
+        result["largest_joint_error_at_home"] = max(run.world.errors_at_home)
     (output / f"{setting.identifier}.json").write_text(json.dumps(result, indent=1))
     return f"{setting.identifier} {[f.kind.value for f in setting.faults]} {succeeded}"
 

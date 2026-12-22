@@ -1,0 +1,498 @@
+{
+ "p000": {
+  "noticed": true,
+  "kind": "GraspDidNotHoldObject",
+  "never_held": false,
+  "blamed_steps": [
+   "close_fingers"
+  ],
+  "text": "What happened   The object slipped out of the fingers, after the grasp had held it.\nFingers         They closed to 0.9 cm on the 5.0 cm wide object; with nothing between them they close to 0.0 cm.\nWhere it began  CountTicks 'close_fingers' (run 1, ticks 30-45, SUCCEEDED) set up the grasp that StillGrasping watched.\nWhat decides whether the object is held, with this run's values:\nOne run cannot tell which of these to change: compare runs that differ in one of them."
+ },
+ "p004": {
+  "noticed": true,
+  "kind": "GraspDidNotHoldObject",
+  "never_held": true,
+  "blamed_steps": [
+   "close_fingers"
+  ],
+  "text": "What happened   The fingers closed without ever holding the object.\nFingers         They closed to 0.2 cm on the 5.0 cm wide object; with nothing between them they close to 0.0 cm.\nWhere it began  CountTicks 'close_fingers' (run 1, ticks 30-45, SUCCEEDED) set up the grasp that StillGrasping watched.\nWhat decides whether the object is held, with this run's values:\nThe fingers never held it, so check first where they closed: the grasp pose above."
+ },
+ "p008": {
+  "noticed": true,
+  "kind": "GraspDidNotHoldObject",
+  "never_held": true,
+  "blamed_steps": [
+   "close_fingers"
+  ],
+  "text": "What happened   The fingers closed without ever holding the object.\nFingers         They closed to 0.1 cm on the 5.0 cm wide object; with nothing between them they close to 0.0 cm.\nWhere it began  CountTicks 'close_fingers' (run 1, ticks 30-45, SUCCEEDED) set up the grasp that StillGrasping watched.\nWhat decides whether the object is held, with this run's values:\nThe fingers never held it, so check first where they closed: the grasp pose above."
+ },
+ "p012": {
+  "noticed": false,
+  "why": "the fingers were sent wider than the object, so not watched"
+ },
+ "p016": {
+  "noticed": false,
+  "why": "the fingers were sent wider than the object, so not watched"
+ },
+ "p020": {
+  "noticed": true,
+  "kind": "GraspDidNotHoldObject",
+  "never_held": false,
+  "blamed_steps": [
+   "close_fingers"
+  ],
+  "text": "What happened   The object slipped out of the fingers, after the grasp had held it.\nFingers         They closed to 0.4 cm on the 5.0 cm wide object; with nothing between them they close to 0.0 cm.\nWhere it began  CountTicks 'close_fingers' (run 1, ticks 30-45, SUCCEEDED) set up the grasp that StillGrasping watched.\nWhat decides whether the object is held, with this run's values:\nOne run cannot tell which of these to change: compare runs that differ in one of them."
+ },
+ "p024": {
+  "noticed": true,
+  "kind": "GraspDidNotHoldObject",
+  "never_held": false,
+  "blamed_steps": [
+   "close_fingers"
+  ],
+  "text": "What happened   The object slipped out of the fingers, after the grasp had held it.\nFingers         They closed to 0.4 cm on the 5.0 cm wide object; with nothing between them they close to 0.0 cm.\nWhere it began  CountTicks 'close_fingers' (run 1, ticks 30-45, SUCCEEDED) set up the grasp that StillGrasping watched.\nWhat decides whether the object is held, with this run's values:\nOne run cannot tell which of these to change: compare runs that differ in one of them."
+ },
+ "p028": {
+  "noticed": true,
+  "kind": "GraspDidNotHoldObject",
+  "never_held": false,
+  "blamed_steps": [
+   "close_fingers"
+  ],
+  "text": "What happened   The object slipped out of the fingers, after the grasp had held it.\nFingers         They closed to 0.4 cm on the 5.0 cm wide object; with nothing between them they close to 0.0 cm.\nWhere it began  CountTicks 'close_fingers' (run 1, ticks 30-45, SUCCEEDED) set up the grasp that StillGrasping watched.\nWhat decides whether the object is held, with this run's values:\nOne run cannot tell which of these to change: compare runs that differ in one of them."
+ },
+ "p032": {
+  "noticed": true,
+  "kind": "GraspDidNotHoldObject",
+  "never_held": true,
+  "blamed_steps": [
+   "close_fingers"
+  ],
+  "text": "What happened   The fingers closed without ever holding the object.\nFingers         They closed to 0.1 cm on the 5.0 cm wide object; with nothing between them they close to 0.0 cm.\nWhere it began  CountTicks 'close_fingers' (run 1, ticks 30-45, SUCCEEDED) set up the grasp that StillGrasping watched.\nWhat decides whether the object is held, with this run's values:\nThe fingers never held it, so check first where they closed: the grasp pose above."
+ },
+ "p036": {
+  "noticed": true,
+  "kind": "GraspDidNotHoldObject",
+  "never_held": true,
+  "blamed_steps": [
+   "close_fingers"
+  ],
+  "text": "What happened   The fingers closed without ever holding the object.\nFingers         They closed to 0.1 cm on the 5.0 cm wide object; with nothing between them they close to 0.0 cm.\nWhere it began  CountTicks 'close_fingers' (run 1, ticks 30-45, SUCCEEDED) set up the grasp that StillGrasping watched.\nWhat decides whether the object is held, with this run's values:\nThe fingers never held it, so check first where they closed: the grasp pose above."
+ },
+ "p040": {
+  "noticed": true,
+  "kind": "GraspDidNotHoldObject",
+  "never_held": false,
+  "blamed_steps": [
+   "close_fingers"
+  ],
+  "text": "What happened   The object slipped out of the fingers, after the grasp had held it.\nFingers         They closed to 0.3 cm on the 5.0 cm wide object; with nothing between them they close to 0.0 cm.\nWhere it began  CountTicks 'close_fingers' (run 1, ticks 30-45, SUCCEEDED) set up the grasp that StillGrasping watched.\nWhat decides whether the object is held, with this run's values:\nOne run cannot tell which of these to change: compare runs that differ in one of them."
+ },
+ "p044": {
+  "noticed": true,
+  "kind": "GraspDidNotHoldObject",
+  "never_held": false,
+  "blamed_steps": [
+   "close_fingers"
+  ],
+  "text": "What happened   The object slipped out of the fingers, after the grasp had held it.\nFingers         They closed to 0.1 cm on the 5.0 cm wide object; with nothing between them they close to 0.0 cm.\nWhere it began  CountTicks 'close_fingers' (run 1, ticks 30-45, SUCCEEDED) set up the grasp that StillGrasping watched.\nWhat decides whether the object is held, with this run's values:\nOne run cannot tell which of these to change: compare runs that differ in one of them."
+ },
+ "p048": {
+  "noticed": true,
+  "kind": "GraspDidNotHoldObject",
+  "never_held": false,
+  "blamed_steps": [
+   "close_fingers"
+  ],
+  "text": "What happened   The object slipped out of the fingers, after the grasp had held it.\nFingers         They closed to 0.3 cm on the 5.0 cm wide object; with nothing between them they close to 0.0 cm.\nWhere it began  CountTicks 'close_fingers' (run 1, ticks 30-45, SUCCEEDED) set up the grasp that StillGrasping watched.\nWhat decides whether the object is held, with this run's values:\nOne run cannot tell which of these to change: compare runs that differ in one of them."
+ },
+ "p052": {
+  "noticed": true,
+  "kind": "GraspDidNotHoldObject",
+  "never_held": true,
+  "blamed_steps": [
+   "close_fingers"
+  ],
+  "text": "What happened   The fingers closed without ever holding the object.\nFingers         They closed to 0.1 cm on the 5.0 cm wide object; with nothing between them they close to 0.0 cm.\nWhere it began  CountTicks 'close_fingers' (run 1, ticks 15-30, SUCCEEDED) set up the grasp that StillGrasping watched.\nWhat decides whether the object is held, with this run's values:\nThe fingers never held it, so check first where they closed: the grasp pose above."
+ },
+ "p056": {
+  "noticed": false,
+  "why": "the fingers never closed on nothing"
+ },
+ "p060": {
+  "noticed": true,
+  "kind": "GraspDidNotHoldObject",
+  "never_held": false,
+  "blamed_steps": [
+   "close_fingers"
+  ],
+  "text": "What happened   The object slipped out of the fingers, after the grasp had held it.\nFingers         They closed to 0.8 cm on the 5.0 cm wide object; with nothing between them they close to 0.0 cm.\nWhere it began  CountTicks 'close_fingers' (run 1, ticks 30-45, SUCCEEDED) set up the grasp that StillGrasping watched.\nWhat decides whether the object is held, with this run's values:\nOne run cannot tell which of these to change: compare runs that differ in one of them."
+ },
+ "p064": {
+  "noticed": false,
+  "why": "the fingers never closed on nothing"
+ },
+ "p068": {
+  "noticed": true,
+  "kind": "GraspDidNotHoldObject",
+  "never_held": true,
+  "blamed_steps": [
+   "close_fingers"
+  ],
+  "text": "What happened   The fingers closed without ever holding the object.\nFingers         They closed to 0.1 cm on the 5.0 cm wide object; with nothing between them they close to 0.0 cm.\nWhere it began  CountTicks 'close_fingers' (run 1, ticks 30-45, SUCCEEDED) set up the grasp that StillGrasping watched.\nWhat decides whether the object is held, with this run's values:\nThe fingers never held it, so check first where they closed: the grasp pose above."
+ },
+ "p001": {
+  "noticed": false,
+  "why": "the fingers never closed on nothing"
+ },
+ "p005": {
+  "noticed": true,
+  "kind": "GraspDidNotHoldObject",
+  "never_held": true,
+  "blamed_steps": [
+   "close_fingers"
+  ],
+  "text": "What happened   The fingers closed without ever holding the object.\nFingers         They closed to 0.2 cm on the 5.0 cm wide object; with nothing between them they close to 0.0 cm.\nWhere it began  CountTicks 'close_fingers' (run 1, ticks 30-45, SUCCEEDED) set up the grasp that StillGrasping watched.\nWhat decides whether the object is held, with this run's values:\nThe fingers never held it, so check first where they closed: the grasp pose above."
+ },
+ "p009": {
+  "noticed": true,
+  "kind": "GraspDidNotHoldObject",
+  "never_held": false,
+  "blamed_steps": [
+   "close_fingers"
+  ],
+  "text": "What happened   The object slipped out of the fingers, after the grasp had held it.\nFingers         They closed to 0.8 cm on the 5.0 cm wide object; with nothing between them they close to 0.0 cm.\nWhere it began  CountTicks 'close_fingers' (run 1, ticks 30-45, SUCCEEDED) set up the grasp that StillGrasping watched.\nWhat decides whether the object is held, with this run's values:\nOne run cannot tell which of these to change: compare runs that differ in one of them."
+ },
+ "p013": {
+  "noticed": false,
+  "why": "the fingers never closed on nothing"
+ },
+ "p017": {
+  "noticed": false,
+  "why": "the fingers never closed on nothing"
+ },
+ "p021": {
+  "noticed": true,
+  "kind": "GraspDidNotHoldObject",
+  "never_held": true,
+  "blamed_steps": [
+   "close_fingers"
+  ],
+  "text": "What happened   The fingers closed without ever holding the object.\nFingers         They closed to 0.1 cm on the 5.0 cm wide object; with nothing between them they close to 0.0 cm.\nWhere it began  CountTicks 'close_fingers' (run 1, ticks 30-45, SUCCEEDED) set up the grasp that StillGrasping watched.\nWhat decides whether the object is held, with this run's values:\nThe fingers never held it, so check first where they closed: the grasp pose above."
+ },
+ "p025": {
+  "noticed": false,
+  "why": "the fingers never closed on nothing"
+ },
+ "p029": {
+  "noticed": true,
+  "kind": "GraspDidNotHoldObject",
+  "never_held": false,
+  "blamed_steps": [
+   "close_fingers"
+  ],
+  "text": "What happened   The object slipped out of the fingers, after the grasp had held it.\nFingers         They closed to 0.3 cm on the 5.0 cm wide object; with nothing between them they close to 0.0 cm.\nWhere it began  CountTicks 'close_fingers' (run 1, ticks 30-45, SUCCEEDED) set up the grasp that StillGrasping watched.\nWhat decides whether the object is held, with this run's values:\nOne run cannot tell which of these to change: compare runs that differ in one of them."
+ },
+ "p033": {
+  "noticed": false,
+  "why": "the fingers never closed on nothing"
+ },
+ "p037": {
+  "noticed": false,
+  "why": "the fingers never closed on nothing"
+ },
+ "p041": {
+  "noticed": true,
+  "kind": "GraspDidNotHoldObject",
+  "never_held": true,
+  "blamed_steps": [
+   "close_fingers"
+  ],
+  "text": "What happened   The fingers closed without ever holding the object.\nFingers         They closed to 0.1 cm on the 5.0 cm wide object; with nothing between them they close to 0.0 cm.\nWhere it began  CountTicks 'close_fingers' (run 1, ticks 30-45, SUCCEEDED) set up the grasp that StillGrasping watched.\nWhat decides whether the object is held, with this run's values:\nThe fingers never held it, so check first where they closed: the grasp pose above."
+ },
+ "p045": {
+  "noticed": false,
+  "why": "the fingers were sent wider than the object, so not watched"
+ },
+ "p049": {
+  "noticed": true,
+  "kind": "GraspDidNotHoldObject",
+  "never_held": false,
+  "blamed_steps": [
+   "close_fingers"
+  ],
+  "text": "What happened   The object slipped out of the fingers, after the grasp had held it.\nFingers         They closed to 0.3 cm on the 5.0 cm wide object; with nothing between them they close to 0.0 cm.\nWhere it began  CountTicks 'close_fingers' (run 1, ticks 30-45, SUCCEEDED) set up the grasp that StillGrasping watched.\nWhat decides whether the object is held, with this run's values:\nOne run cannot tell which of these to change: compare runs that differ in one of them."
+ },
+ "p053": {
+  "noticed": true,
+  "kind": "GraspDidNotHoldObject",
+  "never_held": true,
+  "blamed_steps": [
+   "close_fingers"
+  ],
+  "text": "What happened   The fingers closed without ever holding the object.\nFingers         They closed to 0.1 cm on the 5.0 cm wide object; with nothing between them they close to 0.0 cm.\nWhere it began  CountTicks 'close_fingers' (run 1, ticks 30-45, SUCCEEDED) set up the grasp that StillGrasping watched.\nWhat decides whether the object is held, with this run's values:\nThe fingers never held it, so check first where they closed: the grasp pose above."
+ },
+ "p057": {
+  "noticed": false,
+  "why": "the fingers never closed on nothing"
+ },
+ "p061": {
+  "noticed": true,
+  "kind": "GraspDidNotHoldObject",
+  "never_held": true,
+  "blamed_steps": [
+   "close_fingers"
+  ],
+  "text": "What happened   The fingers closed without ever holding the object.\nFingers         They closed to 0.2 cm on the 5.0 cm wide object; with nothing between them they close to 0.0 cm.\nWhere it began  CountTicks 'close_fingers' (run 1, ticks 30-45, SUCCEEDED) set up the grasp that StillGrasping watched.\nWhat decides whether the object is held, with this run's values:\nThe fingers never held it, so check first where they closed: the grasp pose above."
+ },
+ "p065": {
+  "noticed": true,
+  "kind": "GraspDidNotHoldObject",
+  "never_held": true,
+  "blamed_steps": [
+   "close_fingers"
+  ],
+  "text": "What happened   The fingers closed without ever holding the object.\nFingers         They closed to 0.2 cm on the 5.0 cm wide object; with nothing between them they close to 0.0 cm.\nWhere it began  CountTicks 'close_fingers' (run 1, ticks 30-45, SUCCEEDED) set up the grasp that StillGrasping watched.\nWhat decides whether the object is held, with this run's values:\nThe fingers never held it, so check first where they closed: the grasp pose above."
+ },
+ "p002": {
+  "noticed": true,
+  "kind": "GraspDidNotHoldObject",
+  "never_held": false,
+  "blamed_steps": [
+   "close_fingers"
+  ],
+  "text": "What happened   The object slipped out of the fingers, after the grasp had held it.\nFingers         They closed to 0.3 cm on the 5.0 cm wide object; with nothing between them they close to 0.0 cm.\nWhere it began  CountTicks 'close_fingers' (run 1, ticks 30-45, SUCCEEDED) set up the grasp that StillGrasping watched.\nWhat decides whether the object is held, with this run's values:\nOne run cannot tell which of these to change: compare runs that differ in one of them."
+ },
+ "p006": {
+  "noticed": false,
+  "why": "the fingers never closed on nothing"
+ },
+ "p010": {
+  "noticed": false,
+  "why": "the fingers never closed on nothing"
+ },
+ "p014": {
+  "noticed": true,
+  "kind": "GraspDidNotHoldObject",
+  "never_held": true,
+  "blamed_steps": [
+   "close_fingers"
+  ],
+  "text": "What happened   The fingers closed without ever holding the object.\nFingers         They closed to 0.1 cm on the 5.0 cm wide object; with nothing between them they close to 0.0 cm.\nWhere it began  CountTicks 'close_fingers' (run 1, ticks 30-45, SUCCEEDED) set up the grasp that StillGrasping watched.\nWhat decides whether the object is held, with this run's values:\nThe fingers never held it, so check first where they closed: the grasp pose above."
+ },
+ "p018": {
+  "noticed": true,
+  "kind": "GraspDidNotHoldObject",
+  "never_held": false,
+  "blamed_steps": [
+   "close_fingers"
+  ],
+  "text": "What happened   The object slipped out of the fingers, after the grasp had held it.\nFingers         They closed to 0.2 cm on the 5.0 cm wide object; with nothing between them they close to 0.0 cm.\nWhere it began  CountTicks 'close_fingers' (run 1, ticks 30-45, SUCCEEDED) set up the grasp that StillGrasping watched.\nWhat decides whether the object is held, with this run's values:\nOne run cannot tell which of these to change: compare runs that differ in one of them."
+ },
+ "p022": {
+  "noticed": false,
+  "why": "the fingers never closed on nothing"
+ },
+ "p026": {
+  "noticed": true,
+  "kind": "GraspDidNotHoldObject",
+  "never_held": false,
+  "blamed_steps": [
+   "close_fingers"
+  ],
+  "text": "What happened   The object slipped out of the fingers, after the grasp had held it.\nFingers         They closed to 0.3 cm on the 5.0 cm wide object; with nothing between them they close to 0.0 cm.\nWhere it began  CountTicks 'close_fingers' (run 1, ticks 30-45, SUCCEEDED) set up the grasp that StillGrasping watched.\nWhat decides whether the object is held, with this run's values:\nOne run cannot tell which of these to change: compare runs that differ in one of them."
+ },
+ "p030": {
+  "noticed": true,
+  "kind": "GraspDidNotHoldObject",
+  "never_held": false,
+  "blamed_steps": [
+   "close_fingers"
+  ],
+  "text": "What happened   The object slipped out of the fingers, after the grasp had held it.\nFingers         They closed to 0.2 cm on the 5.0 cm wide object; with nothing between them they close to 0.0 cm.\nWhere it began  CountTicks 'close_fingers' (run 1, ticks 30-45, SUCCEEDED) set up the grasp that StillGrasping watched.\nWhat decides whether the object is held, with this run's values:\nOne run cannot tell which of these to change: compare runs that differ in one of them."
+ },
+ "p034": {
+  "noticed": true,
+  "kind": "GraspDidNotHoldObject",
+  "never_held": true,
+  "blamed_steps": [
+   "close_fingers"
+  ],
+  "text": "What happened   The fingers closed without ever holding the object.\nFingers         They closed to 0.1 cm on the 5.0 cm wide object; with nothing between them they close to 0.0 cm.\nWhere it began  CountTicks 'close_fingers' (run 1, ticks 30-45, SUCCEEDED) set up the grasp that StillGrasping watched.\nWhat decides whether the object is held, with this run's values:\nThe fingers never held it, so check first where they closed: the grasp pose above."
+ },
+ "p038": {
+  "noticed": false,
+  "why": "the fingers were sent wider than the object, so not watched"
+ },
+ "p042": {
+  "noticed": false,
+  "why": "the fingers never closed on nothing"
+ },
+ "p046": {
+  "noticed": true,
+  "kind": "GraspDidNotHoldObject",
+  "never_held": true,
+  "blamed_steps": [
+   "close_fingers"
+  ],
+  "text": "What happened   The fingers closed without ever holding the object.\nFingers         They closed to 0.2 cm on the 5.0 cm wide object; with nothing between them they close to 0.0 cm.\nWhere it began  CountTicks 'close_fingers' (run 1, ticks 30-45, SUCCEEDED) set up the grasp that StillGrasping watched.\nWhat decides whether the object is held, with this run's values:\nThe fingers never held it, so check first where they closed: the grasp pose above."
+ },
+ "p050": {
+  "noticed": false,
+  "why": "the fingers never closed on nothing"
+ },
+ "p054": {
+  "noticed": true,
+  "kind": "GraspDidNotHoldObject",
+  "never_held": true,
+  "blamed_steps": [
+   "close_fingers"
+  ],
+  "text": "What happened   The fingers closed without ever holding the object.\nFingers         They closed to 0.2 cm on the 5.0 cm wide object; with nothing between them they close to 0.0 cm.\nWhere it began  CountTicks 'close_fingers' (run 1, ticks 30-45, SUCCEEDED) set up the grasp that StillGrasping watched.\nWhat decides whether the object is held, with this run's values:\nThe fingers never held it, so check first where they closed: the grasp pose above."
+ },
+ "p058": {
+  "noticed": true,
+  "kind": "GraspDidNotHoldObject",
+  "never_held": true,
+  "blamed_steps": [
+   "close_fingers"
+  ],
+  "text": "What happened   The fingers closed without ever holding the object.\nFingers         They closed to 0.2 cm on the 5.0 cm wide object; with nothing between them they close to 0.0 cm.\nWhere it began  CountTicks 'close_fingers' (run 1, ticks 30-45, SUCCEEDED) set up the grasp that StillGrasping watched.\nWhat decides whether the object is held, with this run's values:\nThe fingers never held it, so check first where they closed: the grasp pose above."
+ },
+ "p062": {
+  "noticed": true,
+  "kind": "GraspDidNotHoldObject",
+  "never_held": true,
+  "blamed_steps": [
+   "close_fingers"
+  ],
+  "text": "What happened   The fingers closed without ever holding the object.\nFingers         They closed to 0.2 cm on the 5.0 cm wide object; with nothing between them they close to 0.0 cm.\nWhere it began  CountTicks 'close_fingers' (run 1, ticks 30-45, SUCCEEDED) set up the grasp that StillGrasping watched.\nWhat decides whether the object is held, with this run's values:\nThe fingers never held it, so check first where they closed: the grasp pose above."
+ },
+ "p066": {
+  "noticed": true,
+  "kind": "GraspDidNotHoldObject",
+  "never_held": false,
+  "blamed_steps": [
+   "close_fingers"
+  ],
+  "text": "What happened   The object slipped out of the fingers, after the grasp had held it.\nFingers         They closed to 0.3 cm on the 5.0 cm wide object; with nothing between them they close to 0.0 cm.\nWhere it began  CountTicks 'close_fingers' (run 1, ticks 30-45, SUCCEEDED) set up the grasp that StillGrasping watched.\nWhat decides whether the object is held, with this run's values:\nOne run cannot tell which of these to change: compare runs that differ in one of them."
+ },
+ "p003": {
+  "noticed": false,
+  "why": "the fingers never closed on nothing"
+ },
+ "p007": {
+  "noticed": true,
+  "kind": "GraspDidNotHoldObject",
+  "never_held": false,
+  "blamed_steps": [
+   "close_fingers"
+  ],
+  "text": "What happened   The object slipped out of the fingers, after the grasp had held it.\nFingers         They closed to 1.0 cm on the 5.0 cm wide object; with nothing between them they close to 0.0 cm.\nWhere it began  CountTicks 'close_fingers' (run 1, ticks 30-45, SUCCEEDED) set up the grasp that StillGrasping watched.\nWhat decides whether the object is held, with this run's values:\nOne run cannot tell which of these to change: compare runs that differ in one of them."
+ },
+ "p011": {
+  "noticed": true,
+  "kind": "GraspDidNotHoldObject",
+  "never_held": false,
+  "blamed_steps": [
+   "close_fingers"
+  ],
+  "text": "What happened   The object slipped out of the fingers, after the grasp had held it.\nFingers         They closed to 0.3 cm on the 5.0 cm wide object; with nothing between them they close to 0.0 cm.\nWhere it began  CountTicks 'close_fingers' (run 1, ticks 30-45, SUCCEEDED) set up the grasp that StillGrasping watched.\nWhat decides whether the object is held, with this run's values:\nOne run cannot tell which of these to change: compare runs that differ in one of them."
+ },
+ "p015": {
+  "noticed": false,
+  "why": "the fingers were sent wider than the object, so not watched"
+ },
+ "p019": {
+  "noticed": true,
+  "kind": "GraspDidNotHoldObject",
+  "never_held": true,
+  "blamed_steps": [
+   "close_fingers"
+  ],
+  "text": "What happened   The fingers closed without ever holding the object.\nFingers         They closed to 0.1 cm on the 5.0 cm wide object; with nothing between them they close to 0.0 cm.\nWhere it began  CountTicks 'close_fingers' (run 1, ticks 30-45, SUCCEEDED) set up the grasp that StillGrasping watched.\nWhat decides whether the object is held, with this run's values:\nThe fingers never held it, so check first where they closed: the grasp pose above."
+ },
+ "p023": {
+  "noticed": false,
+  "why": "no closing step to watch"
+ },
+ "p027": {
+  "noticed": true,
+  "kind": "GraspDidNotHoldObject",
+  "never_held": false,
+  "blamed_steps": [
+   "close_fingers"
+  ],
+  "text": "What happened   The object slipped out of the fingers, after the grasp had held it.\nFingers         They closed to 0.3 cm on the 5.0 cm wide object; with nothing between them they close to 0.0 cm.\nWhere it began  CountTicks 'close_fingers' (run 1, ticks 30-45, SUCCEEDED) set up the grasp that StillGrasping watched.\nWhat decides whether the object is held, with this run's values:\nOne run cannot tell which of these to change: compare runs that differ in one of them."
+ },
+ "p031": {
+  "noticed": false,
+  "why": "the fingers never closed on nothing"
+ },
+ "p035": {
+  "noticed": true,
+  "kind": "GraspDidNotHoldObject",
+  "never_held": false,
+  "blamed_steps": [
+   "close_fingers"
+  ],
+  "text": "What happened   The object slipped out of the fingers, after the grasp had held it.\nFingers         They closed to 0.3 cm on the 5.0 cm wide object; with nothing between them they close to 0.0 cm.\nWhere it began  CountTicks 'close_fingers' (run 1, ticks 30-45, SUCCEEDED) set up the grasp that StillGrasping watched.\nWhat decides whether the object is held, with this run's values:\nOne run cannot tell which of these to change: compare runs that differ in one of them."
+ },
+ "p039": {
+  "noticed": false,
+  "why": "the fingers were sent wider than the object, so not watched"
+ },
+ "p043": {
+  "noticed": false,
+  "why": "the fingers never closed on nothing"
+ },
+ "p047": {
+  "noticed": false,
+  "why": "the fingers never closed on nothing"
+ },
+ "p051": {
+  "noticed": true,
+  "kind": "GraspDidNotHoldObject",
+  "never_held": true,
+  "blamed_steps": [
+   "close_fingers"
+  ],
+  "text": "What happened   The fingers closed without ever holding the object.\nFingers         They closed to 0.1 cm on the 5.0 cm wide object; with nothing between them they close to 0.0 cm.\nWhere it began  CountTicks 'close_fingers' (run 1, ticks 30-45, SUCCEEDED) set up the grasp that StillGrasping watched.\nWhat decides whether the object is held, with this run's values:\nThe fingers never held it, so check first where they closed: the grasp pose above."
+ },
+ "p055": {
+  "noticed": true,
+  "kind": "GraspDidNotHoldObject",
+  "never_held": true,
+  "blamed_steps": [
+   "close_fingers"
+  ],
+  "text": "What happened   The fingers closed without ever holding the object.\nFingers         They closed to 0.2 cm on the 5.0 cm wide object; with nothing between them they close to 0.0 cm.\nWhere it began  CountTicks 'close_fingers' (run 1, ticks 30-45, SUCCEEDED) set up the grasp that StillGrasping watched.\nWhat decides whether the object is held, with this run's values:\nThe fingers never held it, so check first where they closed: the grasp pose above."
+ },
+ "p059": {
+  "noticed": true,
+  "kind": "GraspDidNotHoldObject",
+  "never_held": false,
+  "blamed_steps": [
+   "close_fingers"
+  ],
+  "text": "What happened   The object slipped out of the fingers, after the grasp had held it.\nFingers         They closed to 0.3 cm on the 5.0 cm wide object; with nothing between them they close to 0.0 cm.\nWhere it began  CountTicks 'close_fingers' (run 1, ticks 30-45, SUCCEEDED) set up the grasp that StillGrasping watched.\nWhat decides whether the object is held, with this run's values:\nOne run cannot tell which of these to change: compare runs that differ in one of them."
+ },
+ "p063": {
+  "noticed": true,
+  "kind": "GraspDidNotHoldObject",
+  "never_held": true,
+  "blamed_steps": [
+   "close_fingers"
+  ],
+  "text": "What happened   The fingers closed without ever holding the object.\nFingers         They closed to 0.2 cm on the 5.0 cm wide object; with nothing between them they close to 0.0 cm.\nWhere it began  CountTicks 'close_fingers' (run 1, ticks 30-45, SUCCEEDED) set up the grasp that StillGrasping watched.\nWhat decides whether the object is held, with this run's values:\nThe fingers never held it, so check first where they closed: the grasp pose above."
+ },
+ "p067": {
+  "noticed": true,
+  "kind": "GraspDidNotHoldObject",
+  "never_held": false,
+  "blamed_steps": [
+   "close_fingers"
+  ],
+  "text": "What happened   The object slipped out of the fingers, after the grasp had held it.\nFingers         They closed to 0.1 cm on the 5.0 cm wide object; with nothing between them they close to 0.0 cm.\nWhere it began  CountTicks 'close_fingers' (run 1, ticks 30-45, SUCCEEDED) set up the grasp that StillGrasping watched.\nWhat decides whether the object is held, with this run's values:\nOne run cannot tell which of these to change: compare runs that differ in one of them."
+ }
+}

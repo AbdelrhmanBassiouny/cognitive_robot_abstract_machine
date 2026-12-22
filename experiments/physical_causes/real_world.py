@@ -134,6 +134,16 @@ class RealWorld:
     Control steps since the start.
     """
 
+    home_joints: np.ndarray = field(init=False)
+    """
+    The arm's joint angles at the start, in radians.
+    """
+
+    errors_at_home: list[float] = field(default_factory=list, init=False)
+    """
+    The largest joint error left after each drive home, in radians.
+    """
+
     pending_readings: list[Reading] = field(default_factory=list, init=False)
     """
     Readings that have not reached the robot yet.
@@ -164,6 +174,7 @@ class RealWorld:
         self._draw_scene_with_a_free_can()
         self._randomise_physics()
         self.detector_calibration_error = self.generator.normal(0, 0.003, size=2)
+        self.home_joints = self.data.qpos[self.arm_joint_addresses].copy()
 
     # %% raw access
 
@@ -201,6 +212,18 @@ class RealWorld:
         :return: The true point between the fingertips.
         """
         return self.data.site("gripper0_right_grip_site").xpos.copy()
+
+    @property
+    def arm_joint_addresses(self) -> np.ndarray:
+        """
+        :return: Where the arm's joint angles, and its joint speeds, are in the state.
+        """
+        return np.array(
+            [
+                self.model.joint(f"robot0_joint{index}").qposadr[0]
+                for index in range(1, 8)
+            ]
+        )
 
     # %% setting up
 
@@ -281,6 +304,45 @@ class RealWorld:
         self.elapsed_steps += 1
         if self.frames is not None and self.elapsed_steps % 4 == 0:
             self.frames.append(self.render())
+
+    def drive_joints_home(self, *, seconds: float = 4.0) -> None:
+        """
+        Drives the arm's joints to where they were at the start, by motor torques only,
+        and notes the error that is left. A sluggish arm is sluggish here too.
+
+        :param seconds: How long to take.
+        """
+        joints = self.arm_joint_addresses
+        motors = [self.model.actuator(f"robot0_torq_j{i}").id for i in range(1, 8)]
+        sluggish = self.setting.fault_of_kind(kind=FaultKind.SLUGGISH_ARM)
+        share = sluggish.scaled(weakest=0.05, strongest=0.015) if sluggish else 1.0
+        stiffness = 400.0 * share
+        start = self.data.qpos[joints].copy()
+        steps_per_command = round(1 / self.control_frequency / self.model.opt.timestep)
+        commands = int(seconds * self.control_frequency)
+        mass = np.empty((self.model.nv, self.model.nv))
+        for index in range(1, commands + 1):
+            progress = min(index / (0.7 * commands), 1.0)
+            target = start + (self.home_joints - start) * progress
+            for _ in range(steps_per_command):
+                mujoco.mj_fullM(self.model, mass, self.data.qM)
+                wanted = (
+                    stiffness * (target - self.data.qpos[joints])
+                    - 2 * np.sqrt(stiffness) * self.data.qvel[joints]
+                )
+                torque = (
+                    mass[np.ix_(joints, joints)] @ wanted + self.data.qfrc_bias[joints]
+                )
+                self.data.ctrl[motors] = np.clip(
+                    torque, *self.model.actuator_ctrlrange[motors].T
+                )
+                mujoco.mj_step(self.model, self.data)
+            self.elapsed_steps += 1
+            if self.frames is not None and self.elapsed_steps % 4 == 0:
+                self.frames.append(self.render())
+        self.errors_at_home.append(
+            float(np.abs(self.data.qpos[joints] - self.home_joints).max())
+        )
 
     def render(self, *, width: int = 640, height: int = 480) -> np.ndarray:
         """
