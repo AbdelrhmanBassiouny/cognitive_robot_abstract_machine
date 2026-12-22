@@ -192,6 +192,18 @@ class WrappedField(FactoryParameter, Generic[FieldValue], SubClassSafeGeneric):
         )
 
     @cached_property
+    def declared_value_kinds(self) -> frozenset[DeclaredValueKind]:
+        """
+        What each member of the field's annotation other than ``None`` declares the
+        value to be: more than one kind for ``int | list[int]``.
+        """
+        return frozenset(
+            DeclaredValueKind.from_annotation(annotation=annotation)
+            for annotation in self._union_members_
+            if annotation is not NoneType
+        )
+
+    @cached_property
     def declared_value_kind(self) -> DeclaredValueKind:
         """
         Whether the field's annotation declares a collection, one value, or neither.
@@ -199,11 +211,7 @@ class WrappedField(FactoryParameter, Generic[FieldValue], SubClassSafeGeneric):
         Of a union's members other than ``None``, one that declares nothing makes the
         union declare nothing, and otherwise one collection makes it a collection.
         """
-        kinds = {
-            DeclaredValueKind.from_annotation(annotation=annotation)
-            for annotation in self._union_members_
-            if annotation is not NoneType
-        }
+        kinds = self.declared_value_kinds
         if not kinds or DeclaredValueKind.UNDECLARED in kinds:
             return DeclaredValueKind.UNDECLARED
         if DeclaredValueKind.COLLECTION in kinds:

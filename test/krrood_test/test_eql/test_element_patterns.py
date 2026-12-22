@@ -28,6 +28,7 @@ from ..dataset.set_patterns import (
     LightColour,
     LightRack,
     LightStore,
+    LightTag,
 )
 
 # %% stores to select from
@@ -187,6 +188,29 @@ def test_a_value_of_a_field_typed_by_a_type_variable_is_the_whole_value():
     of_the_whole = a(FirstGeneric)(attribute_using_generic=[1])
     assert list(of_the_element.from_(domain=[holder]).evaluate()) == []
     assert list(of_the_whole.from_(domain=[holder]).evaluate()) == [holder]
+
+
+@pytest.mark.parametrize(
+    "stated, held",
+    [
+        ({"number": 1}, 1),
+        ({"text": "abc"}, "abc"),
+        ({"lights": RED}, RED),
+        ({"lights": a(Light)(colour=LightColour.RED)}, RED),
+        ({"number": [1]}, [1]),
+    ],
+    ids=["number", "text", "light", "pattern", "list"],
+)
+def test_a_field_of_one_value_or_a_collection_is_compared_as_a_whole(stated, held):
+    [field_name] = stated
+    tag = LightTag(**{field_name: held})
+    query = a(LightTag)(**stated).from_(domain=[tag, LightTag()])
+    assert list(query.evaluate()) == [tag]
+
+
+def test_text_that_may_also_be_a_list_is_not_found_by_its_letters():
+    tags = [LightTag(text="abc"), LightTag(text=["a"])]
+    assert list(a(LightTag)(text="a").from_(domain=tags).evaluate()) == []
 
 
 def test_none_is_an_absent_collection():

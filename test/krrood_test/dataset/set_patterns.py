@@ -154,3 +154,25 @@ class LightStore:
         The lights, in order, read from a property.
         """
         return self.light_list
+
+
+@dataclass(kw_only=True, eq=False)
+class LightTag:
+    """
+    A tag on one light or on several, whose fields hold one value or a list of them.
+    """
+
+    text: str | list[str] = ""
+    """
+    What is written on the tag, in one line or in several.
+    """
+
+    number: int | list[int] = 0
+    """
+    The number of the light, or of every light the tag is on.
+    """
+
+    lights: Light | list[Light] | None = None
+    """
+    The light the tag is on, or all of them.
+    """

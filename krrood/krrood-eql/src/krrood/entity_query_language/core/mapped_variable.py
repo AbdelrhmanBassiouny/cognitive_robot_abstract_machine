@@ -73,6 +73,7 @@ from krrood.entity_query_language.class_diagram_lookup import (
 )
 
 if TYPE_CHECKING:
+    from krrood.class_diagrams.wrapped_field import WrappedField
     from krrood.entity_query_language.operators.arithmetic import (
         ArithmeticOperation,
     )
@@ -878,14 +879,33 @@ class Attribute(SingleValueMapping[T, AttributeTerm]):
         Overrides :attr:`CanBehaveLikeAVariable._declared_value_kind_`: the kind the
         annotation of the attribute's field declares.
         """
-        if not isinstance(self._owner_class_, type):
+        if self._wrapped_field_ is None:
             return DeclaredValueKind.UNDECLARED
-        wrapped_field = SymbolGraph().class_diagram.find_field(
+        return self._wrapped_field_.declared_value_kind
+
+    @property
+    def _value_kind_(self) -> DeclaredValueKind:
+        """
+        Overrides :attr:`CanBehaveLikeAVariable._value_kind_`: undeclared for a field
+        that may hold one value or a collection of them.
+        """
+        if (
+            self._wrapped_field_ is not None
+            and len(self._wrapped_field_.declared_value_kinds) > 1
+        ):
+            return DeclaredValueKind.UNDECLARED
+        return super()._value_kind_
+
+    @cached_property
+    def _wrapped_field_(self) -> WrappedField | None:
+        """
+        The field this attribute reads; ``None`` if it reads none, as for a property.
+        """
+        if not isinstance(self._owner_class_, type):
+            return None
+        return SymbolGraph().class_diagram.find_field(
             clazz=self._owner_class_, name=self._attribute_name_
         )
-        if wrapped_field is None:
-            return DeclaredValueKind.UNDECLARED
-        return wrapped_field.declared_value_kind
 
     def _ground_term_(self, *, operand_values: tuple[Any, ...]) -> AttributeTerm:
         (instance,) = operand_values

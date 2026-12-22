@@ -84,6 +84,14 @@ or a class, which are single values.
 An expression whose values are collections or whose type is not known, such as
 `variable_from([...])` over plain values, describes the whole field too. Give it a type, as in
 `variable(ExampleCourse, domain=[...])`, to describe an element.
+A type that allows `None`, as in `variable(Optional[ExampleCourse], domain=[...])`, does not
+count as one.
+
+The field has to be declared as a `list`, `tuple`, `set`, `frozenset`, `SortedSet`, `dict` or an
+abstract collection such as `Sequence`, alone or together with `None`; a property has to declare
+the collection alone. On a field declared as a `deque`, or as one value *or* a collection, such
+as `int | list[int]`, a single value or a pattern is compared with the whole value: `1` matches
+`1`, but not `[1]`.
 
 A pattern of some element is not translated to SQL: `eql_to_sql` raises
 `UnsupportedQueryTypeError`.
