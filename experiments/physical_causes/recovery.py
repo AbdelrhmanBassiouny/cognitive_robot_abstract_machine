@@ -77,7 +77,7 @@ class Recovery(StrEnum):
         self.change_settings(robot=run.robot)
         attempts = 3 if self is Recovery.RETRY_THREE_TIMES else 1
         for _ in range(attempts):
-            run.robot.go_to_ready_pose()
+            run.robot.return_home()
             run.robot.perform_plan()
             if run.wait_and_judge():
                 return True

@@ -77,6 +77,15 @@ A failed run counts as solvable if any recovery solved it.
 - So the reader prompt changed: it asks for those two things, and it also gets the runs that went well,
   with a first line saying what a person told the robot about the outcome.
 
+**Corrected after the first scoring.** The first pilot run showed that not even a healthy robot with the
+right plan solved the task on a second attempt. The cause was in our own controller use: coming back
+from the second bin, the arm reached its elbow's limit, stretched out, and stopped 4 to 7 cm short.
+Now the robot first drives back to where its arm stood at the start, by its own motion, before every
+probe and every recovery. This was checked on development runs only. All 69 runs were then repeated
+with the same seeds; rules, thresholds, faults and the decision rule stayed as they were. The first
+attempts, and so everything methods (a) to (c) read, are not touched by this. The spoiled results are
+kept in `results/pilot_with_stuck_arm`; nothing is concluded from their probes and recoveries.
+
 **Decision rule.**
 
 1. The source can be told apart if the best method is right in at least 70 % of failed one-fault runs.

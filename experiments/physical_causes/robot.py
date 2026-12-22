@@ -290,6 +290,11 @@ class Robot:
     Where it last told its fingertips to be.
     """
 
+    home_position: np.ndarray = field(init=False)
+    """
+    Where its fingertips were at the start, at the travelling height.
+    """
+
     commanded_opening: float = field(default=0.08, init=False)
     """
     The opening it last asked for.
@@ -316,6 +321,8 @@ class Robot:
         self.commanded_position = self.world.true_fingertip_position + np.array(
             self.settings.tool_offset_error
         )
+        self.home_position = self.commanded_position.copy()
+        self.home_position[2] = self.travelling_height
 
     # %% commands
 
@@ -410,6 +417,16 @@ class Robot:
         up = self.commanded_position.copy()
         up[2] = self.travelling_height
         self.move_to(step="get_ready", target=up)
+
+    def return_home(self) -> None:
+        """
+        Rises and drives back to where the arm stood at the start, so that its elbow is
+        bent again, and forgets the correction of the last motion.
+        """
+        self.yaw = 0.0
+        self.go_to_ready_pose()
+        self.move_to(step="get_ready", target=self.home_position)
+        self.correction = np.zeros(3)
 
     def perform_plan(self) -> None:
         """

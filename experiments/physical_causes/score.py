@@ -278,7 +278,10 @@ def report_citations(*, runs: list[dict], methods: Methods, traces: Path) -> Non
     """
     cited, missing = 0, []
     for result in runs:
-        trace = " ".join((traces / f"{result['identifier']}.txt").read_text().split())
+        outcome = "is" if result["succeeded"] else "is not"
+        told = f"A person says: the can {outcome} properly in its compartment. "
+        text = (traces / f"{result['identifier']}.txt").read_text()
+        trace = told + " ".join(text.split())
         for citation in methods.readings[result["identifier"]]["cited"]:
             cited += 1
             if " ".join(citation.split()) not in trace:

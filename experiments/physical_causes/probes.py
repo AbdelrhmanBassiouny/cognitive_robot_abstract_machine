@@ -102,7 +102,7 @@ class Prober:
         wrist camera, searching around if need be.
         """
         robot = self.robot
-        robot.go_to_ready_pose()
+        robot.return_home()
         seen = robot.look()
         if seen is None:
             return CameraComparison(
