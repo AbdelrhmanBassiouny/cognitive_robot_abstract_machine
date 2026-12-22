@@ -1,0 +1,12 @@
+{
+  "gave_up": false,
+  "file": "coraplex/src/coraplex/locations/costmaps.py",
+  "line": 485,
+  "function": "OccupancyCostmap._create_from_world",
+  "cause": "The ray mask is already flipped in create_ray_mask_around_origin into the map convention that Costmap._sample reads (world = origin + (center - index) * resolution). _create_from_world flips it a second time, so the occupancy map is point-mirrored through the target: cells inside the island are offered as free and the free floor opposite them is judged instead.",
+  "fix": {
+    "old": "        return np.flip(occupancy)",
+    "new": "        return occupancy"
+  },
+  "evidence": "The ray grid ascends in x and y, line 428 flips it and line 485 flips it back, while sampling uses (center - index). Mirroring the chosen stand (2.93, 1.32) through the milk (2.37, 2.00) gives (1.81, 2.68), on the robot's side of the milk (found by reading the code; nothing was run)."
+}

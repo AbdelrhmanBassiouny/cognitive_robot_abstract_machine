@@ -1,0 +1,9 @@
+{
+  "gave_up": false,
+  "file": "semantic_digital_twin/src/semantic_digital_twin/robots/stretch.py",
+  "line": 522,
+  "function": "StretchMobileBase.forward_axis",
+  "cause": "The Stretch declares the base x-axis as the direction it faces, but its telescoping arm extends along the base's -y axis. NavigateAction (through MobileBase.pose_facing) therefore points the robot's x-axis at the milk, leaving the arm sideways to it, and since the base's orientation is held during the reach, the arm joints are driven into their lower limits.",
+  "fix": "old: `        return Vector3Dimensional.X()`  new: `        return Vector3Dimensional.NEGATIVE_Y()`",
+  "evidence": "In the trace's start pose the retracted tool sits about 0.41 m along the base's -y and about 0 along x, so a milk straight ahead on x would need a negative arm extension. KeepStretchInFrontOfTheContainerItCloses also aligns the base's NEGATIVE_Y with the handle's x-axis, treating -y as the side that faces what is manipulated."
+}

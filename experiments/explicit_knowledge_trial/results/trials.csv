@@ -1,0 +1,19 @@
+case,help,hit,named_place,fix,steps,simulations,statement_lookups,tokens_at_end,tokens_written,seconds
+ash,A,wrong,costmaps.py:485,"wrong: passes the check, visibility map stays mirrored",11,0,0,106963,5354,41
+ash,B,wrong,costmaps.py:485,"wrong: passes the check, visibility map stays mirrored",10,3,0,107616,6527,103
+ash,C,wrong,costmaps.py:428,"wrong: passes the check, visibility map stays mirrored",11,0,4,123967,9451,69
+birch,A,right line,mixins.py:1001,right,8,0,0,105995,4043,31
+birch,B,right line,mixins.py:1001,right,7,2,0,108065,3407,61
+birch,C,right line,mixins.py:1001,right,10,0,2,104082,4580,34
+cedar,A,right line,perception.py:211,right,5,0,0,90379,2696,22
+cedar,B,right line,perception.py:211,right,5,3,0,98208,2527,35
+cedar,C,right line,perception.py:210,right,4,0,2,96466,2075,17
+elm,A,right line,stretch.py:522,right,10,0,0,124285,5351,41
+elm,B,right line,stretch.py:522,right,11,2,0,120310,5487,62
+elm,C,right line,stretch.py:522,right,10,0,3,100859,3150,25
+fir,A,right line,robot_specific_plan_transformations.py:121,right,16,0,0,139292,9287,66
+fir,B,wrong,robot_specific_plan_transformations.py:245,"wrong: passes the check, removes a needed step",22,6,0,158799,22644,286
+fir,C,right line,robot_specific_plan_transformations.py:121,wrong: the drawer still fails to close,17,0,6,156292,22963,163
+oak,A,right line,hsrb.py:636,right,13,0,0,108365,4098,32
+oak,B,right line,hsrb.py:625,right,10,3,0,113712,4447,49
+oak,C,right line,hsrb.py:632,right,8,0,5,98046,2889,23

@@ -1,0 +1,12 @@
+{
+  "gave_up": false,
+  "file": "semantic_digital_twin/src/semantic_digital_twin/robots/stretch.py",
+  "line": 522,
+  "function": "StretchMobileBase.forward_axis",
+  "cause": "The Stretch declares its base x-axis (the driving direction) as its front, but its arm extends along the base's -y axis. NavigateAction therefore turns the base so that it points at the milk and the arm points 90 degrees away from it; the base orientation is then held during the pick-up, so the milk is beyond what the telescopic arm can reach.",
+  "fix": {
+    "old": "        return Vector3Dimensional.X()",
+    "new": "        return Vector3Dimensional.NEGATIVE_Y()"
+  },
+  "evidence": "With only this line changed, ./simulate runs the unchanged plan.py to SUCCEEDED (56.85 s simulated) and the milk is lifted from z=0.600 to 0.695; the original trace fails with the arm joints driven into their lower limits."
+}

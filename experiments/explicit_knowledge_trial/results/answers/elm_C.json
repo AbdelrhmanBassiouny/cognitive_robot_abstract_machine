@@ -1,0 +1,12 @@
+{
+  "gave_up": false,
+  "file": "semantic_digital_twin/src/semantic_digital_twin/robots/stretch.py",
+  "line": 522,
+  "function": "StretchMobileBase.forward_axis",
+  "cause": "The Stretch's base declares the x-axis (its direction of travel) as its front, but its arm extends along the base's negative y-axis. NavigateAction turns the heading into a base pose with this axis, so the robot stops with its driving direction towards the milk and the arm at a right angle to it, and the pick-up cannot reach.",
+  "fix": {
+    "old": "        return Vector3Dimensional.X()",
+    "new": "        return Vector3Dimensional.NEGATIVE_Y()"
+  },
+  "evidence": "Statement ROB-07 says StretchMobileBase.forward_axis is the negative y-axis. The trace ends navigation at yaw 30 degrees, which is the bearing to the milk, while the tool starts on the base's negative y side and the arm joints are then driven into their lower limits."
+}

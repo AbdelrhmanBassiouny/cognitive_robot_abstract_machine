@@ -1,0 +1,9 @@
+{
+  "gave_up": false,
+  "file": "semantic_digital_twin/src/semantic_digital_twin/robots/hsrb.py",
+  "line": 636,
+  "function": "HSRBMobileBase",
+  "cause": "HSRBMobileBase does not declare full_body_controlled=True, so it inherits the MobileBase default False. The plan therefore holds the base still (HoldPose 'hold base') during the reach and expresses Cartesian goals relative to the robot root, and the HSR's short arm cannot reach the milk without moving the base.",
+  "fix": "Old (lines 632-636):\n    @classproperty\n    def forward_axis(cls) -> Vector3Dimensional:\n        return Vector3Dimensional.X()\n\n    def setup_hardware_interfaces(self) -> None:\n\nNew:\n    @classproperty\n    def forward_axis(cls) -> Vector3Dimensional:\n        return Vector3Dimensional.X()\n\n    full_body_controlled: bool = field(default=True, kw_only=True)\n    \"\"\"\n    The HSR moves its base together with its arm, which cannot reach far on its own.\n    \"\"\"\n\n    def setup_hardware_interfaces(self) -> None:\n\nAlso add `field` to the existing `from dataclasses import dataclass` import.",
+  "evidence": "The trace starts 'HoldPose [hold base]' during ReachAction, and the base stays put while the tool stops about 14 cm short of the milk. keep_base_still and RobotAccess.controlled_root both depend on full_body_controlled, which Stretch and Tiago set to True and the HSRB does not."
+}

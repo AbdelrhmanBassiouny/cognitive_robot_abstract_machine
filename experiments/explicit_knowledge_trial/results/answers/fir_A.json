@@ -1,0 +1,12 @@
+{
+  "gave_up": false,
+  "file": "coraplex/src/coraplex/robot_plans/robot_specific_plan_transformations.py",
+  "line": 121,
+  "function": "KeepStretchFromTurningWhileMovingItsTool.is_applicable",
+  "cause": "The check does not exempt opening and closing a container, so HoldOrientation is put beside CloseAction and freezes the base heading. The Stretch then cannot turn to reach the handle with its side-mounted arm, and the AlignPlanes goal added by KeepStretchInFrontOfTheContainerItCloses, which has to turn the base, stalls.",
+  "fix": {
+    "old": "from coraplex.robot_plans.actions.core.container import (\n    CloseAction,\n)\n...\n            and not any(isinstance(node, DrivesBase) for node in plan_node.descendants)\n",
+    "new": "from coraplex.robot_plans.actions.core.container import (\n    CloseAction,\n    MovesContainerByItsHandle,\n)\n...\n            and not any(isinstance(node, DrivesBase) for node in plan_node.descendants)\n            and not any(\n                isinstance(node, MovesContainerByItsHandle)\n                for node in [plan_node, *plan_node.path]\n            )\n"
+  },
+  "evidence": "The trace warns that both KeepStretchFromTurningWhileMovingItsTool and KeepStretchInFrontOfTheContainerItCloses are applied to CloseAction#1, and trials then stall on AlignPlanes. coraplex/doc/source/motion_execution.md says of the former: 'Opening and closing a container are left as they are.'"
+}

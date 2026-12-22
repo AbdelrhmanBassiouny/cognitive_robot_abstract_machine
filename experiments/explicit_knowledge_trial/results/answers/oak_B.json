@@ -1,0 +1,9 @@
+{
+  "gave_up": false,
+  "file": "semantic_digital_twin/src/semantic_digital_twin/robots/hsrb.py",
+  "line": 625,
+  "function": "HSRBMobileBase",
+  "cause": "HSRBMobileBase does not set full_body_controlled, so it inherits False from MobileBase. Arm motions therefore hold the base still (HoldPose 'hold base') and express goals relative to the robot root, and the HSRB's arm cannot reach the grasp without moving its base, so the reach stops making progress.",
+  "fix": "Old (line 10): from dataclasses import dataclass\nNew: from dataclasses import dataclass, field\n\nOld (lines 625-626, in HSRBMobileBase):\n    @classproperty\n    def topic_name(cls) -> str:\nNew:\n    full_body_controlled: bool = field(default=True, kw_only=True)\n    \"\"\"\n    The HSRB moves its base together with its arm.\n    \"\"\"\n\n    @classproperty\n    def topic_name(cls) -> str:",
+  "evidence": "With only this field (and its import) added, ./simulate succeeds: the base moves during the reach and the milk is grasped and lifted. Unchanged, the base stays put and the plan fails with MotionMadeNoProgress; the Tiago, Stretch and Garmi bases set this flag to True."
+}

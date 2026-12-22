@@ -1,0 +1,9 @@
+{
+  "gave_up": false,
+  "file": "coraplex/src/coraplex/perception.py",
+  "line": 211,
+  "function": "Detection.apply_to",
+  "cause": "With trust_orientation=False, the new origin takes x and z from the body's old origin (parent_origin) and only y from the detection (lines 211-213). The milk is therefore moved only sideways in y, and keeps its old x=1.0 and z=0.6 instead of x=0.9 and z=0.75.",
+  "fix": "Old (lines 210-214):\n                    point=Point3Dimensional(\n                        x=parent_origin.x,\n                        y=parent_T_object.y,\n                        z=parent_origin.z,\n                    ),\nNew:\n                    point=Point3Dimensional(\n                        x=parent_T_object.x,\n                        y=parent_T_object.y,\n                        z=parent_T_object.z,\n                    ),",
+  "evidence": "In the trace's 'before' line, taken after the detection was applied, the milk is at (1.000, -1.850, 0.600): y matches the camera, while x and z are still the last-seen values. The docstring says the detected position is applied and only the orientation is kept."
+}

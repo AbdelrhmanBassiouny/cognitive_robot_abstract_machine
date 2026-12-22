@@ -1,0 +1,9 @@
+{
+  "gave_up": false,
+  "file": "coraplex/src/coraplex/robot_plans/robot_specific_plan_transformations.py",
+  "line": 121,
+  "function": "KeepStretchFromTurningWhileMovingItsTool.is_applicable",
+  "cause": "The transformation also holds the base orientation over the whole CloseAction, while KeepStretchInFrontOfTheContainerItCloses adds an AlignPlanes that must turn that base (about 40 degrees here) to point the arm along the handle's x-axis. The two equally weighted tasks oppose each other, so AlignPlanes never converges and every trial fails. This is inferred from reading the code and has not been run; confidence is moderate to low.",
+  "fix": "Old:\n            and not any(isinstance(node, DrivesBase) for node in plan_node.descendants)\nNew:\n            and not isinstance(plan_node, CloseAction)\n            and not any(isinstance(node, DrivesBase) for node in plan_node.descendants)",
+  "evidence": "The log shows both transformations applied to CloseAction, and one trial failed on AlignPlanes alone while the hinge goal did not stall. The alternative I could not rule out is that the AlignPlanes in KeepStretchInFrontOfTheContainerItCloses (line 245) is itself the fault."
+}

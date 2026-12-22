@@ -1,0 +1,12 @@
+{
+  "gave_up": false,
+  "file": "coraplex/src/coraplex/locations/costmaps.py",
+  "line": 485,
+  "function": "OccupancyCostmap._create_from_world",
+  "cause": "The ray mask is already flipped into the costmap's layout (index 0 = largest x and y) by create_ray_mask_around_origin, and _create_from_world flips it a second time. The occupancy map is therefore point-mirrored about its origin (the floor below the milk), so cells on the island are rated free and ReachabilityLocation picks a stand inside it.",
+  "fix": {
+    "old": "        return np.flip(occupancy)",
+    "new": "        return occupancy"
+  },
+  "evidence": "Before the fix the chosen stand (2.930,1.320) was rated free although a ray from above hits island_countertop, while its mirror point on bare floor was rated occupied. After the change the two ratings swap and plan.py chooses (1.730,2.100), on the free floor in front of the island."
+}

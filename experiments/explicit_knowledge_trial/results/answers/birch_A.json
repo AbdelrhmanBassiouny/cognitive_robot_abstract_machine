@@ -1,0 +1,12 @@
+{
+  "gave_up": false,
+  "file": "semantic_digital_twin/src/semantic_digital_twin/semantic_annotations/mixins.py",
+  "line": 1001,
+  "function": "HasSupportingSurface.calculate_supporting_surface",
+  "cause": "The surface region is built from vertices with their mean (self_P_supporting_surface) subtracted, but the FixedConnection attaching it to the table has no parent_T_connection_expression, so the mean offset is never added back. The region therefore sits at the table's origin (mid-height) instead of on its top, and sampled placing spots are about 0.36 m too low.",
+  "fix": {
+    "old": "        self_C_supporting_surface = FixedConnection(\n            parent=self.root,\n            child=supporting_surface,\n        )",
+    "new": "        self_C_supporting_surface = FixedConnection(\n            parent=self.root,\n            child=supporting_surface,\n            parent_T_connection_expression=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(\n                x=self_P_supporting_surface[0],\n                y=self_P_supporting_surface[1],\n                z=self_P_supporting_surface[2],\n                reference_frame=self.root,\n            ),\n        )"
+  },
+  "evidence": "The chosen spot has z=0.459, which is the table centre 0.36 plus about 0.1 (the region's thickness and half the milk), whereas a spot on the 0.72 m top would be about 0.82. add_supporting_surface only calls move_branch, which keeps the region's wrong world pose."
+}

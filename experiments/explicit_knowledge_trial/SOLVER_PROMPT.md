@@ -35,3 +35,6 @@ values or steps in `code/` to see the effect."
 C: "You can read and search the files. `STATEMENTS.md` explains a list of statements about what
 steps need, what robots can do, units, frames, ranges and defaults; `statements.jsonl` holds them, one per line,
 to search. They were written from the correct code. You cannot run the plan or any of the code."
+
+The text was put into the trial directory as `TASK.md`. The solver itself was only told to read that
+file and do what it says.

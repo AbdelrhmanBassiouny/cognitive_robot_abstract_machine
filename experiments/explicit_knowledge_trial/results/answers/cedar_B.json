@@ -1,0 +1,9 @@
+{
+  "gave_up": false,
+  "file": "coraplex/src/coraplex/perception.py",
+  "line": 211,
+  "function": "Detection.apply_to",
+  "cause": "With trust_orientation=False, the new origin takes only y from the detection (parent_T_object); x and z are copied from the body's old origin (lines 211 and 213). The milk is put at (1.000, -1.850, 0.600) instead of the detected (0.900, -1.850, 0.750), so the robot grasps at the wrong place.",
+  "fix": "Old (lines 211-213):\n                        x=parent_origin.x,\n                        y=parent_T_object.y,\n                        z=parent_origin.z,\nNew:\n                        x=parent_T_object.x,\n                        y=parent_T_object.y,\n                        z=parent_T_object.z,",
+  "evidence": "In the original trace only y of the milk changes after the detection. With the fix run through ./simulate, the milk is at (0.900, -1.850, 0.750) before the plan and the tool closes and lifts it there (code restored afterwards)."
+}

@@ -1,0 +1,9 @@
+{
+  "gave_up": false,
+  "file": "semantic_digital_twin/src/semantic_digital_twin/semantic_annotations/mixins.py",
+  "line": 1001,
+  "function": "HasSupportingSurface.calculate_supporting_surface",
+  "cause": "The surface points are made relative to their mean (self_P_supporting_surface), but the FixedConnection that attaches the region to the table has no parent_T_connection_expression, so that offset is never applied. The region sits at the table's origin (mid-height, z=0.36) instead of on its top (z=0.72), and placement spots are sampled inside the table.",
+  "fix": "Old:\n        self_C_supporting_surface = FixedConnection(\n            parent=self.root,\n            child=supporting_surface,\n        )\nNew:\n        self_C_supporting_surface = FixedConnection(\n            parent=self.root,\n            child=supporting_surface,\n            parent_T_connection_expression=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(\n                x=self_P_supporting_surface[0],\n                y=self_P_supporting_surface[1],\n                z=self_P_supporting_surface[2],\n                reference_frame=self.root,\n            ),\n        )",
+  "evidence": "The chosen spot has z=0.459, which is the table's centre height 0.36 plus half the milk's height (about 0.099) rather than the top 0.72 plus that. The code subtracts the mean from the vertices and never adds it back."
+}

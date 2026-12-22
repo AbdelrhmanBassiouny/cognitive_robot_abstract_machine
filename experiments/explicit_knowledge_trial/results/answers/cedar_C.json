@@ -1,0 +1,9 @@
+{
+  "gave_up": false,
+  "file": "coraplex/src/coraplex/perception.py",
+  "line": 210,
+  "function": "Detection.apply_to",
+  "cause": "When trust_orientation is False, the new position takes only y from the detection; x and z are copied from the body's old origin (lines 211 and 213). The milk therefore ends up at (1.000,-1.850,0.600) instead of (0.900,-1.850,0.750), and the robot grasps there.",
+  "fix": "Old (lines 210-214):\n                    point=Point3Dimensional(\n                        x=parent_origin.x,\n                        y=parent_T_object.y,\n                        z=parent_origin.z,\n                    ),\nNew:\n                    point=parent_T_object.position,",
+  "evidence": "In the trace the milk after the detection is (1.000,-1.850,0.600): y is the camera's value, while x and z are the last-seen values. The docstring of apply_to says that with trust_orientation=False the detected position is applied and only the orientation is kept."
+}

@@ -1,0 +1,9 @@
+{
+  "gave_up": false,
+  "file": "coraplex/src/coraplex/locations/costmaps.py",
+  "line": 428,
+  "function": "OccupancyCostmap.create_ray_mask_around_origin",
+  "cause": "The occupancy map is flipped twice, here and again at the end of _create_from_world (line 485), so the flips cancel. Costmap._sample places a cell at origin + (center - index) * resolution, which needs exactly one flip, so the occupancy map is point-mirrored about the target and free floor in front of the island is turned into poses inside it.",
+  "fix": "old: return np.flip(np.reshape(free_space_mask, (self.width, self.width)))\nnew: return np.reshape(free_space_mask, (self.width, self.width))",
+  "evidence": "The chosen stand (2.93, 1.32), mirrored through the milk (2.37, 2.00), is (1.81, 2.68), on the side of the island where the robot started. The double flip is certain from the code; choosing line 428 rather than line 485 as the extra one is a judgement, since removing either fixes the mirroring and nothing could be run."
+}

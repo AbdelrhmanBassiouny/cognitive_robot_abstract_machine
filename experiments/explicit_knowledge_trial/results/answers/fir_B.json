@@ -1,0 +1,9 @@
+{
+  "gave_up": false,
+  "file": "coraplex/src/coraplex/robot_plans/robot_specific_plan_transformations.py",
+  "line": 245,
+  "function": "KeepStretchInFrontOfTheContainerItCloses.apply",
+  "cause": "The closing goal is replaced by a Parallel holding an AlignPlanes that turns the Stretch base square to the drawer (yaw 130 to 90 deg here), while KeepStretchFromTurningWhileMovingItsTool holds the base orientation around the whole CloseAction at the same weight. The two oppose each other, so AlignPlanes and the hinge goal stall and every candidate that gets hold of the handle fails.",
+  "fix": "Old (lines 245-253):\n                    AlignPlanes(\n                        kinematic_chain=KinematicChain(\n                            root=plan_node.world.root, tip=robot_root\n                        ),\n                        reference_normal=Vector3Dimensional.X(reference_frame=handle),\n                        tip_normal=Vector3Dimensional.NEGATIVE_Y(\n                            reference_frame=robot_root\n                        ),\n                    ),\nNew: (removed; also remove the then unused `robot_root = plan_node.robot.root` on line 232)",
+  "evidence": "With only the AlignPlanes removed the plan succeeds: the drawer ends at 0.010 with the base still at yaw 130. Exempting CloseAction from the orientation hold instead still fails: the base turns to 90 deg, the arm reaches its limit and the drawer stops at about 0.03."
+}
