@@ -12,8 +12,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+import pytest
+from typing_extensions import Callable
+
 from krrood.entity_query_language.factories import a, variable, set_of
 import krrood.entity_query_language.factories as eql
+from krrood.entity_query_language.operators.aggregators import Aggregator
 from krrood.entity_query_language.verbalization.pipeline import verbalize_expression
 
 from ...dataset.department_and_employee import Department, Employee
@@ -300,7 +304,9 @@ class Invoice:
     lines: list[InvoiceLine]
 
 
-def ranked_by_second_aggregate(*, invoice: Invoice, first, second) -> str:
+def ranked_by_second_aggregate(
+    *, invoice: Invoice, first: Aggregator, second: Aggregator
+) -> str:
     """
     :param invoice: The variable the aggregates range over.
     :param first: The selected aggregate the query is not ordered by.
@@ -354,6 +360,52 @@ def test_ranking_tells_aggregates_over_different_elements_apart():
         "For the Invoice with the highest sum of the amount of its second line, "
         "report the month of the begin of its period, "
         "the sum of the amount of its first line, and the sum"
+    )
+
+
+def test_ranking_tells_aggregates_indexed_by_different_expressions_apart():
+    """
+    Aggregates over chains that differ only in the expression they index by are
+    different columns.
+    """
+    invoice = variable(Invoice, domain=None)
+    first_position = variable(int, domain=[0])
+    second_position = variable(int, domain=[1])
+
+    text = ranked_by_second_aggregate(
+        invoice=invoice,
+        first=eql.sum(invoice.lines[first_position].amount),
+        second=eql.sum(invoice.lines[second_position].amount),
+    )
+
+    assert text == (
+        "For the Invoice with the highest sum of the amount of the [int] of its lines, "
+        "report the month of the begin of its period, "
+        "the sum of the amount of the [int] of its lines, and the sum"
+    )
+
+
+@pytest.mark.parametrize(
+    ["aggregate", "noun"], [(eql.count, "number"), (eql.sum, "sum")]
+)
+def test_ranking_tells_a_distinct_aggregate_apart(
+    aggregate: Callable[..., Aggregator], noun: str
+):
+    """
+    An aggregate over distinct values is a different column than one over all values.
+    """
+    invoice = variable(Invoice, domain=None)
+
+    text = ranked_by_second_aggregate(
+        invoice=invoice,
+        first=aggregate(invoice.net.amount),
+        second=aggregate(invoice.net.amount, distinct=True),
+    )
+
+    assert text == (
+        f"For the Invoice with the highest {noun} of the amount of its net, "
+        "report the month of the begin of its period, "
+        f"the {noun} of the amount of its net, and the {noun}"
     )
 
 

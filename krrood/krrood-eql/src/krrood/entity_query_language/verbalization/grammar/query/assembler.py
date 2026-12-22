@@ -285,13 +285,14 @@ class QueryAssembler(Assembler[Query, QueryPlan]):
         :param selection: A selected column.
         :param order_key: The aggregate the query is ordered by.
         :return: Whether both are the same kind of aggregate over the same expression,
-            which also holds for two objects restating one aggregate.
+            alike in being distinct, which two objects restating one aggregate are.
         """
         # An expression keeps the mappings taken from it, so a restated chain is the
         # same node as the one it repeats.
         return (
             type(selection) is type(order_key)
             and selection._child_ is order_key._child_
+            and selection._distinct_ == order_key._distinct_
         )
 
     def _with_superlative(
