@@ -1,0 +1,11 @@
+--- a/semantic_digital_twin/src/semantic_digital_twin/robots/stretch.py
++++ b/semantic_digital_twin/src/semantic_digital_twin/robots/stretch.py
+@@ -519,7 +519,7 @@
+ 
+     @classproperty
+     def forward_axis(cls) -> Vector3Dimensional:
+-        return Vector3Dimensional.NEGATIVE_Y()
++        return Vector3Dimensional.X()
+ 
+     def setup_hardware_interfaces(self):
+         for joint_name in (StretchJoint.RIGHT_WHEEL, StretchJoint.LEFT_WHEEL):

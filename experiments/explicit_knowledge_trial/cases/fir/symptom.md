@@ -1,0 +1,1 @@
+Opening and closing this drawer works with a PR2. I run the closing plan on a Stretch. It drives to the cabinet, but the closing fails and the drawer stays 30 cm open. The Stretch should be able to close it from there.

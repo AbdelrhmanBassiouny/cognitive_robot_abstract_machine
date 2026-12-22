@@ -1,0 +1,1 @@
+The robot last saw the milk in one place. Now its camera sees the milk in a slightly different place, and the plan uses that detection before the pick-up. The plan reports success. But the gripper closes where there is no milk: the milk really is where the camera saw it.

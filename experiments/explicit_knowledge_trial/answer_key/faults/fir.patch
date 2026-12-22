@@ -1,0 +1,32 @@
+--- a/coraplex/src/coraplex/robot_plans/robot_specific_plan_transformations.py
++++ b/coraplex/src/coraplex/robot_plans/robot_specific_plan_transformations.py
+@@ -17,7 +17,6 @@
+ from coraplex.robot_plans.actions.composite.tool_based import ToolMotionAction
+ from coraplex.robot_plans.actions.core.container import (
+     CloseAction,
+-    MovesContainerByItsHandle,
+ )
+ from coraplex.robot_plans.actions.core.navigation import DrivesBase
+ from coraplex.robot_plans.mixins import MovesToolCenterPoint
+@@ -110,8 +109,8 @@
+ 
+     The base does not turn to bring a target into reach, which would sweep it through
+     wide arcs: a target out of reach fails, and where the robot stands is up to the
+-    plan. Left as they are: actions driving the base, actions moving a container by its
+-    handle, and actions below one that holds the base already.
++    plan. Left as they are: actions driving the base and actions below one that holds
++    the base already.
+     """
+ 
+     def is_applicable(self, *, plan_node: MovesToolCenterPoint) -> bool:
+@@ -119,10 +118,6 @@
+         return (
+             isinstance(robot, Stretch)
+             and robot.mobile_base.full_body_controlled
+-            and not any(
+-                isinstance(node, MovesContainerByItsHandle)
+-                for node in [plan_node, *plan_node.path]
+-            )
+             and not any(isinstance(node, DrivesBase) for node in plan_node.descendants)
+             and not any(
+                 self._holds_the_base(node=ancestor, robot=robot)

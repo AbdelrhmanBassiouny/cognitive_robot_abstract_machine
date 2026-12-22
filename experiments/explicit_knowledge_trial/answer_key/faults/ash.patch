@@ -1,0 +1,13 @@
+--- a/coraplex/src/coraplex/locations/costmaps.py
++++ b/coraplex/src/coraplex/locations/costmaps.py
+@@ -301,9 +301,7 @@
+             width = segmented_map.shape[1]
+             center = np.array([height // 2, width // 2])
+             for index in indices:
+-                # Compute world position independent of origin orientation:
+-                # map indices increase with world axes; origin is at the center.
+-                offset = (index - center) * self.resolution
++                offset = (center - index) * self.resolution
+                 position = self.origin.position + Vector3Dimensional(
+                     offset[0], offset[1], 0
+                 )

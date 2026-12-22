@@ -1,0 +1,20 @@
+--- a/semantic_digital_twin/src/semantic_digital_twin/robots/hsrb.py
++++ b/semantic_digital_twin/src/semantic_digital_twin/robots/hsrb.py
+@@ -7,7 +7,7 @@
+ # %% Imports
+ import os
+ from collections import defaultdict
+-from dataclasses import dataclass, field
++from dataclasses import dataclass
+ from enum import StrEnum
+ from importlib.resources import files
+ from pathlib import Path
+@@ -633,8 +633,6 @@
+     def forward_axis(cls) -> Vector3Dimensional:
+         return Vector3Dimensional.X()
+ 
+-    full_body_controlled: bool = field(default=True, kw_only=True)
+-
+     def setup_hardware_interfaces(self) -> None:
+         pass
+ 

@@ -1,0 +1,1 @@
+I ask a PR2 to find a place from which it can reach the milk on the kitchen island, to drive there and to look at the milk. The plan reports success. But the robot ends up standing in the middle of the kitchen island. It should stand on the free floor in front of it.

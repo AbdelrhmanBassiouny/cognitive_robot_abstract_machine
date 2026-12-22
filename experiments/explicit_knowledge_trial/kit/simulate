@@ -1,0 +1,11 @@
+#!/bin/bash
+# Runs a plan in simulation against the code in this directory.
+# Usage: ./simulate [plan file], by default plan.py. A run takes about half a minute.
+here=$(cd "$(dirname "$0")" && pwd)
+source /opt/crammodels/env.sh
+for package in coraplex cramph giskardpy semantic_digital_twin; do
+    PYTHONPATH=$here/code/$package/src:$PYTHONPATH
+done
+export PYTHONPATH=$here:$PYTHONPATH PYTHONDONTWRITEBYTECODE=1
+cd "$here"
+timeout 280 /opt/sim/venv/bin/python "${1:-plan.py}" 2>&1 | grep -v "^Unknown\|^WARNING:root"

@@ -1,0 +1,1 @@
+This plan picks up the milk with other robots. I run the same plan on an HSRB. It drives to the stand, moves its arm towards the milk and then stops. The milk is not picked up. The HSRB should be able to do it from there.

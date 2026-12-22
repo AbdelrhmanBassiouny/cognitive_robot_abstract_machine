@@ -1,0 +1,1 @@
+I ask a PR2 to pick up the milk and to put it down at a free spot on top of a small side table. The table is 0.72 m high. The plan reports success. But the milk ends up inside the table, about half way up, and not on top of it.
