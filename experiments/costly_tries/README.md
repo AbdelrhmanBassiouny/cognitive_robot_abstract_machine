@@ -210,11 +210,12 @@ minutes. With one try left it is 9.0 points (1.4 to 16.0). This was not planned,
 
 **One case where the source helped** (`c100505`, one try left): the fixed camera was shifted, the cup was
 weak. Both tuned orders used all repairs, the harder grip among them, and crushed the cup. Four short tests
-showed that the cameras disagree by 28 mm; looking closer alone solved it.
+showed that the cameras disagree by 28 mm; looking closer alone solved it. *Careful first*, which leaves the
+harder grip out of its first try, solved it too.
 
 **One where it did not** (`caa83e7`, one try left): a stool stood before the drawer, which nobody had told
 the robot of. The tuned orders pulled harder anyway and pushed it aside. They solved all 8 such cases without
-knowing the source.
+knowing the source. *Careful first* solved none of them with one try.
 
 **Limits.**
 
