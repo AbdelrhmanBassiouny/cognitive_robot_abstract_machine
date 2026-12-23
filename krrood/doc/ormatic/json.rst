@@ -146,8 +146,19 @@ before it is checked. A field that is usually text but sometimes an object:
 
 Assigning to a field of an existing instance is not checked at once. ``to_json`` reads
 back what it is about to write, and raises an error if that fails or gives an instance
-that is not equal, for example because a field holds an instance of a subclass. A
-``datetime`` keeps the offset of its time zone, not the name of the zone.
+that is not equal, for example because a field holds an instance of a subclass.
+
+What it does not do:
+
+- Values that are easily converted are, as pydantic does: ``"1.5"`` is read into a
+  ``float`` field as ``1.5``, and ``"yes"`` into a ``bool`` field as ``True``. A default
+  value is not checked.
+- A ``datetime`` keeps the offset of its time zone, not the name of the zone. A ``time``
+  with a named zone loses it, and both lose ``fold``.
+- Writing raises an error for a ``dict`` with tuples or enums of numbers as keys, for an
+  enum whose values are tuples or dates, and for a ``set`` of validated dataclasses.
+- :meth:`~krrood.adapters.json_serializer.SubclassJSONSerializer.update_from_json_diff`
+  does not convert or check what it puts into the fields.
 
 Type registry for third‑party types
 -----------------------------------

@@ -48,9 +48,12 @@ class ValidatedDataclass(SubclassJSONSerializer):
         """
         Refuse unsupported fields before pydantic describes the class.
         """
-        for field in dataclasses.fields(cls):
-            annotation = cls.__pydantic_fields__[field.name].annotation
-            cls._check_field_type(field=field, annotation=annotation)
+        stored_fields = dataclasses.fields(cls)
+        for name, description in cls.__pydantic_fields__.items():
+            field = cls.__dataclass_fields__[name]
+            if field not in stored_fields or not field.compare:
+                raise UnsupportedFieldError(owner=cls, field=field)
+            cls._check_field_type(field=field, annotation=description.annotation)
         return handler(source)
 
     @classmethod
@@ -74,7 +77,8 @@ class ValidatedDataclass(SubclassJSONSerializer):
         parts = typing_extensions.get_args(annotation)
         is_union = origin in (Union, UnionType)
         is_optional = is_union and len(parts) == 2 and NoneType in parts
-        if is_optional or origin in (list, set, frozenset, tuple, dict):
+        is_collection = origin in (list, set, frozenset, tuple, dict) and len(parts) > 0
+        if is_optional or is_collection:
             for part in parts:
                 if part is not Ellipsis:
                     cls._check_field_type(field=field, annotation=part)
@@ -85,7 +89,7 @@ class ValidatedDataclass(SubclassJSONSerializer):
             and issubclass(annotation, (Enum, ValidatedDataclass))
             and annotation is not ValidatedDataclass
         )
-        if not is_supported or not field.compare:
+        if not is_supported:
             raise UnsupportedFieldError(owner=cls, field=field)
 
     def to_json(self, **kwargs: Any) -> dict[str, Any]:

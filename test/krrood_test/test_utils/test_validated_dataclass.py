@@ -11,7 +11,7 @@ from datetime import date, datetime, time, timedelta, timezone
 
 import pytest
 from pydantic import ValidationError
-from typing_extensions import Any
+from typing_extensions import Any, Dict, List
 
 from krrood.adapters.exceptions import (
     InstanceNotRestorableError,
@@ -135,6 +135,8 @@ def test_wrong_value_assigned_later_is_not_written(wrong_value: str | None) -> N
     [
         Any,
         list,
+        List,
+        dict[str, Dict],
         int | str,
         Measurement | LabelledMeasurement,
         Measurement | ReaderOwnedElement | None,
@@ -164,3 +166,12 @@ def test_field_left_out_of_the_comparison_is_refused() -> None:
 
         class Holder(ValidatedDataclass):
             held: int = dataclasses.field(compare=False)
+
+
+def test_field_only_given_to_the_constructor_is_refused() -> None:
+    with pytest.raises(UnsupportedFieldError) as raised:
+
+        class Holder(ValidatedDataclass):
+            scale: dataclasses.InitVar[float] = 1.0
+
+    assert raised.value.field.name == "scale"

@@ -190,7 +190,7 @@ class UnsupportedFieldError(JSONSerializationError):
 
     owner: type
     """
-    The class declaring the field.
+    The class that has the field, declared by it or inherited.
     """
 
     field: Field[Any]
@@ -206,9 +206,10 @@ class UnsupportedFieldError(JSONSerializationError):
 
     def suggest_correction(self) -> str:
         return (
-            "Use text, numbers, dates, enums, validated dataclasses, or collections of "
-            "these, each possibly in a union with None, and never compare=False. For "
-            "classes with a to_json of their own, use an ordinary dataclass."
+            "Use text, numbers, dates, enums, validated dataclasses, or collections "
+            "with their element types given, each possibly in a union with None, and "
+            "never InitVar or compare=False. For classes with a to_json of their own, "
+            "use an ordinary dataclass."
         )
 
 
