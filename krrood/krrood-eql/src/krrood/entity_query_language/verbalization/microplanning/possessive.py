@@ -4,6 +4,8 @@ Navigation chains read out as possessives, genitives and relative clauses.
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from typing_extensions import TYPE_CHECKING
 
 from krrood.entity_query_language.verbalization.navigation_path import PathStep
@@ -159,7 +161,7 @@ def _relative_clause(
     step: PathStep,
     owner_fragment: VerbalizationFragment,
     owner_number: GrammaticalNumber = GrammaticalNumber.SINGULAR,
-) -> VerbalizationFragment:
+) -> NounPhrase:
     """:return: one relational hop wrapping its owner as a relative clause. An agentive relation
     reads in the active voice — *"the Person who owns a Book"* — with the related type as the verb's
     subject; every other relation reads as the passive *"the <Type> <preposition> which <owner> is
@@ -303,6 +305,50 @@ def possessive_path(
     for step in parts:
         owner = _extend_hop(step, owner)
     return owner
+
+
+def possessive_noun(
+    parts: list[PathStep],
+    root_fragment: VerbalizationFragment,
+    number: GrammaticalNumber,
+) -> NounPhrase:
+    """
+    :param parts: The hops of the navigation, innermost first; at least one.
+    :param root_fragment: What the navigation starts from, said in *number*.
+    :param number: Whether one navigation is named or several.
+    :return: The navigation as a noun phrase of its last hop, whose determiner and qualifiers can
+        still be chosen.
+
+    >>> from krrood.entity_query_language.verbalization.fragments.base import WordFragment
+    >>> from krrood.entity_query_language.verbalization.rendering.realization import realize_subtree
+    >>> realize_subtree(possessive_noun([PathStep(name="battery")], WordFragment(text="Robots"), GrammaticalNumber.PLURAL))
+    'the batteries of Robots'
+    """
+    *owner_parts, step = parts
+    owner = (
+        possessive_noun(owner_parts, root_fragment, number)
+        if owner_parts
+        else root_fragment
+    )
+    if step.is_relation:
+        clause = _relative_clause(step, owner, number)
+        return replace(clause, head=replace(clause.head, number=number), number=number)
+    head = (
+        attribute_fragment(step, number)
+        if step.index is None
+        else PhraseFragment(parts=indexed_noun(step, number))
+    )
+    return NounPhrase(
+        head=head,
+        number=number,
+        definiteness=(
+            Definiteness.BARE
+            if _genitive_article(step) is None
+            else Definiteness.DEFINITE
+        ),
+        modifiers=[Prepositions.OF.as_fragment(), owner],
+        subject_of_modifiers=False,
+    )
 
 
 def chain_head_number(

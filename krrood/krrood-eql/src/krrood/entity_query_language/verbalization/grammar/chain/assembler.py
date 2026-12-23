@@ -1,3 +1,7 @@
+"""
+The forms a navigation from a variable to one of its attributes takes in a sentence.
+"""
+
 from __future__ import annotations
 
 from krrood.entity_query_language.core.base_expressions import SymbolicExpression
@@ -31,6 +35,7 @@ from krrood.entity_query_language.verbalization.grammar.chain.planner import (
     ChainPlanner,
 )
 from krrood.entity_query_language.verbalization.microplanning.possessive import (
+    possessive_noun,
     possessive_path,
 )
 from krrood.entity_query_language.verbalization.vocabulary.english import (
@@ -91,6 +96,20 @@ class ChainAssembler(Assembler[MappedVariable, ChainPlan]):
                 node_id=plan.chain[-1]._id_,
             )
         return possessive_path(plan.parts, root_fragment)
+
+    def possessive_noun(
+        self, *, plan: ChainPlan, number: GrammaticalNumber
+    ) -> NounPhrase:
+        """
+        :param plan: The analysed chain, which has at least one part to display.
+        :param number: Whether one chain is named or several.
+        :return: The chain as a noun phrase whose determiner and qualifiers can still be chosen.
+
+        >>> verbalize_expression(the(entity(variable(Robot, []).name)))
+        'Find the unique name of a Robot'
+        """
+        root = self.context.child(node=plan.root, inline=True, number=number)
+        return possessive_noun(plan.parts, root, number)
 
     def plural_attribute(self, *, plan: ChainPlan) -> VerbalizationFragment:
         """
