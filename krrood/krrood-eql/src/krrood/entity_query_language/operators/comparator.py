@@ -79,13 +79,13 @@ class Comparator(BinaryExpression, PerformsCartesianProduct):
             self.left._process_result_(result=child_result),
             self.right._process_result_(result=child_result),
         )
-        if (
-            self.operation in [operator.eq, operator.ne]
-            and is_iterable(left_value)
-            and is_iterable(right_value)
-        ):
-            left_value = make_set(left_value)
-            right_value = make_set(right_value)
+        if self.operation in [operator.eq, operator.ne]:
+            if left_value is None or right_value is None:
+                # Only None equals None, whatever the other value's comparison returns.
+                left_value, right_value = left_value is None, right_value is None
+            elif is_iterable(left_value) and is_iterable(right_value):
+                left_value = make_set(left_value)
+                right_value = make_set(right_value)
         comparison_result = self.operation(left_value, right_value)
         bindings = copy(child_result.bindings)
         bindings[self._id_] = comparison_result

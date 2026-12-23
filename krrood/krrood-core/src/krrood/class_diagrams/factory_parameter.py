@@ -14,7 +14,10 @@ from types import NoneType
 
 from typing_extensions import Any, Callable, get_args
 
-from krrood.class_diagrams.utils import get_type_hints_of_object
+from krrood.class_diagrams.utils import (
+    get_type_hints_of_object,
+    is_union_annotation,
+)
 
 # %% parameters of a factory
 
@@ -86,9 +89,11 @@ class FactoryParameter(ABC):
     @property
     def admits_none(self) -> bool:
         """
-        Whether the parameter's type hint admits ``None``.
+        Whether the parameter's type hint is a union that names ``None``.
         """
-        return NoneType in get_args(self.resolved_type)
+        return is_union_annotation(self.resolved_type) and NoneType in get_args(
+            self.resolved_type
+        )
 
     @property
     def is_public(self) -> bool:

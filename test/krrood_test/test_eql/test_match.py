@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 
+import numpy as np
 import pytest
 
 from krrood.entity_query_language.factories import (
@@ -40,6 +41,11 @@ from krrood.class_diagrams.factory_parameter import FactoryParameter
 from krrood.entity_query_language.query.query_modifiers import HasQueryModifiers
 from krrood.entity_query_language.core.base_expressions import UnificationDict
 from ..dataset.example_classes import KRROODPositions, KRROODPosition
+from ..dataset.optional_parts import (
+    FirstKindOfPart,
+    OptionalPart,
+    OwnerOfAnOptionalPart,
+)
 from ..dataset.semantic_world_like_classes import (
     FixedConnection,
     Container,
@@ -816,3 +822,54 @@ def test_symbolic_function_class_applied_to_a_match_filters_its_matches():
     ]
     match = a(KRROODPosition).from_(domain=positions)
     assert match.where(XCoordinate(position=match) == 5.0).tolist() == [positions[1]]
+
+
+# %% a nested pattern on an optional attribute
+
+
+@pytest.fixture
+def owners_with_and_without_a_part() -> list[OwnerOfAnOptionalPart]:
+    """
+    :return: An owner holding every part, followed by one holding none.
+    """
+    return [
+        OwnerOfAnOptionalPart(
+            name="with part",
+            part=OptionalPart(),
+            part_of_a_kind=FirstKindOfPart(),
+            measurements=np.zeros(3),
+        ),
+        OwnerOfAnOptionalPart(name="without part"),
+    ]
+
+
+@pytest.mark.parametrize(
+    "attribute_name, pattern_type",
+    [
+        ("part", OptionalPart),
+        ("part_of_a_kind", OptionalPart),
+        ("measurements", np.ndarray),
+    ],
+)
+def test_a_nested_pattern_on_an_optional_attribute_skips_owners_holding_none(
+    owners_with_and_without_a_part, attribute_name, pattern_type
+):
+    owner_with_part = owners_with_and_without_a_part[0]
+
+    owners = an(OwnerOfAnOptionalPart)(**{attribute_name: a(pattern_type)}).from_(
+        domain=owners_with_and_without_a_part
+    )
+
+    assert owners.tolist() == [owner_with_part]
+
+
+def test_a_constrained_nested_pattern_on_an_optional_attribute_skips_owners_holding_none(
+    owners_with_and_without_a_part,
+):
+    owner_with_part = owners_with_and_without_a_part[0]
+
+    owners = an(OwnerOfAnOptionalPart)(
+        part=an(OptionalPart)(size=owner_with_part.part.size)
+    ).from_(domain=owners_with_and_without_a_part)
+
+    assert owners.tolist() == [owner_with_part]
