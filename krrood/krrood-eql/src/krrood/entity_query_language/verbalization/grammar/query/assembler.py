@@ -859,7 +859,8 @@ class QueryAssembler(Assembler[Query, QueryPlan]):
     def _nested_noun(self, *, entity: Query) -> VerbalizationFragment:
         """
         :param entity: The nested entity selector.
-        :return: The noun *entity* reads as inside another query, followed by its restrictions.
+        :return: The noun *entity* reads as inside another query, with its limit and followed by its
+            restrictions.
 
         >>> worker = variable(Worker, [])
         >>> verbalize_expression(
@@ -874,22 +875,24 @@ class QueryAssembler(Assembler[Query, QueryPlan]):
         """
         plan = self.plan(node=entity)
         variable = entity.selected_variable
+        composer = ClauseComposer(context=self.context)
+        ranking = plan.ranking
+        if ranking is not None:
+            noun = self._build_ranking_selection(variable=variable, plan=plan)
+        else:
+            noun = self._selected_noun(variable=variable, plan=plan)
+            if plan.is_the:
+                noun = replace(noun, definiteness=Definiteness.UNIQUE)
         restricted_noun = referring_noun_with_restrictions(
             variable,
             plan.selected_type,
-            Definiteness.UNIQUE if plan.is_the else Definiteness.INDEFINITE,
-            ClauseComposer(context=self.context).restriction(plan=plan),
+            noun.definiteness,
+            composer.restriction(plan=plan, number=noun.number),
         )
-        if not isinstance(variable, MappedVariable):
-            return restricted_noun
-        attribute = self._selected_noun(variable=variable, plan=plan)
-        return replace(
-            attribute,
-            definiteness=(
-                Definiteness.UNIQUE if plan.is_the else attribute.definiteness
-            ),
-            modifiers=[*attribute.modifiers, *restricted_noun.modifiers],
-        )
+        modifiers = [*noun.modifiers, *restricted_noun.modifiers]
+        if ranking is not None and ranking.relation is RankingKeyRelation.OTHER:
+            modifiers.append(composer.ordered_by(node=entity))
+        return replace(noun, modifiers=modifiers)
 
     # %% query-body clauses
 
