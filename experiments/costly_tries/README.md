@@ -74,10 +74,13 @@ range above 0 while solving no fewer. Otherwise finding the source cannot help h
 ## Upper-limit check: passed
 
 114 fresh cases (57 per task). With one try left, *source given* solved 81 and damaged 14; *fixed order*
-solved 67 and damaged 27. That is 12 points more solved (95 % range 6 to 19) and 11 points fewer damaged
-(range 4 to 18), so the study goes on. The gap is on the cup; on the drawer both solved 40 of 57. With cheap
-wrong tries the gap is small: 82 against 76 solved, and the untuned *careful first* also solves 82.
-Everything: `python score.py check`.
+solved 69 and damaged 28. That is 10.5 points more solved (95 % range 4.4 to 16.7) and 12.3 points fewer
+damaged (range 6.1 to 19.3), so the study goes on. The gap is on the cup; on the drawer both solved 40 of 57.
+With cheap wrong tries the gap is small: 82 against 78 solved, and the untuned *careful first* also solves
+82. Everything: `python score.py check`.
+
+*Corrected after the study.* This section first said 67 solved and 27 damaged for the *fixed order*, 12
+points (6 to 19) and 11 points (4 to 18). See "A scoring mistake" below. The decision to go on is the same.
 
 ## Protocol, part 2: committed before the counted cases are drawn
 
@@ -127,3 +130,124 @@ There are many comparisons, so a single range that just misses or just clears 0 
 **Repeats of the study with other strengths.** All cups and handles at 0.6 and at 1.7 times their strength,
 on the same draws, with the same tuned orders, without the language model. With another strength some first
 tries do damage; those cases are left out and counted.
+
+## Results
+
+212 counted cases. Each cell: solved / damaged, orders tuned for solving.
+
+| a wrong try costs | nothing | 1 min | 3 min | 5 min | 7.5 min | one try only |
+|---|---|---|---|---|---|---|
+| repeat | 24 / 34 | 24 / 34 | 24 / 31 | 23 / 25 | 23 / 25 | 21 / 20 |
+| careful first | 153 / 32 | 153 / 32 | 139 / 32 | 102 / 11 | 102 / 11 | 102 / 9 |
+| fixed order | 151 / 31 | 151 / 31 | 151 / 31 | 151 / 31 | 148 / 31 | 131 / 50 |
+| order by symptom | 146 / 35 | 146 / 35 | 146 / 35 | 146 / 35 | 141 / 39 | 144 / 33 |
+| all tests, then repair | 143 / 34 | 143 / 34 | 140 / 34 | 139 / 32 | 130 / 32 | 135 / 22 |
+| worthwhile tests, then repair | 144 / 32 | 144 / 32 | 146 / 30 | 146 / 30 | 140 / 35 | 145 / 18 |
+| language model | 136 / 28 | | | | | 135 / 22 |
+| language model, warned | 133 / 22 | | | | | 128 / 21 |
+| source given | 155 / 19 | 155 / 19 | 154 / 20 | 152 / 18 | 152 / 18 | 154 / 17 |
+
+**By the rules fixed beforehand:**
+
+- *Knowing the source* pays, in solved tasks, only when one try is left: 4.7 points more than the *order by
+  symptom* (95 % range 1.4 to 8.5), 10.8 more than the *fixed order* (6.6 to 15.6), 24.5 more than *careful
+  first* (17.9 to 31.1). At 7.5 minutes it does not: 1.9 points over the *fixed order* (-1.9 to 5.7). When
+  wrong tries are free it is 0.9 points over *careful first* (-2.4 to 4.2).
+- In solved minus damaged it never pays: with one try left it is 1.9 points over the *fixed order* tuned for
+  that (-6.1 to 9.9). This result hangs on the tuning, see below.
+- *Finding the source* by tests never pays in solved tasks. With one try left, *worthwhile tests* solve as
+  many as the *order by symptom*: 0.5 points more (-1.9 to 2.8).
+- *Both language models* never pay. With one try left the plain one solves 4.2 points fewer than the *order
+  by symptom* (range 9.0 fewer to 0.5 more), the warned one 7.5 fewer (2.8 to 12.3 fewer).
+- *The warning sentence*: no clear effect. Damage falls by 2.8 points when tries are free (range -6.1 to
+  0.5) and by 0.5 with one try left (-3.3 to 2.4). Solved cases fall by 1.4 (-4.2 to 1.4) and 3.3 (-6.6 to
+  0.0).
+
+**Damage alone** was counted but was not one of the two conditions for "pays".
+
+- *Source given* damages fewer cases than all three simple rivals while a wrong try costs up to 3 minutes:
+  19 against 31 to 35 when it is free, at least 5.7 points fewer (1.9 to 9.9). From 5 minutes on *careful
+  first* damages the fewest, because it stops early, and solves a third fewer.
+- With one try left, *worthwhile tests* damage 7.1 points fewer than the *order by symptom* (3.8 to 10.8)
+  with as many solved: 18 cases against 33. With cheaper tries the two are 2.4 points apart or less.
+
+**Weaker and stronger objects.** Solved / damaged with one try left.
+
+| strength | cases | *source given* beats all three in solved tasks | source given | order by symptom | worthwhile tests |
+|---|---|---|---|---|---|
+| 0.6 | 155 | at 0 to 3 and from 7.5 minutes; at 4 and 5 the range touches 0 | 94 / 30 | 82 / 50 | 83 / 41 |
+| 1 | 212 | with one try only | 154 / 17 | 144 / 33 | 145 / 18 |
+| 1.7 | 212 | with one try only | 164 / 7 | 155 / 12 | 149 / 11 |
+
+So by our rule it starts to pay at 7.5 minutes with weak objects and at one try otherwise; with weak objects
+it is ahead nearly everywhere (5.2 to 7.7 points over the best rival). In solved minus damaged it is ahead
+with weak objects at 0 to 3, 5 and 7.5 minutes but not with one try left, so by the rule it does not start
+to pay. Finding the source by tests pays at no strength; with strong objects and one try left it solves 2.8
+points *fewer* than the *order by symptom* (0.9 to 5.2 fewer).
+
+**Looked at afterwards: the tuning for solved minus damaged.** Tuning for this made several methods worse at
+it on the counted cases, *source given* too (136 / 14 instead of 154 / 17 with one try left): it learnt to
+give up too early. If every method gets whichever of its two tunings did better, *source given* leads the
+best simple rival at every cost, by 5.7 to 9.0 points, and the range is above 0 up to 2 minutes and from 7.5
+minutes. With one try left it is 9.0 points (1.4 to 16.0). This was not planned, so it is a hint only: the
+"never" above is not firm. `python better_tuning.py counted`.
+
+**Why the gain is small.**
+
+- Most repairs do not get in each other's way, so one try with nearly all of them at once needs no source.
+- How the first try ended already says much: a cup that slid out, or a drawer that did not move.
+- Half of the lead of *source given* with one try left (5 of 10 cases over the *order by symptom*) comes from
+  sources nobody had told the robot of, which its tests cannot find.
+- Where a wrong repair does harm, the source counts: with one try left, 7 of 10 locked drawers lost their
+  handle under both tuned orders and none with tests, the source or the warned language model.
+- With one try left, *all tests* named the true sources exactly in 81 of 212 cases, the language model in 90.
+  *All tests* did 3.0 tests per case, 1.4 minutes of robot time in all with the try, and the tests damaged
+  nothing. With weak objects they damaged 7 of 155. They cost less than expected; what they found was too
+  often incomplete.
+- The language model opened 1 of the 10 drawers that only ran hard, the tuned orders 9. It pushed first and
+  did not pull harder, as its test reading could mean a lock as well. It had seen no example of how the tests
+  read with each source; the tuned methods had learnt from 102 cases per task. That is a handicap we gave it.
+
+**One case where the source helped** (`c100505`, one try left): the fixed camera was shifted, the cup was
+weak. Both tuned orders used all repairs, the harder grip among them, and crushed the cup. Four short tests
+showed that the cameras disagree by 28 mm; looking closer alone solved it.
+
+**One where it did not** (`caa83e7`, one try left): a stool stood before the drawer, which nobody had told
+the robot of. The tuned orders pulled harder anyway and pushed it aside. They solved all 8 such cases without
+knowing the source.
+
+**Limits.**
+
+- Simulation only, two tasks, one arm. The size of the lead depends on how we mixed the sources: without
+  hard-to-repair ones such as the lock there would be less damage to avoid.
+- Strengths of the objects and the costs are our choice; only their range is tied to figures.
+- The orders were tuned on 102 cases per task and may be a little too fitted, above all those tuned for solved
+  minus damaged.
+- Cases that the first try damaged are left out: no method can help there. They are counted in the data.
+- There are many comparisons, and the clearest one (4.7 points) is 10 cases of 212.
+- A robot that drives was not tried.
+
+**A scoring mistake, found and corrected.** Some cup and drawer cases have the same identifier (21 of 106
+in the counted set, 6 of 57 in the check). `score.py` looked decisions up by identifier alone and so scored
+those cup cases with what the methods had done on the drawer. A second count from the raw files (`recount.py`,
+which shares no code with it) showed it. The simulation, the tuning and what the methods did were not
+touched. All numbers here are the corrected ones; both programs now agree in every cell.
+
+**After the protocol was frozen** only this changed: the correction above; the language model's answers are
+saved after each part and a failed call of its client is repeated; the score is printed with one decimal and
+by kind of case; `recount.py` and `better_tuning.py` were added.
+
+## Recomputing it
+
+Python 3.13 with `mujoco` 4.2.0 and `numpy` 2.5.5 (`pytest` for the tests). All results are in `results/`:
+
+- `tuned_*.json`: what tuning chose; `tuning_*.json.gz`: the cases it used, with every report;
+- `check_*`, `counted_*`: the cases with every report, and what each method did (`*_decisions.json`);
+- `counted_*_language_model.json`, `*_transcript.json.gz`: what the language model did, asked and answered;
+- `score_*.txt`, `better_tuning*.txt`: the printed tables.
+
+`python score.py counted` rebuilds all tables from these files in under a minute; `counted 0.6` and `counted
+1.7` the repeats, `check` the check. `python recount.py counted` (or `check`, `counted_strength0.6`,
+`counted_strength1.7`) counts solved and damaged cases again, with nothing but Python. To simulate anew:
+`python tune.py cup`, `python study.py counted cup`, the same for `drawer`; `python -m pytest --noconftest
+test_success.py` checks the judge of success.

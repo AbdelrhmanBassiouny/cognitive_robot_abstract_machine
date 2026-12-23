@@ -51,33 +51,61 @@ class Scoreboard:
         init=False, default_factory=dict
     )
     """
-    By case, aim and method, the actions done and the sources named.
+    By :meth:`name_case`, aim and method, the actions done and the sources named.
     """
 
     def __post_init__(self) -> None:
         for task in Task:
             study = Study(set_name=self.set_name, task=task, strength=self.strength)
             self.trees += CaseSet.load(path=study.cases_path).trees
-            self.decisions |= json.loads(study.decisions_path.read_text())
+            decisions = json.loads(study.decisions_path.read_text())
+            for identifier, made in decisions.items():
+                self.decisions[self.name_case(task=task, identifier=identifier)] = made
             answers = study.decisions_path.with_name(
                 f"{study.name}_language_model.json"
             )
             if answers.exists():
-                self.add_answers(answers=json.loads(answers.read_text()))
+                self.add_answers(task=task, answers=json.loads(answers.read_text()))
+
+    @staticmethod
+    def name_case(*, task: Task, identifier: str) -> str:
+        """
+        :param task: The task of a case.
+        :param identifier: Its identifier, which may occur in the other task too.
+        :return: A name no other case has.
+        """
+        return f"{task} {identifier}"
+
+    def find_decision(
+        self, *, tree: CaseTree, aim: Aim, method: str
+    ) -> dict[str, list[str]]:
+        """
+        :param tree: A case.
+        :param aim: What the method was tuned for.
+        :param method: The name of a method.
+        :return: The actions it did on the case and the sources it named.
+        """
+        name = self.name_case(task=tree.case.task, identifier=tree.case.identifier)
+        return self.decisions[name][aim_name(aim=aim)][method]
 
     def add_answers(
-        self, *, answers: dict[str, dict[str, dict[str, dict[str, list[str]]]]]
+        self,
+        *,
+        task: Task,
+        answers: dict[str, dict[str, dict[str, dict[str, list[str]]]]],
     ) -> None:
         """
         Adds what the language model did, for the costs it was told of.
 
+        :param task: The task it worked on.
         :param answers: By cost, method and case, the actions done and the sources named.
         """
         for aim in reported_aims():
             told = answers.get(f"{aim.budget.cost_of_wrong_try:.0f}", {})
             for method, made in told.items():
                 for identifier, item in made.items():
-                    self.decisions[identifier][aim_name(aim=aim)][method] = item
+                    name = self.name_case(task=task, identifier=identifier)
+                    self.decisions[name][aim_name(aim=aim)][method] = item
 
     @property
     def methods(self) -> list[str]:
@@ -106,9 +134,7 @@ class Scoreboard:
         return [
             judge(
                 tree=tree,
-                labels=self.decisions[tree.case.identifier][aim_name(aim=aim)][method][
-                    "actions"
-                ],
+                labels=self.find_decision(tree=tree, aim=aim, method=method)["actions"],
                 budget=aim.budget,
             )
             for tree in trees
@@ -272,7 +298,7 @@ class Scoreboard:
             minutes = np.mean([item.seconds for item in found]) / 60
             in_tests = named = 0
             for tree, outcome in zip(self.trees, found):
-                made = self.decisions[tree.case.identifier][aim_name(aim=aim)][method]
+                made = self.find_decision(tree=tree, aim=aim, method=method)
                 last = made["actions"][outcome.tests + outcome.tries - 1 :][:1]
                 in_tests += outcome.damaged and last[0].startswith("test:")
                 named += set(made["named"]) == set(tree.case.sources)
