@@ -1505,6 +1505,15 @@ class AxisAlignedBox(BoundsInterface[PointT], ABC):
         )
 
     @property
+    def _reference_T_origin(self) -> HomogeneousTransformationMatrix3Dimensional:
+        """
+        The transformation from the coordinates of the origin to its reference frame.
+        """
+        return HomogeneousTransformationMatrix3Dimensional(
+            data=self.origin.to_np(), reference_frame=self.origin.reference_frame
+        )
+
+    @property
     def simple_event_relative_to_origin(self) -> SimpleEvent:
         """
         The bounding box as a random event over the coordinates of its own origin, so
@@ -1787,7 +1796,7 @@ class VolumetricBoundingBox(AxisAlignedBox[Point3Dimensional]):
             (self.min_y + self.max_y) / 2,
             (self.min_z + self.max_z) / 2,
         )
-        return self.origin @ origin_P_center
+        return self._reference_T_origin @ origin_P_center
 
     def bloat(
         self, *, x_amount: float = 0.0, y_amount: float = 0, z_amount: float = 0
@@ -1817,7 +1826,7 @@ class VolumetricBoundingBox(AxisAlignedBox[Point3Dimensional]):
         reference_P_point = point.reference_frame._world.transform(
             spatial_object=point, target_frame=self.origin.reference_frame
         )
-        origin_P_point = self.origin.inverse() @ reference_P_point
+        origin_P_point = self._reference_T_origin.inverse() @ reference_P_point
         x, y, z = origin_P_point.to_np()[:3].tolist()
         return self.simple_event_relative_to_origin.contains(item=(x, y, z))
 
@@ -1973,7 +1982,7 @@ class VolumetricBoundingBox(AxisAlignedBox[Point3Dimensional]):
         """
         origin = HomogeneousTransformationMatrix3Dimensional.from_point_rotation_matrix(
             point=self.center,
-            rotation_matrix=self.origin.rotation_matrix,
+            rotation_matrix=self._reference_T_origin.rotation_matrix,
             reference_frame=self.origin.reference_frame,
         )
         return Box(origin=origin, scale=self.scale)
@@ -2084,7 +2093,7 @@ class PlanarBoundingBox(AxisAlignedBox[Point2Dimensional]):
         origin_P_center = Point3Dimensional(
             (self.min_x + self.max_x) / 2, (self.min_y + self.max_y) / 2, 0
         )
-        reference_P_center = self.origin @ origin_P_center
+        reference_P_center = self._reference_T_origin @ origin_P_center
         return Point2Dimensional(
             reference_P_center.x,
             reference_P_center.y,
@@ -2117,7 +2126,8 @@ class PlanarBoundingBox(AxisAlignedBox[Point2Dimensional]):
             spatial_object=point, target_frame=self.origin.reference_frame
         )
         origin_P_point = (
-            self.origin.inverse() @ reference_P_point.to_point_3_dimensional()
+            self._reference_T_origin.inverse()
+            @ reference_P_point.to_point_3_dimensional()
         )
         x, y = origin_P_point.to_np()[:2].tolist()
         return self.simple_event_relative_to_origin.contains(item=(x, y))

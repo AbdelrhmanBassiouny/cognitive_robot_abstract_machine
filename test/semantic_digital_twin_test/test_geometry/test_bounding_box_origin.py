@@ -7,6 +7,7 @@ import pytest
 from krrood_spatial_math.spatial_types import (
     HomogeneousTransformationMatrix3Dimensional,
     Point3Dimensional,
+    Pose3Dimensional,
 )
 from krrood_spatial_math.spatial_types_2_dimensional import Point2Dimensional
 
@@ -21,8 +22,13 @@ from semantic_digital_twin.world_description.world_entity import Body
 # %% boxes twice as long as wide, one metre from their origin along its x-axis
 
 
-@pytest.fixture
-def turned_origin() -> HomogeneousTransformationMatrix3Dimensional:
+@pytest.fixture(
+    params=[HomogeneousTransformationMatrix3Dimensional, Pose3Dimensional],
+    ids=["transformation", "pose"],
+)
+def turned_origin(
+    request,
+) -> HomogeneousTransformationMatrix3Dimensional | Pose3Dimensional:
     """
     :return: An origin moved in the plane and turned by a quarter turn about z.
     """
@@ -31,7 +37,7 @@ def turned_origin() -> HomogeneousTransformationMatrix3Dimensional:
         world.add_kinematic_structure_entity(
             kinematic_structure_entity=Body(name=PrefixedName(name="map"))
         )
-    return HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
+    return request.param.from_xyz_rpy(
         x=10, y=20, yaw=np.pi / 2, reference_frame=world.root
     )
 
