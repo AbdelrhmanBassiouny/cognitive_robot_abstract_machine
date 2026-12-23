@@ -2249,6 +2249,20 @@ class TestTransformationMatrix:
         assert isinstance(transform_copy, HomogeneousTransformationMatrix3Dimensional)
         np.testing.assert_array_equal(transform_copy.to_np(), transform.to_np())
 
+    def test_every_variable_resolves_to_its_own_entry(self):
+        """
+        A matrix of variables evaluates to the matrix its resolver returns.
+        """
+        expected = HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
+            x=1, y=2, z=3, roll=0.1, pitch=0.2, yaw=0.3
+        ).to_np()
+
+        transform = HomogeneousTransformationMatrix3Dimensional.create_with_variables(
+            name="joint", resolver=lambda: expected
+        )
+
+        np.testing.assert_array_equal(transform.evaluate(), expected)
+
     def test_deepcopy_of_symbolic_matrix_keeps_free_variables(self):
         """
         A copied symbolic matrix keeps reporting the variables of its original.
