@@ -7,7 +7,7 @@ from __future__ import annotations
 import logging
 import re
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing_extensions import Callable, TYPE_CHECKING
 
 from krrood_spatial_math.spatial_types import Point3Dimensional
@@ -95,17 +95,17 @@ class BodyFilter(Step):
 class CenterLocalGeometryAndPreserveWorldPose(Step):
     """
     Moves the origin of each body to the center of the bounding box of its collision
-    shapes, while all its shapes stay where they are in the world.
+    shapes, while its shapes, collision spheres and center of mass stay where they are
+    in the world.
 
-    An example where this is useful is when parsing FBX files where all bodies in the
-    resulting world have an origin at (0, 0, 0), even though their shapes are not
-    centered around that point.
+    An example is a world parsed from an FBX file, where every body has its origin at
+    (0, 0, 0).
 
     .. note:: The root of the world is moved too, so if it has collision shapes, all
         poses relative to it change.
 
     .. warning:: A body on a turning joint keeps its place only while the joint is at
-        zero.
+        zero. The cameras and lights attached to a body are moved with its origin.
     """
 
     def _apply(self, *, world: World) -> World:
@@ -131,14 +131,29 @@ class CenterLocalGeometryAndPreserveWorldPose(Step):
                     transformation=new_origin_T_old_origin
                 ),
             )
-
-            if body.parent_connection:
-                parent_T_old_origin = (
-                    body.parent_connection.parent_T_connection_expression
+            body.update_collision_spheres(
+                collision_spheres=body.collision_spheres.copy_with_moved_shapes(
+                    transformation=new_origin_T_old_origin
+                )
+            )
+            if body.inertial is not None:
+                body.update_inertial(
+                    inertial=replace(
+                        body.inertial,
+                        center_of_mass=new_origin_T_old_origin
+                        @ body.inertial.center_of_mass,
+                    )
                 )
 
+            if body.parent_connection:
+                connection_T_old_origin = (
+                    body.parent_connection.connection_T_child_expression
+                )
                 body.parent_connection.update_parent_T_connection(
-                    parent_T_connection=parent_T_old_origin @ old_origin_T_new_origin
+                    parent_T_connection=body.parent_connection.parent_T_connection_expression
+                    @ connection_T_old_origin
+                    @ old_origin_T_new_origin
+                    @ connection_T_old_origin.inverse()
                 )
 
             for child in world.compute_child_kinematic_structure_entities(

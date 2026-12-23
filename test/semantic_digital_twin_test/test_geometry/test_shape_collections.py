@@ -72,5 +72,9 @@ def test_a_copy_with_moved_shapes_leaves_the_original_shapes_in_place():
     )
 
     assert moved[0].origin.reference_frame is body
+    assert (
+        moved[0].simulator_additional_properties
+        is not collection[0].simulator_additional_properties
+    )
     assert moved[0].origin.position.x == 1.0
     assert collection[0].origin.position.x == 3.0

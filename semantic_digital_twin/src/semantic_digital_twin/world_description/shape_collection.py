@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import itertools
 import logging
+from copy import deepcopy
 from dataclasses import dataclass, field, replace
 from functools import cached_property
 
@@ -169,7 +170,13 @@ class ShapeCollection(SubclassJSONSerializer):
         """
         moved_shapes = ShapeCollection(
             shapes=[
-                replace(shape, origin=transformation @ shape.origin)
+                replace(
+                    shape,
+                    origin=transformation @ shape.origin,
+                    simulator_additional_properties=deepcopy(
+                        shape.simulator_additional_properties
+                    ),
+                )
                 for shape in self.shapes
             ],
             reference_frame=self.reference_frame,
