@@ -145,3 +145,48 @@ class ExpectedChange:
             and self.place in stated_change.places
             and all(word.lower() in sentence for word in self.words)
         )
+
+
+# %% a report
+
+
+@dataclass(kw_only=True)
+class PlanReport:
+    """
+    Everything that is stated about the difference between two plans.
+    """
+
+    changes: list[StatedChange]
+    """
+    The statements, none if the plans mean the same.
+    """
+
+    @property
+    def text(self) -> str:
+        """
+        The report as a reader sees it, one statement on each line.
+        """
+        return "\n".join(change.sentence for change in self.changes)
+
+    def states_exactly(self, *, expected_changes: list[ExpectedChange]) -> bool:
+        """
+        :param expected_changes: What the difference between the plans means.
+        :return: Whether the report states all of it and nothing else.
+        """
+        return (
+            len(self.changes) == len(expected_changes)
+            and all(
+                any(
+                    expected.is_stated_by(stated_change=change)
+                    for change in self.changes
+                )
+                for expected in expected_changes
+            )
+            and all(
+                any(
+                    expected.is_stated_by(stated_change=change)
+                    for expected in expected_changes
+                )
+                for change in self.changes
+            )
+        )
