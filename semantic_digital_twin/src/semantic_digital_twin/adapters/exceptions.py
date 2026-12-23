@@ -157,3 +157,22 @@ class CircularMimicJointsError(UsageError):
 
     def suggest_correction(self) -> str:
         return "let at least one of the joints mimic no other joint."
+
+
+@dataclass(kw_only=True)
+class UnknownMimicJointError(UsageError):
+    """
+    Raised when a joint that is told to mimic another one, or the joint it is told to
+    mimic, is not part of the scene.
+    """
+
+    joint_name: str
+    """
+    The name that no joint of the scene has.
+    """
+
+    def error_message(self) -> str:
+        return f"The scene has no joint '{self.joint_name}' that could mimic or be mimicked."
+
+    def suggest_correction(self) -> str:
+        return "name only joints of the scene."

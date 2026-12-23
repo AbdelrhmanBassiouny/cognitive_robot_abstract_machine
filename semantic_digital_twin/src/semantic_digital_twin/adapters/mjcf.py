@@ -18,7 +18,10 @@ from scipy.spatial.transform import Rotation
 from typing_extensions import Self
 from xml.etree import ElementTree as ET
 
-from semantic_digital_twin.adapters.exceptions import CircularMimicJointsError
+from semantic_digital_twin.adapters.exceptions import (
+    CircularMimicJointsError,
+    UnknownMimicJointError,
+)
 from semantic_digital_twin.adapters.multi_sim import (
     ContactCategories,
     MujocoActuator,
@@ -90,7 +93,7 @@ class JointCoupling:
     How the position of one joint follows from the position of another.
     """
 
-    mimicked_joint: str
+    mimicked_joint_name: str
     """
     The name of the joint that is followed.
     """
@@ -118,7 +121,7 @@ class JointCoupling:
         :return: How the joint follows that other joint.
         """
         return JointCoupling(
-            mimicked_joint=next_coupling.mimicked_joint,
+            mimicked_joint_name=next_coupling.mimicked_joint_name,
             multiplier=self.multiplier * next_coupling.multiplier,
             offset=self.offset + self.multiplier * next_coupling.offset,
         )
@@ -129,7 +132,7 @@ class JointCoupling:
         :return: How the followed joint follows from the position of that joint.
         """
         return JointCoupling(
-            mimicked_joint=joint_name,
+            mimicked_joint_name=joint_name,
             multiplier=1 / self.multiplier,
             offset=-self.offset / self.multiplier,
         )
@@ -256,6 +259,7 @@ class MJCFParser(WorldModelParser):
         worldbody: mujoco.MjsBody = self.spec.worldbody
         self._name_unnamed_elements(elements=self.spec.bodies[1:], noun="body")
         self._name_unnamed_elements(elements=self.spec.joints, noun="joint")
+        self._couple_mimic_joints()
         with self.world.modify_world():
             self.parse_equalities()
             self._release_actuated_joints()
@@ -771,7 +775,7 @@ class MJCFParser(WorldModelParser):
                 joint_axis.scale(a=1)
                 coupling = self._independent_coupling(joint_name=mujoco_joint.name)
                 dof = self.parse_dof(
-                    mujoco_joint=self.spec.joint(coupling.mimicked_joint)
+                    mujoco_joint=self.spec.joint(coupling.mimicked_joint_name)
                 )
                 joint_dynamics = JointDynamics(
                     armature=mujoco_joint.armature,
@@ -856,7 +860,10 @@ class MJCFParser(WorldModelParser):
         shared_range = None
         for joint in [mujoco_joint, *self.spec.joints]:
             coupling = self._independent_coupling(joint_name=joint.name)
-            if coupling.mimicked_joint != mujoco_joint.name or not joint.range.any():
+            if (
+                coupling.mimicked_joint_name != mujoco_joint.name
+                or not joint.range.any()
+            ):
                 continue
             lower_position, upper_position = sorted(
                 (position - coupling.offset) / coupling.multiplier
@@ -877,6 +884,28 @@ class MJCFParser(WorldModelParser):
                 shared_range = narrowed_range
         return shared_range
 
+    def _couple_mimic_joints(self) -> None:
+        """
+        Record the couplings of :attr:`mimic_joints`.
+
+        :raises UnknownMimicJointError: If the scene does not have one of the joints.
+        :raises CircularMimicJointsError: If the joints mimic each other in a circle.
+        """
+        self._joint_couplings = {}
+        known_names = {mujoco_joint.name for mujoco_joint in self.spec.joints}
+        for joint_name, mimicked_joint_name in self.mimic_joints.items():
+            for name in (joint_name, mimicked_joint_name):
+                if name not in known_names:
+                    raise UnknownMimicJointError(joint_name=name)
+            if self._are_coupled(joint_names=(joint_name, mimicked_joint_name)):
+                raise CircularMimicJointsError(
+                    joint_name=joint_name, mimicked_joint_name=mimicked_joint_name
+                )
+            self._couple_joint(
+                joint_name=joint_name,
+                coupling=JointCoupling(mimicked_joint_name=mimicked_joint_name),
+            )
+
     def _independent_coupling(self, *, joint_name: str) -> JointCoupling:
         """
         :param joint_name: The name of a joint.
@@ -884,7 +913,7 @@ class MJCFParser(WorldModelParser):
             itself if it follows none.
         """
         return self._joint_couplings.get(
-            joint_name, JointCoupling(mimicked_joint=joint_name)
+            joint_name, JointCoupling(mimicked_joint_name=joint_name)
         )
 
     def _couple_joint(self, *, joint_name: str, coupling: JointCoupling) -> None:
@@ -897,12 +926,12 @@ class MJCFParser(WorldModelParser):
         """
         own_coupling = self._independent_coupling(joint_name=joint_name)
         self._couple_independent_joint(
-            joint_name=own_coupling.mimicked_joint,
+            joint_name=own_coupling.mimicked_joint_name,
             coupling=own_coupling.invert(joint_name=joint_name)
             .compose(next_coupling=coupling)
             .compose(
                 next_coupling=self._independent_coupling(
-                    joint_name=coupling.mimicked_joint
+                    joint_name=coupling.mimicked_joint_name
                 )
             ),
         )
@@ -920,15 +949,16 @@ class MJCFParser(WorldModelParser):
         self._joint_couplings |= {
             follower: follower_coupling.compose(next_coupling=coupling)
             for follower, follower_coupling in self._joint_couplings.items()
-            if follower_coupling.mimicked_joint == joint_name
+            if follower_coupling.mimicked_joint_name == joint_name
         }
         self._joint_couplings[joint_name] = coupling
 
     def _release_actuated_joints(self) -> None:
         """
-        Let no joint an actuator drives follow another joint with a ratio or an offset,
-        so the actuator's control stays the position of the joint it names: the joints
-        it is coupled to follow it instead.
+        Let no joint an actuator drives follow another joint, so the actuator's control
+        stays the position of the joint it names: the joints it is coupled to follow it
+        instead. Of two actuated joints that always have the same position, the later
+        one keeps following.
         """
         actuated_joints = set()
         for mujoco_actuator in self.spec.actuators:
@@ -936,21 +966,22 @@ class MJCFParser(WorldModelParser):
                 continue
             joint_name = mujoco_actuator.target
             coupling = self._independent_coupling(joint_name=joint_name)
-            if coupling.is_one_to_one:
-                actuated_joints.add(coupling.mimicked_joint)
+            leader_name = coupling.mimicked_joint_name
+            if leader_name in actuated_joints and coupling.is_one_to_one:
+                continue
+            actuated_joints.add(joint_name)
+            if leader_name == joint_name:
                 continue
             del self._joint_couplings[joint_name]
-            if coupling.mimicked_joint in actuated_joints:
+            if leader_name in actuated_joints:
                 logger.warning(
-                    f"Joints {joint_name} and {coupling.mimicked_joint} are coupled, "
-                    f"but both are actuated. They move independently."
+                    f"Joints {joint_name} and {leader_name} are coupled, but both are "
+                    f"actuated. They move independently."
                 )
-            else:
-                self._couple_independent_joint(
-                    joint_name=coupling.mimicked_joint,
-                    coupling=coupling.invert(joint_name=joint_name),
-                )
-            actuated_joints.add(joint_name)
+                continue
+            self._couple_independent_joint(
+                joint_name=leader_name, coupling=coupling.invert(joint_name=joint_name)
+            )
 
     def parse_actuator(self, *, mujoco_actuator: mujoco.MjsActuator) -> None:
         """
@@ -1106,16 +1137,6 @@ class MJCFParser(WorldModelParser):
         weld and connect equalities to the world as simulator properties; skip any other
         kind.
         """
-        self._joint_couplings = {}
-        for joint_name, mimicked_joint_name in self.mimic_joints.items():
-            if self._are_coupled(joint_names=(joint_name, mimicked_joint_name)):
-                raise CircularMimicJointsError(
-                    joint_name=joint_name, mimicked_joint_name=mimicked_joint_name
-                )
-            self._couple_joint(
-                joint_name=joint_name,
-                coupling=JointCoupling(mimicked_joint=mimicked_joint_name),
-            )
         equality: mujoco.MjsEquality
         for equality in self.spec.equalities:
             match equality.type:
@@ -1227,7 +1248,7 @@ class MJCFParser(WorldModelParser):
         self._couple_joint(
             joint_name=equality.name1,
             coupling=JointCoupling(
-                mimicked_joint=equality.name2, multiplier=multiplier, offset=offset
+                mimicked_joint_name=equality.name2, multiplier=multiplier, offset=offset
             ),
         )
 
@@ -1237,7 +1258,7 @@ class MJCFParser(WorldModelParser):
         :return: Whether the couplings recorded so far let both move together.
         """
         [first, second] = [
-            self._independent_coupling(joint_name=joint_name).mimicked_joint
+            self._independent_coupling(joint_name=joint_name).mimicked_joint_name
             for joint_name in joint_names
         ]
         return first == second

@@ -11,7 +11,10 @@ import mujoco
 import numpy
 import pytest
 
-from semantic_digital_twin.adapters.exceptions import CircularMimicJointsError
+from semantic_digital_twin.adapters.exceptions import (
+    CircularMimicJointsError,
+    UnknownMimicJointError,
+)
 from semantic_digital_twin.adapters.mjcf import MJCFParser
 from semantic_digital_twin.adapters.package_resolver import PackageUriResolver
 from semantic_digital_twin.adapters.multi_sim import (
@@ -754,6 +757,21 @@ def test_joints_the_caller_lets_follow_each_other_are_rejected():
         parser.create_world()
 
 
+@pytest.mark.parametrize(
+    "mimic_joints",
+    [{"held_joint": "unknown_joint"}, {"unknown_joint": "held_joint"}],
+    ids=["mimicked joint", "mimicking joint"],
+)
+def test_a_joint_the_caller_names_has_to_be_in_the_scene(mimic_joints):
+    parser = MJCFParser(
+        file_path=os.path.join(DATASET_DIR, "coupled_joints_scene.xml"),
+        mimic_joints=mimic_joints,
+    )
+
+    with pytest.raises(UnknownMimicJointError):
+        parser.create_world()
+
+
 def test_a_joint_held_in_place_can_be_moved(coupled_joints_parser):
     world = coupled_joints_parser.create_world()
 
@@ -862,4 +880,32 @@ def test_a_servoed_joint_keeps_within_the_range_of_every_joint_it_moves(
     } == {
         "servoed_after_its_leader_joint": pytest.approx((0.1 - 3, 0.1 + 2)),
         "servoed_before_its_leader_joint": pytest.approx((-1, 0.2 + 2 * 3)),
+    }
+
+
+def test_joints_with_the_same_position_move_with_the_one_that_is_servoed():
+    """
+    The degree of freedom is named after the servoed joint, and a second servo on the
+    same position drives it as well.
+    """
+    world = MJCFParser(
+        file_path=os.path.join(DATASET_DIR, "one_to_one_servos_scene.xml")
+    ).create_world()
+
+    assert {
+        actuator.name.name: [dof.name.name for dof in actuator.dofs]
+        for actuator in world.actuators
+    } == {
+        "servo_of_follower": ["servoed_follower_joint"],
+        "servo_of_leader": ["servoed_leader_joint"],
+        "second_servo": ["servoed_leader_joint"],
+    }
+    assert {
+        connection.name.name: connection.raw_dof.name.name
+        for connection in world.connections
+    } == {
+        "idle_leader_joint": "servoed_follower_joint",
+        "servoed_follower_joint": "servoed_follower_joint",
+        "servoed_leader_joint": "servoed_leader_joint",
+        "follower_of_servoed_leader_joint": "servoed_leader_joint",
     }
