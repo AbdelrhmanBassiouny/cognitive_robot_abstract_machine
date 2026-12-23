@@ -156,7 +156,11 @@ class URDFParser(WorldModelParser):
     The path resolver to use for resolving URIs in the URDF file.
     """
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
+        """
+        Parse the description and take the name of the robot as the prefix, unless one
+        is given.
+        """
         self.urdf = hacky_urdf_parser_fix(self.urdf)
         self.parsed = urdfpy.URDF.from_xml_string(self.urdf)
         if self.prefix is None:
