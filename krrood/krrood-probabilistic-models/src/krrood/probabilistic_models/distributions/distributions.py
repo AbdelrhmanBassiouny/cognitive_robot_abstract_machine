@@ -325,14 +325,18 @@ class ContinuousDistributionWithConstrainedSupport(ContinuousDistribution):
     def apply_scaling(self, *, scaling: dict[Variable, float]) -> None:
         """
         Multiplies the bounds of the :attr:`interval` by the scaling of the variable.
+
+        A negative scaling makes the lower bound the upper one.
         """
-        new_interval = SimpleInterval.from_data(
-            lower=self.interval.lower * scaling[self.variable],
-            upper=self.interval.upper * scaling[self.variable],
-            left=self.interval.left,
-            right=self.interval.right,
+        factor = scaling[self.variable]
+        lower, upper = self.interval.lower * factor, self.interval.upper * factor
+        left, right = self.interval.left, self.interval.right
+        if factor < 0:
+            lower, upper = upper, lower
+            left, right = right, left
+        self.interval = SimpleInterval.from_data(
+            lower=lower, upper=upper, left=left, right=right
         )
-        self.interval = new_interval
 
 
 @dataclass(eq=False, kw_only=True)

@@ -6,7 +6,13 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
-from krrood.random_events.interval import Interval, closed, open_closed, reals
+from krrood.random_events.interval import (
+    Interval,
+    closed,
+    closed_open,
+    open_closed,
+    reals,
+)
 
 from krrood.probabilistic_models.probabilistic_circuit.tensorized.input_layer.multivariate_gaussian.hyperrectangle_array import (
     HyperrectangleArray,
@@ -94,6 +100,13 @@ def test_scaled_multiplies_both_ends_of_every_interval(per_node):
     scaled = per_node.scaled(factors=factors)
     np.testing.assert_array_equal(scaled.lower, per_node.lower * factors)
     np.testing.assert_array_equal(scaled.upper, per_node.upper * factors)
+
+
+def test_scaled_by_a_negative_factor_exchanges_the_ends_of_an_interval(first):
+    scaled = first.scaled(factors=np.array([2.0, -0.5]))
+    expected = hyperrectangle_of(closed(-2.0, 2.0), closed_open(-1.0, 0.0))
+    np.testing.assert_array_equal(scaled.interval, expected.interval)
+    np.testing.assert_array_equal(scaled.bounds, expected.bounds)
 
 
 def test_contains_respects_open_ends(per_node):
