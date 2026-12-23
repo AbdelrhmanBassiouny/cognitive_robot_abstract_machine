@@ -48,9 +48,11 @@ class CaseWhen(TruthValueOperator, Selectable):
     Without one, a false condition gives ``None``.
     """
 
-    def __post_init__(self):
-        # Explicitly register children — _update_children_ converts non-SymbolicExpression
-        # values (like plain Python ints/strings) to Literal nodes automatically
+    def __post_init__(self) -> None:
+        """
+        Turns plain values given for the operands into expressions, and takes the type
+        of the value for a true condition.
+        """
         if self.else_value is not None:
             self.condition, self.then_value, self.else_value = self._update_children_(
                 self.condition, self.then_value, self.else_value
@@ -83,6 +85,9 @@ class CaseWhen(TruthValueOperator, Selectable):
 
     @property
     def _name_(self) -> str:
+        """
+        :return: The name of the function that builds this expression.
+        """
         return "case_when"
 
     def _uses_truth_value_of_(self, *, child: SymbolicExpression) -> bool:
