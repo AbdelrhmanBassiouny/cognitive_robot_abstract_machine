@@ -98,8 +98,9 @@ class SumLayerToSumUnitsConverter(
             builder.units_of(layer=child_layer) for child_layer in data.child_layers
         ]
         for edge, log_weight in zip(data.iterate_edges(), data.edge_log_weights):
-            units[edge.node].add_subcircuit(
-                subcircuit=child_units[edge.child_layer_index][edge.child_node],
+            builder.circuit.add_probability_to_edge(
+                parent=units[edge.node],
+                child=child_units[edge.child_layer_index][edge.child_node],
                 log_weight=float(log_weight),
             )
         for unit in units:

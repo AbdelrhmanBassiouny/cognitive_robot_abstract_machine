@@ -931,34 +931,23 @@ class SumUnit(InnerUnit):
             self.probabilistic_circuit.remove_node(unit=self)
             return
 
-        # for every subcircuit
-        for weight, subcircuit in self.log_weighted_subcircuits:
-            # if the weight is 0, skip this subcircuit
-            if weight == -np.inf:
-                # remove the edge
+        # drop these first, since merging below may give an edge probability
+        for log_weight, subcircuit in self.log_weighted_subcircuits:
+            if log_weight == -np.inf:
                 self.probabilistic_circuit.remove_edge(parent=self, child=subcircuit)
+                self.probabilistic_circuit.remove_if_unused(unit=subcircuit)
 
-            # if the simplified subcircuit is of the same type as this
-            if type(subcircuit) is type(self):
-                # type hinting
-                subcircuit: Self
-
-                # mount the children of that circuit directly
-                for sub_weight, sub_subcircuit in subcircuit.log_weighted_subcircuits:
-                    self.probabilistic_circuit.add_probability_to_edge(
-                        parent=self,
-                        child=sub_subcircuit,
-                        log_weight=sub_weight + weight,
-                    )
-
-                if self.probabilistic_circuit.graph.has_edge(
-                    self.index, subcircuit.index
-                ):
-                    self.probabilistic_circuit.remove_edge(
-                        parent=self, child=subcircuit
-                    )
-                if not self.probabilistic_circuit.in_edges(unit=subcircuit):
-                    self.probabilistic_circuit.remove_node(unit=subcircuit)
+        for log_weight, subcircuit in self.log_weighted_subcircuits:
+            if type(subcircuit) is not type(self):
+                continue
+            for sub_log_weight, sub_subcircuit in subcircuit.log_weighted_subcircuits:
+                self.probabilistic_circuit.add_probability_to_edge(
+                    parent=self,
+                    child=sub_subcircuit,
+                    log_weight=log_weight + sub_log_weight,
+                )
+            self.probabilistic_circuit.remove_edge(parent=self, child=subcircuit)
+            self.probabilistic_circuit.remove_if_unused(unit=subcircuit)
 
     def normalize(self):
         """
@@ -1437,6 +1426,20 @@ class ProbabilisticCircuit(GroundableCircuit[Unit], SubclassJSONSerializer):
         :param units: The units.
         """
         [self.remove_node(unit=unit) for unit in units]
+
+    def remove_if_unused(self, *, unit: Unit) -> None:
+        """
+        Remove a unit that is a subcircuit of no other unit, and with it every
+        descendant that only it used. A unit that has a parent stays.
+
+        :param unit: The unit.
+        """
+        if self.in_edges(unit=unit):
+            return
+        subcircuits = unit.subcircuits
+        self.remove_node(unit=unit)
+        for subcircuit in subcircuits:
+            self.remove_if_unused(unit=subcircuit)
 
     @invalidates_topology_cache
     def remove_edge(self, *, parent: Unit, child: Unit) -> None:

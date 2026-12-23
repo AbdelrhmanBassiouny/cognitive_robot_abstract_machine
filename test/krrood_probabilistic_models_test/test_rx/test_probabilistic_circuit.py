@@ -501,3 +501,58 @@ def test_truncation_to_the_support_keeps_the_weight_of_a_shared_leaf(
     )
 
     assert truncation.distribution.probability(event=event) == pytest.approx(0.75)
+
+
+# %% simplification of components without probability
+
+
+@pytest.fixture
+def mixture_with_an_impossible_component(x) -> ProbabilisticCircuit:
+    """
+    An equal mixture of [4, 5] and of a nested mixture that gives the leaf over [0, 1]
+    no probability directly, but half of it through a further mixture with [2, 3].
+    """
+    circuit = ProbabilisticCircuit()
+    shared = uniform_leaf(x, 0, 1, circuit)
+    root, nested, innermost = [SumUnit(probabilistic_circuit=circuit) for _ in range(3)]
+    innermost.add_subcircuit(subcircuit=shared, log_weight=np.log(0.5))
+    innermost.add_subcircuit(
+        subcircuit=uniform_leaf(x, 2, 3, circuit), log_weight=np.log(0.5)
+    )
+    nested.add_subcircuit(subcircuit=shared, log_weight=-np.inf)
+    nested.add_subcircuit(subcircuit=innermost, log_weight=0.0)
+    root.add_subcircuit(subcircuit=nested, log_weight=np.log(0.5))
+    root.add_subcircuit(
+        subcircuit=uniform_leaf(x, 4, 5, circuit), log_weight=np.log(0.5)
+    )
+    return circuit
+
+
+def test_simplify_keeps_what_a_nested_mixture_adds_to_an_impossible_component(
+    mixture_with_an_impossible_component, x
+):
+    mixture_with_an_impossible_component.simplify()
+
+    for lower, probability in [(0, 0.25), (2, 0.25), (4, 0.5)]:
+        event = SimpleEvent.from_data({x: closed(lower, lower + 1)}).as_composite_set()
+        assert mixture_with_an_impossible_component.probability(
+            event=event
+        ) == pytest.approx(probability)
+
+
+def test_simplify_removes_an_impossible_component_with_its_subcircuits(x, y):
+    circuit = ProbabilisticCircuit()
+    root = SumUnit(probabilistic_circuit=circuit)
+    products = []
+    for index, log_weight in enumerate([-np.inf, np.log(0.5), np.log(0.5)]):
+        product = ProductUnit(probabilistic_circuit=circuit)
+        product.add_subcircuit(subcircuit=uniform_leaf(x, index, index + 1, circuit))
+        product.add_subcircuit(subcircuit=uniform_leaf(y, index, index + 1, circuit))
+        root.add_subcircuit(subcircuit=product, log_weight=log_weight)
+        products.append(product)
+
+    circuit.simplify()
+
+    assert circuit.root is root
+    assert set(root.subcircuits) == set(products[1:])
+    assert len(circuit.nodes()) == 7
