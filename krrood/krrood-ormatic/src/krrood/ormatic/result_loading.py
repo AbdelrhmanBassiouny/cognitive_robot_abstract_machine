@@ -224,9 +224,11 @@ class ResultLoading:
         """
         if self.relationship_loading != RelationshipLoading.ON_ACCESS:
             return ()
+        # An alias loads the relationships of subclasses on access without an option.
         subclass_relationships = (
             relationship.class_attribute
             for loaded_class in loaded_classes
+            if not sqlalchemy.inspect(loaded_class).is_aliased_class
             for mapper in sqlalchemy.inspect(loaded_class).mapper.self_and_descendants
             for relationship in mapper.relationships
             if relationship.parent is mapper
