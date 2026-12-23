@@ -1,5 +1,5 @@
 """
-Dataclasses whose fields are validated whenever an instance is made or read from JSON.
+Dataclasses for data whose shape someone else controls, such as a dataset.
 
 .. note:: Needs pydantic, which the extra ``validation`` installs.
 """
@@ -7,15 +7,19 @@ Dataclasses whose fields are validated whenever an instance is made or read from
 from __future__ import annotations
 
 import dataclasses
+from datetime import date, datetime, time, timedelta
+from enum import Enum
+from types import NoneType, UnionType
 
-from pydantic import GetCoreSchemaHandler, TypeAdapter
+import typing_extensions
+from pydantic import GetCoreSchemaHandler, PydanticUndefinedAnnotation, TypeAdapter
 from pydantic.dataclasses import dataclass as pydantic_dataclass
-from pydantic_core import CoreSchema, core_schema
-from typing_extensions import Any, Callable, Self, dataclass_transform
+from pydantic_core import CoreSchema
+from typing_extensions import Any, ForwardRef, Self, Union, dataclass_transform
 
-from krrood.adapters.exceptions import SubclassInstanceNotSerializableError
-from krrood.adapters.json_field import JSONField
+from krrood.adapters.exceptions import InstanceNotRestorableError, UnsupportedFieldError
 from krrood.adapters.json_serializer import SubclassJSONSerializer
+from krrood.class_diagrams.leaf_kind import LeafKind
 
 # %% validated dataclasses
 
@@ -26,8 +30,8 @@ class ValidatedDataclass(SubclassJSONSerializer):
     A dataclass for data whose shape someone else controls, checked against its field
     types when an instance is made or read from JSON.
 
-    Every subclass is a pydantic dataclass without a decorator. A nested validated
-    dataclass is written and read as the class its field is typed with.
+    Every subclass is a pydantic dataclass without a decorator. A field it does not
+    support raises an :class:`UnsupportedFieldError` once its type can be resolved.
     """
 
     def __init_subclass__(cls, **kwargs: Any) -> None:
@@ -42,48 +46,68 @@ class ValidatedDataclass(SubclassJSONSerializer):
         cls, source: type, handler: GetCoreSchemaHandler
     ) -> CoreSchema:
         """
-        Unlike :meth:`SubclassJSONSerializer.__get_pydantic_core_schema__`, convert
-        field by field, and refuse to write an instance of a subclass.
+        Refuse unsupported fields before pydantic describes the class.
         """
+        for field in dataclasses.fields(cls):
+            annotation = cls.__pydantic_fields__[field.name].annotation
+            cls._check_field_type(field=field, annotation=annotation)
+        return handler(source)
 
-        def write(value: Self, write_fields: Callable[[Self], Any]) -> Any:
-            """
-            Write the fields if none would be left out.
-            """
-            if type(value) is not cls:
-                raise SubclassInstanceNotSerializableError(
-                    declared_class=cls, instance_class=type(value)
-                )
-            return write_fields(value)
-
-        schema = handler(source)
-        schema["serialization"] = core_schema.wrap_serializer_function_ser_schema(write)
-        return schema
+    @classmethod
+    def _check_field_type(
+        cls, *, field: dataclasses.Field[Any], annotation: Any
+    ) -> None:
+        """
+        :param annotation: The type of the field, or a part of it.
+        :raises UnsupportedFieldError: If the field may hold values its JSON would lose.
+        :raises PydanticUndefinedAnnotation: If a name in the annotation is not defined
+            yet, which makes pydantic build the class again at its first use.
+        """
+        if isinstance(annotation, ForwardRef):
+            annotation = typing_extensions.evaluate_forward_ref(
+                annotation, owner=cls, format=typing_extensions.Format.FORWARDREF
+            )
+        if isinstance(annotation, ForwardRef):
+            name = annotation.__forward_arg__
+            raise PydanticUndefinedAnnotation(name=name, message=name)
+        origin = typing_extensions.get_origin(annotation)
+        parts = typing_extensions.get_args(annotation)
+        is_union = origin in (Union, UnionType)
+        is_optional = is_union and len(parts) == 2 and NoneType in parts
+        if is_optional or origin in (list, set, frozenset, tuple, dict):
+            for part in parts:
+                if part is not Ellipsis:
+                    cls._check_field_type(field=field, annotation=part)
+            return
+        is_supported = (
+            annotation in (*LeafKind.JSON_SCALAR.value, date, datetime, time, timedelta)
+            or isinstance(annotation, type)
+            and issubclass(annotation, (Enum, ValidatedDataclass))
+            and annotation is not ValidatedDataclass
+        )
+        if not is_supported or not field.compare:
+            raise UnsupportedFieldError(owner=cls, field=field)
 
     def to_json(self, **kwargs: Any) -> dict[str, Any]:
         """
-        :meth:`SubclassJSONSerializer.to_json`, followed by every field in its JSON
-        form.
+        :meth:`SubclassJSONSerializer.to_json`, followed by every field.
 
-        :raises pydantic_core.PydanticSerializationError: If a field holds a value its
-            type does not name, such as an instance of a subclass.
+        :raises pydantic.ValidationError: If a field was assigned a value of a wrong
+            type.
+        :raises InstanceNotRestorableError: If the JSON would be read as a different
+            instance, for example because a field holds an instance of a subclass.
         """
-        return {
-            **super().to_json(**kwargs),
-            **TypeAdapter(type(self)).dump_python(
-                self, mode="json", context=kwargs, warnings="error"
-            ),
-        }
+        values = TypeAdapter(type(self)).dump_python(self, mode="json", warnings=False)
+        restored = self._from_json(data=values)
+        if restored != self:
+            raise InstanceNotRestorableError(instance=self, restored=restored)
+        return {**super().to_json(**kwargs), **values}
 
     @classmethod
     def _from_json(cls, *, data: dict[str, Any], **kwargs: Any) -> Self:
         """
-        Read an instance, the class of every nested validated dataclass given by its
-        field.
+        Read an instance, ignoring keys no field is named after.
 
         :raises pydantic.ValidationError: If a value is missing or has the wrong type.
         """
-        return TypeAdapter(cls).validate_python(
-            {key: value for key, value in data.items() if key != JSONField.TYPE},
-            context=kwargs,
-        )
+        return TypeAdapter(cls).validate_python(data)

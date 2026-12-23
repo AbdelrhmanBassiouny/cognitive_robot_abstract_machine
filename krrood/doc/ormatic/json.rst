@@ -90,13 +90,9 @@ For data whose shape you do not control, such as a dataset, inherit from
 :class:`krrood.adapters.validated_dataclass.ValidatedDataclass` instead. The fields are
 all you write: there is no decorator, no ``to_json`` and no ``_from_json``.
 
-It needs pydantic 2.9 or newer, which the extra ``validation`` of ``krrood`` and of
-``krrood-serialization`` installs. A plain ``krrood`` already brings some version of
-pydantic 2 through mlflow; a plain ``krrood-serialization`` brings none.
-
-.. code-block:: bash
-
-   pip install "krrood-serialization[validation]"
+It needs pydantic 2.9 or newer, which ``pip install "krrood-serialization[validation]"``
+installs. A plain ``krrood`` already brings some version of pydantic 2 through mlflow; a
+plain ``krrood-serialization`` brings none.
 
 .. code-block:: python
 
@@ -117,11 +113,20 @@ pydantic 2 through mlflow; a plain ``krrood-serialization`` brings none.
    # -> pydantic.ValidationError, which names position.y
 
 ``_from_json`` reads data without ``"__json_type__"``, and ignores keys no field is
-named after. ``to_json`` and ``from_json`` convert these classes too, but only the
-outermost object carries ``"__json_type__"``: a nested ``ValidatedDataclass`` is written
-and read as the class its field is typed with. A nested object of any other
-``SubclassJSONSerializer`` is written and read by its own ``to_json`` and ``_from_json``,
-so its JSON needs ``"__json_type__"``.
+named after. In JSON only the outermost object carries ``"__json_type__"``: a nested one
+is written and read as the class its field is typed with.
+
+A field may hold:
+
+- a ``str``, ``int``, ``float`` or ``bool``, a ``date``, ``datetime``, ``time`` or
+  ``timedelta``, an enum, or another ``ValidatedDataclass``,
+- a ``list``, ``set``, ``frozenset``, ``tuple`` or ``dict`` of these, with its element
+  types given,
+- any of them or ``None``.
+
+Every other type raises an ``UnsupportedFieldError`` that names the class and the field,
+when the class is defined, or when it is first used if a type it names is defined later.
+For fields holding classes with a ``to_json`` of their own, use an ordinary dataclass.
 
 Where the data is irregular, convert the value with pydantic's ``field_validator``
 before it is checked. A field that is usually text but sometimes an object:
@@ -139,20 +144,10 @@ before it is checked. A field that is usually text but sometimes an object:
        def read_guidance(cls, guidance):
            return guidance if isinstance(guidance, str) else json.dumps(guidance)
 
-.. warning::
-    - If a field holds a ``ValidatedDataclass`` that is an instance of a subclass its type
-      does not name, ``to_json`` raises a ``pydantic_core.PydanticSerializationError``.
-      Name the subclass in the type, as in ``Position | LabelledPosition``; the JSON is
-      then read as the class whose fields it fits best.
-    - An ordinary dataclass in a field is not guarded this way: the fields a subclass of
-      it adds are left out of the JSON without an error. An object in a field typed
-      ``Any`` comes back as plain JSON values.
-    - Numpy types are not supported as field types.
-    - NaN and infinity are written as ``null``, which a ``float`` field refuses to read.
-    - A field declared with ``init=False`` is written but not read: it has its default
-      again after a round trip.
-    - Assigning to a field of an existing instance is not checked; a value of the wrong
-      type is only refused by ``to_json``.
+Assigning to a field of an existing instance is not checked at once. ``to_json`` reads
+back what it is about to write, and raises an error if that fails or gives an instance
+that is not equal, for example because a field holds an instance of a subclass. A
+``datetime`` keeps the offset of its time zone, not the name of the zone.
 
 Type registry for third‑party types
 -----------------------------------

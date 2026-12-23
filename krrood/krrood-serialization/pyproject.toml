@@ -33,8 +33,8 @@ dependencies = [
 [project.optional-dependencies]
 # Dataclasses whose fields are validated.
 validation = [
-    # Older versions write or read a field typed `Base | Subclass` as the base.
     "pydantic>=2.9",
+    "typing-extensions>=4.13",
 ]
 
 [tool.krrood.core-boundary]

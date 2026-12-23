@@ -7,7 +7,6 @@ from __future__ import annotations
 from dataclasses import field
 
 from krrood.adapters.validated_dataclass import ValidatedDataclass
-from .referenced_objects import ReaderOwnedElement
 
 
 class Measurement(ValidatedDataclass):
@@ -43,34 +42,18 @@ class MeasurementSeries(ValidatedDataclass):
     """
 
 
-class LabelledOrPlainMeasurement(ValidatedDataclass):
+class RemarkHolder(ValidatedDataclass):
     """
-    Holds a measurement in a field that names the subclass too.
-    """
-
-    measurement: Measurement | LabelledMeasurement
-    """
-    The measurement, with or without a label.
+    Holds instances of an unsupported class that is defined after this one.
     """
 
-
-class MeasurementOrRemark(ValidatedDataclass):
+    remarks: list[Remark]
     """
-    Holds what was noted down in place of a measurement.
-    """
-
-    noted: Measurement | str
-    """
-    The measurement, or why there is none.
+    The remarks held.
     """
 
 
-class ValidatedElementHolder(ValidatedDataclass):
+class Remark:
     """
-    Holds elements that have a serialization of their own.
-    """
-
-    elements: list[ReaderOwnedElement]
-    """
-    The elements held.
+    A class that is not a validated dataclass.
     """

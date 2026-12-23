@@ -5,7 +5,7 @@ The exceptions of krrood's JSON serialization.
 from __future__ import annotations
 
 from abc import ABC
-from dataclasses import dataclass
+from dataclasses import dataclass, Field
 from typing_extensions import Any, TYPE_CHECKING
 
 from krrood.adapters.json_field import JSONField
@@ -183,27 +183,53 @@ class StructuredArraySerializationError(ArrayElementTypeSerializationError):
 
 
 @dataclass(kw_only=True)
-class SubclassInstanceNotSerializableError(JSONSerializationError):
+class UnsupportedFieldError(JSONSerializationError):
     """
-    Raised when a field holds an instance of a subclass of the class it is typed with,
-    and writing it would lose which class it is.
-    """
-
-    declared_class: type
-    """
-    The class the field is typed with.
+    Raised when a field of a validated dataclass may hold values its JSON would lose.
     """
 
-    instance_class: type
+    owner: type
     """
-    The class of the instance the field holds.
+    The class declaring the field.
+    """
+
+    field: Field[Any]
+    """
+    The field that is not supported.
     """
 
     def error_message(self) -> str:
         return (
-            f"A field typed '{self.declared_class.__name__}' holds an instance of its "
-            f"subclass '{self.instance_class.__name__}', whose class the JSON would lose."
+            f"Field '{self.field.name}' of validated dataclass '{self.owner.__name__}' "
+            f"is not supported, declared as {self.field.type}."
         )
 
     def suggest_correction(self) -> str:
-        return f"Type the field with '{self.instance_class.__name__}' as well."
+        return (
+            "Use text, numbers, dates, enums, validated dataclasses, or collections of "
+            "these, each possibly in a union with None, and never compare=False. For "
+            "classes with a to_json of their own, use an ordinary dataclass."
+        )
+
+
+@dataclass(kw_only=True)
+class InstanceNotRestorableError(JSONSerializationError):
+    """
+    Raised when the JSON written for an instance would be read as a different one.
+    """
+
+    instance: Any
+    """
+    The instance to write.
+    """
+
+    restored: Any
+    """
+    What its JSON would be read as.
+    """
+
+    def error_message(self) -> str:
+        return f"The JSON of {self.instance} would be read as {self.restored}."
+
+    def suggest_correction(self) -> str:
+        return "Give each field a value of its declared type, not of a subclass."
