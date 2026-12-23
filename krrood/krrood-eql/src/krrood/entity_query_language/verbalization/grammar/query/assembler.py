@@ -1,3 +1,7 @@
+"""
+The sentence of a query, and the noun a query inside another expression reads as.
+"""
+
 from __future__ import annotations
 
 from dataclasses import replace
@@ -5,7 +9,7 @@ from dataclasses import replace
 
 from krrood.entity_query_language.core.base_expressions import SymbolicExpression
 from krrood.entity_query_language.core.expression_structure import walk_chain
-from krrood.entity_query_language.core.mapped_variable import Attribute
+from krrood.entity_query_language.core.mapped_variable import Attribute, MappedVariable
 from krrood.entity_query_language.core.variable import Variable
 from krrood.entity_query_language.operators.aggregators import Aggregator
 from krrood.entity_query_language.verbalization import morphology
@@ -25,6 +29,12 @@ from krrood.entity_query_language.verbalization.fragments.features import (
 )
 from krrood.entity_query_language.verbalization.grammar.aggregation.assembler import (
     AggregationValueAssembler,
+)
+from krrood.entity_query_language.verbalization.grammar.chain.assembler import (
+    ChainAssembler,
+)
+from krrood.entity_query_language.verbalization.grammar.chain.planner import (
+    ChainPlanner,
 )
 from krrood.entity_query_language.verbalization.grammar.framework.assembler import (
     Assembler,
@@ -118,7 +128,7 @@ class QueryAssembler(Assembler[Query, QueryPlan]):
         >>> verbalize_expression(an(entity(an(entity(variable(Task, []))))))
         'Find a Task'
         """
-        selection = self._as_noun(entity=node.selected_variable)
+        selection = self._nested_noun(entity=node.selected_variable)
         return self._query_body(
             node=node,
             plan=plan,
@@ -158,7 +168,7 @@ class QueryAssembler(Assembler[Query, QueryPlan]):
             return AggregationValueAssembler(context=self.context).realize(
                 node=node, plan=plan
             )
-        return self._as_noun(entity=node)
+        return self._nested_noun(entity=node)
 
     def assemble_set_of(self, *, node: SetOf) -> VerbalizationFragment:
         """
@@ -732,15 +742,20 @@ class QueryAssembler(Assembler[Query, QueryPlan]):
     def _build_selection(
         self, *, node: Query, variable: SymbolicExpression, plan: QueryPlan
     ) -> VerbalizationFragment:
-        """:return: the selection's referring noun phrase — a ``limit`` ranking phrase (*"the top
-        three Robots"*), else *"the unique Robot"* (``eql.the``) / *"a Robot"*.
-
-        It produces only the selection noun after *"Find"*; with no ranking, report, or ``eql.the``
-        here it falls to the plain indefinite *"an Employee"*:
-
-        >>> verbalize_expression(an(entity(variable(Employee, []))))
-        'Find an Employee'
         """
+        :param node: The query being rendered.
+        :param variable: What *node* selects.
+        :param plan: The query plan.
+        :return: The selection as a noun, with the ranking or the uniqueness that *node* claims.
+
+        >>> robot = variable(Robot, [])
+        >>> verbalize_expression(an(entity(robot)))
+        'Find a Robot'
+        >>> verbalize_expression(the(entity(robot.name)))
+        'Find the unique name of a Robot'
+        """
+        if isinstance(variable, Aggregator):
+            return self.context.child(node=variable)
         if plan.ranking is not None:
             return self._build_ranking_selection(variable=variable, plan=plan)
         if plan.report is not None and plan.report.kind is ReportKind.ORDERING:
@@ -750,39 +765,62 @@ class QueryAssembler(Assembler[Query, QueryPlan]):
                 variable=variable, number=self._subject_number(plan=plan)
             )
         if plan.is_the:
-            # "the unique <type>" first mention; the coreference pass reduces a repeat to
-            # "the <type>" (UNIQUE downgrades to DEFINITE) — so it is a referring noun phrase.
-            return NounPhrase(
-                head=RoleFragment.for_variable(
-                    label=plan.selected_type, expression=variable
-                ),
+            return replace(
+                self._selected_noun(variable=variable, plan=plan),
                 definiteness=Definiteness.UNIQUE,
-                referent_id=subject_referent_id(variable),
             )
-        # context.child(variable) → VariableRule referring noun phrase; the entity shares its referent.
         return self.context.child(node=variable)
 
     def _build_ranking_selection(
         self, *, variable: SymbolicExpression, plan: QueryPlan
     ) -> VerbalizationFragment:
-        """:return: The ranking selection — *"the first two Robots"* / *"the top three Employees by
-        salary"* / *"the Employee with the highest salary"*. A ranking is inherently definite
-        (*"the"*), so it ignores ``is_the``; it stays a referring noun phrase so a repeat mention
-        reduces to *"the Robot"* and a WHERE pronominalises (*"its"* / *"their"*).
+        """
+        :param variable: What the ranked query selects.
+        :param plan: The plan of the ranked query.
+        :return: The selection as a noun that carries the ranking, which makes it definite.
 
         >>> employee = variable(Employee, [])
         >>> verbalize_expression(entity(employee).ordered_by(variable=employee.salary, descending=True).limit(n=3))
         'Find the top three Employees by salary'
+        >>> verbalize_expression(entity(employee.name).ordered_by(variable=employee.salary, descending=True).limit(n=3))
+        'Find the top three names of Employees by salary'
         """
         surface = ranking_surface(RankingRequest(plan=plan.ranking))
-        return NounPhrase(
-            head=RoleFragment.for_variable(
-                label=plan.selected_type, expression=variable, number=surface.number
-            ),
-            number=surface.number,
+        noun = self._selected_noun(variable=variable, plan=plan, number=surface.number)
+        return replace(
+            noun,
             definiteness=Definiteness.DEFINITE,
             pre_head=surface.pre_head,
-            modifiers=surface.modifiers,
+            modifiers=[*noun.modifiers, *surface.modifiers],
+        )
+
+    def _selected_noun(
+        self,
+        *,
+        variable: SymbolicExpression,
+        plan: QueryPlan,
+        number: GrammaticalNumber = GrammaticalNumber.SINGULAR,
+    ) -> NounPhrase:
+        """
+        :param variable: What the query selects.
+        :param plan: The query plan.
+        :param number: The number the selection is said in.
+        :return: The noun phrase that names the selection: an attribute with its owner, anything
+            else by its type.
+        """
+        if isinstance(variable, MappedVariable):
+            chain_plan = self.context.microplan.plan_for(
+                node=variable, planner=ChainPlanner
+            )
+            if chain_plan.parts:
+                return ChainAssembler(context=self.context).possessive_noun(
+                    plan=chain_plan, number=number
+                )
+        return NounPhrase(
+            head=RoleFragment.for_variable(
+                label=plan.selected_type, expression=variable, number=number
+            ),
+            number=number,
             referent_id=subject_referent_id(variable),
         )
 
@@ -818,35 +856,39 @@ class QueryAssembler(Assembler[Query, QueryPlan]):
 
     # %% noun forms
 
-    def _as_noun(self, *, entity: Query) -> VerbalizationFragment:
+    def _nested_noun(self, *, entity: Query) -> VerbalizationFragment:
         """
-        A referring noun phrase — *"a/the unique <type>"* with the restrictions as appositive
-        modifiers.
-
         :param entity: The nested entity selector.
-        :return: The standalone-noun form *"a Robot where …"*.
-
-        It emits the entity as a referring noun with its WHERE folded in as an appositive *"whose"*
-        modifier — the *"a Worker whose tasks contains a Task"* span carried after the verb:
+        :return: The noun *entity* reads as inside another query, followed by its restrictions.
 
         >>> worker = variable(Worker, [])
         >>> verbalize_expression(
         ...     an(entity(worker).where(contains(worker.tasks, an(entity(variable(Task, []))))))
         ... )
         'Find a Worker whose tasks contains a Task'
+        >>> robot = variable(Robot, [])
+        >>> verbalize_expression(
+        ...     an(entity(worker).where(worker.name == an(entity(robot.name))))
+        ... )
+        'Find a Worker whose name is the name of a Robot'
         """
         plan = self.plan(node=entity)
         variable = entity.selected_variable
-        definiteness = Definiteness.UNIQUE if plan.is_the else Definiteness.INDEFINITE
-        # A referring noun phrase is the subject of its own modifiers (the coreference pass infers
-        # this from the modifiers slot), so no scope marker is emitted here. The "whose" block
-        # flattens to "whose a, and b" inline (the renderer expands a block into points only at the
-        # item level, not inside a phrase).
-        return referring_noun_with_restrictions(
+        restricted_noun = referring_noun_with_restrictions(
             variable,
             plan.selected_type,
-            definiteness,
+            Definiteness.UNIQUE if plan.is_the else Definiteness.INDEFINITE,
             ClauseComposer(context=self.context).restriction(plan=plan),
+        )
+        if not isinstance(variable, MappedVariable):
+            return restricted_noun
+        attribute = self._selected_noun(variable=variable, plan=plan)
+        return replace(
+            attribute,
+            definiteness=(
+                Definiteness.UNIQUE if plan.is_the else attribute.definiteness
+            ),
+            modifiers=[*attribute.modifiers, *restricted_noun.modifiers],
         )
 
     # %% query-body clauses
