@@ -86,11 +86,11 @@ def test_a_false_condition_without_an_else_value_gives_none(bodies):
 def test_a_chosen_condition_gives_its_truth(bodies):
     body = variable(SizedBody, domain=bodies)
     is_large_in_first = and_(body.group == "first", body.size > 10)
-    chosen = case_when(body.size > 5, is_large_in_first, False)
+    chosen = case_when(body.size > 5, is_large_in_first, True)
 
     found = a(entity(body)).where(chosen).tolist()
 
-    assert found == [bodies[2]]
+    assert found == [bodies[2], bodies[3]]
 
 
 # %% aggregating the chosen values
