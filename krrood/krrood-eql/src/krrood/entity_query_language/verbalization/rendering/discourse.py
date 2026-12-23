@@ -1,3 +1,7 @@
+"""
+Which referent each scope of a sentence is about, for choosing its pronouns.
+"""
+
 from __future__ import annotations
 
 import uuid
@@ -195,7 +199,7 @@ class DiscourseModel:
 
         >>> from krrood.entity_query_language.verbalization.context import MicroplanningServices
         >>> robot = variable(Robot, [])
-        >>> query = a(entity(robot).where(robot.battery > 50))
+        >>> query = an(entity(robot).where(robot.battery > 50))
         >>> services = MicroplanningServices.from_expression(expression=query)
         >>> model = DiscourseModel.from_expression(expression=query, microplan=services.microplan)
         >>> scope = next(node for node in query._all_expressions_ if isinstance(node, Entity))

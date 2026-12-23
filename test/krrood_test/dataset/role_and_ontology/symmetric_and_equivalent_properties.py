@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 
 from typing_extensions import Set
 
-from krrood.entity_query_language.factories import a
+from krrood.entity_query_language.factories import a, an
 from krrood.entity_query_language.predicate import Symbol
 from krrood.ontomatic.property_descriptor.mixins import (
     HasEquivalentProperties,
@@ -125,8 +125,8 @@ class LiesWithin(PropertyDescriptor, HasEquivalentProperties):
         return [IsPartOf]
 
 
-Area.is_part_of = IsPartOf.from_eql_attribute(attribute=a(Area).is_part_of)
-Area.lies_within = LiesWithin.from_eql_attribute(attribute=a(Area).lies_within)
+Area.is_part_of = IsPartOf.from_eql_attribute(attribute=an(Area).is_part_of)
+Area.lies_within = LiesWithin.from_eql_attribute(attribute=an(Area).lies_within)
 
 
 @dataclass(kw_only=True, eq=False)

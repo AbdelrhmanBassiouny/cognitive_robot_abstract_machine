@@ -1,3 +1,7 @@
+"""
+The renderers that write a realised fragment tree as text, in a paragraph or as bullets.
+"""
+
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
@@ -99,7 +103,7 @@ class ParagraphRenderer(FragmentRenderer):
 
         >>> from krrood.entity_query_language.verbalization.verbalizer import EQLVerbalizer
         >>> robot = variable(Robot, [])
-        >>> tree = EQLVerbalizer().build(expression=a(entity(robot).where(and_(robot.battery > 50, robot.battery < 90))))
+        >>> tree = EQLVerbalizer().build(expression=an(entity(robot).where(and_(robot.battery > 50, robot.battery < 90))))
         >>> ParagraphRenderer().render(fragment=tree)
         'Find a Robot whose battery is between 50 and 90'
         """
@@ -166,7 +170,7 @@ class HierarchicalRenderer(FragmentRenderer):
 
         >>> from krrood.entity_query_language.verbalization.verbalizer import EQLVerbalizer
         >>> robot = variable(Robot, [])
-        >>> tree = EQLVerbalizer().build(expression=a(entity(robot).where(and_(robot.battery > 50, robot.battery < 90))))
+        >>> tree = EQLVerbalizer().build(expression=an(entity(robot).where(and_(robot.battery > 50, robot.battery < 90))))
         >>> print(HierarchicalRenderer().render(fragment=tree))
         Find a Robot
           - whose battery is between 50 and 90
@@ -202,16 +206,13 @@ class HierarchicalRenderer(FragmentRenderer):
         return self.indent_size.value.replace(" ", self.formatter.space)
 
     def _render_item(self, *, fragment: VerbalizationFragment, depth: int) -> str:
-        """Render one item, prepending the bullet at its indentation level.
-
-        Its contribution is the per-item dispatch: a *block* item recurses into :meth:`render` (no
-        bullet of its own), a *leaf* item gets the ``- `` prefix. The output matches :meth:`render`
-        because the top item here is the whole block (recursed), while the bullet it adds is visible
-        on the leaf line *"- whose battery is between 50 and 90"*:
+        """
+        Render one item: a block as its own nested block, any other fragment on a line of its own
+        behind the bullet of its indentation level.
 
         >>> from krrood.entity_query_language.verbalization.verbalizer import EQLVerbalizer
         >>> robot = variable(Robot, [])
-        >>> tree = EQLVerbalizer().build(expression=a(entity(robot).where(and_(robot.battery > 50, robot.battery < 90))))
+        >>> tree = EQLVerbalizer().build(expression=an(entity(robot).where(and_(robot.battery > 50, robot.battery < 90))))
         >>> print(HierarchicalRenderer()._render_item(fragment=tree, depth=0))
         Find a Robot
           - whose battery is between 50 and 90
@@ -228,19 +229,13 @@ class HierarchicalRenderer(FragmentRenderer):
                 return prefix + self._inline(fragment=fragment)
 
     def _inline(self, *, fragment: VerbalizationFragment) -> str:
-        """Render a fragment as a flat inline string. A nested block is flattened to prose (its
-        items coordinated as in paragraph rendering) rather than expanded into bullets — bullets are
-        for a block that sits at the item level, not one embedded in a phrase (e.g. a *"whose …"*
-        modifier inside an inline noun phrase).
-
-        It is the hierarchical renderer's *flatten-to-prose* helper: it collapses a (possibly
-        multi-block) fragment to a single inline line — here the whole tree to *Find a Robot whose
-        battery is between 50 and 90* — the form a *whose …* modifier takes when it sits inside a noun
-        phrase rather than at the bullet level.
+        """
+        Render a fragment on a single line, coordinating the items of a nested block in prose
+        instead of listing them as bullets.
 
         >>> from krrood.entity_query_language.verbalization.verbalizer import EQLVerbalizer
         >>> robot = variable(Robot, [])
-        >>> tree = EQLVerbalizer().build(expression=a(entity(robot).where(and_(robot.battery > 50, robot.battery < 90))))
+        >>> tree = EQLVerbalizer().build(expression=an(entity(robot).where(and_(robot.battery > 50, robot.battery < 90))))
         >>> HierarchicalRenderer()._inline(fragment=tree)
         'Find a Robot whose battery is between 50 and 90'
         """

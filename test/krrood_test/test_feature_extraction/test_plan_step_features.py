@@ -15,6 +15,7 @@ import pytest
 
 from krrood.entity_query_language.factories import (
     a,
+    an,
     distribution_of,
     for_all,
     implies,
@@ -252,7 +253,7 @@ def test_a_relation_of_one_part_states_its_part_as_a_list_of_it():
     (relation,) = CollectionAssociation.relations_holding_parts(
         owner_class=PatrolStep, instances=patrols
     )
-    inspection_round = a(InspectionRound)()
+    inspection_round = an(InspectionRound)()
     assert relation.stated_parts_in(
         query=a(PatrolStep)(inspection_round=inspection_round)
     ) == [inspection_round]
@@ -308,7 +309,7 @@ def test_an_unstated_field_holding_a_class_is_generated():
     )
     np.random.seed(0)
     backend = ProbabilisticBackend(model_registry=registry)
-    drawn = list(a(InspectStep)().limit(n=10).evaluate(backend=backend))
+    drawn = list(an(InspectStep)().limit(n=10).evaluate(backend=backend))
     assert len(drawn) == 10
     assert all(inspection.looked_for in (Cup, Bowl) for inspection in drawn)
 

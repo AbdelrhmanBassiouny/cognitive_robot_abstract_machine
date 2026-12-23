@@ -14,8 +14,8 @@ kernelspec:
 # Underspecified Queries and Generative Backends
 
 A match built with {py:func}`~krrood.entity_query_language.factories.an` is **selective by
-default**: `an(Type)(field=value).from_(domain=...)` selects from the given domain, and a domain-less
-`an(Type)` selects from the SymbolGraph (for `Symbol` types). To instead **construct new
+default**: `a(Type)(field=value).from_(domain=...)` selects from the given domain, and a domain-less
+`a(Type)` selects from the SymbolGraph (for `Symbol` types). To instead **construct new
 instances** from an
 underspecified match, evaluate it with an explicit *generative backend* — either
 {py:class}`~krrood.parametrization.probabilistic_backend.ProbabilisticBackend` (samples a probabilistic
@@ -34,7 +34,7 @@ This page explains:
 
 ## Building an Underspecified Query
 
-Call `an(MyClass)` with a *type* (and no `domain`) — then immediately invoke the result with
+Call `a(MyClass)` with a *type* (and no `domain`) — then immediately invoke the result with
 keyword arguments that constrain each field:
 
 ```python
@@ -46,7 +46,7 @@ query = a(KRROODPosition)
 The returned object is a {py:class}`~krrood.entity_query_language.query.match.Match` and supports
 `.where()` and nesting patterns. It reads like an instance of the matched class, so
 `query.x` is that attribute symbolically and can be referenced in `.where()` conditions
-without a separate `.resolve()` call. Use `the(MyClass)` instead of `an(MyClass)` when exactly one solution is
+without a separate `.resolve()` call. Use `the(MyClass)` instead of `a(MyClass)` when exactly one solution is
 expected.
 
 ---

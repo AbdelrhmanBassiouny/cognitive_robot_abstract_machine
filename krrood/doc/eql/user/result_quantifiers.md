@@ -21,7 +21,7 @@ constraint is enforced as a stage of the query's result pipeline during executio
 `set_of(...)`, variable or attribute) they act as the result quantifiers described on this page.
 Given a **type** (e.g. `a(Robot)` / `a(Robot)(name="R2").from_(domain=...)`) they instead build a structural match —
 see [Structural Pattern Matching](match.md). A raw variable/attribute is automatically wrapped with
-`entity(...)`, so `an(robot_variable)` is equivalent to `an(entity(robot_variable))`.
+`entity(...)`, so `a(robot_variable)` is equivalent to `an(entity(robot_variable))`.
 ```
 
 ## The `an()` Quantifier
