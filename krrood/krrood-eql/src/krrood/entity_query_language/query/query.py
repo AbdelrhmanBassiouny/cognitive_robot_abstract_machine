@@ -330,7 +330,8 @@ class Query(
     def _evaluate_over_nothing_(self) -> list[Any]:
         """
         :return: The results this query has when nothing satisfies its ``where``
-            conditions, whatever the domains of its variables hold.
+            conditions, whatever the domains of its variables hold. A query with group
+            keys has none, since it has no groups then.
         """
         product = self.build()._expression_
         grouped_by = product._grouped_by_expression_
