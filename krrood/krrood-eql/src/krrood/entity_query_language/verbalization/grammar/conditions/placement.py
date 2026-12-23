@@ -510,12 +510,23 @@ class RestrictionFragments:
     """The residual condition for a separate *"such that …"* / *"where …"* clause; the caller picks
     the keyword and position. ``None`` when the WHERE folds entirely into the other pieces."""
 
+    def adjacent_modifiers(self) -> list[VerbalizationFragment]:
+        """
+        :return: The pieces that stand directly after the noun, before any *"whose …"*.
+        """
+        if not self.relative_clauses:
+            return list(self.inline_modifiers)
+        return [
+            *self.inline_modifiers,
+            oxford_comma(self.relative_clauses, Conjunctions.AND.as_fragment()),
+        ]
+
     def modifiers(self, *, residual_keyword: Keywords) -> list[VerbalizationFragment]:
         """
         :param residual_keyword: The word that introduces the residual.
         :return: Every piece in reading order, for a noun that carries the whole restriction.
         """
-        modifiers = [*self.inline_modifiers, *self.relative_clauses]
+        modifiers = self.adjacent_modifiers()
         if self.whose is not None:
             modifiers.append(self.whose)
         if self.residual is not None:

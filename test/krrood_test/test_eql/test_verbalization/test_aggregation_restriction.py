@@ -120,3 +120,27 @@ def test_relation_of_the_owner_of_an_aggregated_attribute(
         "Find a Robot whose battery is equal to the sum of priorities among Missions "
         "that is assigned to the Robot"
     )
+
+
+def test_two_relations_of_a_counted_variable_are_joined(robot: Robot, mission: Mission):
+    aggregation = entity(eql.count(mission)).where(
+        mission.assigned_to == robot, mission.assigned_to == variable(Robot, [])
+    )
+    assert comparison_sentence(robot, aggregation) == (
+        "Find a Robot whose battery is equal to the number of Missions "
+        "that is assigned to the Robot and that is assigned to a Robot"
+    )
+
+
+def test_two_relations_of_a_nested_query_are_joined(robot: Robot, mission: Mission):
+    other_mission = variable(Mission, [])
+    assigned_twice = entity(mission).where(
+        mission.assigned_to == robot, mission.assigned_to == variable(Robot, [])
+    )
+    sentence = verbalize_expression(
+        a(entity(other_mission).where(other_mission == a(assigned_twice)))
+    )
+    assert sentence == (
+        "Find a Mission such that the Mission is another Mission "
+        "that is assigned to a Robot and that is assigned to a Robot"
+    )
