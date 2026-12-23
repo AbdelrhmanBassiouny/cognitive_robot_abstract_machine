@@ -36,6 +36,11 @@ The graph visualizers need the `visualization` extra:
 pip install "krrood[visualization]"
 ```
 
+`ValidatedDataclass`, which checks the JSON it is read from, needs the `validation` extra:
+```bash
+pip install "krrood[validation]"
+```
+
 ## Entity Query Language (EQL)
 
 EQL is a relational query language that is pythonic, and intuitive.

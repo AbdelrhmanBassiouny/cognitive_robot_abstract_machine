@@ -1,3 +1,7 @@
+"""
+The exceptions of krrood's JSON serialization.
+"""
+
 from __future__ import annotations
 
 from abc import ABC
@@ -176,3 +180,17 @@ class StructuredArraySerializationError(ArrayElementTypeSerializationError):
             "Consider serializing each field of the array as an array of its own, or, if appropriate, see if"
             "you could contribute to krrood by adding support for this kind of array"
         )
+
+
+@dataclass(kw_only=True)
+class PydanticNotInstalled(DataclassException, ModuleNotFoundError):
+    """
+    Raised when :mod:`krrood.adapters.validated_dataclass` is imported while pydantic is
+    not installed.
+    """
+
+    def error_message(self) -> str:
+        return "Validated dataclasses need pydantic, which is not installed."
+
+    def suggest_correction(self) -> str:
+        return 'Install it with `pip install "krrood[validation]"`.'

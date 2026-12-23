@@ -84,6 +84,56 @@ The library plays well with Python dataclasses. Keep your constructors simple
 and let ``_from_json`` mirror your dataclass fields. Prefer short, descriptive
 field names and avoid unnecessary nesting.
 
+Reading JSON someone else defined
+---------------------------------
+For data whose shape you do not control, such as a dataset, inherit from
+:class:`krrood.adapters.validated_dataclass.ValidatedDataclass` instead. The fields are
+all you write: there is no decorator, no ``to_json`` and no ``_from_json``. It needs
+pydantic, which ``pip install "krrood[validation]"`` installs.
+
+.. code-block:: python
+
+   from krrood.adapters.validated_dataclass import ValidatedDataclass
+
+   class Position(ValidatedDataclass):
+       x: float
+       y: float
+
+   class Door(ValidatedDataclass):
+       position: Position
+       opens_inward: bool = True
+
+   Door._from_json(data={"position": {"x": 1, "y": 2.5}})
+   # -> Door(position=Position(x=1.0, y=2.5), opens_inward=True)
+
+   Door._from_json(data={"position": {"x": 1, "y": "left"}})
+   # -> pydantic.ValidationError, which names position.y
+
+``_from_json`` reads data without ``"__json_type__"``, and ignores keys no field is
+named after. ``to_json`` and ``from_json`` work as for every other class.
+
+Where the data is irregular, convert the value with pydantic's ``field_validator``
+before it is checked. A field that is usually text but sometimes an object:
+
+.. code-block:: python
+
+   import json
+   from pydantic import field_validator
+
+   class Placement(ValidatedDataclass):
+       guidance: str
+
+       @field_validator("guidance", mode="before")
+       @classmethod
+       def read_guidance(cls, guidance):
+           return guidance if isinstance(guidance, str) else json.dumps(guidance)
+
+.. warning::
+    A nested object is written and read as the class its field is typed with. If the
+    field holds an instance of a subclass, the fields the subclass adds are lost. Use
+    ``SubclassJSONSerializer`` where such objects have to survive. Assigning to a field
+    of an existing instance is not checked.
+
 Type registry for third‑party types
 -----------------------------------
 If you need to embed types that you do not control, register dedicated
