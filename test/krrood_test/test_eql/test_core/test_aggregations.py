@@ -788,3 +788,116 @@ def test_count_range_all_unknowns():
     interval: SimpleInterval = result[0]
     assert interval.lower == 0
     assert interval.upper == 3
+
+
+# %% aggregators inside larger expressions
+
+
+@pytest.fixture
+def salaries_of_two_departments() -> list[Employee]:
+    """
+    :return: Two employees of a department A, paid 1 and 4, and one of a department B,
+        paid 2.
+    """
+    first, second = Department(name="A"), Department(name="B")
+    return [
+        Employee(name="Ann", department=first, salary=1),
+        Employee(name="Ben", department=second, salary=2),
+        Employee(name="Cem", department=first, salary=4),
+    ]
+
+
+@pytest.mark.parametrize(
+    "computed_from, expected",
+    [
+        (lambda employee: eql.count(employee) > 1, {"A": True, "B": False}),
+        (lambda employee: eql.count(employee) + 1, {"A": 3, "B": 2}),
+        (lambda employee: 1 + eql.count_all(), {"A": 3, "B": 2}),
+        (lambda employee: eql.sum(employee.salary) * 2, {"A": 10, "B": 4}),
+        (lambda employee: -eql.sum(employee.salary), {"A": -5, "B": -2}),
+        (
+            lambda employee: eql.max(employee.salary) - eql.min(employee.salary),
+            {"A": 3, "B": 0},
+        ),
+        (
+            lambda employee: eql.sum(employee.salary) - entity(eql.count(employee)),
+            {"A": 2, "B": -1},
+        ),
+    ],
+)
+def test_expression_around_an_aggregator_has_one_value_for_each_group(
+    salaries_of_two_departments, computed_from, expected
+):
+    employee = variable(Employee, domain=salaries_of_two_departments)
+    computed = computed_from(employee)
+    department_name = employee.department.name
+    query = set_of(department_name, computed).grouped_by(department_name)
+    assert {
+        result[department_name]: result[computed] for result in query.tolist()
+    } == expected
+
+
+def test_attribute_of_the_extreme_object_of_each_group(salaries_of_two_departments):
+    employee = variable(Employee, domain=salaries_of_two_departments)
+    best_paid_name = eql.max(employee, key=lambda person: person.salary).name
+    query = entity(best_paid_name).grouped_by(employee.department)
+    assert query.tolist() == ["Cem", "Ben"]
+
+
+@pytest.mark.parametrize(
+    "salary_above, expected",
+    [(0, [4]), (100, [1])],
+)
+def test_expression_around_an_aggregator_without_a_grouping(
+    salaries_of_two_departments, salary_above, expected
+):
+    employee = variable(Employee, domain=salaries_of_two_departments)
+    query = entity(eql.count(employee) + 1).where(employee.salary > salary_above)
+    assert query.tolist() == expected
+
+
+def test_order_by_an_expression_around_aggregators(salaries_of_two_departments):
+    employee = variable(Employee, domain=salaries_of_two_departments)
+    department_name = employee.department.name
+    query = (
+        entity(department_name)
+        .grouped_by(department_name)
+        .ordered_by(variable=eql.sum(employee.salary) - eql.count(employee))
+    )
+    assert query.tolist() == ["B", "A"]
+
+
+def test_having_with_an_expression_around_aggregators(salaries_of_two_departments):
+    employee = variable(Employee, domain=salaries_of_two_departments)
+    department_name = employee.department.name
+    query = (
+        entity(department_name)
+        .grouped_by(department_name)
+        .having(eql.sum(employee.salary) - eql.count(employee) > 1)
+    )
+    assert query.tolist() == ["A"]
+
+
+def test_having_on_the_attribute_grouped_by(salaries_of_two_departments):
+    employee = variable(Employee, domain=salaries_of_two_departments)
+    department_name = employee.department.name
+    query = (
+        set_of(department_name, number_of_employees := eql.count(employee))
+        .grouped_by(department_name)
+        .having(department_name == "A")
+    )
+    assert [
+        (result[department_name], result[number_of_employees])
+        for result in query.tolist()
+    ] == [("A", 2)]
+
+
+def test_value_of_one_row_beside_an_aggregator_is_rejected(
+    salaries_of_two_departments,
+):
+    employee = variable(Employee, domain=salaries_of_two_departments)
+    share_of_salary = employee.salary / eql.sum(employee.salary)
+    with pytest.raises(NonAggregatedSelectedVariablesError):
+        set_of(employee.department, share_of_salary).grouped_by(
+            employee.department
+        ).tolist()

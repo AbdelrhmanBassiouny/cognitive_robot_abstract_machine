@@ -62,6 +62,7 @@ from krrood.entity_query_language.core.base_expressions import (
     UnificationDict,
 )
 from krrood.entity_query_language.evaluable import Evaluable
+from krrood.entity_query_language.query.grouped_operands import GroupedOperands
 from krrood.entity_query_language.query.query_modifiers import HasQueryModifiers
 from krrood.entity_query_language.cache_data import (
     SeenSet,
@@ -69,9 +70,7 @@ from krrood.entity_query_language.cache_data import (
 from krrood.entity_query_language.evaluation_context import get_evaluation_context
 from krrood.entity_query_language.core.variable import (
     InstantiatedVariable,
-    ExternallySetVariable,
 )
-from krrood.entity_query_language.enums import DomainSource
 from krrood.entity_query_language.exceptions import (
     AmbiguousQueryAttribute,
     AmbiguousQuerySubject,
@@ -905,8 +904,9 @@ class Query(
         """
         :return: Whether the results should be grouped or not. Is true when an aggregator is selected.
         """
-        return (len(self._aggregators_and_non_aggregators_in_selection_[0]) > 0) or (
-            self._grouped_by_builder_ is not None
+        return (
+            bool(self._operands_in_selection_.aggregators)
+            or self._grouped_by_builder_ is not None
         )
 
     @property
@@ -923,40 +923,12 @@ class Query(
         return grouped is not None and bool(grouped.variables_to_group_by)
 
     @cached_property
-    def _aggregators_and_non_aggregators_in_selection_(
-        self,
-    ) -> tuple[list[Aggregator], list[Selectable]]:
+    def _operands_in_selection_(self) -> GroupedOperands:
         """
-        :return: The aggregated and non-aggregated variables from the selected variables.
+        :return: The aggregators in the selected variables, and what is selected outside
+            them.
         """
-        aggregated_variables = []
-        non_aggregated_variables = []
-
-        def _update_aggregated_and_non_aggregated_variables(
-            variable_: SymbolicExpression,
-        ):
-            """
-            Update the aggregated and non-aggregated variable collections based
-            on the given variable.
-
-            :param variable_: The variable to check.
-            """
-            if isinstance(variable_, Aggregator):
-                aggregated_variables.append(variable_)
-            elif isinstance(variable_, InstantiatedVariable):
-                for child in variable_._operation_children_:
-                    _update_aggregated_and_non_aggregated_variables(child)
-            elif (
-                isinstance(variable_, ExternallySetVariable)
-                and variable_._domain_source_ == DomainSource.DEDUCTION
-            ):
-                pass
-            else:
-                non_aggregated_variables.append(variable_)
-
-        for variable in self._selected_variables_:
-            _update_aggregated_and_non_aggregated_variables(variable)
-        return aggregated_variables, non_aggregated_variables
+        return GroupedOperands.from_expressions(*self._selected_variables_)
 
     def aggregated_selections(
         self, *, group_key_root_ids: set[uuid.UUID]
