@@ -7,6 +7,7 @@ symbolic expressions and their aggregated results.
 
 from __future__ import annotations
 
+import itertools
 import uuid
 from collections import defaultdict
 from dataclasses import dataclass, field
@@ -159,8 +160,8 @@ class GroupedBy(MultiArityExpressionThatPerformsACartesianProduct):
 
     computed_from_group_keys: tuple[SymbolicExpression, ...] = ()
     """
-    Expressions that read nothing but the variables to group by, whose value is given to
-    a group as it is instead of as a list with a value for every row.
+    Expressions that read nothing but the variables to group by, which have one value for
+    a group instead of a list with a value for every row.
     """
 
     def _evaluate__(
@@ -189,7 +190,8 @@ class GroupedBy(MultiArityExpressionThatPerformsACartesianProduct):
             for count_all in self._aggregators_of_type_count_all_:
                 group[count_all._id_] = group_key_count[group_key]
 
-        yield from groups.values()
+        for group in groups.values():
+            yield from self.release_expressions_of_group_keys(group=group)
 
     def get_groups_and_group_key_count(
         self, *, sources: OperationResult | None
@@ -245,10 +247,7 @@ class GroupedBy(MultiArityExpressionThatPerformsACartesianProduct):
         :param results: The results to be added to the group.
         """
         for id_, val in results.items():
-            if (
-                id_ in self.ids_of_variables_to_group_by
-                or id_ in self.ids_computed_from_group_keys
-            ):
+            if id_ in self.ids_of_variables_to_group_by:
                 group[id_] = val
             elif self.is_already_grouped(var_id=id_):
                 group[id_] = val if is_iterable(val) else [val]
@@ -256,6 +255,37 @@ class GroupedBy(MultiArityExpressionThatPerformsACartesianProduct):
                 if id_ not in group:
                     group[id_] = []
                 group[id_].append(val)
+
+    def release_expressions_of_group_keys(
+        self, *, group: OperationResult
+    ) -> Iterator[OperationResult]:
+        """
+        Apply the aggregators that aggregate :attr:`computed_from_group_keys` to the rows
+        of a group, and remove those rows, so that the expressions are computed from the
+        values of the group keys wherever else they are used.
+
+        :param group: The group, with the rows of every expression.
+        :return: The group for every combination of values the aggregators have.
+        """
+        aggregators = [
+            aggregator
+            for aggregator in self.aggregators
+            if aggregator._child_ is not None
+            and aggregator._child_._id_ in self.ids_computed_from_group_keys
+        ]
+        bindings = {
+            id_: value
+            for id_, value in group.bindings.items()
+            if id_ not in self.ids_computed_from_group_keys
+        }
+        for results in itertools.product(
+            *(aggregator._evaluate_(sources=group) for aggregator in aggregators)
+        ):
+            values = {
+                aggregator._id_: result.value
+                for aggregator, result in zip(aggregators, results, strict=True)
+            }
+            yield OperationResult(bindings=bindings | values, operand=self)
 
     @memoize
     def is_already_grouped(self, *, var_id: uuid.UUID) -> bool:

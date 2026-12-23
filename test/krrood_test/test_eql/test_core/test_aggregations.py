@@ -926,6 +926,26 @@ def test_having_computes_with_the_group_key(salaries_of_two_departments):
     assert query.tolist() == [1, 2]
 
 
+def test_expression_of_a_group_key_that_is_aggregated_and_used_as_it_is(
+    salaries_of_two_departments,
+):
+    employee = variable(Employee, domain=salaries_of_two_departments)
+    department_name = employee.department.name
+    upper_case_name = department_name.upper()
+    query = (
+        entity(
+            inference(NamedNumbers)(
+                name=upper_case_name, numbers=eql.count(upper_case_name)
+            )
+        )
+        .grouped_by(department_name)
+        .having(upper_case_name != "B")
+    )
+    assert [(inferred.name, inferred.numbers) for inferred in query.tolist()] == [
+        ("A", 2)
+    ]
+
+
 def test_pattern_given_to_an_inferred_instance_ranges_with_the_rows_of_the_group(
     salaries_of_two_departments,
 ):
