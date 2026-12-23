@@ -2,10 +2,14 @@
 Tests of what opening and closing :meth:`World.modify_world` blocks does to the world:
 
 which degrees of freedom survive a nested block, what a block that modifies nothing
-leaves behind, and how the fields the model is built from are changed by record.
+leaves behind, how the fields the model is built from are changed by record, and what
+becomes of a state change another thread announces meanwhile.
 """
 
 from __future__ import annotations
+
+from concurrent.futures import Future, ThreadPoolExecutor, wait
+from dataclasses import dataclass, field
 
 import numpy as np
 import pytest
@@ -13,6 +17,9 @@ import pytest
 from krrood_spatial_math.spatial_types import (
     HomogeneousTransformationMatrix3Dimensional,
     Vector3Dimensional,
+)
+from semantic_digital_twin.collision_checking.pybullet_collision_detector import (
+    BulletCollisionDetector,
 )
 from semantic_digital_twin.datastructures.prefixed_name import PrefixedName
 from krrood_spatial_math.exceptions import ReferenceFrameMismatchError
@@ -22,6 +29,8 @@ from semantic_digital_twin.world_description.connections import (
     ScrewAxisConnection,
 )
 from semantic_digital_twin.world_description.degree_of_freedom import DegreeOfFreedom
+from semantic_digital_twin.world_description.geometry import Box, Scale
+from semantic_digital_twin.world_description.shape_collection import ShapeCollection
 from semantic_digital_twin.world_description.world_entity import Body
 from semantic_digital_twin.world_description.world_modification import (
     AttributeUpdateModification,
@@ -180,3 +189,79 @@ def test_setting_hardware_interface_is_recorded(mini_world: World):
     assert [type(modification) for modification in last_block] == [
         SetDofHasHardwareInterface
     ]
+
+
+# %% state changes another thread announces during a block
+
+
+@dataclass(eq=False, kw_only=True)
+class DetectorNotifiedDuringItsRebuild(BulletCollisionDetector):
+    """
+    A detector whose world another thread announces a state change of once the detector
+    has rebuilt its objects, but not yet the kinematics that place them.
+    """
+
+    other_thread: ThreadPoolExecutor
+    """
+    Runs the announcement outside the thread that changes the world.
+    """
+
+    announcement: Future[None] | None = field(default=None, init=False)
+    """
+    The announcement the other thread was asked for during a block.
+    """
+
+    seconds_given_to_announcement: float = 0.2
+    """
+    How long the rebuild pauses for the announcement to finish or to start waiting.
+    """
+
+    def sync_world_model(self) -> None:
+        """
+        Overrides :meth:`BulletCollisionDetector.sync_world_model`: asks for the
+        announcement afterwards, if a block is ending.
+        """
+        super().sync_world_model()
+        if not self._world.world_is_being_modified:
+            return
+        self.announcement = self.other_thread.submit(self._world.notify_state_change)
+        wait([self.announcement], timeout=self.seconds_given_to_announcement)
+
+
+def add_box(*, world: World) -> None:
+    """
+    Fix a new body with a box as its collision shape to the root of ``world``.
+    """
+    box = Body(
+        name=PrefixedName(name="added_box"),
+        collision=ShapeCollection(shapes=[Box(scale=Scale(x=0.1, y=0.1, z=0.1))]),
+    )
+    world.add_connection(connection=FixedConnection(parent=world.root, child=box))
+
+
+def test_state_change_of_another_thread_waits_until_the_model_is_rebuilt(
+    mini_world: World,
+):
+    with ThreadPoolExecutor(max_workers=1) as other_thread:
+        detector = DetectorNotifiedDuringItsRebuild(
+            _world=mini_world, other_thread=other_thread
+        )
+        with mini_world.modify_world():
+            add_box(world=mini_world)
+
+    assert detector.announcement.exception() is None
+
+
+def test_state_change_of_another_thread_is_announced_after_the_block(
+    mini_world: World,
+):
+    callback = StateChangeRecordingCallback(_world=mini_world)
+    with ThreadPoolExecutor(max_workers=1) as other_thread:
+        with mini_world.modify_world(publish_changes=True):
+            add_box(world=mini_world)
+            announcement = other_thread.submit(
+                mini_world.notify_state_change, publish_changes=False
+            )
+            wait([announcement], timeout=0.2)
+
+    assert callback.notifications == [True, False]
