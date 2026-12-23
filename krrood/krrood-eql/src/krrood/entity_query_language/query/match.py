@@ -1048,9 +1048,9 @@ class AttributeMatch(AbstractMatchExpression[T]):
             return
 
         if self.assigned_value._resolved_:
-            if self.assigned_value._domain_ is None:
-                self.assigned_variable._update_domain_(domain=self.attribute)
-            self._conditions_.append(self.attribute == self.assigned_variable)
+            self._conditions_.append(
+                self.attribute == self._variable_of_resolved_pattern_()
+            )
             self._conditions_.extend(self.assigned_value._conditions_)
             self._conditions_.extend(self.assigned_value._where_conditions_)
             return
@@ -1063,6 +1063,20 @@ class AttributeMatch(AbstractMatchExpression[T]):
             )
 
         self._conditions_.extend(self.assigned_value._conditions_)
+
+    def _variable_of_resolved_pattern_(self) -> SymbolicExpression:
+        """
+        :return: What the attribute equals where the pattern assigned to it was read
+            before it was nested: the variable of the pattern, or, where the pattern has
+            no domain, one of the same identity over the values of the attribute, which
+            leaves the pattern as it is for the other queries that use it.
+        """
+        pattern = self.assigned_value
+        if pattern._domain_ is not None or not isinstance(pattern._variable_, Variable):
+            return self.assigned_variable
+        variable = Variable(_type_=pattern._type_, _domain_=self.attribute)
+        variable._id_ = pattern._variable_._id_
+        return variable
 
     @cached_property
     def assigned_variable(self) -> SymbolicExpression:

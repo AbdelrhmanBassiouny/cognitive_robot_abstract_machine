@@ -45,7 +45,7 @@ from ..dataset.semantic_world_like_classes import (
     Container,
     Handle,
 )
-from ..dataset.workshop_steps import InspectionStep, Tool
+from ..dataset.workshop_steps import InspectionStep, Tool, WorkPlan
 
 
 def test_doc_match():
@@ -290,6 +290,36 @@ def test_the_conditions_of_a_nested_pattern_of_a_symbol_restrict_the_parent(
     ).from_(domain=world.connections)
 
     assert [connection.child.name for connection in connections.tolist()] == ["Handle1"]
+
+
+def test_a_pattern_read_before_it_is_nested_restricts_an_object_two_levels_up():
+    plans = [
+        WorkPlan(steps=[InspectionStep(spare_tool=Tool(weight=weight))])
+        for weight in (1.0, 3.0)
+    ]
+    tool = a(Tool)
+
+    query = (
+        a(WorkPlan)(steps=[a(InspectionStep)(spare_tool=tool)])
+        .where(tool.weight > 2.0)
+        .from_(domain=plans)
+    )
+
+    assert query.tolist() == [plans[1]]
+
+
+def test_queries_that_share_a_pattern_read_before_do_not_change_each_other():
+    inspections = [
+        InspectionStep(spare_tool=Tool(weight=weight)) for weight in (1.0, 3.0, 4.0)
+    ]
+    tool = a(Tool)
+    heavy_tool = tool.where(tool.weight > 2.0)
+    query = a(InspectionStep)(spare_tool=heavy_tool).from_(domain=inspections)
+    other_query = a(InspectionStep)(spare_tool=heavy_tool).from_(domain=inspections[:2])
+
+    assert query.tolist() == inspections[1:]
+    assert other_query.tolist() == [inspections[1]]
+    assert query.tolist() == inspections[1:]
 
 
 def test_from_restricts_the_search():
