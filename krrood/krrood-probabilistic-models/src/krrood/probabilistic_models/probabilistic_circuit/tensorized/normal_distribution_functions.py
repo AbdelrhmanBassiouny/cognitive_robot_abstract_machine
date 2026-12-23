@@ -5,6 +5,7 @@ the Python Array API standard does not define, for every supported array backend
 
 from __future__ import annotations
 
+import math
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from types import ModuleType
@@ -36,8 +37,8 @@ The array type of the backend that computes the functions.
 @dataclass(kw_only=True)
 class NormalDistributionFunctions(Generic[ArrayType], SubClassSafeGeneric, ABC):
     """
-    The cumulative distribution function and the log-density of normal distributions,
-    computed by one array backend.
+    The cumulative distribution function, interval probabilities and log-density of
+    normal distributions, computed by one array backend.
 
     Every function takes and returns arrays of that backend and broadcasts its
     arguments.
@@ -117,15 +118,18 @@ class NormalDistributionFunctions(Generic[ArrayType], SubClassSafeGeneric, ABC):
         :return: The probability of a value between the bounds, precise far below and
             far above the mean.
         """
+        lower_standardized = (lower - location) / scale
+        upper_standardized = (upper - location) / scale
         # above the mean the cumulative distribution rounds to one, so an interval there
         # is mirrored to below the mean, where it has the same probability
-        side = self.namespace.where(lower > location, -1.0, 1.0)
-        return side * (
-            self.cumulative_distribution(
-                values=side * (upper - location), location=0.0, scale=scale
+        above_mean = lower_standardized > 0
+        return self.standard_cumulative_distribution(
+            values=self.namespace.where(
+                above_mean, -lower_standardized, upper_standardized
             )
-            - self.cumulative_distribution(
-                values=side * (lower - location), location=0.0, scale=scale
+        ) - self.standard_cumulative_distribution(
+            values=self.namespace.where(
+                above_mean, -upper_standardized, lower_standardized
             )
         )
 
@@ -195,7 +199,9 @@ class TorchNormalDistributionFunctions(NormalDistributionFunctions[ArrayType]):
         return is_torch_namespace(namespace)
 
     def standard_cumulative_distribution(self, *, values: ArrayType) -> ArrayType:
-        return self.namespace.special.ndtr(values)
+        # torch.special.ndtr adds one half to the error function, which rounds small
+        # probabilities to zero
+        return 0.5 * self.namespace.special.erfc(-values / math.sqrt(2))
 
     def log_density(
         self, *, values: ArrayType, location: ArrayType, scale: ArrayType
