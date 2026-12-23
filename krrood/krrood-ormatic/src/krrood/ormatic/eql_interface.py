@@ -23,6 +23,7 @@ from sqlalchemy import (
     ColumnElement,
 )
 from sqlalchemy.orm import ColumnProperty, Session, aliased, sessionmaker
+from sqlalchemy.sql import operators
 
 from krrood.entity_query_language.query.query import (
     Query,
@@ -175,6 +176,9 @@ class UnsupportedAggregationKeyError(EQLTranslationError, TypeError):
         return f"The key function of {self.aggregator} cannot be translated to SQL."
 
     def suggest_correction(self) -> str:
+        """
+        :return: How to compare the values without a key function.
+        """
         return "Aggregate an attribute that holds the compared value instead."
 
 
@@ -1472,7 +1476,9 @@ class EQLTranslator:
             values = values.distinct()
         if aggregator._default_value_ is None:
             return aggregate(values)
-        return func.coalesce(aggregate(values), aggregator._default_value_)
+        default = aggregator._default_value_
+        default_type = values.type.coerce_compared_value(op=operators.eq, value=default)
+        return func.coalesce(aggregate(values), literal(default, default_type))
 
     def _translate_count(self, *, count: Count) -> Any:
         """

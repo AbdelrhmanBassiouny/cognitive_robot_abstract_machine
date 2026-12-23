@@ -13,7 +13,13 @@ from sqlalchemy.orm import aliased
 from sqlalchemy.dialects import postgresql
 
 from krrood.entity_query_language.exceptions import MultipleSolutionFound
-from ..dataset.example_classes import KRROODPosition, KRROODPose, NestedAction
+from ..dataset.example_classes import (
+    EnumAction,
+    KRROODPosition,
+    KRROODPose,
+    NestedAction,
+    TestEnum,
+)
 from ..dataset.semantic_world_like_classes import (
     World,
     Body,
@@ -40,6 +46,7 @@ from krrood.entity_query_language.factories import (
     not_,
     max,
     min,
+    mode,
     sum,
     average,
     set_of,
@@ -715,6 +722,44 @@ def test_an_aggregation_over_nothing_gives_its_default(
     [row] = eql_to_sql(query, session).evaluate()
 
     assert list(row.values()) == [default]
+
+
+@pytest.mark.parametrize(
+    "found_name, expected",
+    [("Body1", TestEnum.OPTION_B), ("Body2", TestEnum.OPTION_A)],
+)
+def test_the_default_of_an_aggregation_can_be_an_enum_member(
+    session, database, found_name, expected
+):
+    stored_action = EnumAction(obj=Body(name="Body1", size=10), enum=TestEnum.OPTION_B)
+    session.add(to_data_access_object(source_object=stored_action))
+    session.commit()
+    action = variable(type_=EnumAction, domain=[])
+    query = a(set_of(max(action.enum, default=TestEnum.OPTION_A))).where(
+        action.obj.name == found_name
+    )
+
+    [row] = eql_to_sql(query, session).evaluate()
+
+    assert list(row.values()) == [expected]
+
+
+def test_an_average_keeps_a_default_that_is_no_whole_number(
+    session, bodies_sharing_a_size
+):
+    body = variable(type_=Body, domain=[])
+    query = a(set_of(average(body.size, default=0.5))).where(body.size > 100)
+
+    [row] = eql_to_sql(query, session).evaluate()
+
+    assert list(row.values()) == [0.5]
+
+
+def test_an_aggregation_without_a_counterpart_is_refused(session, database):
+    body = variable(type_=Body, domain=[])
+
+    with pytest.raises(UnsupportedQueryTypeError):
+        eql_to_sql(a(set_of(mode(body.size))), session)
 
 
 @pytest.mark.parametrize("aggregate", [max, min])
