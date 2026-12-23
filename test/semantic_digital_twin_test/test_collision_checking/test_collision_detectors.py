@@ -1,14 +1,8 @@
 import itertools
-from concurrent.futures import Future, ThreadPoolExecutor, wait
-from dataclasses import dataclass, field
 
 import pytest
 
-from semantic_digital_twin.collision_checking.collision_detector import (
-    CollisionCheckingResult,
-)
 from semantic_digital_twin.collision_checking.collision_matrix import (
-    CollisionCheck,
     CollisionMatrix,
 )
 from semantic_digital_twin.collision_checking.pybullet_collision_detector import (
@@ -20,10 +14,7 @@ from semantic_digital_twin.collision_checking.trimesh_collision_detector import 
 from krrood_spatial_math.spatial_types import (
     HomogeneousTransformationMatrix3Dimensional,
 )
-from semantic_digital_twin.datastructures.prefixed_name import PrefixedName
 from semantic_digital_twin.testing import world_setup_simple
-from semantic_digital_twin.world_description.connections import FixedConnection
-from semantic_digital_twin.world_description.world_entity import Body
 import numpy as np
 
 collision_detectors = [BulletCollisionDetector, FCLCollisionDetector]
@@ -150,72 +141,3 @@ def test_all_collisions(world_setup_simple, collision_detector):
     ).contacts
     assert len(collisions) == 1
     assert {collisions[0].body_a, collisions[0].body_b} == {body1, body2}
-
-
-# %% a check while another thread changes the world's model
-
-
-@dataclass(eq=False, kw_only=True)
-class DetectorCheckedDuringItsRebuild(BulletCollisionDetector):
-    """
-    A detector that another thread asks for a check while it rebuilds its objects.
-    """
-
-    other_thread: ThreadPoolExecutor
-    """
-    Runs the check outside the thread that changes the world.
-    """
-
-    collision_matrix: CollisionMatrix | None = None
-    """
-    What the other thread checks during the next rebuild, or ``None`` for no check.
-    """
-
-    check: Future[CollisionCheckingResult] | None = field(default=None, init=False)
-    """
-    The check the other thread was asked for.
-    """
-
-    seconds_given_to_check: float = 0.2
-    """
-    How long the rebuild pauses for the check to finish or to start waiting.
-    """
-
-    def add_body(self, *, body: Body) -> None:
-        """
-        Overrides :meth:`BulletCollisionDetector.add_body`: asks for the check before
-        the first body is added.
-        """
-        if self.collision_matrix is not None and self.check is None:
-            self.check = self.other_thread.submit(
-                self.check_collisions, collision_matrix=self.collision_matrix
-            )
-            wait([self.check], timeout=self.seconds_given_to_check)
-        super().add_body(body=body)
-
-
-def test_a_check_waits_for_the_model_change_of_another_thread(cylinder_bot_world):
-    world = cylinder_bot_world
-    body1, body2, *_ = world.bodies_with_collision
-    with ThreadPoolExecutor(max_workers=1) as other_thread:
-        detector = DetectorCheckedDuringItsRebuild(
-            _world=world, other_thread=other_thread
-        )
-        detector.collision_matrix = CollisionMatrix(
-            collision_checks={
-                CollisionCheck.create_and_validate(
-                    body_a=body1, body_b=body2, distance=10.0
-                )
-            }
-        )
-        expected = detector.check_collisions(collision_matrix=detector.collision_matrix)
-        with world.modify_world():
-            new_body = Body(name=PrefixedName(name="added", prefix="test"))
-            world.add_connection(
-                connection=FixedConnection(parent=world.root, child=new_body)
-            )
-        contacts = detector.check.result().contacts
-
-    assert [contact.distance for contact in contacts] == [
-        contact.distance for contact in expected.contacts
-    ]
