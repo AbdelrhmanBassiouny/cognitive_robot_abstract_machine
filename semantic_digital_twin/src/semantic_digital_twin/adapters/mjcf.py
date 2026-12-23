@@ -229,20 +229,21 @@ class MJCFParser(WorldModelParser):
         :param mujoco_geom: The Mujoco geom to check.
         :raises UnsupportedMJCFGeomTypeError: If no shape stands for the geom's type.
         """
-        match mujoco_geom.type:
-            case (
-                mujoco.mjtGeom.mjGEOM_PLANE
-                | mujoco.mjtGeom.mjGEOM_BOX
-                | mujoco.mjtGeom.mjGEOM_SPHERE
-                | mujoco.mjtGeom.mjGEOM_CYLINDER
-                | mujoco.mjtGeom.mjGEOM_ELLIPSOID
-                | mujoco.mjtGeom.mjGEOM_MESH
-            ):
-                return
+        supported_types = [
+            mujoco.mjtGeom.mjGEOM_PLANE,
+            mujoco.mjtGeom.mjGEOM_BOX,
+            mujoco.mjtGeom.mjGEOM_SPHERE,
+            mujoco.mjtGeom.mjGEOM_CYLINDER,
+            mujoco.mjtGeom.mjGEOM_ELLIPSOID,
+            mujoco.mjtGeom.mjGEOM_MESH,
+        ]
+        if mujoco_geom.type in supported_types:
+            return
         raise UnsupportedMJCFGeomTypeError(
             geom_name=mujoco_geom.name,
-            geom_type=mujoco_geom.type.name,
             body_name=mujoco_geom.parent.name,
+            geometry_type=mujoco_geom.type.name,
+            supported_types=[geom_type.name for geom_type in supported_types],
         )
 
     def _name_unnamed_bodies(self) -> None:

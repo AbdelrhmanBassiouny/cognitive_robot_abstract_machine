@@ -69,7 +69,38 @@ class UnexpectedArrayShape(ParsingError):
 
 
 @dataclass(kw_only=True)
-class UnsupportedMJCFGeomTypeError(UsageError):
+class UnsupportedGeometryType(ParsingError):
+    """
+    Raised when a parsed geometry uses a shape that has no counterpart.
+    """
+
+    geometry_type: str = field(kw_only=True)
+    """
+    The geometry type that is not supported.
+    """
+
+    supported_types: list[str] = field(kw_only=True, default_factory=list)
+    """
+    The geometry types that can be mapped to shapes.
+    """
+
+    def error_message(self) -> str:
+        """
+        Names the type of the geometry, unlike :meth:`ParsingError.error_message`.
+        """
+        return f"Unsupported geometry type '{self.geometry_type}'."
+
+    def suggest_correction(self) -> str:
+        """
+        Lists the types to choose from, unlike :meth:`ParsingError.suggest_correction`.
+        """
+        if not self.supported_types:
+            return ""
+        return f"Use one of the supported types: {', '.join(sorted(self.supported_types))}."
+
+
+@dataclass(kw_only=True)
+class UnsupportedMJCFGeomTypeError(UnsupportedGeometryType):
     """
     Raised when a geom of an MJCF scene has a type no shape stands for.
     """
@@ -79,25 +110,18 @@ class UnsupportedMJCFGeomTypeError(UsageError):
     The name of the geom, which is empty if the scene does not name it.
     """
 
-    geom_type: str
-    """
-    The name of the member of ``mujoco.mjtGeom`` that is the type of the geom.
-    """
-
     body_name: str
     """
     The name of the body the geom belongs to.
     """
 
     def error_message(self) -> str:
-        geom = f"The geom '{self.geom_name}'" if self.geom_name else "An unnamed geom"
-        return (
-            f"{geom} of the MJCF body '{self.body_name}' has the type "
-            f"{self.geom_type}, which no shape stands for."
-        )
-
-    def suggest_correction(self) -> str:
-        return "build the geom from planes, boxes, spheres, cylinders, ellipsoids or meshes."
+        """
+        Says where in the scene the geom is, in addition to
+        :meth:`UnsupportedGeometryType.error_message`.
+        """
+        geom = f"Geom '{self.geom_name}'" if self.geom_name else "An unnamed geom"
+        return f"{geom} of body '{self.body_name}': {super().error_message()}"
 
 
 @dataclass(kw_only=True)

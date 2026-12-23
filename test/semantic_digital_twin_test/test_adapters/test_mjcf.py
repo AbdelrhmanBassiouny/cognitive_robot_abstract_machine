@@ -654,5 +654,5 @@ def test_a_geom_type_without_a_shape_is_rejected(
         parser.create_world()
 
     assert raised.value.geom_name == geom_name
-    assert raised.value.geom_type == geom_type.name
+    assert raised.value.geometry_type == geom_type.name
     assert raised.value.body_name == body_name

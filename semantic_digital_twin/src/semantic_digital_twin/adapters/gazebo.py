@@ -12,6 +12,7 @@ from enum import StrEnum
 
 from krrood.patterns.classproperty import classproperty
 
+from semantic_digital_twin.adapters.exceptions import UnsupportedGeometryType
 from semantic_digital_twin.adapters.package_resolver import (
     CompositePathResolver,
     FileUriResolver,
@@ -1095,31 +1096,6 @@ class UnsupportedJointType(ParsingError):
 
     def error_message(self) -> str:
         return f"Joint '{self.joint_name}' has unsupported type '{self.joint_type}'."
-
-    def suggest_correction(self) -> str:
-        if not self.supported_types:
-            return ""
-        return f"Use one of the supported types: {', '.join(sorted(self.supported_types))}."
-
-
-@dataclass(kw_only=True)
-class UnsupportedGeometryType(ParsingError):
-    """
-    Raised when a parsed geometry uses a shape that has no counterpart.
-    """
-
-    geometry_type: str = field(kw_only=True)
-    """
-    The geometry type that is not supported.
-    """
-
-    supported_types: list[str] = field(kw_only=True, default_factory=list)
-    """
-    The geometry types that can be mapped to shapes.
-    """
-
-    def error_message(self) -> str:
-        return f"Unsupported geometry type '{self.geometry_type}'."
 
     def suggest_correction(self) -> str:
         if not self.supported_types:
