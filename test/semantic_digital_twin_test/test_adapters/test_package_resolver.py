@@ -6,6 +6,7 @@ from semantic_digital_twin.adapters.package_resolver import (
     PackageUriResolver,
     PrefixPathPackageLocator,
     ROSPackageLocator,
+    ROSPackagePathLocator,
 )
 from semantic_digital_twin.exceptions import PackageResolutionError
 
@@ -117,6 +118,52 @@ class TestPrefixPathPackageLocator:
         with pytest.raises(PackageResolutionError) as error:
             locator.resolve(package_name="missing_package")
         assert error.value.package_name == "missing_package"
+
+
+# %% resolving the entries of ROS_PACKAGE_PATH
+
+
+class TestROSPackagePathLocator:
+    """
+    Resolution of a package name through the directories ``ROS_PACKAGE_PATH`` lists.
+    """
+
+    def test_resolves_a_package_inside_a_listed_workspace(
+        self, *, tmp_path, monkeypatch
+    ):
+        expected = _make_package(tmp_path, "src", "some_package")
+        monkeypatch.setenv("ROS_PACKAGE_PATH", str(tmp_path / "src"))
+
+        resolved = ROSPackagePathLocator().resolve(package_name="some_package")
+
+        assert resolved == expected
+
+    def test_resolves_a_package_that_is_listed_itself(self, *, tmp_path, monkeypatch):
+        expected = _make_package(tmp_path, "some_package")
+        monkeypatch.setenv("ROS_PACKAGE_PATH", expected)
+
+        resolved = ROSPackagePathLocator().resolve(package_name="some_package")
+
+        assert resolved == expected
+
+    def test_a_package_whose_name_ends_with_the_wanted_name_is_passed_over(
+        self, *, tmp_path, monkeypatch
+    ):
+        longer_name = _make_package(tmp_path, "first", "other_some_package")
+        expected = _make_package(tmp_path, "second", "some_package")
+        monkeypatch.setenv("ROS_PACKAGE_PATH", os.pathsep.join([longer_name, expected]))
+
+        resolved = ROSPackagePathLocator().resolve(package_name="some_package")
+
+        assert resolved == expected
+
+    def test_raises_package_resolution_error_when_no_entry_holds_the_package(
+        self, *, tmp_path, monkeypatch
+    ):
+        monkeypatch.setenv("ROS_PACKAGE_PATH", str(tmp_path))
+
+        with pytest.raises(PackageResolutionError):
+            ROSPackagePathLocator().resolve(package_name="missing_package")
 
 
 # %% integration with the default resolver chain

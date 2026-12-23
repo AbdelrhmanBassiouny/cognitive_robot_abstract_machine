@@ -8,6 +8,7 @@ import glob
 import os
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
+from pathlib import Path
 
 
 from semantic_digital_twin.exceptions import (
@@ -49,16 +50,18 @@ class AmentPackageLocator(PackageLocator):
 @dataclass(kw_only=True)
 class ROSPackagePathLocator(PackageLocator):
     """
-    Resolves packages using ROS_PACKAGE_PATH.
+    Resolves packages using ``ROS_PACKAGE_PATH``, whose entries are packages or
+    directories that contain packages.
     """
 
     def resolve(self, *, package_name: str) -> str:
-        for root in os.environ.get("ROS_PACKAGE_PATH", "").split(":"):
-            if not root:
+        for entry in os.environ.get("ROS_PACKAGE_PATH", "").split(os.pathsep):
+            if not entry:
                 continue
-            for candidate in [root, os.path.join(root, package_name)]:
-                if os.path.isdir(candidate) and root.endswith(package_name):
-                    return candidate
+            root = Path(entry)
+            for candidate in [root, root / package_name]:
+                if candidate.name == package_name and candidate.is_dir():
+                    return str(candidate)
         raise PackageResolutionError(
             package_name=package_name, details="not found in ROS_PACKAGE_PATH"
         )
