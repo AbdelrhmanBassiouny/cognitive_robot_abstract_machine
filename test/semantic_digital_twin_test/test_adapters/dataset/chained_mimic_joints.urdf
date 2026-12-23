@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<robot name="chained_mimic_joints">
+  <link name="base"/>
+  <link name="first_link"/>
+  <link name="second_link"/>
+  <link name="third_link"/>
+  <!-- The joint at the end of the chain comes first, so the order of the file does not help. -->
+  <joint name="third_joint" type="prismatic">
+    <parent link="second_link"/>
+    <child link="third_link"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-10" upper="10" effort="1" velocity="1"/>
+    <mimic joint="second_joint" multiplier="3" offset="0.5"/>
+  </joint>
+  <joint name="second_joint" type="prismatic">
+    <parent link="first_link"/>
+    <child link="second_link"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-10" upper="10" effort="1" velocity="1"/>
+    <mimic joint="first_joint" multiplier="-2" offset="0.1"/>
+  </joint>
+  <joint name="first_joint" type="prismatic">
+    <parent link="base"/>
+    <child link="first_link"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-1" upper="1" effort="1" velocity="1"/>
+  </joint>
+</robot>
