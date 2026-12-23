@@ -46,10 +46,10 @@ class SampledVariable:
 
     def domain_object_to_sample(self, *, domain_object: Any) -> Any:
         """
-        :param domain_object: An object the variable, whose domain holds the hashes of
-            objects, stands for.
+        :param domain_object: An object the variable, whose domain holds objects or the
+            hashes of objects, stands for.
         :return: What a sample holds for the object.
-        :raises ValueOutsideVariableDomain: If the hash of the object is outside the
+        :raises ValueOutsideVariableDomain: If neither the object nor its hash is in the
             domain of the variable.
         """
         return self._single_position(
@@ -57,7 +57,7 @@ class SampledVariable:
             positions=[
                 index
                 for element, index in self.variable.domain.element_indices.items()
-                if element == hash(domain_object)
+                if element in (domain_object, hash(domain_object))
             ],
         )
 
