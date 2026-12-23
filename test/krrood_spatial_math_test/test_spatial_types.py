@@ -17,6 +17,7 @@ from krrood.symbolic_math.exceptions import (
 )
 from krrood_spatial_math.exceptions import (
     FramesOnDifferentPlanesError,
+    InsufficientVectorsError,
     ReferenceFrameMismatchError,
     SpatialTypesError,
 )
@@ -298,6 +299,31 @@ class TestRotationMatrix:
         assert np.allclose(
             RotationMatrix.from_vectors(x=x_unit, y=y_unit, z=z_unit), R_ref
         )
+
+    def test_vectors_a_rotation_is_made_from_keep_their_lengths(self):
+        """
+        Only the axes of the rotation have length one, not the vectors that were given.
+        """
+        x = Vector3Dimensional(2, 0, 0)
+        y = Vector3Dimensional(0, 3, 0)
+        z = Vector3Dimensional(0, 0, 4)
+
+        rotation = RotationMatrix.from_vectors(x=x, y=y, z=z)
+
+        np.testing.assert_allclose(rotation.to_np(), np.eye(4))
+        assert [float(vector.norm()) for vector in (x, y, z)] == [2, 3, 4]
+
+    def test_direction_of_the_x_axis_keeps_its_length(self):
+        direction = Vector3Dimensional(2, 0, 0)
+
+        RotationMatrix.from_x_axis(x_vector=direction)
+
+        assert float(direction.norm()) == 2
+
+    @pytest.mark.parametrize("axis_name", ["x", "y", "z"])
+    def test_one_vector_is_not_enough_for_a_rotation(self, *, axis_name):
+        with pytest.raises(InsufficientVectorsError):
+            RotationMatrix.from_vectors(**{axis_name: Vector3Dimensional.X()})
 
     @pytest.mark.parametrize(
         "direction",
