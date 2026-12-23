@@ -587,21 +587,25 @@ class BulletCollisionDetector(CollisionDetector):
     def check_collisions(
         self, *, collision_matrix: CollisionMatrix
     ) -> CollisionCheckingResult:
-
-        query = self.prepare_bullet_query(collision_matrix=collision_matrix)
-        result: list[bullet.Collision] = self.kineverse_world.get_closest_prepared(
-            query
-        )
-        return CollisionCheckingResult(
-            contacts=[
-                ClosestPoints(
-                    body_a=self._body_of_object[collision.obj_a.name],
-                    body_b=self._body_of_object[collision.obj_b.name],
-                    distance=collision.contact_distance,
-                    root_P_point_on_body_a=collision.map_P_pa,
-                    root_P_point_on_body_b=collision.map_P_pb,
-                    root_V_contact_normal_from_b_to_a=collision.world_V_n,
-                )
-                for collision in result
-            ]
-        )
+        """
+        Overrides :meth:`CollisionDetector.check_collisions`: a check started while
+        another thread changes the world's model waits until the change is done.
+        """
+        with self._world._world_lock:
+            query = self.prepare_bullet_query(collision_matrix=collision_matrix)
+            result: list[bullet.Collision] = self.kineverse_world.get_closest_prepared(
+                query
+            )
+            return CollisionCheckingResult(
+                contacts=[
+                    ClosestPoints(
+                        body_a=self._body_of_object[collision.obj_a.name],
+                        body_b=self._body_of_object[collision.obj_b.name],
+                        distance=collision.contact_distance,
+                        root_P_point_on_body_a=collision.map_P_pa,
+                        root_P_point_on_body_b=collision.map_P_pb,
+                        root_V_contact_normal_from_b_to_a=collision.world_V_n,
+                    )
+                    for collision in result
+                ]
+            )
