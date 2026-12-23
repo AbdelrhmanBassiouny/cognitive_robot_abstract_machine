@@ -46,6 +46,7 @@ from krrood.ormatic.utils import drop_database
 from krrood.patterns.role import Role
 from krrood.symbol_graph.symbol_graph import SymbolGraph
 from krrood.utils import recursive_subclasses
+from .class_diagram_reuse import SymbolGraphPerTest
 from .dataset import (
     example_classes,
     semantic_world_like_classes,
@@ -243,16 +244,19 @@ def doors_and_drawers_world() -> World:
     return world
 
 
+@pytest.fixture(scope="session")
+def symbol_graph_per_test() -> SymbolGraphPerTest:
+    # Scoping to the same packages as generate_sqlalchemy_interface keeps Symbol
+    # subclasses that collection imported from other packages out of the class diagram,
+    # so they cannot corrupt the type resolution of the tests.
+    return SymbolGraphPerTest(packages=["krrood", "test.krrood"])
+
+
 @pytest.fixture(autouse=True)
-def cleanup_after_test():
-    # Rebuild a clean, package-scoped symbol graph before each test. Scoping to the same
-    # packages as generate_sqlalchemy_interface keeps Symbol subclasses imported from other
-    # packages (e.g. coraplex / semantic_digital_twin pulled in during collection) out of the
-    # class diagram, so they cannot leak in and corrupt type resolution for later tests.
-    SymbolGraph.clear()
-    SymbolGraph(packages=["krrood", "test.krrood"])
+def cleanup_after_test(symbol_graph_per_test):
+    symbol_graph_per_test.start()
     yield
-    SymbolGraph().clear()
+    SymbolGraph.clear_instance()
 
 
 @pytest.fixture(scope="session", autouse=True)
