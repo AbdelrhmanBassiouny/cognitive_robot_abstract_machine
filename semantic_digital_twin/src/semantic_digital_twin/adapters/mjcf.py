@@ -5,6 +5,7 @@ Parsing of MuJoCo MJCF files into a world.
 from __future__ import annotations
 
 import logging
+import math
 import os
 import tempfile
 from dataclasses import dataclass, field
@@ -113,7 +114,9 @@ class JointCoupling:
         """
         :return: Whether both joints always have the same position.
         """
-        return self.multiplier == 1 and self.offset == 0
+        return math.isclose(self.multiplier, 1) and math.isclose(
+            self.offset, 0, abs_tol=1e-9
+        )
 
     def compose(self, *, next_coupling: JointCoupling) -> JointCoupling:
         """
@@ -174,7 +177,8 @@ class MJCFParser(WorldModelParser):
     """
     The coupling of every joint that follows another one, by the name of the joint.
 
-    The joint it follows never follows a joint itself.
+    The joint it follows never follows a joint itself. An actuator drives it if one
+    drives any joint of the group that moves together.
     """
 
     def __post_init__(self) -> None:
@@ -262,7 +266,6 @@ class MJCFParser(WorldModelParser):
         self._couple_mimic_joints()
         with self.world.modify_world():
             self.parse_equalities()
-            self._release_actuated_joints()
             self.parse_tendons()
 
             root = Body(name=PrefixedName(name=worldbody.name))
@@ -918,23 +921,55 @@ class MJCFParser(WorldModelParser):
 
     def _couple_joint(self, *, joint_name: str, coupling: JointCoupling) -> None:
         """
-        Let a joint, and with it every joint it is coupled to already, follow another
-        joint.
+        Let two joints, and with them every joint either is coupled to already, move
+        together. They follow the joint an actuator drives, so its control stays the
+        position of the joint it names, or else the joint that is followed.
 
-        :param joint_name: The name of the joint.
+        :param joint_name: The name of the joint that follows.
         :param coupling: How it follows a joint it is not coupled to yet.
         """
         own_coupling = self._independent_coupling(joint_name=joint_name)
-        self._couple_independent_joint(
-            joint_name=own_coupling.mimicked_joint_name,
-            coupling=own_coupling.invert(joint_name=joint_name)
+        leader_name = own_coupling.mimicked_joint_name
+        leader_coupling = (
+            own_coupling.invert(joint_name=joint_name)
             .compose(next_coupling=coupling)
             .compose(
                 next_coupling=self._independent_coupling(
                     joint_name=coupling.mimicked_joint_name
                 )
-            ),
+            )
         )
+        next_leader_name = leader_coupling.mimicked_joint_name
+        if (
+            leader_name not in self._actuated_joint_names
+            or leader_coupling.is_one_to_one
+            and next_leader_name in self._actuated_joint_names
+        ):
+            self._couple_independent_joint(
+                joint_name=leader_name, coupling=leader_coupling
+            )
+        elif next_leader_name not in self._actuated_joint_names:
+            self._couple_independent_joint(
+                joint_name=next_leader_name,
+                coupling=leader_coupling.invert(joint_name=leader_name),
+            )
+        else:
+            logger.warning(
+                f"Joint {joint_name} does not follow joint "
+                f"{coupling.mimicked_joint_name}, because actuators drive both "
+                f"{leader_name} and {next_leader_name}, which they move with."
+            )
+
+    @cached_property
+    def _actuated_joint_names(self) -> set[str]:
+        """
+        The names of the joints that an actuator of the scene drives directly.
+        """
+        return {
+            mujoco_actuator.target
+            for mujoco_actuator in self.spec.actuators
+            if mujoco_actuator.trntype == mujoco.mjtTrn.mjTRN_JOINT
+        }
 
     def _couple_independent_joint(
         self, *, joint_name: str, coupling: JointCoupling
@@ -952,36 +987,6 @@ class MJCFParser(WorldModelParser):
             if follower_coupling.mimicked_joint_name == joint_name
         }
         self._joint_couplings[joint_name] = coupling
-
-    def _release_actuated_joints(self) -> None:
-        """
-        Let no joint an actuator drives follow another joint, so the actuator's control
-        stays the position of the joint it names: the joints it is coupled to follow it
-        instead. Of two actuated joints that always have the same position, the later
-        one keeps following.
-        """
-        actuated_joints = set()
-        for mujoco_actuator in self.spec.actuators:
-            if mujoco_actuator.trntype != mujoco.mjtTrn.mjTRN_JOINT:
-                continue
-            joint_name = mujoco_actuator.target
-            coupling = self._independent_coupling(joint_name=joint_name)
-            leader_name = coupling.mimicked_joint_name
-            if leader_name in actuated_joints and coupling.is_one_to_one:
-                continue
-            actuated_joints.add(joint_name)
-            if leader_name == joint_name:
-                continue
-            del self._joint_couplings[joint_name]
-            if leader_name in actuated_joints:
-                logger.warning(
-                    f"Joints {joint_name} and {leader_name} are coupled, but both are "
-                    f"actuated. They move independently."
-                )
-                continue
-            self._couple_independent_joint(
-                joint_name=leader_name, coupling=coupling.invert(joint_name=joint_name)
-            )
 
     def parse_actuator(self, *, mujoco_actuator: mujoco.MjsActuator) -> None:
         """

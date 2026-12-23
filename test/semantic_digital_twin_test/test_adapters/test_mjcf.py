@@ -909,3 +909,32 @@ def test_joints_with_the_same_position_move_with_the_one_that_is_servoed():
         "servoed_leader_joint": "servoed_leader_joint",
         "follower_of_servoed_leader_joint": "servoed_leader_joint",
     }
+
+
+def test_joints_stay_coupled_to_the_servoed_joint_they_follow():
+    """
+    Only the equality between two servoed joints is dropped, not those of the joints
+    that follow either of them.
+    """
+    world = MJCFParser(
+        file_path=os.path.join(DATASET_DIR, "several_servos_in_a_chain_scene.xml")
+    ).create_world()
+
+    for joint_name, position in (
+        ("left_joint", 0.3),
+        ("right_joint", 0.5),
+        ("first_geared_joint", 0.98),
+    ):
+        world.get_connection_by_name(name=joint_name).position = position
+
+    assert _positions_along_x(world) == pytest.approx(
+        {
+            "left": 0.3,
+            "right": 0.5,
+            "idle_tip": 0.1 + 0.5,
+            "servoed_tip": 0.5,
+            "idle_leader": 0.98 / 49,
+            "first_geared": 0.98,
+            "second_geared": 0.98,
+        }
+    )
