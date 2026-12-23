@@ -122,27 +122,28 @@ class UnsupportedQueryTypeError(EQLTranslationError, TypeError):
 @dataclass(kw_only=True)
 class UnsupportedNestedQueryError(EQLTranslationError, TypeError):
     """
-    Raised when a query selected by another query, such as the query of a match wrapped
-    in ``entity()``, states a modifier its translation would lose.
+    Raised when a query used in another query, such as the query of a match wrapped in
+    ``entity()``, states something its translation would lose.
     """
 
     query: Entity
     """
-    The selected query whose modifiers cannot be translated.
+    The inner query that cannot be translated as a part of the other one.
     """
 
     def error_message(self) -> str:
         return (
-            f"The selected query {self.query} states a limit, an order, a grouping, "
-            f"a having clause, distinct results or a quantifier other than an()."
+            f"The inner query {self.query} states a limit, an order, a grouping, a "
+            f"having clause, distinct results or a quantifier other than an(), or it "
+            f"has conditions although only an attribute of it is read."
         )
 
     def suggest_correction(self) -> str:
         """
-        Overrides :meth:`EQLTranslationError.suggest_correction` to move the modifiers
+        Overrides :meth:`EQLTranslationError.suggest_correction` to move the statements
         to the outer query.
         """
-        return "State these modifiers on the outer query instead of the selected one."
+        return "State these on the outer query instead of the inner one."
 
 
 @dataclass(kw_only=True)
@@ -318,70 +319,6 @@ class EmptyAttributeChainError(AttributeResolutionError):
         return (
             f"Attribute chain on {self.dao_class.__name__} produced no resolvable "
             f"attributes (names: {self.attribute_names})."
-        )
-
-
-@dataclass(kw_only=True)
-class VariableTypeExtractor:
-    """
-    Extracts underlying Variable and its python type from a leaf-like node.
-    """
-
-    def extract(self, *, node: Any) -> tuple[Variable | None, type | None]:
-        """
-        Extract variable and type from a node.
-
-        :param node: The node to extract from
-        :return: Tuple of (variable, type)
-        """
-        if isinstance(node, Variable):
-            return node, node._type_
-
-        if hasattr(node, "_var_"):
-            var = node._var_
-            if isinstance(var, Variable):
-                return var, var._type_
-
-        node_type = node._type_
-        return None, node_type
-
-
-@dataclass(kw_only=True)
-class AttributeChainResolver:
-    """
-    Resolves attribute chains for EQL Attribute expressions.
-    """
-
-    def extract_leaf_variable(self, *, attribute: Attribute) -> Any:
-        """
-        Extract the leaf variable from an attribute chain.
-
-        :param attribute: The attribute to extract from
-        :return: The leaf variable or node
-        """
-        extractor = VariableTypeExtractor()
-        node = attribute
-        while isinstance(node, Attribute):
-            node = node._child_
-        var, _ = extractor.extract(node=node)
-        return var or node
-
-    def extract_base_dao(self, *, attribute: Attribute) -> type | None:
-        """
-        Extract the base DAO class from an attribute chain.
-
-        :param attribute: The attribute to extract from
-        :return: The DAO class or None
-        """
-        extractor = VariableTypeExtractor()
-        node = attribute
-        while isinstance(node, Attribute):
-            node = node._child_
-        _, node_type = extractor.extract(node=node)
-        return (
-            get_mapping_data_access_object_class(node_type)
-            if node_type is not None
-            else None
         )
 
 
@@ -737,7 +674,7 @@ class EQLTranslator:
                 self.sql_query = self.sql_query.join(
                     StoredObjectDAO,
                     StoredObjectDAO.database_id == selected_dao.database_id,
-                ).with_only_columns(StoredObjectDAO, maintain_column_froms=True)
+                ).with_only_columns(StoredObjectDAO)
             return
         self._apply_clauses()
 
@@ -750,7 +687,22 @@ class EQLTranslator:
         :raises UnsupportedNestedQueryError: When *query* states a modifier besides its
             conditions.
         """
-        if (
+        if self._states_modifiers(query=query):
+            raise UnsupportedNestedQueryError(query=query)
+        selected_query_translator = EQLTranslator(
+            eql_query=query, session=self.session, join_manager=self.join_manager
+        )
+        selected_query_translator.translate()
+        self.sql_query = selected_query_translator.sql_query
+        self._read_variables(variables=self._variables)
+
+    @staticmethod
+    def _states_modifiers(*, query: Entity) -> bool:
+        """
+        :param query: A query used in another one.
+        :return: Whether it states anything besides its selection and its conditions.
+        """
+        return bool(
             query._limit_ is not None
             or query._ordered_by_builder_ is not None
             or query._grouped_by_builder_ is not None
@@ -760,14 +712,7 @@ class EQLTranslator:
                 query._quantifier_builder_ is not None
                 and not issubclass(query._quantifier_builder_.type, An)
             )
-        ):
-            raise UnsupportedNestedQueryError(query=query)
-        selected_query_translator = EQLTranslator(
-            eql_query=query, session=self.session, join_manager=self.join_manager
         )
-        selected_query_translator.translate()
-        self.sql_query = selected_query_translator.sql_query
-        self._read_variables(variables=self._variables)
 
     def _translate_entity_from_attribute(self, *, attribute: Attribute) -> None:
         """
@@ -807,9 +752,7 @@ class EQLTranslator:
             )
             current_dao = alias or relationship.entity.class_
 
-        self.sql_query = self.sql_query.with_only_columns(
-            current_dao, maintain_column_froms=True
-        )
+        self.sql_query = self.sql_query.with_only_columns(current_dao)
 
     def _select_from_variables(
         self, *, variables: Sequence[SymbolicExpression]
@@ -821,8 +764,10 @@ class EQLTranslator:
         :param variables: The variables, each of which gets a table of its own.
         """
         self.sql_query = select()
-        for equality in self._joinable_equalities[:1]:
-            first_variable, _ = self._compared_variables(comparison=equality)
+        if self._joinable_equalities:
+            first_variable, _ = self._compared_variables(
+                comparison=self._joinable_equalities[0]
+            )
             self._read_table(variable=first_variable)
         self._read_variables(variables=[*self._variables, *variables])
         self.sql_query = self.sql_query.with_only_columns(
@@ -830,7 +775,6 @@ class EQLTranslator:
                 self.join_manager.tables_by_variable[variable._id_]
                 for variable in variables
             ),
-            maintain_column_froms=True,
         )
 
     def _translate_set_of(self) -> None:
@@ -873,9 +817,7 @@ class EQLTranslator:
             columns = [
                 self._translate_comparator_operand(operand=var) for var in selected
             ]
-            self.sql_query = self.sql_query.with_only_columns(
-                *columns, maintain_column_froms=True
-            )
+            self.sql_query = self.sql_query.with_only_columns(*columns)
             self._read_variables(variables=self._variables)
 
         self._apply_clauses()
@@ -885,13 +827,23 @@ class EQLTranslator:
         :param operand: A variable, or a chain of attributes of one.
         :return: The variable, which is the selected one where the chain starts at a
             query that selects a variable.
+        :raises UnsupportedNestedQueryError: When such a query states more than its
+            selection, and is not the selected one, whose conditions are translated.
         """
-        root = operand
-        while isinstance(root, Attribute):
-            root = root._child_
-        if isinstance(root, Entity) and isinstance(root.selected_variable, Variable):
-            return root.selected_variable
-        return root
+        root = operand._chain_root_ if isinstance(operand, Attribute) else operand
+        if not isinstance(root, Entity) or not isinstance(
+            root.selected_variable, Variable
+        ):
+            return root
+        is_selected = any(
+            root._id_ == selected._id_
+            for selected in self.eql_query._selected_variables_
+        )
+        if not is_selected and (
+            root._where_expression_ is not None or self._states_modifiers(query=root)
+        ):
+            raise UnsupportedNestedQueryError(query=root)
+        return root.selected_variable
 
     def _stored_root_variable(
         self, *, operand: SymbolicExpression
@@ -1122,19 +1074,23 @@ class EQLTranslator:
         """
         Apply WHERE, GROUP BY, HAVING, ORDER BY and LIMIT to the SQL query.
         """
-        if self.eql_query._where_expression_ is not None:
-            conditions = self.translate_query(query=self.eql_query._where_expression_)
-            if conditions is not None:
-                self.sql_query = self.sql_query.where(conditions)
+        where = self.eql_query._where_expression_
+        for conjunct in [] if where is None else where.conjuncts:
+            if any(
+                conjunct is equality for equality in self.equalities_expressed_by_joins
+            ):
+                continue
+            condition = self.translate_query(query=conjunct)
+            if condition is not None:
+                self.sql_query = self.sql_query.where(condition)
 
         if self.eql_query._grouped_by_builder_ is not None:
-            columns = [
-                self.translate_attribute(query=var)
-                for var in self.eql_query._grouped_by_builder_.variables_to_group_by
-                if isinstance(var, Attribute)
-            ]
-            if columns:
-                self.sql_query = self.sql_query.group_by(*columns)
+            self.sql_query = self.sql_query.group_by(
+                *(
+                    self._translate_comparator_operand(operand=variable)
+                    for variable in self.eql_query._grouped_by_builder_.variables_to_group_by
+                )
+            )
 
         if self.eql_query._having_builder_ is not None:
             having = self.translate_query(
@@ -1231,7 +1187,6 @@ class EQLTranslator:
             selected_entity.database_id.label(StoredObjectColumn.DATABASE_ID),
             selected_entity.polymorphic_type.label(StoredObjectColumn.POLYMORPHIC_TYPE),
             *ordering_columns,
-            maintain_column_froms=True,
         )
 
     def _build_loader_options_of_selected_classes(self) -> tuple[Any, ...]:
@@ -1364,7 +1319,7 @@ class EQLTranslator:
         Translate an eql.AND query into an sql.AND.
 
         :param query: EQL query
-        :return: SQL expression or None if all parts are handled via JOINs.
+        :return: SQL expression or None if no part is translated.
         """
         parts = self._collect_logical_parts(query=query)
         return self._combine_logical_parts(parts=parts, combiner=and_)
@@ -1374,7 +1329,7 @@ class EQLTranslator:
         Translate an eql.OR query into an sql.OR.
 
         :param query: EQL query
-        :return: SQL expression or None if all parts are handled via JOINs.
+        :return: SQL expression or None if no part is translated.
         """
         parts = self._collect_logical_parts(query=query)
         return self._combine_logical_parts(parts=parts, combiner=or_)
@@ -1418,16 +1373,13 @@ class EQLTranslator:
             return parts[0]
         return combiner(*parts)
 
-    def translate_comparator(self, *, query: Comparator) -> Any | None:
+    def translate_comparator(self, *, query: Comparator) -> Any:
         """
         Translate an eql.Comparator query into a SQLAlchemy expression.
 
         :param query: The comparator query
-        :return: SQLAlchemy expression or None if handled via JOIN
+        :return: SQLAlchemy expression
         """
-        if any(query is equality for equality in self.equalities_expressed_by_joins):
-            return None
-
         left = self._translate_comparator_operand(operand=query.left)
         right = self._translate_comparator_operand(operand=query.right)
 
@@ -1518,7 +1470,14 @@ class EQLTranslator:
         :param right: Right operand (translated)
         :param operator_name: Name of the operator
         :return: SQLAlchemy expression
+        :raises UnsupportedQueryTypeError: When the query searches for a stored object
+            in a collection.
         """
+        if self._stored_root_variable(operand=query.right) is not None and self._is_key(
+            operand=query.right
+        ):
+            raise UnsupportedQueryTypeError(query=query)
+
         is_negated = operator_name == "not_contains"
 
         if (
@@ -1760,8 +1719,6 @@ class EQLTranslator:
 
         # Resolve target DAO class and create a dedicated alias for this path
         target_dao = relationship.entity.class_
-        from sqlalchemy.orm import aliased
-
         aliased_target = aliased(target_dao, flat=True)
 
         # Relationship attribute on the source class, e.g., PoseDAO.position
@@ -1795,8 +1752,16 @@ class EQLTranslator:
         existential_variable = exists_node.variable
         condition = exists_node.condition
         dao_class = self._require_dao_class(domain_type=existential_variable._type_)
+        tables = self.join_manager.tables_by_variable
+        table_outside = tables.get(existential_variable._id_)
+        table = table_outside or self.join_manager.assign_table(
+            variable=existential_variable, dao_class=dao_class
+        )
         sub_where = self._translate_exists_condition(condition=condition)
-        sub_query = select(literal(1)).select_from(dao_class)
+        if table_outside is None:
+            # The table can be read in the subquery only.
+            del tables[existential_variable._id_]
+        sub_query = select(literal(1)).select_from(table)
         if sub_where is not None:
             sub_query = sub_query.where(sub_where)
         return sqlalchemy_exists(sub_query)

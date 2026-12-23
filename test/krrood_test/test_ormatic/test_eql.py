@@ -20,6 +20,7 @@ from ..dataset.example_classes import KRROODPosition, KRROODPose, NestedAction
 from ..dataset.semantic_world_like_classes import (
     World,
     Body,
+    Cabinet,
     FixedConnection,
     PrismaticConnection,
     Handle,
@@ -2032,6 +2033,104 @@ def test_selected_attributes_of_unrelated_variables(session, stored_cabinet):
         ("handle 1", "container 2"),
         ("handle 2", "container 2"),
     ]
+
+
+def test_selected_relationship_of_a_compared_variable(session, stored_cabinet):
+    """
+    The selected objects belong to the variable they are read from, also where that
+    variable is joined to another one of the same class.
+    """
+    drawer, other_drawer = stored_cabinet.drawer(), stored_cabinet.drawer()
+    query = an(
+        entity(drawer.handle).where(
+            other_drawer.container == drawer.container, drawer.handle.name > "handle 0"
+        )
+    )
+
+    stored_handles = eql_to_sql(query, session).evaluate()
+
+    for handles in (stored_handles, query.evaluate()):
+        assert sorted(handle.name for handle in handles) == ["handle 1", "handle 2"]
+
+
+def test_grouping_by_a_variable_counts_for_each_of_its_objects(session, stored_cabinet):
+    """
+    A query grouped by a variable has one row for each of its objects.
+    """
+    drawer, connection = stored_cabinet.drawer(), stored_cabinet.fixed_connection()
+    query = an(
+        set_of(drawer, count(connection))
+        .where(drawer.handle == connection.child)
+        .grouped_by(drawer)
+    )
+
+    stored_rows = eql_to_sql(query, session).evaluate()
+
+    for rows in (stored_rows, query.evaluate()):
+        assert [list(row.values())[1] for row in rows] == [1, 1]
+
+
+def test_comparison_that_is_required_and_an_alternative(session, stored_cabinet):
+    """
+    A comparison that is stated twice, once as an alternative, decides the alternative.
+    """
+    drawer, connection = stored_cabinet.drawer(), stored_cabinet.fixed_connection()
+    is_connected = drawer.handle == connection.child
+    query = an(
+        entity(drawer).where(
+            is_connected, or_(is_connected, drawer.handle.name == "handle 0")
+        )
+    )
+
+    stored_drawers = eql_to_sql(query, session).evaluate()
+
+    for drawers in (stored_drawers, query.evaluate()):
+        assert sorted(drawer.handle.name for drawer in drawers) == [
+            "handle 0",
+            "handle 1",
+        ]
+
+
+def test_exists_over_the_class_of_the_selected_variable(session, stored_cabinet):
+    """
+    The variable of an ``exists`` stands for other objects than the selected one.
+    """
+    container, other_container = stored_cabinet.container(), stored_cabinet.container()
+    query = an(
+        entity(container).where(
+            exists(other_container, other_container.name < container.name)
+        )
+    )
+
+    stored_containers = eql_to_sql(query, session).evaluate()
+
+    for containers in (stored_containers, query.evaluate()):
+        assert sorted(container.name for container in containers) == [
+            "container 1",
+            "container 2",
+        ]
+
+
+def test_attribute_of_a_query_with_conditions_is_rejected(session, stored_cabinet):
+    """
+    The conditions of a query of which only an attribute is read are not dropped.
+    """
+    drawer = stored_cabinet.drawer()
+    last_drawer = an(entity(drawer).where(drawer.handle.name == "handle 2"))
+
+    with pytest.raises(UnsupportedNestedQueryError):
+        eql_to_sql(an(entity(last_drawer.handle)), session)
+
+
+def test_search_for_a_variable_in_a_collection_is_rejected(session, stored_cabinet):
+    """
+    A stored object cannot be searched for in a collection of stored objects.
+    """
+    drawer, cabinet = stored_cabinet.drawer(), variable(Cabinet, domain=[])
+    query = an(entity(drawer).where(contains(cabinet.drawers, drawer)))
+
+    with pytest.raises(UnsupportedQueryTypeError):
+        eql_to_sql(query, session)
 
 
 def test_comparison_of_the_selected_variable_or_a_value(session, stored_cabinet):
