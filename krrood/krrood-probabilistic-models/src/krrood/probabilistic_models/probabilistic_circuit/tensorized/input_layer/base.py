@@ -708,15 +708,22 @@ class AbstractContinuousLayer(UnivariateInputLayer, ABC):
             self.number_of_nodes, dtype=self.floating_point_type, device=self.device
         )
         for simple_interval in interval.simple_sets:
-            values = self.cumulative_distribution_of_nodes_from_column(
-                values=self.namespace.asarray(
+            result = result + self.probability_between(
+                bounds=self.namespace.asarray(
                     [simple_interval.lower, simple_interval.upper],
                     dtype=self.floating_point_type,
                     device=self.device,
                 )
             )
-            result = result + (values[1] - values[0])
         return result
+
+    def probability_between(self, *, bounds: SampleColumn) -> NodeValues:
+        """
+        :param bounds: The lower and the upper bound of an interval, shape (2,).
+        :return: The probability of the interval under every node.
+        """
+        cumulative = self.cumulative_distribution_of_nodes_from_column(values=bounds)
+        return cumulative[1] - cumulative[0]
 
     @memoized
     def cumulative_distribution_of_nodes(

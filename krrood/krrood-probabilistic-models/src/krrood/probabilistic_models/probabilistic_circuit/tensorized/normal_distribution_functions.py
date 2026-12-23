@@ -101,6 +101,34 @@ class NormalDistributionFunctions(Generic[ArrayType], SubClassSafeGeneric, ABC):
         """
         return self.standard_cumulative_distribution(values=(values - location) / scale)
 
+    def probability_between(
+        self,
+        *,
+        lower: ArrayType,
+        upper: ArrayType,
+        location: ArrayType,
+        scale: ArrayType,
+    ) -> ArrayType:
+        """
+        :param lower: The lower bounds.
+        :param upper: The upper bounds.
+        :param location: The mean of the normal distribution.
+        :param scale: The standard deviation of the normal distribution.
+        :return: The probability of a value between the bounds, precise far below and
+            far above the mean.
+        """
+        # above the mean the cumulative distribution rounds to one, so an interval there
+        # is mirrored to below the mean, where it has the same probability
+        side = self.namespace.where(lower > location, -1.0, 1.0)
+        return side * (
+            self.cumulative_distribution(
+                values=side * (upper - location), location=0.0, scale=scale
+            )
+            - self.cumulative_distribution(
+                values=side * (lower - location), location=0.0, scale=scale
+            )
+        )
+
     def log_density(
         self, *, values: ArrayType, location: ArrayType, scale: ArrayType
     ) -> ArrayType:
