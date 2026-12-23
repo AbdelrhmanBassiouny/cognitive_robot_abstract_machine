@@ -183,14 +183,27 @@ class StructuredArraySerializationError(ArrayElementTypeSerializationError):
 
 
 @dataclass(kw_only=True)
-class PydanticNotInstalled(DataclassException, ModuleNotFoundError):
+class SubclassInstanceNotSerializableError(JSONSerializationError):
     """
-    Raised when :mod:`krrood.adapters.validated_dataclass` is imported while pydantic is
-    not installed.
+    Raised when a field holds an instance of a subclass of the class it is typed with,
+    and writing it would lose which class it is.
+    """
+
+    declared_class: type
+    """
+    The class the field is typed with.
+    """
+
+    instance_class: type
+    """
+    The class of the instance the field holds.
     """
 
     def error_message(self) -> str:
-        return "Validated dataclasses need pydantic, which is not installed."
+        return (
+            f"A field typed '{self.declared_class.__name__}' holds an instance of its "
+            f"subclass '{self.instance_class.__name__}', whose class the JSON would lose."
+        )
 
     def suggest_correction(self) -> str:
-        return 'Install it with `pip install "krrood[validation]"`.'
+        return f"Type the field with '{self.instance_class.__name__}' as well."

@@ -36,7 +36,8 @@ The graph visualizers need the `visualization` extra:
 pip install "krrood[visualization]"
 ```
 
-`ValidatedDataclass`, which checks the JSON it is read from, needs the `validation` extra:
+`ValidatedDataclass`, which checks the JSON it is read from, needs pydantic 2.9 or newer, which the
+`validation` extra makes sure of:
 ```bash
 pip install "krrood[validation]"
 ```

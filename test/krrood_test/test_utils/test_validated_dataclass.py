@@ -6,19 +6,26 @@ JSON.
 from __future__ import annotations
 
 import dataclasses
-import importlib
-import sys
 
 import pytest
 from pydantic import ValidationError
+from pydantic_core import PydanticSerializationError
 
-import krrood.adapters.validated_dataclass
-from krrood.adapters.exceptions import PydanticNotInstalled
+from krrood.adapters.exceptions import SubclassInstanceNotSerializableError
 from krrood.adapters.json_serializer import from_json, to_json
+from krrood.adapters.validated_dataclass import ValidatedDataclass
+from ..dataset.referenced_objects import (
+    ReaderOwnedElement,
+    ReaderOwnedElementReferenceWriter,
+    ReaderOwnedElementTracker,
+)
 from ..dataset.validated_dataclasses import (
     LabelledMeasurement,
+    LabelledOrPlainMeasurement,
     Measurement,
+    MeasurementOrRemark,
     MeasurementSeries,
+    ValidatedElementHolder,
 )
 
 # %% subclasses are validated dataclasses without a decorator
@@ -73,15 +80,64 @@ def test_error_names_the_place_of_a_wrong_or_missing_value(
     assert [error["loc"] for error in raised.value.errors()] == [("values", 0, "value")]
 
 
-# %% without pydantic
+# %% nested instances of a subclass
 
 
-def test_importing_without_pydantic_names_what_to_install(
-    monkeypatch: pytest.MonkeyPatch,
+@pytest.mark.parametrize(
+    "holder",
+    [
+        MeasurementSeries(values=[LabelledMeasurement(value=1.0, label="length")]),
+        MeasurementOrRemark(noted=LabelledMeasurement(value=1.0, label="length")),
+    ],
+)
+def test_subclass_instance_in_a_field_of_its_base_is_not_written(
+    holder: ValidatedDataclass,
 ) -> None:
-    module_name = krrood.adapters.validated_dataclass.__name__
-    monkeypatch.delitem(sys.modules, module_name)
-    monkeypatch.setitem(sys.modules, "pydantic", None)
+    error = SubclassInstanceNotSerializableError(
+        declared_class=Measurement, instance_class=LabelledMeasurement
+    )
+    with pytest.raises(PydanticSerializationError) as raised:
+        to_json(holder)
 
-    with pytest.raises(PydanticNotInstalled):
-        importlib.import_module(module_name)
+    assert str(error) in str(raised.value)
+
+
+def test_subclass_named_by_its_field_survives_a_round_trip() -> None:
+    holder = LabelledOrPlainMeasurement(
+        measurement=LabelledMeasurement(value=1.0, label="length")
+    )
+    assert from_json(to_json(holder)) == holder
+
+
+# %% nested objects with a serialization of their own
+
+
+def test_nested_object_is_written_and_read_by_its_own_serialization() -> None:
+    element = ReaderOwnedElement(key="cup")
+    holder = ValidatedElementHolder(elements=[element])
+
+    data = to_json(holder)
+
+    assert data["elements"] == [to_json(element)]
+    assert from_json(data) == holder
+
+
+def test_nested_serialization_receives_the_keyword_arguments() -> None:
+    element = ReaderOwnedElement(key="cup")
+    tracker = ReaderOwnedElementTracker()
+    tracker.add(key=element.key, tracked_object=element)
+    reference_writer = ReaderOwnedElementReferenceWriter()
+
+    data = to_json(
+        ValidatedElementHolder(elements=[element]), **reference_writer.create_kwargs()
+    )
+
+    assert data["elements"] == [reference_writer.write_reference(obj=element)]
+    assert from_json(data, **tracker.create_kwargs()).elements[0] is element
+
+
+def test_value_no_serialization_wrote_is_rejected_with_its_place() -> None:
+    with pytest.raises(ValidationError) as raised:
+        ValidatedElementHolder._from_json(data={"elements": ["cup"]})
+
+    assert [error["loc"] for error in raised.value.errors()] == [("elements", 0)]

@@ -48,6 +48,9 @@ JSON_RETURN_TYPE = Union[
     JSON_DICT_TYPE, list[Any], *LeafKind.JSON_SCALAR.value
 ]  # Commonly referred JSON types
 if TYPE_CHECKING:
+    from pydantic import GetCoreSchemaHandler, ValidationInfo, SerializationInfo
+    from pydantic_core import CoreSchema
+
     JSONData: TypeAlias = JSON_RETURN_TYPE
 else:
 
@@ -219,6 +222,38 @@ class SubclassJSONSerializer:
 
         return external_json_deserializer.from_json(
             data=data, clazz=target_cls, **kwargs
+        )
+
+    @classmethod
+    def __get_pydantic_core_schema__(
+        cls, source: type, handler: GetCoreSchemaHandler
+    ) -> CoreSchema:
+        """
+        Let a field of a pydantic class hold an instance, converted by :func:`to_json`
+        and :func:`from_json` with the pydantic context as their keyword arguments.
+        """
+        from pydantic_core import core_schema
+
+        def read(value: Any, info: ValidationInfo) -> Any:
+            """
+            Turn JSON into the object it describes.
+            """
+            if isinstance(value, cls):
+                return value
+            return from_json(value, **(info.context or {}))
+
+        def write(value: Self, info: SerializationInfo) -> JSON_RETURN_TYPE:
+            """
+            Turn the held instance into JSON.
+            """
+            return to_json(value, **(info.context or {}))
+
+        return core_schema.with_info_before_validator_function(
+            read,
+            core_schema.is_instance_schema(cls),
+            serialization=core_schema.plain_serializer_function_ser_schema(
+                write, info_arg=True
+            ),
         )
 
     def update_from_json_diff(
