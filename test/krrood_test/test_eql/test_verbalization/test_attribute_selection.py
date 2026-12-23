@@ -16,6 +16,7 @@ from krrood.entity_query_language.factories import (
     set_of,
     the,
     variable,
+    variable_from,
 )
 from krrood.entity_query_language.query.query import Query
 from krrood.entity_query_language.verbalization._example_domain import Mission, Robot
@@ -152,4 +153,13 @@ def test_nested_query_keeps_the_condition(employee: Employee):
     assert verbalize_expression(query) == (
         "Find a Robot whose name is a Text where the salary of an Employee "
         "is greater than 4"
+    )
+
+
+def test_nested_query_states_its_condition_once(employee: Employee):
+    name = variable_from(an(entity(employee.name).where(employee.salary > 4)))
+    query = a(entity(name).where(name == "Ada"))
+    assert verbalize_expression(query) == (
+        "Find a Text where the salary of an Employee is greater than 4 "
+        "such that the Text is 'Ada'"
     )
