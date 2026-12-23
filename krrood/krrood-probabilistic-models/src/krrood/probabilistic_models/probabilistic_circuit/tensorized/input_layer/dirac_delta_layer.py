@@ -161,15 +161,10 @@ class DiracDeltaLayer(AbstractContinuousLayer):
         self, *, order: int, center: float, variable: Variable
     ) -> NodeValues:
         """
-        Like :meth:`~krrood.probabilistic_models.probabilistic_circuit.tensorized.input_
-        layer.ba se.UnivariateInputLayer.moment_of_nodes_own`, in closed form: all the
+        Like :meth:`UnivariateInputLayer.moment_of_nodes_own`, in closed form: all the
         mass of a node lies at its location.
         """
-        if order == 0:
-            return self.namespace.ones_like(self.location)
-        if order == 1:
-            return self.location - center
-        return self.namespace.zeros_like(self.location)
+        return (self.location - center) ** order
 
     def sample_of_nodes(
         self, *, nodes: NodeIndices, variables: SortedSet

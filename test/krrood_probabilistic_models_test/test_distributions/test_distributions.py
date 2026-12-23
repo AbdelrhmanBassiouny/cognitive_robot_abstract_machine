@@ -523,6 +523,18 @@ def test_dirac_delta_moments(dirac_delta, x):
     assert dirac_delta.moment(order=VariableMap({x: 3}), center=expectation)[x] == 0
 
 
+@pytest.mark.parametrize("order", [0, 1, 2, 3])
+def test_dirac_delta_moment_is_the_power_of_the_distance_to_the_center(x, order):
+    location, center = 3.0, 1.0
+    distribution = DiracDeltaDistribution(variable=x, location=location)
+
+    moment = distribution.moment(
+        order=VariableMap({x: order}), center=VariableMap({x: center})
+    )
+
+    assert moment[x] == (location - center) ** order
+
+
 def test_dirac_delta_scaling_multiplies_the_location(x):
     """
     Scaled, a Dirac delta keeps its mass at the scaled location.
