@@ -63,13 +63,14 @@ class JointState(SubclassJSONSerializer):
     def __len__(self):
         return len(self.connections)
 
-    def __hash__(self):
+    def __hash__(self) -> int:
         """
-        Returns the hash of the joint state, which is based on the joint state name.
+        :return: The hash of :attr:`connections` and :attr:`target_values`, in order.
 
-        This allows for proper comparison and storage in sets or dictionaries.
+        .. warning:: A joint state in a set or used as a key is no longer found once one
+            of the two is changed.
         """
-        return hash((self.connections, self.target_values))
+        return hash((tuple(self.connections), tuple(self.target_values)))
 
     def assign_to_robot(self, *, robot: AbstractRobot) -> None:
         """
