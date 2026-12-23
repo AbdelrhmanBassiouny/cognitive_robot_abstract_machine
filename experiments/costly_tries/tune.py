@@ -182,12 +182,14 @@ class TunedTask:
         gentle = tuple(
             label for label in ranked if label != Action(test=Probe.SMALL_LIFT).label
         )
-        return list(
-            dict.fromkeys(
-                TestPlan.alternatives(ranked_tests=gentle)
-                + TestPlan.alternatives(ranked_tests=ranked)
-            )
-        )
+        plans = TestPlan.alternatives(ranked_tests=gentle)
+        plans += TestPlan.alternatives(ranked_tests=ranked)
+        can_have_passed = Source.BUMPED in Source.told(task=self.task)
+        return [
+            plan
+            for plan in dict.fromkeys(plans)
+            if can_have_passed or not plan.repeats_when_nothing_found
+        ]
 
     # %% saving
 

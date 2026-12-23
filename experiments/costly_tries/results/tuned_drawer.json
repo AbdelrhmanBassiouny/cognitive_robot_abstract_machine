@@ -6,12 +6,12 @@
     "try:look_closer+pull_harder+push_first+recalibrate_hand"
    ],
    "by_symptom": {
+    "TOUCHED_ON_THE_WAY": [
+     "try:look_closer+pull_harder+recalibrate_hand"
+    ],
     "DID_NOT_MOVE": [
      "try:push_first+squeeze_harder",
      "try:pull_harder"
-    ],
-    "TOUCHED_ON_THE_WAY": [
-     "try:look_closer+pull_harder+recalibrate_hand"
     ],
     "LOST_GRIP": [
      "try:squeeze_harder"
@@ -39,19 +39,75 @@
     ],
     "closes_itself": []
    },
-   "tests_all_first": false
+   "all_tests": {
+    "CLOSED_ON_NOTHING": {
+     "tests": [
+      "test:compare_cameras",
+      "test:wiggle",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "TOUCHED_ON_THE_WAY": {
+     "tests": [
+      "test:compare_cameras",
+      "test:touch_post",
+      "test:wiggle"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "DID_NOT_MOVE": {
+     "tests": [
+      "test:wiggle",
+      "test:compare_cameras",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "LOST_GRIP": {
+     "tests": [
+      "test:wiggle",
+      "test:compare_cameras",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    }
+   },
+   "worthwhile_tests": {
+    "TOUCHED_ON_THE_WAY": {
+     "tests": [],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "DID_NOT_MOVE": {
+     "tests": [
+      "test:wiggle"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "LOST_GRIP": {
+     "tests": [],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    }
+   }
   },
   "cost30_price0": {
    "fixed": [
     "try:look_closer+pull_harder+push_first+recalibrate_hand"
    ],
    "by_symptom": {
+    "TOUCHED_ON_THE_WAY": [
+     "try:look_closer+pull_harder+recalibrate_hand"
+    ],
     "DID_NOT_MOVE": [
      "try:push_first+squeeze_harder",
      "try:pull_harder"
-    ],
-    "TOUCHED_ON_THE_WAY": [
-     "try:look_closer+pull_harder+recalibrate_hand"
     ],
     "LOST_GRIP": [
      "try:squeeze_harder"
@@ -79,19 +135,75 @@
     ],
     "closes_itself": []
    },
-   "tests_all_first": false
+   "all_tests": {
+    "CLOSED_ON_NOTHING": {
+     "tests": [
+      "test:compare_cameras",
+      "test:wiggle",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "TOUCHED_ON_THE_WAY": {
+     "tests": [
+      "test:compare_cameras",
+      "test:touch_post",
+      "test:wiggle"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "DID_NOT_MOVE": {
+     "tests": [
+      "test:wiggle",
+      "test:compare_cameras",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "LOST_GRIP": {
+     "tests": [
+      "test:wiggle",
+      "test:compare_cameras",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    }
+   },
+   "worthwhile_tests": {
+    "TOUCHED_ON_THE_WAY": {
+     "tests": [],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "DID_NOT_MOVE": {
+     "tests": [
+      "test:wiggle"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "LOST_GRIP": {
+     "tests": [],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    }
+   }
   },
   "cost60_price0": {
    "fixed": [
     "try:look_closer+pull_harder+push_first+recalibrate_hand"
    ],
    "by_symptom": {
+    "TOUCHED_ON_THE_WAY": [
+     "try:look_closer+pull_harder+recalibrate_hand"
+    ],
     "DID_NOT_MOVE": [
      "try:push_first+squeeze_harder",
      "try:pull_harder"
-    ],
-    "TOUCHED_ON_THE_WAY": [
-     "try:look_closer+pull_harder+recalibrate_hand"
     ],
     "LOST_GRIP": [
      "try:squeeze_harder"
@@ -119,19 +231,75 @@
     ],
     "closes_itself": []
    },
-   "tests_all_first": false
+   "all_tests": {
+    "CLOSED_ON_NOTHING": {
+     "tests": [
+      "test:compare_cameras",
+      "test:wiggle",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "TOUCHED_ON_THE_WAY": {
+     "tests": [
+      "test:compare_cameras",
+      "test:touch_post",
+      "test:wiggle"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "DID_NOT_MOVE": {
+     "tests": [
+      "test:wiggle",
+      "test:compare_cameras",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "LOST_GRIP": {
+     "tests": [
+      "test:wiggle",
+      "test:compare_cameras",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    }
+   },
+   "worthwhile_tests": {
+    "TOUCHED_ON_THE_WAY": {
+     "tests": [],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "DID_NOT_MOVE": {
+     "tests": [
+      "test:wiggle"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "LOST_GRIP": {
+     "tests": [],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    }
+   }
   },
   "cost120_price0": {
    "fixed": [
     "try:look_closer+pull_harder+push_first+recalibrate_hand"
    ],
    "by_symptom": {
+    "TOUCHED_ON_THE_WAY": [
+     "try:look_closer+pull_harder+recalibrate_hand"
+    ],
     "DID_NOT_MOVE": [
      "try:push_first+squeeze_harder",
      "try:pull_harder"
-    ],
-    "TOUCHED_ON_THE_WAY": [
-     "try:look_closer+pull_harder+recalibrate_hand"
     ],
     "LOST_GRIP": [
      "try:squeeze_harder"
@@ -159,19 +327,75 @@
     ],
     "closes_itself": []
    },
-   "tests_all_first": false
+   "all_tests": {
+    "CLOSED_ON_NOTHING": {
+     "tests": [
+      "test:compare_cameras",
+      "test:wiggle",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "TOUCHED_ON_THE_WAY": {
+     "tests": [
+      "test:compare_cameras",
+      "test:touch_post",
+      "test:wiggle"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "DID_NOT_MOVE": {
+     "tests": [
+      "test:wiggle",
+      "test:compare_cameras",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "LOST_GRIP": {
+     "tests": [
+      "test:wiggle",
+      "test:compare_cameras",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    }
+   },
+   "worthwhile_tests": {
+    "TOUCHED_ON_THE_WAY": {
+     "tests": [],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "DID_NOT_MOVE": {
+     "tests": [
+      "test:wiggle"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "LOST_GRIP": {
+     "tests": [],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    }
+   }
   },
   "cost180_price0": {
    "fixed": [
     "try:look_closer+pull_harder+push_first+recalibrate_hand"
    ],
    "by_symptom": {
+    "TOUCHED_ON_THE_WAY": [
+     "try:look_closer+pull_harder+recalibrate_hand"
+    ],
     "DID_NOT_MOVE": [
      "try:push_first+squeeze_harder",
      "try:pull_harder"
-    ],
-    "TOUCHED_ON_THE_WAY": [
-     "try:look_closer+pull_harder+recalibrate_hand"
     ],
     "LOST_GRIP": [
      "try:squeeze_harder"
@@ -199,19 +423,75 @@
     ],
     "closes_itself": []
    },
-   "tests_all_first": false
+   "all_tests": {
+    "CLOSED_ON_NOTHING": {
+     "tests": [
+      "test:compare_cameras",
+      "test:wiggle",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "TOUCHED_ON_THE_WAY": {
+     "tests": [
+      "test:compare_cameras",
+      "test:touch_post",
+      "test:wiggle"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "DID_NOT_MOVE": {
+     "tests": [
+      "test:wiggle",
+      "test:compare_cameras",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "LOST_GRIP": {
+     "tests": [
+      "test:wiggle",
+      "test:compare_cameras",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    }
+   },
+   "worthwhile_tests": {
+    "TOUCHED_ON_THE_WAY": {
+     "tests": [],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "DID_NOT_MOVE": {
+     "tests": [
+      "test:wiggle"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "LOST_GRIP": {
+     "tests": [],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    }
+   }
   },
   "cost240_price0": {
    "fixed": [
     "try:look_closer+pull_harder+push_first+recalibrate_hand"
    ],
    "by_symptom": {
+    "TOUCHED_ON_THE_WAY": [
+     "try:look_closer+pull_harder+recalibrate_hand"
+    ],
     "DID_NOT_MOVE": [
      "try:push_first+squeeze_harder",
      "try:pull_harder"
-    ],
-    "TOUCHED_ON_THE_WAY": [
-     "try:look_closer+pull_harder+recalibrate_hand"
     ],
     "LOST_GRIP": [
      "try:squeeze_harder"
@@ -239,19 +519,75 @@
     ],
     "closes_itself": []
    },
-   "tests_all_first": false
+   "all_tests": {
+    "CLOSED_ON_NOTHING": {
+     "tests": [
+      "test:compare_cameras",
+      "test:wiggle",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "TOUCHED_ON_THE_WAY": {
+     "tests": [
+      "test:compare_cameras",
+      "test:touch_post",
+      "test:wiggle"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "DID_NOT_MOVE": {
+     "tests": [
+      "test:wiggle",
+      "test:compare_cameras",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "LOST_GRIP": {
+     "tests": [
+      "test:wiggle",
+      "test:compare_cameras",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    }
+   },
+   "worthwhile_tests": {
+    "TOUCHED_ON_THE_WAY": {
+     "tests": [],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "DID_NOT_MOVE": {
+     "tests": [
+      "test:wiggle"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "LOST_GRIP": {
+     "tests": [],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    }
+   }
   },
   "cost300_price0": {
    "fixed": [
     "try:look_closer+pull_harder+push_first+recalibrate_hand"
    ],
    "by_symptom": {
+    "TOUCHED_ON_THE_WAY": [
+     "try:look_closer+pull_harder+recalibrate_hand"
+    ],
     "DID_NOT_MOVE": [
      "try:push_first+squeeze_harder",
      "try:pull_harder"
-    ],
-    "TOUCHED_ON_THE_WAY": [
-     "try:look_closer+pull_harder+recalibrate_hand"
     ],
     "LOST_GRIP": [
      "try:squeeze_harder"
@@ -279,19 +615,75 @@
     ],
     "closes_itself": []
    },
-   "tests_all_first": false
+   "all_tests": {
+    "CLOSED_ON_NOTHING": {
+     "tests": [
+      "test:compare_cameras",
+      "test:wiggle",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "TOUCHED_ON_THE_WAY": {
+     "tests": [
+      "test:compare_cameras",
+      "test:touch_post",
+      "test:wiggle"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "DID_NOT_MOVE": {
+     "tests": [
+      "test:wiggle",
+      "test:compare_cameras",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "LOST_GRIP": {
+     "tests": [
+      "test:wiggle",
+      "test:compare_cameras",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    }
+   },
+   "worthwhile_tests": {
+    "TOUCHED_ON_THE_WAY": {
+     "tests": [],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "DID_NOT_MOVE": {
+     "tests": [
+      "test:wiggle"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "LOST_GRIP": {
+     "tests": [],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    }
+   }
   },
   "cost450_price0": {
    "fixed": [
     "try:look_closer+pull_harder+push_first+recalibrate_hand"
    ],
    "by_symptom": {
+    "TOUCHED_ON_THE_WAY": [
+     "try:look_closer+pull_harder+recalibrate_hand"
+    ],
     "DID_NOT_MOVE": [
      "try:push_first+squeeze_harder",
      "try:pull_harder"
-    ],
-    "TOUCHED_ON_THE_WAY": [
-     "try:look_closer+pull_harder+recalibrate_hand"
     ],
     "LOST_GRIP": [
      "try:squeeze_harder"
@@ -319,18 +711,74 @@
     ],
     "closes_itself": []
    },
-   "tests_all_first": false
+   "all_tests": {
+    "CLOSED_ON_NOTHING": {
+     "tests": [
+      "test:compare_cameras",
+      "test:wiggle",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "TOUCHED_ON_THE_WAY": {
+     "tests": [
+      "test:compare_cameras",
+      "test:touch_post",
+      "test:wiggle"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "DID_NOT_MOVE": {
+     "tests": [
+      "test:wiggle",
+      "test:compare_cameras",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "LOST_GRIP": {
+     "tests": [
+      "test:wiggle",
+      "test:compare_cameras",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    }
+   },
+   "worthwhile_tests": {
+    "TOUCHED_ON_THE_WAY": {
+     "tests": [],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "DID_NOT_MOVE": {
+     "tests": [
+      "test:wiggle"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "LOST_GRIP": {
+     "tests": [],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    }
+   }
   },
   "cost600_price0": {
    "fixed": [
     "try:look_closer+pull_harder+push_first+recalibrate_hand"
    ],
    "by_symptom": {
-    "DID_NOT_MOVE": [
-     "try:pull_harder+push_first"
-    ],
     "TOUCHED_ON_THE_WAY": [
      "try:look_closer+pull_harder+recalibrate_hand"
+    ],
+    "DID_NOT_MOVE": [
+     "try:pull_harder+push_first"
     ],
     "LOST_GRIP": [
      "try:squeeze_harder"
@@ -358,7 +806,63 @@
     ],
     "closes_itself": []
    },
-   "tests_all_first": false
+   "all_tests": {
+    "CLOSED_ON_NOTHING": {
+     "tests": [
+      "test:compare_cameras",
+      "test:wiggle",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "TOUCHED_ON_THE_WAY": {
+     "tests": [
+      "test:compare_cameras",
+      "test:touch_post",
+      "test:wiggle"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "DID_NOT_MOVE": {
+     "tests": [
+      "test:wiggle",
+      "test:compare_cameras",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "LOST_GRIP": {
+     "tests": [
+      "test:wiggle",
+      "test:compare_cameras",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    }
+   },
+   "worthwhile_tests": {
+    "TOUCHED_ON_THE_WAY": {
+     "tests": [],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "DID_NOT_MOVE": {
+     "tests": [
+      "test:wiggle"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "LOST_GRIP": {
+     "tests": [],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    }
+   }
   },
   "cost0_price1": {
    "fixed": [
@@ -366,11 +870,11 @@
     "try:pull_harder"
    ],
    "by_symptom": {
-    "DID_NOT_MOVE": [
-     "try:push_first+squeeze_harder"
-    ],
     "TOUCHED_ON_THE_WAY": [
      "try:look_closer+pull_harder+recalibrate_hand"
+    ],
+    "DID_NOT_MOVE": [
+     "try:push_first+squeeze_harder"
     ],
     "LOST_GRIP": [
      "try:squeeze_harder"
@@ -398,7 +902,63 @@
     ],
     "closes_itself": []
    },
-   "tests_all_first": false
+   "all_tests": {
+    "CLOSED_ON_NOTHING": {
+     "tests": [
+      "test:compare_cameras",
+      "test:wiggle",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "TOUCHED_ON_THE_WAY": {
+     "tests": [
+      "test:compare_cameras",
+      "test:touch_post",
+      "test:wiggle"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "DID_NOT_MOVE": {
+     "tests": [
+      "test:wiggle",
+      "test:compare_cameras",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "LOST_GRIP": {
+     "tests": [
+      "test:wiggle",
+      "test:compare_cameras",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    }
+   },
+   "worthwhile_tests": {
+    "TOUCHED_ON_THE_WAY": {
+     "tests": [],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "DID_NOT_MOVE": {
+     "tests": [
+      "test:wiggle"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "LOST_GRIP": {
+     "tests": [],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    }
+   }
   },
   "cost30_price1": {
    "fixed": [
@@ -406,11 +966,11 @@
     "try:pull_harder"
    ],
    "by_symptom": {
-    "DID_NOT_MOVE": [
-     "try:push_first+squeeze_harder"
-    ],
     "TOUCHED_ON_THE_WAY": [
      "try:look_closer+pull_harder+recalibrate_hand"
+    ],
+    "DID_NOT_MOVE": [
+     "try:push_first+squeeze_harder"
     ],
     "LOST_GRIP": [
      "try:squeeze_harder"
@@ -438,7 +998,63 @@
     ],
     "closes_itself": []
    },
-   "tests_all_first": false
+   "all_tests": {
+    "CLOSED_ON_NOTHING": {
+     "tests": [
+      "test:compare_cameras",
+      "test:wiggle",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "TOUCHED_ON_THE_WAY": {
+     "tests": [
+      "test:compare_cameras",
+      "test:touch_post",
+      "test:wiggle"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "DID_NOT_MOVE": {
+     "tests": [
+      "test:wiggle",
+      "test:compare_cameras",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "LOST_GRIP": {
+     "tests": [
+      "test:wiggle",
+      "test:compare_cameras",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    }
+   },
+   "worthwhile_tests": {
+    "TOUCHED_ON_THE_WAY": {
+     "tests": [],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "DID_NOT_MOVE": {
+     "tests": [
+      "test:wiggle"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "LOST_GRIP": {
+     "tests": [],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    }
+   }
   },
   "cost60_price1": {
    "fixed": [
@@ -446,11 +1062,11 @@
     "try:pull_harder"
    ],
    "by_symptom": {
-    "DID_NOT_MOVE": [
-     "try:push_first+squeeze_harder"
-    ],
     "TOUCHED_ON_THE_WAY": [
      "try:look_closer+pull_harder+recalibrate_hand"
+    ],
+    "DID_NOT_MOVE": [
+     "try:push_first+squeeze_harder"
     ],
     "LOST_GRIP": [
      "try:squeeze_harder"
@@ -478,7 +1094,63 @@
     ],
     "closes_itself": []
    },
-   "tests_all_first": false
+   "all_tests": {
+    "CLOSED_ON_NOTHING": {
+     "tests": [
+      "test:compare_cameras",
+      "test:wiggle",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "TOUCHED_ON_THE_WAY": {
+     "tests": [
+      "test:compare_cameras",
+      "test:touch_post",
+      "test:wiggle"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "DID_NOT_MOVE": {
+     "tests": [
+      "test:wiggle",
+      "test:compare_cameras",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "LOST_GRIP": {
+     "tests": [
+      "test:wiggle",
+      "test:compare_cameras",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    }
+   },
+   "worthwhile_tests": {
+    "TOUCHED_ON_THE_WAY": {
+     "tests": [],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "DID_NOT_MOVE": {
+     "tests": [
+      "test:wiggle"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "LOST_GRIP": {
+     "tests": [],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    }
+   }
   },
   "cost120_price1": {
    "fixed": [
@@ -486,11 +1158,11 @@
     "try:pull_harder"
    ],
    "by_symptom": {
-    "DID_NOT_MOVE": [
-     "try:push_first+squeeze_harder"
-    ],
     "TOUCHED_ON_THE_WAY": [
      "try:look_closer+pull_harder+recalibrate_hand"
+    ],
+    "DID_NOT_MOVE": [
+     "try:push_first+squeeze_harder"
     ],
     "LOST_GRIP": [
      "try:squeeze_harder"
@@ -518,7 +1190,63 @@
     ],
     "closes_itself": []
    },
-   "tests_all_first": false
+   "all_tests": {
+    "CLOSED_ON_NOTHING": {
+     "tests": [
+      "test:compare_cameras",
+      "test:wiggle",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "TOUCHED_ON_THE_WAY": {
+     "tests": [
+      "test:compare_cameras",
+      "test:touch_post",
+      "test:wiggle"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "DID_NOT_MOVE": {
+     "tests": [
+      "test:wiggle",
+      "test:compare_cameras",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "LOST_GRIP": {
+     "tests": [
+      "test:wiggle",
+      "test:compare_cameras",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    }
+   },
+   "worthwhile_tests": {
+    "TOUCHED_ON_THE_WAY": {
+     "tests": [],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "DID_NOT_MOVE": {
+     "tests": [
+      "test:wiggle"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "LOST_GRIP": {
+     "tests": [],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    }
+   }
   },
   "cost180_price1": {
    "fixed": [
@@ -526,11 +1254,11 @@
     "try:pull_harder"
    ],
    "by_symptom": {
-    "DID_NOT_MOVE": [
-     "try:push_first+squeeze_harder"
-    ],
     "TOUCHED_ON_THE_WAY": [
      "try:look_closer+pull_harder+recalibrate_hand"
+    ],
+    "DID_NOT_MOVE": [
+     "try:push_first+squeeze_harder"
     ],
     "LOST_GRIP": [
      "try:squeeze_harder"
@@ -558,7 +1286,63 @@
     ],
     "closes_itself": []
    },
-   "tests_all_first": false
+   "all_tests": {
+    "CLOSED_ON_NOTHING": {
+     "tests": [
+      "test:compare_cameras",
+      "test:wiggle",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "TOUCHED_ON_THE_WAY": {
+     "tests": [
+      "test:compare_cameras",
+      "test:touch_post",
+      "test:wiggle"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "DID_NOT_MOVE": {
+     "tests": [
+      "test:wiggle",
+      "test:compare_cameras",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "LOST_GRIP": {
+     "tests": [
+      "test:wiggle",
+      "test:compare_cameras",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    }
+   },
+   "worthwhile_tests": {
+    "TOUCHED_ON_THE_WAY": {
+     "tests": [],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "DID_NOT_MOVE": {
+     "tests": [
+      "test:wiggle"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "LOST_GRIP": {
+     "tests": [],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    }
+   }
   },
   "cost240_price1": {
    "fixed": [
@@ -566,11 +1350,11 @@
     "try:pull_harder"
    ],
    "by_symptom": {
-    "DID_NOT_MOVE": [
-     "try:push_first+squeeze_harder"
-    ],
     "TOUCHED_ON_THE_WAY": [
      "try:look_closer+pull_harder+recalibrate_hand"
+    ],
+    "DID_NOT_MOVE": [
+     "try:push_first+squeeze_harder"
     ],
     "LOST_GRIP": [
      "try:squeeze_harder"
@@ -598,7 +1382,63 @@
     ],
     "closes_itself": []
    },
-   "tests_all_first": false
+   "all_tests": {
+    "CLOSED_ON_NOTHING": {
+     "tests": [
+      "test:compare_cameras",
+      "test:wiggle",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "TOUCHED_ON_THE_WAY": {
+     "tests": [
+      "test:compare_cameras",
+      "test:touch_post",
+      "test:wiggle"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "DID_NOT_MOVE": {
+     "tests": [
+      "test:wiggle",
+      "test:compare_cameras",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "LOST_GRIP": {
+     "tests": [
+      "test:wiggle",
+      "test:compare_cameras",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    }
+   },
+   "worthwhile_tests": {
+    "TOUCHED_ON_THE_WAY": {
+     "tests": [],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "DID_NOT_MOVE": {
+     "tests": [
+      "test:wiggle"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "LOST_GRIP": {
+     "tests": [],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    }
+   }
   },
   "cost300_price1": {
    "fixed": [
@@ -606,11 +1446,11 @@
     "try:pull_harder"
    ],
    "by_symptom": {
-    "DID_NOT_MOVE": [
-     "try:push_first+squeeze_harder"
-    ],
     "TOUCHED_ON_THE_WAY": [
      "try:look_closer+pull_harder+recalibrate_hand"
+    ],
+    "DID_NOT_MOVE": [
+     "try:push_first+squeeze_harder"
     ],
     "LOST_GRIP": [
      "try:squeeze_harder"
@@ -638,7 +1478,63 @@
     ],
     "closes_itself": []
    },
-   "tests_all_first": false
+   "all_tests": {
+    "CLOSED_ON_NOTHING": {
+     "tests": [
+      "test:compare_cameras",
+      "test:wiggle",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "TOUCHED_ON_THE_WAY": {
+     "tests": [
+      "test:compare_cameras",
+      "test:touch_post",
+      "test:wiggle"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "DID_NOT_MOVE": {
+     "tests": [
+      "test:wiggle",
+      "test:compare_cameras",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "LOST_GRIP": {
+     "tests": [
+      "test:wiggle",
+      "test:compare_cameras",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    }
+   },
+   "worthwhile_tests": {
+    "TOUCHED_ON_THE_WAY": {
+     "tests": [],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "DID_NOT_MOVE": {
+     "tests": [
+      "test:wiggle"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "LOST_GRIP": {
+     "tests": [],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    }
+   }
   },
   "cost450_price1": {
    "fixed": [
@@ -646,11 +1542,11 @@
     "try:pull_harder"
    ],
    "by_symptom": {
-    "DID_NOT_MOVE": [
-     "try:push_first+squeeze_harder"
-    ],
     "TOUCHED_ON_THE_WAY": [
      "try:look_closer+pull_harder+recalibrate_hand"
+    ],
+    "DID_NOT_MOVE": [
+     "try:push_first+squeeze_harder"
     ],
     "LOST_GRIP": [
      "try:squeeze_harder"
@@ -678,18 +1574,74 @@
     ],
     "closes_itself": []
    },
-   "tests_all_first": false
+   "all_tests": {
+    "CLOSED_ON_NOTHING": {
+     "tests": [
+      "test:compare_cameras",
+      "test:wiggle",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "TOUCHED_ON_THE_WAY": {
+     "tests": [
+      "test:compare_cameras",
+      "test:touch_post",
+      "test:wiggle"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "DID_NOT_MOVE": {
+     "tests": [
+      "test:wiggle",
+      "test:compare_cameras",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "LOST_GRIP": {
+     "tests": [
+      "test:wiggle",
+      "test:compare_cameras",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    }
+   },
+   "worthwhile_tests": {
+    "TOUCHED_ON_THE_WAY": {
+     "tests": [],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "DID_NOT_MOVE": {
+     "tests": [
+      "test:wiggle"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "LOST_GRIP": {
+     "tests": [],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    }
+   }
   },
   "cost600_price1": {
    "fixed": [
     "try:look_closer+pull_harder+push_first+recalibrate_hand"
    ],
    "by_symptom": {
-    "DID_NOT_MOVE": [
-     "try:push_first+squeeze_harder"
-    ],
     "TOUCHED_ON_THE_WAY": [
      "try:look_closer+pull_harder+recalibrate_hand"
+    ],
+    "DID_NOT_MOVE": [
+     "try:push_first+squeeze_harder"
     ],
     "LOST_GRIP": [
      "try:squeeze_harder"
@@ -717,7 +1669,63 @@
     ],
     "closes_itself": []
    },
-   "tests_all_first": false
+   "all_tests": {
+    "CLOSED_ON_NOTHING": {
+     "tests": [
+      "test:compare_cameras",
+      "test:wiggle",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "TOUCHED_ON_THE_WAY": {
+     "tests": [
+      "test:compare_cameras",
+      "test:touch_post",
+      "test:wiggle"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "DID_NOT_MOVE": {
+     "tests": [
+      "test:wiggle",
+      "test:compare_cameras",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "LOST_GRIP": {
+     "tests": [
+      "test:wiggle",
+      "test:compare_cameras",
+      "test:touch_post"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    }
+   },
+   "worthwhile_tests": {
+    "TOUCHED_ON_THE_WAY": {
+     "tests": [],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "DID_NOT_MOVE": {
+     "tests": [
+      "test:wiggle"
+     ],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    },
+    "LOST_GRIP": {
+     "tests": [],
+     "all_first": false,
+     "repeats_when_nothing_found": false
+    }
+   }
   }
  },
  "thresholds": {
@@ -732,9 +1740,9 @@
   "pushed_as_far_as_asked_mm": 11.5
  },
  "test_orders": {
-  "DID_NOT_MOVE": [
-   "test:wiggle",
+  "CLOSED_ON_NOTHING": [
    "test:compare_cameras",
+   "test:wiggle",
    "test:touch_post"
   ],
   "TOUCHED_ON_THE_WAY": [
@@ -742,9 +1750,9 @@
    "test:touch_post",
    "test:wiggle"
   ],
-  "CLOSED_ON_NOTHING": [
-   "test:compare_cameras",
+  "DID_NOT_MOVE": [
    "test:wiggle",
+   "test:compare_cameras",
    "test:touch_post"
   ],
   "LOST_GRIP": [
