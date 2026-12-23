@@ -241,14 +241,15 @@ class Unit(SubclassJSONSerializer, ABC):
         """
         Connect all incoming edges to this unit to another unit.
 
+        A sum unit that already mixes the other unit gives it the probability of both
+        edges.
+
         :param other: The other unit to connect the incoming edges to.
         """
-        [
-            self.probabilistic_circuit.add_edge(
-                parent=parent, child=other, log_weight=data
+        for parent, _, log_weight in self.probabilistic_circuit.in_edges(unit=self):
+            self.probabilistic_circuit.add_probability_to_edge(
+                parent=parent, child=other, log_weight=log_weight
             )
-            for parent, _, data in self.probabilistic_circuit.in_edges(unit=self)
-        ]
 
     def filter_variable_map_by_self(self, *, variable_map: VariableMap) -> VariableMap:
         """
@@ -925,18 +926,9 @@ class SumUnit(InnerUnit):
         A single subcircuit replaces this unit; otherwise impossible subcircuits are
         dropped and nested sum units are merged into this one.
         """
-        # if this has only one child
         if len(self.subcircuits) == 1:
-            # redirect every incoming edge to the child
-            incoming_edges = list(self.probabilistic_circuit.in_edges(unit=self))
-            for parent, _, data in incoming_edges:
-                self.probabilistic_circuit.add_edge(
-                    parent=parent, child=self.subcircuits[0], log_weight=data
-                )
-
-            # remove this node
+            self.connect_incoming_edges_to(other=self.subcircuits[0])
             self.probabilistic_circuit.remove_node(unit=self)
-
             return
 
         # for every subcircuit
@@ -953,11 +945,10 @@ class SumUnit(InnerUnit):
 
                 # mount the children of that circuit directly
                 for sub_weight, sub_subcircuit in subcircuit.log_weighted_subcircuits:
-                    new_weight = sub_weight + weight
-
-                    # add an edge to that subcircuit
-                    self.add_subcircuit(
-                        subcircuit=sub_subcircuit, log_weight=new_weight
+                    self.probabilistic_circuit.add_probability_to_edge(
+                        parent=self,
+                        child=sub_subcircuit,
+                        log_weight=sub_weight + weight,
                     )
 
                 if self.probabilistic_circuit.graph.has_edge(
@@ -1374,6 +1365,24 @@ class ProbabilisticCircuit(GroundableCircuit[Unit], SubclassJSONSerializer):
         if not self.graph.has_edge(parent.index, child.index):
             self._invalidate_topology_cache()
         self.graph.add_edge(parent.index, child.index, log_weight)
+
+    def add_probability_to_edge(
+        self, *, parent: Unit, child: Unit, log_weight: float | None
+    ) -> None:
+        """
+        Make one unit a subcircuit of another, as :meth:`add_edge` does, but add to the
+        probability of an edge that already joins them instead of replacing it.
+
+        :param parent: The unit the edge starts at.
+        :param child: The subcircuit.
+        :param log_weight: The logarithm of the probability to add, ``None`` for a
+            parent that is not a sum unit.
+        """
+        if log_weight is not None and self.graph.has_edge(parent.index, child.index):
+            log_weight = np.logaddexp(
+                self.graph.get_edge_data(parent.index, child.index), log_weight
+            )
+        self.add_edge(parent=parent, child=child, log_weight=log_weight)
 
     def add_edges_from(
         self, *, edges: Iterable[tuple[Unit, Unit] | tuple[Unit, Unit, float]]
