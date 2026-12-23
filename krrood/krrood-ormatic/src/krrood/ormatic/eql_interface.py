@@ -20,9 +20,16 @@ from sqlalchemy import (
     case,
     not_ as sa_not,
     exists as sqlalchemy_exists,
+    true,
     ColumnElement,
 )
-from sqlalchemy.orm import ColumnProperty, Session, aliased, sessionmaker
+from sqlalchemy.orm import (
+    ColumnProperty,
+    InstrumentedAttribute,
+    Session,
+    aliased,
+    sessionmaker,
+)
 
 from krrood.entity_query_language.query.query import (
     Query,
@@ -579,6 +586,35 @@ class DomainValueExtractor:
 
 
 @dataclass(kw_only=True)
+class ComparedKey:
+    """
+    The key by which a comparison identifies the stored object one of its operands
+    gives.
+    """
+
+    root: SymbolicExpression
+    """
+    The variable the operand reads the object from.
+    """
+
+    dao_class: type
+    """
+    The DAO class of the table holding the key.
+    """
+
+    column: InstrumentedAttribute
+    """
+    The column holding the key.
+    """
+
+    is_foreign_key: bool
+    """
+    Whether the key refers to the object an attribute holds, rather than being the
+    primary key of the object of a variable.
+    """
+
+
+@dataclass(kw_only=True)
 class JoinManager:
     """
     Manages JOIN operations for the EQL translator.
@@ -590,6 +626,17 @@ class JoinManager:
 
     aliases_by_path: dict[tuple[type, str], Any] = field(default_factory=dict)
     joined_tables: set[type] = field(default_factory=set)
+    selected_table: type | None = None
+    """
+    The DAO class of the table the query selects from, if it selects from a single one.
+    """
+
+    variable_of_selected_table: SymbolicExpression | None = None
+    """
+    The variable whose objects :attr:`selected_table` stands for.
+
+    Another variable of the same type needs a join of its own.
+    """
 
     def add_path_join(
         self, *, dao_class: type, attribute_name: str, alias: Any
@@ -635,6 +682,30 @@ class JoinManager:
         :return: True if already joined
         """
         return dao_class in self.joined_tables
+
+    def reads(self, *, key: ComparedKey) -> bool:
+        """
+        :param key: The key of an object a condition compares.
+        :return: Whether the query already reads the table holding the key.
+        """
+        if self.is_table_joined(dao_class=key.dao_class):
+            return True
+        return key.dao_class is self.selected_table and (
+            key.is_foreign_key or key.root is self.variable_of_selected_table
+        )
+
+    def assign_selected_table(self, *, key: ComparedKey) -> None:
+        """
+        Let the selected table stand for the objects of a compared variable, if it holds
+        them and stands for no other variable yet.
+
+        :param key: The key of an object of the variable.
+        """
+        if (
+            self.variable_of_selected_table is None
+            and key.dao_class is self.selected_table
+        ):
+            self.variable_of_selected_table = key.root
 
 
 @dataclass(kw_only=True)
@@ -711,7 +782,7 @@ class EQLTranslator:
             self._translate_entity_from_attribute(attribute=selected)
         else:
             selected_dao = self._require_dao_class(domain_type=selected._type_)
-            self.sql_query = select(selected_dao)
+            self._select_from_table(dao_class=selected_dao)
             self._apply_clauses()
             # objects of an open class may be primarily another class, which only the
             # table of every stored object can load
@@ -770,7 +841,7 @@ class EQLTranslator:
         current_dao = self._require_dao_class(domain_type=base_class)
 
         rel_resolver = RelationshipResolver()
-        self.sql_query = select(current_dao)
+        self._select_from_table(dao_class=current_dao)
 
         for attr_name in attribute_names:
             mapper = sqlalchemy.inspection.inspect(current_dao)
@@ -789,6 +860,15 @@ class EQLTranslator:
             current_dao = alias or relationship.entity.class_
 
         self.sql_query = self.sql_query.with_only_columns(current_dao)
+
+    def _select_from_table(self, *, dao_class: type) -> None:
+        """
+        Start the translated query as a selection of the objects of one table.
+
+        :param dao_class: The DAO class of the table.
+        """
+        self.sql_query = select(dao_class)
+        self.join_manager.selected_table = dao_class
 
     def _translate_set_of(self) -> None:
         """
@@ -823,7 +903,10 @@ class EQLTranslator:
             dao_classes = [
                 self._require_dao_class(domain_type=var._type_) for var in selected
             ]
-            self.sql_query = select(*dao_classes)
+            if len(dao_classes) == 1:
+                self._select_from_table(dao_class=dao_classes[0])
+            else:
+                self.sql_query = select(*dao_classes)
         else:
             base_dao = None
             for var in selected:
@@ -836,7 +919,7 @@ class EQLTranslator:
             if base_dao is None:
                 raise NoDAOFoundForSelectionError(obj=selected)
 
-            self.sql_query = select(base_dao)
+            self._select_from_table(dao_class=base_dao)
             columns = [
                 self._translate_comparator_operand(operand=var) for var in selected
             ]
@@ -1216,8 +1299,8 @@ class EQLTranslator:
         :return: SQLAlchemy expression or None if handled via JOIN
         """
         if self._is_attribute_equality_join(query=query):
-            join_result = self._handle_attribute_equality_join(query=query)
-            if join_result is not None:
+            is_expressed_by_join = self._handle_attribute_equality_join(query=query)
+            if is_expressed_by_join:
                 return None
 
         left = self._translate_comparator_operand(operand=query.left)
@@ -1264,124 +1347,105 @@ class EQLTranslator:
 
         return is_equality and (both_attributes or variable_and_attribute)
 
-    def _handle_attribute_equality_join(self, *, query: Comparator) -> bool | None:
+    def _handle_attribute_equality_join(self, *, query: Comparator) -> bool:
         """
-        Handle an attribute equality join.
+        Join the tables an equality of related objects compares, as far as the query
+        does not read them yet.
 
         :param query: The comparator query
-        :return: True if JOIN was performed, None otherwise
+        :return: Whether a join expresses the equality, so that the ``WHERE`` clause
+            does not have to.
         """
+        # The table of an attribute is joined before the one of a variable.
+        operands = sorted(
+            (query.left, query.right),
+            key=lambda operand: isinstance(operand, Variable),
+        )
+        keys = [self._compared_key(operand=operand) for operand in operands]
+        if None in keys:
+            return False
+        left, right = keys
+        if left.root is right.root:
+            return False
+
+        for key in keys:
+            self.join_manager.assign_selected_table(key=key)
+        source, target = (
+            (left, right) if self.join_manager.reads(key=left) else (right, left)
+        )
+        if self.join_manager.reads(key=target):
+            return False
+        if not self.join_manager.reads(key=source):
+            self._read_table(dao_class=source.dao_class)
+
+        is_conjunct = self._is_conjunct_of_where(condition=query)
+        first, second = sorted(
+            (target, source), key=lambda key: key.is_foreign_key, reverse=True
+        )
+        self.sql_query = self.sql_query.join(
+            target.dao_class,
+            onclause=first.column == second.column if is_conjunct else true(),
+        )
+        self.join_manager.add_table_join(dao_class=target.dao_class)
+        return is_conjunct
+
+    def _compared_key(self, *, operand: Attribute | Variable) -> ComparedKey | None:
+        """
+        :param operand: An operand of an equality of related objects.
+        :return: The key that identifies the object the operand gives, or ``None`` when
+            the operand gives no stored object.
+        """
+        if isinstance(operand, Variable):
+            dao_class = get_mapping_data_access_object_class(operand._type_)
+            if dao_class is None:
+                return None
+            return ComparedKey(
+                root=operand,
+                dao_class=dao_class,
+                column=dao_class.database_id,
+                is_foreign_key=False,
+            )
         resolver = AttributeChainResolver()
-        rel_resolver = RelationshipResolver()
-
-        # Normalize: ensure right side is always the Attribute
-        if isinstance(query.left, Attribute) and isinstance(query.right, Variable):
-            attribute_side = query.left
-            variable_side = query.right
-        elif isinstance(query.left, Variable) and isinstance(query.right, Attribute):
-            attribute_side = query.right
-            variable_side = query.left
-        else:
-            attribute_side = None
-            variable_side = None
-
-        if attribute_side is not None:
-            attribute_dao = resolver.extract_base_dao(attribute=attribute_side)
-            variable_dao = get_mapping_data_access_object_class(variable_side._type_)
-
-            if attribute_dao is None or variable_dao is None:
-                return None
-
-            attribute_name = attribute_side._attribute_name_
-            relationship, foreign_key = (
-                rel_resolver.resolve_relationship_and_foreign_key(
-                    dao_class=attribute_dao, attribute_name=attribute_name
-                )
-            )
-
-            if relationship is None:
-                return None
-
-            variable_primary_key = variable_dao.database_id
-            if variable_primary_key is None:
-                return None
-
-            if not self.join_manager.is_table_joined(dao_class=attribute_dao):
-                onclause = foreign_key == variable_dao.database_id
-                self.sql_query = self.sql_query.join(attribute_dao, onclause=onclause)
-                self.join_manager.add_table_join(dao_class=attribute_dao)
-                return True
-            elif not self.join_manager.is_table_joined(dao_class=variable_dao):
-                onclause = foreign_key == variable_dao.database_id
-                self.sql_query = self.sql_query.join(variable_dao, onclause=onclause)
-                self.join_manager.add_table_join(dao_class=variable_dao)
-                return True
-            else:
-                # Table already joined — add as WHERE condition instead
-                return None
-
-        left_leaf = resolver.extract_leaf_variable(attribute=query.left)
-        right_leaf = resolver.extract_leaf_variable(attribute=query.right)
-        left_dao = resolver.extract_base_dao(attribute=query.left)
-        right_dao = resolver.extract_base_dao(attribute=query.right)
-
-        if left_leaf is right_leaf or left_dao is None or right_dao is None:
+        dao_class = resolver.extract_base_dao(attribute=operand)
+        if dao_class is None:
             return None
-
-        left_attribute_name = query.left._attribute_name_
-        right_attribute_name = query.right._attribute_name_
-
-        left_rel, left_foreign_key = rel_resolver.resolve_relationship_and_foreign_key(
-            dao_class=left_dao, attribute_name=left_attribute_name
-        )
-        right_rel, right_foreign_key = (
-            rel_resolver.resolve_relationship_and_foreign_key(
-                dao_class=right_dao, attribute_name=right_attribute_name
+        relationship, foreign_key = (
+            RelationshipResolver().resolve_relationship_and_foreign_key(
+                dao_class=dao_class, attribute_name=operand._attribute_name_
             )
         )
-
-        if left_rel is None or right_rel is None:
+        if relationship is None:
             return None
+        return ComparedKey(
+            root=resolver.extract_leaf_variable(attribute=operand),
+            dao_class=dao_class,
+            column=foreign_key,
+            is_foreign_key=True,
+        )
 
-        if isinstance(self.select_like, Entity):
-            # The DAO class of the variable being selected (the "main" table in the query)
-            selected_dao = self._require_dao_class(
-                domain_type=self.select_like.selected_variable._type_
-            )
-            if left_dao is selected_dao:
-                target_dao, target_foreign_key, source_foreign_key = (
-                    right_dao,
-                    right_foreign_key,
-                    left_foreign_key,
-                )
-            else:
-                target_dao, target_foreign_key, source_foreign_key = (
-                    left_dao,
-                    left_foreign_key,
-                    right_foreign_key,
-                )
-        else:
-            if not self.join_manager.is_table_joined(dao_class=left_dao):
-                target_dao, target_foreign_key, source_foreign_key = (
-                    left_dao,
-                    left_foreign_key,
-                    right_foreign_key,
-                )
-            elif not self.join_manager.is_table_joined(dao_class=right_dao):
-                target_dao, target_foreign_key, source_foreign_key = (
-                    right_dao,
-                    right_foreign_key,
-                    left_foreign_key,
-                )
-            else:
-                return None
+    def _read_table(self, *, dao_class: type) -> None:
+        """
+        Make the query read a table no condition relates to the others yet.
 
-        if not self.join_manager.is_table_joined(dao_class=target_dao):
-            onclause = target_foreign_key == source_foreign_key
-            self.sql_query = self.sql_query.join(target_dao, onclause=onclause)
-            self.join_manager.add_table_join(dao_class=target_dao)
+        :param dao_class: The DAO class of the table.
+        """
+        selected_classes = [
+            description["entity"] for description in self.sql_query.column_descriptions
+        ]
+        if dao_class not in selected_classes:
+            self.sql_query = self.sql_query.join(dao_class, onclause=true())
+        self.join_manager.add_table_join(dao_class=dao_class)
 
-        return True
+    def _is_conjunct_of_where(self, *, condition: SymbolicExpression) -> bool:
+        """
+        :param condition: A condition of the query.
+        :return: Whether every selected row has to satisfy the condition by itself,
+            rather than as an alternative or a negated condition.
+        """
+        where = self.eql_query._where_expression_
+        return where is not None and any(
+            condition is conjunct for conjunct in where.conjuncts
+        )
 
     def _translate_comparator_operand(self, *, operand: Any) -> Any:
         """
