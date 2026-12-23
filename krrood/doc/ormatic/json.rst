@@ -145,8 +145,10 @@ before it is checked. A field that is usually text but sometimes an object:
       Name the subclass in the type, as in ``Position | LabelledPosition``; the JSON is
       then read as the class whose fields it fits best.
     - An ordinary dataclass in a field is not guarded this way: the fields a subclass of
-      it adds are left out of the JSON without an error.
+      it adds are left out of the JSON without an error. An object in a field typed
+      ``Any`` comes back as plain JSON values.
     - Numpy types are not supported as field types.
+    - NaN and infinity are written as ``null``, which a ``float`` field refuses to read.
     - A field declared with ``init=False`` is written but not read: it has its default
       again after a round trip.
     - Assigning to a field of an existing instance is not checked; a value of the wrong
