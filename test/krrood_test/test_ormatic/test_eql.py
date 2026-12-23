@@ -49,10 +49,10 @@ from krrood.entity_query_language.factories import (
 from krrood.ormatic.data_access_objects.helper import to_data_access_object
 from krrood.ormatic.eql_interface import (
     eql_to_sql,
-    UnsupportedDistinctnessError,
     UnsupportedNestedQueryError,
     UnsupportedQueryTypeError,
 )
+from krrood.ormatic.exceptions import UnsupportedDistinctnessError
 from krrood.entity_query_language.query.query import UnificationDict
 
 if TYPE_CHECKING:
@@ -530,14 +530,60 @@ def test_distinct_selected_attributes_give_each_row_once(session, database):
 @pytest.mark.parametrize(
     "build_query",
     [
+        pytest.param(
+            lambda body: a(set_of(body, body.name).distinct(body)),
+            id="object_determines_its_attribute",
+        ),
+        pytest.param(
+            lambda body: a(entity(body).distinct(body, body.name)),
+            id="attribute_of_the_selected_object",
+        ),
+        pytest.param(
+            lambda body: a(
+                set_of(body.name, count_all()).grouped_by(body.name).distinct(body.name)
+            ),
+            id="what_the_results_are_grouped_by",
+        ),
+        pytest.param(
+            lambda body: a(
+                set_of(body.name, count(body))
+                .grouped_by(body.name)
+                .distinct(body.name, count(body))
+            ),
+            id="aggregation_stated_twice",
+        ),
+    ],
+)
+def test_results_distinct_by_what_determines_the_rest_agree_with_python(
+    session, database, build_query
+):
+    bodies = [Body(name="Body", size=10), Body(name="Body", size=20)]
+    session.add_all([to_data_access_object(source_object=body) for body in bodies])
+    session.commit()
+
+    rows = eql_to_sql(build_query(variable(type_=Body, domain=[])), session).evaluate()
+
+    results_in_python = build_query(variable(type_=Body, domain=bodies)).tolist()
+    assert len(rows) == len(results_in_python)
+
+
+@pytest.mark.parametrize(
+    "build_query",
+    [
         pytest.param(lambda body: a(entity(body).distinct(body.name)), id="object"),
+        pytest.param(
+            lambda body: a(
+                set_of(count(body.size)).grouped_by(body.name).distinct(body.name)
+            ),
+            id="group_that_is_not_selected",
+        ),
         pytest.param(
             lambda body: a(set_of(body.name, body.size).distinct(body.name)),
             id="attributes",
         ),
     ],
 )
-def test_results_distinct_by_what_is_not_selected_are_refused(
+def test_results_distinct_by_what_does_not_determine_the_rest_are_refused(
     session, database, build_query
 ):
     """

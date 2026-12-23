@@ -8,6 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 from typing_extensions import Callable, Any, Iterable
 import operator
+import uuid
 
 import sqlalchemy.inspection
 from sqlalchemy import (
@@ -39,6 +40,7 @@ from krrood.entity_query_language.operators.logical_quantifiers import (
 )
 from krrood.entity_query_language.core.base_expressions import (
     HasExpression,
+    Selectable,
     SymbolicExpression,
 )
 from krrood.entity_query_language.core.variable import Variable, Literal
@@ -55,7 +57,6 @@ from krrood.entity_query_language.operators.aggregators import (
 )
 
 from krrood.entity_query_language.operators.conditionals import CaseWhen
-from krrood.exceptions import DataclassException
 from krrood.ormatic.data_access_objects.relationships import (
     RelationshipInformationKey,
 )
@@ -68,6 +69,8 @@ from krrood.ormatic.data_access_objects.helper import (
     get_part_class,
 )
 from krrood.ormatic.exceptions import (
+    EQLTranslationError,
+    UnsupportedDistinctnessError,
     NoDAOFoundForTypeError,
     NoDAOFoundForSelectionError,
     UnsupportedResultLoadingError,
@@ -78,17 +81,6 @@ from krrood.ormatic.result_loading import (
     ResultLoading,
     SelectedObjectRestriction,
 )
-
-
-@dataclass(kw_only=True)
-class EQLTranslationError(DataclassException):
-    """
-    Base class for errors raised when an EQL expression cannot be translated into
-    SQLAlchemy.
-    """
-
-    def suggest_correction(self) -> str:
-        return ""
 
 
 @dataclass(kw_only=True)
@@ -136,31 +128,6 @@ class UnsupportedNestedQueryError(EQLTranslationError, TypeError):
         to the outer query.
         """
         return "State these modifiers on the outer query instead of the selected one."
-
-
-@dataclass(kw_only=True)
-class UnsupportedDistinctnessError(EQLTranslationError, TypeError):
-    """
-    Raised when a query keeps one result for each value of something other than what it
-    selects, while SQL compares the selected rows.
-    """
-
-    query: Query
-    """
-    The query whose results are distinct by other values than the selected ones.
-    """
-
-    def error_message(self) -> str:
-        return (
-            f"The results of {self.query} are distinct by {self.query._distinct_on}, "
-            f"which is not what it selects."
-        )
-
-    def suggest_correction(self) -> str:
-        return (
-            "Select what the results are distinct by, or load the objects and evaluate "
-            "the query on them in Python."
-        )
 
 
 @dataclass(kw_only=True)
@@ -984,15 +951,52 @@ class EQLTranslator:
         """
         Keep one of the rows that are equal in everything the query selects.
 
-        :raises UnsupportedDistinctnessError: When the results are distinct by other
-            values than the selected ones.
+        :raises UnsupportedDistinctnessError: When comparing the selected rows would
+            keep other results than the query asks for.
         """
-        selected_ids = {
-            variable._id_ for variable in self.eql_query._selected_variables_
-        }
-        if set(self.eql_query._distinct_on_ids_) != selected_ids:
+        selected = self.eql_query._selected_variables_
+        distinct_on = self.eql_query._distinct_on
+        if not self._is_determined(
+            values=selected, determining_values=distinct_on
+        ) or not self._is_determined(values=distinct_on, determining_values=selected):
             raise UnsupportedDistinctnessError(query=self.eql_query)
         self.sql_query = self.sql_query.distinct()
+
+    def _is_determined(
+        self,
+        *,
+        values: Iterable[Selectable],
+        determining_values: Iterable[Selectable],
+    ) -> bool:
+        """
+        :return: Whether two results of the query that agree in every determining value
+            agree in every one of the values: an object determines its attributes, and
+            what the results are grouped by determines the whole result.
+        """
+        determining_ids = {value._id_ for value in determining_values}
+        grouping = self.eql_query._grouped_by_builder_
+        decides_the_group = grouping is not None and all(
+            self._is_one_of_or_attribute_of_one(value=value, ids=determining_ids)
+            for value in grouping.variables_to_group_by
+        )
+        return decides_the_group or all(
+            self._is_one_of_or_attribute_of_one(value=value, ids=determining_ids)
+            for value in values
+        )
+
+    @staticmethod
+    def _is_one_of_or_attribute_of_one(
+        *, value: SymbolicExpression, ids: set[uuid.UUID]
+    ) -> bool:
+        """
+        :return: Whether the value is one of the identified expressions, or an attribute
+            reached from one of them.
+        """
+        while value._id_ not in ids:
+            if not isinstance(value, Attribute):
+                return False
+            value = value._child_
+        return True
 
     def evaluate(self) -> list[Any]:
         """
