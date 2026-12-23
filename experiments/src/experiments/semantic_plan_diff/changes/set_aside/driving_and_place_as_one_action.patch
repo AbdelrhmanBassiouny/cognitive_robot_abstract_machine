@@ -1,0 +1,28 @@
+--- a/milk_to_table.py
++++ b/milk_to_table.py
+@@ -5,9 +5,9 @@
+ from __future__ import annotations
+ 
+ from coraplex.querying.grasp_closeness import GraspsByCloseness
++from coraplex.robot_plans.actions.composite.transporting import MoveAndPlaceAction
+ from coraplex.robot_plans.actions.core.navigation import NavigateAction
+ from coraplex.robot_plans.actions.core.pick_up import PickUpAction
+-from coraplex.robot_plans.actions.core.placing import PlaceAction
+ from coraplex.robot_plans.actions.core.robot_body import MoveTorsoAction, ParkArmsAction
+ from cramph.composites import Sequence
+ from experiments.semantic_plan_diff.scene import PlanScene
+@@ -68,8 +68,12 @@
+             ParkArmsAction(arms=robot.all_arms),
+             NavigateAction(planar_goal_pose=taking_pose),
+             PickUpAction(grasp_candidate=grasp, arm=arm),
+-            NavigateAction(planar_goal_pose=standing_pose_facing(milk_pose=target)),
+-            PlaceAction(arm=arm, graspable=milk, goal_pose=target),
++            MoveAndPlaceAction.from_standing_position(
++                standing_position=standing_pose_facing(milk_pose=target),
++                graspable=milk,
++                goal_pose=target,
++                arm=arm,
++            ),
+             ParkArmsAction(arms=robot.all_arms),
+         ]
+     )

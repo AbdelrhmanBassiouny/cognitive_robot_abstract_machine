@@ -1,0 +1,27 @@
+--- a/milk_to_table.py
++++ b/milk_to_table.py
+@@ -4,7 +4,6 @@
+ 
+ from __future__ import annotations
+ 
+-from coraplex.querying.grasp_closeness import GraspsByCloseness
+ from coraplex.robot_plans.actions.core.navigation import NavigateAction
+ from coraplex.robot_plans.actions.core.pick_up import PickUpAction
+ from coraplex.robot_plans.actions.core.placing import PlaceAction
+@@ -59,15 +58,12 @@
+     target = Pose3Dimensional.from_xyz_rpy(
+         x=2.5, y=1.0, z=0.8, reference_frame=world.root
+     )
+-    [grasp] = GraspsByCloseness(
+-        graspable=milk, standing_position=taking_pose, number_of_grasps=1
+-    )()
+     return Sequence(
+         nodes=[
+             MoveTorsoAction(torso_state=TorsoState.HIGH),
+             ParkArmsAction(arms=robot.all_arms),
+             NavigateAction(planar_goal_pose=taking_pose),
+-            PickUpAction(grasp_candidate=grasp, arm=arm),
++            PickUpAction.from_above(graspable=milk, arm=arm),
+             NavigateAction(planar_goal_pose=standing_pose_facing(milk_pose=target)),
+             PlaceAction(arm=arm, graspable=milk, goal_pose=target),
+             ParkArmsAction(arms=robot.all_arms),

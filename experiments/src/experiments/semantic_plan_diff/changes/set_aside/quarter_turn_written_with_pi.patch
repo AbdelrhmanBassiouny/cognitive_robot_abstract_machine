@@ -1,0 +1,11 @@
+--- a/pallet_to_pallet.py
++++ b/pallet_to_pallet.py
+@@ -71,7 +71,7 @@
+     destination = Pose3Dimensional.from_xyz_rpy(
+         x=0.6, y=-1.6, z=0.8, reference_frame=world.root
+     )
+-    turn = -1.57
++    turn = -np.pi / 2
+     return Sequence(
+         nodes=[
+             ParkArmsAction(arms=robot.all_arms),

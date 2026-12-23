@@ -1,0 +1,36 @@
+--- a/milk_to_table.py
++++ b/milk_to_table.py
+@@ -51,25 +51,25 @@
+     robot = scene.robot
+     milk = scene.milk
+     arm = robot.right_arm
+-    taking_pose = standing_pose_facing(
++    counter_standing_pose = standing_pose_facing(
+         milk_pose=Pose3Dimensional.from_xyz_rpy(
+             x=0.7, y=0.2, z=0.9, reference_frame=world.root
+         )
+     )
+-    target = Pose3Dimensional.from_xyz_rpy(
++    table_pose = Pose3Dimensional.from_xyz_rpy(
+         x=2.5, y=1.0, z=0.8, reference_frame=world.root
+     )
+-    [grasp] = GraspsByCloseness(
+-        graspable=milk, standing_position=taking_pose, number_of_grasps=1
++    [closest_grasp] = GraspsByCloseness(
++        graspable=milk, standing_position=counter_standing_pose, number_of_grasps=1
+     )()
+     return Sequence(
+         nodes=[
+             MoveTorsoAction(torso_state=TorsoState.HIGH),
+             ParkArmsAction(arms=robot.all_arms),
+-            NavigateAction(planar_goal_pose=taking_pose),
+-            PickUpAction(grasp_candidate=grasp, arm=arm),
+-            NavigateAction(planar_goal_pose=standing_pose_facing(milk_pose=target)),
+-            PlaceAction(arm=arm, graspable=milk, goal_pose=target),
++            NavigateAction(planar_goal_pose=counter_standing_pose),
++            PickUpAction(grasp_candidate=closest_grasp, arm=arm),
++            NavigateAction(planar_goal_pose=standing_pose_facing(milk_pose=table_pose)),
++            PlaceAction(arm=arm, graspable=milk, goal_pose=table_pose),
+             ParkArmsAction(arms=robot.all_arms),
+         ]
+     )

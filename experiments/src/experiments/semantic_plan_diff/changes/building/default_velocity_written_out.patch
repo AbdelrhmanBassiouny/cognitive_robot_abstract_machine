@@ -1,0 +1,23 @@
+--- a/milk_to_table.py
++++ b/milk_to_table.py
+@@ -11,6 +11,7 @@
+ from coraplex.robot_plans.actions.core.robot_body import MoveTorsoAction, ParkArmsAction
+ from cramph.composites import Sequence
+ from experiments.semantic_plan_diff.scene import PlanScene
++from giskardpy.motion_statechart.cruise_velocities import DefaultCruiseVelocity
+ from krrood_spatial_math.spatial_types import (
+     HomogeneousTransformationMatrix3Dimensional,
+     Pose3Dimensional,
+@@ -67,7 +68,11 @@
+             MoveTorsoAction(torso_state=TorsoState.HIGH),
+             ParkArmsAction(arms=robot.all_arms),
+             NavigateAction(planar_goal_pose=taking_pose),
+-            PickUpAction(grasp_candidate=grasp, arm=arm),
++            PickUpAction(
++                grasp_candidate=grasp,
++                arm=arm,
++                lift_cruise_linear_velocity=DefaultCruiseVelocity.TRANSLATION,
++            ),
+             NavigateAction(planar_goal_pose=standing_pose_facing(milk_pose=target)),
+             PlaceAction(arm=arm, graspable=milk, goal_pose=target),
+             ParkArmsAction(arms=robot.all_arms),

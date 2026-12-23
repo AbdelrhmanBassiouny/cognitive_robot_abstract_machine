@@ -1,0 +1,26 @@
+--- a/counter_pick_up.py
++++ b/counter_pick_up.py
+@@ -14,7 +14,7 @@
+     ParkArmsAction,
+     SetGripperAction,
+ )
+-from cramph.composites import Sequence
++from cramph.composites import Parallel, Sequence
+ from cramph.failure_handling import HandledOnFailure, RetryFailedNode
+ from experiments.semantic_plan_diff.scene import PlanScene
+ from krrood_spatial_math.spatial_types_2_dimensional import Pose2Dimensional
+@@ -33,8 +33,12 @@
+     arm = robot.right_arm
+     return Sequence(
+         nodes=[
+-            ParkArmsAction(arms=robot.all_arms),
+-            MoveTorsoAction(torso_state=TorsoState.HIGH),
++            Parallel(
++                nodes=[
++                    ParkArmsAction(arms=robot.all_arms),
++                    MoveTorsoAction(torso_state=TorsoState.HIGH),
++                ]
++            ),
+             NavigateAction(
+                 planar_goal_pose=Pose2Dimensional.from_xy_yaw(
+                     x=0.1, y=0.3, yaw=0.0, reference_frame=world.root

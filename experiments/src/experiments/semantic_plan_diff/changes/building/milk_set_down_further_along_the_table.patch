@@ -1,0 +1,11 @@
+--- a/milk_to_table.py
++++ b/milk_to_table.py
+@@ -57,7 +57,7 @@
+         )
+     )
+     target = Pose3Dimensional.from_xyz_rpy(
+-        x=2.5, y=1.0, z=0.8, reference_frame=world.root
++        x=2.5, y=1.3, z=0.8, reference_frame=world.root
+     )
+     [grasp] = GraspsByCloseness(
+         graspable=milk, standing_position=taking_pose, number_of_grasps=1

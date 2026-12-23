@@ -1,0 +1,40 @@
+--- a/milk_to_table.py
++++ b/milk_to_table.py
+@@ -17,6 +17,7 @@
+ )
+ from krrood_spatial_math.spatial_types_2_dimensional import Pose2Dimensional
+ from semantic_digital_twin.datastructures.definitions import TorsoState
++from semantic_digital_twin.robots.pr2 import PR2
+ 
+ # %% where the robot stands
+ 
+@@ -42,6 +43,19 @@
+ # %% the plan
+ 
+ 
++def get_ready(*, robot: PR2) -> Sequence:
++    """
++    :param robot: The robot that gets ready.
++    :return: The steps that bring the robot into the posture it drives in.
++    """
++    return Sequence(
++        nodes=[
++            MoveTorsoAction(torso_state=TorsoState.HIGH),
++            ParkArmsAction(arms=robot.all_arms),
++        ]
++    )
++
++
+ def build_plan(*, scene: PlanScene) -> Sequence:
+     """
+     Raise the torso, park the arms, take the milk from the counter, carry it to the
+@@ -64,8 +78,7 @@
+     )()
+     return Sequence(
+         nodes=[
+-            MoveTorsoAction(torso_state=TorsoState.HIGH),
+-            ParkArmsAction(arms=robot.all_arms),
++            get_ready(robot=robot),
+             NavigateAction(planar_goal_pose=taking_pose),
+             PickUpAction(grasp_candidate=grasp, arm=arm),
+             NavigateAction(planar_goal_pose=standing_pose_facing(milk_pose=target)),

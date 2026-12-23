@@ -1,0 +1,45 @@
+--- a/place_setting.py
++++ b/place_setting.py
+@@ -22,26 +22,26 @@
+     world = scene.world
+     robot = scene.robot
+     context = scene.context
+-    left_arm = robot.left_arm
++    goal_poses = {
++        scene.milk: Pose3Dimensional.from_xyz_rpy(
++            x=2.5, y=1.0, z=0.8, reference_frame=world.root
++        ),
++        scene.bowl: Pose3Dimensional.from_xyz_rpy(
++            x=2.5, y=1.4, z=0.75, reference_frame=world.root
++        ),
++    }
+     return Sequence(
+         nodes=[
+             ParkArmsAction(arms=robot.all_arms),
+             MoveTorsoAction(torso_state=TorsoState.HIGH),
+-            TransportAction.from_graspable_by_closest_grasps(
+-                graspable=scene.milk,
+-                goal_pose=Pose3Dimensional.from_xyz_rpy(
+-                    x=2.5, y=1.0, z=0.8, reference_frame=world.root
+-                ),
+-                arm=left_arm,
+-                context=context,
+-            ),
+-            TransportAction.from_graspable_by_closest_grasps(
+-                graspable=scene.bowl,
+-                goal_pose=Pose3Dimensional.from_xyz_rpy(
+-                    x=2.5, y=1.4, z=0.75, reference_frame=world.root
+-                ),
+-                arm=left_arm,
+-                context=context,
++            *(
++                TransportAction.from_graspable_by_closest_grasps(
++                    graspable=graspable,
++                    goal_pose=goal_pose,
++                    arm=robot.left_arm,
++                    context=context,
++                )
++                for graspable, goal_pose in goal_poses.items()
+             ),
+         ]
+     )

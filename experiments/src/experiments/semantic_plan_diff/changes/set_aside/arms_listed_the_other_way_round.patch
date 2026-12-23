@@ -1,0 +1,11 @@
+--- a/counter_pick_up.py
++++ b/counter_pick_up.py
+@@ -33,7 +33,7 @@
+     arm = robot.right_arm
+     return Sequence(
+         nodes=[
+-            ParkArmsAction(arms=robot.all_arms),
++            ParkArmsAction(arms=[robot.right_arm, robot.left_arm]),
+             MoveTorsoAction(torso_state=TorsoState.HIGH),
+             NavigateAction(
+                 planar_goal_pose=Pose2Dimensional.from_xy_yaw(

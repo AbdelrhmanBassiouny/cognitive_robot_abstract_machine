@@ -1,0 +1,10 @@
+--- a/place_setting.py
++++ b/place_setting.py
+@@ -42,6 +42,7 @@
+                 ),
+                 arm=left_arm,
+                 context=context,
++                number_of_grasps=2,
+             ),
+         ]
+     )

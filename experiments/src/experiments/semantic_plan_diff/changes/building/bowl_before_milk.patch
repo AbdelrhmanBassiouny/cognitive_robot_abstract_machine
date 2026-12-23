@@ -1,0 +1,24 @@
+--- a/place_setting.py
++++ b/place_setting.py
+@@ -28,17 +28,17 @@
+             ParkArmsAction(arms=robot.all_arms),
+             MoveTorsoAction(torso_state=TorsoState.HIGH),
+             TransportAction.from_graspable_by_closest_grasps(
+-                graspable=scene.milk,
++                graspable=scene.bowl,
+                 goal_pose=Pose3Dimensional.from_xyz_rpy(
+-                    x=2.5, y=1.0, z=0.8, reference_frame=world.root
++                    x=2.5, y=1.4, z=0.75, reference_frame=world.root
+                 ),
+                 arm=left_arm,
+                 context=context,
+             ),
+             TransportAction.from_graspable_by_closest_grasps(
+-                graspable=scene.bowl,
++                graspable=scene.milk,
+                 goal_pose=Pose3Dimensional.from_xyz_rpy(
+-                    x=2.5, y=1.4, z=0.75, reference_frame=world.root
++                    x=2.5, y=1.0, z=0.8, reference_frame=world.root
+                 ),
+                 arm=left_arm,
+                 context=context,

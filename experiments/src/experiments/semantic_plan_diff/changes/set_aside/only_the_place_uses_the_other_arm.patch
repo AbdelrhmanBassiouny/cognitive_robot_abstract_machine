@@ -1,0 +1,11 @@
+--- a/pallet_to_pallet.py
++++ b/pallet_to_pallet.py
+@@ -94,7 +94,7 @@
+                     pose=destination, world=world
+                 )
+             ),
+-            PlaceAction(arm=robot.left_arm, graspable=parcel, goal_pose=destination),
++            PlaceAction(arm=robot.right_arm, graspable=parcel, goal_pose=destination),
+             ParkArmsAction(arms=robot.all_arms),
+             straighten_torso(robot=robot),
+         ]

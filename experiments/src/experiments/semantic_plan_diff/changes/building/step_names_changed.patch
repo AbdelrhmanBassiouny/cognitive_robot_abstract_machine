@@ -1,0 +1,21 @@
+--- a/counter_pick_up.py
++++ b/counter_pick_up.py
+@@ -41,15 +41,15 @@
+                 )
+             ),
+             SetGripperAction(
+-                name="close gripper",
++                name="fingers together",
+                 gripper_configuration=arm.end_effector.default_configuration(
+                     state_type=GripperState.CLOSE
+                 ),
+             ),
+             HandledOnFailure(
+-                name="milk is picked up",
++                name="milk held",
+                 handled_node=PickUpAction(
+-                    name="pick up milk",
++                    name="take milk",
+                     grasp_candidate=milk.grasp_candidates()[0],
+                     arm=arm,
+                 ),

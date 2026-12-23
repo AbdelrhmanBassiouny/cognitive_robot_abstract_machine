@@ -1,0 +1,11 @@
+--- a/counter_pick_up.py
++++ b/counter_pick_up.py
+@@ -53,7 +53,7 @@
+                     grasp_candidate=milk.grasp_candidates()[0],
+                     arm=arm,
+                 ),
+-                failure_handling_strategy=RetryFailedNode(maximum_attempts=2),
++                failure_handling_strategy=RetryFailedNode(maximum_attempts=3),
+             ),
+         ]
+     )

@@ -1,0 +1,11 @@
+--- a/milk_to_table.py
++++ b/milk_to_table.py
+@@ -50,7 +50,7 @@
+     world = scene.world
+     robot = scene.robot
+     milk = scene.milk
+-    arm = robot.right_arm
++    arm = robot.left_arm
+     taking_pose = standing_pose_facing(
+         milk_pose=Pose3Dimensional.from_xyz_rpy(
+             x=0.7, y=0.2, z=0.9, reference_frame=world.root

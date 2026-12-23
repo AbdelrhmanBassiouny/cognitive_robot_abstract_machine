@@ -1,0 +1,10 @@
+--- a/milk_to_table.py
++++ b/milk_to_table.py
+@@ -70,6 +70,6 @@
+             PickUpAction(grasp_candidate=grasp, arm=arm),
+             NavigateAction(planar_goal_pose=standing_pose_facing(milk_pose=target)),
+             PlaceAction(arm=arm, graspable=milk, goal_pose=target),
+-            ParkArmsAction(arms=robot.all_arms),
++            ParkArmsAction(arms=[robot.left_arm]),
+         ]
+     )

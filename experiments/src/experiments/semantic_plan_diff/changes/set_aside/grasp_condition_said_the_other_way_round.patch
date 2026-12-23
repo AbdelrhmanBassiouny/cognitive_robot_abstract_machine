@@ -1,0 +1,11 @@
+--- a/open_grasp.py
++++ b/open_grasp.py
+@@ -23,7 +23,7 @@
+     robot = scene.robot
+     grasp = variable(GraspCandidate, domain=scene.milk.grasp_candidates())
+     pick_up = a(PickUpAction)(grasp_candidate=grasp, arm=robot.right_arm).where(
+-        grasp.width_along_closing_axis <= 0.08
++        0.08 >= grasp.width_along_closing_axis
+     )
+     return Sequence(
+         nodes=[

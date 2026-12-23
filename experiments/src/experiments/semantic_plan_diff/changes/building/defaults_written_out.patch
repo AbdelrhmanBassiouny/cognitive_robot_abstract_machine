@@ -1,0 +1,22 @@
+--- a/milk_to_table.py
++++ b/milk_to_table.py
+@@ -67,9 +67,17 @@
+             MoveTorsoAction(torso_state=TorsoState.HIGH),
+             ParkArmsAction(arms=robot.all_arms),
+             NavigateAction(planar_goal_pose=taking_pose),
+-            PickUpAction(grasp_candidate=grasp, arm=arm),
++            PickUpAction(
++                grasp_candidate=grasp,
++                arm=arm,
++                approach_clearance=0.1,
++                retreat_distance=0.1,
++                position_threshold=0.005,
++            ),
+             NavigateAction(planar_goal_pose=standing_pose_facing(milk_pose=target)),
+-            PlaceAction(arm=arm, graspable=milk, goal_pose=target),
++            PlaceAction(
++                arm=arm, graspable=milk, goal_pose=target, retreat_distance=0.1
++            ),
+             ParkArmsAction(arms=robot.all_arms),
+         ]
+     )

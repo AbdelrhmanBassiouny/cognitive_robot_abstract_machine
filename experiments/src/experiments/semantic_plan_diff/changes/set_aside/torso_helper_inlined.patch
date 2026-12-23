@@ -1,0 +1,55 @@
+--- a/pallet_to_pallet.py
++++ b/pallet_to_pallet.py
+@@ -17,25 +17,11 @@
+ from krrood_spatial_math.spatial_types import Pose3Dimensional
+ from krrood_spatial_math.spatial_types_2_dimensional import Pose2Dimensional
+ from semantic_digital_twin.grasping.grasp_candidates import GraspCandidate
+-from semantic_digital_twin.robots.robot_parts import AbstractRobot
+ from semantic_digital_twin.world import World
+ 
+ # %% the steps the plan repeats
+ 
+ 
+-def straighten_torso(*, robot: AbstractRobot) -> JointPositionList:
+-    """
+-    :param robot: The robot whose torso is straightened.
+-    :return: The goal driving every torso joint back to zero, so the robot carries the
+-        parcel upright while it drives.
+-    """
+-    return JointPositionList(
+-        goal_state=JointState.from_mapping(
+-            mapping={connection: 0.0 for connection in robot.torso.active_connections}
+-        )
+-    )
+-
+-
+ def standing_pose_in_front_of(
+     *, pose: Pose3Dimensional, world: World, standing_distance: float = 0.6
+ ) -> Pose2Dimensional:
+@@ -71,6 +57,9 @@
+     destination = Pose3Dimensional.from_xyz_rpy(
+         x=0.6, y=-1.6, z=0.8, reference_frame=world.root
+     )
++    upright_goal = JointState.from_mapping(
++        mapping={joint: 0.0 for joint in robot.torso.active_connections}
++    )
+     turn = -1.57
+     return Sequence(
+         nodes=[
+@@ -83,7 +72,7 @@
+                 arm=robot.left_arm,
+             ),
+             ParkArmsAction(arms=robot.all_arms),
+-            straighten_torso(robot=robot),
++            JointPositionList(goal_state=upright_goal),
+             NavigateAction(
+                 planar_goal_pose=Pose2Dimensional.from_xy_yaw(
+                     yaw=turn, reference_frame=robot.root
+@@ -96,6 +85,6 @@
+             ),
+             PlaceAction(arm=robot.left_arm, graspable=parcel, goal_pose=destination),
+             ParkArmsAction(arms=robot.all_arms),
+-            straighten_torso(robot=robot),
++            JointPositionList(goal_state=upright_goal),
+         ]
+     )

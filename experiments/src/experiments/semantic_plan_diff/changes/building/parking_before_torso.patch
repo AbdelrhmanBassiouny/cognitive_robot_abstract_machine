@@ -1,0 +1,12 @@
+--- a/milk_to_table.py
++++ b/milk_to_table.py
+@@ -64,8 +64,8 @@
+     )()
+     return Sequence(
+         nodes=[
+-            MoveTorsoAction(torso_state=TorsoState.HIGH),
+             ParkArmsAction(arms=robot.all_arms),
++            MoveTorsoAction(torso_state=TorsoState.HIGH),
+             NavigateAction(planar_goal_pose=taking_pose),
+             PickUpAction(grasp_candidate=grasp, arm=arm),
+             NavigateAction(planar_goal_pose=standing_pose_facing(milk_pose=target)),

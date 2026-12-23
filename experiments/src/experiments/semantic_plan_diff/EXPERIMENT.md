@@ -113,3 +113,11 @@ Only what can run at all without ROS: the PR2 can be built from the MJCF file in
 `semantic_digital_twin/resources/mjcf` after adding five links that its collision
 configuration names and simple boxes for its finger tips, and plans of coraplex actions
 expand, compile and even run in it. No comparison had been written.
+
+## The cases
+
+Written and committed before any comparison was written: `plans/` holds five plans taken
+from demos and tests, retold for one PR2 in front of a milk carton and a bowl, `changes/`
+one patch for each edit, and `cases.py` what each edit means. 24 cases are used while
+building (5 without a change in meaning) and 12 are set aside (5 without a change in
+meaning).

@@ -1,0 +1,11 @@
+--- a/place_setting.py
++++ b/place_setting.py
+@@ -30,7 +30,7 @@
+             TransportAction.from_graspable_by_closest_grasps(
+                 graspable=scene.milk,
+                 goal_pose=Pose3Dimensional.from_xyz_rpy(
+-                    x=2.5, y=1.0, z=0.8, reference_frame=world.root
++                    x=2.5, y=1.0, z=0.95, reference_frame=world.root
+                 ),
+                 arm=left_arm,
+                 context=context,

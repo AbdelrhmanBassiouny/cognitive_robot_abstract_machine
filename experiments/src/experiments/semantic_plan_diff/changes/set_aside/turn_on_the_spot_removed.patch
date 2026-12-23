@@ -1,0 +1,22 @@
+--- a/pallet_to_pallet.py
++++ b/pallet_to_pallet.py
+@@ -71,7 +71,6 @@
+     destination = Pose3Dimensional.from_xyz_rpy(
+         x=0.6, y=-1.6, z=0.8, reference_frame=world.root
+     )
+-    turn = -1.57
+     return Sequence(
+         nodes=[
+             ParkArmsAction(arms=robot.all_arms),
+@@ -85,11 +84,6 @@
+             ParkArmsAction(arms=robot.all_arms),
+             straighten_torso(robot=robot),
+             NavigateAction(
+-                planar_goal_pose=Pose2Dimensional.from_xy_yaw(
+-                    yaw=turn, reference_frame=robot.root
+-                )
+-            ),
+-            NavigateAction(
+                 planar_goal_pose=standing_pose_in_front_of(
+                     pose=destination, world=world
+                 )
