@@ -1466,6 +1466,14 @@ class TruthValueOperator(SymbolicExpression, ABC):
     results.
     """
 
+    @property
+    def _unknown_counts_as_false_(self) -> bool:
+        """
+        Whether an operand of which the truth is unknown has the same effect as a false
+        one, as where only what is true is kept.
+        """
+        return True
+
     def _evaluate_child_as_condition_(
         self, *, child: SymbolicExpression, sources: OperationResult | None
     ) -> Iterator[OperationResult]:

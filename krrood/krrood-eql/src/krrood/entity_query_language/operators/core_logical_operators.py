@@ -17,7 +17,6 @@ from krrood.entity_query_language.core.base_expressions import (
     UnaryExpression,
     OperationResult,
     BinaryExpression,
-    Filter,
     SymbolicExpression,
 )
 from krrood.entity_query_language.core.variable import Literal
@@ -46,14 +45,11 @@ class LogicalOperator(TruthValuedExpression, TruthValueOperator, ABC):
     @property
     def _unknown_counts_as_false_(self) -> bool:
         """
-        Whether every query that uses this operator only asks if it is true, so that
-        unknown makes no difference to false.
+        Overrides :attr:`TruthValueOperator._unknown_counts_as_false_`: it does if it
+        does in everything that uses this operator.
         """
         return bool(self._parents_) and all(
-            isinstance(parent, Filter)
-            or (
-                isinstance(parent, LogicalOperator) and parent._unknown_counts_as_false_
-            )
+            isinstance(parent, TruthValueOperator) and parent._unknown_counts_as_false_
             for parent in self._parents_
         )
 

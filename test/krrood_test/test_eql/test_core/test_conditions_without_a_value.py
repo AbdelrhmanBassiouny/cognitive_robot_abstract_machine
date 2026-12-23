@@ -22,6 +22,7 @@ from krrood.entity_query_language.factories import (
     for_all,
     implies,
     inference,
+    next_rule,
     not_,
     or_,
     refinement,
@@ -288,6 +289,25 @@ def test_a_row_without_a_value_to_order_by_is_left_out(inspections):
     assert query.tolist() == [inspections[1], inspections[0]]
 
 
+@pytest.mark.parametrize("reverses_operands", [False, True])
+def test_rows_without_a_value_count_as_equal_in_a_distinct_query(
+    inspections, reverses_operands
+):
+    step = variable(InspectionStep, [InspectionStep(), *inspections])
+    weight = step.spare_tool.weight
+    conditions = [weight > 2.0, step.magnification >= 0.0]
+    if reverses_operands:
+        conditions.reverse()
+    query = entity(step).where(or_(*conditions)).distinct(weight)
+
+    selected = query.tolist()
+
+    assert [
+        inspection.spare_tool.weight if inspection.spare_tool else None
+        for inspection in selected
+    ] == [None, 5.0, 1.0]
+
+
 def test_a_filter_evaluates_no_condition_after_an_unknown_one():
     place = Place(distance=1.0)
     visit = variable(Visit, [Visit(place=None)])
@@ -341,6 +361,21 @@ def test_an_alternative_concludes_for_every_object_its_rule_is_unknown_for():
             add(found_tools, inference(Tool)(weight=step.magnification))
 
     assert [tool.weight for tool in query.tolist()] == [0.0, 1.0, 2.0]
+
+
+def test_a_further_rule_keeps_the_guard_of_the_first_one():
+    step = variable(InspectionStep, [InspectionStep(magnification=None)])
+    found_tools = deduced_variable(Tool)
+    query = entity(found_tools).where(
+        and_(has_heavy_spare_tool(step), step.magnification > 0.0)
+    )
+
+    with query:
+        add(found_tools, inference(Tool)(weight=1.0))
+        with next_rule(step.spare_tool == None):
+            add(found_tools, inference(Tool)(weight=2.0))
+
+    assert [tool.weight for tool in query.tolist()] == [2.0]
 
 
 def test_a_rule_concludes_nothing_from_a_missing_value(inspections):

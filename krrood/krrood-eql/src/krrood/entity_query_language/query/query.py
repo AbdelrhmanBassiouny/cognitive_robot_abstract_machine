@@ -888,7 +888,7 @@ class Query(
     def _update_res_with_distinct_on_variables_(self, *, res: dict[int, Any]):
         """
         Update the result dictionary with values from distinct-on variables if
-        not already present.
+        not already present. All rows that lack the value count as having the same one.
 
         :param res: The result dictionary to update.
         """
@@ -896,7 +896,7 @@ class Query(
             if id_ in res:
                 continue
             var_value = self._distinct_on[i]._evaluate_(
-                sources=OperationResult(bindings=copy(res))
+                sources=OperationResult(bindings=copy(res)), includes_unknown=True
             )
             res[id_] = next(var_value).value
 
