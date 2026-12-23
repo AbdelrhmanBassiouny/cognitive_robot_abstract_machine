@@ -47,6 +47,7 @@ from krrood.entity_query_language.utils import (
     make_list,
     make_set,
 )
+from krrood.patterns.classproperty import classproperty
 from krrood.patterns.role import Role
 from krrood.symbol_graph.symbol_graph import SymbolGraph
 
@@ -227,6 +228,14 @@ class SymbolicExpression(
 
     def __post_init__(self):
         self._expression_ = self
+
+    @classproperty
+    def _ignores_bindings_(cls) -> bool:
+        """
+        Whether this expression has the same values under any bindings of the expression
+        it is an operand of.
+        """
+        return False
 
     def _get_expression_(self) -> SymbolicExpression:
         return self

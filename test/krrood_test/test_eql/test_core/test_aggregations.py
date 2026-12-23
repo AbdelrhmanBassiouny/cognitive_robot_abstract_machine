@@ -29,6 +29,7 @@ from krrood.entity_query_language.factories import (
     an,
     a,
     flat_variable,
+    inference,
 )
 from krrood.inheritance_path_length import inheritance_path_length
 
@@ -890,6 +891,82 @@ def test_having_on_the_attribute_grouped_by(salaries_of_two_departments):
         (result[department_name], result[number_of_employees])
         for result in query.tolist()
     ] == [("A", 2)]
+
+
+def test_expression_around_an_aggregator_computes_with_the_group_key(
+    salaries_of_two_departments,
+):
+    employee = variable(Employee, domain=salaries_of_two_departments)
+    computed = eql.count(employee) - employee.salary * 2
+    query = set_of(employee.salary, computed).grouped_by(employee.salary)
+    assert [result[computed] for result in query.tolist()] == [-1, -3, -7]
+
+
+def test_expression_around_an_aggregator_reads_an_attribute_of_the_grouped_object(
+    salaries_of_two_departments,
+):
+    employee = variable(Employee, domain=salaries_of_two_departments)
+    colleague = variable(Employee, domain=salaries_of_two_departments)
+    below_department = eql.sum(colleague.salary) - employee.salary
+    query = (
+        set_of(employee.name, below_department)
+        .where(employee.department == colleague.department, employee.salary > 1)
+        .grouped_by(employee)
+    )
+    assert [result[below_department] for result in query.tolist()] == [0, 1]
+
+
+def test_having_computes_with_the_group_key(salaries_of_two_departments):
+    employee = variable(Employee, domain=salaries_of_two_departments)
+    query = (
+        entity(employee.salary)
+        .grouped_by(employee.salary)
+        .having(eql.count(employee) * 5 > employee.salary * 2)
+    )
+    assert query.tolist() == [1, 2]
+
+
+def test_pattern_given_to_an_inferred_instance_ranges_with_the_rows_of_the_group(
+    salaries_of_two_departments,
+):
+    employee = variable(Employee, domain=salaries_of_two_departments)
+    same_salary = a(Employee, salaries_of_two_departments)(salary=employee.salary)
+    query = entity(
+        inference(NamedNumbers)(name=employee.department.name, numbers=same_salary)
+    ).grouped_by(employee.department.name)
+    first, second, third = salaries_of_two_departments
+    assert [(inferred.name, inferred.numbers) for inferred in query.tolist()] == [
+        ("A", [first, third]),
+        ("B", [second]),
+    ]
+
+
+def test_order_by_a_function_of_the_rows_of_a_group(salaries_of_two_departments):
+    @symbolic_function
+    def negated(number: float) -> float:
+        return number * -1
+
+    employee = variable(Employee, domain=salaries_of_two_departments)
+    department_name = employee.department.name
+    query = (
+        entity(department_name)
+        .grouped_by(department_name)
+        .ordered_by(variable=negated(employee.salary))
+    )
+    assert query.tolist() == ["B", "A"]
+
+
+def test_order_by_an_aggregator_beside_the_value_of_one_row_is_rejected(
+    salaries_of_two_departments,
+):
+    employee = variable(Employee, domain=salaries_of_two_departments)
+    query = (
+        entity(employee.department)
+        .grouped_by(employee.department)
+        .ordered_by(variable=eql.count(employee) * employee.salary)
+    )
+    with pytest.raises(NonAggregatedSelectedVariablesError):
+        query.tolist()
 
 
 def test_value_of_one_row_beside_an_aggregator_is_rejected(

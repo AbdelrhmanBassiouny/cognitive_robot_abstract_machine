@@ -123,14 +123,6 @@ class FilterBuilder(ExpressionBuilder, ABC):
             )
 
     @cached_property
-    def operands_in_conditions(self) -> GroupedOperands:
-        """
-        :return: The aggregators in the conditions, and what the conditions read outside
-            them.
-        """
-        return GroupedOperands.from_conditions(*self.conditions)
-
-    @cached_property
     def conditions_expression(self) -> SymbolicExpression:
         """
         :return: The expression representing the conditions of the Filter.
@@ -152,10 +144,12 @@ class WhereBuilder(FilterBuilder):
             aggregators.
         """
         super().assert_correct_conditions()
-        aggregators = self.operands_in_conditions.aggregators
-        if aggregators:
+        operands = GroupedOperands()
+        for condition in self.conditions:
+            operands.add_aggregated(expression=condition)
+        if operands.aggregators:
             raise AggregatorInWhereConditionsError(
-                aggregators=tuple(aggregators), query=self.query
+                aggregators=tuple(operands.aggregators), query=self.query
             )
 
     def build(self) -> Where:
@@ -175,13 +169,15 @@ class HavingBuilder(FilterBuilder):
     """
 
     def build(self) -> Having:
-        non_aggregators = self.operands_in_conditions.non_aggregators
-        if any(
-            var._id_ not in self.grouped_by.ids_of_variables_to_group_by
-            for var in non_aggregators
-        ):
+        operands = GroupedOperands(
+            variables_to_group_by=self.grouped_by.variables_to_group_by
+        )
+        for condition in self.conditions:
+            operands.add_aggregated(expression=condition)
+        if operands.ungrouped_beside_aggregators:
             raise NonAggregatorInHavingConditionsError(
-                non_aggregators=tuple(non_aggregators), query=self.query
+                non_aggregators=tuple(operands.ungrouped_beside_aggregators),
+                query=self.query,
             )
         return Having(left=self.grouped_by, right=self.conditions_expression)
 
@@ -212,6 +208,7 @@ class GroupedByBuilder(ExpressionBuilder):
             _operation_children_=tuple(children),
             aggregators=tuple(operands.aggregators),
             variables_to_group_by=tuple(self.variables_to_group_by),
+            computed_from_group_keys=tuple(operands.computed_from_group_keys),
         )
 
     @memoize
@@ -221,7 +218,8 @@ class GroupedByBuilder(ExpressionBuilder):
 
         :raises UsageError: If the selected variables are not valid.
         """
-        operands = self.query._operands_in_selection_
+        operands = self.operands_in_selection
+        self.assert_one_value_for_each_group(operands=operands)
         if operands.aggregators and not all(
             self.variable_is_in_or_derived_from_a_grouped_by_variable(variable=v)
             for v in operands.non_aggregators
@@ -229,6 +227,20 @@ class GroupedByBuilder(ExpressionBuilder):
             raise NonAggregatedSelectedVariablesError(
                 grouped_by_builder=self,
                 non_aggregated_variables=list(operands.non_aggregators),
+                aggregated_variables=list(operands.aggregators),
+                query=self.query,
+            )
+
+    def assert_one_value_for_each_group(self, *, operands: GroupedOperands) -> None:
+        """
+        :param operands: The operands of the expressions to check.
+        :raises NonAggregatedSelectedVariablesError: If an expression around an
+            aggregator also reads something that differs between the rows of a group.
+        """
+        if operands.ungrouped_beside_aggregators:
+            raise NonAggregatedSelectedVariablesError(
+                grouped_by_builder=self,
+                non_aggregated_variables=list(operands.ungrouped_beside_aggregators),
                 aggregated_variables=list(operands.aggregators),
                 query=self.query,
             )
@@ -272,21 +284,29 @@ class GroupedByBuilder(ExpressionBuilder):
         """
         return tuple(var._id_ for var in self.variables_to_group_by)
 
+    @property
+    def operands_in_selection(self) -> GroupedOperands:
+        """
+        :return: The operands of the selected variables.
+        """
+        operands = GroupedOperands(variables_to_group_by=self.variables_to_group_by)
+        for variable in self.query._selected_variables_:
+            operands.add_selected(expression=variable)
+        return operands
+
     @cached_property
     def grouped_operands(self) -> GroupedOperands:
         """
         :return: The aggregators used in the query, and what the query reads outside
             them or aggregates.
         """
-        operands = GroupedOperands.from_expressions(*self.query._selected_variables_)
-        if self.query._having_builder_:
-            operands.update(other=self.query._having_builder_.operands_in_conditions)
+        operands = self.operands_in_selection
         if self.query._ordered_by_builder_:
-            operands.update(
-                other=GroupedOperands.from_expressions(
-                    self.query._ordered_by_builder_.variable
-                )
-            )
+            operands.add_ordered_by(expression=self.query._ordered_by_builder_.variable)
+        self.assert_one_value_for_each_group(operands=operands)
+        if self.query._having_builder_:
+            for condition in self.query._having_builder_.conditions:
+                operands.add_aggregated(expression=condition)
         operands.non_aggregators.update(
             aggregator._child_
             for aggregator in operands.aggregators

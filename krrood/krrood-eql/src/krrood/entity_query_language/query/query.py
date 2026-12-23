@@ -85,6 +85,7 @@ from krrood.entity_query_language.operators.set_operations import (
 from krrood.entity_query_language._monitoring import (
     monitored,
 )
+from krrood.patterns.classproperty import classproperty
 from krrood.entity_query_language.utils import (
     T,
 )
@@ -725,6 +726,14 @@ class Query(
             sources=sources, evaluation_context=evaluation_context
         )
 
+    @classproperty
+    def _ignores_bindings_(cls) -> bool:
+        """
+        Overrides :attr:`SymbolicExpression._ignores_bindings_`: a query nested in
+        another one is a scope of its own.
+        """
+        return True
+
     def _evaluate_as_nested_subquery_(
         self, *, sources: OperationResult, evaluation_context: EvaluationContext
     ) -> Iterator[OperationResult]:
@@ -904,9 +913,8 @@ class Query(
         """
         :return: Whether the results should be grouped or not. Is true when an aggregator is selected.
         """
-        return (
-            bool(self._operands_in_selection_.aggregators)
-            or self._grouped_by_builder_ is not None
+        return self._grouped_by_builder_ is not None or GroupedOperands.has_aggregator(
+            expressions=self._selected_variables_
         )
 
     @property
@@ -921,14 +929,6 @@ class Query(
             return True
         grouped = self._grouped_by_expression_
         return grouped is not None and bool(grouped.variables_to_group_by)
-
-    @cached_property
-    def _operands_in_selection_(self) -> GroupedOperands:
-        """
-        :return: The aggregators in the selected variables, and what is selected outside
-            them.
-        """
-        return GroupedOperands.from_expressions(*self._selected_variables_)
 
     def aggregated_selections(
         self, *, group_key_root_ids: set[uuid.UUID]
@@ -1212,6 +1212,14 @@ class MatchedEntity(Entity[T]):
     own on, so a variable that occurs both inside and outside of it takes one value per
     row.
     """
+
+    @classproperty
+    def _ignores_bindings_(cls) -> bool:
+        """
+        Overrides :attr:`Query._ignores_bindings_`: a match is part of the query it is
+        nested in.
+        """
+        return False
 
     def _evaluate_as_nested_subquery_(
         self, *, sources: OperationResult, evaluation_context: EvaluationContext

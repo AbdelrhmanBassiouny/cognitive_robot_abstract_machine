@@ -157,6 +157,12 @@ class GroupedBy(MultiArityExpressionThatPerformsACartesianProduct):
     The variables to group the results by their values.
     """
 
+    computed_from_group_keys: tuple[SymbolicExpression, ...] = ()
+    """
+    Expressions that read nothing but the variables to group by, whose value is given to
+    a group as it is instead of as a list with a value for every row.
+    """
+
     def _evaluate__(
         self, *, sources: OperationResult | None = None
     ) -> Iterator[OperationResult]:
@@ -239,7 +245,10 @@ class GroupedBy(MultiArityExpressionThatPerformsACartesianProduct):
         :param results: The results to be added to the group.
         """
         for id_, val in results.items():
-            if id_ in self.ids_of_variables_to_group_by:
+            if (
+                id_ in self.ids_of_variables_to_group_by
+                or id_ in self.ids_computed_from_group_keys
+            ):
                 group[id_] = val
             elif self.is_already_grouped(var_id=id_):
                 group[id_] = val if is_iterable(val) else [val]
@@ -297,6 +306,15 @@ class GroupedBy(MultiArityExpressionThatPerformsACartesianProduct):
         :return: A tuple of the binding IDs of the variables to group by.
         """
         return tuple(var._id_ for var in self.variables_to_group_by)
+
+    @cached_property
+    def ids_computed_from_group_keys(self) -> frozenset[uuid.UUID]:
+        """
+        :return: The binding IDs of :attr:`computed_from_group_keys`.
+        """
+        return frozenset(
+            expression._id_ for expression in self.computed_from_group_keys
+        )
 
     @cached_property
     def group_key_root_ids(self) -> set[uuid.UUID]:

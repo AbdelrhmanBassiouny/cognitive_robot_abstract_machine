@@ -414,6 +414,14 @@ class Literal(Variable[T]):
         """
         return ListedValues
 
+    @classproperty
+    def _ignores_bindings_(cls) -> bool:
+        """
+        Overrides :attr:`SymbolicExpression._ignores_bindings_`: a literal always has
+        its one value.
+        """
+        return True
+
     @cached_property
     def _name_(self) -> str:
         if self._name__:
