@@ -100,6 +100,7 @@ empty has no rows at all, so a condition on it selects nothing.
 
 A match has no row where a value to select, to order by or to conclude from is missing:
 `entity(robot).ordered_by(variable=robot.tool.weight)` leaves out a robot without a tool.
+`entity(robot).distinct(robot.tool.weight)` keeps the first of them, since all rows without the value count as equal.
 
 A query translated to SQL differs in two ways. A `None` in a column is unknown there, not a value. And a condition that
 reads an attribute of a related object leaves out every row without that object, also inside `or_`.

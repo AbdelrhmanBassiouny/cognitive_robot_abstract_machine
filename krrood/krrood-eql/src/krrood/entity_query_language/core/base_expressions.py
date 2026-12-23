@@ -93,9 +93,8 @@ class RuleTreeContext:
     A ``with``-block anchor together with the parent edge its rule tree reaches it by.
 
     A shared node has several parents, so which parent a rule-tree edit must happen
-    above is only defined relative to the branch that is asking. Recording that edge
-    when the block is entered keeps the answer independent of which parent happened to
-    be attached first.
+    above depends on the branch that is asking. Recording that edge when the block is
+    entered keeps the answer independent of the order the parents were attached in.
     """
 
     condition: SymbolicExpression
