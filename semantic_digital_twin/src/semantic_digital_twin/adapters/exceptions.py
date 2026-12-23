@@ -69,6 +69,35 @@ class UnexpectedArrayShape(ParsingError):
 
 
 @dataclass(kw_only=True)
+class UnsupportedURDFJointTypeError(UsageError):
+    """
+    Raised when a joint of a URDF description has a type no connection stands for.
+    """
+
+    joint_name: str
+    """
+    The name of the joint.
+    """
+
+    joint_type: str
+    """
+    The type the description gives the joint.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"The URDF joint '{self.joint_name}' has the type '{self.joint_type}', "
+            f"which no connection stands for."
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "describe the joint with the types fixed, revolute, continuous, prismatic "
+            "or floating."
+        )
+
+
+@dataclass(kw_only=True)
 class ScrewJointUnsupportedByMujocoError(UsageError):
     """
     Raised when a connection that rotates and translates at once is exported to MuJoCo,

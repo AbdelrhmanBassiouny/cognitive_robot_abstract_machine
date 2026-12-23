@@ -10,6 +10,7 @@ import numpy as np
 from urdf_parser_py import urdf as urdfpy
 from xacro import process_file
 
+from semantic_digital_twin.adapters.exceptions import UnsupportedURDFJointTypeError
 from semantic_digital_twin.adapters.package_resolver import (
     CompositePathResolver,
     PathResolver,
@@ -228,7 +229,11 @@ class URDFParser(WorldModelParser):
 
     def create_world(self) -> World:
         for joint in self.parsed.joints:
-            if connection_type_map.get(joint.type) is ScrewAxisConnection:
+            if joint.type not in connection_type_map:
+                raise UnsupportedURDFJointTypeError(
+                    joint_name=joint.name, joint_type=joint.type
+                )
+            if connection_type_map[joint.type] is ScrewAxisConnection:
                 urdf_joint_axis(joint)
 
         prefix = self.parsed.name
@@ -292,9 +297,10 @@ class URDFParser(WorldModelParser):
         :return: A connection object representing the parsed joint.
         """
         connection_name = PrefixedName(name=joint.name, prefix=prefix)
-        connection_type = connection_type_map.get(joint.type, Connection)
-        translation_offset = getattr(joint.origin, "xyz", [0, 0, 0])
-        rotation_offset = getattr(joint.origin, "rpy", [0, 0, 0])
+        connection_type = connection_type_map[joint.type]
+        origin = joint.origin or urdfpy.Pose(xyz=[0, 0, 0], rpy=[0, 0, 0])
+        translation_offset = origin.xyz
+        rotation_offset = origin.rpy
 
         parent_T_connection = HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
             x=translation_offset[0],
