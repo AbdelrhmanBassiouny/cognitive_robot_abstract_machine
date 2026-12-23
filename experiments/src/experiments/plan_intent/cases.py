@@ -341,7 +341,7 @@ class IntoATray(PlanCase):
         ]
 
     def create_scene(self) -> IntentScene:
-        x, y, bottom, side, height, thickness = 0.6, -0.05, 0.7, 0.3, 0.12, 0.02
+        x, y, bottom, side, height, thickness = 0.45, 0.0, 0.35, 0.3, 0.12, 0.02
         wall_z = bottom + height / 2
         wall_offset = (side - thickness) / 2
         tray = Surrounding(
@@ -374,14 +374,14 @@ class IntoATray(PlanCase):
             ),
         )
         return IntentScene.create(
-            milk=PlacedBox(scale=Scale(x=0.06, y=0.06, z=0.2), x=0.6, y=0.35, z=0.85),
+            milk=PlacedBox(scale=Scale(x=0.06, y=0.06, z=0.2), x=0.45, y=0.3, z=0.5),
             surroundings=[tray],
         )
 
     def create_steps(self, *, scene: IntentScene) -> list[StatechartNode]:
         arm = scene.robot.left_arm
         pick_up = PickUpAction.from_above(graspable=scene.milk, arm=arm)
-        in_the_tray = 0.82
+        in_the_tray = 0.47
         return [
             pick_up,
             self._bring_milk(scene=scene, pick_up=pick_up, z=in_the_tray + 0.25),
@@ -403,7 +403,7 @@ class IntoATray(PlanCase):
         """
         end_effector = pick_up.arm.end_effector
         milk_goal = Pose3Dimensional.from_xyz_rpy(
-            x=0.6, y=-0.05, z=z, reference_frame=scene.world.root
+            x=0.45, y=0.0, z=z, reference_frame=scene.world.root
         )
         return CartesianPose(
             kinematic_chain=KinematicChain(
@@ -464,7 +464,7 @@ class CarriedUpright(PlanCase):
 
     def create_scene(self) -> IntentScene:
         return IntentScene.create(
-            milk=PlacedBox(scale=Scale(x=0.06, y=0.06, z=0.2), x=0.6, y=0.25, z=0.85),
+            milk=PlacedBox(scale=Scale(x=0.06, y=0.06, z=0.2), x=0.45, y=0.25, z=0.5),
             surroundings=[],
         )
 
@@ -485,7 +485,7 @@ class CarriedUpright(PlanCase):
                 arm=arm,
                 graspable=scene.milk,
                 goal_pose=Pose3Dimensional.from_xyz_rpy(
-                    x=1.6, y=1.25, z=0.85, reference_frame=root
+                    x=1.42, y=1.2, z=0.5, reference_frame=root
                 ),
             ),
         ]
