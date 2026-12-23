@@ -80,8 +80,8 @@ class CasadiLock:
     """
     The single lock of the process, because its expressions share their constants.
 
-    Reentrant because the garbage collector may give up an expression in a thread that
-    is already inside CasADi.
+    Reentrant because a thread that holds it, or a callback that CasADi runs, may itself
+    call CasADi.
     """
 
     _abandoned_objects: ClassVar[list[Any]] = []
