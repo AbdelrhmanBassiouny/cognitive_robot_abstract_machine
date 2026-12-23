@@ -176,12 +176,12 @@ class GroupedBy(MultiArityExpressionThatPerformsACartesianProduct):
         groups, group_key_count = self.get_groups_and_group_key_count(sources=sources)
 
         for group_key, group in groups.items():
-            if self.count_occurrences_of_group_keys:
-                group[self.count_occurrences_of_group_keys._id_] = group_key_count[
-                    group_key
-                ]
+            row_count = group_key_count[group_key]
+            for count in self.counts_of_group_keys:
+                # All rows of a group share the value of its key.
+                group[count._id_] = min(row_count, 1) if count._distinct_ else row_count
             for count_all in self._aggregators_of_type_count_all_:
-                group[count_all._id_] = group_key_count[group_key]
+                group[count_all._id_] = row_count
 
         yield from groups.values()
 
@@ -258,17 +258,14 @@ class GroupedBy(MultiArityExpressionThatPerformsACartesianProduct):
         )
 
     @cached_property
-    def count_occurrences_of_group_keys(self) -> Count | None:
+    def counts_of_group_keys(self) -> tuple[Count, ...]:
         """
-        :return: The first Count aggregator that is counting occurrences of group keys, if any.
+        :return: The aggregators that count the values of a variable to group by.
         """
-        return next(
-            (
-                agg
-                for agg in self.aggregators_of_grouped_by_variables
-                if isinstance(agg, Count)
-            ),
-            None,
+        return tuple(
+            aggregator
+            for aggregator in self.aggregators_of_grouped_by_variables
+            if isinstance(aggregator, Count)
         )
 
     @cached_property
