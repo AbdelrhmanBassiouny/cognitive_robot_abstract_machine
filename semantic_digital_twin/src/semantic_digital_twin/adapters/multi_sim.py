@@ -1029,6 +1029,17 @@ class MujocoActuator(UniqueSimulatorProperty):
     mujoco.mjtGain.mjGAIN_USER:     gain_term = mjcb_act_gain(…)
     """
 
+    @property
+    def holds_position(self) -> bool:
+        """
+        Whether the actuator pulls what it drives towards a position, as MuJoCo's
+        ``position`` actuator does, so that its control input is that position.
+        """
+        position_coefficient = self.bias_parameters[1]
+        return (
+            self.bias_type == mujoco.mjtBias.mjBIAS_AFFINE and position_coefficient != 0
+        )
+
     @classmethod
     def create_servo(cls, *, servo: PositionServo) -> MujocoActuator:
         """
@@ -2137,8 +2148,17 @@ class MujocoSingleJoint(MujocoConnectionJoints[ConnectionType]):
             equality.type = mujoco.mjtEq.mjEQ_JOINT
             equality.objtype = mujoco.mjtObj.mjOBJ_JOINT
             equality.name1 = joint_name
-            equality.name2 = self._mimicked_joint_name()
-            coefficients = equality_joint["polynomial_coefficients"]
+            mimicked_connection = self._mimicked_connection()
+            if mimicked_connection is None:
+                equality.name2 = self.connection.raw_dof.name.name
+                coefficients = equality_joint["polynomial_coefficients"]
+            else:
+                equality.name2 = self.element_names.element_name(
+                    entity=mimicked_connection
+                )
+                coefficients = self._coefficients_of_mimicking(
+                    mimicked_connection=mimicked_connection
+                )
             data = numpy.array(equality.data)
             data[: len(coefficients)] = coefficients
             equality.data = data
@@ -2163,19 +2183,29 @@ class MujocoSingleJoint(MujocoConnectionJoints[ConnectionType]):
                 action="add",
             )
 
-    def _mimicked_joint_name(self) -> str:
+    def _mimicked_connection(self) -> ActiveConnection1DOF | None:
         """
-        :return: The name of the joint of the connection that the degree of freedom
-            this connection mimics is named after, or the name of the degree of freedom
-            if no connection is.
+        :return: The connection that the degree of freedom this connection mimics is
+            named after, or ``None`` if no connection is.
         """
         degree_of_freedom = self.connection.raw_dof
-        mimicked_connection = self.connection_by_degree_of_freedom_id(world=self.world)[
+        connection = self.connection_by_degree_of_freedom_id(world=self.world)[
             degree_of_freedom.id
         ]
-        if mimicked_connection.name.name != degree_of_freedom.name.name:
-            return degree_of_freedom.name.name
-        return self.element_names.element_name(entity=mimicked_connection)
+        if connection.name.name != degree_of_freedom.name.name:
+            return None
+        return connection
+
+    def _coefficients_of_mimicking(
+        self, *, mimicked_connection: ActiveConnection1DOF
+    ) -> list[float]:
+        """
+        :param mimicked_connection: Another connection with the same degree of freedom.
+        :return: The coefficients of the polynomial that gives the position of this
+            connection from that of the other one, the constant term first.
+        """
+        ratio = self.connection.multiplier / mimicked_connection.multiplier
+        return [self.connection.offset - ratio * mimicked_connection.offset, ratio]
 
     def home_joint_positions(self) -> list[float]:
         return [
@@ -2221,12 +2251,20 @@ class MujocoActiveConnection1DOFJoint(MujocoSingleJoint[ActiveConnection1DOF]):
     def control_of(self, *, actuator: Actuator) -> float:
         """
         :param actuator: An actuator driving the connection's degree of freedom.
-        :return: The velocity the joint is commanded to for a velocity servo, and the
-            position it is commanded to for any other actuator.
+        :return: The velocity the joint is commanded to for a velocity servo, the
+            position it is commanded to for an actuator that holds a position, and the
+            actuator's set point for any other.
         """
         if isinstance(actuator, VelocityServo):
             return self.connection.velocity
-        return self.joint_position(degree_of_freedom_position=actuator.set_point)
+        mujoco_actuator = actuator.get_simulator_property_of_type(
+            property_type=MujocoActuator
+        )
+        if isinstance(actuator, PositionServo) or (
+            mujoco_actuator is not None and mujoco_actuator.holds_position
+        ):
+            return self.joint_position(degree_of_freedom_position=actuator.set_point)
+        return super().control_of(actuator=actuator)
 
     def actuator_properties(
         self, *, actuator: Actuator
