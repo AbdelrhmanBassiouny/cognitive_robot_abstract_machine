@@ -1,7 +1,7 @@
 """
 A language model as a rival: it reads the same reports and may ask for the same tests.
 
-    python language_model.py counted cup
+    python language_model.py counted cup <model>
 """
 
 from __future__ import annotations
@@ -22,9 +22,9 @@ from case_set import CaseSet
 from case_tree import CaseTree
 from cases import CaseDrawer, Source, Task
 from methods import Method
-from orders import Aim, Budget
+from orders import Budget
 from study import SetName, Study
-from tune import aim_name, results_folder
+from tune import results_folder
 
 # %% words for the prompt
 
@@ -183,9 +183,9 @@ class LanguageModelMethod(Method):
     The budget it works within.
     """
 
-    model: str = "sonnet"
+    model: str
     """
-    The model asked for.
+    The model asked for, by the name the command line client knows it under.
     """
 
     effort: str = "medium"
@@ -224,7 +224,6 @@ class LanguageModelMethod(Method):
                     "case": tree.case.identifier,
                     "question": question,
                     "answer": answer["result"],
-                    "model": list(answer["modelUsage"]),
                     "output_tokens": answer["usage"]["output_tokens"],
                     "understood": action is not None,
                 }
@@ -296,28 +295,28 @@ def language_model_costs() -> list[float]:
     """
     :return: The costs of a wrong try, in seconds, that it is told of and judged at.
     """
-    return [0.0, 240.0, 600.0]
+    return [0.0, 600.0]
 
 
-def run_language_model(*, study: Study, workers: int = 10) -> None:
+def run_language_model(*, study: Study, model: str, workers: int = 10) -> None:
     """
     Lets both versions work on every case of a study that was run before, once for each cost.
 
     :param study: The study.
+    :param model: The model asked for.
     :param workers: How many cases to work on at once.
     """
     cases = CaseSet.load(path=study.cases_path)
     answers: dict[str, dict[str, dict[str, dict[str, list[str]]]]] = {}
     transcripts = {}
     for wording, cost in product(Wording, language_model_costs()):
-        aim = aim_name(aim=Aim(budget=Budget(cost_of_wrong_try=cost)))
         budget = Budget(cost_of_wrong_try=cost)
         instructions = make_instructions(
             task=study.task, wording=wording, budget=budget
         )
         methods = {
             tree.case.identifier: LanguageModelMethod(
-                instructions=instructions, budget=budget
+                instructions=instructions, budget=budget, model=model
             )
             for tree in cases.trees
         }
@@ -334,14 +333,14 @@ def run_language_model(*, study: Study, workers: int = 10) -> None:
                 }
                 for (identifier, method), labels in zip(methods.items(), done)
             }
-        answers.setdefault(aim, {})[wording] = made
-        transcripts[f"{wording}, {aim}"] = {
+        answers.setdefault(f"{cost:.0f}", {})[wording] = made
+        transcripts[f"{wording}, cost {cost:.0f} s"] = {
             "instructions": instructions,
             "turns": [
                 turn for method in methods.values() for turn in method.transcript
             ],
         }
-        print(study.name, wording, aim, "done", flush=True)
+        print(study.name, wording, cost, "done", flush=True)
     cases.save(path=study.cases_path)
     folder = results_folder()
     (folder / f"{study.name}_language_model.json").write_text(
@@ -354,5 +353,6 @@ def run_language_model(*, study: Study, workers: int = 10) -> None:
 
 if __name__ == "__main__":
     run_language_model(
-        study=Study(set_name=SetName(sys.argv[1]), task=Task(sys.argv[2]))
+        study=Study(set_name=SetName(sys.argv[1]), task=Task(sys.argv[2])),
+        model=sys.argv[3],
     )

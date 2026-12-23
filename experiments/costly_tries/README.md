@@ -78,3 +78,52 @@ solved 67 and damaged 27. That is 12 points more solved (95 % range 6 to 19) and
 (range 4 to 18), so the study goes on. The gap is on the cup; on the drawer both solved 40 of 57. With cheap
 wrong tries the gap is small: 82 against 76 solved, and the untuned *careful first* also solves 82.
 Everything: `python score.py check`.
+
+## Protocol, part 2: committed before the counted cases are drawn
+
+**Changed since part 1, for the check or after it, always from tuning or check cases only.**
+
+- The methods that act on a source fall back on the *order by symptom*, not on the *fixed order* (changed
+  before the check).
+- The test on the drawer no longer takes an open drawer for one with a push latch (before the check).
+- In the check, *tests, then repair* was worse than the simple orders. It always did every test. It keeps
+  this form as *all tests, then repair*. A second form, *worthwhile tests, then repair*, is tuned like its
+  rivals: for each symptom and cost, the tuning cases choose how many of the most promising tests to do,
+  none included, whether to try after the first find, and whether to repeat the plain try when nothing is
+  found. The saved check decisions are those of the first form alone.
+- The language model is told what a wrong try costs, and runs at the two ends: a wrong try is free, or only
+  one is left. Between them it is not run, to save usage.
+
+**Frozen.** `results/tuned_cup.json`, `results/tuned_drawer.json`, the prompt in `language_model_prompt.md`
+and `language_model.py` (a mid-size commercial model of 2026 through its command line client, medium
+effort, no tools, a new conversation for every question; its name is not written in this repository and is
+available from the author), and all code as of this commit.
+
+**Counted cases.** Seed 3001, 106 per task, 212 in all: 10 for each known source, 2 for each pair of known
+sources, 8 for each untold source. Every method works on the same cases. No case is left out afterwards.
+
+**What is counted.** For every cost of a wrong try (0, 0.5, 1, 2, 3, 4, 5, 7.5, 10 minutes):
+
+1. solved cases, with the orders tuned for solving;
+2. damaged cases, with the same orders;
+3. solved minus damaged, with the orders tuned for that. The language model is the same in both.
+
+Differences are paired by case, in points of all 212 cases, with a 95 % range from 10000 bootstrap draws of
+the cases.
+
+**What we will say.** The simple rivals are *careful first*, *fixed order* and *order by symptom*.
+
+- *Knowing the source pays* at a cost if *source given* is better than each of the three, each range above 0.
+  This is said separately for solved and for solved minus damaged.
+- *Finding the source pays* at a cost if *worthwhile tests, then repair* meets the same condition. The same
+  is asked of both language-model versions.
+- It *starts to pay* at the smallest cost from which on this holds at every larger cost. If there is none,
+  we say that it never does.
+- The warning sentence helps if the warned version damages fewer cases, range below 0.
+- Nothing is claimed from groups smaller than all cases; tables by task and by source are there to explain.
+
+There are many comparisons, so a single range that just misses or just clears 0 is reported as unclear.
+
+**Repeats of the study with other strengths.** All cups and handles at 0.6 and at 1.7 times their strength,
+on the same draws, with the same tuned orders, without the language model. With another strength some first
+tries do damage; those cases are left out and counted.

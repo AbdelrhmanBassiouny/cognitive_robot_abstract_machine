@@ -14,9 +14,10 @@ import json
 import sys
 from collections import Counter
 from dataclasses import asdict, dataclass
+from multiprocessing import Pool
 from pathlib import Path
 
-from actions import Action, Probe
+from actions import Action, Probe, Report
 from case_set import CaseSet, Composition
 from case_tree import CaseTree
 from cases import Source, Task
@@ -29,11 +30,12 @@ from methods import (
     SourceRepairs,
     SymptomOrderMethod,
     TestingMethod,
+    TestPlan,
     TestThresholds,
     fit_threshold,
     judge,
 )
-from orders import Aim, Budget, OrderTuner
+from orders import Aim, Budget, OrderTuner, Outcome
 
 # %% where things are saved
 
@@ -92,9 +94,14 @@ class TunedOrders:
     The order for each source, the untold ones included.
     """
 
-    tests_all_first: bool
+    all_tests: dict[str, TestPlan]
     """
-    Whether testing does all tests before the first try.
+    By symptom, the plan that does all tests.
+    """
+
+    worthwhile_tests: dict[str, TestPlan]
+    """
+    By symptom, the plan with only the tests that paid on the tuning cases, which may be none.
     """
 
 
@@ -139,30 +146,47 @@ class TunedTask:
             "careful first": CarefulMethod(task=self.task),
             "fixed order": FixedOrderMethod(order=tuned.fixed),
             "order by symptom": by_symptom,
-            "tests, then repair": self.make_testing(
-                tuned=tuned, tests_all_first=tuned.tests_all_first
+            "all tests, then repair": self.make_testing(
+                tuned=tuned, plans=tuned.all_tests
+            ),
+            "worthwhile tests, then repair": self.make_testing(
+                tuned=tuned, plans=tuned.worthwhile_tests
             ),
             "source given": GivenSourceMethod(repairs=repairs, fallback=by_symptom),
         }
 
     def make_testing(
-        self, *, tuned: TunedOrders, tests_all_first: bool
+        self, *, tuned: TunedOrders, plans: dict[str, TestPlan]
     ) -> TestingMethod:
         """
         :param tuned: The orders to use.
-        :param tests_all_first: Whether to do all tests before the first try.
+        :param plans: The plans of the tests by symptom.
         :return: The method that looks for the source with tests.
         """
         told = Source.told(task=self.task)
         return TestingMethod(
-            task=self.task,
             repairs=SourceRepairs(
                 orders={source: tuned.by_source[source] for source in told}
             ),
             fallback=SymptomOrderMethod(orders=tuned.by_symptom, fallback=tuned.fixed),
             thresholds=self.thresholds,
-            test_orders=self.test_orders,
-            tests_all_first=tests_all_first,
+            plans=plans,
+        )
+
+    def plans(self, *, symptom: str) -> list[TestPlan]:
+        """
+        :param symptom: The name of a symptom.
+        :return: The plans of tests to choose from after it.
+        """
+        ranked = self.test_orders[symptom]
+        gentle = tuple(
+            label for label in ranked if label != Action(test=Probe.SMALL_LIFT).label
+        )
+        return list(
+            dict.fromkeys(
+                TestPlan.alternatives(ranked_tests=gentle)
+                + TestPlan.alternatives(ranked_tests=ranked)
+            )
         )
 
     # %% saving
@@ -192,6 +216,12 @@ class TunedTask:
         def tuples(orders: dict[str, list[str]]) -> dict[str, tuple[str, ...]]:
             return {name: tuple(order) for name, order in orders.items()}
 
+        def plans(saved: dict[str, dict[str, object]]) -> dict[str, TestPlan]:
+            return {
+                symptom: TestPlan(**(plan | {"tests": tuple(plan["tests"])}))
+                for symptom, plan in saved.items()
+            }
+
         return cls(
             task=task,
             orders={
@@ -199,7 +229,8 @@ class TunedTask:
                     fixed=tuple(item["fixed"]),
                     by_symptom=tuples(item["by_symptom"]),
                     by_source=tuples(item["by_source"]),
-                    tests_all_first=item["tests_all_first"],
+                    all_tests=plans(item["all_tests"]),
+                    worthwhile_tests=plans(item["worthwhile_tests"]),
                 )
                 for name, item in data["orders"].items()
             },
@@ -303,6 +334,7 @@ class Tuning:
             tuned.orders[aim_name(aim=aim)] = self.choose(
                 aim=aim, tuner=tuner, untold_tuner=untold_tuner, tuned=tuned
             )
+        self.plan_tests(cases=cases, tuned=tuned)
         tuned.save()
         cases.save(path=self.cases_path)
         print("tuned", flush=True)
@@ -482,7 +514,7 @@ class Tuning:
         ) -> tuple[str, ...]:
             return search.rank(orders=search.tried[group], trees=trees, aim=aim)[0]
 
-        chosen = TunedOrders(
+        return TunedOrders(
             fixed=best(search=tuner, group="all", trees=cases.trees),
             by_symptom={
                 symptom: best(
@@ -501,18 +533,64 @@ class Tuning:
                 for source in search.tried
                 if source in tuple(Source)
             },
-            tests_all_first=False,
+            all_tests={},
+            worthwhile_tests={},
         )
-        values = {}
-        for all_first in (False, True):
-            method = tuned.make_testing(tuned=chosen, tests_all_first=all_first)
-            outcomes = [
-                judge(tree=tree, labels=method.work(tree=tree), budget=aim.budget)
-                for tree in cases.trees
-            ]
-            values[all_first] = aim.value(outcomes=outcomes)
-        chosen.tests_all_first = values[True] > values[False]
-        return chosen
+
+    def plan_tests(self, *, cases: CaseSet, tuned: TunedTask) -> None:
+        """
+        Lets every plan of tests work on every tuning case and notes the best for each
+        symptom and aim.
+
+        :param cases: The tuning cases.
+        :param tuned: What was tuned so far; gets the plans.
+        """
+        outcomes = {}
+        with Pool(4) as pool:
+            for identifier, reports, found in pool.imap_unordered(
+                try_plans, [(tree, tuned) for tree in cases.trees], chunksize=1
+            ):
+                cases.find(identifier=identifier).reports |= reports
+                outcomes[identifier] = found
+        for aim in reported_aims():
+            orders = tuned.orders[aim_name(aim=aim)]
+            for symptom, ranked in tuned.test_orders.items():
+                trees = self.with_symptom(cases, symptom)
+                values = {
+                    plan: aim.value(
+                        outcomes=[
+                            outcomes[tree.case.identifier][aim_name(aim=aim), plan]
+                            for tree in trees
+                        ]
+                    )
+                    for plan in tuned.plans(symptom=symptom)
+                }
+                complete = [plan for plan in values if plan.tests == ranked]
+                orders.all_tests[symptom] = max(complete, key=values.get)
+                if len(trees) >= self.smallest_group:
+                    orders.worthwhile_tests[symptom] = max(values, key=values.get)
+
+
+def try_plans(
+    work: tuple[CaseTree, TunedTask],
+) -> tuple[str, dict[tuple[str, ...], Report], dict[tuple[str, TestPlan], Outcome]]:
+    """
+    :param work: A case and what was tuned so far.
+    :return: The name of the case, its reports, and how it ended for each aim and plan.
+    """
+    tree, tuned = work
+    symptom = tree.reports[tree.first].symptom.name
+    outcomes = {}
+    for aim in reported_aims():
+        for plan in tuned.plans(symptom=symptom):
+            method = tuned.make_testing(
+                tuned=tuned.orders[aim_name(aim=aim)], plans={symptom: plan}
+            )
+            labels = method.work(tree=tree, budget=aim.budget)
+            outcomes[aim_name(aim=aim), plan] = judge(
+                tree=tree, labels=labels, budget=aim.budget
+            )
+    return tree.case.identifier, tree.reports, outcomes
 
 
 if __name__ == "__main__":

@@ -17,9 +17,9 @@ import numpy as np
 
 from case_set import CaseSet
 from case_tree import CaseTree
-from cases import Task
+from cases import Source, Task
 from methods import judge
-from orders import Aim, Outcome
+from orders import Aim, Budget, Outcome
 from study import SetName, Study
 from tune import aim_name, reported_aims
 
@@ -71,12 +71,13 @@ class Scoreboard:
         """
         Adds what the language model did, for the costs it was told of.
 
-        :param answers: By aim, method and case, the actions done and the sources named.
+        :param answers: By cost, method and case, the actions done and the sources named.
         """
-        for aim, methods in answers.items():
-            for method, made in methods.items():
+        for aim in reported_aims():
+            told = answers.get(f"{aim.budget.cost_of_wrong_try:.0f}", {})
+            for method, made in told.items():
                 for identifier, item in made.items():
-                    self.decisions[identifier][aim][method] = item
+                    self.decisions[identifier][aim_name(aim=aim)][method] = item
 
     @property
     def methods(self) -> list[str]:
@@ -179,27 +180,35 @@ class Scoreboard:
         self, *, method: str, trees: list[CaseTree], title: str
     ) -> None:
         """
-        Prints a method against every other, in points of solved and of damaged cases.
+        Prints a method against every other.
 
         :param method: The method.
         :param trees: The cases.
         :param title: What they are.
         """
-        for word, value in (
-            ("solved", lambda outcome: outcome.solved),
-            ("damaged", lambda outcome: outcome.damaged),
+        for words, price, value in (
+            ("solved", 0.0, lambda outcome: outcome.solved),
+            ("damaged", 0.0, lambda outcome: outcome.damaged),
+            (
+                "solved minus damaged, tuned for that",
+                1.0,
+                lambda outcome: outcome.solved - outcome.damaged,
+            ),
         ):
             print(
-                f"\n### {title}: '{method}' minus rival, points of cases {word} [95 % range]"
+                f"\n### {title}: '{method}' minus rival, points of cases {words} [95 % range]"
             )
             for rival in self.methods:
                 if rival == method:
                     continue
                 cells = ""
                 for aim in reported_aims():
-                    if aim.price_of_damage:
+                    if aim.price_of_damage != price:
                         continue
-                    if not self.has_worked(method=rival, aim=aim):
+                    if not (
+                        self.has_worked(method=rival, aim=aim)
+                        and self.has_worked(method=method, aim=aim)
+                    ):
                         cells += f"{'-':>15}"
                         continue
                     mean, low, high = self.compare(
@@ -207,6 +216,69 @@ class Scoreboard:
                     )
                     cells += f"{f'{mean:.0f} [{low:.0f},{high:.0f}]':>15}"
                 print(f"{rival:30}{cells}")
+
+    def print_groups(self, *, aim: Aim) -> None:
+        """
+        Prints what every method reached on each kind of case.
+
+        :param aim: What the methods were tuned for, and the budget.
+        """
+        groups = {
+            "one told source": lambda case: (
+                len(case.sources) == 1
+                and case.sources[0] in Source.told(task=case.task)
+            ),
+            "two told sources": lambda case: len(case.sources) == 2,
+            "an untold source": lambda case: (
+                case.sources[0] in Source.untold(task=case.task)
+            ),
+            "not locked": lambda case: Source.LOCKED not in case.sources,
+        } | {
+            str(source): lambda case, source=source: case.sources == (source,)
+            for source in Source
+        }
+        print(f"\n## By kind of case, {aim_name(aim=aim)} (solved/damaged)")
+        methods = [
+            name for name in self.methods if self.has_worked(method=name, aim=aim)
+        ]
+        print(f"{'':24}{'cases':>6}  " + "  ".join(methods))
+        for title, belongs in groups.items():
+            trees = [tree for tree in self.trees if belongs(tree.case)]
+            cells = ""
+            for method in methods:
+                found = self.outcomes(method=method, aim=aim, trees=trees)
+                solved = sum(item.solved for item in found)
+                damaged = sum(item.damaged for item in found)
+                cells += "  " + f"{solved}/{damaged}".rjust(len(method))
+            print(f"{title:24}{len(trees):>6}{cells}")
+
+    def print_effort(self, *, aim: Aim) -> None:
+        """
+        Prints tests, tries and robot time per case, damage done by tests, and how often the
+        named sources were exactly the true ones.
+
+        :param aim: What the methods were tuned for, and the budget.
+        """
+        print(f"\n## Effort, {aim_name(aim=aim)}")
+        print(
+            f"{'':34}{'tests':>7}{'tries':>7}{'minutes':>9}{'damaged in tests':>18}{'named right':>13}"
+        )
+        for method in self.methods:
+            if not self.has_worked(method=method, aim=aim):
+                continue
+            found = self.outcomes(method=method, aim=aim, trees=self.trees)
+            tests = np.mean([item.tests for item in found])
+            tries = np.mean([item.tries for item in found])
+            minutes = np.mean([item.seconds for item in found]) / 60
+            in_tests = named = 0
+            for tree, outcome in zip(self.trees, found):
+                made = self.decisions[tree.case.identifier][aim_name(aim=aim)][method]
+                last = made["actions"][outcome.tests + outcome.tries - 1 :][:1]
+                in_tests += outcome.damaged and last[0].startswith("test:")
+                named += set(made["named"]) == set(tree.case.sources)
+            print(
+                f"{method:34}{tests:7.2f}{tries:7.2f}{minutes:9.1f}{in_tests:18}{named:13}"
+            )
 
 
 if __name__ == "__main__":
@@ -218,5 +290,12 @@ if __name__ == "__main__":
     for task in Task:
         chosen = [tree for tree in board.trees if tree.case.task is task]
         board.print_tables(trees=chosen, title=str(task))
-    for method in ("source given", "tests, then repair"):
-        board.print_comparisons(method=method, trees=board.trees, title="Both tasks")
+    for method in board.methods:
+        if method not in ("repeat", "careful first", "fixed order", "order by symptom"):
+            board.print_comparisons(
+                method=method, trees=board.trees, title="Both tasks"
+            )
+    for cost in (0.0, 600.0):
+        aim = Aim(budget=Budget(cost_of_wrong_try=cost))
+        board.print_groups(aim=aim)
+        board.print_effort(aim=aim)

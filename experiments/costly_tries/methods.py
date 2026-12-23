@@ -339,19 +339,56 @@ class TestThresholds:
         return Source.LOCKED if has_play else Source.STUCK
 
 
-@dataclass(kw_only=True)
-class TestingMethod(Method):
+@dataclass(kw_only=True, frozen=True)
+class TestPlan:
     """
-    Looks for the source with tests, the most promising first for how the first try ended,
-    and uses the repairs for what it found.
+    Which tests to do after a first failure.
     """
 
     __test__ = False
 
-    task: Task
+    tests: tuple[str, ...]
     """
-    The task.
+    The labels of the tests, in order.
     """
+
+    all_first: bool
+    """
+    Whether to do all of them before the first try, instead of trying as soon as one test
+    found something.
+    """
+
+    repeats_when_nothing_found: bool
+    """
+    Whether a try as before comes first when no test found anything.
+    """
+
+    @classmethod
+    def alternatives(cls, *, ranked_tests: tuple[str, ...]) -> list[TestPlan]:
+        """
+        :param ranked_tests: The tests, the most promising first.
+        :return: All plans that do the first few of them, the ones with fewer tests first.
+        """
+        return [
+            cls(
+                tests=ranked_tests[:count],
+                all_first=all_first,
+                repeats_when_nothing_found=repeats,
+            )
+            for count in range(len(ranked_tests) + 1)
+            for all_first in ((False, True) if count > 1 else (False,))
+            for repeats in ((False, True) if count else (False,))
+        ]
+
+
+@dataclass(kw_only=True)
+class TestingMethod(Method):
+    """
+    Looks for the source with the tests planned for how the first try ended, and uses the
+    repairs for what it found.
+    """
+
+    __test__ = False
 
     repairs: SourceRepairs
     """
@@ -368,15 +405,9 @@ class TestingMethod(Method):
     How to read the tests.
     """
 
-    test_orders: dict[str, tuple[str, ...]]
+    plans: dict[str, TestPlan]
     """
-    The labels of the tests by the name of the symptom of the first try.
-    """
-
-    tests_all_first: bool
-    """
-    Whether to do all tests before the first try, instead of trying as soon as one test
-    found something.
+    The plans by the name of the symptom of the first try; no tests for any other symptom.
     """
 
     names_found: dict[str, frozenset[Source]] = field(default_factory=dict)
@@ -387,18 +418,21 @@ class TestingMethod(Method):
     def choose_next(self, *, tree: CaseTree, labels: list[str]) -> Action:
         reports = self.past_reports(tree=tree, labels=labels)
         symptom = tree.reports[tree.first].symptom.name
-        tests = self.test_orders.get(symptom) or next(iter(self.test_orders.values()))
-        open_tests = [label for label in tests if label not in labels]
+        plan = self.plans.get(
+            symptom,
+            TestPlan(tests=(), all_first=False, repeats_when_nothing_found=False),
+        )
+        open_tests = [label for label in plan.tests if label not in labels]
         found = frozenset(
             source
             for report in reports
             if report.symptom is None
             and (source := self.thresholds.read(report=report)) is not None
         )
-        if not found and not open_tests and self.task is Task.CUP:
+        if not found and not open_tests and plan.repeats_when_nothing_found:
             found = frozenset({Source.BUMPED})
         self.names_found[tree.case.identifier] = found
-        if found and not (open_tests and self.tests_all_first):
+        if found and not (open_tests and plan.all_first):
             order = self.repairs.combine(sources=found)
             if not order:
                 return Action()

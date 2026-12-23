@@ -158,7 +158,7 @@ def work_on_case(
     for aim in reported_aims():
         made[aim_name(aim=aim)] = {}
         for name, method in tuned.make_methods(aim=aim).items():
-            labels = method.work(tree=tree)
+            labels = method.work(tree=tree, budget=aim.budget)
             named = (
                 sorted(method.names_found.get(tree.case.identifier, ()))
                 if isinstance(method, TestingMethod)
