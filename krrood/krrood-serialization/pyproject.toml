@@ -30,6 +30,32 @@ dependencies = [
     "scipy",
 ]
 
+[project.optional-dependencies]
+# Dataclasses whose fields are validated.
+validation = [
+    "pydantic>=2.9",
+    "typing-extensions>=4.13",
+]
+
+[tool.krrood.core-boundary]
+# The modules a plain `pip install krrood-serialization` must be able to load;
+# krrood.adapters.validated_dataclass needs the extra validation.
+core = [
+    "krrood.adapters._version",
+    "krrood.adapters.deserialized_object_tracker",
+    "krrood.adapters.exceptions",
+    "krrood.adapters.json_field",
+    "krrood.adapters.json_serializer",
+    "krrood.adapters.keyword_argument",
+    "krrood.adapters.object_reference",
+    "krrood.adapters.sparse_array_json_serializer",
+]
+dependencies = [
+    "krrood-core",
+    "numpy",
+    "scipy",
+]
+
 [project.urls]
 Homepage = "https://cram2.github.io/cognitive_robot_abstract_machine/krrood/intro.html"
 "Source" = "https://github.com/cram2/cognitive_robot_abstract_machine"
