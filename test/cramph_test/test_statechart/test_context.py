@@ -225,3 +225,12 @@ def test_setting_a_different_tick_duration_is_rejected(
         statechart_context.set_tick_duration(tick_duration=tick_duration * 2)
 
     assert statechart_context.require_tick_duration() == tick_duration
+
+
+# %% printing
+
+
+def test_a_context_without_a_tick_variable_can_be_printed(
+    statechart_context: StatechartContext,
+) -> None:
+    assert repr(statechart_context.world) in repr(statechart_context)

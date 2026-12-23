@@ -72,7 +72,7 @@ class WorldStateTrajectoryPlotter:
     to 0).
     """
 
-    world_state_trajectory: WorldStateTrajectory = field(init=False)
+    world_state_trajectory: WorldStateTrajectory = field(init=False, repr=False)
     """
     The trajectory of the robot's world state.
     """

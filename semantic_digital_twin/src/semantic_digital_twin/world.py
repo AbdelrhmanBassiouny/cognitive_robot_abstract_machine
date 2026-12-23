@@ -803,7 +803,10 @@ class World(HasSimulatorProperties, EuclideanSpace):
     def __hash__(self):
         return hash((id(self), self._model_manager.version))
 
-    def __str__(self):
+    def __repr__(self) -> str:
+        """
+        :return: The versions of the model and the state, without the entities.
+        """
         return f"{self.__class__.__name__} v{self._model_manager.version}.{self.state.version}."
 
     def validate(self) -> bool:
