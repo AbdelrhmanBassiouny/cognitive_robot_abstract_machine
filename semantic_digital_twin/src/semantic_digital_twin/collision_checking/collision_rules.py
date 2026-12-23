@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from abc import ABC
 from collections import defaultdict
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from itertools import combinations
 from itertools import product
 from typing_extensions import TYPE_CHECKING, Self, Callable, Any
@@ -257,12 +257,13 @@ class AvoidExternalCollisions(AvoidCollisionRule, SubclassJSONSerializer):
         body_subset = None
         if body_subset_ids is not None:
             body_subset = {tracker.get(key=body_id) for body_id in body_subset_ids}
-        return cls(
-            robot=robot,
-            body_subset=body_subset,
-            buffer_zone_distance=from_json(data["buffer_zone_distance"], **kwargs),
-            violated_distance=from_json(data["violated_distance"], **kwargs),
-        )
+        # A distance the stored rule lacks is left to the default of its field.
+        distances = {
+            distance.name: from_json(data[distance.name], **kwargs)
+            for distance in fields(AvoidCollisionRule)
+            if distance.init and distance.name in data
+        }
+        return cls(robot=robot, body_subset=body_subset, **distances)
 
 
 @dataclass(kw_only=True)
