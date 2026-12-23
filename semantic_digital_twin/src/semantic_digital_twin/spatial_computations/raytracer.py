@@ -93,24 +93,23 @@ class RayTracer:
         """
         Keep collision geometry and poses consistent with the current world.
         """
-        if self._last_world_model != self.world.get_world_model_manager().version:
-            self.add_missing_bodies()
-            self._last_world_model = self.world.get_world_model_manager().version
-        if self._last_world_state != self.world.state.version:
+        world_model = self.world.get_world_model_manager().version
+        world_state = self.world.state.version
+        if self._last_world_model != world_model:
+            self.rebuild_scene()
+        elif self._last_world_state != world_state:
             self.update_transforms()
-            self._last_world_state = self.world.state.version
+        self._last_world_model = world_model
+        self._last_world_state = world_state
 
-    def add_missing_bodies(self) -> None:
+    def rebuild_scene(self) -> None:
         """
-        Add collision geometry for bodies not yet represented in the scene.
+        Replace the scene by one of the collision geometry the world holds now.
         """
-        bodies_to_add = [
-            body
-            for body in self.world.bodies
-            if body.name.name not in "\t".join(self.scene.graph.nodes)
-        ]
-        # Each collision geometry uses the body name with a geometry-index suffix.
-        for body in bodies_to_add:
+        self.scene = Scene()
+        self.scene_to_index = {}
+        self.index_to_body = {body.index: body for body in self.world.bodies}
+        for body in self.world.bodies:
             world_T_body = self.world.compute_forward_kinematics_np(
                 root=self.world.root, tip=body
             )
@@ -125,7 +124,6 @@ class RayTracer:
                     transform=world_T_body @ collision.origin.to_np(),
                 )
                 self.scene_to_index[node_name] = body.index
-                self.index_to_body[body.index] = body
 
     def update_transforms(self) -> None:
         """
@@ -144,13 +142,14 @@ class RayTracer:
     @staticmethod
     def collision_node_name(*, body: Body, geometry_index: int) -> str:
         """
-        Return the scene node identifying a body's collision geometry.
+        Return the scene node identifying a body's collision geometry, which differs
+        between bodies of the same name.
 
         :param body: Body owning the collision geometry.
         :param geometry_index: Position of the geometry in the body's collision list.
         :return: Scene node name identifying the collision geometry.
         """
-        return body.name.name + f"_collision_{geometry_index}"
+        return f"{body.id}_collision_{geometry_index}"
 
     # %% Camera depth and segmentation
     def create_segmentation_mask(
@@ -399,6 +398,13 @@ class RayTracer:
         if origin_points.shape != target_points.shape:
             raise RayPointShapeMismatch(
                 origin_shape=origin_points.shape, target_shape=target_points.shape
+            )
+
+        if self.scene.is_empty:
+            return RayIntersections(
+                hit_points=np.empty((0, 3)),
+                ray_indices=np.empty(0, dtype=np.int64),
+                bodies=[],
             )
 
         ray_directions = target_points - origin_points

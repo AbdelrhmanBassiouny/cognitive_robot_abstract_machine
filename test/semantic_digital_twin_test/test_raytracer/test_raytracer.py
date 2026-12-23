@@ -18,7 +18,7 @@ from krrood_spatial_math.spatial_types import (
 from semantic_digital_twin.testing import ray_test_world
 from semantic_digital_twin.world import World
 from semantic_digital_twin.world_description.connections import FixedConnection
-from semantic_digital_twin.world_description.geometry import Mesh
+from semantic_digital_twin.world_description.geometry import Box, Mesh, Scale
 from semantic_digital_twin.world_description.shape_collection import ShapeCollection
 from semantic_digital_twin.world_description.world_entity import Body
 
@@ -322,6 +322,117 @@ def test_max_distance(ray_test_world):
     bodies = ray_intersections.bodies
 
     assert len(hits) == 0
+
+
+# %% following the changes of the world model
+
+
+def _add_unit_box(world: World, name: PrefixedName, y: float) -> Body:
+    """
+    Fix a body with a unit box to the root of a world.
+
+    :param world: The world the body is added to.
+    :param name: The name of the body.
+    :param y: Where the box lies along the y axis of the world.
+    :return: The added body.
+    """
+    body = Body(
+        name=name,
+        collision=ShapeCollection(
+            shapes=[
+                Box(
+                    origin=HomogeneousTransformationMatrix3Dimensional(),
+                    scale=Scale(x=1.0, y=1.0, z=1.0),
+                )
+            ]
+        ),
+    )
+    with world.modify_world():
+        world.add_connection(
+            connection=FixedConnection(
+                parent=world.root,
+                child=body,
+                parent_T_connection_expression=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
+                    y=y, reference_frame=world.root
+                ),
+            )
+        )
+    return body
+
+
+def _bodies_hit_along_x(ray_tracer: RayTracer, y: float) -> list[Body]:
+    """
+    :param ray_tracer: The ray tracer that casts the ray.
+    :param y: Where the ray lies along the y axis of the world.
+    :return: The bodies a ray along the x axis hits first.
+    """
+    return ray_tracer.ray_test(
+        origin_points=np.array([-5.0, y, 0.0]), target_points=np.array([0.0, y, 0.0])
+    ).bodies
+
+
+def test_a_body_whose_name_is_part_of_another_name_is_hit():
+    world = World.create_with_root_body()
+    teacup = _add_unit_box(world, PrefixedName(name="teacup"), y=0.0)
+    ray_tracer = RayTracer(world=world)
+
+    cup = _add_unit_box(world, PrefixedName(name="cup"), y=5.0)
+
+    assert _bodies_hit_along_x(ray_tracer, y=0.0) == [teacup]
+    assert _bodies_hit_along_x(ray_tracer, y=5.0) == [cup]
+
+
+def test_bodies_that_differ_only_in_their_prefix_are_both_hit():
+    world = World.create_with_root_body()
+    left = _add_unit_box(world, PrefixedName(name="base", prefix="left"), y=0.0)
+    right = _add_unit_box(world, PrefixedName(name="base", prefix="right"), y=5.0)
+
+    ray_tracer = RayTracer(world=world)
+
+    assert _bodies_hit_along_x(ray_tracer, y=0.0) == [left]
+    assert _bodies_hit_along_x(ray_tracer, y=5.0) == [right]
+
+
+def test_a_removed_body_is_no_longer_hit():
+    world = World.create_with_root_body()
+    cup = _add_unit_box(world, PrefixedName(name="cup"), y=0.0)
+    ray_tracer = RayTracer(world=world)
+    assert _bodies_hit_along_x(ray_tracer, y=0.0) == [cup]
+
+    with world.modify_world():
+        world.remove_kinematic_structure_entity(kinematic_structure_entity=cup)
+    plate = _add_unit_box(world, PrefixedName(name="plate"), y=5.0)
+
+    assert _bodies_hit_along_x(ray_tracer, y=0.0) == []
+    assert _bodies_hit_along_x(ray_tracer, y=5.0) == [plate]
+
+
+def test_a_body_is_hit_where_its_replaced_collision_geometry_lies():
+    world = World.create_with_root_body()
+    body = _add_unit_box(world, PrefixedName(name="body"), y=0.0)
+    ray_tracer = RayTracer(world=world)
+
+    shapes = ShapeCollection(
+        shapes=[
+            Box(
+                origin=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(y=y),
+                scale=Scale(x=1.0, y=1.0, z=1.0),
+            )
+            for y in (5.0, 10.0)
+        ]
+    )
+    with world.modify_world():
+        body.update_shapes(visual=shapes, collision=shapes)
+
+    assert _bodies_hit_along_x(ray_tracer, y=0.0) == []
+    assert _bodies_hit_along_x(ray_tracer, y=5.0) == [body]
+    assert _bodies_hit_along_x(ray_tracer, y=10.0) == [body]
+
+
+def test_a_ray_in_a_world_without_collision_geometry_hits_nothing():
+    ray_tracer = RayTracer(world=World.create_with_root_body())
+
+    assert _bodies_hit_along_x(ray_tracer, y=0.0) == []
 
 
 # %% casting rays into a textured world
