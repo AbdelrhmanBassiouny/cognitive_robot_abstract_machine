@@ -223,6 +223,23 @@ def test_integer_cumulative_distribution_function(integer_distribution):
     assert cdf == pytest.approx([0, 4 / 20, 9 / 20, 9 / 20, 1])
 
 
+def test_integer_cumulative_distribution_function_of_unordered_values(
+    integer_variable,
+):
+    """
+    The order the values were given in does not matter, here with every event below the
+    value that was given first.
+    """
+    distribution = IntegerDistribution(
+        variable=integer_variable,
+        probabilities=MissingDict(float, {5: 0.25, 1: 0.5, 3: 0.25}),
+    )
+    cdf = distribution.cumulative_distribution_function(
+        events=np.array([[0], [1], [2], [3], [4]])
+    )
+    assert cdf.tolist() == [0.0, 0.5, 0.5, 0.75, 0.75]
+
+
 # %% symbolic distribution
 
 

@@ -642,13 +642,8 @@ class IntegerDistribution(ContinuousDistribution, DiscreteDistribution):
         :return: The probability of a value up to that of every event.
         """
         result = np.zeros((len(events),))
-        maximum_value = max(events)
         for value, p in self.probabilities.items():
-            if value > maximum_value:
-                break
-            else:
-                result[events[:, 0] >= value] += p
-
+            result[events[:, 0] >= value] += p
         return result
 
     def probability_of_simple_event(self, *, event: SimpleEvent) -> float:
