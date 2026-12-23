@@ -12,9 +12,13 @@ bind-then-evaluate sequence is serialised by a per-instance lock.
 
 from __future__ import annotations
 
+import subprocess
+import sys
 import threading
+from pathlib import Path
 
 import numpy as np
+import pytest
 
 import krrood.symbolic_math.symbolic_math as sm
 
@@ -112,6 +116,76 @@ def test_concurrent_jacobians_over_shared_variables_stay_correct():
 
     assert errors == []
     assert mismatches == []
+
+
+# %% threads whose expressions share constants
+
+THREAD_SCRIPTS = Path(__file__).parents[1] / "dataset" / "threads_in_casadi"
+"""
+The programs that use CasADi from several threads.
+"""
+
+
+def run_thread_script(*, name: str) -> subprocess.CompletedProcess:
+    """
+    Run a program in a process of its own, which may crash or hang without taking the
+    test run along.
+
+    :param name: The file name of the program in :data:`THREAD_SCRIPTS`.
+    """
+    return subprocess.run(
+        [sys.executable, "-W", "ignore", str(THREAD_SCRIPTS / name)],
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+
+
+def test_threads_sharing_only_constants_do_not_crash():
+    """
+    CasADi keeps one node per constant for the whole process, so threads that never
+    touch each other's expressions still give up and look up the same nodes.
+    """
+    result = run_thread_script(name="shared_constants.py")
+    assert (result.returncode, result.stderr) == (0, "")
+
+
+@pytest.mark.parametrize("operation", [lambda _: sm.Scalar(1.5), list.clear])
+def test_expressions_are_built_and_given_up_under_the_casadi_lock(operation):
+    """
+    Building an expression and giving up its last use both wait for the thread that
+    holds the CasADi lock.
+    """
+    expressions = [sm.Scalar(2.5)]
+    finished = threading.Event()
+
+    def operate() -> None:
+        operation(expressions)
+        finished.set()
+
+    thread = threading.Thread(target=operate, daemon=True)
+    with sm.CasadiLock():
+        thread.start()
+        assert not finished.wait(timeout=0.2)
+    assert finished.wait(timeout=5)
+
+
+def test_process_exits_while_a_daemon_thread_holds_the_casadi_lock():
+    """
+    The interpreter stops daemon threads without releasing their locks, and then deletes
+    the remaining expressions, which must neither hang nor report an error.
+    """
+    result = run_thread_script(name="exit_during_a_daemon_thread.py")
+    assert (result.returncode, result.stderr) == (0, "")
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows cannot fork")
+def test_forked_process_builds_expressions():
+    """
+    A process forked while another thread is inside CasADi can use CasADi itself.
+    """
+    result = run_thread_script(name="fork_during_a_thread.py")
+    assert (result.returncode, result.stderr) == (0, "")
 
 
 # %% the fixed bug: one CompiledFunction instance shared across threads
