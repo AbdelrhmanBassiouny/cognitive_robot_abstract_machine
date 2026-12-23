@@ -1,3 +1,7 @@
+"""
+The clauses that follow the selection in the sentence of a query.
+"""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -47,19 +51,25 @@ class ClauseComposer:
     def restriction(
         self, *, plan: QueryPlan, number: GrammaticalNumber = GrammaticalNumber.SINGULAR
     ) -> RestrictionFragments | None:
-        """:return: The placed subject-restriction pieces (superlatives / whose / residual), or
-        ``None`` when the query has no groupable subject restriction. The predicate agrees with
-        *number* — a plural subject gives *"whose salaries are …"*.
-
-        Within the shown sentence this routes to and supplies only the trailing restriction span
-        *"whose battery is greater than 50"*; the leading *"Find a Robot"* comes from the assembler:
+        """
+        :param plan: The plan of the query whose WHERE to say.
+        :param number: The number the restricted noun has — a plural one gives *"whose salaries
+            are …"*.
+        :return: The WHERE as pieces to place around the selection, or ``None`` when the query has
+            no WHERE. A WHERE that restricts no selected noun is the residual as a whole.
 
         >>> robot = variable(Robot, [])
         >>> verbalize_expression(an(entity(robot).where(robot.battery > 50)))
         'Find a Robot whose battery is greater than 50'
+        >>> verbalize_expression(an(entity(robot.name).where(robot.battery > 50)))
+        'Find the name of a Robot such that the battery of the Robot is greater than 50'
         """
-        if plan.subject_restriction is None:
+        if plan.where_condition is None:
             return None
+        if plan.subject_restriction is None:
+            return RestrictionFragments(
+                residual=self.context.child(node=plan.where_condition)
+            )
         return as_subject_restrictions(
             plan.subject_restriction.conditions, plan.subject, self.context, number
         )
