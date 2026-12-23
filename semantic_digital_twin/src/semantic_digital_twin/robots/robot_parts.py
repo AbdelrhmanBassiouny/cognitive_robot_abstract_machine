@@ -1270,8 +1270,18 @@ class MobileBase(
         """
         The bounding box of the base's root body's collision, in the world's root frame.
         """
+        return self.bounding_box_in_frame(reference_frame=self._world.root)
+
+    def bounding_box_in_frame(
+        self, *, reference_frame: KinematicStructureEntity
+    ) -> VolumetricBoundingBox:
+        """
+        :param reference_frame: The frame to express the box in; the box is aligned with
+            its axes.
+        :return: The bounding box of the base's root body's collision.
+        """
         return self.root.collision.bounding_box_collection_in_frame(
-            reference_frame=self._world.root
+            reference_frame=reference_frame
         ).bounding_box()
 
     @property
