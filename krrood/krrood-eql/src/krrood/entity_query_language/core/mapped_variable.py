@@ -898,9 +898,9 @@ class Attribute(SingleValueMapping[T, AttributeTerm]):
     def _is_declared_optional_(self) -> bool:
         """
         Overrides :attr:`CanBehaveLikeAVariable._is_declared_optional_`: whether the
-        annotation of the attribute's field declares it optional.
+        annotation of the attribute's field names ``None`` next to its type.
         """
-        return self._wrapped_field_ is not None and self._wrapped_field_.is_optional
+        return self._wrapped_field_ is not None and self._wrapped_field_.allows_none
 
     def _ground_term_(self, *, operand_values: tuple[Any, ...]) -> AttributeTerm:
         (instance,) = operand_values

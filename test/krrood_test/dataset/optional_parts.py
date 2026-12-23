@@ -7,6 +7,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+import numpy as np
+
 # %% an owner and the part it may lack
 
 
@@ -23,9 +25,23 @@ class OptionalPart:
 
 
 @dataclass(kw_only=True, eq=False)
+class FirstKindOfPart(OptionalPart):
+    """
+    One of two kinds of part that a union names.
+    """
+
+
+@dataclass(kw_only=True, eq=False)
+class SecondKindOfPart(OptionalPart):
+    """
+    The other of two kinds of part that a union names.
+    """
+
+
+@dataclass(kw_only=True, eq=False)
 class OwnerOfAnOptionalPart:
     """
-    An owner whose part is declared optional, of exactly the type a pattern on it names.
+    An owner that may lack each of its parts.
     """
 
     name: str
@@ -36,4 +52,14 @@ class OwnerOfAnOptionalPart:
     part: OptionalPart | None = None
     """
     The part of the owner, or ``None`` when it has none.
+    """
+
+    part_of_a_kind: FirstKindOfPart | SecondKindOfPart | None = None
+    """
+    A part of either kind, or ``None`` when the owner has none.
+    """
+
+    measurements: np.ndarray | None = None
+    """
+    Values whose own comparison answers for every element, or ``None``.
     """

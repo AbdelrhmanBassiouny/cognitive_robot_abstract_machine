@@ -1058,7 +1058,7 @@ class AttributeMatch(AbstractMatchExpression[T]):
             self._conditions_.append(
                 HasType(variable=self.attribute, types_=self.assigned_value._type_)
             )
-        elif self.may_hold_none:
+        elif self.may_hold_none and not self.assigned_value._conditions_:
             self._conditions_.append(self.attribute != None)
 
         self._conditions_.extend(self.assigned_value._conditions_)

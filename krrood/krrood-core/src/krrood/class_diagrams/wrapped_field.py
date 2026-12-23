@@ -16,7 +16,7 @@ from dataclasses import dataclass, Field, MISSING, is_dataclass
 from datetime import datetime
 from functools import cached_property, lru_cache
 from inspect import isclass
-from types import NoneType, UnionType
+from types import NoneType
 
 
 # Only this class matches the aliases a ``type`` statement makes before Python 3.14.
@@ -27,7 +27,6 @@ from typing_extensions import (
     get_args,
     Type,
     TYPE_CHECKING,
-    Optional,
     TypeVar,
     Union,
     Generic,
@@ -332,20 +331,18 @@ class WrappedField(FactoryParameter, Generic[FieldValue], SubClassSafeGeneric):
         )
 
     @cached_property
-    def is_optional(self):
+    def allows_none(self) -> bool:
         """
-        :return: Whether the field holds an optional value.
+        Whether the field's annotation names ``None`` next to at least one type.
+        """
+        return NoneType in self._union_members_ and len(self._union_members_) > 1
 
-        ``Optional[X]`` and the PEP 604 spelling ``X | None`` denote the same type but
-        report different origins, so both are recognised here.
+    @cached_property
+    def is_optional(self) -> bool:
         """
-        origin = get_origin(self.resolved_type)
-        if origin not in [Union, Optional, UnionType]:
-            return False
-        if origin in [Union, UnionType]:
-            args = get_args(self.resolved_type)
-            return len(args) == 2 and NoneType in args
-        return True
+        Whether the field's annotation names ``None`` next to exactly one type.
+        """
+        return self.allows_none and len(self._union_members_) == 2
 
     @cached_property
     def contained_type(self):
