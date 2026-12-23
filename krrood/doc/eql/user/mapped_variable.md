@@ -49,7 +49,7 @@ config_val = robot.qp_controller_config["battery_limit"] # -> returns IndexedVar
 that expression, with `variable_from(...)`, `variable(Type, ...)` or `a(Type).from_(domain=...)`:
 
 ```python
-from krrood.entity_query_language.factories import a, variable_from
+from krrood.entity_query_language.factories import an, variable_from
 
 part = variable_from(robot.parts)                 # each part of each robot
 arm = an(ExamplePart).from_(domain=robot.parts)   # each part of each robot that is an ExamplePart
