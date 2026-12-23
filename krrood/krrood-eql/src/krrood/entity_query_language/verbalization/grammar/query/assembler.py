@@ -1,3 +1,7 @@
+"""
+The sentence of a query, and the noun a query inside another expression reads as.
+"""
+
 from __future__ import annotations
 
 from dataclasses import replace
@@ -498,7 +502,7 @@ class QueryAssembler(Assembler[Query, QueryPlan]):
         'For each department, report the sum of salaries of Employees'
         """
         header = (
-            self._for_each_header(keys=report.group_keys, node=node)
+            self._group_report_header(keys=report.group_keys, node=node)
             if report.is_grouped
             else self._sentence_initial(fragment=Keywords.REPORT.as_fragment())
         )
@@ -526,7 +530,7 @@ class QueryAssembler(Assembler[Query, QueryPlan]):
             return self._query_body(
                 node=node,
                 plan=plan,
-                selection=self._distinct_keys(keys=report.group_keys),
+                selection=self._distinct_keys(keys=report.group_keys, node=node),
                 where_items=[self._where_clause(plan=plan)],
                 find_header=self._sentence_initial(
                     fragment=Keywords.REPORT.as_fragment()
@@ -545,65 +549,82 @@ class QueryAssembler(Assembler[Query, QueryPlan]):
             plan=plan,
             selection=selection,
             where_items=[self._where_clause(plan=plan)],
-            find_header=self._for_each_header(keys=report.group_keys, node=node),
+            find_header=self._group_report_header(keys=report.group_keys, node=node),
         )
 
     def _distinct_keys(
-        self, *, keys: list[SymbolicExpression]
+        self, *, keys: list[SymbolicExpression], node: Query
     ) -> VerbalizationFragment:
-        """:return: *"the distinct <keys>"* — the group keys as a plural population listing, for a
-        grouped query that reports nothing but its keys.
+        """
+        :param keys: What *node* is grouped by.
+        :param node: A grouped query that reports nothing but its keys.
+        :return: *"the distinct <keys>"*, restricted to the groups *node* keeps.
 
         >>> employee = variable(Employee, [])
         >>> verbalize_expression(a(set_of(employee.department).grouped_by(employee.department)))
         'Report the distinct departments'
         """
-        labels = oxford_comma(
-            [
-                self._group_label(key=key, number=GrammaticalNumber.PLURAL)
-                for key in keys
-            ],
-            Conjunctions.AND.as_fragment(),
-        )
         return PhraseFragment(
             parts=[
                 Articles.THE.as_fragment(),
                 GroupingPhrases.DISTINCT.as_fragment(),
-                labels,
+                self._restricted_groups(
+                    keys=keys, node=node, number=GrammaticalNumber.PLURAL
+                ),
             ]
         )
 
-    def _for_each_header(
+    def _group_report_header(
         self, *, keys: list[SymbolicExpression], node: Query
     ) -> VerbalizationFragment:
-        """:return: the fronted *"For each <key>, report"* frame — the grouping first (it is the row
-        dimension of the result), the keys as bare singular labels, then the lowercase verb. A HAVING
-        filter is woven onto the key as a *"whose <aggregate> is …"* group restriction.
+        """
+        :param keys: What *node* is grouped by.
+        :param node: A grouped query that reports something about each group.
+        :return: *"For each <key>, report"*, restricted to the groups *node* keeps.
 
         >>> employee = variable(Employee, [])
         >>> verbalize_expression(a(set_of(employee.department, sum(employee.salary)).grouped_by(
         ...     employee.department)))
         'For each department, report the sum of salaries of Employees'
         """
-        labels = oxford_comma(
-            [self._group_label(key=key) for key in keys], Conjunctions.AND.as_fragment()
-        )
-        having = node._having_expression_
-        key_phrase = labels
-        if having is not None:
-            with self.context.configuration.possessive_aggregate_scope():
-                having_fragment = self.context.child(node=having.condition)
-            key_phrase = PhraseFragment(
-                parts=[labels, Keywords.WHOSE.as_fragment(), having_fragment]
-            )
         return PhraseFragment(
             parts=[
                 Keywords.FOR_EACH.as_fragment(),
-                key_phrase,
+                self._restricted_groups(keys=keys, node=node),
                 Punctuation.COMMA.as_fragment(),
                 Keywords.REPORT.as_fragment(),
             ]
         )
+
+    def _restricted_groups(
+        self,
+        *,
+        keys: list[SymbolicExpression],
+        node: Query,
+        number: GrammaticalNumber = GrammaticalNumber.SINGULAR,
+    ) -> VerbalizationFragment:
+        """
+        :param keys: What *node* is grouped by.
+        :param node: The grouped query.
+        :param number: The number the keys are said in.
+        :return: The keys as bare labels, followed by the HAVING of *node* as what the groups
+            possess.
+
+        >>> employee = variable(Employee, [])
+        >>> verbalize_expression(a(set_of(employee.department).grouped_by(
+        ...     employee.department).having(count(employee) > 4)))
+        'Report the distinct departments whose number of Employees is greater than 4'
+        """
+        labels = oxford_comma(
+            [self._group_label(key=key, number=number) for key in keys],
+            Conjunctions.AND.as_fragment(),
+        )
+        having = node._having_expression_
+        if having is None:
+            return labels
+        with self.context.configuration.possessive_aggregate_scope():
+            condition = self.context.child(node=having.condition)
+        return PhraseFragment(parts=[labels, Keywords.WHOSE.as_fragment(), condition])
 
     def _group_label(
         self,
@@ -880,11 +901,11 @@ class QueryAssembler(Assembler[Query, QueryPlan]):
     def _trailing_clauses(
         self, *, node: Query, plan: QueryPlan
     ) -> list[VerbalizationFragment | None]:
-        """:return: The post-selection clauses, in canonical reading order (``None`` when absent).
-
-        The standalone *"ordered by …"* clause is suppressed when a ranking selection already
-        conveys the ordering — i.e. a ``limit`` on a plain-variable (SUBJECT) selection. Ordering
-        without a ``limit`` keeps the clause; a limited set-of keeps it too (no ranking selection).
+        """
+        :param node: The query being rendered.
+        :param plan: The query plan.
+        :return: The clauses after the selection in reading order, ``None`` for one that is absent
+            or that the selection already says.
 
         >>> employee = variable(Employee, [])
         >>> verbalize_expression(an(entity(employee).ordered_by(variable=employee.salary)))
@@ -895,14 +916,13 @@ class QueryAssembler(Assembler[Query, QueryPlan]):
             SelectionKind.SUBJECT,
             SelectionKind.SET_OF,
         )
-        # A grouped report fronts its grouping as "For each …", so the trailing "grouped by" clause
-        # would merely repeat it.
-        fronts_grouping = plan.report is not None and plan.report.is_grouped
+        ranks_tuples = ranked and plan.kind is SelectionKind.SET_OF
+        grouped = plan.report is not None and plan.report.is_grouped
+        # A grouped report restricts its groups where it names them. A ranking of tuples names what
+        # it ranks instead, so it leaves the restriction to this clause.
         return [
-            None if fronts_grouping else composer.grouped_by(node=node),
-            # A grouped report fronts its HAVING onto the group key ("For each department whose …"),
-            # so the trailing filter would repeat it.
-            None if fronts_grouping else composer.having(node=node),
+            None if grouped else composer.grouped_by(node=node),
+            None if grouped and not ranks_tuples else composer.having(node=node),
             None if ranked else composer.ordered_by(node=node),
         ]
 
