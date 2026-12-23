@@ -1,3 +1,7 @@
+"""
+What the sentence of a query says, before its words are chosen.
+"""
+
 from __future__ import annotations
 
 import uuid
@@ -77,7 +81,9 @@ class RankingKeyRelation(Enum):
     ATTRIBUTE = auto()
     """The order key is an attribute chain of the selection (*"… with the highest salary"*)."""
     OTHER = auto()
-    """The order key roots at a different variable — no clean noun-relative form."""
+    """The order key belongs to neither the selected variable nor the reported tuple."""
+    COLUMN = auto()
+    """The order key is one of the reported columns, which show it."""
 
 
 @dataclass(kw_only=True, frozen=True)
