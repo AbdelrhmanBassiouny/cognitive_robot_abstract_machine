@@ -11,6 +11,7 @@ import mujoco
 import numpy
 import pytest
 
+from semantic_digital_twin.adapters.exceptions import CircularMimicJointsError
 from semantic_digital_twin.adapters.mjcf import MJCFParser
 from semantic_digital_twin.adapters.package_resolver import PackageUriResolver
 from semantic_digital_twin.adapters.multi_sim import (
@@ -661,6 +662,27 @@ def _positions_along_x(world: World) -> dict[str, float]:
     }
 
 
+def _violated_equalities(*, file_path: str, positions: dict[str, float]) -> list[int]:
+    """
+    :param file_path: A scene of slides along x, each named after its body.
+    :param positions: The position of every slide, by the name of its body.
+    :return: The index of every joint equality MuJoCo finds unsatisfied there.
+    """
+    model = mujoco.MjModel.from_xml_path(file_path)
+    data = mujoco.MjData(model)
+    for body_name, position in positions.items():
+        data.joint(f"{body_name}_joint").qpos = position
+    mujoco.mj_forward(model, data)
+    return [
+        int(equality)
+        for constraint_type, equality, violation in zip(
+            data.efc_type, data.efc_id, data.efc_pos
+        )
+        if constraint_type == mujoco.mjtConstraint.mjCNSTR_EQUALITY
+        and abs(violation) > 1e-9
+    ]
+
+
 def test_joints_follow_the_joint_their_equality_names(coupled_joints_parser):
     world = coupled_joints_parser.create_world()
     leader = world.get_degree_of_freedom_by_name(name="leader_joint")
@@ -676,6 +698,7 @@ def test_joints_follow_the_joint_their_equality_names(coupled_joints_parser):
             "late_follower": 0.2 + 0.5 * 0.7,
             "follower_of_follower": 1 + 3 * early_follower,
             "nonlinear_follower": 0.0,
+            "held": 0.0,
             "released": 0.0,
             "unnamed_joint": 0.0,
             "other_unnamed_joint": 0.0,
@@ -717,6 +740,47 @@ def test_joints_follow_the_joint_the_caller_names():
     assert _positions_along_x(world)["nonlinear_follower"] == pytest.approx(0.7)
 
 
+def test_joints_the_caller_lets_follow_each_other_are_rejected():
+    parser = MJCFParser(
+        file_path=os.path.join(DATASET_DIR, "coupled_joints_scene.xml"),
+        mimic_joints={
+            "held_joint": "released_joint",
+            "nonlinear_follower_joint": "held_joint",
+            "released_joint": "nonlinear_follower_joint",
+        },
+    )
+
+    with pytest.raises(CircularMimicJointsError):
+        parser.create_world()
+
+
+def test_a_joint_held_in_place_can_be_moved(coupled_joints_parser):
+    world = coupled_joints_parser.create_world()
+
+    world.get_connection_by_name(name="held_joint").position = 0.7
+
+    assert _positions_along_x(world)["held"] == pytest.approx(0.7)
+
+
+def test_couplings_that_close_a_circle_move_as_in_mujoco():
+    file_path = os.path.join(DATASET_DIR, "circular_couplings_scene.xml")
+    world = MJCFParser(file_path=file_path).create_world()
+
+    world.get_connection_by_name(name="source_joint").position = 0.7
+
+    positions = _positions_along_x(world)
+    assert positions == pytest.approx(
+        {
+            "source": 0.7,
+            "first": 0.1 + 2 * 0.7,
+            "second": 0.1 + 2 * 0.7,
+            "twice_coupled": 0.3 + 0.7,
+            "other_source": -(0.3 + 0.7),
+        }
+    )
+    assert _violated_equalities(file_path=file_path, positions=positions) == []
+
+
 def test_coupled_joints_survive_writing_and_parsing(coupled_joints_parser, tmp_path):
     world = coupled_joints_parser.create_world()
     file_path = str(tmp_path / "scene.xml")
@@ -732,3 +796,70 @@ def test_coupled_joints_survive_writing_and_parsing(coupled_joints_parser, tmp_p
     assert {
         name: parsed_positions[name] for name in _positions_along_x(world)
     } == pytest.approx(_positions_along_x(world))
+
+
+# %% actuators on joints that follow other joints
+
+
+@pytest.fixture
+def servoed_followers_world() -> World:
+    """
+    :return: A world of slides along x with position servos on joints that follow
+        others.
+    """
+    return MJCFParser(
+        file_path=os.path.join(DATASET_DIR, "servoed_followers_scene.xml")
+    ).create_world()
+
+
+@pytest.mark.parametrize(
+    "servo_name, body_name",
+    [
+        ("servo_after_leader", "servoed_after_its_leader"),
+        ("servo_before_leader", "servoed_before_its_leader"),
+        ("servo_of_leader", "servoed_leader"),
+        ("servo_with_leader", "servoed_with_its_leader"),
+    ],
+)
+def test_an_actuator_drives_the_position_of_the_joint_it_names(
+    servoed_followers_world, servo_name, body_name
+):
+    [degree_of_freedom] = next(
+        actuator.dofs
+        for actuator in servoed_followers_world.actuators
+        if actuator.name.name == servo_name
+    )
+
+    servoed_followers_world.state[degree_of_freedom.id].position = 0.7
+    servoed_followers_world.notify_state_change()
+
+    assert _positions_along_x(servoed_followers_world)[body_name] == pytest.approx(0.7)
+
+
+def test_leaders_follow_the_joints_that_are_servoed(servoed_followers_world):
+    for name in ("servoed_after_its_leader_joint", "servoed_before_its_leader_joint"):
+        servoed_followers_world.get_connection_by_name(name=name).position = 0.6
+
+    positions = _positions_along_x(servoed_followers_world)
+    assert positions["leader_listed_first"] == pytest.approx(0.1 - 0.6)
+    assert positions["leader_listed_last"] == pytest.approx((0.6 - 0.2) / 2)
+
+
+def test_a_servoed_joint_keeps_within_the_range_of_every_joint_it_moves(
+    servoed_followers_world,
+):
+    limits = {
+        name: servoed_followers_world.get_degree_of_freedom_by_name(name=name).limits
+        for name in (
+            "servoed_after_its_leader_joint",
+            "servoed_before_its_leader_joint",
+        )
+    }
+
+    assert {
+        name: (limit.lower.position, limit.upper.position)
+        for name, limit in limits.items()
+    } == {
+        "servoed_after_its_leader_joint": pytest.approx((0.1 - 3, 0.1 + 2)),
+        "servoed_before_its_leader_joint": pytest.approx((-1, 0.2 + 2 * 3)),
+    }
