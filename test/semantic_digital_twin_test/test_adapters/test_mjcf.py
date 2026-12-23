@@ -647,13 +647,18 @@ def dataset_scene(file_name: str) -> str:
     return os.path.join(DATASET_DIR, file_name)
 
 
-def assert_weighs_as_compiled(inertial: Inertial, compiled_body) -> None:
+def assert_weighs_as_compiled(
+    *, world: World, body_name: str, compiled_model: mujoco.MjModel
+) -> None:
     """
-    Assert that an inertial is the one MuJoCo simulates a body with.
+    Assert that a body has the inertial MuJoCo simulates it with.
 
-    :param inertial: The inertial of a body of the world.
-    :param compiled_body: The body in the model MuJoCo compiled.
+    :param world: The world the body is in.
+    :param body_name: The name of the body.
+    :param compiled_model: The model MuJoCo compiled of the scene.
     """
+    inertial = world.get_body_by_name(name=body_name).inertial
+    compiled_body = compiled_model.body(body_name)
     compiled_axes = Rotation.from_quat(
         compiled_body.iquat, scalar_first=True
     ).as_matrix()
@@ -680,12 +685,12 @@ def assert_weighs_as_compiled(inertial: Inertial, compiled_body) -> None:
 )
 def test_a_body_weighs_what_mujoco_compiles_for_it(body_name):
     file_path = dataset_scene("weighed_geoms_scene.xml")
-    compiled_body = mujoco.MjModel.from_xml_path(file_path).body(body_name)
+    compiled_model = mujoco.MjModel.from_xml_path(file_path)
 
     world = MJCFParser(file_path=file_path).create_world()
 
     assert_weighs_as_compiled(
-        world.get_body_by_name(name=body_name).inertial, compiled_body
+        world=world, body_name=body_name, compiled_model=compiled_model
     )
 
 
@@ -730,26 +735,25 @@ def test_a_body_weighs_what_the_settings_of_the_scene_make_it_weigh(setting, val
 
     for body_name in ("mass_of_a_geom", "several_geoms", "inertial_and_geom"):
         assert_weighs_as_compiled(
-            world.get_body_by_name(name=body_name).inertial,
-            compiled_model.body(body_name),
+            world=world, body_name=body_name, compiled_model=compiled_model
         )
 
 
 def test_a_geom_outside_the_weighed_groups_adds_no_weight():
     parser = MJCFParser(file_path=dataset_scene("assumed_density_scene.xml"))
     parser.spec.compiler.inertiagrouprange = [0, 1]
-    compiled_body = parser.spec.copy().compile().body("crate")
+    compiled_model = parser.spec.copy().compile()
 
     world = parser.create_world()
 
     assert_weighs_as_compiled(
-        world.get_body_by_name(name="crate").inertial, compiled_body
+        world=world, body_name="crate", compiled_model=compiled_model
     )
 
 
 def test_a_missing_texture_does_not_keep_a_body_from_being_weighed():
     parser = MJCFParser(file_path=dataset_scene("weighed_geoms_scene.xml"))
-    compiled_body = parser.spec.copy().compile().body("mass_of_a_geom")
+    compiled_model = parser.spec.copy().compile()
     parser.spec.add_texture(
         name="wood", file="missing.png", type=mujoco.mjtTexture.mjTEXTURE_2D
     )
@@ -757,7 +761,7 @@ def test_a_missing_texture_does_not_keep_a_body_from_being_weighed():
     world = parser.create_world()
 
     assert_weighs_as_compiled(
-        world.get_body_by_name(name="mass_of_a_geom").inertial, compiled_body
+        world=world, body_name="mass_of_a_geom", compiled_model=compiled_model
     )
 
 

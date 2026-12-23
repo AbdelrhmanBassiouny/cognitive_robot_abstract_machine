@@ -1,6 +1,9 @@
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
+import mujoco
+import pytest
+
 from semantic_digital_twin.adapters.mjcf import MJCFParser
 from semantic_digital_twin.adapters.robocasa_dataset.loader import (
     RoboCasaDatasetLoader,
@@ -161,6 +164,20 @@ def test_parse_robosuite_mjcf_keeps_default_group_geoms_collidable():
     base = world.get_kinematic_structure_entity_by_name(name="base")
 
     assert len(base.collision.shapes) == 2
+
+
+def test_a_robosuite_scene_weighs_what_robosuite_simulates():
+    """
+    Robosuite weighs a body by its colliding geoms alone, by their group.
+    """
+    file_path = str(ROBOCASA_RESOURCES_DIR / "hinged_cabinet_scene.xml")
+    compiled_model = mujoco.MjModel.from_xml_path(file_path)
+
+    world = _parse_robosuite_mjcf(MJCFParser(file_path=file_path))
+
+    for body_name in ("cabinet", "door"):
+        inertial = world.get_body_by_name(name=body_name).inertial
+        assert inertial.mass == pytest.approx(compiled_model.body(body_name).mass[0])
 
 
 def test_attach_semantic_annotation_uses_kitchen_appliance_resolver():

@@ -115,6 +115,13 @@ class MJCFParser(WorldModelParser):
     the URDF limit.
     """
 
+    default_geom_group: GeomVisibilityAndCollisionType = (
+        GeomVisibilityAndCollisionType.VISIBLE_AND_COLLIDABLE_1
+    )
+    """
+    What the scene means by group 0, the group of a geom that states none.
+    """
+
     def __post_init__(self) -> None:
         """
         Resolves the package URIs of the file and its meshes and loads the MuJoCo spec.
@@ -334,7 +341,8 @@ class MJCFParser(WorldModelParser):
                 contact_shapes.append(shape)
             else:
                 contact_excluded_shapes.append(shape)
-            if mujoco_geom.group in [
+            geom_group = mujoco_geom.group or self.default_geom_group
+            if geom_group in [
                 GeomVisibilityAndCollisionType.VISIBLE_AND_COLLIDABLE_1,
                 GeomVisibilityAndCollisionType.VISIBLE_AND_COLLIDABLE_2,
                 GeomVisibilityAndCollisionType.ONLY_VISIBLE,
