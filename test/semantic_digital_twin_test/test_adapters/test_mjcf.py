@@ -665,39 +665,15 @@ def compiled_model(orientations_and_units_file) -> mujoco.MjModel:
     return mujoco.MjModel.from_xml_path(orientations_and_units_file)
 
 
-@pytest.fixture(scope="module")
-def compiled_data(compiled_model) -> mujoco.MjData:
+def assert_body_lies_where_mujoco_puts_it(
+    *, world: World, compiled_model: mujoco.MjModel, body_name: str
+) -> None:
     """
-    :return: The state of that scene with every joint at zero.
+    Compare a body and the only geom it holds with the scene MuJoCo compiles, with every
+    joint at zero.
     """
-    data = mujoco.MjData(compiled_model)
-    mujoco.mj_forward(compiled_model, data)
-    return data
-
-
-BODY_NAMES = [
-    "euler",
-    "axis_angle",
-    "axes",
-    "framed",
-    "cylinder_between_points",
-    "box_between_points",
-    "inertial",
-    "hinged",
-    "sliding",
-    "unlimited",
-]
-"""
-The bodies of the scene, each named after what it exercises and holding one geom.
-"""
-
-
-@pytest.mark.parametrize("body_name", BODY_NAMES)
-def test_bodies_and_geoms_lie_where_mujoco_puts_them(
-    orientations_and_units_world, compiled_model, compiled_data, body_name
-):
-    world = orientations_and_units_world
-    body = world.get_body_by_name(name=body_name)
+    compiled_data = mujoco.MjData(compiled_model)
+    mujoco.mj_forward(compiled_model, compiled_data)
     compiled_body = compiled_data.body(body_name)
     [geom_index] = [
         index
@@ -705,6 +681,7 @@ def test_bodies_and_geoms_lie_where_mujoco_puts_them(
         if compiled_model.geom_bodyid[index] == compiled_body.id
     ]
 
+    body = world.get_body_by_name(name=body_name)
     root_T_body = world.compute_forward_kinematics_np(root=world.root, tip=body)
     [shape] = body.collision
     root_T_shape = root_T_body @ shape.origin.to_np()
@@ -714,6 +691,45 @@ def test_bodies_and_geoms_lie_where_mujoco_puts_them(
     assert root_T_shape[:3, 3] == pytest.approx(compiled_data.geom_xpos[geom_index])
     assert root_T_shape[:3, :3].flatten() == pytest.approx(
         compiled_data.geom_xmat[geom_index]
+    )
+
+
+def assert_joint_is_limited_as_in_mujoco(
+    *, world: World, compiled_model: mujoco.MjModel, joint_name: str
+) -> None:
+    """
+    Compare the limits of a joint with the range MuJoCo compiles for it.
+    """
+    limits = world.get_degree_of_freedom_by_name(name=joint_name).limits
+
+    assert (limits.lower.position, limits.upper.position) == pytest.approx(
+        tuple(compiled_model.joint(joint_name).range)
+    )
+
+
+@pytest.mark.parametrize(
+    "body_name",
+    [
+        "euler",
+        "axis_angle",
+        "axes",
+        "framed",
+        "cylinder_between_points",
+        "box_between_points",
+        "inertial",
+        "hinged",
+        "sliding",
+        "unlimited",
+        "equal_ends",
+    ],
+)
+def test_bodies_and_geoms_lie_where_mujoco_puts_them(
+    orientations_and_units_world, compiled_model, body_name
+):
+    assert_body_lies_where_mujoco_puts_it(
+        world=orientations_and_units_world,
+        compiled_model=compiled_model,
+        body_name=body_name,
     )
 
 
@@ -753,19 +769,22 @@ def test_the_inertia_is_turned_like_its_frame(
 def test_joint_limits_are_in_radian_and_meter(
     orientations_and_units_world, compiled_model, joint_name
 ):
+    assert_joint_is_limited_as_in_mujoco(
+        world=orientations_and_units_world,
+        compiled_model=compiled_model,
+        joint_name=joint_name,
+    )
+
+
+@pytest.mark.parametrize("joint_name", ["unlimited_hinge", "equal_ends_hinge"])
+def test_a_joint_mujoco_leaves_unlimited_has_no_limits(
+    orientations_and_units_world, compiled_model, joint_name
+):
     limits = orientations_and_units_world.get_degree_of_freedom_by_name(
         name=joint_name
     ).limits
 
-    assert (limits.lower.position, limits.upper.position) == pytest.approx(
-        tuple(compiled_model.joint(joint_name).range)
-    )
-
-
-def test_a_joint_declared_unlimited_has_no_limits(orientations_and_units_world):
-    limits = orientations_and_units_world.get_degree_of_freedom_by_name(
-        name="unlimited_hinge"
-    ).limits
+    assert not compiled_model.joint(joint_name).limited.any()
 
     assert limits.lower.position is None
     assert limits.upper.position is None
@@ -779,3 +798,41 @@ def test_a_camera_is_turned_as_mujoco_turns_it(
     )
 
     assert camera.quaternion == pytest.approx(compiled_model.camera("overview").quat)
+
+
+# %% scenes that attach a model written in other units
+
+
+@pytest.fixture(
+    scope="module",
+    params=[
+        "scene_in_degree_with_door_in_radian.xml",
+        "scene_in_radian_with_door_in_degree.xml",
+    ],
+)
+def mixed_units_file(request) -> str:
+    """
+    :return: The path of a scene that attaches a model written in the unit of angle, and
+        the Euler sequence, the scene itself does not use.
+    """
+    return os.path.join(DATASET_DIR, request.param)
+
+
+@pytest.mark.parametrize("body_name", ["wall", "attached_door"])
+def test_each_model_of_a_scene_is_turned_in_its_own_units(mixed_units_file, body_name):
+    assert_body_lies_where_mujoco_puts_it(
+        world=MJCFParser(file_path=mixed_units_file).create_world(),
+        compiled_model=mujoco.MjModel.from_xml_path(mixed_units_file),
+        body_name=body_name,
+    )
+
+
+@pytest.mark.parametrize("joint_name", ["wall_hinge", "attached_hinge"])
+def test_each_model_of_a_scene_is_limited_in_its_own_units(
+    mixed_units_file, joint_name
+):
+    assert_joint_is_limited_as_in_mujoco(
+        world=MJCFParser(file_path=mixed_units_file).create_world(),
+        compiled_model=mujoco.MjModel.from_xml_path(mixed_units_file),
+        joint_name=joint_name,
+    )

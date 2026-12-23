@@ -14,6 +14,7 @@ from functools import cached_property
 import mujoco
 import numpy
 import trimesh
+from numpy.typing import NDArray
 from scipy.spatial.transform import Rotation
 from typing_extensions import Self
 from xml.etree import ElementTree as ET
@@ -129,10 +130,6 @@ class MJCFParser(WorldModelParser):
                 mesh.file = package_uri_resolver.resolve(
                     uri="package://" + mesh.file.removeprefix("package:").lstrip("/")
                 )
-        for mujoco_geom in self.spec.geoms:
-            if not numpy.isnan(mujoco_geom.fromto).any():
-                self._place_geom_between_its_end_points(mujoco_geom=mujoco_geom)
-        self._express_orientations_as_quaternions()
 
     @staticmethod
     def _place_geom_between_its_end_points(*, mujoco_geom: mujoco.MjsGeom) -> None:
@@ -159,8 +156,8 @@ class MJCFParser(WorldModelParser):
 
     def _express_orientations_as_quaternions(self) -> None:
         """
-        Replace every other form MJCF has for an orientation, such as ``euler`` or
-        ``axisangle``, by the quaternion it stands for.
+        Give every element of the scene that states its orientation in another form,
+        such as ``euler`` or ``axisangle``, the quaternion it stands for.
         """
         for element in (
             *self.spec.bodies,
@@ -168,27 +165,37 @@ class MJCFParser(WorldModelParser):
             *self.spec.geoms,
             *self.spec.cameras,
         ):
-            if element.alt.type != mujoco.mjtOrientation.mjORIENTATION_QUAT:
-                element.quat = self._resolve_orientation(orientation=element.alt)
-                element.alt.type = mujoco.mjtOrientation.mjORIENTATION_QUAT
+            element.quat = self._resolve_orientation(
+                quaternion=element.quat,
+                orientation=element.alt,
+                compiler=element.compiler,
+            )
         for mujoco_body in self.spec.bodies:
-            if mujoco_body.ialt.type != mujoco.mjtOrientation.mjORIENTATION_QUAT:
-                mujoco_body.iquat = self._resolve_orientation(
-                    orientation=mujoco_body.ialt
-                )
-                mujoco_body.ialt.type = mujoco.mjtOrientation.mjORIENTATION_QUAT
+            mujoco_body.iquat = self._resolve_orientation(
+                quaternion=mujoco_body.iquat,
+                orientation=mujoco_body.ialt,
+                compiler=mujoco_body.compiler,
+            )
 
     def _resolve_orientation(
-        self, *, orientation: mujoco.MjsOrientation
-    ) -> list[float]:
+        self,
+        *,
+        quaternion: NDArray[numpy.float64],
+        orientation: mujoco.MjsOrientation,
+        compiler: mujoco.MjsCompiler,
+    ) -> NDArray[numpy.float64] | list[float]:
         """
-        :param orientation: An orientation in any form but a quaternion.
-        :return: The quaternion it stands for in the scene's units and Euler sequence,
-            its real part first.
+        :param quaternion: The quaternion of an element, its real part first.
+        :param orientation: The orientation the element states in place of it, if any.
+        :param compiler: The settings of the model the element was written in, which an
+            attached model does not share with the scene.
+        :return: The quaternion the element is turned by, its real part first.
         """
+        if orientation.type == mujoco.mjtOrientation.mjORIENTATION_QUAT:
+            return quaternion
         return self.spec.resolve_orientation(
-            degree=self.spec.compiler.degree,
-            sequence=self.spec.compiler.eulerseq,
+            degree=compiler.degree,
+            sequence=compiler.eulerseq,
             orientation=orientation,
         )
 
@@ -256,6 +263,10 @@ class MJCFParser(WorldModelParser):
         self.world = World()
         worldbody: mujoco.MjsBody = self.spec.worldbody
         self._name_unnamed_bodies()
+        for mujoco_geom in self.spec.geoms:
+            if not numpy.isnan(mujoco_geom.fromto).any():
+                self._place_geom_between_its_end_points(mujoco_geom=mujoco_geom)
+        self._express_orientations_as_quaternions()
         with self.world.modify_world():
             self.parse_equalities()
             self.parse_tendons()
@@ -835,7 +846,7 @@ class MJCFParser(WorldModelParser):
             leaves the joint unlimited.
         """
         is_limited = (
-            mujoco_joint.range.any()
+            mujoco_joint.range[0] < mujoco_joint.range[1]
             if mujoco_joint.limited == mujoco.mjtLimited.mjLIMITED_AUTO
             else mujoco_joint.limited == mujoco.mjtLimited.mjLIMITED_TRUE
         )
@@ -844,7 +855,7 @@ class MJCFParser(WorldModelParser):
 
         position_range = mujoco_joint.range
         if (
-            self.spec.compiler.degree
+            mujoco_joint.compiler.degree
             and mujoco_joint.type == mujoco.mjtJoint.mjJNT_HINGE
         ):
             position_range = numpy.radians(position_range)

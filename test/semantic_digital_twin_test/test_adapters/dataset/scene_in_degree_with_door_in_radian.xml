@@ -1,0 +1,12 @@
+<mujoco>
+  <asset>
+    <model name="door" file="door_in_radian.xml"/>
+  </asset>
+  <worldbody>
+    <body name="wall" euler="10 20 30">
+      <joint name="wall_hinge" type="hinge" axis="0 0 1" range="-90 45"/>
+      <geom type="box" size="0.1 0.2 0.3"/>
+      <attach model="door" body="door" prefix="attached_"/>
+    </body>
+  </worldbody>
+</mujoco>

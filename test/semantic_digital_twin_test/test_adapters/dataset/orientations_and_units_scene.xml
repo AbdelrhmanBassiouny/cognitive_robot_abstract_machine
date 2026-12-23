@@ -38,5 +38,9 @@
       <joint name="unlimited_hinge" type="hinge" axis="0 0 1" limited="false" range="-90 45"/>
       <geom type="box" size="0.1 0.2 0.3"/>
     </body>
+    <body name="equal_ends" pos="11 0 0">
+      <joint name="equal_ends_hinge" type="hinge" axis="0 0 1" range="30 30"/>
+      <geom type="box" size="0.1 0.2 0.3"/>
+    </body>
   </worldbody>
 </mujoco>
