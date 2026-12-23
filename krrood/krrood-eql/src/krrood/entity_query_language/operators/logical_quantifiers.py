@@ -20,7 +20,6 @@ from krrood.entity_query_language.core.base_expressions import (
     OperationResult,
     Selectable,
     SymbolicExpression,
-    UnknownValue,
 )
 from krrood.entity_query_language.evaluation_context import get_evaluation_context
 from krrood.entity_query_language.operators.core_logical_operators import (
@@ -183,23 +182,19 @@ class QuantifiedConditional(LogicalBinaryOperator, ABC):
         :return: The results of the quantifier under these bindings.
         """
 
-    def _truth_for_any_result_(
-        self, *, condition: SymbolicExpression, sources: OperationResult
-    ) -> bool | UnknownValue:
+    def _evaluate_child_as_condition_(
+        self, *, child: SymbolicExpression, sources: OperationResult | None
+    ) -> Iterator[OperationResult]:
         """
-        :param condition: A condition this quantifier evaluates.
-        :param sources: The bindings to evaluate it under.
-        :return: True if a result of the condition is true, else unknown if one is
-            unknown, else false.
+        Overrides :meth:`TruthValueOperator._evaluate_child_as_condition_`: a value for
+        which the condition is unknown does not satisfy it, as in the ``EXISTS`` of a
+        database, so a quantifier itself is always true or false.
         """
-        has_unknown = False
-        for condition_result in self._evaluate_child_as_condition_(
-            child=condition, sources=sources
+        for result in super()._evaluate_child_as_condition_(
+            child=child, sources=sources
         ):
-            if condition_result.is_true:
-                return True
-            has_unknown = has_unknown or condition_result.is_unknown
-        return UnknownValue.UNKNOWN if has_unknown else False
+            if not result.is_unknown:
+                yield result
 
     def _outer_visible_variables_(self) -> tuple[Selectable, ...]:
         """
@@ -316,90 +311,69 @@ class ForAll(QuantifiedConditional):
         *,
         sources: OperationResult,
     ) -> Iterable[OperationResult]:
-        solutions: list[OperationResult] | None = None
+        solution_set = None
 
         for variable_result in self.variable._evaluate_(sources=sources):
-            if solutions is None:
-                solutions = self._candidate_solutions_(variable_result=variable_result)
-            else:
-                solutions = self._solutions_remaining_for_(
-                    solutions=solutions, variable_result=variable_result
+            if solution_set is None:
+                solution_set = self.get_all_candidate_solutions(
+                    variable_result=variable_result
                 )
-            if not solutions:
+            else:
+                solution_set = [
+                    solution
+                    for solution in solution_set
+                    if self.evaluate_condition(
+                        sources=OperationResult(
+                            bindings={**solution, **variable_result.bindings}
+                        )
+                    )
+                ]
+            if not solution_set:
+                solution_set = []
                 break
 
-        if solutions is None:
+        if solution_set is None:
             # The variable has no values: the condition holds for all of them vacuously.
             yield self._build_operation_result_with_truth_(
                 truth=True, bindings=sources.bindings
             )
             return
-        true_solutions = [solution for solution in solutions if solution.is_true]
-        if not true_solutions:
+        if not solution_set:
             # Negation as failure: the condition fails for some value of the variable.
             yield self._build_operation_result_with_truth_(
-                truth=UnknownValue.UNKNOWN if solutions else False,
-                bindings=sources.bindings,
+                truth=False, bindings=sources.bindings
             )
             return
         # Yield the remaining bindings (non-universal) merged with the incoming sources
         yield from [
             self._build_operation_result_with_truth_(
-                truth=True, bindings=sources.bindings | solution.bindings
+                truth=True, bindings=sources.bindings | solution
             )
-            for solution in true_solutions
+            for solution in solution_set
         ]
 
-    def _candidate_solutions_(
-        self, *, variable_result: OperationResult
-    ) -> list[OperationResult]:
-        """
-        :param variable_result: The binding for the first value of the quantified
-            variable.
-        :return: A result for each combination of values of the condition's own variables
-            that the condition is not false for.
-        """
-        return [
-            self._build_operation_result_with_truth_(
-                truth=condition_result.truth,
-                bindings={
-                    id_: value
-                    for id_, value in condition_result.bindings.items()
-                    if id_ in self.condition_unique_variable_ids
-                },
-            )
-            for condition_result in self._evaluate_child_as_condition_(
-                child=self.condition, sources=variable_result
-            )
-            if not condition_result.is_false
-        ]
-
-    def _solutions_remaining_for_(
-        self, *, solutions: list[OperationResult], variable_result: OperationResult
-    ) -> list[OperationResult]:
-        """
-        :param solutions: The solutions the condition is false for no value of so far.
-        :param variable_result: The binding for the next value of the quantified
-            variable.
-        :return: The solutions the condition is not false for with that value either,
-            unknown if it is unknown for a value.
-        """
-        remaining = []
-        for solution in solutions:
-            truth = self._truth_for_any_result_(
-                condition=self.condition,
-                sources=OperationResult(
-                    bindings=solution.bindings | variable_result.bindings
-                ),
-            )
-            if truth is False:
+    def get_all_candidate_solutions(self, *, variable_result: OperationResult):
+        values_that_satisfy_condition = []
+        # Evaluate the condition under this particular universal value
+        for condition_result in self._evaluate_child_as_condition_(
+            child=self.condition, sources=variable_result
+        ):
+            if condition_result.is_false:
                 continue
-            remaining.append(
-                self._build_operation_result_with_truth_(
-                    truth=solution.truth and truth, bindings=solution.bindings
-                )
-            )
-        return remaining
+            condition_bindings = {
+                k: v
+                for k, v in condition_result.bindings.items()
+                if k in self.condition_unique_variable_ids
+            }
+            values_that_satisfy_condition.append(condition_bindings)
+        return values_that_satisfy_condition
+
+    def evaluate_condition(self, *, sources: OperationResult) -> bool:
+        for condition_result in self._evaluate_child_as_condition_(
+            child=self.condition, sources=sources
+        ):
+            return condition_result.is_true
+        return False
 
     def _invert_(self):
         return Exists(left=self.variable, right=self.condition._invert_())
@@ -419,21 +393,16 @@ class Exists(QuantifiedConditional):
         *,
         sources: OperationResult,
     ) -> Iterable[OperationResult]:
-        has_unknown = False
         for variable_result in self._evaluate_child_as_condition_(
             child=self.variable, sources=sources
         ):
             if (
-                not variable_result.is_true
+                variable_result.is_false
                 or self.variable._id_ not in variable_result.bindings
             ):
                 continue
             variable_result = variable_result.update(other=sources.bindings)
-            truth = self._truth_for_any_result_(
-                condition=self.condition, sources=variable_result
-            )
-            if truth is not True:
-                has_unknown = has_unknown or truth is UnknownValue.UNKNOWN
+            if not self._condition_holds_for_(variable_result=variable_result):
                 continue
             # The witness is local to the quantifier; it does not appear in the results.
             yield self._build_operation_result_with_truth_(
@@ -443,8 +412,19 @@ class Exists(QuantifiedConditional):
 
         # Negation as failure: no variable value satisfied the condition.
         yield self._build_operation_result_with_truth_(
-            truth=UnknownValue.UNKNOWN if has_unknown else False,
-            bindings=sources.bindings,
+            truth=False, bindings=sources.bindings
+        )
+
+    def _condition_holds_for_(self, *, variable_result: OperationResult) -> bool:
+        """
+        :param variable_result: A binding for this quantifier's variable.
+        :return: Whether the condition is true for any evaluation under *variable_result*.
+        """
+        return any(
+            condition_result.is_true
+            for condition_result in self._evaluate_child_as_condition_(
+                child=self.condition, sources=variable_result
+            )
         )
 
 
@@ -537,62 +517,41 @@ class ExistsDistinctElements(QuantifiedConditional):
     def _evaluate_for_outer_binding_(
         self, *, sources: OperationResult
     ) -> Iterable[OperationResult]:
-        truths_by_position = [
-            self._truths_by_position_(element=element, sources=sources)
-            for element in self.elements
-        ]
-        truth: bool | UnknownValue = False
-        if self._can_assign_(truths_by_position=truths_by_position, accepted={True}):
-            truth = True
-        elif self._can_assign_(
-            truths_by_position=truths_by_position,
-            accepted={True, UnknownValue.UNKNOWN},
-        ):
-            truth = UnknownValue.UNKNOWN
+        assignment = DistinctElementAssignment(
+            candidate_positions=[
+                self._satisfying_positions_(element=element, sources=sources)
+                for element in self.elements
+            ]
+        )
         # The witnesses are local to the quantifier; they do not appear in the results.
         yield self._build_operation_result_with_truth_(
-            truth=truth, bindings=sources.bindings
+            truth=assignment.exists(), bindings=sources.bindings
         )
 
-    @staticmethod
-    def _can_assign_(
-        *,
-        truths_by_position: list[dict[int, bool | UnknownValue]],
-        accepted: set[bool | UnknownValue],
-    ) -> bool:
-        """
-        :param truths_by_position: The truths of the condition of every element looked
-            for, by position in the collection.
-        :param accepted: The truths with which a position can stand for an element.
-        :return: Whether every element looked for can be assigned a distinct position.
-        """
-        return DistinctElementAssignment(
-            candidate_positions=[
-                {position for position, truth in truths.items() if truth in accepted}
-                for truths in truths_by_position
-            ]
-        ).exists()
-
-    def _truths_by_position_(
+    def _satisfying_positions_(
         self, *, element: QuantifiedElement, sources: OperationResult
-    ) -> dict[int, bool | UnknownValue]:
+    ) -> set[int]:
         """
         :param element: An element looked for.
         :param sources: The bindings, with every outer-visible variable bound.
-        :return: The truth of the element's condition for each element of the
-            collection, by its position.
+        :return: The positions in the collection of the elements that satisfy its
+            condition.
         """
-        truths = {}
+        positions = set()
         for position, element_result in enumerate(
             self._evaluate_child_as_condition_(child=element.variable, sources=sources)
         ):
             if (
-                not element_result.is_true
+                element_result.is_false
                 or element.variable._id_ not in element_result.bindings
             ):
                 continue
-            truths[position] = element.condition is None or self._truth_for_any_result_(
-                condition=element.condition,
-                sources=element_result.update(other=sources.bindings),
-            )
-        return truths
+            if element.condition is None or any(
+                condition_result.is_true
+                for condition_result in self._evaluate_child_as_condition_(
+                    child=element.condition,
+                    sources=element_result.update(other=sources.bindings),
+                )
+            ):
+                positions.add(position)
+        return positions

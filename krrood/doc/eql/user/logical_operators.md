@@ -80,11 +80,11 @@ collection, is neither true nor false: it is **unknown**. `where` selects only w
 | `or_(a, b)` | one is true | both are false | unknown |
 | `not_(a)` | `a` is false | `a` is true | unknown |
 | `implies(a, b)` | `a` is false or `b` is true | `a` is true and `b` is false | unknown |
-| `exists(x, a)` | `a` is true for one `x` | `a` is false for every `x` | unknown |
-| `for_all(x, a)` | `a` is true for every `x` | `a` is false for one `x` | unknown |
+| `exists(x, a)` | `a` is true for one `x` | otherwise | never unknown |
+| `for_all(x, a)` | `a` is true for every `x` | otherwise | never unknown |
 
-So the order of the operands does not matter, and neither a condition on a missing value nor its negation selects
-anything:
+These are the rules of SQL. The order of the operands does not matter, and neither a comparison with a missing value nor
+its negation selects anything:
 
 ```python
 heavy = robot.tool.weight > 5  # unknown for a robot whose tool is None
@@ -96,6 +96,10 @@ entity(robot).where(or_(not_(heavy), robot.tool == None))  # and the robots with
 
 `None` itself is a value: `robot.tool == None` is true for a robot without a tool. A variable whose domain is empty has
 no rows at all, so a condition on it selects nothing.
+
+A quantifier only asks for which elements its condition is true, so an element it is unknown for does not count:
+`not_(exists(tool, tool.weight > 5))` keeps a robot of which one tool has no weight, if no other tool is heavy.
+`not_(for_all(x, a))` is `exists(x, not_(a))`: it asks for an element that `a` is false for.
 
 ## Quantifiers (FOR ALL and EXISTS)
 
@@ -126,8 +130,8 @@ all cabinets. Over an empty collection, `for_all` is true and `exists` is false.
 
 `exists` only filters the outer bindings. Each one appears in the results at most once, however many values of the
 quantified variable satisfy the condition, and the local variables never appear in the results. If you need those
-values, write the condition without `exists` (a join) instead. `not_(exists(...))` keeps the outer bindings for which
-the condition is false for every value, including those whose collection is empty.
+values, write the condition without `exists` (a join) instead. `not_(exists(...))` keeps the outer bindings for which no
+value satisfies the condition, including those whose collection is empty.
 
 ```python
 # One row per student taking a "Logic" course

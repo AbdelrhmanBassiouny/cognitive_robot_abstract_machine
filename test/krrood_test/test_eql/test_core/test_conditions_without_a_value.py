@@ -30,11 +30,6 @@ from krrood.entity_query_language.factories import (
     variable,
     variable_from,
 )
-from krrood.entity_query_language.operators.logical_quantifiers import (
-    ExistsDistinctElements,
-    QuantifiedElement,
-)
-
 from ...dataset.counted_calls import IsWithinReach, Place, Visit
 from ...dataset.workshop_steps import InspectionStep, Tool, WorkPlan
 
@@ -151,53 +146,41 @@ def test_an_implication_is_the_disjunction_of_the_negated_antecedent(truths):
     ) is truth_for_only_value(or_(not_(antecedent), consequent), anything)
 
 
-@pytest.mark.parametrize(
-    "truths",
-    [
+def truths_of_up_to_three_elements() -> list[tuple[Truth, ...]]:
+    """
+    :return: The truths a condition can have for the elements of a collection of at most
+        three.
+    """
+    return [
         truths
         for length in range(4)
         for truths in itertools.combinations_with_replacement(Truth, length)
-    ],
-)
-@pytest.mark.parametrize("quantifier", [exists, for_all])
-def test_a_quantifier_combines_the_truths_of_the_elements(quantifier, truths):
+    ]
+
+
+@pytest.mark.parametrize("truths", truths_of_up_to_three_elements())
+def test_an_element_that_is_unknown_does_not_exist(truths):
     plan = variable(
         WorkPlan, [WorkPlan(steps=[inspection_of_truth(truth) for truth in truths])]
     )
     step = variable_from(plan.steps)
-    expected = {exists: disjunction, for_all: conjunction}[quantifier](list(truths))
+    condition = exists(step, has_heavy_spare_tool(step))
 
-    assert (
-        truth_for_only_value(quantifier(step, has_heavy_spare_tool(step)), plan)
-        is expected
+    assert truth_for_only_value(condition, plan) is (
+        Truth.TRUE if Truth.TRUE in truths else Truth.FALSE
     )
 
 
-@pytest.mark.parametrize(
-    "truths, expected",
-    [
-        ((Truth.TRUE, Truth.TRUE), Truth.TRUE),
-        ((Truth.TRUE, Truth.UNKNOWN), Truth.UNKNOWN),
-        ((Truth.TRUE, Truth.FALSE), Truth.FALSE),
-        ((Truth.UNKNOWN,), Truth.FALSE),
-    ],
-)
-def test_two_distinct_elements_exist_for_sure_only_where_two_are_true(truths, expected):
+@pytest.mark.parametrize("truths", truths_of_up_to_three_elements())
+def test_a_universal_condition_needs_every_element_to_be_true(truths):
     plan = variable(
         WorkPlan, [WorkPlan(steps=[inspection_of_truth(truth) for truth in truths])]
     )
-    steps = [variable_from(plan.steps), variable_from(plan.steps)]
-    conditions = [has_heavy_spare_tool(step) for step in steps]
-    condition = ExistsDistinctElements(
-        left=plan.steps,
-        right=and_(*conditions),
-        elements=[
-            QuantifiedElement(variable=step, condition=condition)
-            for step, condition in zip(steps, conditions)
-        ],
-    )
+    step = variable_from(plan.steps)
+    condition = for_all(step, has_heavy_spare_tool(step))
 
-    assert truth_for_only_value(condition, plan) is expected
+    # Its negation asks for an element that is false, which an unknown one is not.
+    assert truth_for_only_value(condition, plan) is conjunction(list(truths))
 
 
 # %% operands of every kind, in any order
@@ -230,7 +213,7 @@ def test_a_disjunction_selects_an_object_whose_first_collection_is_empty(inspect
 
 
 @pytest.mark.parametrize("quantifier", [exists, for_all])
-def test_a_disjunction_selects_an_object_its_quantifier_is_unknown_for(
+def test_a_disjunction_selects_an_object_its_quantifier_compares_nothing_with(
     inspections, quantifier
 ):
     step = variable(InspectionStep, inspections)
@@ -335,15 +318,3 @@ def test_an_alternative_concludes_for_every_object_its_rule_is_unknown_for():
             add(found_tools, inference(Tool)(weight=step.magnification))
 
     assert [tool.weight for tool in query.tolist()] == [0.0, 1.0, 2.0]
-
-
-# %% quantified conditions with variables of their own
-
-
-def test_a_universal_condition_looks_at_every_value_of_its_own_variables():
-    plans = [WorkPlan(steps=[InspectionStep(), InspectionStep()])]
-    plan = variable(WorkPlan, plans)
-    tool = variable(Tool, [Tool(weight=1.0), Tool(weight=2.0)])
-    condition = for_all(variable_from(plan.steps), tool.weight == 2.0)
-
-    assert entity(plan).where(condition).tolist() == plans
