@@ -1037,7 +1037,8 @@ class AttributeMatch(AbstractMatchExpression[T]):
         Resolve the attribute assignment by creating the conditions and applying the
         necessary mappings to the attribute.
 
-        A pattern evaluated before it was nested still restricts the attribute.
+        A pattern read, evaluated or constrained before it was nested still restricts
+        the attribute, over whose values it ranges when it has no domain of its own.
         """
         if StatedValue.is_left_open(value=self.assigned_value):
             return
@@ -1047,8 +1048,11 @@ class AttributeMatch(AbstractMatchExpression[T]):
             return
 
         if self.assigned_value._resolved_:
+            if self.assigned_value._domain_ is None:
+                self.assigned_variable._update_domain_(domain=self.attribute)
             self._conditions_.append(self.attribute == self.assigned_variable)
             self._conditions_.extend(self.assigned_value._conditions_)
+            self._conditions_.extend(self.assigned_value._where_conditions_)
             return
 
         self.assigned_value.resolve(variable=self.attribute, parent=self)
