@@ -1,0 +1,4186 @@
+{
+"0": {
+"language model": {
+"c55fb22": {
+"actions": [
+"try:look_closer+recalibrate_hand"
+],
+"named": [
+"camera_off"
+]
+},
+"c5af4f7": {
+"actions": [
+"try:look_closer+recalibrate_hand"
+],
+"named": [
+"camera_off"
+]
+},
+"c23876b": {
+"actions": [
+"try:look_closer+recalibrate_hand"
+],
+"named": [
+"camera_off"
+]
+},
+"c9494f9": {
+"actions": [
+"try:look_closer+recalibrate_hand"
+],
+"named": [
+"camera_off"
+]
+},
+"ccd0beb": {
+"actions": [
+"try:look_closer+recalibrate_hand"
+],
+"named": [
+"camera_off"
+]
+},
+"c4250f9": {
+"actions": [
+"try:look_closer+recalibrate_hand"
+],
+"named": [
+"camera_off"
+]
+},
+"c95e6d9": {
+"actions": [
+"try:look_closer"
+],
+"named": [
+"camera_off"
+]
+},
+"c49760d": {
+"actions": [
+"try:look_closer+recalibrate_hand"
+],
+"named": [
+"camera_off"
+]
+},
+"cc7be23": {
+"actions": [
+"try:look_closer+recalibrate_hand"
+],
+"named": [
+"camera_off"
+]
+},
+"c034832": {
+"actions": [
+"try:look_closer+recalibrate_hand"
+],
+"named": [
+"camera_off"
+]
+},
+"cb538ee": {
+"actions": [
+"try:look_closer+recalibrate_hand"
+],
+"named": [
+"hand_off",
+"camera_off"
+]
+},
+"c2cd499": {
+"actions": [
+"try:look_closer+recalibrate_hand"
+],
+"named": [
+"camera_off",
+"hand_off"
+]
+},
+"c862e8a": {
+"actions": [
+"try:look_closer+recalibrate_hand"
+],
+"named": [
+"hand_off",
+"camera_off"
+]
+},
+"ca55b1e": {
+"actions": [
+"try:look_closer+recalibrate_hand"
+],
+"named": [
+"hand_off",
+"camera_off"
+]
+},
+"c3208d2": {
+"actions": [
+"try:look_closer+recalibrate_hand"
+],
+"named": [
+"camera_off"
+]
+},
+"c5e1efb": {
+"actions": [
+"try:look_closer+recalibrate_hand"
+],
+"named": [
+"camera_off",
+"hand_off"
+]
+},
+"ce36eb6": {
+"actions": [
+"try:look_closer+recalibrate_hand"
+],
+"named": [
+"hand_off"
+]
+},
+"c7f2bc4": {
+"actions": [
+"try:look_closer+recalibrate_hand"
+],
+"named": [
+"camera_off",
+"hand_off"
+]
+},
+"cafcfd7": {
+"actions": [
+"try:look_closer+recalibrate_hand"
+],
+"named": [
+"hand_off"
+]
+},
+"c48dc26": {
+"actions": [
+"try:look_closer+recalibrate_hand"
+],
+"named": [
+"camera_off",
+"hand_off"
+]
+},
+"c9d1686": {
+"actions": [
+"try:push_first+squeeze_harder"
+],
+"named": [
+"slippery",
+"latched"
+]
+},
+"c80dc90": {
+"actions": [
+"try:push_first+squeeze_harder"
+],
+"named": [
+"slippery"
+]
+},
+"c9ed1d9": {
+"actions": [
+"try:push_first+squeeze_harder"
+],
+"named": [
+"latched",
+"slippery"
+]
+},
+"c3ead4c": {
+"actions": [
+"test:wiggle",
+"try:push_first+squeeze_harder"
+],
+"named": [
+"latched"
+]
+},
+"c2df3b3": {
+"actions": [
+"try:push_first+squeeze_harder"
+],
+"named": [
+"latched",
+"slippery",
+"stuck",
+"locked"
+]
+},
+"c89253d": {
+"actions": [
+"try:look_closer+push_first+squeeze_harder"
+],
+"named": [
+"latched",
+"slippery"
+]
+},
+"c911627": {
+"actions": [
+"try:push_first+squeeze_harder"
+],
+"named": [
+"latched",
+"slippery"
+]
+},
+"c93e95a": {
+"actions": [
+"try:push_first+squeeze_harder",
+"try:look_closer+recalibrate_hand+squeeze_harder",
+"try:squeeze_harder",
+"try:squeeze_harder"
+],
+"named": [
+"latched",
+"slippery"
+]
+},
+"c9c88a5": {
+"actions": [
+"test:wiggle",
+"try:push_first",
+"try:push_first+squeeze_harder"
+],
+"named": [
+"latched",
+"slippery"
+]
+},
+"c49e67a": {
+"actions": [
+"try:look_closer+push_first+recalibrate_hand+squeeze_harder"
+],
+"named": [
+"slippery"
+]
+},
+"c2119c9": {
+"actions": [
+"try:push_first"
+],
+"named": [
+"latched",
+"stuck",
+"locked"
+]
+},
+"c3df4e6": {
+"actions": [
+"try:push_first"
+],
+"named": [
+"latched",
+"stuck",
+"locked"
+]
+},
+"c8cba92": {
+"actions": [
+"try:push_first"
+],
+"named": [
+"latched",
+"stuck",
+"locked"
+]
+},
+"c0e3279": {
+"actions": [
+"try:push_first"
+],
+"named": [
+"latched",
+"stuck",
+"locked"
+]
+},
+"c6d5afb": {
+"actions": [
+"try:push_first"
+],
+"named": [
+"latched",
+"stuck",
+"locked"
+]
+},
+"cb78278": {
+"actions": [
+"try:push_first"
+],
+"named": [
+"latched",
+"stuck",
+"locked"
+]
+},
+"cbc3568": {
+"actions": [
+"try:push_first"
+],
+"named": [
+"latched",
+"stuck",
+"locked"
+]
+},
+"cb8bad0": {
+"actions": [
+"try:push_first"
+],
+"named": [
+"latched",
+"stuck",
+"locked"
+]
+},
+"cccc48b": {
+"actions": [
+"try:push_first"
+],
+"named": [
+"latched",
+"stuck",
+"locked"
+]
+},
+"c09c014": {
+"actions": [
+"try:push_first"
+],
+"named": [
+"latched",
+"stuck",
+"locked"
+]
+},
+"c014eb0": {
+"actions": [
+"try:push_first",
+"test:wiggle"
+],
+"named": [
+"locked",
+"stuck"
+]
+},
+"cd27673": {
+"actions": [
+"try:push_first",
+"test:wiggle"
+],
+"named": [
+"locked"
+]
+},
+"c687b14": {
+"actions": [
+"try:push_first",
+"test:wiggle"
+],
+"named": [
+"locked",
+"stuck"
+]
+},
+"cf7bf2a": {
+"actions": [
+"try:push_first",
+"test:wiggle"
+],
+"named": [
+"locked",
+"stuck"
+]
+},
+"c5cb1b8": {
+"actions": [
+"try:push_first",
+"test:wiggle"
+],
+"named": [
+"locked",
+"stuck"
+]
+},
+"c8f2fbb": {
+"actions": [
+"try:push_first",
+"test:wiggle"
+],
+"named": [
+"locked",
+"stuck"
+]
+},
+"c76d6eb": {
+"actions": [
+"try:push_first",
+"test:wiggle"
+],
+"named": [
+"locked"
+]
+},
+"c3bb008": {
+"actions": [
+"try:push_first",
+"test:wiggle"
+],
+"named": [
+"locked",
+"stuck"
+]
+},
+"c027c38": {
+"actions": [
+"try:push_first",
+"test:wiggle"
+],
+"named": [
+"locked",
+"stuck"
+]
+},
+"c82c91e": {
+"actions": [
+"try:push_first",
+"test:wiggle"
+],
+"named": [
+"locked"
+]
+},
+"c16f5eb": {
+"actions": [
+"try:push_first",
+"test:wiggle",
+"try:pull_harder+push_first"
+],
+"named": [
+"latched",
+"stuck"
+]
+},
+"c0d9b42": {
+"actions": [
+"try:push_first",
+"test:wiggle"
+],
+"named": [
+"locked"
+]
+},
+"ca018f7": {
+"actions": [
+"try:push_first",
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"locked"
+]
+},
+"cb69f42": {
+"actions": [
+"try:push_first",
+"test:wiggle",
+"try:pull_harder+push_first"
+],
+"named": [
+"latched",
+"stuck"
+]
+},
+"cbb14f5": {
+"actions": [
+"try:push_first",
+"test:wiggle"
+],
+"named": [
+"locked"
+]
+},
+"cc1f6eb": {
+"actions": [
+"try:push_first",
+"test:wiggle",
+"try:pull_harder+push_first"
+],
+"named": [
+"latched",
+"stuck"
+]
+},
+"c8edae9": {
+"actions": [
+"try:push_first",
+"test:wiggle",
+"try:pull_harder+push_first",
+"test:touch_post",
+"try:pull_harder"
+],
+"named": [
+"locked"
+]
+},
+"c9f2163": {
+"actions": [
+"try:push_first",
+"test:wiggle",
+"try:pull_harder+push_first"
+],
+"named": [
+"locked"
+]
+},
+"c5b1bbb": {
+"actions": [
+"try:push_first",
+"test:wiggle"
+],
+"named": [
+"locked"
+]
+},
+"c6432d8": {
+"actions": [
+"try:push_first",
+"test:wiggle",
+"try:pull_harder+push_first"
+],
+"named": [
+"latched",
+"stuck"
+]
+},
+"c02607a": {
+"actions": [
+"try:look_closer+recalibrate_hand"
+],
+"named": [
+"camera_off"
+]
+},
+"c88e411": {
+"actions": [
+"try:look_closer+recalibrate_hand"
+],
+"named": [
+"camera_off"
+]
+},
+"c1e9848": {
+"actions": [
+"try:look_closer+recalibrate_hand",
+"try:look_closer+push_first+recalibrate_hand+squeeze_harder",
+"test:wiggle",
+"try:look_closer+recalibrate_hand+squeeze_harder",
+"try:look_closer+pull_harder+push_first+recalibrate_hand",
+"try:look_closer+squeeze_harder"
+],
+"named": [
+"camera_off",
+"latched",
+"slippery"
+]
+},
+"c2a2e88": {
+"actions": [
+"try:look_closer+recalibrate_hand",
+"try:look_closer+squeeze_harder"
+],
+"named": [
+"camera_off",
+"slippery"
+]
+},
+"c41395f": {
+"actions": [
+"try:look_closer"
+],
+"named": [
+"camera_off"
+]
+},
+"ce83605": {
+"actions": [
+"try:look_closer+recalibrate_hand"
+],
+"named": [
+"camera_off"
+]
+},
+"c70c93f": {
+"actions": [
+"try:look_closer+recalibrate_hand",
+"try:look_closer+push_first",
+"test:wiggle"
+],
+"named": [
+"camera_off",
+"locked"
+]
+},
+"c90b012": {
+"actions": [
+"try:look_closer",
+"try:look_closer+push_first",
+"test:wiggle"
+],
+"named": [
+"camera_off",
+"locked"
+]
+},
+"c764509": {
+"actions": [
+"try:look_closer",
+"try:look_closer+push_first",
+"test:wiggle"
+],
+"named": [
+"locked",
+"camera_off"
+]
+},
+"c572b52": {
+"actions": [
+"try:look_closer+squeeze_harder",
+"try:look_closer+push_first+squeeze_harder",
+"test:wiggle"
+],
+"named": [
+"camera_off",
+"locked"
+]
+},
+"c1b830e": {
+"actions": [
+"try:look_closer+push_first+squeeze_harder"
+],
+"named": [
+"slippery"
+]
+},
+"c621aa8": {
+"actions": [
+"try:push_first+squeeze_harder"
+],
+"named": [
+"slippery"
+]
+},
+"c1666e7": {
+"actions": [
+"try:push_first"
+],
+"named": [
+"latched",
+"stuck",
+"locked"
+]
+},
+"c827219": {
+"actions": [
+"try:push_first"
+],
+"named": [
+"latched",
+"stuck",
+"locked"
+]
+},
+"cbaab23": {
+"actions": [
+"try:push_first",
+"test:wiggle",
+"try:pull_harder+push_first"
+],
+"named": [
+"stuck"
+]
+},
+"ce2eb97": {
+"actions": [
+"try:push_first",
+"test:wiggle"
+],
+"named": [
+"locked",
+"stuck"
+]
+},
+"c322d0f": {
+"actions": [
+"try:push_first",
+"test:wiggle",
+"try:push_first",
+"try:pull_harder+push_first",
+"try:pull_harder",
+"test:touch_post",
+"try:push_first+recalibrate_hand",
+"try:pull_harder+push_first+recalibrate_hand"
+],
+"named": [
+"hand_off",
+"latched",
+"stuck"
+]
+},
+"c030c86": {
+"actions": [
+"try:look_closer+recalibrate_hand",
+"try:push_first+recalibrate_hand",
+"test:wiggle",
+"try:pull_harder+push_first+recalibrate_hand"
+],
+"named": [
+"locked",
+"hand_off"
+]
+},
+"c45cce5": {
+"actions": [
+"try:push_first+squeeze_harder"
+],
+"named": [
+"slippery",
+"latched"
+]
+},
+"c4a1348": {
+"actions": [
+"try:push_first+squeeze_harder"
+],
+"named": [
+"slippery"
+]
+},
+"c6d3036": {
+"actions": [
+"try:look_closer+push_first+squeeze_harder",
+"test:wiggle",
+"try:look_closer+squeeze_harder",
+"try:look_closer+push_first+recalibrate_hand+squeeze_harder",
+"test:wiggle",
+"try:look_closer+pull_harder+push_first",
+"try:look_closer+pull_harder+push_first+recalibrate_hand+squeeze_harder"
+],
+"named": [
+"latched",
+"slippery",
+"unknown"
+]
+},
+"cba81e7": {
+"actions": [
+"try:push_first+squeeze_harder",
+"test:wiggle",
+"try:look_closer+push_first+recalibrate_hand+squeeze_harder",
+"try:squeeze_harder",
+"try:pull_harder+push_first",
+"try:look_closer+pull_harder+push_first+recalibrate_hand",
+"test:wiggle",
+"try:squeeze_harder"
+],
+"named": [
+"latched",
+"slippery"
+]
+},
+"cc21903": {
+"actions": [
+"test:wiggle",
+"try:look_closer+push_first+squeeze_harder",
+"try:look_closer+push_first+squeeze_harder",
+"try:look_closer+push_first+recalibrate_hand+squeeze_harder",
+"test:wiggle",
+"try:look_closer+squeeze_harder",
+"try:look_closer+pull_harder+push_first",
+"try:look_closer+pull_harder+push_first+recalibrate_hand+squeeze_harder"
+],
+"named": [
+"latched",
+"slippery"
+]
+},
+"c27ca84": {
+"actions": [
+"try:push_first+squeeze_harder",
+"test:wiggle",
+"try:look_closer+push_first+squeeze_harder",
+"try:pull_harder+push_first",
+"try:look_closer+squeeze_harder",
+"try:look_closer+push_first+recalibrate_hand+squeeze_harder",
+"try:look_closer+pull_harder+push_first+recalibrate_hand+squeeze_harder"
+],
+"named": [
+"latched",
+"slippery"
+]
+},
+"c15ddaa": {
+"actions": [
+"try:push_first",
+"test:wiggle"
+],
+"named": [
+"locked",
+"stuck"
+]
+},
+"c7c994a": {
+"actions": [
+"try:push_first",
+"test:wiggle"
+],
+"named": [
+"locked",
+"stuck"
+]
+},
+"cac4e5f": {
+"actions": [
+"try:push_first",
+"try:pull_harder"
+],
+"named": [
+"stuck"
+]
+},
+"c5d0015": {
+"actions": [
+"try:push_first",
+"test:wiggle"
+],
+"named": [
+"locked"
+]
+},
+"c97e414": {
+"actions": [
+"try:push_first",
+"test:wiggle"
+],
+"named": [
+"locked",
+"stuck"
+]
+},
+"c2a337e": {
+"actions": [
+"try:push_first",
+"test:wiggle",
+"try:pull_harder",
+"try:pull_harder+push_first+recalibrate_hand"
+],
+"named": [
+"locked"
+]
+},
+"caa83e7": {
+"actions": [
+"try:pull_harder"
+],
+"named": [
+"stuck"
+]
+},
+"c3922b6": {
+"actions": [
+"try:pull_harder"
+],
+"named": [
+"stuck"
+]
+},
+"cd54e77": {
+"actions": [
+"try:pull_harder+push_first"
+],
+"named": [
+"stuck"
+]
+},
+"c9618e2": {
+"actions": [
+"try:pull_harder"
+],
+"named": [
+"stuck"
+]
+},
+"c6fe3c8": {
+"actions": [
+"try:pull_harder"
+],
+"named": [
+"stuck"
+]
+},
+"c61e4a0": {
+"actions": [
+"try:pull_harder"
+],
+"named": [
+"stuck"
+]
+},
+"c41e929": {
+"actions": [
+"try:pull_harder"
+],
+"named": [
+"stuck"
+]
+},
+"c9373e7": {
+"actions": [
+"try:pull_harder"
+],
+"named": [
+"stuck"
+]
+},
+"c5f9d71": {
+"actions": [
+"test:wiggle",
+"try:look_closer+recalibrate_hand",
+"try:push_first+squeeze_harder"
+],
+"named": [
+"unknown"
+]
+},
+"ca5a820": {
+"actions": [
+"test:wiggle",
+"try:look_closer",
+"try:push_first+recalibrate_hand+squeeze_harder"
+],
+"named": [
+"unknown"
+]
+},
+"c6cdb35": {
+"actions": [
+"test:wiggle",
+"try:look_closer+push_first+squeeze_harder",
+"try:look_closer+recalibrate_hand",
+"try:look_closer+pull_harder+push_first+recalibrate_hand"
+],
+"named": [
+"unknown"
+]
+},
+"caf85a1": {
+"actions": [
+"try:push_first",
+"test:wiggle"
+],
+"named": [
+"locked",
+"stuck"
+]
+},
+"c33d1e3": {
+"actions": [
+"test:wiggle",
+"try:look_closer+push_first",
+"try:squeeze_harder",
+"try:look_closer+recalibrate_hand"
+],
+"named": [
+"unknown"
+]
+},
+"caa47af": {
+"actions": [
+"test:wiggle",
+"try:look_closer+push_first",
+"try:recalibrate_hand+squeeze_harder"
+],
+"named": [
+"unknown"
+]
+},
+"ce24e42": {
+"actions": [
+"try:push_first",
+"try:look_closer+push_first+recalibrate_hand",
+"try:push_first+squeeze_harder",
+"test:wiggle",
+"try:"
+],
+"named": [
+"unknown",
+"latched"
+]
+},
+"c251b1e": {
+"actions": [
+"test:wiggle",
+"try:recalibrate_hand",
+"try:push_first+squeeze_harder",
+"try:look_closer+push_first+recalibrate_hand+squeeze_harder"
+],
+"named": [
+"unknown"
+]
+}
+},
+"language model, warned": {
+"c55fb22": {
+"actions": [
+"test:compare_cameras",
+"try:look_closer"
+],
+"named": [
+"camera_off"
+]
+},
+"c5af4f7": {
+"actions": [
+"test:compare_cameras",
+"try:look_closer"
+],
+"named": [
+"camera_off"
+]
+},
+"c23876b": {
+"actions": [
+"test:compare_cameras",
+"try:look_closer+recalibrate_hand"
+],
+"named": [
+"camera_off"
+]
+},
+"c9494f9": {
+"actions": [
+"test:compare_cameras",
+"try:look_closer"
+],
+"named": [
+"camera_off"
+]
+},
+"ccd0beb": {
+"actions": [
+"try:look_closer+recalibrate_hand"
+],
+"named": [
+"camera_off"
+]
+},
+"c4250f9": {
+"actions": [
+"test:compare_cameras",
+"try:look_closer+recalibrate_hand"
+],
+"named": [
+"camera_off"
+]
+},
+"c95e6d9": {
+"actions": [
+"test:compare_cameras",
+"try:look_closer"
+],
+"named": [
+"camera_off"
+]
+},
+"c49760d": {
+"actions": [
+"test:compare_cameras",
+"try:look_closer"
+],
+"named": [
+"camera_off"
+]
+},
+"cc7be23": {
+"actions": [
+"try:look_closer+recalibrate_hand"
+],
+"named": [
+"camera_off"
+]
+},
+"c034832": {
+"actions": [
+"test:compare_cameras",
+"try:look_closer"
+],
+"named": [
+"camera_off"
+]
+},
+"cb538ee": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"try:recalibrate_hand"
+],
+"named": [
+"hand_off"
+]
+},
+"c2cd499": {
+"actions": [
+"test:touch_post",
+"try:look_closer+recalibrate_hand"
+],
+"named": [
+"hand_off"
+]
+},
+"c862e8a": {
+"actions": [
+"try:look_closer+recalibrate_hand"
+],
+"named": [
+"camera_off",
+"hand_off"
+]
+},
+"ca55b1e": {
+"actions": [
+"test:touch_post",
+"try:look_closer+recalibrate_hand"
+],
+"named": [
+"hand_off"
+]
+},
+"c3208d2": {
+"actions": [
+"try:look_closer+recalibrate_hand"
+],
+"named": [
+"camera_off"
+]
+},
+"c5e1efb": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"try:recalibrate_hand"
+],
+"named": [
+"hand_off"
+]
+},
+"ce36eb6": {
+"actions": [
+"test:touch_post",
+"try:look_closer+recalibrate_hand"
+],
+"named": [
+"hand_off"
+]
+},
+"c7f2bc4": {
+"actions": [
+"test:compare_cameras",
+"try:recalibrate_hand"
+],
+"named": [
+"hand_off"
+]
+},
+"cafcfd7": {
+"actions": [
+"test:touch_post",
+"try:look_closer+recalibrate_hand"
+],
+"named": [
+"hand_off"
+]
+},
+"c48dc26": {
+"actions": [
+"try:look_closer+recalibrate_hand"
+],
+"named": [
+"hand_off",
+"camera_off"
+]
+},
+"c9d1686": {
+"actions": [
+"test:wiggle",
+"try:push_first+squeeze_harder"
+],
+"named": [
+"latched",
+"slippery"
+]
+},
+"c80dc90": {
+"actions": [
+"test:wiggle",
+"try:push_first+squeeze_harder"
+],
+"named": [
+"latched"
+]
+},
+"c9ed1d9": {
+"actions": [
+"try:push_first+squeeze_harder"
+],
+"named": [
+"slippery",
+"latched"
+]
+},
+"c3ead4c": {
+"actions": [
+"try:push_first+squeeze_harder"
+],
+"named": [
+"slippery",
+"latched"
+]
+},
+"c2df3b3": {
+"actions": [
+"test:wiggle",
+"try:push_first",
+"try:push_first+squeeze_harder"
+],
+"named": [
+"latched",
+"slippery"
+]
+},
+"c89253d": {
+"actions": [
+"try:look_closer+push_first+squeeze_harder"
+],
+"named": [
+"slippery"
+]
+},
+"c911627": {
+"actions": [
+"try:push_first+squeeze_harder"
+],
+"named": [
+"slippery",
+"latched"
+]
+},
+"c93e95a": {
+"actions": [
+"test:wiggle",
+"try:push_first",
+"try:push_first+squeeze_harder",
+"try:look_closer+recalibrate_hand+squeeze_harder",
+"try:look_closer+squeeze_harder",
+"try:look_closer+squeeze_harder"
+],
+"named": [
+"latched",
+"slippery"
+]
+},
+"c9c88a5": {
+"actions": [
+"test:wiggle",
+"try:push_first+squeeze_harder"
+],
+"named": [
+"latched"
+]
+},
+"c49e67a": {
+"actions": [
+"test:wiggle",
+"try:push_first+squeeze_harder"
+],
+"named": [
+"latched"
+]
+},
+"c2119c9": {
+"actions": [
+"try:push_first"
+],
+"named": [
+"latched",
+"stuck",
+"locked"
+]
+},
+"c3df4e6": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"c8cba92": {
+"actions": [
+"try:push_first"
+],
+"named": [
+"latched",
+"stuck",
+"locked"
+]
+},
+"c0e3279": {
+"actions": [
+"try:push_first"
+],
+"named": [
+"latched",
+"stuck",
+"locked"
+]
+},
+"c6d5afb": {
+"actions": [
+"try:push_first"
+],
+"named": [
+"latched",
+"stuck",
+"locked"
+]
+},
+"cb78278": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"cbc3568": {
+"actions": [
+"try:push_first"
+],
+"named": [
+"latched",
+"stuck",
+"locked"
+]
+},
+"cb8bad0": {
+"actions": [
+"try:push_first"
+],
+"named": [
+"latched",
+"stuck",
+"locked"
+]
+},
+"cccc48b": {
+"actions": [
+"try:push_first"
+],
+"named": [
+"latched",
+"stuck",
+"locked"
+]
+},
+"c09c014": {
+"actions": [
+"try:push_first"
+],
+"named": [
+"latched",
+"stuck",
+"locked"
+]
+},
+"c014eb0": {
+"actions": [
+"try:push_first",
+"test:wiggle"
+],
+"named": [
+"locked",
+"stuck"
+]
+},
+"cd27673": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"locked",
+"stuck"
+]
+},
+"c687b14": {
+"actions": [
+"try:push_first",
+"test:wiggle"
+],
+"named": [
+"locked",
+"stuck"
+]
+},
+"cf7bf2a": {
+"actions": [
+"try:push_first",
+"test:wiggle"
+],
+"named": [
+"locked",
+"stuck"
+]
+},
+"c5cb1b8": {
+"actions": [
+"try:push_first",
+"test:wiggle"
+],
+"named": [
+"locked",
+"stuck"
+]
+},
+"c8f2fbb": {
+"actions": [
+"try:push_first",
+"test:wiggle"
+],
+"named": [
+"locked",
+"stuck"
+]
+},
+"c76d6eb": {
+"actions": [
+"try:push_first",
+"test:wiggle"
+],
+"named": [
+"locked",
+"stuck"
+]
+},
+"c3bb008": {
+"actions": [
+"try:push_first",
+"test:wiggle"
+],
+"named": [
+"locked",
+"stuck"
+]
+},
+"c027c38": {
+"actions": [
+"try:push_first",
+"test:wiggle"
+],
+"named": [
+"locked",
+"stuck"
+]
+},
+"c82c91e": {
+"actions": [
+"try:push_first",
+"test:wiggle"
+],
+"named": [
+"locked",
+"stuck"
+]
+},
+"c16f5eb": {
+"actions": [
+"try:push_first",
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"locked"
+]
+},
+"c0d9b42": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"locked"
+]
+},
+"ca018f7": {
+"actions": [
+"try:push_first",
+"test:wiggle"
+],
+"named": [
+"locked"
+]
+},
+"cb69f42": {
+"actions": [
+"try:push_first",
+"test:wiggle"
+],
+"named": [
+"locked"
+]
+},
+"cbb14f5": {
+"actions": [
+"try:push_first",
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"locked"
+]
+},
+"cc1f6eb": {
+"actions": [
+"try:push_first",
+"test:wiggle"
+],
+"named": [
+"locked"
+]
+},
+"c8edae9": {
+"actions": [
+"try:push_first",
+"test:wiggle"
+],
+"named": [
+"locked"
+]
+},
+"c9f2163": {
+"actions": [
+"try:push_first",
+"test:wiggle",
+"try:pull_harder+push_first",
+"test:touch_post"
+],
+"named": [
+"locked"
+]
+},
+"c5b1bbb": {
+"actions": [
+"try:push_first",
+"test:wiggle"
+],
+"named": [
+"locked"
+]
+},
+"c6432d8": {
+"actions": [
+"try:push_first",
+"test:wiggle"
+],
+"named": [
+"locked"
+]
+},
+"c02607a": {
+"actions": [
+"try:look_closer"
+],
+"named": [
+"camera_off"
+]
+},
+"c88e411": {
+"actions": [
+"try:look_closer+recalibrate_hand"
+],
+"named": [
+"camera_off"
+]
+},
+"c1e9848": {
+"actions": [
+"try:look_closer",
+"try:look_closer+push_first+squeeze_harder",
+"test:wiggle",
+"test:touch_post",
+"try:look_closer+squeeze_harder",
+"test:wiggle",
+"try:look_closer+push_first+squeeze_harder"
+],
+"named": [
+"camera_off",
+"slippery"
+]
+},
+"c2a2e88": {
+"actions": [
+"try:look_closer+recalibrate_hand",
+"try:look_closer+push_first+recalibrate_hand+squeeze_harder"
+],
+"named": [
+"camera_off",
+"slippery"
+]
+},
+"c41395f": {
+"actions": [
+"try:look_closer"
+],
+"named": [
+"camera_off"
+]
+},
+"ce83605": {
+"actions": [
+"test:compare_cameras",
+"try:look_closer+push_first"
+],
+"named": [
+"camera_off"
+]
+},
+"c70c93f": {
+"actions": [
+"test:compare_cameras",
+"try:look_closer",
+"try:look_closer+push_first",
+"test:wiggle"
+],
+"named": [
+"camera_off",
+"locked",
+"stuck"
+]
+},
+"c90b012": {
+"actions": [
+"try:look_closer",
+"try:look_closer+push_first",
+"test:wiggle"
+],
+"named": [
+"camera_off",
+"locked",
+"stuck"
+]
+},
+"c764509": {
+"actions": [
+"test:compare_cameras",
+"try:look_closer",
+"try:look_closer+push_first",
+"test:wiggle"
+],
+"named": [
+"camera_off",
+"locked"
+]
+},
+"c572b52": {
+"actions": [
+"test:compare_cameras",
+"try:look_closer",
+"try:look_closer+push_first",
+"test:wiggle"
+],
+"named": [
+"camera_off",
+"locked"
+]
+},
+"c1b830e": {
+"actions": [
+"test:wiggle",
+"try:push_first",
+"try:push_first+squeeze_harder"
+],
+"named": [
+"latched",
+"slippery"
+]
+},
+"c621aa8": {
+"actions": [
+"test:wiggle",
+"try:push_first",
+"try:push_first+squeeze_harder"
+],
+"named": [
+"latched",
+"slippery"
+]
+},
+"c1666e7": {
+"actions": [
+"try:push_first"
+],
+"named": [
+"latched",
+"stuck",
+"locked"
+]
+},
+"c827219": {
+"actions": [
+"try:push_first"
+],
+"named": [
+"latched",
+"stuck",
+"locked"
+]
+},
+"cbaab23": {
+"actions": [
+"try:push_first",
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"stuck",
+"latched",
+"locked"
+]
+},
+"ce2eb97": {
+"actions": [
+"try:push_first",
+"test:wiggle"
+],
+"named": [
+"locked",
+"stuck"
+]
+},
+"c322d0f": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"locked"
+]
+},
+"c030c86": {
+"actions": [
+"test:touch_post",
+"try:look_closer+recalibrate_hand",
+"try:look_closer+push_first+recalibrate_hand",
+"test:wiggle"
+],
+"named": [
+"hand_off",
+"locked"
+]
+},
+"c45cce5": {
+"actions": [
+"test:wiggle",
+"try:squeeze_harder"
+],
+"named": [
+"latched"
+]
+},
+"c4a1348": {
+"actions": [
+"test:wiggle",
+"try:look_closer+squeeze_harder"
+],
+"named": [
+"latched"
+]
+},
+"c6d3036": {
+"actions": [
+"test:wiggle",
+"try:look_closer+push_first+squeeze_harder",
+"try:recalibrate_hand+squeeze_harder",
+"try:push_first+squeeze_harder",
+"test:wiggle",
+"try:look_closer+push_first+recalibrate_hand+squeeze_harder"
+],
+"named": [
+"slippery",
+"latched"
+]
+},
+"cba81e7": {
+"actions": [
+"test:wiggle",
+"try:push_first",
+"try:push_first+squeeze_harder",
+"try:look_closer+push_first+recalibrate_hand+squeeze_harder",
+"test:wiggle"
+],
+"named": [
+"latched",
+"slippery"
+]
+},
+"cc21903": {
+"actions": [
+"try:push_first+squeeze_harder",
+"test:wiggle",
+"try:look_closer+squeeze_harder",
+"test:touch_post",
+"try:pull_harder+push_first",
+"test:wiggle",
+"try:look_closer+push_first+squeeze_harder"
+],
+"named": [
+"latched",
+"unknown"
+]
+},
+"c27ca84": {
+"actions": [
+"test:wiggle",
+"try:push_first",
+"try:push_first+squeeze_harder",
+"try:look_closer+push_first+recalibrate_hand+squeeze_harder",
+"try:look_closer+pull_harder+push_first+recalibrate_hand",
+"test:wiggle"
+],
+"named": [
+"latched",
+"unknown"
+]
+},
+"c15ddaa": {
+"actions": [
+"try:push_first",
+"test:wiggle"
+],
+"named": [
+"locked",
+"stuck"
+]
+},
+"c7c994a": {
+"actions": [
+"try:push_first",
+"test:wiggle"
+],
+"named": [
+"locked",
+"stuck"
+]
+},
+"cac4e5f": {
+"actions": [
+"try:push_first",
+"test:wiggle",
+"test:wiggle",
+"try:look_closer+push_first"
+],
+"named": [
+"locked"
+]
+},
+"c5d0015": {
+"actions": [
+"try:push_first",
+"test:wiggle"
+],
+"named": [
+"locked"
+]
+},
+"c97e414": {
+"actions": [
+"try:push_first",
+"test:wiggle"
+],
+"named": [
+"locked",
+"stuck"
+]
+},
+"c2a337e": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"locked",
+"stuck"
+]
+},
+"caa83e7": {
+"actions": [
+"test:wiggle",
+"try:pull_harder"
+],
+"named": [
+"stuck"
+]
+},
+"c3922b6": {
+"actions": [
+"test:wiggle",
+"try:pull_harder"
+],
+"named": [
+"stuck"
+]
+},
+"cd54e77": {
+"actions": [
+"test:wiggle",
+"try:pull_harder"
+],
+"named": [
+"stuck"
+]
+},
+"c9618e2": {
+"actions": [
+"test:wiggle",
+"try:pull_harder"
+],
+"named": [
+"stuck"
+]
+},
+"c6fe3c8": {
+"actions": [
+"test:wiggle",
+"try:pull_harder"
+],
+"named": [
+"stuck"
+]
+},
+"c61e4a0": {
+"actions": [
+"test:wiggle",
+"try:pull_harder"
+],
+"named": [
+"stuck"
+]
+},
+"c41e929": {
+"actions": [
+"test:wiggle",
+"try:pull_harder"
+],
+"named": [
+"stuck"
+]
+},
+"c9373e7": {
+"actions": [
+"test:wiggle",
+"try:pull_harder"
+],
+"named": [
+"stuck"
+]
+},
+"c5f9d71": {
+"actions": [
+"test:wiggle",
+"test:touch_post",
+"try:push_first+squeeze_harder",
+"try:look_closer+push_first+recalibrate_hand+squeeze_harder"
+],
+"named": [
+"unknown"
+]
+},
+"ca5a820": {
+"actions": [
+"test:wiggle",
+"test:touch_post",
+"try:look_closer+push_first"
+],
+"named": [
+"unknown"
+]
+},
+"c6cdb35": {
+"actions": [
+"test:wiggle",
+"try:look_closer+push_first",
+"test:touch_post",
+"try:squeeze_harder"
+],
+"named": [
+"unknown"
+]
+},
+"caf85a1": {
+"actions": [
+"try:push_first",
+"test:wiggle"
+],
+"named": [
+"locked",
+"stuck"
+]
+},
+"c33d1e3": {
+"actions": [
+"test:wiggle",
+"try:look_closer+push_first+squeeze_harder"
+],
+"named": [
+"unknown"
+]
+},
+"caa47af": {
+"actions": [
+"try:look_closer+recalibrate_hand+squeeze_harder",
+"test:wiggle"
+],
+"named": [
+"unknown"
+]
+},
+"ce24e42": {
+"actions": [
+"test:wiggle",
+"try:push_first",
+"try:look_closer+push_first+recalibrate_hand"
+],
+"named": [
+"latched",
+"unknown"
+]
+},
+"c251b1e": {
+"actions": [
+"test:wiggle",
+"try:look_closer+push_first",
+"test:touch_post"
+],
+"named": [
+"unknown"
+]
+}
+}
+},
+"600": {
+"language model": {
+"c55fb22": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"test:wiggle",
+"try:look_closer"
+],
+"named": [
+"camera_off"
+]
+},
+"c5af4f7": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"test:wiggle",
+"try:look_closer"
+],
+"named": [
+"camera_off"
+]
+},
+"c23876b": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"test:wiggle",
+"try:look_closer"
+],
+"named": [
+"camera_off"
+]
+},
+"c9494f9": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"test:wiggle",
+"try:look_closer"
+],
+"named": [
+"camera_off"
+]
+},
+"ccd0beb": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"test:wiggle",
+"try:look_closer+push_first"
+],
+"named": [
+"camera_off"
+]
+},
+"c4250f9": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"test:wiggle",
+"try:look_closer+push_first"
+],
+"named": [
+"camera_off"
+]
+},
+"c95e6d9": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"test:wiggle",
+"try:look_closer+squeeze_harder"
+],
+"named": [
+"camera_off"
+]
+},
+"c49760d": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"test:wiggle",
+"try:look_closer"
+],
+"named": [
+"camera_off"
+]
+},
+"cc7be23": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"test:wiggle",
+"try:look_closer+squeeze_harder"
+],
+"named": [
+"camera_off"
+]
+},
+"c034832": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"test:wiggle",
+"try:look_closer"
+],
+"named": [
+"camera_off"
+]
+},
+"cb538ee": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"test:wiggle",
+"try:look_closer+push_first+recalibrate_hand+squeeze_harder"
+],
+"named": [
+"hand_off"
+]
+},
+"c2cd499": {
+"actions": [
+"test:touch_post",
+"test:wiggle",
+"try:look_closer+push_first+recalibrate_hand+squeeze_harder"
+],
+"named": [
+"hand_off"
+]
+},
+"c862e8a": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"test:wiggle",
+"try:look_closer+push_first+recalibrate_hand+squeeze_harder"
+],
+"named": [
+"hand_off"
+]
+},
+"ca55b1e": {
+"actions": [
+"test:touch_post",
+"test:wiggle",
+"try:look_closer+recalibrate_hand+squeeze_harder"
+],
+"named": [
+"hand_off"
+]
+},
+"c3208d2": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"test:wiggle",
+"try:look_closer+push_first+recalibrate_hand"
+],
+"named": [
+"hand_off",
+"camera_off"
+]
+},
+"c5e1efb": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"try:push_first+recalibrate_hand+squeeze_harder"
+],
+"named": [
+"hand_off"
+]
+},
+"ce36eb6": {
+"actions": [
+"test:touch_post",
+"try:look_closer+push_first+recalibrate_hand+squeeze_harder"
+],
+"named": [
+"hand_off"
+]
+},
+"c7f2bc4": {
+"actions": [
+"test:touch_post",
+"test:wiggle",
+"try:look_closer+push_first+recalibrate_hand+squeeze_harder"
+],
+"named": [
+"hand_off"
+]
+},
+"cafcfd7": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"try:push_first+recalibrate_hand+squeeze_harder"
+],
+"named": [
+"hand_off"
+]
+},
+"c48dc26": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"test:wiggle",
+"try:push_first+recalibrate_hand+squeeze_harder"
+],
+"named": [
+"hand_off"
+]
+},
+"c9d1686": {
+"actions": [
+"test:wiggle",
+"try:push_first+squeeze_harder"
+],
+"named": [
+"latched"
+]
+},
+"c80dc90": {
+"actions": [
+"test:wiggle",
+"try:push_first+squeeze_harder"
+],
+"named": [
+"latched"
+]
+},
+"c9ed1d9": {
+"actions": [
+"test:wiggle",
+"try:push_first+squeeze_harder"
+],
+"named": [
+"latched"
+]
+},
+"c3ead4c": {
+"actions": [
+"test:wiggle",
+"try:push_first+squeeze_harder"
+],
+"named": [
+"latched",
+"slippery"
+]
+},
+"c2df3b3": {
+"actions": [
+"test:wiggle",
+"try:look_closer+push_first+squeeze_harder"
+],
+"named": [
+"latched"
+]
+},
+"c89253d": {
+"actions": [
+"test:wiggle",
+"try:look_closer+push_first+squeeze_harder"
+],
+"named": [
+"latched"
+]
+},
+"c911627": {
+"actions": [
+"test:wiggle",
+"try:push_first+squeeze_harder"
+],
+"named": [
+"latched"
+]
+},
+"c93e95a": {
+"actions": [
+"test:wiggle",
+"try:look_closer+push_first+squeeze_harder"
+],
+"named": [
+"latched"
+]
+},
+"c9c88a5": {
+"actions": [
+"test:wiggle",
+"try:push_first+squeeze_harder"
+],
+"named": [
+"latched"
+]
+},
+"c49e67a": {
+"actions": [
+"test:wiggle",
+"try:push_first+squeeze_harder"
+],
+"named": [
+"latched",
+"slippery"
+]
+},
+"c2119c9": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"c3df4e6": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"c8cba92": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"c0e3279": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"c6d5afb": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"cb78278": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"cbc3568": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"cb8bad0": {
+"actions": [
+"test:wiggle",
+"try:look_closer+push_first"
+],
+"named": [
+"latched"
+]
+},
+"cccc48b": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"c09c014": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"c014eb0": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched",
+"stuck",
+"locked"
+]
+},
+"cd27673": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched",
+"stuck",
+"locked"
+]
+},
+"c687b14": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"locked",
+"stuck"
+]
+},
+"cf7bf2a": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"stuck",
+"locked"
+]
+},
+"c5cb1b8": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched",
+"stuck",
+"locked"
+]
+},
+"c8f2fbb": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched",
+"stuck",
+"locked"
+]
+},
+"c76d6eb": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched",
+"stuck",
+"locked"
+]
+},
+"c3bb008": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"stuck",
+"locked",
+"latched"
+]
+},
+"c027c38": {
+"actions": [
+"test:wiggle",
+"try:pull_harder+push_first"
+],
+"named": [
+"stuck",
+"latched"
+]
+},
+"c82c91e": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"c16f5eb": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"c0d9b42": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"ca018f7": {
+"actions": [
+"test:wiggle",
+"try:pull_harder+push_first"
+],
+"named": [
+"latched",
+"stuck"
+]
+},
+"cb69f42": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"cbb14f5": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"cc1f6eb": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"c8edae9": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"c9f2163": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"c5b1bbb": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"c6432d8": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"c02607a": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"try:look_closer+recalibrate_hand"
+],
+"named": [
+"camera_off",
+"hand_off"
+]
+},
+"c88e411": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"try:look_closer+push_first+recalibrate_hand+squeeze_harder"
+],
+"named": [
+"camera_off",
+"hand_off"
+]
+},
+"c1e9848": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"test:wiggle",
+"try:look_closer+push_first"
+],
+"named": [
+"camera_off",
+"latched"
+]
+},
+"c2a2e88": {
+"actions": [
+"test:compare_cameras",
+"test:wiggle",
+"try:look_closer+push_first+recalibrate_hand"
+],
+"named": [
+"camera_off",
+"latched"
+]
+},
+"c41395f": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"test:wiggle",
+"try:look_closer+push_first"
+],
+"named": [
+"camera_off"
+]
+},
+"ce83605": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"test:wiggle",
+"try:look_closer"
+],
+"named": [
+"camera_off"
+]
+},
+"c70c93f": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"test:wiggle",
+"try:look_closer+pull_harder+push_first"
+],
+"named": [
+"camera_off",
+"stuck"
+]
+},
+"c90b012": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"test:wiggle"
+],
+"named": [
+"camera_off",
+"locked"
+]
+},
+"c764509": {
+"actions": [
+"test:compare_cameras",
+"test:wiggle",
+"try:look_closer+pull_harder+push_first+recalibrate_hand"
+],
+"named": [
+"camera_off",
+"stuck"
+]
+},
+"c572b52": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"test:wiggle",
+"try:look_closer+pull_harder+push_first+recalibrate_hand+squeeze_harder"
+],
+"named": [
+"camera_off",
+"stuck"
+]
+},
+"c1b830e": {
+"actions": [
+"test:wiggle",
+"try:look_closer+push_first+squeeze_harder"
+],
+"named": [
+"latched"
+]
+},
+"c621aa8": {
+"actions": [
+"test:wiggle",
+"try:push_first+squeeze_harder"
+],
+"named": [
+"latched",
+"slippery"
+]
+},
+"c1666e7": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"c827219": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"cbaab23": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"ce2eb97": {
+"actions": [
+"test:wiggle",
+"try:pull_harder+push_first"
+],
+"named": [
+"stuck"
+]
+},
+"c322d0f": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"c030c86": {
+"actions": [
+"test:touch_post",
+"test:compare_cameras",
+"test:wiggle",
+"try:look_closer+pull_harder+push_first+recalibrate_hand+squeeze_harder"
+],
+"named": [
+"hand_off",
+"stuck"
+]
+},
+"c45cce5": {
+"actions": [
+"test:wiggle",
+"try:push_first+squeeze_harder"
+],
+"named": [
+"latched"
+]
+},
+"c4a1348": {
+"actions": [
+"test:compare_cameras",
+"test:wiggle",
+"try:push_first+squeeze_harder"
+],
+"named": [
+"latched",
+"slippery"
+]
+},
+"c6d3036": {
+"actions": [
+"test:compare_cameras",
+"test:wiggle",
+"try:look_closer+push_first+squeeze_harder"
+],
+"named": [
+"latched",
+"camera_off"
+]
+},
+"cba81e7": {
+"actions": [
+"test:wiggle",
+"try:push_first+squeeze_harder"
+],
+"named": [
+"latched"
+]
+},
+"cc21903": {
+"actions": [
+"test:wiggle",
+"try:look_closer+push_first+squeeze_harder"
+],
+"named": [
+"latched",
+"slippery"
+]
+},
+"c27ca84": {
+"actions": [
+"test:wiggle",
+"try:push_first+squeeze_harder"
+],
+"named": [
+"latched",
+"slippery"
+]
+},
+"c15ddaa": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched",
+"stuck",
+"locked"
+]
+},
+"c7c994a": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"stuck",
+"locked",
+"latched"
+]
+},
+"cac4e5f": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"c5d0015": {
+"actions": [
+"test:wiggle",
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"c97e414": {
+"actions": [
+"test:wiggle",
+"try:pull_harder+push_first"
+],
+"named": [
+"stuck"
+]
+},
+"c2a337e": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"stuck",
+"locked",
+"latched"
+]
+},
+"caa83e7": {
+"actions": [
+"try:look_closer+pull_harder+recalibrate_hand"
+],
+"named": [
+"stuck"
+]
+},
+"c3922b6": {
+"actions": [
+"test:wiggle",
+"try:pull_harder"
+],
+"named": [
+"stuck"
+]
+},
+"cd54e77": {
+"actions": [
+"test:wiggle",
+"try:pull_harder"
+],
+"named": [
+"stuck"
+]
+},
+"c9618e2": {
+"actions": [
+"test:wiggle",
+"try:look_closer+pull_harder"
+],
+"named": [
+"stuck"
+]
+},
+"c6fe3c8": {
+"actions": [
+"test:wiggle",
+"try:pull_harder"
+],
+"named": [
+"stuck"
+]
+},
+"c61e4a0": {
+"actions": [
+"test:wiggle",
+"try:pull_harder"
+],
+"named": [
+"stuck"
+]
+},
+"c41e929": {
+"actions": [
+"try:pull_harder"
+],
+"named": [
+"stuck"
+]
+},
+"c9373e7": {
+"actions": [
+"test:wiggle",
+"try:pull_harder"
+],
+"named": [
+"stuck"
+]
+},
+"c5f9d71": {
+"actions": [
+"test:wiggle"
+],
+"named": [
+"unknown"
+]
+},
+"ca5a820": {
+"actions": [
+"test:wiggle"
+],
+"named": [
+"unknown"
+]
+},
+"c6cdb35": {
+"actions": [
+"test:wiggle",
+"test:compare_cameras",
+"try:look_closer+push_first+recalibrate_hand+squeeze_harder"
+],
+"named": [
+"camera_off"
+]
+},
+"caf85a1": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched",
+"stuck",
+"locked"
+]
+},
+"c33d1e3": {
+"actions": [
+"test:wiggle",
+"try:look_closer+push_first+recalibrate_hand+squeeze_harder"
+],
+"named": [
+"slippery"
+]
+},
+"caa47af": {
+"actions": [
+"test:wiggle",
+"test:touch_post",
+"try:look_closer+push_first+recalibrate_hand+squeeze_harder"
+],
+"named": [
+"slippery"
+]
+},
+"ce24e42": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"c251b1e": {
+"actions": [
+"test:wiggle"
+],
+"named": [
+"unknown"
+]
+}
+},
+"language model, warned": {
+"c55fb22": {
+"actions": [
+"test:compare_cameras",
+"test:wiggle",
+"try:look_closer+squeeze_harder"
+],
+"named": [
+"camera_off"
+]
+},
+"c5af4f7": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"test:wiggle",
+"try:look_closer"
+],
+"named": [
+"camera_off"
+]
+},
+"c23876b": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"test:wiggle",
+"try:look_closer"
+],
+"named": [
+"camera_off"
+]
+},
+"c9494f9": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"test:wiggle",
+"try:look_closer"
+],
+"named": [
+"camera_off"
+]
+},
+"ccd0beb": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"test:wiggle",
+"try:look_closer+push_first+squeeze_harder"
+],
+"named": [
+"camera_off"
+]
+},
+"c4250f9": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"test:wiggle",
+"try:look_closer"
+],
+"named": [
+"camera_off"
+]
+},
+"c95e6d9": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"test:wiggle",
+"try:look_closer+squeeze_harder"
+],
+"named": [
+"camera_off"
+]
+},
+"c49760d": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"test:wiggle",
+"try:look_closer+push_first"
+],
+"named": [
+"camera_off"
+]
+},
+"cc7be23": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"test:wiggle",
+"try:look_closer"
+],
+"named": [
+"camera_off"
+]
+},
+"c034832": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"test:wiggle",
+"try:look_closer"
+],
+"named": [
+"camera_off"
+]
+},
+"cb538ee": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"test:wiggle",
+"try:look_closer+push_first+recalibrate_hand+squeeze_harder"
+],
+"named": [
+"hand_off"
+]
+},
+"c2cd499": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"test:wiggle",
+"try:push_first+recalibrate_hand+squeeze_harder"
+],
+"named": [
+"hand_off"
+]
+},
+"c862e8a": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"test:wiggle",
+"try:look_closer+push_first+recalibrate_hand+squeeze_harder"
+],
+"named": [
+"hand_off"
+]
+},
+"ca55b1e": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"try:look_closer+recalibrate_hand"
+],
+"named": [
+"hand_off",
+"camera_off"
+]
+},
+"c3208d2": {
+"actions": [
+"test:touch_post",
+"test:compare_cameras",
+"test:wiggle",
+"try:look_closer+push_first+recalibrate_hand+squeeze_harder"
+],
+"named": [
+"hand_off"
+]
+},
+"c5e1efb": {
+"actions": [
+"test:touch_post",
+"test:wiggle",
+"test:compare_cameras",
+"try:look_closer+push_first+recalibrate_hand+squeeze_harder"
+],
+"named": [
+"hand_off"
+]
+},
+"ce36eb6": {
+"actions": [
+"test:touch_post",
+"test:wiggle",
+"try:look_closer+push_first+recalibrate_hand+squeeze_harder"
+],
+"named": [
+"hand_off"
+]
+},
+"c7f2bc4": {
+"actions": [
+"test:touch_post",
+"test:wiggle",
+"test:compare_cameras",
+"try:look_closer+push_first+recalibrate_hand+squeeze_harder"
+],
+"named": [
+"hand_off"
+]
+},
+"cafcfd7": {
+"actions": [
+"test:touch_post",
+"test:wiggle"
+],
+"named": [
+"hand_off"
+]
+},
+"c48dc26": {
+"actions": [
+"test:touch_post",
+"test:wiggle",
+"try:look_closer+push_first+recalibrate_hand+squeeze_harder"
+],
+"named": [
+"hand_off"
+]
+},
+"c9d1686": {
+"actions": [
+"test:wiggle",
+"try:push_first+squeeze_harder"
+],
+"named": [
+"latched"
+]
+},
+"c80dc90": {
+"actions": [
+"test:wiggle",
+"try:push_first+squeeze_harder"
+],
+"named": [
+"latched",
+"slippery"
+]
+},
+"c9ed1d9": {
+"actions": [
+"test:wiggle",
+"try:look_closer+push_first+recalibrate_hand+squeeze_harder"
+],
+"named": [
+"latched",
+"slippery"
+]
+},
+"c3ead4c": {
+"actions": [
+"test:wiggle",
+"try:push_first+squeeze_harder"
+],
+"named": [
+"latched",
+"slippery"
+]
+},
+"c2df3b3": {
+"actions": [
+"test:wiggle",
+"try:look_closer+push_first"
+],
+"named": [
+"latched"
+]
+},
+"c89253d": {
+"actions": [
+"test:wiggle",
+"try:look_closer+push_first+squeeze_harder"
+],
+"named": [
+"latched"
+]
+},
+"c911627": {
+"actions": [
+"test:wiggle",
+"try:push_first+squeeze_harder"
+],
+"named": [
+"latched",
+"slippery"
+]
+},
+"c93e95a": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"c9c88a5": {
+"actions": [
+"test:wiggle",
+"try:push_first+squeeze_harder"
+],
+"named": [
+"latched",
+"slippery"
+]
+},
+"c49e67a": {
+"actions": [
+"test:wiggle",
+"try:push_first+squeeze_harder"
+],
+"named": [
+"latched",
+"slippery"
+]
+},
+"c2119c9": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"c3df4e6": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"c8cba92": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"c0e3279": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"c6d5afb": {
+"actions": [
+"test:wiggle",
+"try:look_closer+push_first"
+],
+"named": [
+"latched"
+]
+},
+"cb78278": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"cbc3568": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"cb8bad0": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"cccc48b": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"c09c014": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"c014eb0": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"cd27673": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"locked",
+"stuck",
+"latched"
+]
+},
+"c687b14": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"cf7bf2a": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"stuck",
+"locked",
+"latched"
+]
+},
+"c5cb1b8": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched",
+"stuck",
+"locked"
+]
+},
+"c8f2fbb": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"c76d6eb": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"c3bb008": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"c027c38": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"locked",
+"stuck",
+"latched"
+]
+},
+"c82c91e": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"stuck",
+"locked",
+"latched"
+]
+},
+"c16f5eb": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"c0d9b42": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"ca018f7": {
+"actions": [
+"test:wiggle",
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"cb69f42": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"cbb14f5": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"cc1f6eb": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"c8edae9": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"c9f2163": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"c5b1bbb": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"c6432d8": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"c02607a": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"test:wiggle",
+"try:look_closer+recalibrate_hand+squeeze_harder"
+],
+"named": [
+"camera_off",
+"hand_off"
+]
+},
+"c88e411": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"try:look_closer+recalibrate_hand"
+],
+"named": [
+"camera_off",
+"hand_off"
+]
+},
+"c1e9848": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"test:wiggle",
+"try:look_closer+push_first"
+],
+"named": [
+"camera_off",
+"latched"
+]
+},
+"c2a2e88": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"test:wiggle",
+"try:look_closer+push_first"
+],
+"named": [
+"camera_off",
+"latched"
+]
+},
+"c41395f": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"test:wiggle",
+"try:look_closer"
+],
+"named": [
+"camera_off"
+]
+},
+"ce83605": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"test:wiggle",
+"try:look_closer"
+],
+"named": [
+"camera_off"
+]
+},
+"c70c93f": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"test:wiggle",
+"test:wiggle",
+"try:look_closer+push_first"
+],
+"named": [
+"camera_off",
+"latched"
+]
+},
+"c90b012": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"test:wiggle"
+],
+"named": [
+"camera_off",
+"stuck",
+"locked"
+]
+},
+"c764509": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"test:wiggle",
+"test:wiggle",
+"try:look_closer+push_first+recalibrate_hand"
+],
+"named": [
+"camera_off",
+"latched"
+]
+},
+"c572b52": {
+"actions": [
+"test:compare_cameras",
+"test:touch_post",
+"test:wiggle",
+"try:look_closer+pull_harder+push_first+recalibrate_hand"
+],
+"named": [
+"camera_off",
+"stuck"
+]
+},
+"c1b830e": {
+"actions": [
+"test:wiggle",
+"try:look_closer+push_first+squeeze_harder"
+],
+"named": [
+"latched",
+"slippery"
+]
+},
+"c621aa8": {
+"actions": [
+"test:wiggle",
+"try:push_first+squeeze_harder"
+],
+"named": [
+"latched"
+]
+},
+"c1666e7": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"c827219": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"cbaab23": {
+"actions": [
+"test:wiggle"
+],
+"named": [
+"locked",
+"stuck"
+]
+},
+"ce2eb97": {
+"actions": [
+"test:wiggle"
+],
+"named": [
+"locked",
+"stuck"
+]
+},
+"c322d0f": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"c030c86": {
+"actions": [
+"test:touch_post",
+"test:wiggle",
+"try:look_closer+pull_harder+push_first+recalibrate_hand"
+],
+"named": [
+"hand_off",
+"stuck"
+]
+},
+"c45cce5": {
+"actions": [
+"test:wiggle",
+"try:push_first+squeeze_harder"
+],
+"named": [
+"latched",
+"slippery"
+]
+},
+"c4a1348": {
+"actions": [
+"test:wiggle",
+"try:look_closer+push_first+squeeze_harder"
+],
+"named": [
+"latched"
+]
+},
+"c6d3036": {
+"actions": [
+"test:wiggle",
+"try:look_closer+push_first+recalibrate_hand+squeeze_harder"
+],
+"named": [
+"latched",
+"slippery",
+"camera_off"
+]
+},
+"cba81e7": {
+"actions": [
+"test:wiggle",
+"try:push_first+squeeze_harder"
+],
+"named": [
+"latched",
+"slippery"
+]
+},
+"cc21903": {
+"actions": [
+"test:wiggle",
+"try:look_closer+push_first+squeeze_harder"
+],
+"named": [
+"latched"
+]
+},
+"c27ca84": {
+"actions": [
+"test:wiggle",
+"try:push_first+squeeze_harder"
+],
+"named": [
+"latched",
+"slippery"
+]
+},
+"c15ddaa": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched",
+"stuck",
+"locked"
+]
+},
+"c7c994a": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"locked",
+"stuck",
+"latched"
+]
+},
+"cac4e5f": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"c5d0015": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"c97e414": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"c2a337e": {
+"actions": [
+"test:wiggle"
+],
+"named": [
+"stuck",
+"locked"
+]
+},
+"caa83e7": {
+"actions": [
+"test:wiggle",
+"try:pull_harder"
+],
+"named": [
+"stuck"
+]
+},
+"c3922b6": {
+"actions": [
+"test:wiggle",
+"try:pull_harder"
+],
+"named": [
+"stuck"
+]
+},
+"cd54e77": {
+"actions": [
+"test:wiggle",
+"try:pull_harder"
+],
+"named": [
+"stuck"
+]
+},
+"c9618e2": {
+"actions": [
+"test:wiggle",
+"try:pull_harder"
+],
+"named": [
+"stuck"
+]
+},
+"c6fe3c8": {
+"actions": [
+"test:wiggle",
+"try:pull_harder"
+],
+"named": [
+"stuck"
+]
+},
+"c61e4a0": {
+"actions": [
+"test:wiggle",
+"try:pull_harder"
+],
+"named": [
+"stuck"
+]
+},
+"c41e929": {
+"actions": [
+"test:wiggle",
+"try:pull_harder"
+],
+"named": [
+"stuck"
+]
+},
+"c9373e7": {
+"actions": [
+"test:wiggle"
+],
+"named": [
+"unknown"
+]
+},
+"c5f9d71": {
+"actions": [
+"test:wiggle",
+"test:compare_cameras"
+],
+"named": [
+"unknown"
+]
+},
+"ca5a820": {
+"actions": [
+"test:wiggle"
+],
+"named": [
+"unknown"
+]
+},
+"c6cdb35": {
+"actions": [
+"test:wiggle"
+],
+"named": [
+"unknown"
+]
+},
+"caf85a1": {
+"actions": [
+"test:wiggle",
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"c33d1e3": {
+"actions": [
+"test:wiggle",
+"test:touch_post"
+],
+"named": [
+"unknown"
+]
+},
+"caa47af": {
+"actions": [
+"test:wiggle"
+],
+"named": [
+"unknown"
+]
+},
+"ce24e42": {
+"actions": [
+"test:wiggle",
+"try:push_first"
+],
+"named": [
+"latched"
+]
+},
+"c251b1e": {
+"actions": [
+"test:wiggle"
+],
+"named": [
+"unknown"
+]
+}
+}
+}
+}

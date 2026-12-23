@@ -209,12 +209,12 @@ class Scoreboard:
                         self.has_worked(method=rival, aim=aim)
                         and self.has_worked(method=method, aim=aim)
                     ):
-                        cells += f"{'-':>15}"
+                        cells += f"{'-':>19}"
                         continue
                     mean, low, high = self.compare(
                         method=method, rival=rival, aim=aim, trees=trees, value=value
                     )
-                    cells += f"{f'{mean:.0f} [{low:.0f},{high:.0f}]':>15}"
+                    cells += f"{f'{mean:.1f} [{low:.1f},{high:.1f}]':>19}"
                 print(f"{rival:30}{cells}")
 
     def print_groups(self, *, aim: Aim) -> None:
