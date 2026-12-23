@@ -1584,6 +1584,62 @@ class Vector(SerializableSymbolicMathType):
     def __mod__(self, other: ScalarData | VectorData) -> Self:
         return fmod(self, other)
 
+    def _apply_to_scalar_and_self(
+        self, *, scalar: ScalarData, operation: Callable[[Vector, Vector], Vector]
+    ) -> Self:
+        """
+        Apply an element-wise operation whose left operand is a scalar.
+
+        :param scalar: The left operand.
+        :param operation: The operation on two vectors.
+        :return: The result, or ``NotImplemented`` if the left operand is no scalar.
+        """
+        if not isinstance(scalar, ScalarData):
+            return NotImplemented
+        return operation(Vector(scalar), self)
+
+    def __radd__(self, other: ScalarData) -> Self:
+        """
+        Add this vector to a scalar, element-wise.
+        """
+        return self._apply_to_scalar_and_self(scalar=other, operation=operator.add)
+
+    def __rsub__(self, other: ScalarData) -> Self:
+        """
+        Subtract this vector from a scalar, element-wise.
+        """
+        return self._apply_to_scalar_and_self(scalar=other, operation=operator.sub)
+
+    def __rmul__(self, other: ScalarData) -> Self:
+        """
+        Multiply a scalar by this vector, element-wise.
+        """
+        return self._apply_to_scalar_and_self(scalar=other, operation=operator.mul)
+
+    def __rtruediv__(self, other: ScalarData) -> Self:
+        """
+        Divide a scalar by this vector, element-wise.
+        """
+        return self._apply_to_scalar_and_self(scalar=other, operation=operator.truediv)
+
+    def __rpow__(self, other: ScalarData) -> Self:
+        """
+        Raise a scalar to the power of this vector, element-wise.
+        """
+        return self._apply_to_scalar_and_self(scalar=other, operation=operator.pow)
+
+    def __rfloordiv__(self, other: ScalarData) -> Self:
+        """
+        Divide a scalar by this vector and round down, element-wise.
+        """
+        return self._apply_to_scalar_and_self(scalar=other, operation=operator.floordiv)
+
+    def __rmod__(self, other: ScalarData) -> Self:
+        """
+        Take the remainder of a scalar divided by this vector, element-wise.
+        """
+        return self._apply_to_scalar_and_self(scalar=other, operation=operator.mod)
+
     def dot(self, *, other: GenericSymbolicType) -> Scalar | Vector:
         """
         Same as numpy dot.
@@ -1726,10 +1782,10 @@ class Matrix(SerializableSymbolicMathType):
         )
 
     def __rsub__(self, other: ScalarData | Vector | Matrix) -> Self:
-        other_sx = self._broadcast_like_self(other=other)
-        return Matrix.from_casadi_sx(
-            casadi_sx=ca.SX.binary(ca.OP_SUB, self.casadi_sx, other_sx)
-        )
+        """
+        Subtract this matrix from the other operand, element-wise.
+        """
+        return self._filled_like_self(other=other) - self
 
     def __mul__(self, other: ScalarData | Vector | Matrix) -> Self:
         other_sx = self._broadcast_like_self(other=other)
@@ -1782,6 +1838,30 @@ class Matrix(SerializableSymbolicMathType):
         mod_val = ca.fmod(num, den)
         result = ca.if_else(zero_den, ca.SX.zeros(*self.shape), mod_val)
         return Matrix.from_casadi_sx(casadi_sx=result)
+
+    def __rtruediv__(self, other: ScalarData | Vector | Matrix) -> Self:
+        """
+        Divide the other operand by this matrix, element-wise.
+        """
+        return self._filled_like_self(other=other) / self
+
+    def __rpow__(self, other: ScalarData | Vector | Matrix) -> Self:
+        """
+        Raise the other operand to the power of this matrix, element-wise.
+        """
+        return self._filled_like_self(other=other) ** self
+
+    def __rfloordiv__(self, other: ScalarData | Vector | Matrix) -> Self:
+        """
+        Divide the other operand by this matrix and round down, element-wise.
+        """
+        return self._filled_like_self(other=other) // self
+
+    def __rmod__(self, other: ScalarData | Vector | Matrix) -> Self:
+        """
+        Take the remainder of the other operand divided by this matrix, element-wise.
+        """
+        return self._filled_like_self(other=other) % self
 
     def dot(self, *, other: GenericSymbolicType) -> GenericSymbolicType:
         """
@@ -1846,6 +1926,15 @@ class Matrix(SerializableSymbolicMathType):
         raise WrongDimensionsError(
             expected_dimensions=self.shape, actual_dimensions=other_sx.shape
         )
+
+    def _filled_like_self(self, *, other: ScalarData | Vector | Matrix) -> Matrix:
+        """
+        :param other: The operand to broadcast, see :meth:`_broadcast_like_self`.
+        :return: The operand as a matrix of this matrix's shape, a scalar repeated in
+            every element.
+        """
+        other_sx = self._broadcast_like_self(other=other)
+        return Matrix.from_casadi_sx(casadi_sx=other_sx * ca.SX.ones(*self.shape))
 
     @classmethod
     def zeros(cls, *, rows: int, columns: int) -> Self:
