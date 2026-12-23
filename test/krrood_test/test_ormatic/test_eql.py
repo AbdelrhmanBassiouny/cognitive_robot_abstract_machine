@@ -49,6 +49,7 @@ from krrood.entity_query_language.factories import (
 from krrood.ormatic.data_access_objects.helper import to_data_access_object
 from krrood.ormatic.eql_interface import (
     eql_to_sql,
+    UnsupportedAggregationKeyError,
     UnsupportedNestedQueryError,
     UnsupportedQueryTypeError,
 )
@@ -655,6 +656,77 @@ def test_having_with_max(session, database):
     assert len(results) == 2
     sizes = sorted([r.size for r in results])
     assert sizes == [20, 30]
+
+
+# %% options of an aggregation
+
+
+@pytest.fixture
+def bodies_sharing_a_size(session, database) -> list[Body]:
+    """
+    Store three bodies, two of which have the same size.
+
+    :return: The stored bodies, as Python objects.
+    """
+    bodies = [
+        Body(name="Body1", size=10),
+        Body(name="Body2", size=10),
+        Body(name="Body3", size=20),
+    ]
+    session.add_all([to_data_access_object(source_object=body) for body in bodies])
+    session.commit()
+    return bodies
+
+
+@pytest.mark.parametrize("aggregate", [count, sum, average])
+def test_a_distinct_aggregation_takes_equal_values_once(
+    session, bodies_sharing_a_size, aggregate
+):
+    stored_body = variable(type_=Body, domain=[])
+    body = variable(type_=Body, domain=bodies_sharing_a_size)
+    evaluated_in_python = a(set_of(aggregate(body.size, distinct=True)))
+
+    [row] = eql_to_sql(
+        a(set_of(aggregate(stored_body.size, distinct=True))), session
+    ).evaluate()
+
+    [expected_row] = evaluated_in_python.tolist()
+    assert list(row.values()) == pytest.approx(list(expected_row.values()))
+
+
+def test_a_distinct_count_of_objects_counts_each_object(session, bodies_sharing_a_size):
+    body = variable(type_=Body, domain=[])
+
+    query = a(set_of(count(body, distinct=True))).where(body.size > 0)
+
+    [row] = eql_to_sql(query, session).evaluate()
+
+    assert list(row.values()) == [len(bodies_sharing_a_size)]
+
+
+@pytest.mark.parametrize("aggregate", [sum, average, max, min])
+def test_an_aggregation_over_nothing_gives_its_default(
+    session, bodies_sharing_a_size, aggregate
+):
+    default = -1
+    body = variable(type_=Body, domain=[])
+    query = a(set_of(aggregate(body.size, default=default))).where(body.size > 100)
+
+    [row] = eql_to_sql(query, session).evaluate()
+
+    assert list(row.values()) == [default]
+
+
+@pytest.mark.parametrize("aggregate", [max, min])
+def test_an_aggregation_with_a_key_function_is_refused(session, aggregate):
+    body = variable(type_=Body, domain=[])
+    query = a(set_of(aggregate(body.size, key=lambda size: -size)))
+
+    with pytest.raises(UnsupportedAggregationKeyError):
+        eql_to_sql(query, session)
+
+
+# %% aggregations in a having clause
 
 
 def test_having_with_min(session, database):

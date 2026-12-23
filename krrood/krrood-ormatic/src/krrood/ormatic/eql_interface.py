@@ -48,6 +48,7 @@ from krrood.entity_query_language.operators.aggregators import (
     Aggregator,
     CountAll,
     Count,
+    Extreme,
     Max,
     Min,
     Sum,
@@ -156,6 +157,25 @@ class UnsupportedOperatorError(EQLTranslationError, TypeError):
         return (
             "Use one of the supported operators: ==, !=, >, <, >=, <=, contains or in_."
         )
+
+
+@dataclass(kw_only=True)
+class UnsupportedAggregationKeyError(EQLTranslationError, TypeError):
+    """
+    Raised when an aggregation compares its values with a key function, which a database
+    cannot call.
+    """
+
+    aggregator: Aggregator
+    """
+    The aggregation stating the key function.
+    """
+
+    def error_message(self) -> str:
+        return f"The key function of {self.aggregator} cannot be translated to SQL."
+
+    def suggest_correction(self) -> str:
+        return "Aggregate an attribute that holds the compared value instead."
 
 
 @dataclass(kw_only=True)
@@ -1393,28 +1413,8 @@ class EQLTranslator:
         if isinstance(operand, Attribute):
             return self.translate_attribute(query=operand)
 
-        if isinstance(operand, CountAll):
-            return func.count()
-
-        if isinstance(operand, Count):
-            col = self.translate_query(query=operand._child_)
-            return func.count() if col is None else func.count(col)
-
-        if isinstance(operand, Max):
-            col = self.translate_query(query=operand._child_)
-            return func.max(col)
-
-        if isinstance(operand, Min):
-            col = self.translate_query(query=operand._child_)
-            return func.min(col)
-
-        if isinstance(operand, Average):
-            col = self.translate_query(query=operand._child_)
-            return func.avg(col)
-
-        if isinstance(operand, Sum):
-            col = self.translate_query(query=operand._child_)
-            return func.sum(col)
+        if isinstance(operand, Aggregator):
+            return self._translate_aggregator(aggregator=operand)
 
         if isinstance(operand, CaseWhen):
             condition = self.translate_query(query=operand.condition)
@@ -1438,6 +1438,52 @@ class EQLTranslator:
             return extractor.extract_from_variable(variable=operand)
 
         return operand
+
+    def _translate_aggregator(self, *, aggregator: Aggregator) -> Any:
+        """
+        Translate an aggregation, with its distinct values and its default value.
+
+        :param aggregator: The aggregation.
+        :return: The SQL expression of the aggregated value.
+        :raises UnsupportedAggregationKeyError: When a key function compares the values,
+            since a database cannot call it.
+        :raises UnsupportedQueryTypeError: When SQL has no counterpart of the
+            aggregation.
+        """
+        match aggregator:
+            case Extreme() if aggregator._key_function_ is not None:
+                raise UnsupportedAggregationKeyError(aggregator=aggregator)
+            case CountAll():
+                return func.count()
+            case Count():
+                return self._translate_count(count=aggregator)
+            case Max():
+                aggregate = func.max
+            case Min():
+                aggregate = func.min
+            case Average():
+                aggregate = func.avg
+            case Sum():
+                aggregate = func.sum
+            case _:
+                raise UnsupportedQueryTypeError(query=aggregator)
+        values = self.translate_query(query=aggregator._child_)
+        if aggregator._distinct_:
+            values = values.distinct()
+        if aggregator._default_value_ is None:
+            return aggregate(values)
+        return func.coalesce(aggregate(values), aggregator._default_value_)
+
+    def _translate_count(self, *, count: Count) -> Any:
+        """
+        :param count: The count of an expression's values.
+        :return: The SQL expression counting them, once each when the count is distinct.
+        """
+        if count._distinct_:
+            values = self._translate_comparator_operand(operand=count._child_)
+            return func.count(values.distinct())
+        values = self.translate_query(query=count._child_)
+        return func.count() if values is None else func.count(values)
 
     def _handle_contains_operator(
         self, *, query: Comparator, left: Any, right: Any, operator_name: str
