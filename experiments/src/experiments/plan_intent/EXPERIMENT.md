@@ -130,3 +130,128 @@ questions are answered by words only. It is the group people most often felt the
 explain, few steps have the words, and the tools that exist call such steps useless.
 Everything needed to derive an answer is there: the plan can be run with and without the
 step, and the world can be asked for distances and orientations at every tick.
+
+## Step 2: what is tried, written before any code
+
+### The problem, and who has it
+
+Somebody who reads or changes a plan and meets a parking, a turn on the spot or a
+withdrawal cannot tell from the plan whether it can go. If they try it and look at how the
+plan ends, or ask for the causal graph, they are told that it can. It is noticed when the
+arm hits something.
+
+### Hypothesis
+
+The reason for such a step can be derived with nobody writing it down: run the plan with
+and without the step, watch what happens *on the way*, and state the differences as typed
+objects, "without the parking, the robot touches the pillar during the drive". This names
+the reason a developer would give, and it says so when a step has no purpose.
+
+Three things are watched, chosen from what the questions of group F name, and nothing is
+added to them for a single case:
+
+- the robot, or what it holds, touches something else: distance 0 or less at any tick;
+- a held object tilts: at least 15 degrees more than with the step;
+- the plan fails, or an object ends at least 5 cm from where it ends with the step.
+
+Not covered, and known beforehand: 31 and 32 are about a part of a step and not a step; 29
+and 30 are about a robot that might start anywhere, while a run starts in one place; two
+steps that each do what the other does would both be called useless.
+
+### What is measured
+
+The answer for a step is the list of differences, each given once, at the first later step
+where it shows. It is **right** if it contains the reason written down below (the same kind
+of difference, the same thing touched or tilted, the same later step) and at most two
+others. For a step without a purpose the answer has to be empty.
+
+| | Success | Refuted |
+|---|---|---|
+| Right answers, 11 steps used while building | at least 90 % | |
+| Right answers, 22 steps set aside | at least 80 % (18) | below 60 % (13 or fewer) |
+| Right answers, the 5 steps set aside that are about the way (marked *) | at least 4 | 2 or fewer |
+| Lead over the best derived rival on the 5 steps, building and set aside, whose reason lies on the way | at least 4 steps | 2 or fewer |
+| A purpose invented for a step without one, of the 6 set aside | at most 1 | 3 or more |
+| Seconds for one step of a plan of six, this machine being busy | at most 60 | more than 300 |
+| Words or fields a plan author has to write | 0 | any |
+
+Anything between the two columns counts as "holds in part".
+
+**The rivals:**
+
+1. *A comment above the step.* Where there is one it is right, so it is measured on three
+   other things: how often there is one (8 of 171 steps), the words to write, and whether it
+   is still right when the world changes under it. The last two plans below are for this.
+2. *The causal graph* there is already, from what each step reads and changes. Nobody writes
+   anything. It gives the right answer if an edge leads from the step to the later step that
+   is named; for a step without a purpose if no edge leaves it.
+3. *Leaving the step out and looking at the end*, as in step 1.
+4. *Leaving the step out and listing everything touched*, without comparing with the full
+   plan. If this is as good, the comparison is not worth it.
+
+**Are typed objects worth it over a printed list?** Four questions are put to the answers
+with the entity query language: why is this step here, which steps keep the robot clear of
+this thing, which steps can go, which steps does this step rely on. Each is also written as
+a plain comprehension over the same objects. If no query is shorter or says something the
+comprehension does not, the query language adds nothing *here*, and that is written down.
+
+### The cases
+
+A PR2 made of boxes, without ROS, whose base really drives through the controller, so that
+there are places on the way. Collision avoidance is off. Without a parking, its arms are
+stretched out a metre in front of it. The reasons are those of the developers of the
+demos, retold for this scene; for the other steps they are what is plain from the plan.
+
+*Used while building:*
+
+| Plan | Step | Reason |
+|---|---|---|
+| **pillar**: from the start, past a pillar, to a counter; from there to a table (22) | 0 park | robot does not touch the pillar during 1 |
+| | 1 drive to the counter | 2 fails without it |
+| | 2 pick the milk up | 4 fails without it |
+| | 3 drive to the table | 4 fails without it |
+| | 4 place the milk | the milk ends elsewhere without it |
+| | 5 park | none |
+| **stacks**: from one stack past its taller neighbour to the other side, starting parked (23) | 0 pick the milk up | 3 fails without it |
+| | 1 turn on the spot | robot or milk does not touch the neighbour during 2 |
+| | 2 drive | 3 fails without it |
+| | 3 place the milk | the milk ends elsewhere without it |
+| | 4 park | none |
+
+*Set aside, written before the program, run once at the end:*
+
+| Plan | Step | Reason |
+|---|---|---|
+| **tray**: with the base standing still, put the milk into a tray with walls, from above (25, 26, 27). Differs in kind: arm motions, and what is held or let go is what would be hit | 0 pick the milk up from above | the milk ends elsewhere without it |
+| | 1 carry it above the tray * | the milk does not touch the tray during 2 |
+| | 2 lower it | the milk ends elsewhere without it |
+| | 3 let go | the milk ends elsewhere without it |
+| | 4 withdraw straight up * | the hand does not touch the milk or the tray during 5 |
+| | 5 park | none |
+| **upright**: carry milk grasped from above to a table with nothing in the way (24, 34). Differs in kind: nothing is touched, something tilts | 0 pick the milk up from above | 4 fails without it |
+| | 1 park | none |
+| | 2 turn the milk upright again * | the milk is not tilted during 3 |
+| | 3 drive | 4 fails without it |
+| | 4 place the milk | the milk ends elsewhere without it |
+| **pillar gone**: the first plan, unchanged, in a world without the pillar | 0 park * | none; a comment would now be wrong |
+| | 1 to 5 | as above |
+| **stacks gone**: the second plan, unchanged, in a world without the taller neighbour | 1 turn on the spot * | none; a comment would now be wrong |
+| | 0, 2 to 4 | as above |
+
+The steps on the way with a reason are pillar 0, stacks 1, tray 1 and 4 and upright 2. The
+6 steps set aside without a purpose are tray 5, upright 1, pillar gone 0 and 5, and stacks
+gone 1 and 4.
+
+If a full plan of the cases set aside does not run, or itself touches what it is meant to
+avoid, the scene is put right and that is written down; the program stays as it is.
+
+### What would refute it
+
+Any entry of the last column. Beyond the table: if the program finds the reasons only in
+the plans used while building, it found the pillar and not a principle.
+
+### What was checked before this was written
+
+That the PR2 stretches its arms by a metre at rest and folds them to about 0.7 m when
+parked, that a drive through the controller passes places on the way and takes under a
+second, and that distances between boxes can be asked for. No comparison had been written.
