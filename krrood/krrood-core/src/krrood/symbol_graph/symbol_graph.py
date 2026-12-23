@@ -585,6 +585,28 @@ class SymbolGraph(metaclass=SingletonMeta):
         ClassDiagram.graph_to_dot(filepath=filepath, graph=graph, format_=format_)
 
 
+# %% the instances of a type
+
+
+@dataclass(kw_only=True)
+class RegisteredInstances(Generic[T]):
+    """
+    The instances of a type that the :class:`SymbolGraph` holds at the moment of each
+    iteration, so iterating again includes the instances registered since.
+    """
+
+    type_: type[T]
+    """
+    The type whose instances, those of its subclasses included, are iterated.
+    """
+
+    def __iter__(self) -> Iterator[T]:
+        """
+        Iterate over the instances registered now.
+        """
+        return iter(SymbolGraph().get_instances_of_type(type_=self.type_))
+
+
 # %% pausing the garbage collector
 
 

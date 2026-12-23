@@ -60,7 +60,7 @@ from krrood.entity_query_language._monitoring import (
     monitored,
 )
 from krrood.patterns.classproperty import classproperty
-from krrood.symbol_graph.symbol_graph import SymbolGraph
+from krrood.symbol_graph.symbol_graph import RegisteredInstances
 
 if TYPE_CHECKING:
     from krrood.entity_query_language.query.match import Match
@@ -113,6 +113,13 @@ class VariableDomain(ABC, Generic[T]):
         none for a domain that depends on another expression.
         """
 
+    def restart_from_source(self) -> None:
+        """
+        Make the next evaluation read the values as they are then.
+
+        A domain that keeps no values between evaluations has nothing to do.
+        """
+
 
 @dataclass(kw_only=True)
 class ListedValues(ReEnterableLazyIterable[T], VariableDomain[T]):
@@ -158,10 +165,11 @@ class InstancesOfType(ExistingValues[T]):
     The type whose instances make up the domain.
     """
 
-    def __post_init__(self):
-        self.set_iterable(
-            iterable=SymbolGraph().get_instances_of_type(type_=self.type_)
-        )
+    def __post_init__(self) -> None:
+        """
+        Range over the instances the symbol graph holds.
+        """
+        self.set_iterable(iterable=RegisteredInstances(type_=self.type_))
 
     def __iter__(self) -> Iterator[T]:
         existing_ids = set()
@@ -323,6 +331,13 @@ class Variable(CanHaveDomainSource[T]):
             self._values_domain_.set_iterable(
                 iterable=domain if is_iterable(domain) else [domain]
             )
+
+    def _restart_domain_from_source_(self) -> None:
+        """
+        Overrides :meth:`SymbolicExpression._restart_domain_from_source_`: the domain is
+        the one the variable's values come from.
+        """
+        self._values_domain_.restart_from_source()
 
     def _evaluate__(
         self,
