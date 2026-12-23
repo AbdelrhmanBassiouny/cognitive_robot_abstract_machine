@@ -586,6 +586,26 @@ def test_central_moment(overlapping_mixture, x):
     assert variance == pytest.approx(float(samples.var()), abs=5e-3)
 
 
+def test_variance_of_a_mixture_of_point_masses(x):
+    """
+    Two equally likely values that lie ten apart have a variance of 25 in either
+    representation of the circuit.
+    """
+    circuit = RxCircuit()
+    mixture = SumUnit(probabilistic_circuit=circuit)
+    for location in (0.0, 10.0):
+        mixture.add_subcircuit(
+            subcircuit=leaf(
+                DiracDeltaDistribution(variable=x, location=location), circuit
+            ),
+            log_weight=math.log(0.5),
+        )
+    layered = RustworkxCircuitToLayeredCircuitConverter.convert(data=circuit)
+
+    assert circuit.variance(variables=[x])[x] == pytest.approx(25.0)
+    assert layered.variance(variables=[x])[x] == pytest.approx(25.0)
+
+
 def test_probability_of_a_simple_event(overlapping_mixture, x, y):
     event = SimpleEvent.from_data({x: closed(0.5, 2.0), y: closed(0.0, 1.5)})
     assert RustworkxCircuitToLayeredCircuitConverter.convert(

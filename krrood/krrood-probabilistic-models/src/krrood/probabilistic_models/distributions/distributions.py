@@ -813,17 +813,8 @@ class DiracDeltaDistribution(ContinuousDistribution):
         :param center: The center of the moment of the variable.
         :return: The moment of the variable.
         """
-        order = order[self.variable]
-        center = center[self.variable]
-
-        if order == 0:
-            moment = 1.0
-        elif order == 1:
-            moment = self.location - center
-        else:
-            moment = 0.0
-
-        return VariableMap({self.variable: moment})
+        distance = self.location - center[self.variable]
+        return VariableMap({self.variable: distance ** order[self.variable]})
 
     @property
     def representation(self):
