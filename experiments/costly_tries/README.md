@@ -70,3 +70,11 @@ result, down to the noise.
 untold source. The study goes on only if, with one try left, *source given* solves at least 5 points more
 than the *fixed order* with a 95 % range above 0, or does damage in at least 5 points fewer cases with a
 range above 0 while solving no fewer. Otherwise finding the source cannot help here, and we stop.
+
+## Upper-limit check: passed
+
+114 fresh cases (57 per task). With one try left, *source given* solved 81 and damaged 14; *fixed order*
+solved 67 and damaged 27. That is 12 points more solved (95 % range 6 to 19) and 11 points fewer damaged
+(range 4 to 18), so the study goes on. The gap is on the cup; on the drawer both solved 40 of 57. With cheap
+wrong tries the gap is small: 82 against 76 solved, and the untuned *careful first* also solves 82.
+Everything: `python score.py check`.
