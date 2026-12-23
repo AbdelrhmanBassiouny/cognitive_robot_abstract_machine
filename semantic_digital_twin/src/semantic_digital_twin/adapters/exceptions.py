@@ -69,6 +69,38 @@ class UnexpectedArrayShape(ParsingError):
 
 
 @dataclass(kw_only=True)
+class UnsupportedMJCFGeomTypeError(UsageError):
+    """
+    Raised when a geom of an MJCF scene has a type no shape stands for.
+    """
+
+    geom_name: str
+    """
+    The name of the geom, which is empty if the scene does not name it.
+    """
+
+    geom_type: str
+    """
+    The name of the member of ``mujoco.mjtGeom`` that is the type of the geom.
+    """
+
+    body_name: str
+    """
+    The name of the body the geom belongs to.
+    """
+
+    def error_message(self) -> str:
+        geom = f"The geom '{self.geom_name}'" if self.geom_name else "An unnamed geom"
+        return (
+            f"{geom} of the MJCF body '{self.body_name}' has the type "
+            f"{self.geom_type}, which no shape stands for."
+        )
+
+    def suggest_correction(self) -> str:
+        return "build the geom from planes, boxes, spheres, cylinders, ellipsoids or meshes."
+
+
+@dataclass(kw_only=True)
 class ScrewJointUnsupportedByMujocoError(UsageError):
     """
     Raised when a connection that rotates and translates at once is exported to MuJoCo,
