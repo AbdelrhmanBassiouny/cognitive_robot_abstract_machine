@@ -1,3 +1,7 @@
+"""
+How a variable is named in the sentence, at its first and at each later mention.
+"""
+
 from __future__ import annotations
 
 import inspect
@@ -20,7 +24,6 @@ from krrood.entity_query_language.query.query import Entity, Query
 from krrood.entity_query_language.verbalization.fragments.base import (
     flatten_fragment_to_plain_text,
     NounPhrase,
-    PhraseFragment,
     RoleFragment,
     VerbalizationFragment,
 )
@@ -61,23 +64,15 @@ def referring_noun_with_restrictions(
     coordinated *"whose"* block and a *"where"*-headed residual follow. A referring noun phrase is the
     subject of its own modifiers, so the coreference pass pronominalises later mentions correctly.
     """
-    modifiers: list[VerbalizationFragment] = []
-    if restriction is not None:
-        modifiers.extend(restriction.inline_modifiers)
-        modifiers.extend(restriction.relative_clauses)
-        if restriction.whose is not None:
-            modifiers.append(restriction.whose)
-        if restriction.residual is not None:
-            modifiers.append(
-                PhraseFragment(
-                    parts=[Keywords.WHERE.as_fragment(), restriction.residual]
-                )
-            )
     return NounPhrase(
         head=RoleFragment.for_variable(label=selected_type, expression=variable),
         definiteness=definiteness,
         referent_id=variable._id_ if isinstance(variable, Variable) else None,
-        modifiers=modifiers,
+        modifiers=(
+            restriction.modifiers(residual_keyword=Keywords.WHERE)
+            if restriction is not None
+            else []
+        ),
     )
 
 
