@@ -1207,6 +1207,54 @@ class TestScalar:
         assert np.allclose(actual, expected, equal_nan=True)
 
 
+class TestScalarAsLeftOperand:
+    @pytest.mark.parametrize(
+        "operation",
+        [
+            operator.add,
+            operator.sub,
+            operator.mul,
+            operator.truediv,
+            operator.pow,
+            operator.floordiv,
+            operator.mod,
+        ],
+    )
+    @pytest.mark.parametrize("scalar", [7, sm.Scalar(7)], ids=["number", "expression"])
+    @pytest.mark.parametrize(
+        ("symbolic_type", "elements"),
+        [
+            (sm.Vector, np.array([1.0, 2.0, 3.0])),
+            (sm.Matrix, np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]])),
+        ],
+    )
+    def test_the_operation_is_the_one_of_numpy(
+        self, operation, scalar, symbolic_type, elements
+    ):
+        result = operation(scalar, symbolic_type(elements))
+        assert type(result) is symbolic_type
+        assert np.allclose(result, operation(7, elements))
+
+    @pytest.mark.parametrize("symbolic_type", [sm.Vector, sm.Matrix])
+    def test_a_variable_is_kept(self, symbolic_type):
+        variable = sm.FloatVariable(name="variable")
+        difference = variable - symbolic_type([1.0, 2.0])
+        assert difference.free_variables() == [variable]
+        substituted = difference.substitute(
+            old_variables=[variable], new_variables=[5.0]
+        )
+        assert substituted.to_np().flatten().tolist() == [4.0, 3.0]
+
+    def test_a_matrix_is_subtracted_from_a_list(self):
+        elements = np.array([[1.0, 2.0], [3.0, 4.0]])
+        result = [[5.0, 5.0], [5.0, 5.0]] - sm.Matrix(elements)
+        assert np.allclose(result, 5.0 - elements)
+
+    def test_a_vector_takes_nothing_but_a_scalar(self):
+        with pytest.raises(TypeError):
+            None - sm.Vector([1.0, 2.0])
+
+
 class TestVector:
     def test_vector_to_list(self):
         data = np.array([1.0, 2.0, 3.5])
