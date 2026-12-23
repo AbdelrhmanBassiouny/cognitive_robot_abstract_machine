@@ -33,7 +33,7 @@ dependencies = [
 [project.optional-dependencies]
 # Dataclasses whose fields are validated.
 validation = [
-    "pydantic>=2.11",
+    "pydantic>=2.4",
 ]
 
 [tool.krrood.core-boundary]
