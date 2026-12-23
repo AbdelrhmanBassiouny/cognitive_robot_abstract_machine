@@ -814,16 +814,16 @@ class Query(
         self.build()
         return self._expression_._result_transformers_
 
-    def _read_truth_(self, *, result: OperationResult) -> bool:
+    def _result_is_false_(self, *, result: OperationResult) -> bool:
         """
         :param result: A result this query produced.
-        :return: ``True`` always.
+        :return: ``False`` always.
 
         A query's own binding is its selection rather than a truth claim, so selecting a
         falsy value says nothing about whether the query was satisfied. A query applies
         its conditions internally and yields only the results that satisfied them.
         """
-        return True
+        return False
 
     def _get_operation_result_(
         self, *, child_result: OperationResult

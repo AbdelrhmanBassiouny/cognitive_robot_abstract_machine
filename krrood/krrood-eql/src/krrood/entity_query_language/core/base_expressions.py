@@ -92,10 +92,10 @@ class RuleTreeContext:
     """
     A ``with``-block anchor together with the parent edge its rule tree reaches it by.
 
-    A shared node has several parents, so which parent a rule-tree edit must happen
-    above is only defined relative to the branch that is asking. Recording that edge
-    when the block is entered keeps the answer independent of which parent happened to
-    be attached first.
+    A shared node has several parents, so which parent a rule-tree edit must happen above
+    is only defined relative to the branch that is asking. Recording that edge when the
+    block is entered keeps the answer independent of which parent happened to be attached
+    first.
     """
 
     condition: SymbolicExpression
@@ -105,8 +105,8 @@ class RuleTreeContext:
 
     owning_parent: SymbolicExpression | None
     """
-    The parent through which the asking rule tree reaches :attr:`condition`, kept
-    current by whoever splices a new node into that edge.
+    The parent through which the asking rule tree reaches :attr:`condition`, kept current
+    by whoever splices a new node into that edge.
     """
 
 
@@ -131,8 +131,8 @@ class HasExpression(ABC):
     ) -> None:
         """
         State, in every pattern this is or offers as an alternative, the fields it does
-        not state and that the generation generates; something that is no pattern states
-        none.
+        not state and that the generation generates; something that is no pattern
+        states none.
 
         :param generation: What generates the fields.
         """
@@ -140,8 +140,8 @@ class HasExpression(ABC):
 
 class Operand(ABC):
     """
-    Something that can stand where an expression is expected as an operand, which it
-    does by contributing the expression it stands for.
+    Something that can stand where an expression is expected as an operand, which it does
+    by contributing the expression it stands for.
     """
 
     @property
@@ -388,8 +388,8 @@ class SymbolicExpression(
         :param backend: Accepted for interface uniformity with ``Query``/``Match``; the
             base symbolic-expression engine always evaluates natively and ignores this
             argument.
-        :param state: What the evaluation reads the values of attributes, indexes, calls
-            and predicates from; their live values when omitted.
+        :param state: What the evaluation reads the values of attributes, indexes,
+            calls and predicates from; their live values when omitted.
         """
         return EvaluationContext.iterate_reading_from(
             term_reader=state, results=self._processed_results_()
@@ -583,21 +583,22 @@ class SymbolicExpression(
             }
         )
 
-    def _read_truth_(self, *, result: OperationResult) -> bool | UnknownValue:
+    def _result_is_false_(self, *, result: OperationResult) -> bool:
         """
         Read the truth of a result this expression produced.
 
         :param result: A result whose operand is this expression.
-        :return: The truth of the binding this expression recorded: an empty collection
-            or a falsy value is false. Having recorded no binding is no truth claim, and
-            therefore true.
+        :return: Whether the operation was not satisfied, derived from the binding this
+            expression recorded: an empty collection or a falsy value is false. Having
+            recorded no binding is no truth claim, and therefore not false, and neither
+            is an unknown value.
         """
         if self._id_ not in result.bindings:
-            return True
+            return False
         binding = result.bindings[self._id_]
         if binding is UnknownValue.UNKNOWN:
-            return binding
-        return len(binding) > 0 if is_iterable(binding) else bool(binding)
+            return False
+        return not (len(binding) > 0 if is_iterable(binding) else bool(binding))
 
     def _build_operation_result_with_truth_(
         self,
@@ -812,7 +813,7 @@ class SymbolicExpression(
         ):
             result = replace(current_result, bindings=completed.bindings)
             # replace() leaves out the truth value, which is no init field.
-            result._truth_ = current_result._truth_
+            result._is_false_ = current_result._is_false_
             yield result
 
     def _evaluate_conclusions_and_update_bindings_(
@@ -1589,11 +1590,9 @@ class OperationResult:
     ``satisfied_condition_ids``, this is populated on every yielded result, not only at the conditions root.
     """
 
-    _truth_: bool | UnknownValue | None = field(default=None, init=False, repr=False)
+    _is_false_: bool | None = field(default=None, init=False, repr=False)
     """
-    The truth read from the operand, once it has been read.
-
-    See :attr:`truth`.
+    The truth read from the operand, once it has been read. See :attr:`is_false`.
     """
 
     @property
@@ -1638,36 +1637,31 @@ class OperationResult:
             operand=self.operand,
             previous_operation_result=self.previous_operation_result,
         )
-        fresh_observation._truth_ = self._truth_
+        fresh_observation._is_false_ = self._is_false_
         return fresh_observation
-
-    @property
-    def truth(self) -> bool | UnknownValue:
-        """
-        The truth of the operation, as read by the operand that produced this result.
-
-        Read once and kept, since a bound value's truth can be arbitrarily expensive to
-        obtain: evaluating a predicate runs whatever that predicate does.
-        """
-        if self._truth_ is None:
-            self._truth_ = self.operand is None or self.operand._read_truth_(
-                result=self
-            )
-        return self._truth_
 
     @property
     def is_false(self) -> bool:
         """
-        Whether the operation was not satisfied, which an unknown one is not either.
-        """
-        return self.truth is False
+        Whether the operation was not satisfied, as read by the operand that produced
+        this result.
 
-    @property
-    def is_true(self) -> bool:
+        Read from the operand once and kept, since a bound value's truth can be
+        arbitrarily expensive to obtain — a predicate reads as its own truth, and
+        evaluating one runs whatever that predicate does — while truth is read many
+        times over a single result as it flows through the operators that filter on it.
+
+        ..note:: The operand answers this rather than the result reading its binding
+            itself, because what a binding says about truth depends on what the
+            expression records there: a truth for an operator, a value whose truthiness
+            is its truth in a condition for a variable, and a selection saying nothing
+            at all for a query.
         """
-        Whether the operation was satisfied.
-        """
-        return self.truth is True
+        if self._is_false_ is None:
+            self._is_false_ = (
+                self.operand is not None and self.operand._result_is_false_(result=self)
+            )
+        return self._is_false_
 
     @property
     def is_unknown(self) -> bool:
@@ -1678,6 +1672,20 @@ class OperationResult:
             self.operand is not None
             and self.bindings.get(self.operand._id_) is UnknownValue.UNKNOWN
         )
+
+    @property
+    def is_true(self) -> bool:
+        """
+        Whether the operation was satisfied, which an unknown one is not.
+        """
+        return not self.is_false and not self.is_unknown
+
+    @property
+    def truth(self) -> bool | UnknownValue:
+        """
+        The truth of the operation: true, false or unknown.
+        """
+        return UnknownValue.UNKNOWN if self.is_unknown else not self.is_false
 
     def has_unknown_among(self, *, expressions: Iterable[SymbolicExpression]) -> bool:
         """

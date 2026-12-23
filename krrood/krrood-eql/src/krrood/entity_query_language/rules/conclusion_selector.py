@@ -255,6 +255,11 @@ class Refinement(LogicalBinaryOperator, ConclusionSelector):
     def get_operation_result_and_clear_conclusion(
         self, *, result: OperationResult
     ) -> Iterable[OperationResult]:
+        """
+        :param result: A result of one of the two branches.
+        :return: This refinement's result for it, carrying the conclusions of the branch
+            if it holds.
+        """
         left_branch_failed = result.operand is self.left and not result.is_true
         if result.is_true:
             self._conclusions_.update(result.operand._conclusions_)

@@ -190,6 +190,10 @@ class InferenceRecorder(EvaluationObserver):
     """
 
     def on_result_yielded(self, *, expression, result):
+        """
+        Record the instance that *result* binds, if *expression* infers instances and
+        has one for these bindings.
+        """
         if not monitored.is_monitored(target=type(expression)):
             return
         if expression._id_ not in result.bindings or result.is_unknown:
