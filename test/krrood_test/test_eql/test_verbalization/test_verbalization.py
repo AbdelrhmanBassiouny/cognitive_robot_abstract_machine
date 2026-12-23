@@ -929,7 +929,7 @@ def test_verbalize_case_when():
 
     text = verbalize_expression(eql.case_when(number > 1, "yes", "no"))
 
-    assert text == "'yes' if an Integer is greater than 1, otherwise 'no'"
+    assert text == "('yes' if an Integer is greater than 1, otherwise 'no')"
 
 
 def test_verbalize_case_when_without_an_else_value():
@@ -937,7 +937,7 @@ def test_verbalize_case_when_without_an_else_value():
 
     text = verbalize_expression(eql.case_when(number > 1, "yes"))
 
-    assert text == "'yes' if an Integer is greater than 1"
+    assert text == "('yes' if an Integer is greater than 1)"
 
 
 def test_verbalize_case_when_inside_an_aggregation():
@@ -957,9 +957,30 @@ def test_verbalize_case_when_inside_a_case_when():
     text = verbalize_expression(eql.case_when(number > 0, inner, "negative"))
 
     assert text == (
-        "('large' if an Integer is greater than 1, otherwise 'small') "
-        "if the Integer is greater than 0, otherwise 'negative'"
+        "(('large' if an Integer is greater than 1, otherwise 'small') "
+        "if the Integer is greater than 0, otherwise 'negative')"
     )
+
+
+def test_verbalize_ordering_by_case_when():
+    number = variable(int, [1, 2])
+    query = eql.entity(number).ordered_by(variable=eql.case_when(number > 1, number, 0))
+
+    text = verbalize_expression(query)
+
+    assert "ordered by (" in text
+    assert "is greater than 1, otherwise 0) from lowest to highest" in text
+
+
+def test_verbalize_comparison_with_case_when_lists_the_candidates_of_its_value():
+    number = variable(int, [1, 2])
+    greeting = variable(str, ["hello", "goodbye"])
+
+    text = verbalize_expression(
+        number == eql.case_when(number > 1, greeting, "nothing")
+    )
+
+    assert "(one of 'hello' or 'goodbye' if " in text
 
 
 def test_verbalize_max_min():
