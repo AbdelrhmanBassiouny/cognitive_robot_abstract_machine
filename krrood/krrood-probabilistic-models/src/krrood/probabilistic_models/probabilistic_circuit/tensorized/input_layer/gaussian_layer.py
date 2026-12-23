@@ -209,7 +209,7 @@ class GaussianLayer(HasLocationAndScale, ContinuousLayerWithDensity):
         Like :meth:`AbstractContinuousLayer.probability_between`, but precise far above
         the location too.
         """
-        lower, upper = bounds
+        lower, upper = self.float_column(values=bounds)
         return self.normal_probability_between(lower=lower, upper=upper)
 
     def raw_moments(self, *, order: int) -> list[NodeValues]:
@@ -467,7 +467,7 @@ class TruncatedGaussianLayer(
             self.namespace.minimum(
                 self.namespace.maximum(bound, self.lower), self.upper
             )
-            for bound in bounds
+            for bound in self.float_column(values=bounds)
         )
         return (
             self.normal_probability_between(lower=lower, upper=upper)
