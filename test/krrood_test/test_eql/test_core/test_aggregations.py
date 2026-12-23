@@ -946,6 +946,30 @@ def test_expression_of_a_group_key_that_is_aggregated_and_used_as_it_is(
     ]
 
 
+def test_calculation_with_a_group_key_that_is_aggregated_and_used_as_it_is(
+    salaries_of_two_departments,
+):
+    employee = variable(Employee, domain=salaries_of_two_departments)
+    doubled_salary = employee.salary * 2
+    query = (
+        set_of(employee.salary, eql.count(doubled_salary) + doubled_salary)
+        .grouped_by(employee.salary)
+        .having(eql.sum(doubled_salary) > 2, doubled_salary < 8)
+    )
+    assert [tuple(row.values()) for row in query.tolist()] == [(2, 5)]
+
+
+def test_grouping_without_a_matching_row_has_no_group(salaries_of_two_departments):
+    employee = variable(Employee, domain=salaries_of_two_departments)
+    doubled_salary = employee.salary * 2
+    query = (
+        set_of(employee.salary, eql.count(doubled_salary) + doubled_salary)
+        .where(employee.salary > 9)
+        .grouped_by(employee.salary)
+    )
+    assert query.tolist() == []
+
+
 def test_pattern_given_to_an_inferred_instance_ranges_with_the_rows_of_the_group(
     salaries_of_two_departments,
 ):

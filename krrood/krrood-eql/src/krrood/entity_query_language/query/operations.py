@@ -220,10 +220,9 @@ class GroupedBy(MultiArityExpressionThatPerformsACartesianProduct):
                 group=groups[group_key], results=res.bindings
             )
 
-        if len(groups) == 0:
-            # if there are no groups, add one empty group with an empty list for each aggregated
-            # variable. CountAll has no child to seed; the empty group's row count of zero is
-            # injected later by its own identifier.
+        if len(groups) == 0 and not self.variables_to_group_by:
+            # All rows are one group, even without any row. CountAll has no child to seed;
+            # the row count of zero is injected later by its own identifier.
             for aggregator in self.aggregators:
                 if isinstance(aggregator, CountAll):
                     continue

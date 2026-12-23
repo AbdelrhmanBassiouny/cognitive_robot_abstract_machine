@@ -108,12 +108,11 @@ class GroupedOperands:
         :param expression: An expression computed from group keys, to add with all the
             expressions between it and the keys.
         """
-        if (
-            expression._ignores_bindings_
-            or expression._id_ in self._ids_of_variables_to_group_by
-        ):
+        if expression._id_ in self._ids_of_variables_to_group_by:
             return
         self.computed_from_group_keys.add(expression)
+        if expression._ignores_bindings_:
+            return
         for child in expression._children_:
             self._add_computed_from_group_keys(expression=child)
 
