@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import os
 from collections.abc import Iterator
+from dataclasses import dataclass
 from datetime import timedelta
 
 import mujoco
@@ -18,14 +19,21 @@ from semantic_digital_twin.adapters.urdf import URDFParser
 from semantic_digital_twin.datastructures.prefixed_name import PrefixedName
 from semantic_digital_twin.robots.minimal_robot import MinimalRobot
 from semantic_digital_twin.world import World
-from semantic_digital_twin.world_description.connection_properties import ServoGains
+from semantic_digital_twin.world_description.connection_properties import (
+    ServoGains,
+    VelocityServoGains,
+)
 from semantic_digital_twin.world_description.connections import ScrewAxisConnection
-from semantic_digital_twin.world_description.degree_of_freedom import DegreeOfFreedom
+from semantic_digital_twin.world_description.degree_of_freedom import (
+    DegreeOfFreedom,
+    DegreeOfFreedomLimits,
+)
 from semantic_digital_twin.world_description.inertial_properties import Inertial
 from semantic_digital_twin.world_description.world_entity import (
     Actuator,
     Body,
     PositionServo,
+    VelocityServo,
 )
 
 # %% worlds
@@ -265,3 +273,163 @@ def test_a_servo_moves_the_joint_and_its_follower_to_their_positions(
     assert _joint_positions(
         simulation=simulation, joint_names=["leader", "follower"]
     ) == pytest.approx([0.3, 0.1 - 2 * 0.3], abs=1e-2)
+
+
+# %% servos on scaled joints
+
+
+@dataclass(kw_only=True)
+class JointScaling:
+    """
+    How a joint moves with its degree of freedom.
+    """
+
+    multiplier: float
+    """
+    How far the joint moves per meter of the degree of freedom.
+    """
+
+    offset: float = 0.0
+    """
+    The position of the joint while the degree of freedom is at zero.
+    """
+
+
+@pytest.fixture(
+    params=[
+        JointScaling(multiplier=-1.0),
+        JointScaling(multiplier=2.0),
+        JointScaling(multiplier=2.0, offset=0.1),
+    ],
+    ids=["mirrored", "doubled", "doubled and shifted"],
+)
+def scaling(request) -> JointScaling:
+    """
+    :return: A way a joint moves otherwise than its degree of freedom.
+    """
+    return request.param
+
+
+def _servoed_slide(
+    *, scaling: JointScaling, limits: DegreeOfFreedomLimits | None = None
+) -> World:
+    """
+    :param scaling: How the slide moves with its degree of freedom.
+    :param limits: The limits of the degree of freedom.
+    :return: A world with one servoed slide named ``slide``.
+    """
+    world = World()
+    slide = DegreeOfFreedom(name=PrefixedName(name="slide"), limits=limits)
+    servo = PositionServo(
+        name=PrefixedName(name="slide_servo"),
+        gains=ServoGains(stiffness=100.0, damping=20.0, torque_limit=50.0),
+    )
+    servo.add_dof(dof=slide)
+    with world.modify_world():
+        world.add_body(body=Body(name=PrefixedName(name="root")))
+        world.add_degree_of_freedom(dof=slide)
+        _add_slide(
+            world=world,
+            name="slide",
+            degree_of_freedom=slide,
+            multiplier=scaling.multiplier,
+            offset=scaling.offset,
+        )
+        world.add_actuator(actuator=servo)
+    return world
+
+
+def test_a_servo_moves_a_scaled_joint_to_its_commanded_position(
+    scaling, simulated_worlds
+):
+    """
+    Commanding the same position again keeps the joint there.
+    """
+    world = _servoed_slide(scaling=scaling)
+    connection = world.get_connection_by_name(name="slide")
+    simulation = _start_simulation(world=world, simulated_worlds=simulated_worlds)
+
+    for _ in range(3):
+        connection.position = 0.3
+        simulation.step_simulation(duration=timedelta(seconds=2))
+
+    assert connection.position == pytest.approx(0.3, abs=1e-2)
+    assert _joint_positions(
+        simulation=simulation, joint_names=["slide"]
+    ) == pytest.approx([0.3], abs=1e-2)
+
+
+def test_a_servo_is_controlled_within_the_limits_of_its_scaled_joint(scaling, tmp_path):
+    world = _servoed_slide(
+        scaling=scaling,
+        limits=DegreeOfFreedomLimits.from_position_range_and_speed(
+            lower_position=-0.2, upper_position=0.5
+        ),
+    )
+    builder = MujocoBuilder()
+
+    builder.build_world(world=world, file_path=str(tmp_path / "scene.xml"))
+
+    [actuator] = builder.spec.actuators
+    [joint] = builder.spec.joints
+    assert list(actuator.ctrlrange) == pytest.approx(list(joint.range))
+    limits = world.get_connection_by_name(name="slide").dof.limits
+    assert list(actuator.ctrlrange) == pytest.approx(
+        [limits.lower.position, limits.upper.position]
+    )
+
+
+def test_a_velocity_servo_moves_a_scaled_joint_at_its_commanded_velocity(
+    scaling, simulated_worlds
+):
+    world = _servoed_slide(scaling=scaling)
+    [position_servo] = world.actuators
+    [slide] = position_servo.dofs
+    servo = VelocityServo(
+        name=PrefixedName(name="slide_velocity_servo"),
+        gains=VelocityServoGains(damping=100.0, torque_limit=50.0),
+    )
+    servo.add_dof(dof=slide)
+    with world.modify_world():
+        world.remove_actuator(actuator=position_servo)
+        world.add_actuator(actuator=servo)
+    connection = world.get_connection_by_name(name="slide")
+    simulation = _start_simulation(world=world, simulated_worlds=simulated_worlds)
+
+    connection.velocity = 0.2
+    simulation.step_simulation(duration=timedelta(seconds=1))
+
+    assert simulation.simulator._mj_data.joint("slide").qvel[0] == pytest.approx(
+        0.2, abs=1e-3
+    )
+
+
+# %% joints added while the simulation runs
+
+
+def test_a_joint_added_to_a_running_simulation_starts_at_its_position(
+    scaling, simulated_worlds
+):
+    world = World()
+    slide = DegreeOfFreedom(name=PrefixedName(name="slide"))
+    with world.modify_world():
+        world.add_body(body=Body(name=PrefixedName(name="root")))
+    simulation = _start_simulation(world=world, simulated_worlds=simulated_worlds)
+
+    with world.modify_world():
+        world.add_degree_of_freedom(dof=slide)
+        _add_slide(
+            world=world,
+            name="slide",
+            degree_of_freedom=slide,
+            multiplier=scaling.multiplier,
+            offset=scaling.offset,
+        )
+    simulation.step_simulation(duration=timedelta(seconds=0.1))
+
+    assert _joint_positions(
+        simulation=simulation, joint_names=["slide"]
+    ) == pytest.approx([scaling.offset])
+    assert world.get_connection_by_name(name="slide").position == pytest.approx(
+        scaling.offset
+    )
