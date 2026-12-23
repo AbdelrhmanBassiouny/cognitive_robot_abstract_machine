@@ -5,7 +5,7 @@ Conditional EQL operator constructs.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing_extensions import Any, Iterable
+from typing_extensions import Any, Iterator
 
 from krrood.entity_query_language.core.base_expressions import (
     OperationResult,
@@ -13,6 +13,7 @@ from krrood.entity_query_language.core.base_expressions import (
     SymbolicExpression,
     TruthValueOperator,
 )
+from krrood.entity_query_language.exceptions import NoChildToReplace
 
 
 @dataclass(kw_only=True, eq=False)
@@ -44,11 +45,10 @@ class CaseWhen(TruthValueOperator, Selectable):
     """
     The value returned if the condition is false.
 
-    Defaults to None.
+    Without one, a false condition gives ``None``.
     """
 
     def __post_init__(self):
-        self._type_ = getattr(self.then_value, "_type_", None)
         # Explicitly register children — _update_children_ converts non-SymbolicExpression
         # values (like plain Python ints/strings) to Literal nodes automatically
         if self.else_value is not None:
@@ -59,6 +59,8 @@ class CaseWhen(TruthValueOperator, Selectable):
             self.condition, self.then_value = self._update_children_(
                 self.condition, self.then_value
             )
+        if isinstance(self.then_value, Selectable):
+            self._type_ = self.then_value._type_
         super().__post_init__()
 
     def _replace_child_field_(self, *, old_child: Any, new_child: Any) -> None:
@@ -69,9 +71,8 @@ class CaseWhen(TruthValueOperator, Selectable):
         if all(
             operand is None or operand._id_ != old_child._id_ for operand in operands
         ):
-            raise ValueError(
-                f"Child {old_child} not found in CaseWhen — "
-                f"expected one of: condition, then_value, else_value"
+            raise NoChildToReplace(
+                expression=self, old_child=old_child, new_child=new_child
             )
         if self.condition._id_ == old_child._id_:
             self.condition = new_child
@@ -84,11 +85,14 @@ class CaseWhen(TruthValueOperator, Selectable):
     def _name_(self) -> str:
         return "case_when"
 
-    def _evaluate__(self, *, sources: OperationResult) -> Iterable[OperationResult]:
+    def _uses_truth_value_of_(self, *, child: SymbolicExpression) -> bool:
         """
-        Yield the value of the branch that each result of the condition selects, which
-        is ``None`` for a false condition without an else value.
+        Extends :meth:`TruthValueOperator._uses_truth_value_of_`: only the condition is
+        true or false, the two branches are values.
         """
+        return child._id_ == self.condition._id_
+
+    def _evaluate__(self, *, sources: OperationResult) -> Iterator[OperationResult]:
         for condition_result in self._evaluate_child_as_condition_(
             child=self.condition, sources=sources
         ):

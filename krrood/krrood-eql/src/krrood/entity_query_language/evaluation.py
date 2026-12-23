@@ -58,21 +58,24 @@ def is_condition_participant(
         :class:`~krrood.entity_query_language.predicate.Predicate`, or
         :class:`~krrood.entity_query_language.operators.core_logical_operators.LogicalOperator`,
         or if it was evaluated (or, per *parent*, reached) as a direct child of a
-        :class:`~krrood.entity_query_language.core.base_expressions.TruthValueOperator`.
+        :class:`~krrood.entity_query_language.core.base_expressions.TruthValueOperator`
+        that uses its truth value.
     """
     if isinstance(expression, (Comparator, Predicate, LogicalOperator)):
         return True
     if parent is not None:
-        return isinstance(parent, TruthValueOperator)
+        return isinstance(parent, TruthValueOperator) and parent._uses_truth_value_of_(
+            child=expression
+        )
     evaluation_context = get_evaluation_context()
     if evaluation_context is not None:
         return evaluation_context.is_child_of_truth_value_operator(
             expression=expression
         )
     structural_parent = expression._parent_
-    return structural_parent is not None and isinstance(
+    return isinstance(
         structural_parent, TruthValueOperator
-    )
+    ) and structural_parent._uses_truth_value_of_(child=expression)
 
 
 class EvaluationTracker(EvaluationObserver):

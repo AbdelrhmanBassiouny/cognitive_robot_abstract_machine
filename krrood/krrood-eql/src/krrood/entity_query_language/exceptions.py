@@ -914,12 +914,12 @@ class SelfReferentialInsertionError(DataclassException):
 @dataclass(kw_only=True)
 class NoChildToReplace(DataclassException):
     """
-    Raised when trying to replace a child of an expression that has no children.
+    Raised when trying to replace a child that the expression does not have.
     """
 
     expression: SymbolicExpression
     """
-    The expression that has no children.
+    The expression whose child was to be replaced.
     """
 
     old_child: SymbolicExpression
