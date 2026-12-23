@@ -196,7 +196,7 @@ def test_worlds_only_garbage_still_holds_are_let_through(
     with GarbageCollectionPause():
         for _ in range(limit + 1):
             in_a_cycle = LeakableObject()
-            in_a_cycle.itself = in_a_cycle
+            in_a_cycle.linked_object = in_a_cycle
         del in_a_cycle
 
         living_worlds.enforce_limit(
@@ -209,9 +209,13 @@ def test_worlds_only_garbage_still_holds_are_let_through(
 def test_garbage_is_not_collected_for_a_module_within_the_limit(
     living_worlds: LivingWorlds, stand_in_test_names: StandInTestNames
 ):
+    """
+    A module that is within the limit before a collection is within it afterwards, so
+    the collection is left out.
+    """
     with GarbageCollectionPause():
         in_a_cycle = LeakableObject()
-        in_a_cycle.itself = in_a_cycle
+        in_a_cycle.linked_object = in_a_cycle
         reference = weakref.ref(in_a_cycle)
         del in_a_cycle
 
