@@ -552,6 +552,10 @@ def test_distinct_selected_attributes_give_each_row_once(session, database):
             ),
             id="aggregation_stated_twice",
         ),
+        pytest.param(
+            lambda body: a(set_of(max(body.size)).distinct(max(body.size))),
+            id="aggregation_of_everything",
+        ),
     ],
 )
 def test_results_distinct_by_what_determines_the_rest_agree_with_python(

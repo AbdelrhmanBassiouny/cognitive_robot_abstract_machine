@@ -970,29 +970,35 @@ class EQLTranslator:
     ) -> bool:
         """
         :return: Whether two results of the query that agree in every determining value
-            agree in every one of the values: an object determines its attributes, and
-            what the results are grouped by determines the whole result.
+            agree in every one of the values: an object determines its attributes, what
+            the results are grouped by determines the whole result, and aggregations
+            without a grouping have a single result.
         """
         determining_ids = {value._id_ for value in determining_values}
         grouping = self.eql_query._grouped_by_builder_
+        if grouping is None and any(
+            isinstance(value, Aggregator)
+            for value in self.eql_query._selected_variables_
+        ):
+            return True
         decides_the_group = grouping is not None and all(
-            self._is_one_of_or_attribute_of_one(value=value, ids=determining_ids)
+            self._is_reached_from_any(value=value, expression_ids=determining_ids)
             for value in grouping.variables_to_group_by
         )
         return decides_the_group or all(
-            self._is_one_of_or_attribute_of_one(value=value, ids=determining_ids)
+            self._is_reached_from_any(value=value, expression_ids=determining_ids)
             for value in values
         )
 
     @staticmethod
-    def _is_one_of_or_attribute_of_one(
-        *, value: SymbolicExpression, ids: set[uuid.UUID]
+    def _is_reached_from_any(
+        *, value: SymbolicExpression, expression_ids: set[uuid.UUID]
     ) -> bool:
         """
         :return: Whether the value is one of the identified expressions, or an attribute
             reached from one of them.
         """
-        while value._id_ not in ids:
+        while value._id_ not in expression_ids:
             if not isinstance(value, Attribute):
                 return False
             value = value._child_

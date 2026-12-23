@@ -314,8 +314,8 @@ class EQLTranslationError(DataclassException):
 @dataclass(kw_only=True)
 class UnsupportedDistinctnessError(EQLTranslationError, TypeError):
     """
-    Raised when a query keeps one result for each value of something that does not
-    determine the rest of what it selects, while SQL compares the selected rows.
+    Raised when a query keeps one result for each value of something, and comparing
+    every value it selects, as SQL does, could keep other results.
     """
 
     query: Query
@@ -326,7 +326,8 @@ class UnsupportedDistinctnessError(EQLTranslationError, TypeError):
     def error_message(self) -> str:
         return (
             f"The results of {self.query} are distinct by {self.query._distinct_on}, "
-            f"which does not decide the rest of what it selects."
+            f"but SQL compares every value the query selects, which can keep other "
+            f"results."
         )
 
     def suggest_correction(self) -> str:
@@ -334,6 +335,6 @@ class UnsupportedDistinctnessError(EQLTranslationError, TypeError):
         :return: How to get the distinct results otherwise.
         """
         return (
-            "Select what the results are distinct by, or load the objects and evaluate "
-            "the query on them in Python."
+            "Call distinct() without arguments to compare every selected value, or load "
+            "the objects and evaluate the query on them in Python."
         )
