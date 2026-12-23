@@ -201,20 +201,32 @@ def create_deserializer() -> casadi.StringDeserializer:
 @pytest.mark.parametrize(
     "create_node_holder",
     [
-        lambda: sm.Scalar(2.5),
+        lambda: sm.Scalar(2.5).casadi_sx,
         create_function,
-        lambda: create_function().buffer(),
+        lambda: create_function().buffer()[0],
         lambda: create_function()(casadi.MX.sym("y")),
         create_deserializer,
     ],
     ids=["expression", "function", "buffer", "function call", "deserializer"],
 )
-def test_giving_up_a_node_holder_waits_for_the_casadi_lock(create_node_holder):
+def test_giving_up_a_node_holder_leaves_its_deletion_to_the_next_casadi_call(
+    create_node_holder,
+):
     """
-    Whatever holds expression nodes may free them when it is given up.
+    Whatever holds expression nodes frees them when it is deleted, which must neither
+    happen while another thread is inside CasADi nor wait for that thread.
     """
     node_holders = [create_node_holder()]
-    assert waits_for_the_casadi_lock(operation=node_holders.clear)
+    native_object = vars(node_holders[0])["this"]
+    reference_count = sys.getrefcount(native_object)
+    with sm.CasadiLock():
+        thread = threading.Thread(target=node_holders.clear, daemon=True)
+        thread.start()
+        thread.join(timeout=5)
+        assert node_holders == []
+        assert sys.getrefcount(native_object) == reference_count
+    casadi.SX(1)
+    assert sys.getrefcount(native_object) == reference_count - 1
 
 
 def test_calling_a_compiled_function_does_not_wait_for_the_casadi_lock():
@@ -226,15 +238,15 @@ def test_calling_a_compiled_function_does_not_wait_for_the_casadi_lock():
     assert not waits_for_the_casadi_lock(operation=lambda: function(np.array([1.0])))
 
 
-def test_methods_that_bypass_the_casadi_lock_are_an_error(monkeypatch):
+def test_casadi_without_a_class_to_guard_is_an_error(monkeypatch):
     """
-    A CasADi that binds its methods to native code directly is refused.
+    A CasADi that marks the classes owning native objects differently is refused.
     """
-    native_method = casadi._casadi.SX_binary.__wrapped__
-    monkeypatch.setattr(casadi.SX, "binary", staticmethod(native_method))
-    with pytest.raises(CasadiBypassesLockError) as error:
-        sm.CasadiLock.check_for_unguarded_methods()
-    assert error.value.unguarded_methods == ["SX.binary"]
+    for member in vars(casadi.casadi).values():
+        if isinstance(member, type) and "__swig_destroy__" in vars(member):
+            monkeypatch.delattr(member, "__swig_destroy__")
+    with pytest.raises(CasadiBypassesLockError):
+        sm.CasadiLock.guard_casadi()
 
 
 def test_process_exits_while_a_daemon_thread_holds_the_casadi_lock():

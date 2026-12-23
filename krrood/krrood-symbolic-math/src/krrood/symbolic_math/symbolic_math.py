@@ -84,6 +84,12 @@ class CasadiLock:
     is already inside CasADi.
     """
 
+    _abandoned_objects: ClassVar[list[Any]] = []
+    """
+    The native objects that nothing refers to any more, until a thread that holds the
+    lock deletes them.
+    """
+
     def __enter__(self) -> CasadiLock:
         """
         Waits until no other thread is inside CasADi.
@@ -105,15 +111,22 @@ class CasadiLock:
     @classmethod
     def guard_casadi(cls) -> None:
         """
-        Makes every call into CasADi, and the deletion of every CasADi object, take this
-        lock.
+        Makes every call into CasADi take this lock, and every CasADi object be deleted
+        by a thread that holds it.
 
         Exempt are the calls that touch no expression node and have to be fast: reading
         a shape, and binding and evaluating a compiled function through its buffer.
 
-        :raises CasadiBypassesLockError: if the methods of CasADi's classes cannot be
+        :raises CasadiBypassesLockError: if CasADi has no classes whose deletion could be
             guarded.
         """
+        casadi_classes = [
+            member
+            for member in vars(ca.casadi).values()
+            if isinstance(member, type) and "__swig_destroy__" in vars(member)
+        ]
+        if not casadi_classes:
+            raise CasadiBypassesLockError(casadi_version=ca.__version__)
         native_functions = vars(ca._casadi)
         exempt_functions = {
             ca._casadi._function_buffer_eval,
@@ -131,9 +144,9 @@ class CasadiLock:
                 if callable(function) and function not in exempt_functions
             }
         )
-        for casadi_class in cls._casadi_classes():
-            casadi_class.__del__ = cls._guard_deletion()
-        cls.check_for_unguarded_methods()
+        delete_native_object = cls._guard_deletion()
+        for casadi_class in casadi_classes:
+            casadi_class.__del__ = delete_native_object
         if sys.platform != "win32":
             os.register_at_fork(
                 before=cls._lock.acquire,
@@ -142,44 +155,13 @@ class CasadiLock:
             )
 
     @classmethod
-    def check_for_unguarded_methods(cls) -> None:
-        """
-        Makes sure that the methods of CasADi's classes take this lock.
-
-        :raises CasadiBypassesLockError: if a method is a function of CasADi's native
-            module itself instead of Python code that calls it.
-        """
-        unguarded_methods = [
-            f"{casadi_class.__name__}.{name}"
-            for casadi_class in cls._casadi_classes()
-            for name, method in inspect.getmembers(casadi_class, inspect.isbuiltin)
-            if method.__self__ is ca._casadi
-            and method is not casadi_class.__swig_destroy__
-        ]
-        if unguarded_methods:
-            raise CasadiBypassesLockError(
-                casadi_version=ca.__version__, unguarded_methods=unguarded_methods
-            )
-
-    @classmethod
-    def _casadi_classes(cls) -> list[type]:
-        """
-        :return: The classes whose instances own a native CasADi object, and with it
-            possibly expression nodes.
-        """
-        return [
-            member
-            for member in vars(ca.casadi).values()
-            if isinstance(member, type) and "__swig_destroy__" in vars(member)
-        ]
-
-    @classmethod
     def _guard_call(cls, *, call: Callable[..., Any]) -> Callable[..., Any]:
         """
         :param call: A function of CasADi's native module.
         :return: The same function, holding this lock while it runs.
         """
         lock = cls._lock
+        abandoned_objects = cls._abandoned_objects
 
         @wraps(call)
         def guarded_call(*arguments: Any) -> Any:
@@ -187,6 +169,8 @@ class CasadiLock:
             Calls the native function while holding the lock.
             """
             with lock:
+                if abandoned_objects:
+                    abandoned_objects.clear()
                 return call(*arguments)
 
         return guarded_call
@@ -194,22 +178,23 @@ class CasadiLock:
     @classmethod
     def _guard_deletion(cls) -> Callable[[Any], None]:
         """
-        :return: A finalizer that deletes the native object behind a CasADi object while
-            holding this lock.
+        :return: A finalizer that never waits: if another thread holds this lock, it
+            leaves the native object to the next call into CasADi.
         """
         lock = cls._lock
-        # The interpreter clears module globals before it deletes its last objects.
-        is_finalizing = sys.is_finalizing
+        abandoned_objects = cls._abandoned_objects
 
         def delete_native_object(casadi_object: Any) -> None:
             """
-            Deletes the native object, except while the interpreter shuts down.
+            Deletes the native object now or, while another thread is inside CasADi,
+            later.
             """
-            # A daemon thread may have died holding the lock.
-            if is_finalizing():
-                return
-            with lock:
-                vars(casadi_object).pop("this", None)
+            abandoned_objects.append(vars(casadi_object).pop("this", None))
+            if lock.acquire(blocking=False):
+                try:
+                    abandoned_objects.clear()
+                finally:
+                    lock.release()
 
         return delete_native_object
 

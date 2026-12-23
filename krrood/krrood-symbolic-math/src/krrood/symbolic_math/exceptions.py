@@ -305,9 +305,8 @@ class SymbolicMathExpressionAlreadyRegisteredError(FloatVariableDataError):
 @dataclass(kw_only=True)
 class CasadiBypassesLockError(DataclassException):
     """
-    Raised when the installed CasADi binds its classes to native code in a way that
-    :class:`~krrood.symbolic_math.symbolic_math.CasadiLock` cannot guard, so that
-    threads could crash the process.
+    Raised when :class:`~krrood.symbolic_math.symbolic_math.CasadiLock` cannot guard the
+    deletion of CasADi's objects, so that threads could crash the process.
     """
 
     casadi_version: str
@@ -315,16 +314,11 @@ class CasadiBypassesLockError(DataclassException):
     The installed version of CasADi.
     """
 
-    unguarded_methods: list[str]
-    """
-    The qualified names of the methods that do not take the lock.
-    """
-
     def error_message(self) -> str:
         return (
-            f"CasADi {self.casadi_version} has methods that do not take the CasADi lock, "
-            f"{self.unguarded_methods[0]} being one of {len(self.unguarded_methods)}."
+            f"CasADi {self.casadi_version} has no class that owns a native object in the "
+            f"way the CasADi lock knows, so its objects would be deleted without the lock."
         )
 
     def suggest_correction(self) -> str:
-        return "Install CasADi 3.7.2, whose methods all take the lock."
+        return "Install CasADi 3.7.2, whose objects the lock can guard."
