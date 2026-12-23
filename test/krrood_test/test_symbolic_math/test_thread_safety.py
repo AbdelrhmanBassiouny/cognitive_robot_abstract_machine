@@ -17,10 +17,13 @@ import sys
 import threading
 from pathlib import Path
 
+import casadi
 import numpy as np
 import pytest
+from typing_extensions import Any, Callable
 
 import krrood.symbolic_math.symbolic_math as sm
+from krrood.symbolic_math.exceptions import CasadiBypassesLockError
 
 # %% safe patterns: independent state per thread, shared read-only graph nodes
 
@@ -150,24 +153,88 @@ def test_threads_sharing_only_constants_do_not_crash():
     assert (result.returncode, result.stderr) == (0, "")
 
 
-@pytest.mark.parametrize("operation", [lambda _: sm.Scalar(1.5), list.clear])
-def test_expressions_are_built_and_given_up_under_the_casadi_lock(operation):
+def waits_for_the_casadi_lock(*, operation: Callable[[], Any]) -> bool:
     """
-    Building an expression and giving up its last use both wait for the thread that
-    holds the CasADi lock.
+    :param operation: Run in another thread while this one holds the CasADi lock.
+    :return: Whether the operation finished only after the lock was released.
     """
-    expressions = [sm.Scalar(2.5)]
     finished = threading.Event()
 
     def operate() -> None:
-        operation(expressions)
+        operation()
         finished.set()
 
     thread = threading.Thread(target=operate, daemon=True)
     with sm.CasadiLock():
         thread.start()
-        assert not finished.wait(timeout=0.2)
+        is_blocked = not finished.wait(timeout=0.2)
     assert finished.wait(timeout=5)
+    return is_blocked
+
+
+def test_building_an_expression_waits_for_the_casadi_lock():
+    """
+    Building an expression looks up the nodes of its constants.
+    """
+    assert waits_for_the_casadi_lock(operation=lambda: sm.Scalar(1.5))
+
+
+def create_function() -> casadi.Function:
+    """
+    :return: A function whose expression uses a constant that nothing else uses.
+    """
+    variable = casadi.SX.sym("x")
+    return casadi.Function("f", [variable], [variable * 2.5])
+
+
+def create_deserializer() -> casadi.StringDeserializer:
+    """
+    :return: A deserializer that remembers the nodes of the expression it has read.
+    """
+    serializer = casadi.StringSerializer()
+    serializer.pack(casadi.SX.sym("x") * 2.5)
+    deserializer = casadi.StringDeserializer(serializer.encode())
+    deserializer.unpack()
+    return deserializer
+
+
+@pytest.mark.parametrize(
+    "create_node_holder",
+    [
+        lambda: sm.Scalar(2.5),
+        create_function,
+        lambda: create_function().buffer(),
+        lambda: create_function()(casadi.MX.sym("y")),
+        create_deserializer,
+    ],
+    ids=["expression", "function", "buffer", "function call", "deserializer"],
+)
+def test_giving_up_a_node_holder_waits_for_the_casadi_lock(create_node_holder):
+    """
+    Whatever holds expression nodes may free them when it is given up.
+    """
+    node_holders = [create_node_holder()]
+    assert waits_for_the_casadi_lock(operation=node_holders.clear)
+
+
+def test_calling_a_compiled_function_does_not_wait_for_the_casadi_lock():
+    """
+    A control loop calls its compiled functions while other threads build expressions.
+    """
+    variable = sm.FloatVariable(name="x")
+    function = (variable * 2.5).compile()
+    assert not waits_for_the_casadi_lock(operation=lambda: function(np.array([1.0])))
+
+
+def test_methods_that_bypass_the_casadi_lock_are_an_error(monkeypatch):
+    """
+    A CasADi that binds its methods to native code directly is refused.
+    """
+    native_method = casadi._casadi.SX_binary.__wrapped__
+    monkeypatch.setattr(casadi.SX, "binary", staticmethod(native_method))
+    with pytest.raises(CasadiBypassesLockError) as error:
+        sm.CasadiLock.check_for_unguarded_methods()
+    assert error.value.unguarded_methods == ["SX.binary"]
 
 
 def test_process_exits_while_a_daemon_thread_holds_the_casadi_lock():
