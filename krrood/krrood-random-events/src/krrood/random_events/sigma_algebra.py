@@ -105,16 +105,6 @@ class AbstractSimpleSet(CPPWrapper, SubclassJSONSerializer, ABC):
             for cpp_simple_set in self.cpp_object.difference_with(other.cpp_object)
         )
 
-    def _result_combined_with(
-        self, *, other: Self, cpp_object: rl.AbstractSimpleSet
-    ) -> Self:
-        """
-        :param other: The set this set was combined with.
-        :param cpp_object: The C++ result of combining both sets.
-        :return: The set that wraps the result.
-        """
-        return self._from_cpp(cpp_object=cpp_object)
-
     def to_string(self):
         """
         :return: A string representation of this set.
@@ -213,16 +203,6 @@ class AbstractCompositeSet(CPPWrapper, SubclassJSONSerializer, ABC):
         return self._result_combined_with(
             other=other, cpp_object=self.cpp_object.union_with(other.cpp_object)
         )
-
-    def _result_combined_with(
-        self, *, other: Self, cpp_object: rl.AbstractCompositeSet
-    ) -> Self:
-        """
-        :param other: The set this set was combined with.
-        :param cpp_object: The C++ result of combining both sets.
-        :return: The set that wraps the result.
-        """
-        return self._from_cpp(cpp_object=cpp_object)
 
     def __or__(self, other: Self) -> Self:
         return self.union_with(other=other)

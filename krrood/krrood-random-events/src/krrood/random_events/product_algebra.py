@@ -99,6 +99,14 @@ class SimpleEvent(AbstractSimpleSet, VariableMap):
         instance._update_cpp_object()
         return instance
 
+    @classmethod
+    def unconstrained(cls, *, variables: Iterable[Variable]) -> Self:
+        """
+        :param variables: The variables of the event.
+        :return: The event that leaves each variable on its domain.
+        """
+        return cls.from_data({variable: variable.domain for variable in variables})
+
     def _update_cpp_object(self):
         self.cpp_object = rl.SimpleEvent(
             {variable.cpp_object: value.cpp_object for variable, value in self.items()}
@@ -130,12 +138,14 @@ class SimpleEvent(AbstractSimpleSet, VariableMap):
         self, *, other: Self, cpp_object: rl.SimpleEvent
     ) -> SimpleEvent:
         """
-        Like :meth:`AbstractSimpleSet._result_combined_with`, but the result has the
-        variables of both events.
+        Like :meth:`CPPWrapper._result_combined_with`, but the result has every variable
+        of either event that the C++ result constrains.
         """
         if self.keys() == other.keys():
             return self._from_cpp(cpp_object=cpp_object)
-        return (self | other)._from_cpp(cpp_object=cpp_object)
+        return SimpleEvent.unconstrained(
+            variables=self.variables | other.variables
+        )._from_cpp(cpp_object=cpp_object)
 
     def as_composite_set(self) -> Event:
         return Event.from_simple_sets(self)
@@ -369,9 +379,8 @@ class Event(AbstractCompositeSet):
         return instance
 
     def _from_cpp(self, *, cpp_object: rl.Event) -> Event:
-        # O(1) fast path: reuse the existing simple_set_example and variable cache.
-        # Correct for all operations that preserve the variable set (make_disjoint,
-        # simplify, difference_with, complement, intersection_with).
+        # Reuses the example and the variables of this event, so it is correct for every
+        # operation that keeps the variables, such as make_disjoint and simplify.
         instance = Event.__new__(Event)
         instance.cpp_object = cpp_object
         instance.simple_set_example = self.simple_set_example
@@ -472,14 +481,16 @@ class Event(AbstractCompositeSet):
 
     def _result_combined_with(self, *, other: Self, cpp_object: rl.Event) -> Event:
         """
-        Like :meth:`AbstractCompositeSet._result_combined_with`, but the result has the
-        variables of both events.
+        Like :meth:`CPPWrapper._result_combined_with`, but the result has the variables
+        of both events.
         """
         result = self._from_cpp(cpp_object=cpp_object)
         if self.variables == other.variables:
             return result
-        result.simple_set_example = self.simple_set_example | other.simple_set_example
         result._variables = self.variables | other.variables
+        result.simple_set_example = SimpleEvent.unconstrained(
+            variables=result._variables
+        )
         return result.fill_missing_variables_pure()
 
     def complement(self) -> Event:
@@ -490,9 +501,7 @@ class Event(AbstractCompositeSet):
         """
         if not self.is_empty():
             return super().complement()
-        return SimpleEvent.from_data(
-            {variable: variable.domain for variable in self.variables}
-        ).as_composite_set()
+        return SimpleEvent.unconstrained(variables=self.variables).as_composite_set()
 
     def marginal(self, *, variables: VariableSet) -> Event:
         """
@@ -573,7 +582,9 @@ class Event(AbstractCompositeSet):
         :param simple_set: The simple set to add
         """
         super().add_simple_set(simple_set=simple_set)
-        self.simple_set_example = self.simple_set_example | simple_set
+        self.simple_set_example = SimpleEvent.unconstrained(
+            variables=self.variables | simple_set.variables
+        )
         self.fill_missing_variables(variables=simple_set.variables)
 
     def to_json(self) -> dict[str, Any]:

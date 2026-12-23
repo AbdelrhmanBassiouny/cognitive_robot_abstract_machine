@@ -638,6 +638,59 @@ def test_union_with_an_event_without_simple_sets_is_the_other_event(unit_interva
     )
 
 
+@pytest.fixture
+def letter() -> Symbolic:
+    """
+    A symbolic variable over two letters.
+    """
+    return Symbolic(name="letter", domain=Set.from_iterable(iterable=["a", "b"]))
+
+
+@pytest.fixture
+def letter_a(letter) -> Event:
+    """
+    The event that the letter is an a.
+    """
+    return SimpleEvent.from_data({letter: "a"}).as_composite_set()
+
+
+@pytest.fixture
+def no_letter(letter, x) -> Event:
+    """
+    An event over the letter and x that allows no letter.
+    """
+    return SimpleEvent.from_data({letter: (), x: closed(0, 1)}).as_composite_set()
+
+
+@pytest.mark.parametrize("combination", [Event.union_with, Event.difference_with])
+def test_combining_with_an_event_that_allows_no_element_keeps_the_elements(
+    combination, letter_a, no_letter, letter, x
+):
+    combined = combination(letter_a, other=no_letter)
+
+    assert assignments_per_simple_set(combined) == [
+        {letter: letter.make_value(value="a"), x: x.domain}
+    ]
+
+
+def test_difference_of_simple_events_keeps_the_elements(letter_a, no_letter, letter):
+    [first], [second] = letter_a.simple_sets, no_letter.simple_sets
+
+    [difference] = first.difference_with(other=second)
+
+    assert dict(difference.items()) == {letter: letter.make_value(value="a")}
+
+
+def test_adding_a_simple_event_that_allows_no_element_keeps_the_elements(
+    letter_a, letter
+):
+    letter_a.add_simple_set(simple_set=SimpleEvent.from_data({letter: ()}))
+
+    assert {letter: letter.make_value(value="a")} in assignments_per_simple_set(
+        letter_a
+    )
+
+
 # %% complement of an impossible event
 
 
