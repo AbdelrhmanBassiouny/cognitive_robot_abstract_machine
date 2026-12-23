@@ -1656,8 +1656,10 @@ class ProbabilisticCircuit(GroundableCircuit[Unit], SubclassJSONSerializer):
 
         # clean the circuit up
         self.remove_unreachable_nodes(root=root)
-        self.simplify()
+        # the weight of a nested sum already holds the probability its own weights add up
+        # to, which simplifying would count twice
         self.normalize()
+        self.simplify()
 
         return LogTruncation(
             distribution=self, log_probability=root.result_of_current_query
@@ -1829,9 +1831,10 @@ class ProbabilisticCircuit(GroundableCircuit[Unit], SubclassJSONSerializer):
             return LogConditioning.impossible()
         # read before marginalizing, which may simplify the root away
         log_probability = root.result_of_current_query
+        # as in a truncation, simplifying is only right for normalized sums
+        self.normalize()
 
         if preserve_structure:
-            self.normalize()
             return LogConditioning(distribution=self, log_likelihood=log_probability)
 
         # simplify dirac parts
@@ -1854,7 +1857,6 @@ class ProbabilisticCircuit(GroundableCircuit[Unit], SubclassJSONSerializer):
         new_root.result_of_current_query = log_probability
 
         self.simplify()
-        self.normalize()
 
         return LogConditioning(distribution=self, log_likelihood=log_probability)
 

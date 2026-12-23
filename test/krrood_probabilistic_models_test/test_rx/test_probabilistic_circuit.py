@@ -34,7 +34,11 @@ from krrood.probabilistic_models.probabilistic_circuit.rx.probabilistic_circuit 
 )
 from krrood.probabilistic_models.utils import MissingDict
 
-from ..circuit_building import mixture_of_products_of_mixtures, uniform_leaf
+from ..circuit_building import (
+    mixture_of_intervals,
+    mixture_of_products_of_mixtures,
+    uniform_leaf,
+)
 
 
 class Letter(IntEnum):
@@ -276,6 +280,67 @@ def test_probability_of_a_point_that_only_one_component_supports(
             events=np.array([[1.5]])
         )[0]
     )
+
+
+# %% truncation and conditioning of nested mixtures
+
+
+@pytest.fixture
+def mixture_with_a_nested_mixture(x) -> ProbabilisticCircuit:
+    """
+    An equal mixture of [6, 7] and of a nested mixture of [0, 1], [2, 3] and [4, 5] with
+    the weights 0.25, 0.25 and 0.5.
+    """
+    circuit = ProbabilisticCircuit()
+    root = SumUnit(probabilistic_circuit=circuit)
+    root.add_subcircuit(
+        subcircuit=uniform_leaf(x, 6, 7, circuit), log_weight=np.log(0.5)
+    )
+    nested = mixture_of_intervals(circuit, x, [(0.25, 0, 1), (0.25, 2, 3), (0.5, 4, 5)])
+    root.add_subcircuit(subcircuit=nested, log_weight=np.log(0.5))
+    return circuit
+
+
+def test_truncation_that_cuts_a_nested_mixture_keeps_the_proportions(
+    mixture_with_a_nested_mixture, x
+):
+    """
+    The event has a probability of 0.75 and removes one component of the nested mixture.
+    """
+    event = SimpleEvent.from_data({x: closed(0, 3) | closed(6, 7)}).as_composite_set()
+
+    truncation = mixture_with_a_nested_mixture.truncated(event=event)
+
+    assert truncation.probability == pytest.approx(0.75)
+    for lower, upper, probability in [(0, 1, 0.125), (2, 3, 0.125), (6, 7, 0.5)]:
+        part = SimpleEvent.from_data({x: closed(lower, upper)}).as_composite_set()
+        assert truncation.distribution.probability(event=part) == pytest.approx(
+            probability / 0.75
+        )
+
+
+def test_conditioning_that_reweighs_a_nested_mixture_keeps_the_proportions(x, y):
+    """
+    The point has the density 1 in two of the products and 0.25 in the third.
+    """
+    circuit = ProbabilisticCircuit()
+    root = SumUnit(probabilistic_circuit=circuit)
+    nested = SumUnit(probabilistic_circuit=circuit)
+    for index, (mixture, upper) in enumerate([(root, 1), (nested, 1), (nested, 4)]):
+        product = ProductUnit(probabilistic_circuit=circuit)
+        product.add_subcircuit(subcircuit=uniform_leaf(x, 0, upper, circuit))
+        product.add_subcircuit(subcircuit=uniform_leaf(y, index, index + 1, circuit))
+        mixture.add_subcircuit(subcircuit=product, log_weight=np.log(0.5))
+    root.add_subcircuit(subcircuit=nested, log_weight=np.log(0.5))
+
+    conditioning = circuit.conditional(point={x: 0.5})
+
+    assert conditioning.likelihood == pytest.approx(0.8125)
+    for index, density in enumerate([0.5, 0.25, 0.0625]):
+        part = SimpleEvent.from_data({y: closed(index, index + 1)}).as_composite_set()
+        assert conditioning.distribution.probability(event=part) == pytest.approx(
+            density / 0.8125
+        )
 
 
 # %% expectation of a subset of variables
