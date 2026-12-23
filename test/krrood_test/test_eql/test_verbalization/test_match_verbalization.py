@@ -21,8 +21,8 @@ import pytest
 from krrood.entity_query_language.factories import (
     a,
     an,
+    contains,
     in_,
-    not_,
     variable,
 )
 from krrood.entity_query_language.verbalization.pipeline import (
@@ -32,9 +32,6 @@ from krrood.entity_query_language.verbalization.pipeline import (
 from krrood.entity_query_language.backends import QueryBackend
 from krrood.entity_query_language.verbalization.grammar_metadata import GrammarMetadata
 from krrood.parametrization.probabilistic_backend import ProbabilisticBackend
-from krrood.entity_query_language.verbalization.microplanning.coordination import (
-    MAX_SET_MEMBERS,
-)
 from krrood.entity_query_language.verbalization.rendering.formatter import (
     PlainFormatter,
 )
@@ -367,137 +364,76 @@ def test_concrete_object_uses_declared_identifying_attributes():
 
 @dataclass(kw_only=True, eq=False)
 class _Shelf:
-    items: list
-    slot: object = None
+    items: object = None
     size: int = 0
 
 
-def _named_things(count: int) -> list[_NamedThing]:
-    """
-    :return: *count* objects, each named after its position.
-    """
-    return [_NamedThing(name=str(index), payload=object()) for index in range(count)]
+@dataclass(kw_only=True, eq=False)
+class _Ornament:
+    name: str
 
 
-@pytest.mark.parametrize("collection_type", [list, tuple])
-def test_collection_of_objects_names_each_object(collection_type: type):
-    """
-    The objects in a collection read as they do on their own, joined with *"and"*.
-    """
-    text = verbalize_expression(
-        a(_Shelf)(items=collection_type(_named_things(count=2)))
-    )
-    assert text == (
-        "Generate a _Shelf given that its items are a specific _NamedThing with name '0' "
-        "and a specific _NamedThing with name '1'"
-    )
+@dataclass(kw_only=True, eq=False)
+class _NamedList(list):
+    name: str
 
 
-def test_set_of_objects_names_its_object():
-    """
-    An object in a set reads as it does on its own.
-    """
-    text = verbalize_expression(a(_Shelf)(items={_Shelf(items=[])}))
-    assert text == "Generate a _Shelf given that its items are a specific _Shelf"
+_LAMP = _Ornament(name="lamp")
+_VASE = _Ornament(name="vase")
+_LAMP_TEXT = "a specific _Ornament with name 'lamp'"
+_VASE_TEXT = "a specific _Ornament with name 'vase'"
 
 
-def test_collection_of_mixed_values_names_each_value():
-    """
-    Each member reads as a value of its kind does on its own.
-    """
-    [thing] = _named_things(count=1)
-    text = verbalize_expression(a(_Shelf)(items=[1, _Color.RED, thing, Position]))
-    assert text == (
-        "Generate a _Shelf given that its items are 1, RED, "
-        "a specific _NamedThing with name '0', and Position"
-    )
-
-
-@pytest.mark.parametrize("items", [[], [1, 2], ["x"]])
-def test_collection_of_plain_values_keeps_its_python_form(items: list):
-    """
-    Plain values read the same in a list as on their own, so the list stays as written.
-    """
+@pytest.mark.parametrize(
+    "items, expected",
+    [
+        ([_LAMP, _VASE], f"[{_LAMP_TEXT}, {_VASE_TEXT}]"),
+        ((_LAMP, _VASE), f"({_LAMP_TEXT}, {_VASE_TEXT})"),
+        ({_LAMP}, f"{{{_LAMP_TEXT}}}"),
+        (frozenset({_LAMP}), f"{{{_LAMP_TEXT}}}"),
+        ([_LAMP], f"[{_LAMP_TEXT}]"),
+        ([[_LAMP], _VASE], f"[[{_LAMP_TEXT}], {_VASE_TEXT}]"),
+        ([1, "x", None, [2, 3], _LAMP], f"[1, 'x', None, [2, 3], {_LAMP_TEXT}]"),
+        ([_Color.RED, Position], "[RED, Position]"),
+        ([[Position], _LAMP], f"[[Position], {_LAMP_TEXT}]"),
+    ],
+)
+def test_collection_names_its_members_as_they_are_named_alone(items, expected):
     text = verbalize_expression(a(_Shelf)(items=items))
-    assert text == f"Generate a _Shelf given that its items are {items}"
+    assert text == f"Generate a _Shelf given that its items is {expected}"
 
 
-def test_long_collection_of_objects_reads_as_its_count():
+@pytest.mark.parametrize("items", [[], (), set(), [1, 2], (1,), ["x"], [None]])
+def test_collection_of_plain_values_keeps_its_python_form(items):
+    text = verbalize_expression(a(_Shelf)(items=items))
+    assert text == f"Generate a _Shelf given that its items is {items}"
+
+
+def test_object_that_is_also_a_list_reads_as_an_object():
+    items = _NamedList(name="toys")
+    items.append(_LAMP)
+    text = verbalize_expression(a(_Shelf)(items=items))
+    assert text.endswith("its items is a specific _NamedList with name 'toys'")
+
+
+def test_expression_in_a_list_does_not_read_as_a_concrete_object():
+    shelf = variable(_Shelf, [])
+    text = verbalize_expression(shelf.items == [shelf.size, _LAMP])
+    assert text == f"the items of a _Shelf is [_Shelf.size, {_LAMP_TEXT}]"
+
+
+def test_collection_of_objects_as_an_operand_of_a_membership():
     """
-    A collection with too many objects to list says how many there are.
-    """
-    text = verbalize_expression(
-        a(_Shelf)(items=_named_things(count=MAX_SET_MEMBERS + 1))
-    )
-    assert text == "Generate a _Shelf given that its items are seven _NamedThings"
-
-
-def test_long_collection_of_mixed_values_reads_as_its_count():
-    """
-    Members of several types are counted as values.
-    """
-    text = verbalize_expression(
-        a(_Shelf)(items=[*_named_things(count=MAX_SET_MEMBERS), 1])
-    )
-    assert text == "Generate a _Shelf given that its items are seven values"
-
-
-def test_nested_collection_of_objects_reads_as_its_count():
-    """
-    The members of a nested collection do not run together with those around it.
-    """
-    [first, second, third] = _named_things(count=3)
-    text = verbalize_expression(a(_Shelf)(items=[[first, second], third]))
-    assert text == (
-        "Generate a _Shelf given that its items are two _NamedThings "
-        "and a specific _NamedThing with name '2'"
-    )
-
-
-def test_collection_of_objects_stays_out_of_the_respectively_group():
-    """
-    A collection said by its members is a phrase, so it is said apart from the scalars.
-    """
-    text = verbalize_expression(a(_Shelf)(items=_named_things(count=1), slot=2, size=3))
-    assert text == (
-        "Generate a _Shelf given that the slot and size of the _Shelf are 2 and 3 respectively, "
-        "and its items are a specific _NamedThing with name '0'"
-    )
-
-
-def test_singular_attribute_keeps_a_singular_verb():
-    """
-    The verb agrees with the attribute, not with the number of objects.
-    """
-    text = verbalize_expression(a(_Shelf)(slot=_named_things(count=2)))
-    assert "its slot is a specific" in text
-
-
-def test_membership_in_a_collection_of_objects_reads_as_one_of():
-    """
-    A collection of objects is never the subject of *"contains"*.
-    """
-    membership = in_(variable(_Shelf, []).slot, _named_things(count=2))
-    alternatives = (
-        "one of a specific _NamedThing with name '0' "
-        "or a specific _NamedThing with name '1'"
-    )
-    assert verbalize_expression(membership) == f"the slot of a _Shelf is {alternatives}"
-    assert (
-        verbalize_expression(not_(membership))
-        == f"the slot of a _Shelf is not {alternatives}"
-    )
-
-
-def test_membership_in_a_long_collection_of_objects_counts_them():
-    """
-    Too many objects to list are counted.
+    A list that is a member stays apart from the object in it.
     """
     shelf = variable(_Shelf, [])
-    condition = in_(shelf.slot, _named_things(count=MAX_SET_MEMBERS + 1))
     assert (
-        verbalize_expression(condition)
-        == "the slot of a _Shelf is one of seven _NamedThings"
+        verbalize_expression(in_(shelf.items, [_LAMP, _VASE]))
+        == f"[{_LAMP_TEXT}, {_VASE_TEXT}] contains the items of a _Shelf"
+    )
+    assert (
+        verbalize_expression(contains(shelf.items, [_LAMP]))
+        == f"the items of a _Shelf contains [{_LAMP_TEXT}]"
     )
 
 

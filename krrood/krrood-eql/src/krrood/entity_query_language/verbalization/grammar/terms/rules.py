@@ -7,6 +7,9 @@ from __future__ import annotations
 
 import enum
 import itertools
+from dataclasses import fields, is_dataclass
+
+from typing_extensions import Any
 
 from krrood.entity_query_language.core.variable import (
     ExpressionDomain,
@@ -17,11 +20,20 @@ from krrood.entity_query_language.core.variable import (
 from krrood.entity_query_language.verbalization.fragments.base import (
     VerbalizationFragment,
     NounPhrase,
+    oxford_comma,
+    PhraseFragment,
     RoleFragment,
 )
+from krrood.entity_query_language.verbalization.fragments.roles import SemanticRole
+from krrood.entity_query_language.verbalization.grammar_metadata import GrammarMetadata
 from krrood.entity_query_language.verbalization.fragments.features import (
     Definiteness,
     GrammaticalNumber,
+    Separator,
+)
+from krrood.entity_query_language.verbalization.grammar.conditions.recognition import (
+    is_collection_with_named_members,
+    is_concrete_object_literal,
 )
 from krrood.entity_query_language.verbalization.microplanning.coordination import (
     MAX_SET_MEMBERS,
@@ -31,10 +43,23 @@ from krrood.entity_query_language.verbalization.grammar.framework.phrase_rule im
     PhraseRule,
     RuleContext,
 )
-from krrood.entity_query_language.verbalization.grammar.terms.assembler import (
-    LiteralAssembler,
+from krrood.entity_query_language.verbalization.value_lexicon import type_members
+from krrood.entity_query_language.verbalization.vocabulary.english import (
+    Conjunctions,
+    FallbackNouns,
+    Prepositions,
+    Punctuation,
+    Specificity,
 )
-from krrood.entity_query_language.verbalization.vocabulary.english import FallbackNouns
+
+#: Field names tried, in order, to identify a concrete object whose class marks no field with
+#: :attr:`GrammarMetadata.is_identifying_field` — the first one present names it (*"a specific
+#: Body with name 'door'"*). Conventional identity fields, so the heuristic is deterministic.
+_CONVENTIONAL_ID_FIELDS = ("name", "id", "label", "key", "uuid")
+
+#: Only scalar identifying values are shown — a nested object would re-open the very ``repr`` blow-up
+#: that *"a specific <Type>"* exists to avoid.
+_SCALAR_ID_TYPES = (str, int, float, bool, enum.Enum)
 
 #: The value types whose explicit domain is listed (*"one of 1, 2, or 3"*); an entity / ``Symbol``
 #: type's domain is the inferred population, which must never be listed.
@@ -136,8 +161,8 @@ class VariableRule(PhraseRule):
 class LiteralRule(PhraseRule):
     """
     A literal value (e.g. ``42``, ``"hello"``, ``True``), or *"a specific <Type>"* for a
-    concrete object literal — we mean its identity, and its ``repr`` can be arbitrarily
-    large. A collection of such objects names each of them the same way.
+    concrete object literal, also as a member of a collection — we mean its identity,
+    and its ``repr`` can be arbitrarily large.
 
     >>> verbalize_expression(variable(Robot, []).battery == 42)
     'the battery of a Robot is 42'
@@ -146,13 +171,171 @@ class LiteralRule(PhraseRule):
     construct = Literal
 
     def build(self, *, node: Literal, context: RuleContext) -> VerbalizationFragment:
-        """
-        :return: The value as :class:`LiteralAssembler` words it.
+        """:return: The literal value, or *"a specific <Type>"* for a concrete object literal.
 
-        A tuple is a *value* here: reading it as a membership set (*"one of …"*) is the consuming
-        predicate's call, so ``x == (Robot, Task)`` is not mis-read as membership.
+        A bare class used as a value renders as a linked type reference, and a tuple of classes as a
+        coordinated value (*"Robot and Task"*, each linked). A tuple is a *value* here — reading it
+        as a membership set (*"one of …"*) is the consuming predicate's call (see
+        :meth:`HasTypes._verbalization_fragment_`), not the literal's, so an equality
+        ``x == (Robot, Task)`` is not mis-read as membership.
         """
-        return LiteralAssembler(context=context).assemble(node=node)
+        value = node._value_
+        if is_concrete_object_literal(node):
+            return self._concrete_object(node=node, context=context)
+        if isinstance(value, type):
+            return RoleFragment.for_type(type_=value)
+        class_members = type_members(value)
+        if class_members is not None:
+            return oxford_comma(
+                [RoleFragment.for_type(type_=member) for member in class_members],
+                Conjunctions.AND.as_fragment(),
+            )
+        if is_collection_with_named_members(value=value):
+            return self._collection(members=value, context=context)
+        return RoleFragment.for_literal(value=value)
+
+    def _collection(
+        self,
+        *,
+        members: list | tuple | set | frozenset,
+        context: RuleContext,
+    ) -> VerbalizationFragment:
+        """
+        :param members: The collection.
+        :param context: The per-node context.
+        :return: The members as they read on their own, in the brackets of the collection, which
+            keep a list apart from its only member and from a list around it.
+
+        >>> robots = [Robot(name=name, battery=80, operational=True) for name in ("A", "B")]
+        >>> verbalize_expression(variable(Mission, []).assigned_to == robots)
+        "the Robot to which a Mission is assigned is [a specific Robot with name 'A', a specific Robot with name 'B']"
+        """
+        if isinstance(members, list):
+            opening, closing = (
+                Punctuation.OPEN_SQUARE_BRACKET,
+                Punctuation.CLOSE_SQUARE_BRACKET,
+            )
+        elif isinstance(members, tuple):
+            opening, closing = Punctuation.OPEN_PAREN, Punctuation.CLOSE_PAREN
+        else:
+            opening, closing = Punctuation.OPEN_BRACE, Punctuation.CLOSE_BRACE
+        return PhraseFragment(
+            parts=[
+                opening.as_fragment(),
+                PhraseFragment(
+                    parts=[
+                        self._member(value=member, context=context)
+                        for member in members
+                    ],
+                    separator=Separator.COMMA,
+                ),
+                closing.as_fragment(),
+            ]
+        )
+
+    def _member(self, *, value: Any, context: RuleContext) -> VerbalizationFragment:
+        """
+        :param value: A member of a collection.
+        :param context: The per-node context.
+        :return: The member as it reads on its own, except for ``None``, since *"[nothing]"* would
+            read as an empty list, and for a nested collection, which always keeps its brackets.
+        """
+        if is_collection_with_named_members(value=value):
+            return self._collection(members=value, context=context)
+        if value is None:
+            return RoleFragment(text=repr(value), role=SemanticRole.LITERAL)
+        return self.build(node=Literal(_value_=value), context=context)
+
+    def _concrete_object(
+        self, *, node: Literal, context: RuleContext
+    ) -> VerbalizationFragment:
+        """:return: *"a specific <Type>"* for a concrete object literal — identity, not its (possibly
+        huge) repr — qualified by its identifying field(s) when any are known (*"a specific Body with
+        name 'door'"*). The fields are those marked with :attr:`GrammarMetadata.is_identifying_field`,
+        else the first present :data:`conventional identity field <_CONVENTIONAL_ID_FIELDS>`.
+
+        This method builds the whole *"a specific Robot with name 'R2D2'"* noun phrase — the
+        identity head plus the qualifying detail :meth:`_identifying_fields` supplies:
+
+        >>> robot = variable(Robot, [])
+        >>> verbalize_expression(a(entity(robot).where(robot == Robot(name="R2D2", battery=80, operational=True))))
+        "Find a Robot such that the Robot is a specific Robot with name 'R2D2'"
+        """
+        value = node._value_
+        details = [
+            PhraseFragment(
+                parts=[
+                    RoleFragment.for_attribute(owner=None, attribute_name=name),
+                    RoleFragment.for_literal(value=field_value),
+                ]
+            )
+            for name, field_value in self._identifying_fields(value=value)
+        ]
+        modifiers: list[VerbalizationFragment] = (
+            [
+                Prepositions.WITH.as_fragment(),
+                oxford_comma(details, Conjunctions.AND.as_fragment()),
+            ]
+            if details
+            else []
+        )
+        return NounPhrase(
+            head=RoleFragment.for_variable(label=type(value).__name__, expression=node),
+            definiteness=Definiteness.INDEFINITE,
+            pre_head=Specificity.SPECIFIC.as_fragment(),
+            modifiers=modifiers,
+        )
+
+    @staticmethod
+    def _identifying_fields(*, value: Any) -> list[tuple]:
+        """:return: The ``(name, value)`` pairs that identify *value* for display — the attributes a
+        :class:`HasIdentifyingAttributes` declares, else the first present conventional identity
+        field — keeping only scalar values.
+
+        Its contribution is just the identifying detail: it returns ``[("name", "R2D2")]`` here, which
+        is what becomes the *"with name 'R2D2'"* qualifier (drop it and the phrase is the bare *"a
+        specific Robot"*):
+
+        >>> robot = variable(Robot, [])
+        >>> verbalize_expression(a(entity(robot).where(robot == Robot(name="R2D2", battery=80, operational=True))))
+        "Find a Robot such that the Robot is a specific Robot with name 'R2D2'"
+        """
+        names = LiteralRule._declared_identifying_names(value=value)
+        return [
+            (name, getattr(value, name))
+            for name in names
+            if hasattr(value, name)
+            and isinstance(getattr(value, name), _SCALAR_ID_TYPES)
+        ]
+
+    @staticmethod
+    def _declared_identifying_names(*, value: Any) -> list[str]:
+        """:return: The identifying attribute names for *value* — the dataclass fields its class marks
+        with :attr:`GrammarMetadata.is_identifying_field`, else the first present conventional
+        identity field."""
+        marked = LiteralRule._identifying_attribute_fields(value=value)
+        return (
+            marked
+            or [name for name in _CONVENTIONAL_ID_FIELDS if hasattr(value, name)][:1]
+        )
+
+    @staticmethod
+    def _identifying_attribute_fields(*, value: Any) -> list[str]:
+        """:return: The names of *value*'s dataclass fields marked as identifying attributes, in
+        declaration order (empty when *value* is not a dataclass or marks none)."""
+        if not is_dataclass(value):
+            return []
+        return [
+            data_field.name
+            for data_field in fields(value)
+            if (
+                grammar := GrammarMetadata.of_field(
+                    clazz=value, field_name=data_field.name
+                )
+            )
+            is not None
+            and grammar.is_identifying_field
+        ]
 
 
 class ExternalVariableRule(PhraseRule):

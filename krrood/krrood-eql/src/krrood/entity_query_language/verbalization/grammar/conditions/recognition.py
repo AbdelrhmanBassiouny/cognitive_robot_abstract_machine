@@ -102,10 +102,8 @@ def is_none_literal(expression: SymbolicExpression) -> bool:
 def is_concrete_object_literal(expression: SymbolicExpression) -> bool:
     """
     :param expression: Candidate expression.
-    :return: ``True`` when *expression* is a literal holding a concrete domain-object instance (a
-        dataclass or :class:`Symbol` instance) — rendered by identity (*"a specific Body"*) rather
-        than its (possibly huge) ``repr``. A class object, primitive, ``enum`` member, ``datetime``,
-        or ``None`` is not.
+    :return: ``True`` when *expression* is a literal holding a concrete domain object, see
+        :func:`is_concrete_object`.
 
     >>> robot = variable(Robot, [])
     >>> is_concrete_object_literal((robot == Robot(name="R2D2", battery=80, operational=True)).right)
@@ -113,52 +111,45 @@ def is_concrete_object_literal(expression: SymbolicExpression) -> bool:
     >>> is_concrete_object_literal((robot.battery > 50).right)
     False
     """
-    return isinstance(expression, Literal) and is_concrete_object(expression._value_)
+    return isinstance(expression, Literal) and is_concrete_object(
+        value=expression._value_
+    )
 
 
-def is_concrete_object(value: Any) -> bool:
+def is_concrete_object(*, value: Any) -> bool:
     """
     :param value: Candidate value.
-    :return: Whether *value* is a domain-object instance, which is said by its identity.
+    :return: Whether *value* is a domain-object instance (of a dataclass or a :class:`Symbol`),
+        rendered by identity (*"a specific Body"*) rather than its (possibly huge) ``repr``. A
+        class, an ``enum`` member and an expression of a query are not.
 
-    >>> is_concrete_object(Robot(name="R2D2", battery=80, operational=True))
+    >>> is_concrete_object(value=Robot(name="R2D2", battery=80, operational=True))
     True
-    >>> is_concrete_object(Robot)
+    >>> is_concrete_object(value=variable(Robot, []))
     False
     """
-    if isinstance(value, type):
+    if isinstance(value, (type, SymbolicExpression)):
         return False
     return dataclasses.is_dataclass(value) or isinstance(value, Symbol)
 
 
-def is_builtin_collection(value: Any) -> bool:
+def is_collection_with_named_members(*, value: Any) -> bool:
     """
     :param value: Candidate value.
-    :return: Whether *value* is a list, a tuple or a set.
+    :return: Whether *value* is a list, tuple or set with a member that reads differently on
+        its own (*"a specific Robot"*, *"RED"*) than in the ``repr`` of *value*.
 
-    >>> is_builtin_collection([1, 2])
+    >>> is_collection_with_named_members(value=[Robot(name="R2D2", battery=80, operational=True)])
     True
-    >>> is_builtin_collection("ab")
+    >>> is_collection_with_named_members(value=["R2D2", 80, None])
     False
     """
-    return isinstance(value, (list, tuple, set, frozenset))
-
-
-def is_worded_collection(value: Any) -> bool:
-    """
-    :param value: Candidate value.
-    :return: Whether *value* is a collection said by naming its members, because one of them reads
-        differently on its own (*"a specific Robot"*, *"RED"*) than inside the ``repr`` of *value*.
-
-    >>> is_worded_collection([Robot(name="R2D2", battery=80, operational=True)])
-    True
-    >>> is_worded_collection(["R2D2", 80])
-    False
-    """
-    return is_builtin_collection(value) and any(
-        is_concrete_object(member)
-        or is_worded_collection(member)
-        or value_phrase(member) != repr(member)
+    if type(value) not in (list, tuple, set, frozenset):
+        return False
+    return any(
+        is_concrete_object(value=member)
+        or is_collection_with_named_members(value=member)
+        or (member is not None and value_phrase(member) != repr(member))
         for member in value
     )
 
@@ -168,8 +159,8 @@ def is_atomic_value(expression: SymbolicExpression) -> bool:
     :param expression: Candidate value expression (a comparator right side / assignment value).
     :return: ``True`` when the value renders as a single short token — a plain scalar / ``enum`` /
         type-object literal — so it may sit in a *"… are X, Y, and Z respectively"* coordination.
-        A concrete-object literal (*"a specific Body"*), a collection said by naming its members, a
-        domain-listing variable (*"one of …"*), a sub-query, or a range each renders as a phrase and is *not* atomic, so it is said on its own.
+        A concrete-object literal (*"a specific Body"*), a domain-listing variable (*"one of …"*), a
+        sub-query, or a range each renders as a phrase and is *not* atomic, so it is said on its own.
 
     >>> is_atomic_value((variable(Robot, []).battery > 50).right)
     True
@@ -180,10 +171,7 @@ def is_atomic_value(expression: SymbolicExpression) -> bool:
         return False
     if expression._value_ is None:
         return False
-    return not (
-        is_concrete_object_literal(expression)
-        or is_worded_collection(expression._value_)
-    )
+    return not is_concrete_object_literal(expression)
 
 
 def references(expression: SymbolicExpression, subject_variable: Variable) -> bool:

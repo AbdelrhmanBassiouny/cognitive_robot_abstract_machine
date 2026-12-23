@@ -25,10 +25,7 @@ from krrood.entity_query_language.core.base_expressions import SymbolicExpressio
 from krrood.entity_query_language.core.expression_structure import is_temporal
 from krrood.entity_query_language.core.mapped_variable import Attribute
 from krrood.entity_query_language.core.variable import Literal, Variable
-from krrood.entity_query_language.operators.comparator import (
-    Comparator,
-    not_contains,
-)
+from krrood.entity_query_language.operators.comparator import Comparator
 from krrood.entity_query_language.query.aggregation_structure import (
     is_calculation_value,
 )
@@ -49,15 +46,10 @@ from krrood.entity_query_language.verbalization.grammar.chain.planner import (
 )
 from krrood.entity_query_language.verbalization.grammar.conditions.recognition import (
     is_boolean_attribute_chain,
-    is_builtin_collection,
     is_none_literal,
-    is_worded_collection,
 )
 from krrood.entity_query_language.verbalization.grammar.framework.phrase_rule import (
     RuleContext,
-)
-from krrood.entity_query_language.verbalization.grammar.terms.assembler import (
-    LiteralAssembler,
 )
 from krrood.patterns.specificity_ranking import SpecificityRule
 from krrood.entity_query_language.verbalization.microplanning.coordination import (
@@ -65,7 +57,6 @@ from krrood.entity_query_language.verbalization.microplanning.coordination impor
     coindexed_natural_parts,
     coindexed_signature,
 )
-from krrood.entity_query_language.verbalization.morphology import is_plural
 from krrood.entity_query_language.verbalization.relational_attributes import (
     relational_verb,
     relational_verb_phrase,
@@ -395,69 +386,7 @@ class RelationalIdentityTransform(GenericComparator):
         return None
 
 
-class LiteralMembershipTransform(GenericComparator):
-    """
-    A membership check in a literal collection whose members are named → *"<value> is one of A, B,
-    or C"*, since a list of names cannot be the subject of *"contains"*.
-
-    >>> robot = variable(Robot, [])
-    >>> known = Robot(name="R2D2", battery=80, operational=True)
-    >>> verbalize_expression(in_(robot, [known]))
-    "a Robot is a specific Robot with name 'R2D2'"
-    """
-
-    @classmethod
-    def applies(cls, *, comparator: Comparator, negated: bool) -> bool:
-        """
-        :param comparator: The membership check, whose left operand is the collection.
-        :param negated: Whether the comparator is negated.
-        :return: Whether the collection is a literal whose members are worded.
-        """
-        return (
-            comparator.operation in (operator.contains, not_contains)
-            and isinstance(comparator.left, Literal)
-            and is_worded_collection(comparator.left._value_)
-        )
-
-    @classmethod
-    def render(
-        cls, *, comparator: Comparator, context: RuleContext, negated: bool
-    ) -> VerbalizationFragment:
-        """
-        :param comparator: The membership check to word.
-        :param context: The rule context the operands are worded in.
-        :param negated: Whether the comparator is negated.
-        :return: The member, the copula and the worded collection.
-        """
-        excluded = (comparator.operation is not_contains) ^ negated
-        word = Operators.EQ.select(negated=excluded)
-        return PhraseFragment(
-            parts=[
-                context.child(node=comparator.right),
-                predicative_operator(word.text, GrammaticalNumber.SINGULAR),
-                LiteralAssembler(context=context).membership_set(
-                    members=comparator.left._value_
-                ),
-            ]
-        )
-
-
 # %% operator-word selection
-
-
-def _is_plural_attribute_compared_to_collection(comparator: Comparator) -> bool:
-    """
-    :param comparator: The comparator expression.
-    :return: Whether *comparator* equates an attribute with a plural name to a literal collection,
-        which reads *"its wheels are …"*.
-    """
-    return (
-        comparator.operation in (operator.eq, operator.ne)
-        and isinstance(comparator.left, Attribute)
-        and is_plural(comparator.left._attribute_name_)
-        and isinstance(comparator.right, Literal)
-        and is_builtin_collection(comparator.right._value_)
-    )
 
 
 def comparator_operator(
@@ -470,29 +399,38 @@ def comparator_operator(
     copula: bool = True,
 ) -> VerbalizationFragment:
     """
-    Select the operator fragment for *comparator*: *"is greater than"*, *"is before"*
-    between datetimes, *"is equal to"* against an aggregation. The copula of the
-    predicative surface agrees with *number*.
+    Select the operator fragment for *comparator* (e.g. *"is greater than"*, *"is not
+    equal to"*, *"is before"*).
+
+    Handles these orthogonal concerns declaratively:
+
+    * **Calculation equality** — ``==`` / ``!=`` against an aggregation reads
+      *"is equal to"* / *"is not equal to"* rather than the bare *"is"*.
+    * **Temporality** — datetime operands select the temporal phrase variant.
+    * **Negation / compactness** — flags forwarded to the vocabulary.
+    * **Number agreement** — the predicative (non-compact) surface factors its copula out as an
+      agreeing leaf (:func:`~…vocabulary.english.predicative_operator`), so a plural subject reads
+      *"are greater than"* without a duplicated plural phrase.
 
     :param comparator: The comparator expression.
     :param services: Shared verbalization state.
     :param negated: Outer negation (from a wrapping ``Not``).
     :param compact: Copula-less variant — the bare operator core without *"is"*. Defaults to the
         full copular surface (``False``) when ``None``; coordinated tails pass it explicitly.
-    :param number: The grammatical number the predicative copula agrees with, unless an attribute with
-        a plural name is compared to a collection, which is always plural.
+    :param number: The grammatical number the predicative copula agrees with.
     :param copula: Keep the leading copula on the predicative (non-compact) surface. Pass ``False``
         for the bare core (*"greater than"*) when a shared copula is factored out across coordinated
         tails (*"is greater than 50 or less than 10"*); ignored when *compact*.
-    :return: The operator fragment, without the operands around it.
+    :return: The operator fragment.
+
+    Of the example sentence it supplies only the operator span *is greater than*; the surrounding
+    chain and value come from the caller (:meth:`GenericComparator.render`).
 
     >>> verbalize_expression(variable(Robot, []).battery > 50)
     'the battery of a Robot is greater than 50'
     """
     if compact is None:
         compact = False
-    if _is_plural_attribute_compared_to_collection(comparator):
-        number = GrammaticalNumber.PLURAL
     operation = comparator.operation
 
     is_calculation = operation in (operator.eq, operator.ne) and (
