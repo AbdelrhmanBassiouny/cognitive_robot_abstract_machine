@@ -160,12 +160,14 @@ class AND(LogicalBinaryOperator):
     @property
     def _is_filter_condition_(self) -> bool:
         """
-        :return: Whether a filter drops everything this conjunction fails for.
+        :return: Whether a filter drops everything this conjunction fails for, in every
+            query that uses it.
         """
-        parent = self._parent_
-        while isinstance(parent, AND):
-            parent = parent._parent_
-        return isinstance(parent, Filter)
+        return bool(self._parents_) and all(
+            isinstance(parent, Filter)
+            or (isinstance(parent, AND) and parent._is_filter_condition_)
+            for parent in self._parents_
+        )
 
     def _evaluate_operand_(
         self,

@@ -124,6 +124,16 @@ def test_a_negation_selects_exactly_what_the_negated_condition_does_not(
     ]
 
 
+def test_a_condition_can_be_negated_in_another_query(inspections):
+    step = variable(InspectionStep, inspections)
+    condition = and_(step.magnification > 2.0, step.spare_tool.weight > 2.0)
+    selecting_query = entity(step).where(condition)
+    negated_query = entity(step).where(not_(condition))
+
+    assert selecting_query.tolist() == []
+    assert negated_query.tolist() == inspections
+
+
 def test_an_implication_holds_where_its_antecedent_has_no_value(inspections):
     step = variable(InspectionStep, inspections)
 
