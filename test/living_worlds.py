@@ -268,6 +268,11 @@ class LivingWorlds:
         :param limit: How many worlds it may leave behind.
         :raises LeakedWorldsError: When more worlds than that survived.
         """
+        self.forget_collected_worlds()
+        # Collecting garbage only lowers the number of worlds, and takes long in a
+        # process that has loaded a whole test directory.
+        if len(self.creations) <= limit:
+            return
         left_behind = self.collect_surviving_worlds()
         worlds_in_memory = sum(entry.worlds for entry in left_behind)
         if worlds_in_memory <= limit:
