@@ -18,6 +18,7 @@ from typing_extensions import Any, Callable, Iterator, TYPE_CHECKING
 from krrood.entity_query_language.core.base_expressions import (
     OperationResult,
     Selectable,
+    UnknownValue,
 )
 
 if TYPE_CHECKING:
@@ -87,8 +88,13 @@ class Ordering(ResultTransformer):
         :return: The values the ordering variable has in the row, none where it is
             missing.
         """
+        bindings = result.all_bindings
+        bound_value = bindings.get(self.variable._id_, UnknownValue.UNKNOWN)
+        if bound_value is not UnknownValue.UNKNOWN:
+            yield bound_value
+            return
         for ordering_result in self.variable._evaluate_(
-            sources=OperationResult(bindings=result.all_bindings)
+            sources=OperationResult(bindings=bindings)
         ):
             yield ordering_result.value
 
