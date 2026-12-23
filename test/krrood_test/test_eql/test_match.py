@@ -40,6 +40,7 @@ from krrood.class_diagrams.factory_parameter import FactoryParameter
 from krrood.entity_query_language.query.query_modifiers import HasQueryModifiers
 from krrood.entity_query_language.core.base_expressions import UnificationDict
 from ..dataset.example_classes import KRROODPositions, KRROODPosition
+from ..dataset.journeys import Journey, Route, Stop
 from ..dataset.semantic_world_like_classes import (
     FixedConnection,
     Container,
@@ -277,6 +278,37 @@ def test_the_conditions_of_a_nested_pattern_restrict_the_parent(tool_has_a_domai
     )
 
     assert query.tolist() == [inspections[1]]
+
+
+def test_a_nested_pattern_given_its_domain_after_the_parent_was_read_ranges_over_it():
+    tools = [Tool(weight=weight) for weight in (1.0, 2.0, 3.0)]
+    inspections = [InspectionStep(spare_tool=tool) for tool in tools]
+    tool = a(Tool)
+    query = (
+        a(InspectionStep)(spare_tool=tool)
+        .from_(domain=inspections)
+        .where(tool.weight > 1.0)
+    )
+
+    tool.from_(domain=tools[:2])
+
+    assert query.tolist() == [inspections[1]]
+
+
+def test_a_nested_pattern_of_an_object_that_can_be_iterated_matches_the_object():
+    journeys = [
+        Journey(name=name, route=Route(stops=[Stop(name=name)]))
+        for name in ("harbour", "station")
+    ]
+    route = a(Route)
+
+    query = (
+        a(Journey)(route_read_from_a_property=route)
+        .where(route.stops[0].name == "station")
+        .from_(domain=journeys)
+    )
+
+    assert query.tolist() == [journeys[1]]
 
 
 def test_the_conditions_of_a_nested_pattern_of_a_symbol_restrict_the_parent(

@@ -47,7 +47,13 @@ from krrood.entity_query_language.core.mapped_variable import (
     HasSymbolicOperations,
     IndexByValue,
 )
-from krrood.entity_query_language.core.variable import Literal, DomainType, Variable
+from krrood.entity_query_language.core.variable import (
+    DomainType,
+    DomainValue,
+    ExpressionDomain,
+    Literal,
+    Variable,
+)
 from krrood.entity_query_language.evaluable import Evaluable
 from krrood.entity_query_language.exceptions import (
     CalledMatchAfterResolution,
@@ -105,6 +111,42 @@ def keep_unchanged(value: T) -> T:
         for.
     """
     return value
+
+
+# %% the values a nested pattern ranges over
+
+
+@dataclass(kw_only=True)
+class NestedPatternDomain(ExpressionDomain[T]):
+    """
+    The domain of a pattern nested in an attribute: the one the pattern was given, or,
+    while it has none, the value of the attribute.
+    """
+
+    pattern: Match[T]
+    """
+    The nested pattern.
+    """
+
+    def values_with_sources(
+        self, *, sources: OperationResult
+    ) -> Iterator[DomainValue[T]]:
+        """
+        Overrides :meth:`ExpressionDomain.values_with_sources`: a domain given to the
+        pattern replaces the values of the attribute, whenever it was given.
+        """
+        if self.pattern._domain_ is None:
+            return super().values_with_sources(sources=sources)
+        return self.pattern._variable_._values_domain_.values_with_sources(
+            sources=sources
+        )
+
+    def _elements_in_value_(self, *, value: Any) -> Iterable[T]:
+        """
+        Overrides :meth:`ExpressionDomain._elements_in_value_`: the attribute equals the
+        pattern as a whole, so a value that is a collection is its own only element.
+        """
+        return () if value is None else (value,)
 
 
 # %% patterns
@@ -1068,13 +1110,17 @@ class AttributeMatch(AbstractMatchExpression[T]):
         """
         :return: What the attribute equals where the pattern assigned to it was read
             before it was nested: the variable of the pattern, or, where the pattern has
-            no domain, one of the same identity over the values of the attribute, which
-            leaves the pattern as it is for the other queries that use it.
+            no domain, one of the same identity over a :class:`NestedPatternDomain`.
         """
         pattern = self.assigned_value
         if pattern._domain_ is not None or not isinstance(pattern._variable_, Variable):
             return self.assigned_variable
-        variable = Variable(_type_=pattern._type_, _domain_=self.attribute)
+        variable = Variable(
+            _type_=pattern._type_,
+            _domain_=NestedPatternDomain(
+                expression=self.attribute, element_type=pattern._type_, pattern=pattern
+            ),
+        )
         variable._id_ = pattern._variable_._id_
         return variable
 
