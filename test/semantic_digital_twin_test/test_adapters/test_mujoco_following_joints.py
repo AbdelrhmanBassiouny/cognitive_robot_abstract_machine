@@ -1,0 +1,267 @@
+"""
+Tests of simulating joints whose position is a scaled and shifted copy of the position
+of a degree of freedom, such as joints that follow another one.
+"""
+
+from __future__ import annotations
+
+import os
+from collections.abc import Iterator
+from datetime import timedelta
+
+import mujoco
+import pytest
+
+from krrood_spatial_math.spatial_types import Vector3Dimensional
+from semantic_digital_twin.adapters.multi_sim import MujocoBuilder, MujocoSim
+from semantic_digital_twin.adapters.urdf import URDFParser
+from semantic_digital_twin.datastructures.prefixed_name import PrefixedName
+from semantic_digital_twin.robots.minimal_robot import MinimalRobot
+from semantic_digital_twin.world import World
+from semantic_digital_twin.world_description.connection_properties import ServoGains
+from semantic_digital_twin.world_description.connections import ScrewAxisConnection
+from semantic_digital_twin.world_description.degree_of_freedom import DegreeOfFreedom
+from semantic_digital_twin.world_description.inertial_properties import Inertial
+from semantic_digital_twin.world_description.world_entity import (
+    Actuator,
+    Body,
+    PositionServo,
+)
+
+# %% worlds
+
+
+@pytest.fixture
+def mimicking_slides_world() -> World:
+    """
+    :return: Two slides, of which ``follower_joint`` mimics ``leader_joint`` with a
+        ratio and an offset.
+    """
+    return URDFParser.from_file(
+        file_path=os.path.join(
+            os.path.dirname(os.path.abspath(__file__)),
+            "dataset",
+            "mimicking_slides.urdf",
+        )
+    ).create_world()
+
+
+def _add_slide(
+    *,
+    world: World,
+    name: str,
+    degree_of_freedom: DegreeOfFreedom,
+    multiplier: float = 1.0,
+    offset: float = 0.0,
+) -> None:
+    """
+    Add a body of one kilogram that slides along the x axis of the root.
+
+    :param world: The world to add it to, in an open modification block.
+    :param name: The name of the joint.
+    :param degree_of_freedom: The degree of freedom the joint moves with.
+    :param multiplier: How far the joint moves per meter of the degree of freedom.
+    :param offset: The position of the joint while the degree of freedom is at zero.
+    """
+    body = Body(name=PrefixedName(name=f"{name}_body"), inertial=Inertial(mass=1.0))
+    world.add_connection(
+        connection=ScrewAxisConnection(
+            name=PrefixedName(name=name),
+            parent=world.root,
+            child=body,
+            raw_dof=degree_of_freedom,
+            multiplier=multiplier,
+            offset=offset,
+            screw_axis=ScrewAxisConnection.create_prismatic_screw_axis(
+                axis=Vector3Dimensional.X(reference_frame=body)
+            ),
+        )
+    )
+
+
+@pytest.fixture
+def leader() -> DegreeOfFreedom:
+    """
+    :return: The degree of freedom both slides of :func:`follower_first_world` move
+        with.
+    """
+    return DegreeOfFreedom(name=PrefixedName(name="leader"))
+
+
+@pytest.fixture
+def follower_first_world(leader) -> World:
+    """
+    :return: Two slides, of which ``follower``, added first, follows ``leader``.
+    """
+    world = World()
+    with world.modify_world():
+        world.add_body(body=Body(name=PrefixedName(name="root")))
+        world.add_degree_of_freedom(dof=leader)
+        _add_slide(
+            world=world,
+            name="follower",
+            degree_of_freedom=leader,
+            multiplier=-2.0,
+            offset=0.1,
+        )
+        _add_slide(world=world, name="leader", degree_of_freedom=leader)
+    return world
+
+
+@pytest.fixture
+def leader_servo(leader) -> PositionServo:
+    """
+    :return: A servo on :func:`leader`, not added to a world yet.
+    """
+    servo = PositionServo(
+        name=PrefixedName(name="leader_servo"),
+        gains=ServoGains(stiffness=100.0, damping=20.0, torque_limit=50.0),
+    )
+    servo.add_dof(dof=leader)
+    return servo
+
+
+# %% simulations
+
+
+@pytest.fixture
+def simulated_worlds() -> Iterator[list[MujocoSim]]:
+    """
+    :return: A list whose simulations are stopped after the test.
+    """
+    simulations = []
+    yield simulations
+    for simulation in simulations:
+        simulation.stop_simulation()
+
+
+def _start_simulation(*, world: World, simulated_worlds: list[MujocoSim]) -> MujocoSim:
+    """
+    :param world: The world to simulate.
+    :param simulated_worlds: Where to add the simulation, so that it is stopped.
+    :return: The simulation, started without a physics thread.
+    """
+    simulation = MujocoSim(world=world, headless=True)
+    simulation.start_stepped_simulation()
+    simulated_worlds.append(simulation)
+    return simulation
+
+
+def _joint_positions(*, simulation: MujocoSim, joint_names: list[str]) -> list[float]:
+    """
+    :param simulation: The simulation to read.
+    :param joint_names: The names of joints of one degree of freedom.
+    :return: The position MuJoCo holds for each of them.
+    """
+    return [
+        float(simulation.simulator._mj_data.joint(joint_name).qpos[0])
+        for joint_name in joint_names
+    ]
+
+
+# %% tests
+
+
+def test_joints_start_where_the_world_has_them(
+    mimicking_slides_world, simulated_worlds
+):
+    mimicking_slides_world.get_connection_by_name(name="leader_joint").position = 0.3
+    simulation = _start_simulation(
+        world=mimicking_slides_world, simulated_worlds=simulated_worlds
+    )
+
+    simulation.step_simulation(duration=timedelta(seconds=1))
+
+    assert _joint_positions(
+        simulation=simulation, joint_names=["leader_joint", "follower_joint"]
+    ) == pytest.approx([0.3, 0.1 - 2 * 0.3], abs=1e-3)
+
+
+def test_a_robots_following_joint_is_moved_to_its_own_position(
+    mimicking_slides_world, simulated_worlds
+):
+    with mimicking_slides_world.modify_world():
+        MinimalRobot.from_world(world=mimicking_slides_world)
+    simulation = _start_simulation(
+        world=mimicking_slides_world, simulated_worlds=simulated_worlds
+    )
+
+    mimicking_slides_world.get_connection_by_name(name="leader_joint").position = 0.3
+
+    assert _joint_positions(
+        simulation=simulation, joint_names=["leader_joint", "follower_joint"]
+    ) == pytest.approx([0.3, 0.1 - 2 * 0.3])
+
+
+def test_a_scaled_joint_no_other_joint_leads_keeps_its_position(simulated_worlds):
+    world = World()
+    slide = DegreeOfFreedom(name=PrefixedName(name="slide"))
+    with world.modify_world():
+        world.add_body(body=Body(name=PrefixedName(name="root")))
+        world.add_degree_of_freedom(dof=slide)
+        _add_slide(
+            world=world,
+            name="slide",
+            degree_of_freedom=slide,
+            multiplier=-2.0,
+            offset=0.1,
+        )
+    connection = world.get_connection_by_name(name="slide")
+    connection.position = 0.7
+    simulation = _start_simulation(world=world, simulated_worlds=simulated_worlds)
+
+    simulation.step_simulation(duration=timedelta(seconds=0.1))
+
+    assert _joint_positions(
+        simulation=simulation, joint_names=["slide"]
+    ) == pytest.approx([0.7])
+    assert connection.position == pytest.approx(0.7)
+
+
+def test_an_actuator_is_built_on_the_joint_its_degree_of_freedom_is_named_after(
+    follower_first_world, leader_servo, tmp_path
+):
+    with follower_first_world.modify_world():
+        follower_first_world.add_actuator(actuator=leader_servo)
+    builder = MujocoBuilder()
+
+    builder.build_world(
+        world=follower_first_world, file_path=str(tmp_path / "scene.xml")
+    )
+
+    [actuator] = builder.spec.actuators
+    assert actuator.target == "leader"
+
+
+def test_an_actuator_added_to_a_running_simulation_drives_the_same_joint(
+    follower_first_world, leader, simulated_worlds
+):
+    simulation = _start_simulation(
+        world=follower_first_world, simulated_worlds=simulated_worlds
+    )
+    actuator = Actuator(name=PrefixedName(name="motor"))
+    actuator.add_dof(dof=leader)
+
+    with follower_first_world.modify_world():
+        follower_first_world.add_actuator(actuator=actuator)
+
+    model = simulation.simulator._mj_model
+    [joint_index] = model.actuator("motor").trnid[:1]
+    assert mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_JOINT, joint_index) == "leader"
+
+
+def test_a_servo_moves_the_joint_and_its_follower_to_their_positions(
+    follower_first_world, leader_servo, simulated_worlds
+):
+    with follower_first_world.modify_world():
+        follower_first_world.add_actuator(actuator=leader_servo)
+    simulation = _start_simulation(
+        world=follower_first_world, simulated_worlds=simulated_worlds
+    )
+
+    follower_first_world.get_connection_by_name(name="leader").position = 0.3
+    simulation.step_simulation(duration=timedelta(seconds=5))
+
+    assert _joint_positions(
+        simulation=simulation, joint_names=["leader", "follower"]
+    ) == pytest.approx([0.3, 0.1 - 2 * 0.3], abs=1e-2)

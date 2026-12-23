@@ -1978,6 +1978,42 @@ class MujocoConnectionJoints(Generic[ConnectionType], SubClassSafeGeneric, ABC):
         )
 
     @classmethod
+    def from_degree_of_freedom(
+        cls,
+        *,
+        degree_of_freedom: DegreeOfFreedom,
+        world: World,
+        element_names: SimulatorModelNames,
+    ) -> MujocoConnectionJoints | None:
+        """
+        :param degree_of_freedom: A degree of freedom of the world.
+        :param world: The world it belongs to.
+        :param element_names: The name every entity of the world is built into the
+            model under.
+        :return: The realisation of the connection the degree of freedom belongs to,
+            which among connections that share it is the one it is named after, or
+            ``None`` if no connection has it.
+        """
+        connections = [
+            connection
+            for connection in world.connections
+            if degree_of_freedom in connection.dofs
+        ]
+        if not connections:
+            return None
+        connection = next(
+            (
+                candidate
+                for candidate in connections
+                if candidate.name.name == degree_of_freedom.name.name
+            ),
+            connections[0],
+        )
+        return cls.from_connection(
+            connection=connection, world=world, element_names=element_names
+        )
+
+    @classmethod
     @lru_cache(maxsize=None)
     def _realisation_for_type(
         cls, *, connection_type: type[Connection]
@@ -2131,6 +2167,17 @@ class MujocoConnectionJoint(MujocoSingleJoint[Connection]):
     """
     A connection no more specific realisation exists for, built as a single joint.
     """
+
+
+@dataclass(kw_only=True)
+class MujocoActiveConnection1DOFJoint(MujocoSingleJoint[ActiveConnection1DOF]):
+    """
+    A connection with one degree of freedom, built as a hinge or slide joint that holds
+    the connection's own position, with its multiplier and offset applied.
+    """
+
+    def home_joint_positions(self) -> list[float]:
+        return [self.connection.position]
 
 
 @dataclass(kw_only=True)
@@ -3467,22 +3514,19 @@ class MujocoBuilder(MultiSimBuilder):
         :return: The actuator's transmission properties: the joint moving that degree
             of freedom, or the tendon of its name if no joint does.
         """
-        connection = next(
-            (
-                candidate
-                for candidate in self.world.connections
-                if any(dof.id == degree_of_freedom.id for dof in candidate.dofs)
-            ),
-            None,
+        connection_joints = MujocoConnectionJoints.from_degree_of_freedom(
+            degree_of_freedom=degree_of_freedom,
+            world=self.world,
+            element_names=self.element_names,
         )
-        if connection is None:
+        if connection_joints is None:
             return {
                 MujocoActuatorProperty.TARGET: degree_of_freedom.name.name,
                 MujocoActuatorProperty.TRANSMISSION_TYPE: mujoco.mjtTrn.mjTRN_TENDON,
             }
-        joint_name = MujocoConnectionJoints.from_connection(
-            connection=connection, world=self.world, element_names=self.element_names
-        ).joint_name_of(degree_of_freedom=degree_of_freedom)
+        joint_name = connection_joints.joint_name_of(
+            degree_of_freedom=degree_of_freedom
+        )
         joint_spec = self._find_entity(
             entity_type=mujoco.mjtObj.mjOBJ_JOINT, entity_name=joint_name
         )
@@ -4218,24 +4262,19 @@ class MujocoActuatorSpawner(MujocoEntitySpawner, ActuatorSpawner):
         del actuator_props["name"]
         del actuator_props["dof_names"]
         [degree_of_freedom] = actuator.dofs
-        connection = next(
-            (
-                candidate
-                for candidate in actuator._world.connections
-                if degree_of_freedom in candidate.dofs
-            ),
-            None,
+        connection_joints = MujocoConnectionJoints.from_degree_of_freedom(
+            degree_of_freedom=degree_of_freedom,
+            world=actuator._world,
+            element_names=self.element_names,
         )
-        if connection is None:
+        if connection_joints is None:
             raise MujocoEntityNotFoundError(
                 entity_name=degree_of_freedom.name.name,
                 entity_type=mujoco.mjtObj.mjOBJ_JOINT,
             )
-        joint_name = MujocoConnectionJoints.from_connection(
-            connection=connection,
-            world=actuator._world,
-            element_names=self.element_names,
-        ).joint_name_of(degree_of_freedom=degree_of_freedom)
+        joint_name = connection_joints.joint_name_of(
+            degree_of_freedom=degree_of_freedom
+        )
         joint_spec = simulator.get_joint(joint_name=joint_name).result
         if joint_spec is None:
             raise MujocoEntityNotFoundError(
@@ -4898,9 +4937,10 @@ class MujocoSynchronizer(MultiSimSynchronizer):
         :param connection: The 1DoF connection whose DoF is written.
         :param qpos_address: Index of the joint's single qpos slot.
         """
-        self._world.state[connection.raw_dof.id].position = float(
-            self.simulator._mj_data.qpos[qpos_address]
-        )
+        joint_position = float(self.simulator._mj_data.qpos[qpos_address])
+        self._world.state[connection.raw_dof.id].position = (
+            joint_position - connection.offset
+        ) / connection.multiplier
 
     def _sim_to_world(self) -> None:
         """
@@ -5018,7 +5058,9 @@ class MujocoSynchronizer(MultiSimSynchronizer):
         idx = state_index[connection.raw_dof.id]
         if positions[idx] == previous_positions[idx]:
             return
-        self.simulator._mj_data.qpos[qpos_address] = positions[idx]
+        self.simulator._mj_data.qpos[qpos_address] = (
+            positions[idx] * connection.multiplier + connection.offset
+        )
 
     def _on_state_change(self) -> None:
         """
