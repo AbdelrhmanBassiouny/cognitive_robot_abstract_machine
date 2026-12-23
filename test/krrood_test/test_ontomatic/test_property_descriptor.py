@@ -76,3 +76,58 @@ def test_transitive_property():
     assert company in company3.sub_organization_of
     assert company2 in company4.sub_organization_of
     assert company in company4.sub_organization_of
+
+
+# %% assigning a container
+
+
+def test_assigning_a_container_to_its_own_field_keeps_its_values():
+    person = Person(name="Bass1")
+    company = Company(name="BassCo", members={person})
+
+    company.members = company.members
+
+    assert set(company.members) == {person}
+
+
+def test_updating_a_set_in_place_adds_the_values_and_their_relations():
+    person1 = Person(name="Bass1")
+    person2 = Person(name="Bass2")
+    company = Company(name="BassCo", members={person1})
+
+    company.members |= {person2}
+
+    assert set(company.members) == {person1, person2}
+    assert list(person2.member_of) == [company]
+
+
+def test_extending_a_list_in_place_adds_the_values_and_their_relations():
+    company1 = Company(name="BassCo")
+    company2 = Company(name="AnotherBassCo")
+    person = Person(name="Bass1", member_of=[company1])
+
+    person.member_of += [company2]
+
+    assert list(person.member_of) == [company1, company2]
+    assert set(company2.members) == {person}
+
+
+def test_an_instance_created_with_the_container_of_another_gets_its_own():
+    person1 = Person(name="Bass1")
+    person2 = Person(name="Bass2")
+    company = Company(name="BassCo", members={person1})
+
+    other_company = Company(name="AnotherBassCo", members=company.members)
+    other_company.members.add(person2)
+
+    assert set(company.members) == {person1}
+    assert set(other_company.members) == {person1, person2}
+
+
+def test_assigning_a_list_keeps_its_order():
+    companies = [Company(name=f"BassCo {index}") for index in range(10)]
+    person = Person(name="Bass1")
+
+    person.member_of = companies
+
+    assert list(person.member_of) == companies
