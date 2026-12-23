@@ -587,10 +587,8 @@ class BulletCollisionDetector(CollisionDetector):
     def check_collisions(
         self, *, collision_matrix: CollisionMatrix
     ) -> CollisionCheckingResult:
-        """
-        Overrides :meth:`CollisionDetector.check_collisions`: a check started while
-        another thread changes the world's model waits until the change is done.
-        """
+        # A model change in another thread empties the maps of bodies while it rebuilds
+        # them, so the check has to wait for it.
         with self._world._world_lock:
             query = self.prepare_bullet_query(collision_matrix=collision_matrix)
             result: list[bullet.Collision] = self.kineverse_world.get_closest_prepared(
