@@ -34,7 +34,6 @@ from semantic_digital_twin.adapters.multi_sim import (
 from semantic_digital_twin.adapters.package_resolver import PackageUriResolver
 from semantic_digital_twin.world_source import WorldModelParser
 from semantic_digital_twin.datastructures.prefixed_name import PrefixedName
-from semantic_digital_twin.exceptions import WorldEntityNotFoundError
 from krrood_spatial_math.spatial_types import (
     HomogeneousTransformationMatrix3Dimensional,
     RotationMatrix,
@@ -83,6 +82,28 @@ from semantic_digital_twin.world_description.world_entity import (
 logger = logging.getLogger(__name__)
 
 
+@dataclass(frozen=True, kw_only=True)
+class JointCoupling:
+    """
+    How the position of one joint follows from the position of another.
+    """
+
+    mimicked_joint: str
+    """
+    The name of the joint that is followed.
+    """
+
+    multiplier: float = 1.0
+    """
+    How far the joint moves per radian or meter the followed joint moves.
+    """
+
+    offset: float = 0.0
+    """
+    The position of the joint, in radian or meter, while the followed joint is at zero.
+    """
+
+
 @dataclass(kw_only=True)
 class MJCFParser(WorldModelParser):
     """
@@ -96,7 +117,8 @@ class MJCFParser(WorldModelParser):
 
     mimic_joints: dict[str, str] = field(default_factory=dict)
     """
-    A dictionary mapping joint names to the names of the joints they mimic.
+    A dictionary mapping joint names to the names of the joints they mimic one to one,
+    in addition to the joint equalities of the scene.
     """
 
     prefix: str | None = None
@@ -112,6 +134,11 @@ class MJCFParser(WorldModelParser):
     MJCF describes no velocity limit on a joint, so one is supplied here, applied
     symmetrically about zero the way :mod:`semantic_digital_twin.adapters.urdf` reads
     the URDF limit.
+    """
+
+    _joint_couplings: dict[str, JointCoupling] = field(init=False, default_factory=dict)
+    """
+    The coupling of every joint that follows another one, by the name of the joint.
     """
 
     def __post_init__(self) -> None:
@@ -194,7 +221,8 @@ class MJCFParser(WorldModelParser):
     def create_world(self) -> World:
         self.world = World()
         worldbody: mujoco.MjsBody = self.spec.worldbody
-        self._name_unnamed_bodies()
+        self._name_unnamed_elements(elements=self.spec.bodies[1:], noun="body")
+        self._name_unnamed_elements(elements=self.spec.joints, noun="joint")
         with self.world.modify_world():
             self.parse_equalities()
             self.parse_tendons()
@@ -220,20 +248,26 @@ class MJCFParser(WorldModelParser):
 
         return self.world
 
-    def _name_unnamed_bodies(self) -> None:
+    @staticmethod
+    def _name_unnamed_elements(
+        *, elements: list[mujoco.MjsBody] | list[mujoco.MjsJoint], noun: str
+    ) -> None:
         """
-        Name every unnamed body of the scene after its parent, uniquely, since the world
-        tells its bodies apart by name.
+        Name every unnamed element after its parent, uniquely, since the world tells its
+        entities apart by name.
+
+        :param elements: All elements of one kind the scene holds.
+        :param noun: The word for that kind of element, which its name contains.
         """
-        taken = {mujoco_body.name for mujoco_body in self.spec.bodies}
-        for mujoco_body in self.spec.bodies[1:]:
-            if mujoco_body.name:
+        taken = {element.name for element in elements}
+        for element in elements:
+            if element.name:
                 continue
             index = 0
-            while f"{mujoco_body.parent.name}_body_{index}" in taken:
+            while f"{element.parent.name}_{noun}_{index}" in taken:
                 index += 1
-            mujoco_body.name = f"{mujoco_body.parent.name}_body_{index}"
-            taken.add(mujoco_body.name)
+            element.name = f"{element.parent.name}_{noun}_{index}"
+            taken.add(element.name)
 
     @staticmethod
     def _compose_frame_chain(
@@ -701,7 +735,10 @@ class MJCFParser(WorldModelParser):
                 )
                 # MuJoCo scales the axis to unit length when it compiles the model.
                 joint_axis.scale(a=1)
-                dof = self.parse_dof(mujoco_joint=mujoco_joint)
+                coupling = self._independent_coupling(joint_name=mujoco_joint.name)
+                dof = self.parse_dof(
+                    mujoco_joint=self.spec.joint(coupling.mimicked_joint)
+                )
                 joint_dynamics = JointDynamics(
                     armature=mujoco_joint.armature,
                     dry_friction=mujoco_joint.frictionloss,
@@ -730,6 +767,8 @@ class MJCFParser(WorldModelParser):
                     parent_T_connection_expression=parent_body_to_joint_transform,
                     connection_T_child_expression=joint_to_child_body_transform,
                     raw_dof=dof,
+                    multiplier=coupling.multiplier,
+                    offset=coupling.offset,
                     dynamics=joint_dynamics,
                     screw_axis=screw_axis,
                 )
@@ -753,31 +792,39 @@ class MJCFParser(WorldModelParser):
         :return: The DegreeOfFreedom corresponding to the joint.
         """
         dof_name = mujoco_joint.name
-        try:
-            return self.world.get_degree_of_freedom_by_name(name=dof_name)
-        except WorldEntityNotFoundError:
-            if dof_name in self.mimic_joints:
-                dof_name = self.mimic_joints[dof_name]
-            if (
-                mujoco_joint.range is None
-                or mujoco_joint.range[0] == 0
-                and mujoco_joint.range[1] == 0
-            ):
-                dof = DegreeOfFreedom(
-                    name=PrefixedName(name=dof_name),
-                )
-            else:
-                dof = DegreeOfFreedom(
-                    name=PrefixedName(name=dof_name),
-                    # MJCF has no velocity limit on a joint, so a default is supplied.
-                    limits=DegreeOfFreedomLimits.from_position_range_and_speed(
-                        lower_position=float(mujoco_joint.range[0]),
-                        upper_position=float(mujoco_joint.range[1]),
-                        maximum_speed=self.default_joint_velocity_limit,
-                    ),
-                )
-            self.world.add_degree_of_freedom(dof=dof)
-            return dof
+        parsed_dof = next(
+            (dof for dof in self.world.degrees_of_freedom if dof.name.name == dof_name),
+            None,
+        )
+        if parsed_dof is not None:
+            return parsed_dof
+        lower_position, upper_position = mujoco_joint.range.tolist()
+        dof = DegreeOfFreedom(name=PrefixedName(name=dof_name))
+        if lower_position != 0 or upper_position != 0:
+            # MJCF has no velocity limit on a joint, so a default is supplied.
+            dof.limits = DegreeOfFreedomLimits.from_position_range_and_speed(
+                lower_position=lower_position,
+                upper_position=upper_position,
+                maximum_speed=self.default_joint_velocity_limit,
+            )
+        self.world.add_degree_of_freedom(dof=dof)
+        return dof
+
+    def _independent_coupling(self, *, joint_name: str) -> JointCoupling:
+        """
+        :param joint_name: The name of a joint.
+        :return: How the joint follows the joint at the end of its chain of couplings,
+            which is the joint itself if it follows none.
+        """
+        coupling = JointCoupling(mimicked_joint=joint_name)
+        while coupling.mimicked_joint in self._joint_couplings:
+            next_coupling = self._joint_couplings[coupling.mimicked_joint]
+            coupling = JointCoupling(
+                mimicked_joint=next_coupling.mimicked_joint,
+                multiplier=coupling.multiplier * next_coupling.multiplier,
+                offset=coupling.offset + coupling.multiplier * next_coupling.offset,
+            )
+        return coupling
 
     def parse_actuator(self, *, mujoco_actuator: mujoco.MjsActuator) -> None:
         """
@@ -929,16 +976,19 @@ class MJCFParser(WorldModelParser):
 
     def parse_equalities(self) -> None:
         """
-        Record the joint equalities of the MuJoCo model as mimic joints, and add its
+        Record the joint equalities of the MuJoCo model as joint couplings, and add its
         weld and connect equalities to the world as simulator properties; skip any other
         kind.
         """
-        self.mimic_joints = {}
+        self._joint_couplings = {
+            joint: JointCoupling(mimicked_joint=mimicked_joint)
+            for joint, mimicked_joint in self.mimic_joints.items()
+        }
         equality: mujoco.MjsEquality
         for equality in self.spec.equalities:
             match equality.type:
                 case mujoco.mjtEq.mjEQ_JOINT:
-                    self.mimic_joints[equality.name2] = equality.name1
+                    self._record_joint_equality(equality=equality)
                 case mujoco.mjtEq.mjEQ_WELD:
                     self.world.add_simulator_property(
                         simulator_property=MujocoEquality(
@@ -1016,3 +1066,29 @@ class MJCFParser(WorldModelParser):
                     joints=joints,
                 )
             )
+
+    def _record_joint_equality(self, *, equality: mujoco.MjsEquality) -> None:
+        """
+        Record that the first joint of a joint equality follows its second joint; skip
+        an equality that is inactive, not linear or names one joint only, and one whose
+        second joint already follows the first.
+
+        :param equality: The joint equality to record.
+        """
+        offset, multiplier, *higher_coefficients = equality.data[:5].tolist()
+        followed_joint = self._independent_coupling(
+            joint_name=equality.name2
+        ).mimicked_joint
+        if (
+            not equality.active
+            or not equality.name2
+            or any(higher_coefficients)
+            or followed_joint == equality.name1
+        ):
+            logger.warning(
+                f"Equality of joint {equality.name1} adds no linear coupling. Skipping."
+            )
+            return
+        self._joint_couplings[equality.name1] = JointCoupling(
+            mimicked_joint=equality.name2, multiplier=multiplier, offset=offset
+        )

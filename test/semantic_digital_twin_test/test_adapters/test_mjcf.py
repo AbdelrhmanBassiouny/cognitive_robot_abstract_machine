@@ -18,6 +18,7 @@ from semantic_digital_twin.adapters.multi_sim import (
     MujocoLight,
     MujocoTendon,
 )
+from semantic_digital_twin.world import World
 from semantic_digital_twin.world_description.contact import (
     ContactFriction,
     ContactParameters,
@@ -632,3 +633,102 @@ def test_the_simulation_places_a_mesh_where_the_world_does(tmp_path, compiled_be
     assert compiled_mesh_vertex_bounds(builder.spec.compile()) == pytest.approx(
         world_mesh_vertex_bounds(turned_mesh_of(world)), abs=1e-6
     )
+
+
+# %% joints that follow other joints
+
+
+@pytest.fixture
+def coupled_joints_parser() -> MJCFParser:
+    """
+    :return: A parser of slides along x whose joint equalities let some of them follow
+        ``leader_joint``.
+    """
+    return MJCFParser(file_path=os.path.join(DATASET_DIR, "coupled_joints_scene.xml"))
+
+
+def _positions_along_x(world: World) -> dict[str, float]:
+    """
+    :param world: The world to read.
+    :return: The position along the x axis of every body but the root, by name.
+    """
+    return {
+        body.name.name: float(
+            world.compute_forward_kinematics_np(root=world.root, tip=body)[0, 3]
+        )
+        for body in world.bodies
+        if body is not world.root
+    }
+
+
+def test_joints_follow_the_joint_their_equality_names(coupled_joints_parser):
+    world = coupled_joints_parser.create_world()
+    leader = world.get_degree_of_freedom_by_name(name="leader_joint")
+
+    world.state[leader.id].position = 0.7
+    world.notify_state_change()
+
+    early_follower = 0.1 - 0.7
+    assert _positions_along_x(world) == pytest.approx(
+        {
+            "leader": 0.7,
+            "early_follower": early_follower,
+            "late_follower": 0.2 + 0.5 * 0.7,
+            "follower_of_follower": 1 + 3 * early_follower,
+            "nonlinear_follower": 0.0,
+            "released": 0.0,
+            "unnamed_joint": 0.0,
+            "other_unnamed_joint": 0.0,
+        }
+    )
+
+
+def test_followed_joints_keep_their_own_limits(coupled_joints_parser):
+    world = coupled_joints_parser.create_world()
+
+    limits = world.get_degree_of_freedom_by_name(name="leader_joint").limits
+
+    assert (limits.lower.position, limits.upper.position) == (-2.0, 3.0)
+
+
+def test_unnamed_joints_move_independently(coupled_joints_parser):
+    world = coupled_joints_parser.create_world()
+    joint = world.get_body_by_name(name="unnamed_joint").parent_connection
+
+    world.state[joint.raw_dof.id].position = 0.7
+    world.notify_state_change()
+
+    positions = _positions_along_x(world)
+    assert positions["unnamed_joint"] == pytest.approx(0.7)
+    assert positions["other_unnamed_joint"] == pytest.approx(0.0)
+
+
+def test_joints_follow_the_joint_the_caller_names():
+    parser = MJCFParser(
+        file_path=os.path.join(DATASET_DIR, "coupled_joints_scene.xml"),
+        mimic_joints={"nonlinear_follower_joint": "released_joint"},
+    )
+    world = parser.create_world()
+    released = world.get_degree_of_freedom_by_name(name="released_joint")
+
+    world.state[released.id].position = 0.7
+    world.notify_state_change()
+
+    assert _positions_along_x(world)["nonlinear_follower"] == pytest.approx(0.7)
+
+
+def test_coupled_joints_survive_writing_and_parsing(coupled_joints_parser, tmp_path):
+    world = coupled_joints_parser.create_world()
+    file_path = str(tmp_path / "scene.xml")
+    MujocoBuilder().build_world(world=world, file_path=file_path)
+    parsed_world = MJCFParser(file_path=file_path).create_world()
+
+    for each in (world, parsed_world):
+        leader = each.get_degree_of_freedom_by_name(name="leader_joint")
+        each.state[leader.id].position = 0.7
+        each.notify_state_change()
+
+    parsed_positions = _positions_along_x(parsed_world)
+    assert {
+        name: parsed_positions[name] for name in _positions_along_x(world)
+    } == pytest.approx(_positions_along_x(world))

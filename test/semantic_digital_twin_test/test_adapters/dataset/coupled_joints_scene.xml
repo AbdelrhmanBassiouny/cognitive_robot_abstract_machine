@@ -1,0 +1,45 @@
+<mujoco>
+  <compiler angle="radian"/>
+  <worldbody>
+    <body name="early_follower">
+      <joint name="early_follower_joint" type="slide" axis="1 0 0"/>
+      <geom type="box" size="0.1 0.1 0.1"/>
+    </body>
+    <body name="leader">
+      <joint name="leader_joint" type="slide" axis="1 0 0" range="-2 3"/>
+      <geom type="box" size="0.1 0.1 0.1"/>
+    </body>
+    <body name="late_follower">
+      <joint name="late_follower_joint" type="slide" axis="1 0 0" range="-9 9"/>
+      <geom type="box" size="0.1 0.1 0.1"/>
+    </body>
+    <body name="follower_of_follower">
+      <joint name="follower_of_follower_joint" type="slide" axis="1 0 0"/>
+      <geom type="box" size="0.1 0.1 0.1"/>
+    </body>
+    <body name="nonlinear_follower">
+      <joint name="nonlinear_follower_joint" type="slide" axis="1 0 0"/>
+      <geom type="box" size="0.1 0.1 0.1"/>
+    </body>
+    <body name="released">
+      <joint name="released_joint" type="slide" axis="1 0 0"/>
+      <geom type="box" size="0.1 0.1 0.1"/>
+    </body>
+    <body name="unnamed_joint">
+      <joint type="slide" axis="1 0 0"/>
+      <geom type="box" size="0.1 0.1 0.1"/>
+    </body>
+    <body name="other_unnamed_joint">
+      <joint type="slide" axis="1 0 0"/>
+      <geom type="box" size="0.1 0.1 0.1"/>
+    </body>
+  </worldbody>
+  <equality>
+    <joint joint1="early_follower_joint" joint2="leader_joint" polycoef="0.1 -1 0 0 0"/>
+    <joint joint1="late_follower_joint" joint2="leader_joint" polycoef="0.2 0.5 0 0 0"/>
+    <joint joint1="leader_joint" joint2="late_follower_joint" polycoef="-0.4 2 0 0 0"/>
+    <joint joint1="follower_of_follower_joint" joint2="early_follower_joint" polycoef="1 3 0 0 0"/>
+    <joint joint1="nonlinear_follower_joint" joint2="leader_joint" polycoef="0 1 1 0 0"/>
+    <joint joint1="released_joint" joint2="leader_joint" active="false"/>
+  </equality>
+</mujoco>
