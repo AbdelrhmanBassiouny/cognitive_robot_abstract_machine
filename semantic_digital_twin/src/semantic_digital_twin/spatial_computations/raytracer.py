@@ -105,10 +105,11 @@ class RayTracer:
     def rebuild_scene(self) -> None:
         """
         Replace the scene by one of the collision geometry the world holds now.
+
+        Rays that another thread casts meanwhile still find the old scene complete.
         """
-        self.scene = Scene()
-        self.scene_to_index = {}
-        self.index_to_body = {body.index: body for body in self.world.bodies}
+        scene = Scene()
+        scene_to_index = {}
         for body in self.world.bodies:
             world_T_body = self.world.compute_forward_kinematics_np(
                 root=self.world.root, tip=body
@@ -117,13 +118,16 @@ class RayTracer:
                 node_name = self.collision_node_name(
                     body=body, geometry_index=geometry_index
                 )
-                self.scene.add_geometry(
+                scene.add_geometry(
                     collision.mesh,
                     node_name=node_name,
                     parent_node_name="world",
                     transform=world_T_body @ collision.origin.to_np(),
                 )
-                self.scene_to_index[node_name] = body.index
+                scene_to_index[node_name] = body.index
+        self.index_to_body = {body.index: body for body in self.world.bodies}
+        self.scene_to_index = scene_to_index
+        self.scene = scene
 
     def update_transforms(self) -> None:
         """

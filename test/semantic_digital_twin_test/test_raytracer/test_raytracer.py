@@ -5,6 +5,7 @@ import numpy as np
 import pytest
 import trimesh
 from PIL import Image
+from trimesh import Scene
 from trimesh.visual import TextureVisuals
 from trimesh.visual.material import SimpleMaterial
 
@@ -427,6 +428,25 @@ def test_a_body_is_hit_where_its_replaced_collision_geometry_lies():
     assert _bodies_hit_along_x(ray_tracer, y=0.0) == []
     assert _bodies_hit_along_x(ray_tracer, y=5.0) == [body]
     assert _bodies_hit_along_x(ray_tracer, y=10.0) == [body]
+
+
+def test_the_scene_stays_complete_while_another_one_is_built(monkeypatch):
+    world = World.create_with_root_body()
+    _add_unit_box(world, PrefixedName(name="cup"), y=0.0)
+    ray_tracer = RayTracer(world=world)
+    nodes_before = list(ray_tracer.scene.graph.nodes_geometry)
+    nodes_while_building = []
+    add_geometry = Scene.add_geometry
+
+    def record_nodes_and_add_geometry(scene: Scene, *args, **kwargs) -> str:
+        nodes_while_building.append(list(ray_tracer.scene.graph.nodes_geometry))
+        return add_geometry(scene, *args, **kwargs)
+
+    monkeypatch.setattr(Scene, "add_geometry", record_nodes_and_add_geometry)
+    _add_unit_box(world, PrefixedName(name="plate"), y=5.0)
+    ray_tracer.update_scene()
+
+    assert nodes_while_building == [nodes_before, nodes_before]
 
 
 def test_a_ray_in_a_world_without_collision_geometry_hits_nothing():
