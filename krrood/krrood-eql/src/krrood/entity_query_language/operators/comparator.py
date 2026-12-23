@@ -93,6 +93,18 @@ class Comparator(BinaryExpression, PerformsCartesianProduct):
             bindings=bindings, operand=self, previous_operation_result=child_result
         )
 
+    @property
+    def _inputs_(self) -> tuple[SymbolicExpression, ...]:
+        """
+        Overrides :meth:`SymbolicExpression._inputs_`: the operand evaluated first comes
+        first.
+        """
+        return tuple(
+            expression
+            for operand in self._optimize_operands_order_(sources=None)
+            for expression in operand._inputs_
+        )
+
     def _optimize_operands_order_(
         self, *, sources: OperationResult | None
     ) -> tuple[SymbolicExpression, SymbolicExpression]:

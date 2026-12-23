@@ -28,6 +28,7 @@ from krrood.entity_query_language.core.base_expressions import (
     Bindings,
     OperationResult,
     Selectable,
+    SymbolicExpression,
 )
 from krrood.entity_query_language.exceptions import (
     NestedAggregationError,
@@ -71,6 +72,14 @@ class Aggregator(UnaryExpression, CanBehaveLikeAVariable[T], ABC):
             raise NestedAggregationError(parent_aggregator=self)
         super().__post_init__()
         self._var_ = self
+
+    @property
+    def _inputs_(self) -> tuple[SymbolicExpression, ...]:
+        """
+        Overrides :meth:`SymbolicExpression._inputs_`: the aggregated values are not
+        bound outside the aggregation.
+        """
+        return (self,)
 
     def evaluate(
         self, *, backend: QueryBackend | None = None, state: TermReader | None = None

@@ -406,6 +406,13 @@ class Literal(Variable[T]):
         self._domain_ = [self._value_]
         super().__post_init__()
 
+    @property
+    def _inputs_(self) -> tuple[SymbolicExpression, ...]:
+        """
+        Overrides :meth:`SymbolicExpression._inputs_`: a literal always has its value.
+        """
+        return ()
+
     @classproperty
     def _listed_values_type_(cls) -> type[ListedValues]:
         """

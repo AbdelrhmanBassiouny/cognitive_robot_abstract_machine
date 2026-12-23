@@ -1176,6 +1176,21 @@ class SymbolicExpression(
         return [c for c in self._children_ if isinstance(c, Variable)]
 
     @property
+    def _inputs_(self) -> tuple[SymbolicExpression, ...]:
+        """
+        :return: The expressions this one computes its value from that take their values
+            from nothing else, in the order they are evaluated.
+        """
+        operands = [
+            child for child in self._children_ if child not in self._conclusions_
+        ]
+        if not operands:
+            return (self,)
+        return tuple(
+            expression for operand in operands for expression in operand._inputs_
+        )
+
+    @property
     def _leaves_(self) -> Iterator[SymbolicExpression]:
         """
         Get the leaf instances of the symbolic expression.

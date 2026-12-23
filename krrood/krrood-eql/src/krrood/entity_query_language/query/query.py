@@ -286,6 +286,14 @@ class Query(
 
         self._quantifier_builder_ = QuantifierBuilder(query=self)
 
+    @property
+    def _inputs_(self) -> tuple[SymbolicExpression, ...]:
+        """
+        Overrides :meth:`SymbolicExpression._inputs_`: the variables of a query are not
+        bound outside it.
+        """
+        return (self,)
+
     def _mark_dirty_(self) -> None:
         """
         Flag the compiled expression as stale and drop caches that depend on modifier state, so the

@@ -18,10 +18,12 @@ from krrood.entity_query_language.core.base_expressions import (
     OperationResult,
     BinaryExpression,
     SymbolicExpression,
-    BinaryExpression,
-    SymbolicExpression,
+    Filter,
 )
 from krrood.entity_query_language.core.variable import Literal
+from krrood.entity_query_language.utils import (
+    cartesian_product_while_passing_the_bindings_around,
+)
 
 if TYPE_CHECKING:
     from krrood.entity_query_language.factories import ConditionType
@@ -44,6 +46,14 @@ class LogicalOperator(TruthValuedExpression, TruthValueOperator, ABC):
     def _name_(self):
         return self.__class__.__name__
 
+    @property
+    def _inputs_(self) -> tuple[SymbolicExpression, ...]:
+        """
+        Overrides :meth:`SymbolicExpression._inputs_`: a logical operator has a truth
+        value whatever its operands lack.
+        """
+        return ()
+
 
 @dataclass(kw_only=True, eq=False, repr=False)
 class Not(LogicalOperator, UnaryExpression):
@@ -54,6 +64,14 @@ class Not(LogicalOperator, UnaryExpression):
     want bindings that satisfy the negated condition (i.e., that doesn't satisfy the
     original condition).
     """
+
+    @property
+    def _inputs_(self) -> tuple[SymbolicExpression, ...]:
+        """
+        Overrides :meth:`LogicalOperator._inputs_`: the negation of a condition that has
+        no truth value has none either.
+        """
+        return self._child_._inputs_
 
     def _evaluate__(
         self,
@@ -81,6 +99,43 @@ class LogicalBinaryOperator(LogicalOperator, BinaryExpression, ABC):
     children) only.
     """
 
+    def _evaluate_operand_(
+        self,
+        *,
+        operand: SymbolicExpression,
+        sources: OperationResult,
+        truth_without_value: bool = False,
+    ) -> Iterable[OperationResult]:
+        """
+        Evaluate an operand once per binding of its inputs.
+
+        :param operand: The operand.
+        :param sources: The current OperationResult to use during evaluation.
+        :param truth_without_value: The truth of the operand for a binding it has no
+            value for, as when it reads an attribute of ``None``.
+        :return: At least one result per binding.
+        """
+        unbound_inputs = [
+            expression
+            for expression in operand._inputs_
+            if expression._id_ not in sources.bindings
+        ]
+        for inputs_result in cartesian_product_while_passing_the_bindings_around(
+            unbound_inputs, sources
+        ):
+            has_value = False
+            for result in self._evaluate_child_as_condition_(
+                child=operand, sources=inputs_result
+            ):
+                has_value = True
+                yield result
+            if not has_value:
+                yield self._build_operation_result_with_truth_(
+                    truth=truth_without_value,
+                    bindings=inputs_result.bindings,
+                    child_result=inputs_result,
+                )
+
     def evaluate_right(self, *, sources: OperationResult) -> Iterable[OperationResult]:
         """
         Evaluate the right operand.
@@ -88,9 +143,7 @@ class LogicalBinaryOperator(LogicalOperator, BinaryExpression, ABC):
         :param sources: The current OperationResult to use during evaluation.
         :return: The new bindings after evaluating the right operand.
         """
-        for right_value in self._evaluate_child_as_condition_(
-            child=self.right, sources=sources
-        ):
+        for right_value in self._evaluate_operand_(operand=self.right, sources=sources):
             yield self._build_operation_result_with_truth_(
                 truth=right_value.is_true,
                 bindings=right_value.bindings,
@@ -104,6 +157,33 @@ class AND(LogicalBinaryOperator):
     A symbolic AND operation that can be used to combine multiple symbolic expressions.
     """
 
+    @property
+    def _is_filter_condition_(self) -> bool:
+        """
+        :return: Whether a filter drops everything this conjunction fails for.
+        """
+        parent = self._parent_
+        while isinstance(parent, AND):
+            parent = parent._parent_
+        return isinstance(parent, Filter)
+
+    def _evaluate_operand_(
+        self,
+        *,
+        operand: SymbolicExpression,
+        sources: OperationResult,
+        truth_without_value: bool = False,
+    ) -> Iterable[OperationResult]:
+        """
+        Overrides :meth:`LogicalBinaryOperator._evaluate_operand_`: bindings the operand
+        has no value for are left out where a filter would drop them.
+        """
+        if self._is_filter_condition_:
+            return self._evaluate_child_as_condition_(child=operand, sources=sources)
+        return super()._evaluate_operand_(
+            operand=operand, sources=sources, truth_without_value=truth_without_value
+        )
+
     def _evaluate__(
         self,
         *,
@@ -111,9 +191,7 @@ class AND(LogicalBinaryOperator):
     ) -> Iterable[OperationResult]:
 
         yielded: bool = False
-        for left_value in self._evaluate_child_as_condition_(
-            child=self.left, sources=sources
-        ):
+        for left_value in self._evaluate_operand_(operand=self.left, sources=sources):
             yielded = True
             if left_value.is_false:
                 yield self._build_operation_result_with_truth_(
@@ -131,8 +209,8 @@ class AND(LogicalBinaryOperator):
 @dataclass(kw_only=True, eq=False, repr=False)
 class OR(LogicalBinaryOperator):
     """
-    A logical OR operator that evaluates the right operand only when the left operand is
-    False.
+    A logical OR operator that evaluates the right operand only when the left operand
+    does not hold.
 
     It is like an 'ElseIf`.
     """
@@ -147,6 +225,15 @@ class OR(LogicalBinaryOperator):
         self.left._state_fields_to_generate_(generation=generation)
         self.right._state_fields_to_generate_(generation=generation)
 
+    def evaluate_left(self, *, sources: OperationResult) -> Iterable[OperationResult]:
+        """
+        Evaluate the left operand.
+
+        :param sources: The current OperationResult to use during evaluation.
+        :return: The new bindings after evaluating the left operand.
+        """
+        return self._evaluate_operand_(operand=self.left, sources=sources)
+
     def _evaluate__(
         self,
         *,
@@ -160,9 +247,7 @@ class OR(LogicalBinaryOperator):
             operand).
         """
         yielded: bool = False
-        for left_value in self._evaluate_child_as_condition_(
-            child=self.left, sources=sources
-        ):
+        for left_value in self.evaluate_left(sources=sources):
             yielded = True
             if left_value.is_false:
                 yield from self.evaluate_right(sources=left_value)
@@ -194,6 +279,15 @@ class Implies(OR):
         :return: The implication.
         """
         return cls(left=Not(_child_=antecedent), right=consequent)
+
+    def evaluate_left(self, *, sources: OperationResult) -> Iterable[OperationResult]:
+        """
+        Overrides :meth:`OR.evaluate_left`: an antecedent without a value does not hold,
+        so its negation does.
+        """
+        return self._evaluate_operand_(
+            operand=self.left, sources=sources, truth_without_value=True
+        )
 
     @property
     def antecedent(self) -> SymbolicExpression:
