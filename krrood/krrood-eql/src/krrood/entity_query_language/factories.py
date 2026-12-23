@@ -300,7 +300,7 @@ def implies(antecedent: ConditionType, consequent: ConditionType) -> Implies:
     The condition that *consequent* holds wherever *antecedent* does.
 
     :param antecedent: The condition that implies the other one.
-    :param consequent: The condition it implies, evaluated only where it holds.
+    :param consequent: The condition it implies, not evaluated where it is false.
     :return: The implication.
     """
     if not isinstance(antecedent, SymbolicExpression):

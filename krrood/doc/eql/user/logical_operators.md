@@ -61,13 +61,41 @@ Negation can be particularly useful for "anti-joins" or excluding specific subse
 
 ## The Implication (IMPLIES)
 
-`implies(a, b)` holds wherever `a` does not hold or `b` does. It is the same condition as
-`or_(not_(a), b)`, and `b` is evaluated only where `a` holds, so it may read a field that only some types have:
+`implies(a, b)` holds wherever `a` is false or `b` is true. It is the same condition as
+`or_(not_(a), b)`, and `b` is not evaluated where `a` is false, so it may read a field that only some types have:
 
 ```python
 # Every robot, except drones that fly too low
 query = entity(r).where(implies(HasType(variable=r, types_=Drone), r.altitude > 10))
 ```
+
+## Conditions on a Missing Value
+
+A condition that reads a value that is not there, such as an attribute of `None` or an element of an empty
+collection, is neither true nor false: it is **unknown**. `where` selects only what is true.
+
+| Condition | True if | False if | Otherwise |
+| --- | --- | --- | --- |
+| `and_(a, b)` | both are true | one is false | unknown |
+| `or_(a, b)` | one is true | both are false | unknown |
+| `not_(a)` | `a` is false | `a` is true | unknown |
+| `implies(a, b)` | `a` is false or `b` is true | `a` is true and `b` is false | unknown |
+| `exists(x, a)` | `a` is true for one `x` | `a` is false for every `x` | unknown |
+| `for_all(x, a)` | `a` is true for every `x` | `a` is false for one `x` | unknown |
+
+So the order of the operands does not matter, and neither a condition on a missing value nor its negation selects
+anything:
+
+```python
+heavy = robot.tool.weight > 5  # unknown for a robot whose tool is None
+
+entity(robot).where(or_(heavy, robot.battery > 50))  # selects a robot without a tool by its battery
+entity(robot).where(not_(heavy))                     # only robots with a light tool
+entity(robot).where(or_(not_(heavy), robot.tool == None))  # and the robots without a tool
+```
+
+`None` itself is a value: `robot.tool == None` is true for a robot without a tool. A variable whose domain is empty has
+no rows at all, so a condition on it selects nothing.
 
 ## Quantifiers (FOR ALL and EXISTS)
 
@@ -98,8 +126,8 @@ all cabinets. Over an empty collection, `for_all` is true and `exists` is false.
 
 `exists` only filters the outer bindings. Each one appears in the results at most once, however many values of the
 quantified variable satisfy the condition, and the local variables never appear in the results. If you need those
-values, write the condition without `exists` (a join) instead. `not_(exists(...))` keeps the outer bindings for which no
-value satisfies the condition, including those whose collection is empty.
+values, write the condition without `exists` (a join) instead. `not_(exists(...))` keeps the outer bindings for which
+the condition is false for every value, including those whose collection is empty.
 
 ```python
 # One row per student taking a "Logic" course

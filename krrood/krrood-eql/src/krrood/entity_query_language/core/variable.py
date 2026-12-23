@@ -30,6 +30,7 @@ from krrood.entity_query_language.core.base_expressions import (
     OperationResult,
     SymbolicExpression,
     Selectable,
+    UnknownValue,
 )
 from krrood.entity_query_language.core.mapped_variable import (
     CanBehaveLikeAVariable,
@@ -184,7 +185,7 @@ class ExpressionDomain(VariableDomain[T]):
     evaluates to, that are instances of a type.
 
     A value declared as one value, or of undeclared kind and not a collection, is its
-    only element. A value that is ``None`` has no elements.
+    only element. Where there is no element, as in ``None``, the only one is unknown.
     """
 
     expression: CanBehaveLikeAVariable
@@ -200,15 +201,24 @@ class ExpressionDomain(VariableDomain[T]):
     def values_with_sources(
         self, *, sources: OperationResult
     ) -> Iterator[DomainValue[T]]:
-        for result in self.expression._evaluate_(sources=sources):
-            elements = self._elements_in_value_(value=result.value)
+        for result in self.expression._evaluate_(
+            sources=sources, includes_unknown=True
+        ):
+            elements = (
+                ()
+                if result.is_unknown
+                else self._elements_in_value_(value=result.value)
+            )
             if isclass(self.element_type):
                 elements = InstanceFilteredDomain(
                     type_=self.element_type, domain=elements
                 )
-            yield from (
-                DomainValue(value=element, sources=result) for element in elements
-            )
+            has_element = False
+            for element in elements:
+                has_element = True
+                yield DomainValue(value=element, sources=result)
+            if not has_element:
+                yield DomainValue(value=UnknownValue.UNKNOWN, sources=result)
 
     def _elements_in_value_(self, *, value: Any) -> Iterable[T]:
         """
@@ -406,13 +416,6 @@ class Literal(Variable[T]):
         self._domain_ = [self._value_]
         super().__post_init__()
 
-    @property
-    def _inputs_(self) -> tuple[SymbolicExpression, ...]:
-        """
-        Overrides :meth:`SymbolicExpression._inputs_`: a literal always has its value.
-        """
-        return ()
-
     @classproperty
     def _listed_values_type_(cls) -> type[ListedValues]:
         """
@@ -535,7 +538,12 @@ class InstantiatedVariable(
         Create new instances of the variable type and using as keyword arguments the
         child variables values.
         """
-        for child_result in self._evaluate_product_(sources=sources):
+        for child_result in self._evaluate_product_(
+            sources=sources, includes_unknown=True
+        ):
+            if child_result.has_unknown_among(expressions=self._product_operands_):
+                yield self._build_unknown_result_(child_result=child_result)
+                continue
             # An argument without a binding is left out, so its default applies.
             arguments = {
                 name: child_result.bindings[child._id_]

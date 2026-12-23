@@ -286,14 +286,6 @@ class Query(
 
         self._quantifier_builder_ = QuantifierBuilder(query=self)
 
-    @property
-    def _inputs_(self) -> tuple[SymbolicExpression, ...]:
-        """
-        Overrides :meth:`SymbolicExpression._inputs_`: the variables of a query are not
-        bound outside it.
-        """
-        return (self,)
-
     def _mark_dirty_(self) -> None:
         """
         Flag the compiled expression as stale and drop caches that depend on modifier state, so the
@@ -822,16 +814,16 @@ class Query(
         self.build()
         return self._expression_._result_transformers_
 
-    def _result_is_false_(self, *, result: OperationResult) -> bool:
+    def _read_truth_(self, *, result: OperationResult) -> bool:
         """
         :param result: A result this query produced.
-        :return: ``False`` always.
+        :return: ``True`` always.
 
         A query's own binding is its selection rather than a truth claim, so selecting a
         falsy value says nothing about whether the query was satisfied. A query applies
         its conditions internally and yields only the results that satisfied them.
         """
-        return False
+        return True
 
     def _get_operation_result_(
         self, *, child_result: OperationResult

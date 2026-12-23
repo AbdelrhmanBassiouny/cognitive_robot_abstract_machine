@@ -64,7 +64,9 @@ class Comparator(BinaryExpression, PerformsCartesianProduct):
         """
         yield from (
             self.get_operation_result(child_result=result)
-            for result in self._evaluate_product_(sources=sources)
+            for result in self._evaluate_product_(
+                sources=sources, includes_unknown=True
+            )
         )
 
     def get_operation_result(self, *, child_result: OperationResult) -> OperationResult:
@@ -73,8 +75,10 @@ class Comparator(BinaryExpression, PerformsCartesianProduct):
 
         :param child_result: The current result that has the values for the first and
             second operands.
-        :return: The result of the operation.
+        :return: The result of the operation, unknown where an operand has no value.
         """
+        if child_result.has_unknown_among(expressions=(self.left, self.right)):
+            return self._build_unknown_result_(child_result=child_result)
         left_value, right_value = (
             self.left._process_result_(result=child_result),
             self.right._process_result_(result=child_result),
@@ -91,18 +95,6 @@ class Comparator(BinaryExpression, PerformsCartesianProduct):
         bindings[self._id_] = comparison_result
         return OperationResult(
             bindings=bindings, operand=self, previous_operation_result=child_result
-        )
-
-    @property
-    def _inputs_(self) -> tuple[SymbolicExpression, ...]:
-        """
-        Overrides :meth:`SymbolicExpression._inputs_`: the operand evaluated first comes
-        first.
-        """
-        return tuple(
-            expression
-            for operand in self._optimize_operands_order_(sources=None)
-            for expression in operand._inputs_
         )
 
     def _optimize_operands_order_(

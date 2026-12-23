@@ -92,18 +92,20 @@ class PerformsCartesianProduct(SymbolicExpression, ABC):
         ...
 
     def _evaluate_product_(
-        self, *, sources: OperationResult | None
+        self, *, sources: OperationResult | None, includes_unknown: bool = False
     ) -> Iterator[OperationResult]:
         """
         Evaluate the symbolic expressions by generating combinations of values from
         their evaluation generators.
 
         :param sources: The current OperationResult carrying bindings, or None.
+        :param includes_unknown: Whether to yield the combinations in which an operand
+            has no value.
         :return: An Iterable of Bindings for each combination of values.
         """
         ordered_operands = self._optimize_operands_order_(sources=sources)
         return cartesian_product_while_passing_the_bindings_around(
-            ordered_operands, sources
+            ordered_operands, sources, includes_unknown=includes_unknown
         )
 
     def _optimize_operands_order_(

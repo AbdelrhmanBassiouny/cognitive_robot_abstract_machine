@@ -558,16 +558,35 @@ class MappedVariable(UnaryExpression, CanBehaveLikeAVariable[T], ABC):
         """
         Apply the mapping to the child's values.
         """
-        yield from (
-            self._build_operation_result_(
-                bindings=child_result.bindings | {self._id_: mapped_value},
+        for child_result in self._child_._evaluate_(
+            sources=sources, includes_unknown=True
+        ):
+            yield from self._results_for_values_(
+                values=(
+                    ()
+                    if child_result.is_unknown
+                    else self._apply_mapping_(value=child_result.value, sources=sources)
+                ),
                 child_result=child_result,
             )
-            for child_result in self._child_._evaluate_(sources=sources)
-            for mapped_value in self._apply_mapping_(
-                value=child_result.value, sources=sources
+
+    def _results_for_values_(
+        self, *, values: Iterable[T], child_result: OperationResult
+    ) -> Iterator[OperationResult]:
+        """
+        :param values: The values this mapping reaches from *child_result*.
+        :param child_result: The result the values were reached from.
+        :return: A result for each value, or one unknown result when there is none.
+        """
+        has_value = False
+        for value in values:
+            has_value = True
+            yield self._build_operation_result_(
+                bindings=child_result.bindings | {self._id_: value},
+                child_result=child_result,
             )
-        )
+        if not has_value:
+            yield self._build_unknown_result_(child_result=child_result)
 
     @abstractmethod
     def _apply_mapping_(
@@ -1187,13 +1206,18 @@ class CallWithExpressionArguments(Call[T], GroundTermExpression[CallTerm, T]):
         are kept in each result.
         """
         for operands_result in cartesian_product_while_passing_the_bindings_around(
-            self._ground_term_operands_, sources
+            self._ground_term_operands_, sources, includes_unknown=True
         ):
-            for value in self._values_returned_(bindings=operands_result.bindings):
-                yield self._build_operation_result_(
-                    bindings=operands_result.bindings | {self._id_: value},
-                    child_result=operands_result,
-                )
+            yield from self._results_for_values_(
+                values=(
+                    ()
+                    if operands_result.has_unknown_among(
+                        expressions=self._ground_term_operands_
+                    )
+                    else self._values_returned_(bindings=operands_result.bindings)
+                ),
+                child_result=operands_result,
+            )
 
     def _apply_mapping_(
         self, *, value: Any, sources: OperationResult | None = None
