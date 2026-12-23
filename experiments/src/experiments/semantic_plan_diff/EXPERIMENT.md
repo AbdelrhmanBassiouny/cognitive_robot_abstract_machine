@@ -121,3 +121,101 @@ from demos and tests, retold for one PR2 in front of a milk carton and a bowl, `
 one patch for each edit, and `cases.py` what each edit means. 24 cases are used while
 building (5 without a change in meaning) and 12 are set aside (5 without a change in
 meaning).
+
+## Result
+
+**In short:** the part about meaning held on every measure, the part about length did
+not. By the rule written above, where any entry of the last column refutes, the
+hypothesis as a whole is refuted; what remains is a report that is right and silent when
+it should be, but not shorter than the text diff of a small edit.
+
+| | Asked for | Measured | |
+|---|---|---|---|
+| Right reports, cases used while building | at least 90 % | 24 of 24; 21 of 24 on the first run | held |
+| Right reports, cases set aside | at least 80 % | 12 of 12, run once | held |
+| Lead over field by field, all 36 cases | at least 25 points | 100 % against 64 % (23 of 36), 36 points; 25 points on the cases set aside | held |
+| Changed behaviour reported as "no change" | never | never in the final version, once in the first run | held |
+| Words of the report for each word in the changed lines of the source, median | at most 0.5 | 2.6 while building, 1.2 set aside | refuted |
+| Seconds for one comparison | at most 1 | median 0.35 to 0.7, most 0.9 to 1.5, on a machine busy with other work | in part |
+
+The other baselines, on the 10 edits without a change in meaning: the text diff of the
+source is never empty, the text diff of a printout is empty for 7, field by field for 7,
+the comparison under test for all 10.
+
+Reproduce it with `python -m experiments.semantic_plan_diff.evaluation building` and
+`... set_aside`. For example:
+
+```text
+step added: park arms (left arm, right arm), after pick up milk
+move torso now after park arms, navigate: the order makes no difference
+arm of pick up milk, place milk: left arm instead of right arm
+target pose of navigate; look target of face at, look at; goal pose of place milk: z 0.95 instead of 0.8
+```
+
+### What was changed after seeing scores
+
+Three corrections after the first run on the cases used while building: an open choice
+was taken to equal any arm (see below), a grasp was compared by its pose alone and so
+never said "from above", and the name of a parameter of a query was lost. Nothing was
+changed after the cases set aside were run, and no expected meaning was changed at all.
+
+### Two checks nobody chose the edits for
+
+These were added after the scores and had no threshold.
+
+- `silence_check.py` changes every number, switch and unset value of the first action of
+  each kind in the plans, one at a time: 23 changes, 21 reported. The two silent
+  ones are `PickUpAction.grasp_detection_threshold`, which no code reads although its
+  documentation says what it decides, and `PickUpAction.object_friction`, which is
+  documented as applied by the caller and not by the action. The first silence is right
+  and pointed to a bug; the second would hide a real change from whoever applies it.
+- Two runs of one plan that leaves its grasp open, with the robot standing elsewhere: 4
+  of 4 right (two runs that decide alike, two that take the milk from another side). The
+  text diff of the source is empty for all of them.
+
+### What surprised
+
+- **Field by field is a good baseline as long as nobody adds, removes or moves a step.**
+  It got 21 of the 23 cases right whose steps stay where they are, and 2 of the 13 that
+  edit the steps, with reports of up to 150 words. So the value lies in matching
+  steps, not in knowing about robots.
+- **A text diff of a small edit is short.** `arm = robot.left_arm` is one line. The report
+  is longer because it says what the diff leaves to the reader: which steps the arm
+  reaches. It is shorter only where the edit is spread out (43 words against 9 for a
+  changed torso height hidden among renamed variables).
+- **Expanding the plan decides what is "the same", up to what is set when a step starts.**
+  A written-out default, arms listed in another order and an unread parameter all vanish
+  once both plans are expanded into motions. But `PlaceAction` fills in its goals in
+  `on_start`; two places with different retreat distances are expanded into equal
+  looking motions. The comparison has to count a goal that is not known yet as different.
+- **Equality is not safe next to queries.** `arm == variable(Arm, ...)` builds a condition,
+  which counts as true. That is how the one changed behaviour was missed in the first run.
+- **The verbalizer cannot say what changed.** It renders the arm, the grasp and the pose of
+  a query as "a specific PR2RightArm", so a query before and after most changes reads the
+  same. Values needed a wording of their own; only the conditions use the verbalizer.
+
+### What a real feature would need
+
+- The step matching and the expansion rule, which are about 1250 lines here with their
+  documentation, and a way to a plan without starting its demo: the demos cannot be imported without ROS and
+  meshes, which is why the plans had to be retold.
+- One place on each kind of value that says what makes two of them equal and what names
+  them, which the verbalizer could then use too.
+- For the reader of a pull request, the report next to the text diff rather than in its
+  place: it answers "does the robot do something else", and the diff "where was it
+  written".
+- For runs, the outcome of the steps. This compares what was decided, not what happened.
+
+### Limits
+
+- One author wrote the plans' retelling, the edits, their meanings and the program. The
+  cases set aside were known to that author while the program was written, so 12 of 12
+  says that the program does what it was meant to, not that it will do so for edits
+  somebody else thinks of. 36 cases in five plans for one robot are few.
+- "Right" is judged by the kind of change, the step, the parameter and a few required
+  words, not by a person reading the report. Nobody was asked whether it helps.
+- That two steps are independent is read from the degrees of freedom and frames they
+  move and read. Collisions on the way are not considered.
+- Differences below 0.5 mm or 0.002 rad count as none, by a tolerance chosen by hand.
+- A step whose place in the plan and value both change is matched by the fewest
+  differing values, which was never tested where that is ambiguous.
