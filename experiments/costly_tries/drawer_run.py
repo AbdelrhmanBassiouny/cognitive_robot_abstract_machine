@@ -122,6 +122,7 @@ class DrawerRun(TaskRun):
         if stuck is not None:
             friction = stuck.scaled(weakest=35.0, strongest=85.0)
         self.model.dof_frictionloss[self.model.jnt_dofadr[drawer]] = friction
+        self.model.jnt_range[drawer] = (-0.0005, 0.35)
         if self.case.find_problem(source=Source.LATCHED) is not None:
             self.is_latched = True
             self.model.jnt_range[drawer] = (-0.006, 0.0008)

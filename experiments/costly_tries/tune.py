@@ -3,6 +3,9 @@ Tunes every method on the tuning cases and saves what it found.
 
     python tune.py cup
     python tune.py drawer
+
+The simulated tuning cases are saved first and read again when they exist, so that a second run
+only fits.
 """
 
 from __future__ import annotations
@@ -130,17 +133,16 @@ class TunedTask:
         repairs = SourceRepairs(
             orders={Source(name): order for name, order in tuned.by_source.items()}
         )
+        by_symptom = SymptomOrderMethod(orders=tuned.by_symptom, fallback=tuned.fixed)
         return {
             "repeat": RepeatMethod(),
             "careful first": CarefulMethod(task=self.task),
             "fixed order": FixedOrderMethod(order=tuned.fixed),
-            "order by symptom": SymptomOrderMethod(
-                orders=tuned.by_symptom, fallback=tuned.fixed
-            ),
+            "order by symptom": by_symptom,
             "tests, then repair": self.make_testing(
                 tuned=tuned, tests_all_first=tuned.tests_all_first
             ),
-            "source given": GivenSourceMethod(repairs=repairs, fallback=tuned.fixed),
+            "source given": GivenSourceMethod(repairs=repairs, fallback=by_symptom),
         }
 
     def make_testing(
@@ -157,7 +159,7 @@ class TunedTask:
             repairs=SourceRepairs(
                 orders={source: tuned.by_source[source] for source in told}
             ),
-            fallback=tuned.fixed,
+            fallback=SymptomOrderMethod(orders=tuned.by_symptom, fallback=tuned.fixed),
             thresholds=self.thresholds,
             test_orders=self.test_orders,
             tests_all_first=tests_all_first,
@@ -225,11 +227,35 @@ class Tuning:
     Below how many cases a symptom gets the fixed order instead of one of its own.
     """
 
+    pushed_as_far_as_asked_mm: float = 11.5
+    """
+    From which way in a drawer was open already, so that the push says nothing.
+    """
+
+    @property
+    def cases_path(self) -> Path:
+        """
+        :return: Where the tuning cases every method may learn from are saved.
+        """
+        return results_folder() / f"tuning_{self.task}.json.gz"
+
+    @property
+    def untold_path(self) -> Path:
+        """
+        :return: Where the tuning cases with untold sources are saved.
+        """
+        return results_folder() / f"tuning_untold_{self.task}.json.gz"
+
     def draw(self) -> tuple[CaseSet, CaseSet]:
         """
         :return: The tuning cases every method may learn from, and the ones with untold
             sources, from which only the given source learns its repair.
         """
+        if self.cases_path.exists() and self.untold_path.exists():
+            return (
+                CaseSet.load(path=self.cases_path),
+                CaseSet.load(path=self.untold_path),
+            )
         told = Composition(per_told_source=12, per_pair=2, per_untold_source=0)
         untold = Composition(per_told_source=0, per_pair=0, per_untold_source=8)
         return (
@@ -265,6 +291,8 @@ class Tuning:
             untold_tuner.search(group=source, trees=self.with_source(untold, source))
         print("orders done", flush=True)
         self.simulate_tests(cases=cases)
+        cases.save(path=self.cases_path)
+        untold.save(path=self.untold_path)
         tuned = TunedTask(
             task=self.task,
             orders={},
@@ -276,8 +304,8 @@ class Tuning:
                 aim=aim, tuner=tuner, untold_tuner=untold_tuner, tuned=tuned
             )
         tuned.save()
-        cases.save(path=results_folder() / f"tuning_{self.task}.json.gz")
-        untold.save(path=results_folder() / f"tuning_untold_{self.task}.json.gz")
+        cases.save(path=self.cases_path)
+        print("tuned", flush=True)
 
     @staticmethod
     def with_symptom(cases: CaseSet, symptom: str) -> list[CaseTree]:
@@ -341,6 +369,12 @@ class Tuning:
             if test not in Probe.available(task=self.task):
                 continue
             measured = self.measurements(cases=cases.trees, test=test, name=name)
+            if test is Probe.WIGGLE:
+                measured = [
+                    (tree, value)
+                    for tree, value in measured
+                    if value < self.pushed_as_far_as_asked_mm
+                ]
             fitted[name] = fit_threshold(
                 absent=[
                     value for tree, value in measured if source not in tree.case.sources
@@ -368,7 +402,9 @@ class Tuning:
                     )
                 ],
             )
-        return TestThresholds(**fitted)
+        return TestThresholds(
+            pushed_as_far_as_asked_mm=self.pushed_as_far_as_asked_mm, **fitted
+        )
 
     @staticmethod
     def measurements(

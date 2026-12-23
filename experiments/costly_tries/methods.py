@@ -30,19 +30,29 @@ class Method(ABC):
         :return: The next action.
         """
 
-    def work(self, *, tree: CaseTree, most_actions: int = 14) -> list[str]:
+    def work(
+        self,
+        *,
+        tree: CaseTree,
+        budget: Budget = Budget(cost_of_wrong_try=0.0),
+        most_actions: int = 14,
+    ) -> list[str]:
         """
-        Works on a case until it is solved, something is damaged, or the method stops.
+        Works on a case until it is solved, something is damaged, the budget is spent, or the
+        method stops.
 
         :param tree: The case.
+        :param budget: The budget.
         :param most_actions: After how many actions to end at the latest.
         :return: The labels of the actions done after the first failure.
         """
         labels: list[str] = []
         tries = 0
+        spent = 0.0
         while (
             len(labels) < most_actions
-            and tries < Budget(cost_of_wrong_try=0).most_tries
+            and tries < budget.most_tries
+            and spent < budget.seconds
         ):
             action = self.choose_next(tree=tree, labels=labels)
             if action.is_stop:
@@ -52,6 +62,8 @@ class Method(ABC):
             report = tree.look_up(sequence=tree.first + tuple(labels))
             if report.solved or report.damaged:
                 break
+            spent += report.seconds
+            spent += budget.cost_of_wrong_try if action.test is None else 0.0
         return labels
 
     @staticmethod
@@ -152,9 +164,16 @@ class SymptomOrderMethod(Method):
     The order for a symptom that never occurred while tuning.
     """
 
-    def choose_next(self, *, tree: CaseTree, labels: list[str]) -> Action:
+    def find_order(self, *, tree: CaseTree) -> tuple[str, ...]:
+        """
+        :param tree: The case.
+        :return: The labels of the tries for how its first try ended.
+        """
         symptom = tree.reports[tree.first].symptom
-        order = self.orders.get(symptom.name, self.fallback)
+        return self.orders.get(symptom.name, self.fallback)
+
+    def choose_next(self, *, tree: CaseTree, labels: list[str]) -> Action:
+        order = self.find_order(tree=tree)
         if len(labels) >= len(order):
             return Action()
         return Action.from_label(label=order[len(labels)])
@@ -199,7 +218,7 @@ class SourceRepairs:
 class GivenSourceMethod(Method):
     """
     Is told every true source for free and uses the repairs for them; when these are used up
-    it goes on with the fixed order. It stops at once where no repair helps.
+    it goes on with the order by symptom. It stops at once where no repair helps.
     """
 
     repairs: SourceRepairs
@@ -207,16 +226,18 @@ class GivenSourceMethod(Method):
     The orders by source.
     """
 
-    fallback: tuple[str, ...]
+    fallback: SymptomOrderMethod
     """
-    The fixed order.
+    The order by symptom.
     """
 
     def choose_next(self, *, tree: CaseTree, labels: list[str]) -> Action:
         order = self.repairs.combine(sources=frozenset(tree.case.sources))
         if not order:
             return Action()
-        order += tuple(label for label in self.fallback if label not in order)
+        order += tuple(
+            label for label in self.fallback.find_order(tree=tree) if label not in order
+        )
         if len(labels) >= len(order):
             return Action()
         return Action.from_label(label=order[len(labels)])
@@ -270,6 +291,11 @@ class TestThresholds:
     From which way on a drawer counts as moving freely.
     """
 
+    pushed_as_far_as_asked_mm: float = 11.5
+    """
+    From which way in a drawer was open already, so that the push says nothing.
+    """
+
     def read(self, *, report: Report) -> Source | None:
         """
         :param report: The report of a test.
@@ -305,7 +331,7 @@ class TestThresholds:
             return None
         if not found["handle_still_between_fingers"]:
             return Source.SLIPPERY
-        if found["moved_in_mm"] > self.moved_in_mm:
+        if self.moved_in_mm < found["moved_in_mm"] < self.pushed_as_far_as_asked_mm:
             return Source.LATCHED
         if found["moved_out_mm"] > self.moved_freely_mm:
             return None
@@ -332,9 +358,9 @@ class TestingMethod(Method):
     The orders by source.
     """
 
-    fallback: tuple[str, ...]
+    fallback: SymptomOrderMethod
     """
-    The fixed order, for when nothing is found or the repairs did not help.
+    The order by symptom, for when nothing is found or the repairs did not help.
     """
 
     thresholds: TestThresholds
@@ -381,7 +407,11 @@ class TestingMethod(Method):
                 return Action.from_label(label=untried[0])
         if open_tests:
             return Action.from_label(label=open_tests[0])
-        untried = [label for label in self.fallback if label not in labels]
+        untried = [
+            label
+            for label in self.fallback.find_order(tree=tree)
+            if label not in labels
+        ]
         return Action.from_label(label=untried[0]) if untried else Action()
 
 
