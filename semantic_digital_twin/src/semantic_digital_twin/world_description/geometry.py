@@ -1505,6 +1505,25 @@ class AxisAlignedBox(BoundsInterface[PointT], ABC):
         )
 
     @property
+    def simple_event_relative_to_origin(self) -> SimpleEvent:
+        """
+        The bounding box as a random event over the coordinates of its own origin, so
+        that neither the origin's position nor its rotation enters.
+        """
+        corners = np.array(
+            [corner.to_np()[: self.dimensionality()] for corner in self.get_points()],
+            dtype=np.float64,
+        )
+        return SimpleEvent.from_data(
+            {
+                axis.value: closed(float(minimum), float(maximum))
+                for axis, minimum, maximum in zip(
+                    self.axes(), corners.min(axis=0), corners.max(axis=0)
+                )
+            }
+        )
+
+    @property
     def lower(self) -> PointT:
         """
         The corner of this box at the lower end of every axis.
@@ -1627,14 +1646,14 @@ class AxisAlignedBox(BoundsInterface[PointT], ABC):
         Compute the intersection of two bounding boxes.
 
         :param other: The other bounding box.
-        :return: The intersection of the two bounding boxes or None if they do not
-            intersect.
+        :return: The intersection of the two bounding boxes, relative to the origin of
+            this one, or None if they do not intersect.
         """
         other_in_same_frame = other.transform_to_origin(
             reference_T_new_origin=self.origin
         )
-        result = self.simple_event.intersection_with(
-            other=other_in_same_frame.simple_event
+        result = self.simple_event_relative_to_origin.intersection_with(
+            other=other_in_same_frame.simple_event_relative_to_origin
         )
         if result.is_empty():
             return None
@@ -1763,12 +1782,12 @@ class VolumetricBoundingBox(AxisAlignedBox[Point3Dimensional]):
         """
         :return: The center point of the bounding box, in the same frame as ``origin``.
         """
-        return Point3Dimensional(
-            self.x_interval.center(),
-            self.y_interval.center(),
-            self.z_interval.center(),
-            reference_frame=self.origin.reference_frame,
+        origin_P_center = Point3Dimensional(
+            (self.min_x + self.max_x) / 2,
+            (self.min_y + self.max_y) / 2,
+            (self.min_z + self.max_z) / 2,
         )
+        return self.origin @ origin_P_center
 
     def bloat(
         self, *, x_amount: float = 0.0, y_amount: float = 0, z_amount: float = 0
@@ -1795,11 +1814,12 @@ class VolumetricBoundingBox(AxisAlignedBox[Point3Dimensional]):
         """
         Check if the bounding box contains a point.
         """
-        point_in_bb = point.reference_frame._world.transform(
+        reference_P_point = point.reference_frame._world.transform(
             spatial_object=point, target_frame=self.origin.reference_frame
         )
-        x, y, z = (float(point_in_bb.x), float(point_in_bb.y), float(point_in_bb.z))
-        return self.simple_event.contains(item=(x, y, z))
+        origin_P_point = self.origin.inverse() @ reference_P_point
+        x, y, z = origin_P_point.to_np()[:3].tolist()
+        return self.simple_event_relative_to_origin.contains(item=(x, y, z))
 
     @classmethod
     def from_simple_event(
@@ -1949,26 +1969,14 @@ class VolumetricBoundingBox(AxisAlignedBox[Point3Dimensional]):
 
     def to_box(self) -> Box:
         """
-        :return: The box this bounding box spans, placed at its origin.
+        :return: The box this bounding box spans, turned like its origin.
         """
-        scale = Scale(
-            x=self.max_x - self.min_x,
-            y=self.max_y - self.min_y,
-            z=self.max_z - self.min_z,
-        )
-        x = (self.max_x + self.min_x) / 2 + float(self.origin.x)
-        y = (self.max_y + self.min_y) / 2 + float(self.origin.y)
-        z = (self.max_z + self.min_z) / 2 + float(self.origin.z)
-        origin = HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
-            x=x,
-            y=y,
-            z=z,
-            roll=0,
-            pitch=0,
-            yaw=0,
+        origin = HomogeneousTransformationMatrix3Dimensional.from_point_rotation_matrix(
+            point=self.center,
+            rotation_matrix=self.origin.rotation_matrix,
             reference_frame=self.origin.reference_frame,
         )
-        return Box(origin=origin, scale=scale)
+        return Box(origin=origin, scale=self.scale)
 
     def __eq__(self, other: VolumetricBoundingBox) -> bool:
         return (
@@ -2073,9 +2081,13 @@ class PlanarBoundingBox(AxisAlignedBox[Point2Dimensional]):
         """
         :return: The center of the bounding box, in the same frame as ``origin``.
         """
+        origin_P_center = Point3Dimensional(
+            (self.min_x + self.max_x) / 2, (self.min_y + self.max_y) / 2, 0
+        )
+        reference_P_center = self.origin @ origin_P_center
         return Point2Dimensional(
-            self.x_interval.center(),
-            self.y_interval.center(),
+            reference_P_center.x,
+            reference_P_center.y,
             reference_frame=self.origin.reference_frame,
         )
 
@@ -2101,11 +2113,14 @@ class PlanarBoundingBox(AxisAlignedBox[Point2Dimensional]):
         """
         Check if the bounding box contains a point.
         """
-        point_in_box_frame = point.reference_frame._world.transform(
+        reference_P_point = point.reference_frame._world.transform(
             spatial_object=point, target_frame=self.origin.reference_frame
         )
-        x, y = float(point_in_box_frame.x), float(point_in_box_frame.y)
-        return self.simple_event.contains(item=(x, y))
+        origin_P_point = (
+            self.origin.inverse() @ reference_P_point.to_point_3_dimensional()
+        )
+        x, y = origin_P_point.to_np()[:2].tolist()
+        return self.simple_event_relative_to_origin.contains(item=(x, y))
 
     def extrude(self, *, half_height: float) -> VolumetricBoundingBox:
         """
