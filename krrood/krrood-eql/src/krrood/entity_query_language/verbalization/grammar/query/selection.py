@@ -143,7 +143,7 @@ class SelectionAssembler:
         >>> robot = variable(Robot, [])
         >>> verbalize_expression(a(set_of(employee.name, robot.name)).ordered_by(
         ...     variable=employee.salary, descending=True).limit(n=2))
-        'Find the top two (the name of an Employee, the name of a Robot)'
+        'Find the first two (the name of an Employee, the name of a Robot) ordered by the salary of the Employee from highest to lowest'
         """
         tuple_phrase = PhraseFragment(
             parts=[self.context.child(node=variable) for variable in variables],
