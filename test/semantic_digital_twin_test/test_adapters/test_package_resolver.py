@@ -1,6 +1,5 @@
 import os
 from pathlib import Path
-from xml.etree import ElementTree
 
 import pytest
 
@@ -131,11 +130,8 @@ def _make_ros_package(*, directory: Path, name: str) -> Path:
     :return: The directory, holding a manifest that names it a package.
     """
     directory.mkdir(parents=True)
-    manifest = ElementTree.Element("package")
-    ElementTree.SubElement(manifest, ROSPackageDescription.NAME_ELEMENT).text = name
-    ElementTree.ElementTree(manifest).write(
-        directory / ROSPackageDescription.MANIFEST_FILE
-    )
+    manifest = directory / ROSPackageDescription.MANIFEST_FILE
+    manifest.write_text(f"<package><name>{name}</name></package>")
     return directory
 
 
@@ -203,19 +199,29 @@ class TestROSPackagePathLocator:
 
         assert resolved == package
 
-    def test_a_directory_without_a_manifest_is_passed_over(
+    def test_a_package_takes_precedence_over_a_directory_only_called_like_it(
         self, *, tmp_path, monkeypatch
     ):
-        repository = tmp_path / "first"
-        (repository / "some_package").mkdir(parents=True)
+        repository = tmp_path / "some_package"
         package = _make_ros_package(
-            directory=tmp_path / "second" / "some_package", name="some_package"
+            directory=repository / "some_package", name="some_package"
         )
 
         resolved = _resolve_through_package_path(
-            monkeypatch=monkeypatch,
-            entries=[repository, package.parent],
-            package_name="some_package",
+            monkeypatch=monkeypatch, entries=[repository], package_name="some_package"
+        )
+
+        assert resolved == package
+
+    def test_a_directory_whose_manifest_states_no_name_goes_by_its_own(
+        self, *, tmp_path, monkeypatch
+    ):
+        package = tmp_path / "some_package"
+        package.mkdir()
+        (package / ROSPackageDescription.MANIFEST_FILE).touch()
+
+        resolved = _resolve_through_package_path(
+            monkeypatch=monkeypatch, entries=[package], package_name="some_package"
         )
 
         assert resolved == package

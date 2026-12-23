@@ -6,11 +6,11 @@ from __future__ import annotations
 
 import glob
 import os
+import re
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
-from xml.etree import ElementTree
 
 from semantic_digital_twin.exceptions import (
     ParsingError,
@@ -34,12 +34,7 @@ class ROSPackageDescription(StrEnum):
 
     MANIFEST_FILE = "package.xml"
     """
-    The file that makes a directory a package.
-    """
-
-    NAME_ELEMENT = "name"
-    """
-    The element of the manifest that names the package.
+    The file in the directory of a package that states the package's name.
     """
 
 
@@ -80,31 +75,44 @@ class ROSPackagePathLocator(PackageLocator):
     """
     Resolves packages using ``ROS_PACKAGE_PATH``, whose entries are packages or
     directories that contain packages.
+
+    A directory whose manifest names the package takes precedence over one that is only
+    called like it.
     """
 
     def resolve(self, *, package_name: str) -> str:
         variable = ROSPackageDescription.PACKAGE_PATH_VARIABLE
-        for entry in os.environ.get(variable, "").split(os.pathsep):
-            if not entry:
-                continue
-            for directory in (Path(entry), Path(entry) / package_name):
-                if self._is_package(directory=directory, package_name=package_name):
-                    return str(directory)
+        entries = [
+            Path(entry)
+            for entry in os.environ.get(variable, "").split(os.pathsep)
+            if entry
+        ]
+        stated_names = {
+            directory: self._name_in_manifest(directory=directory)
+            for entry in entries
+            for directory in (entry, entry / package_name)
+            if directory.is_dir()
+        }
+        for directory, stated_name in stated_names.items():
+            if stated_name == package_name:
+                return str(directory)
+        for directory, stated_name in stated_names.items():
+            if stated_name is None and directory.name == package_name:
+                return str(directory)
         raise PackageResolutionError(
             package_name=package_name, details=f"not found in {variable}"
         )
 
-    def _is_package(self, *, directory: Path, package_name: str) -> bool:
+    def _name_in_manifest(self, *, directory: Path) -> str | None:
         """
-        :param directory: The directory that may be the package.
-        :param package_name: The name of the package.
-        :return: Whether the directory holds a manifest naming the package.
+        :param directory: The directory that may be a package.
+        :return: The package name its manifest states, or None if it states none.
         """
         manifest = directory / ROSPackageDescription.MANIFEST_FILE
         if not manifest.is_file():
-            return False
-        name = ElementTree.parse(manifest).findtext(ROSPackageDescription.NAME_ELEMENT)
-        return name is not None and name.strip() == package_name
+            return None
+        name = re.search(r"<name>\s*([^<\s]+)\s*</name>", manifest.read_text())
+        return name.group(1) if name else None
 
 
 @dataclass(kw_only=True)
