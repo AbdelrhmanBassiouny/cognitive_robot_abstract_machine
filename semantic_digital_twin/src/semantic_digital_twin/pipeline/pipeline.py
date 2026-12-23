@@ -141,12 +141,9 @@ class CenterLocalGeometryAndPreserveWorldPose(Step):
             )
 
             if body.parent_connection:
-                parent_T_old_origin = (
-                    body.parent_connection.parent_T_connection_expression
-                )
-
-                body.parent_connection.update_parent_T_connection(
-                    parent_T_connection=parent_T_old_origin @ old_origin_T_new_origin
+                body.parent_connection.update_connection_T_child(
+                    connection_T_child=body.parent_connection.connection_T_child_expression
+                    @ old_origin_T_new_origin
                 )
 
             for child in world.compute_child_kinematic_structure_entities(

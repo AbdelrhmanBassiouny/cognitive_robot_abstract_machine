@@ -4,6 +4,8 @@ import unittest
 from dataclasses import dataclass
 
 import numpy as np
+import pytest
+import trimesh
 from importlib.resources import files
 from pathlib import Path
 
@@ -23,9 +25,15 @@ from semantic_digital_twin.pipeline.pipeline import (
 )
 from krrood_spatial_math.spatial_types import (
     HomogeneousTransformationMatrix3Dimensional,
+    Vector3Dimensional,
 )
 from semantic_digital_twin.world import World
-from semantic_digital_twin.world_description.connections import FixedConnection
+from semantic_digital_twin.world_description.connections import (
+    FixedConnection,
+    ScrewAxisConnection,
+)
+from semantic_digital_twin.world_description.geometry import Mesh
+from semantic_digital_twin.world_description.shape_collection import ShapeCollection
 from semantic_digital_twin.world_description.world_entity import Body
 
 
@@ -199,6 +207,84 @@ class PipelineTestCase(unittest.TestCase):
         door = door_from_body_in_world(door, world)
 
         self.assertEqual(door.name.name, "dresser_door_217_1")
+
+
+# %% centring the geometry of a body on a joint
+
+
+@pytest.fixture
+def door_world() -> World:
+    """
+    :return: A world with a ``door`` that turns about its left edge, where its origin
+        is, and carries a ``handle``.
+    """
+    world = World.create_with_root_body()
+    door, handle = (
+        Body(
+            name=PrefixedName(name=name),
+            collision=ShapeCollection(
+                shapes=[Mesh.from_trimesh(mesh=trimesh.creation.box(bounds=bounds))]
+            ),
+        )
+        for name, bounds in (
+            ("door", ((0, 0, 0), (1, 0.1, 2))),
+            ("handle", ((0, 0, 0), (0.1, 0.2, 0.1))),
+        )
+    )
+    with world.modify_world():
+        world.add_connection(
+            connection=ScrewAxisConnection.create_with_dofs(
+                world=world,
+                parent=world.root,
+                child=door,
+                screw_axis=ScrewAxisConnection.create_revolute_screw_axis(
+                    axis=Vector3Dimensional.Z()
+                ),
+                parent_T_connection_expression=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
+                    x=1
+                ),
+            )
+        )
+        world.add_connection(
+            connection=FixedConnection(
+                parent=door,
+                child=handle,
+                parent_T_connection_expression=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
+                    x=0.8, y=0.1, z=1
+                ),
+            )
+        )
+    return world
+
+
+def shape_bounds_at(world: World, *, door_angle: float) -> list[np.ndarray]:
+    """
+    :param world: A copy of :func:`door_world`.
+    :param door_angle: The angle to turn the door to.
+    :return: The bounds of the door and of the handle at that angle, relative to the
+        root.
+    """
+    door = world.get_body_by_name(name="door")
+    door.parent_connection.position = door_angle
+    return [
+        body.collision[0].mesh_in_frame(target_frame=world.root).bounds
+        for body in (door, world.get_body_by_name(name="handle"))
+    ]
+
+
+@pytest.mark.parametrize("angle_when_centered", [0.0, np.pi / 3])
+@pytest.mark.parametrize("angle_afterwards", [0.0, np.pi / 3, np.pi / 2])
+def test_a_centered_body_still_turns_about_its_joint(
+    door_world, angle_when_centered, angle_afterwards
+):
+    expected = shape_bounds_at(door_world, door_angle=angle_afterwards)
+    shape_bounds_at(door_world, door_angle=angle_when_centered)
+
+    CenterLocalGeometryAndPreserveWorldPose().apply(world=door_world)
+
+    np.testing.assert_allclose(
+        shape_bounds_at(door_world, door_angle=angle_afterwards), expected, atol=1e-6
+    )
 
 
 if __name__ == "__main__":

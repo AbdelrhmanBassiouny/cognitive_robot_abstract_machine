@@ -1162,19 +1162,11 @@ class Connection(WorldEntityWithSimulatorProperties, ABC):
         default=None
     )
     """
-    The origin expression of a connection is split into 2 transforms:
-    1. parent_T_connection describes the pose of the connection relative to its parent and must be constant.
-       It typically describes the fixed part of the origin expression, equivalent to the origin tag in urdf. 
-    3. A transformation describing the connection's kinematics.
-       For example, how a revolute joint rotate around its axis.
-       This is always created by the connection and not should be copied.
-    2. connection_T_child describes the pose of the child relative to the connection and must be constant.
+    The constant pose of the child relative to the connection, after the transformation
+    of the connection's degrees of freedom.
 
-    This split is necessary for copying Connections, because they need parent_T_connection as an input parameter and 
-    connection_T_child is generated in the __post_init__ method.
-
-    .. warning:: Set it only before the connection is added to a world: a later
-        assignment is not recorded, published or rolled back. Replace the connection.
+    .. warning:: In a world, change it only through :meth:`update_connection_T_child`:
+        a direct assignment is not recorded, published or rolled back.
     """
 
     def __post_init__(self):
@@ -1217,21 +1209,8 @@ class Connection(WorldEntityWithSimulatorProperties, ABC):
                 new_child_frame=self.parent_T_connection_expression.child_frame,
             )
         )
-        if (
-            self.connection_T_child_expression.child_frame is not None
-            and self.connection_T_child_expression.child_frame != self.child
-        ):
-            raise ReferenceFrameMismatchError(
-                expected_frame=self.child,
-                actual_frame=self.connection_T_child_expression.child_frame,
-                context=f"child frame of connection_T_child_expression of connection '{self.name}'",
-            )
-
-        self.connection_T_child_expression = (
-            self.connection_T_child_expression.copy_with_new_reference_frames(
-                new_reference_frame=self.connection_T_child_expression.reference_frame,
-                new_child_frame=self.child,
-            )
+        self._replace_connection_T_child(
+            connection_T_child=self.connection_T_child_expression
         )
 
     @synchronized_attribute_modification
@@ -1266,6 +1245,45 @@ class Connection(WorldEntityWithSimulatorProperties, ABC):
             parent_T_connection.copy_with_new_reference_frames(
                 new_reference_frame=self.parent,
                 new_child_frame=parent_T_connection.child_frame,
+            )
+        )
+
+    @synchronized_attribute_modification
+    def update_connection_T_child(
+        self, *, connection_T_child: HomogeneousTransformationMatrix3Dimensional
+    ) -> None:
+        """
+        Replace the constant pose of the child relative to this connection and record
+        the change in the world's modification history.
+
+        :param connection_T_child: The new pose of the child relative to the connection;
+            it must be constant.
+        :raises ReferenceFrameMismatchError: If the pose is that of another frame than
+            the child.
+        """
+        self._replace_connection_T_child(connection_T_child=connection_T_child)
+
+    def _replace_connection_T_child(
+        self, *, connection_T_child: HomogeneousTransformationMatrix3Dimensional
+    ) -> None:
+        """
+        Replace the constant pose of the child relative to this connection, without
+        recording the change.
+
+        :param connection_T_child: The new pose of the child relative to the connection.
+        :raises ReferenceFrameMismatchError: If the pose is that of another frame than
+            the child.
+        """
+        if connection_T_child.child_frame not in (None, self.child):
+            raise ReferenceFrameMismatchError(
+                expected_frame=self.child,
+                actual_frame=connection_T_child.child_frame,
+                context=f"child frame of connection_T_child_expression of connection '{self.name}'",
+            )
+        self.connection_T_child_expression = (
+            connection_T_child.copy_with_new_reference_frames(
+                new_reference_frame=connection_T_child.reference_frame,
+                new_child_frame=self.child,
             )
         )
 
