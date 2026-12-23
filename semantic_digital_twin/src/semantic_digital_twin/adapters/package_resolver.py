@@ -111,7 +111,11 @@ class ROSPackagePathLocator(PackageLocator):
         manifest = directory / ROSPackageDescription.MANIFEST_FILE
         if not manifest.is_file():
             return None
-        name = re.search(r"<name>\s*([^<\s]+)\s*</name>", manifest.read_text())
+        # ROS allows only ASCII letters in a package name, so any other character of the
+        # manifest can be replaced whatever encoding it uses.
+        text = manifest.read_text(encoding="utf-8", errors="replace")
+        text = re.sub(r"<!--.*?-->", "", text, flags=re.DOTALL)
+        name = re.search(r"<name\s*>\s*([^<\s]+)\s*</name\s*>", text)
         return name.group(1) if name else None
 
 

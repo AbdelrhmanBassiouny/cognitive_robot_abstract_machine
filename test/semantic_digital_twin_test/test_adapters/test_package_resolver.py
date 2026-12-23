@@ -226,6 +226,41 @@ class TestROSPackagePathLocator:
 
         assert resolved == package
 
+    @pytest.mark.parametrize("encoding", ["iso-8859-1", "utf-16"])
+    def test_a_manifest_may_use_another_encoding_than_utf_8(
+        self, *, tmp_path, monkeypatch, encoding
+    ):
+        package = tmp_path / "some_package"
+        package.mkdir()
+        manifest = package / ROSPackageDescription.MANIFEST_FILE
+        manifest.write_text(
+            f'<?xml version="1.0" encoding="{encoding}"?>'
+            "<package><name>some_package</name><author>Jürgen</author></package>",
+            encoding=encoding,
+        )
+
+        resolved = _resolve_through_package_path(
+            monkeypatch=monkeypatch, entries=[package], package_name="some_package"
+        )
+
+        assert resolved == package
+
+    def test_a_name_in_a_comment_of_the_manifest_is_not_the_packages_name(
+        self, *, tmp_path, monkeypatch
+    ):
+        package = tmp_path / "some_package"
+        package.mkdir()
+        manifest = package / ROSPackageDescription.MANIFEST_FILE
+        manifest.write_text(
+            "<package><!-- <name>old_name</name> --><name>some_package</name></package>"
+        )
+
+        resolved = _resolve_through_package_path(
+            monkeypatch=monkeypatch, entries=[package], package_name="some_package"
+        )
+
+        assert resolved == package
+
     def test_raises_package_resolution_error_when_no_entry_holds_the_package(
         self, *, tmp_path, monkeypatch
     ):
