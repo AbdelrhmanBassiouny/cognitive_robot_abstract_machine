@@ -1,0 +1,756 @@
+{
+ "task": "drawer",
+ "orders": {
+  "cost0_price0": {
+   "fixed": [
+    "try:look_closer+pull_harder+push_first+recalibrate_hand"
+   ],
+   "by_symptom": {
+    "DID_NOT_MOVE": [
+     "try:push_first+squeeze_harder",
+     "try:pull_harder"
+    ],
+    "TOUCHED_ON_THE_WAY": [
+     "try:look_closer+pull_harder+recalibrate_hand"
+    ],
+    "LOST_GRIP": [
+     "try:squeeze_harder"
+    ]
+   },
+   "by_source": {
+    "camera_off": [
+     "try:look_closer"
+    ],
+    "hand_off": [
+     "try:recalibrate_hand"
+    ],
+    "slippery": [
+     "try:squeeze_harder"
+    ],
+    "latched": [
+     "try:push_first+squeeze_harder"
+    ],
+    "stuck": [
+     "try:pull_harder"
+    ],
+    "locked": [],
+    "stool_in_the_way": [
+     "try:pull_harder"
+    ],
+    "closes_itself": []
+   },
+   "tests_all_first": false
+  },
+  "cost30_price0": {
+   "fixed": [
+    "try:look_closer+pull_harder+push_first+recalibrate_hand"
+   ],
+   "by_symptom": {
+    "DID_NOT_MOVE": [
+     "try:push_first+squeeze_harder",
+     "try:pull_harder"
+    ],
+    "TOUCHED_ON_THE_WAY": [
+     "try:look_closer+pull_harder+recalibrate_hand"
+    ],
+    "LOST_GRIP": [
+     "try:squeeze_harder"
+    ]
+   },
+   "by_source": {
+    "camera_off": [
+     "try:look_closer"
+    ],
+    "hand_off": [
+     "try:recalibrate_hand"
+    ],
+    "slippery": [
+     "try:squeeze_harder"
+    ],
+    "latched": [
+     "try:push_first+squeeze_harder"
+    ],
+    "stuck": [
+     "try:pull_harder"
+    ],
+    "locked": [],
+    "stool_in_the_way": [
+     "try:pull_harder"
+    ],
+    "closes_itself": []
+   },
+   "tests_all_first": false
+  },
+  "cost60_price0": {
+   "fixed": [
+    "try:look_closer+pull_harder+push_first+recalibrate_hand"
+   ],
+   "by_symptom": {
+    "DID_NOT_MOVE": [
+     "try:push_first+squeeze_harder",
+     "try:pull_harder"
+    ],
+    "TOUCHED_ON_THE_WAY": [
+     "try:look_closer+pull_harder+recalibrate_hand"
+    ],
+    "LOST_GRIP": [
+     "try:squeeze_harder"
+    ]
+   },
+   "by_source": {
+    "camera_off": [
+     "try:look_closer"
+    ],
+    "hand_off": [
+     "try:recalibrate_hand"
+    ],
+    "slippery": [
+     "try:squeeze_harder"
+    ],
+    "latched": [
+     "try:push_first+squeeze_harder"
+    ],
+    "stuck": [
+     "try:pull_harder"
+    ],
+    "locked": [],
+    "stool_in_the_way": [
+     "try:pull_harder"
+    ],
+    "closes_itself": []
+   },
+   "tests_all_first": false
+  },
+  "cost120_price0": {
+   "fixed": [
+    "try:look_closer+pull_harder+push_first+recalibrate_hand"
+   ],
+   "by_symptom": {
+    "DID_NOT_MOVE": [
+     "try:push_first+squeeze_harder",
+     "try:pull_harder"
+    ],
+    "TOUCHED_ON_THE_WAY": [
+     "try:look_closer+pull_harder+recalibrate_hand"
+    ],
+    "LOST_GRIP": [
+     "try:squeeze_harder"
+    ]
+   },
+   "by_source": {
+    "camera_off": [
+     "try:look_closer"
+    ],
+    "hand_off": [
+     "try:recalibrate_hand"
+    ],
+    "slippery": [
+     "try:squeeze_harder"
+    ],
+    "latched": [
+     "try:push_first+squeeze_harder"
+    ],
+    "stuck": [
+     "try:pull_harder"
+    ],
+    "locked": [],
+    "stool_in_the_way": [
+     "try:pull_harder"
+    ],
+    "closes_itself": []
+   },
+   "tests_all_first": false
+  },
+  "cost180_price0": {
+   "fixed": [
+    "try:look_closer+pull_harder+push_first+recalibrate_hand"
+   ],
+   "by_symptom": {
+    "DID_NOT_MOVE": [
+     "try:push_first+squeeze_harder",
+     "try:pull_harder"
+    ],
+    "TOUCHED_ON_THE_WAY": [
+     "try:look_closer+pull_harder+recalibrate_hand"
+    ],
+    "LOST_GRIP": [
+     "try:squeeze_harder"
+    ]
+   },
+   "by_source": {
+    "camera_off": [
+     "try:look_closer"
+    ],
+    "hand_off": [
+     "try:recalibrate_hand"
+    ],
+    "slippery": [
+     "try:squeeze_harder"
+    ],
+    "latched": [
+     "try:push_first+squeeze_harder"
+    ],
+    "stuck": [
+     "try:pull_harder"
+    ],
+    "locked": [],
+    "stool_in_the_way": [
+     "try:pull_harder"
+    ],
+    "closes_itself": []
+   },
+   "tests_all_first": false
+  },
+  "cost240_price0": {
+   "fixed": [
+    "try:look_closer+pull_harder+push_first+recalibrate_hand"
+   ],
+   "by_symptom": {
+    "DID_NOT_MOVE": [
+     "try:push_first+squeeze_harder",
+     "try:pull_harder"
+    ],
+    "TOUCHED_ON_THE_WAY": [
+     "try:look_closer+pull_harder+recalibrate_hand"
+    ],
+    "LOST_GRIP": [
+     "try:squeeze_harder"
+    ]
+   },
+   "by_source": {
+    "camera_off": [
+     "try:look_closer"
+    ],
+    "hand_off": [
+     "try:recalibrate_hand"
+    ],
+    "slippery": [
+     "try:squeeze_harder"
+    ],
+    "latched": [
+     "try:push_first+squeeze_harder"
+    ],
+    "stuck": [
+     "try:pull_harder"
+    ],
+    "locked": [],
+    "stool_in_the_way": [
+     "try:pull_harder"
+    ],
+    "closes_itself": []
+   },
+   "tests_all_first": false
+  },
+  "cost300_price0": {
+   "fixed": [
+    "try:look_closer+pull_harder+push_first+recalibrate_hand"
+   ],
+   "by_symptom": {
+    "DID_NOT_MOVE": [
+     "try:push_first+squeeze_harder",
+     "try:pull_harder"
+    ],
+    "TOUCHED_ON_THE_WAY": [
+     "try:look_closer+pull_harder+recalibrate_hand"
+    ],
+    "LOST_GRIP": [
+     "try:squeeze_harder"
+    ]
+   },
+   "by_source": {
+    "camera_off": [
+     "try:look_closer"
+    ],
+    "hand_off": [
+     "try:recalibrate_hand"
+    ],
+    "slippery": [
+     "try:squeeze_harder"
+    ],
+    "latched": [
+     "try:push_first+squeeze_harder"
+    ],
+    "stuck": [
+     "try:pull_harder"
+    ],
+    "locked": [],
+    "stool_in_the_way": [
+     "try:pull_harder"
+    ],
+    "closes_itself": []
+   },
+   "tests_all_first": false
+  },
+  "cost450_price0": {
+   "fixed": [
+    "try:look_closer+pull_harder+push_first+recalibrate_hand"
+   ],
+   "by_symptom": {
+    "DID_NOT_MOVE": [
+     "try:push_first+squeeze_harder",
+     "try:pull_harder"
+    ],
+    "TOUCHED_ON_THE_WAY": [
+     "try:look_closer+pull_harder+recalibrate_hand"
+    ],
+    "LOST_GRIP": [
+     "try:squeeze_harder"
+    ]
+   },
+   "by_source": {
+    "camera_off": [
+     "try:look_closer"
+    ],
+    "hand_off": [
+     "try:recalibrate_hand"
+    ],
+    "slippery": [
+     "try:squeeze_harder"
+    ],
+    "latched": [
+     "try:push_first+squeeze_harder"
+    ],
+    "stuck": [
+     "try:pull_harder"
+    ],
+    "locked": [],
+    "stool_in_the_way": [
+     "try:pull_harder"
+    ],
+    "closes_itself": []
+   },
+   "tests_all_first": false
+  },
+  "cost600_price0": {
+   "fixed": [
+    "try:look_closer+pull_harder+push_first+recalibrate_hand"
+   ],
+   "by_symptom": {
+    "DID_NOT_MOVE": [
+     "try:pull_harder+push_first"
+    ],
+    "TOUCHED_ON_THE_WAY": [
+     "try:look_closer+pull_harder+recalibrate_hand"
+    ],
+    "LOST_GRIP": [
+     "try:squeeze_harder"
+    ]
+   },
+   "by_source": {
+    "camera_off": [
+     "try:look_closer"
+    ],
+    "hand_off": [
+     "try:recalibrate_hand"
+    ],
+    "slippery": [
+     "try:squeeze_harder"
+    ],
+    "latched": [
+     "try:push_first+squeeze_harder"
+    ],
+    "stuck": [
+     "try:pull_harder"
+    ],
+    "locked": [],
+    "stool_in_the_way": [
+     "try:pull_harder"
+    ],
+    "closes_itself": []
+   },
+   "tests_all_first": false
+  },
+  "cost0_price1": {
+   "fixed": [
+    "try:look_closer+push_first+recalibrate_hand+squeeze_harder",
+    "try:pull_harder"
+   ],
+   "by_symptom": {
+    "DID_NOT_MOVE": [
+     "try:push_first+squeeze_harder"
+    ],
+    "TOUCHED_ON_THE_WAY": [
+     "try:look_closer+pull_harder+recalibrate_hand"
+    ],
+    "LOST_GRIP": [
+     "try:squeeze_harder"
+    ]
+   },
+   "by_source": {
+    "camera_off": [
+     "try:look_closer"
+    ],
+    "hand_off": [
+     "try:recalibrate_hand"
+    ],
+    "slippery": [
+     "try:squeeze_harder"
+    ],
+    "latched": [
+     "try:push_first+squeeze_harder"
+    ],
+    "stuck": [
+     "try:pull_harder"
+    ],
+    "locked": [],
+    "stool_in_the_way": [
+     "try:pull_harder"
+    ],
+    "closes_itself": []
+   },
+   "tests_all_first": false
+  },
+  "cost30_price1": {
+   "fixed": [
+    "try:look_closer+push_first+recalibrate_hand+squeeze_harder",
+    "try:pull_harder"
+   ],
+   "by_symptom": {
+    "DID_NOT_MOVE": [
+     "try:push_first+squeeze_harder"
+    ],
+    "TOUCHED_ON_THE_WAY": [
+     "try:look_closer+pull_harder+recalibrate_hand"
+    ],
+    "LOST_GRIP": [
+     "try:squeeze_harder"
+    ]
+   },
+   "by_source": {
+    "camera_off": [
+     "try:look_closer"
+    ],
+    "hand_off": [
+     "try:recalibrate_hand"
+    ],
+    "slippery": [
+     "try:squeeze_harder"
+    ],
+    "latched": [
+     "try:push_first+squeeze_harder"
+    ],
+    "stuck": [
+     "try:pull_harder"
+    ],
+    "locked": [],
+    "stool_in_the_way": [
+     "try:pull_harder"
+    ],
+    "closes_itself": []
+   },
+   "tests_all_first": false
+  },
+  "cost60_price1": {
+   "fixed": [
+    "try:look_closer+push_first+recalibrate_hand+squeeze_harder",
+    "try:pull_harder"
+   ],
+   "by_symptom": {
+    "DID_NOT_MOVE": [
+     "try:push_first+squeeze_harder"
+    ],
+    "TOUCHED_ON_THE_WAY": [
+     "try:look_closer+pull_harder+recalibrate_hand"
+    ],
+    "LOST_GRIP": [
+     "try:squeeze_harder"
+    ]
+   },
+   "by_source": {
+    "camera_off": [
+     "try:look_closer"
+    ],
+    "hand_off": [
+     "try:recalibrate_hand"
+    ],
+    "slippery": [
+     "try:squeeze_harder"
+    ],
+    "latched": [
+     "try:push_first+squeeze_harder"
+    ],
+    "stuck": [
+     "try:pull_harder"
+    ],
+    "locked": [],
+    "stool_in_the_way": [
+     "try:pull_harder"
+    ],
+    "closes_itself": []
+   },
+   "tests_all_first": false
+  },
+  "cost120_price1": {
+   "fixed": [
+    "try:look_closer+push_first+recalibrate_hand+squeeze_harder",
+    "try:pull_harder"
+   ],
+   "by_symptom": {
+    "DID_NOT_MOVE": [
+     "try:push_first+squeeze_harder"
+    ],
+    "TOUCHED_ON_THE_WAY": [
+     "try:look_closer+pull_harder+recalibrate_hand"
+    ],
+    "LOST_GRIP": [
+     "try:squeeze_harder"
+    ]
+   },
+   "by_source": {
+    "camera_off": [
+     "try:look_closer"
+    ],
+    "hand_off": [
+     "try:recalibrate_hand"
+    ],
+    "slippery": [
+     "try:squeeze_harder"
+    ],
+    "latched": [
+     "try:push_first+squeeze_harder"
+    ],
+    "stuck": [
+     "try:pull_harder"
+    ],
+    "locked": [],
+    "stool_in_the_way": [
+     "try:pull_harder"
+    ],
+    "closes_itself": []
+   },
+   "tests_all_first": false
+  },
+  "cost180_price1": {
+   "fixed": [
+    "try:look_closer+push_first+recalibrate_hand+squeeze_harder",
+    "try:pull_harder"
+   ],
+   "by_symptom": {
+    "DID_NOT_MOVE": [
+     "try:push_first+squeeze_harder"
+    ],
+    "TOUCHED_ON_THE_WAY": [
+     "try:look_closer+pull_harder+recalibrate_hand"
+    ],
+    "LOST_GRIP": [
+     "try:squeeze_harder"
+    ]
+   },
+   "by_source": {
+    "camera_off": [
+     "try:look_closer"
+    ],
+    "hand_off": [
+     "try:recalibrate_hand"
+    ],
+    "slippery": [
+     "try:squeeze_harder"
+    ],
+    "latched": [
+     "try:push_first+squeeze_harder"
+    ],
+    "stuck": [
+     "try:pull_harder"
+    ],
+    "locked": [],
+    "stool_in_the_way": [
+     "try:pull_harder"
+    ],
+    "closes_itself": []
+   },
+   "tests_all_first": false
+  },
+  "cost240_price1": {
+   "fixed": [
+    "try:look_closer+push_first+recalibrate_hand+squeeze_harder",
+    "try:pull_harder"
+   ],
+   "by_symptom": {
+    "DID_NOT_MOVE": [
+     "try:push_first+squeeze_harder"
+    ],
+    "TOUCHED_ON_THE_WAY": [
+     "try:look_closer+pull_harder+recalibrate_hand"
+    ],
+    "LOST_GRIP": [
+     "try:squeeze_harder"
+    ]
+   },
+   "by_source": {
+    "camera_off": [
+     "try:look_closer"
+    ],
+    "hand_off": [
+     "try:recalibrate_hand"
+    ],
+    "slippery": [
+     "try:squeeze_harder"
+    ],
+    "latched": [
+     "try:push_first+squeeze_harder"
+    ],
+    "stuck": [
+     "try:pull_harder"
+    ],
+    "locked": [],
+    "stool_in_the_way": [
+     "try:pull_harder"
+    ],
+    "closes_itself": []
+   },
+   "tests_all_first": false
+  },
+  "cost300_price1": {
+   "fixed": [
+    "try:look_closer+push_first+recalibrate_hand+squeeze_harder",
+    "try:pull_harder"
+   ],
+   "by_symptom": {
+    "DID_NOT_MOVE": [
+     "try:push_first+squeeze_harder"
+    ],
+    "TOUCHED_ON_THE_WAY": [
+     "try:look_closer+pull_harder+recalibrate_hand"
+    ],
+    "LOST_GRIP": [
+     "try:squeeze_harder"
+    ]
+   },
+   "by_source": {
+    "camera_off": [
+     "try:look_closer"
+    ],
+    "hand_off": [
+     "try:recalibrate_hand"
+    ],
+    "slippery": [
+     "try:squeeze_harder"
+    ],
+    "latched": [
+     "try:push_first+squeeze_harder"
+    ],
+    "stuck": [
+     "try:pull_harder"
+    ],
+    "locked": [],
+    "stool_in_the_way": [
+     "try:pull_harder"
+    ],
+    "closes_itself": []
+   },
+   "tests_all_first": false
+  },
+  "cost450_price1": {
+   "fixed": [
+    "try:look_closer+push_first+recalibrate_hand+squeeze_harder",
+    "try:pull_harder"
+   ],
+   "by_symptom": {
+    "DID_NOT_MOVE": [
+     "try:push_first+squeeze_harder"
+    ],
+    "TOUCHED_ON_THE_WAY": [
+     "try:look_closer+pull_harder+recalibrate_hand"
+    ],
+    "LOST_GRIP": [
+     "try:squeeze_harder"
+    ]
+   },
+   "by_source": {
+    "camera_off": [
+     "try:look_closer"
+    ],
+    "hand_off": [
+     "try:recalibrate_hand"
+    ],
+    "slippery": [
+     "try:squeeze_harder"
+    ],
+    "latched": [
+     "try:push_first+squeeze_harder"
+    ],
+    "stuck": [
+     "try:pull_harder"
+    ],
+    "locked": [],
+    "stool_in_the_way": [
+     "try:pull_harder"
+    ],
+    "closes_itself": []
+   },
+   "tests_all_first": false
+  },
+  "cost600_price1": {
+   "fixed": [
+    "try:look_closer+pull_harder+push_first+recalibrate_hand"
+   ],
+   "by_symptom": {
+    "DID_NOT_MOVE": [
+     "try:push_first+squeeze_harder"
+    ],
+    "TOUCHED_ON_THE_WAY": [
+     "try:look_closer+pull_harder+recalibrate_hand"
+    ],
+    "LOST_GRIP": [
+     "try:squeeze_harder"
+    ]
+   },
+   "by_source": {
+    "camera_off": [
+     "try:look_closer"
+    ],
+    "hand_off": [
+     "try:recalibrate_hand"
+    ],
+    "slippery": [
+     "try:squeeze_harder"
+    ],
+    "latched": [
+     "try:push_first+squeeze_harder"
+    ],
+    "stuck": [
+     "try:pull_harder"
+    ],
+    "locked": [],
+    "stool_in_the_way": [
+     "try:pull_harder"
+    ],
+    "closes_itself": []
+   },
+   "tests_all_first": false
+  }
+ },
+ "thresholds": {
+  "cameras_apart_mm": 14.578690037350066,
+  "fingers_off_mm": 10.380805932624325,
+  "wrist_shaking_after_swing_n": Infinity,
+  "height_on_place_1_mm": Infinity,
+  "moved_in_mm": 6.890721649484566,
+  "play_mm": 6.719443535751823,
+  "lost_opening_mm": 20.0,
+  "moved_freely_mm": 20.0,
+  "pushed_as_far_as_asked_mm": 11.5
+ },
+ "test_orders": {
+  "DID_NOT_MOVE": [
+   "test:wiggle",
+   "test:compare_cameras",
+   "test:touch_post"
+  ],
+  "TOUCHED_ON_THE_WAY": [
+   "test:compare_cameras",
+   "test:touch_post",
+   "test:wiggle"
+  ],
+  "CLOSED_ON_NOTHING": [
+   "test:compare_cameras",
+   "test:wiggle",
+   "test:touch_post"
+  ],
+  "LOST_GRIP": [
+   "test:wiggle",
+   "test:compare_cameras",
+   "test:touch_post"
+  ]
+ }
+}
