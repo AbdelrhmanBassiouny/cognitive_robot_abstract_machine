@@ -182,6 +182,14 @@ class QuantifiedConditional(LogicalBinaryOperator, ABC):
         :return: The results of the quantifier under these bindings.
         """
 
+    @property
+    def _unknown_counts_as_false_(self) -> bool:
+        """
+        Overrides :attr:`LogicalOperator._unknown_counts_as_false_`: a quantifier only
+        asks for which values its condition is true, whatever it is part of.
+        """
+        return True
+
     def _evaluate_child_as_condition_(
         self, *, child: SymbolicExpression, sources: OperationResult | None
     ) -> Iterator[OperationResult]:

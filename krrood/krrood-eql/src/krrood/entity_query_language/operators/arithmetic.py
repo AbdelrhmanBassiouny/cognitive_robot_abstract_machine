@@ -88,12 +88,11 @@ class ArithmeticOperation(
             where an operand has no value.
         """
         if child_result.has_unknown_among(expressions=self._product_operands_):
-            value = UnknownValue.UNKNOWN
-        else:
-            value = self.math_operator.function(
-                self.left._process_result_(result=child_result),
-                self.right._process_result_(result=child_result),
-            )
+            return self._build_unknown_result_(child_result=child_result)
+        value = self.math_operator.function(
+            self.left._process_result_(result=child_result),
+            self.right._process_result_(result=child_result),
+        )
         return self._build_operation_result_(
             bindings=child_result.bindings | {self._id_: value},
             child_result=child_result,

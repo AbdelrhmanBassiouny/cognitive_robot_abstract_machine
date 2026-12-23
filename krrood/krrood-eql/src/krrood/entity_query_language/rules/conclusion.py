@@ -100,7 +100,7 @@ class Conclusion(BinaryExpression, ABC):
 @dataclass(kw_only=True, eq=False)
 class Add(Conclusion):
     """
-    Add a new value to the domain of a variable.
+    Add a new value to the domain of a variable, or nothing where the value is missing.
     """
 
     def _evaluate__(
@@ -109,11 +109,12 @@ class Add(Conclusion):
         sources: OperationResult,
     ) -> Iterable[OperationResult]:
 
-        v = next(self.value._evaluate_(sources=sources)).value
-        new_bindings = sources.bindings | {self.variable._id_: v}
-        yield OperationResult(
-            bindings=new_bindings, operand=self, previous_operation_result=sources
-        )
+        for value_result in self.value._evaluate_(sources=sources):
+            yield OperationResult(
+                bindings=sources.bindings | {self.variable._id_: value_result.value},
+                operand=self,
+                previous_operation_result=sources,
+            )
 
 
 ConclusionType = TypeVar("ConclusionType", bound=Conclusion)

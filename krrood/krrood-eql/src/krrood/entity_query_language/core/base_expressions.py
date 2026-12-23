@@ -92,10 +92,10 @@ class RuleTreeContext:
     """
     A ``with``-block anchor together with the parent edge its rule tree reaches it by.
 
-    A shared node has several parents, so which parent a rule-tree edit must happen above
-    is only defined relative to the branch that is asking. Recording that edge when the
-    block is entered keeps the answer independent of which parent happened to be attached
-    first.
+    A shared node has several parents, so which parent a rule-tree edit must happen
+    above is only defined relative to the branch that is asking. Recording that edge
+    when the block is entered keeps the answer independent of which parent happened to
+    be attached first.
     """
 
     condition: SymbolicExpression
@@ -105,8 +105,8 @@ class RuleTreeContext:
 
     owning_parent: SymbolicExpression | None
     """
-    The parent through which the asking rule tree reaches :attr:`condition`, kept current
-    by whoever splices a new node into that edge.
+    The parent through which the asking rule tree reaches :attr:`condition`, kept
+    current by whoever splices a new node into that edge.
     """
 
 
@@ -131,8 +131,8 @@ class HasExpression(ABC):
     ) -> None:
         """
         State, in every pattern this is or offers as an alternative, the fields it does
-        not state and that the generation generates; something that is no pattern
-        states none.
+        not state and that the generation generates; something that is no pattern states
+        none.
 
         :param generation: What generates the fields.
         """
@@ -140,8 +140,8 @@ class HasExpression(ABC):
 
 class Operand(ABC):
     """
-    Something that can stand where an expression is expected as an operand, which it does
-    by contributing the expression it stands for.
+    Something that can stand where an expression is expected as an operand, which it
+    does by contributing the expression it stands for.
     """
 
     @property
@@ -388,8 +388,8 @@ class SymbolicExpression(
         :param backend: Accepted for interface uniformity with ``Query``/``Match``; the
             base symbolic-expression engine always evaluates natively and ignores this
             argument.
-        :param state: What the evaluation reads the values of attributes, indexes,
-            calls and predicates from; their live values when omitted.
+        :param state: What the evaluation reads the values of attributes, indexes, calls
+            and predicates from; their live values when omitted.
         """
         return EvaluationContext.iterate_reading_from(
             term_reader=state, results=self._processed_results_()
@@ -660,15 +660,12 @@ class SymbolicExpression(
             )
             return
 
-        yield from self._create_new_context_and_evaluate_(
-            sources=sources, includes_unknown=includes_unknown
-        )
+        yield from self._create_new_context_and_evaluate_(sources=sources)
 
     def _create_new_context_and_evaluate_(
         self,
         *,
         sources: OperationResult | None = None,
-        includes_unknown: bool = False,
     ) -> Iterator[OperationResult]:
         """
         Start a new evaluation of this expression, independent of any evaluation already
@@ -678,8 +675,6 @@ class SymbolicExpression(
 
         :param sources: The current OperationResult carrying bindings of variables, or
             None.
-        :param includes_unknown: Whether to yield the results this expression has no
-            value or truth for, which are left out otherwise.
         :return: An iterator of OperationResult instances.
         """
         from krrood.entity_query_language.evaluation import (
@@ -689,7 +684,6 @@ class SymbolicExpression(
         yield from self._evaluate_in_new_context_(
             evaluation_context=create_default_evaluation_context(),
             sources=sources,
-            includes_unknown=includes_unknown,
         )
 
     def _evaluate_in_new_context_(
@@ -697,7 +691,6 @@ class SymbolicExpression(
         *,
         evaluation_context: EvaluationContext,
         sources: OperationResult | None = None,
-        includes_unknown: bool = False,
     ) -> Iterator[OperationResult]:
         """
         Start an evaluation of this expression in a context no evaluation has used yet.
@@ -705,8 +698,6 @@ class SymbolicExpression(
         :param evaluation_context: The new context the evaluation runs in.
         :param sources: The current OperationResult carrying bindings of variables, or
             None.
-        :param includes_unknown: Whether to yield the results this expression has no
-            value or truth for, which are left out otherwise.
         :return: An iterator of OperationResult instances.
         """
         evaluation_context.active_conditions_root.set_active_root_if_not_set(
@@ -716,7 +707,6 @@ class SymbolicExpression(
             results=self._evaluate_within_(
                 evaluation_context=evaluation_context,
                 sources=sources,
-                includes_unknown=includes_unknown,
             )
         )
 
@@ -848,9 +838,10 @@ class SymbolicExpression(
         # same rule to their own work.
         if self._conclusions_ and current_result.is_true:
             for conclusion in self._conclusions_:
-                current_result.bindings = next(
-                    conclusion._evaluate_(sources=current_result)
-                ).bindings
+                for concluded in itertools.islice(
+                    conclusion._evaluate_(sources=current_result), 1
+                ):
+                    current_result.bindings = concluded.bindings
 
         if evaluation_context is not None:
             evaluation_context.on_conclusions_processed(
@@ -1592,7 +1583,9 @@ class OperationResult:
 
     _is_false_: bool | None = field(default=None, init=False, repr=False)
     """
-    The truth read from the operand, once it has been read. See :attr:`is_false`.
+    The truth read from the operand, once it has been read.
+
+    See :attr:`is_false`.
     """
 
     @property

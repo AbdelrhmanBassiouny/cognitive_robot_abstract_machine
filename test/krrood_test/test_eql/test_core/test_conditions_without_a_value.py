@@ -278,6 +278,16 @@ def test_an_unknown_value_is_not_selected(inspections):
     assert entity(sum_of(weight)).where(condition).tolist() == [5.0]
 
 
+def test_a_row_without_a_value_to_order_by_is_left_out(inspections):
+    step = variable(InspectionStep, inspections)
+    weight = step.spare_tool.weight
+    condition = or_(weight > 2.0, step.magnification >= 0.0)
+
+    query = entity(step).where(condition).ordered_by(variable=weight)
+
+    assert query.tolist() == [inspections[1], inspections[0]]
+
+
 def test_a_filter_evaluates_no_condition_after_an_unknown_one():
     place = Place(distance=1.0)
     visit = variable(Visit, [Visit(place=None)])
@@ -287,6 +297,19 @@ def test_a_filter_evaluates_no_condition_after_an_unknown_one():
     )
 
     assert entity(visit).where(condition).tolist() == []
+    assert place.times_asked == 0
+
+
+def test_a_quantifier_evaluates_no_condition_after_an_unknown_one():
+    place = Place(distance=1.0)
+    visit = variable(Visit, [Visit(place=None)])
+    other_place = variable(Place, [place])
+    near_visit = exists(
+        visit,
+        and_(visit.place.distance > 0.0, IsWithinReach(place=other_place, reach=2.0)),
+    )
+
+    assert entity(other_place).where(not_(near_visit)).tolist() == [place]
     assert place.times_asked == 0
 
 
@@ -318,3 +341,15 @@ def test_an_alternative_concludes_for_every_object_its_rule_is_unknown_for():
             add(found_tools, inference(Tool)(weight=step.magnification))
 
     assert [tool.weight for tool in query.tolist()] == [0.0, 1.0, 2.0]
+
+
+def test_a_rule_concludes_nothing_from_a_missing_value(inspections):
+    step = variable(InspectionStep, inspections)
+    weight = step.spare_tool.weight
+    found_tools = deduced_variable(Tool)
+    query = entity(found_tools).where(or_(weight > 2.0, step.magnification >= 0.0))
+
+    with query:
+        add(found_tools, inference(Tool)(weight=weight))
+
+    assert [tool.weight for tool in query.tolist()] == [5.0, 1.0]

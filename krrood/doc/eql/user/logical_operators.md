@@ -81,9 +81,9 @@ collection, is neither true nor false: it is **unknown**. `where` selects only w
 | `not_(a)` | `a` is false | `a` is true | unknown |
 | `implies(a, b)` | `a` is false or `b` is true | `a` is true and `b` is false | unknown |
 | `exists(x, a)` | `a` is true for one `x` | otherwise | never unknown |
-| `for_all(x, a)` | `a` is true for every `x` | otherwise | never unknown |
+| `for_all(x, a)` | `a` is true for every `x` | `a` is false for one `x` | unknown |
 
-These are the rules of SQL. The order of the operands does not matter, and neither a comparison with a missing value nor
+The order of the operands does not matter, and neither a comparison with a missing value nor
 its negation selects anything:
 
 ```python
@@ -94,12 +94,20 @@ entity(robot).where(not_(heavy))                     # only robots with a light 
 entity(robot).where(or_(not_(heavy), robot.tool == None))  # and the robots without a tool
 ```
 
-`None` itself is a value: `robot.tool == None` is true for a robot without a tool. A variable whose domain is empty has
-no rows at all, so a condition on it selects nothing.
+`None` itself is a value: `robot.tool == None` is true for a robot without a tool, `not_(robot.battery == 5)` selects a
+robot whose battery is `None`, and `robot.battery > 5` raises Python's `TypeError` for it. A variable whose domain is
+empty has no rows at all, so a condition on it selects nothing.
+
+A match has no row where a value to select, to order by or to conclude from is missing:
+`entity(robot).ordered_by(variable=robot.tool.weight)` leaves out a robot without a tool.
+
+A query translated to SQL differs in two ways. A `None` in a column is unknown there, not a value. And a condition that
+reads an attribute of a related object leaves out every row without that object, also inside `or_`.
 
 A quantifier only asks for which elements its condition is true, so an element it is unknown for does not count:
 `not_(exists(tool, tool.weight > 5))` keeps a robot of which one tool has no weight, if no other tool is heavy.
-`not_(for_all(x, a))` is `exists(x, not_(a))`: it asks for an element that `a` is false for.
+`not_(for_all(x, a))` is `exists(x, not_(a))`: it asks for an element that `a` is false for. With an element that `a` is
+unknown for, and none it is false for, neither `for_all` nor its negation holds.
 
 ## Quantifiers (FOR ALL and EXISTS)
 
