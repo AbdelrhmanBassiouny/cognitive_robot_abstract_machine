@@ -965,7 +965,7 @@ def test_set_of(session):
     from ..dataset.ormatic_interface import BodyDAO
 
     b = variable(type_=Body, domain=[])
-    query = an(set_of(b.size))
+    query = a(set_of(b.size))
 
     translator = eql_to_sql(query, session)
     expected = select(BodyDAO.size)
@@ -980,7 +980,7 @@ def test_set_of_with_join(session):
     from ..dataset.ormatic_interface import KRROODPoseDAO, KRROODPositionDAO
 
     pose = variable(type_=KRROODPose, domain=[])
-    query = an(set_of(pose.position.z))
+    query = a(set_of(pose.position.z))
 
     translator = eql_to_sql(query, session)
     expected = select(KRROODPositionDAO.z).join(KRROODPoseDAO.position)
@@ -1014,7 +1014,7 @@ def test_set_of_multi_variable(session, database):
     FC = variable(FixedConnection, domain=world.connections)
     PC = variable(PrismaticConnection, domain=world.connections)
 
-    query = an(
+    query = a(
         set_of(C, H, FC, PC).where(
             C == FC.parent,
             H == FC.child,
@@ -1053,7 +1053,7 @@ def test_set_of_move_action_transitive(session):
     from sqlalchemy.orm import aliased
 
     move = variable(type_=MoveAction, domain=[])
-    query = an(
+    query = a(
         set_of(
             move.robot_x,
             move.robot_y,
@@ -1091,7 +1091,7 @@ def test_set_of_with_where(session):
     from ..dataset.ormatic_interface import KRROODPoseDAO, KRROODPositionDAO
 
     pose = variable(type_=KRROODPose, domain=[])
-    query = an(
+    query = a(
         set_of(
             pose.position.x,
             pose.position.y,
@@ -1144,7 +1144,7 @@ def test_set_of_same_table_twice(session):
     fc_place = variable(FixedConnection, domain=world.connections)
     C = variable(Container, domain=world.bodies)
 
-    query = an(
+    query = a(
         set_of(fc_pick, fc_place, C).where(
             C == fc_pick.parent,
             C == fc_place.child,
@@ -1190,7 +1190,7 @@ def test_plan_like_query(session):
     move_place = variable(type_=MoveAction, domain=[])
     fc_connection = variable(FixedConnection, domain=world.connections)
 
-    query = an(
+    query = a(
         set_of(
             move_pick.robot_x,
             move_pick.robot_y,
@@ -1247,7 +1247,7 @@ def test_set_of_multi_variable_evaluate(session, database):
     H = variable(Handle, domain=world.bodies)
     FC = variable(FixedConnection, domain=world.connections)
 
-    query = an(
+    query = a(
         set_of(C, H, FC).where(
             C == FC.parent,
             H == FC.child,
@@ -1275,7 +1275,7 @@ def test_set_of_attribute_evaluate(session, database):
     session.commit()
 
     b = variable(type_=Body, domain=[])
-    query = an(set_of(b.name, b.size))
+    query = a(set_of(b.name, b.size))
 
     translator = eql_to_sql(query, session)
     results = translator.evaluate()
@@ -1307,7 +1307,7 @@ def test_set_of_transitive_evaluate(session, database):
     session.commit()
 
     pose = variable(type_=KRROODPose, domain=[])
-    query = an(
+    query = a(
         set_of(
             pose.position.x,
             pose.position.y,
@@ -1340,7 +1340,7 @@ def test_big_query_select_part(session):
     move_pick = variable(type_=MoveAction, domain=[])
     move_place = variable(type_=MoveAction, domain=[])
 
-    query = an(
+    query = a(
         set_of(
             move_pick.robot_x,
             move_pick.robot_y,
@@ -1427,7 +1427,7 @@ def test_case_when_with_min(session):
 
     action = variable(MoveAction, domain=None)
 
-    query = an(
+    query = a(
         set_of(
             min(
                 case_when(
@@ -1464,7 +1464,7 @@ def test_case_when_direct_in_set_of(session, database):
     session.commit()
 
     action = variable(MoveAction, domain=None)
-    query = an(
+    query = a(
         set_of(case_when(action.polymorphic_type == "PickUpActionDAO", action.robot_x))
     )
     translator = eql_to_sql(query, session)
@@ -1492,7 +1492,7 @@ def test_case_when_with_max(session):
     from ..dataset.ormatic_interface import MoveActionDAO, SymbolDAO
 
     action = variable(MoveAction, domain=None)
-    query = an(
+    query = a(
         set_of(
             max(
                 case_when(
@@ -1619,7 +1619,7 @@ def test_count_all_derives_dao_from_where_clause(session, database):
 
     m = variable(MoveAction, domain=[])
     c = count_all()
-    query = an(set_of(c).where(m.robot_x > 0.5))
+    query = a(set_of(c).where(m.robot_x > 0.5))
 
     translator = eql_to_sql(query, session)
     results = translator.evaluate()
@@ -1653,7 +1653,7 @@ def test_order_by_aggregate(session, database):
 
     b = variable(type_=Body, domain=[])
     c = count(b)
-    query = an(
+    query = a(
         set_of(b.size, c).grouped_by(b.size).ordered_by(variable=c, descending=True)
     )
 

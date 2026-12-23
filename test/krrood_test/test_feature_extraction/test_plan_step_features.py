@@ -14,6 +14,7 @@ import pytest
 
 from krrood.entity_query_language.factories import (
     a,
+    an,
     variable,
 )
 from krrood.ormatic.exceptions import NoDAOFoundForTypeError
@@ -219,7 +220,7 @@ def test_a_relation_of_one_part_states_its_part_as_a_list_of_it():
     (relation,) = CollectionAssociation.relations_holding_parts(
         owner_class=PatrolStep, instances=patrols
     )
-    inspection_round = a(InspectionRound)()
+    inspection_round = an(InspectionRound)()
     assert relation.stated_parts_in(
         query=a(PatrolStep)(inspection_round=inspection_round)
     ) == [inspection_round]

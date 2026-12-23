@@ -1,3 +1,8 @@
+"""
+The grammar rules that say a query: an entity, a set of variables, and the quantifier
+around them.
+"""
+
 from __future__ import annotations
 
 from krrood.entity_query_language.query.quantifiers import ResultQuantifier
@@ -96,7 +101,7 @@ class SetOfRule(PhraseRule):
     SetOf → *"Find v1 and v2 such that …"* (a search), or *"Report …"* / *"For each …
     report …"* when the selection computes aggregates (a report).
 
-    >>> verbalize_expression(an(set_of(variable(Robot, []), variable(Task, []))))
+    >>> verbalize_expression(a(set_of(variable(Robot, []), variable(Task, []))))
     'Find a Robot and a Task'
     """
 
@@ -109,7 +114,7 @@ class SetOfRule(PhraseRule):
         It produces the whole set-of sentence by delegating to the query assembler, which here emits
         *"Find"* followed by the coordinated selection *"a Robot and a Task"*:
 
-        >>> verbalize_expression(an(set_of(variable(Robot, []), variable(Task, []))))
+        >>> verbalize_expression(a(set_of(variable(Robot, []), variable(Task, []))))
         'Find a Robot and a Task'
         """
         return QueryAssembler(context=context).assemble_set_of(node=node)

@@ -1,3 +1,7 @@
+"""
+The ordered passes that turn a fragment tree into one whose words are final.
+"""
+
 from __future__ import annotations
 
 import uuid
@@ -45,10 +49,8 @@ def realize_tree(
     distinguisher_index: DistinguisherIndex | None = None,
 ) -> VerbalizationFragment:
     """
-    Run the ordered realisation passes over *fragment* — the one place the lowering passes and
-    their order are defined: coreference resolution → determiner lowering → morphology →
-    orthography (punctuation spacing). Both the whole-expression build and the local realisation
-    of an opaque template need this same ordered sequence.
+    Run the realisation passes over *fragment* in their order: coreference resolution, determiner
+    lowering, morphology, orthography (punctuation spacing).
 
     Reference: :cite:t:`gatt2009simplenlg` — the ordered realisation stages.
 
@@ -60,12 +62,8 @@ def realize_tree(
         referring service — assigned lazily, in discourse order, by the coreference pass.
     :return: The fully realised fragment tree.
 
-    This is the pass-running step: it returns a lowered fragment *tree*, so the example wraps it in
-    :func:`flatten_fragment_to_plain_text` to read the text out; :func:`realize_subtree` runs the
-    same passes and returns that plain string directly.
-
     >>> from krrood.entity_query_language.verbalization.verbalizer import EQLVerbalizer
-    >>> tree = EQLVerbalizer().build(expression=a(entity(variable(Robot, []))))
+    >>> tree = EQLVerbalizer().build(expression=an(entity(variable(Robot, []))))
     >>> flatten_fragment_to_plain_text(realize_tree(tree))
     'Find a Robot'
     """
@@ -100,7 +98,7 @@ def realize_subtree(fragment: VerbalizationFragment) -> str:
     children.
 
     >>> from krrood.entity_query_language.verbalization.verbalizer import EQLVerbalizer
-    >>> realize_subtree(EQLVerbalizer().build(expression=a(entity(variable(Robot, [])))))
+    >>> realize_subtree(EQLVerbalizer().build(expression=an(entity(variable(Robot, [])))))
     'Find a Robot'
     """
     return flatten_fragment_to_plain_text(realize_tree(fragment))

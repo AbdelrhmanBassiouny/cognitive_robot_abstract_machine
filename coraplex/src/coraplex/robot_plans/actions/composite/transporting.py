@@ -8,7 +8,7 @@ from dataclasses import dataclass
 
 from typing_extensions import Self
 
-from krrood.entity_query_language.factories import a, variable_from, variable
+from krrood.entity_query_language.factories import a, an, variable_from, variable
 from coraplex.datastructures.enums import ReachFraction
 from coraplex.locations.locations import ReachabilityLocation
 from cramph.context import StatechartContext
@@ -390,7 +390,7 @@ class MoveAndOpenAction(SequentialAction):
                 face_at=a(FaceAtAction)(look_target=handle_pose),
                 look_at=a(LookAtAction)(look_target=handle_pose),
             ),
-            open_container=a(OpenAction)(
+            open_container=an(OpenAction)(
                 grasp_candidate=variable_from(
                     GraspsByCloseness(
                         graspable=handle,

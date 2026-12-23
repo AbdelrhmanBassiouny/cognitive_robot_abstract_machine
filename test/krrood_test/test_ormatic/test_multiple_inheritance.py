@@ -11,7 +11,7 @@ import pytest
 from sqlalchemy import event, func, inspect, select, update
 from sqlalchemy.orm import ORMExecuteState
 
-from krrood.entity_query_language.factories import an, entity, set_of, variable
+from krrood.entity_query_language.factories import a, an, entity, set_of, variable
 from krrood.ormatic.data_access_objects.stored_object_row import StoredObjectRow
 from krrood.ormatic.exceptions import (
     PartOfDetachedObjectNotLoadedError,
@@ -617,7 +617,7 @@ def test_a_set_of_query_refuses_to_load_its_rows_by_class(session, database):
     store_items_of_one_hierarchy(session)
     item = variable(InventoryItem, domain=None)
     translator = eql_to_sql(
-        an(set_of(item)),
+        a(set_of(item)),
         session,
         result_loading=ResultLoading(
             subclass_loading=SubclassLoading.ONE_QUERY_PER_CLASS
@@ -655,7 +655,7 @@ def test_the_result_loading_of_a_set_of_query_loads_its_rows_as_selected():
     """
     The result loading suited to a ``set_of`` query keeps the rows it selects.
     """
-    query = an(set_of(variable(InventoryItem, domain=None)))
+    query = a(set_of(variable(InventoryItem, domain=None)))
 
     assert ResultLoading.from_query(query=query) == ResultLoading(
         relationship_loading=RelationshipLoading.ON_ACCESS
