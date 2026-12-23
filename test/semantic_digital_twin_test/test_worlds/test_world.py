@@ -3904,3 +3904,20 @@ def test_computing_descendants_leaves_the_children_unchanged():
     assert world.compute_child_kinematic_structure_entities(
         kinematic_structure_entity=bodies[0]
     ) == [bodies[1]]
+
+
+# %% printing a world
+
+
+def test_a_world_is_printed_as_its_versions(world_setup):
+    world, *_ = world_setup
+
+    assert repr(world) == (
+        f"World v{world.get_world_model_manager().version}.{world.state.version}."
+    )
+
+
+def test_a_world_without_a_body_can_be_printed():
+    world = World()
+
+    assert repr(world) == str(world)

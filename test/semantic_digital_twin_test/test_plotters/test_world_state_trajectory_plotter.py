@@ -393,3 +393,12 @@ def test_a_trajectory_of_one_state_is_not_plotted(world_setup, tmp_path):
 
     assert not plotter.has_trajectory_to_plot
     assert not file_name.exists()
+
+
+# %% printing
+
+
+def test_a_plotter_without_a_recorded_trajectory_can_be_printed():
+    plotter = WorldStateTrajectoryPlotter()
+
+    assert repr(plotter).startswith(WorldStateTrajectoryPlotter.__name__)

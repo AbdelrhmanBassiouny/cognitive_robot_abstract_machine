@@ -55,7 +55,7 @@ class CollisionConsumer(ABC):
     purposes, like external/self collision avoidance tasks in giskard.
     """
 
-    collision_manager: CollisionManager = field(init=False)
+    collision_manager: CollisionManager = field(init=False, repr=False)
     """
     Backreference to the collision manager that owns this consumer.
     """

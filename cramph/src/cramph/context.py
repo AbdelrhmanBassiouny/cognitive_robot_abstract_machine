@@ -84,7 +84,7 @@ class StatechartContext:
     :attr:`~cramph.node.CompositeNode.may_change_children`.
     """
 
-    tick_variable: FloatVariable = field(init=False)
+    tick_variable: FloatVariable = field(init=False, repr=False)
     """
     Auxiliary variable counting the ticks, can be used by nodes to implement time-
     dependent actions.
