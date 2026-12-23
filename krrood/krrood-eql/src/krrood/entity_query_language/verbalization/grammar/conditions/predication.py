@@ -408,6 +408,11 @@ class LiteralMembershipTransform(GenericComparator):
 
     @classmethod
     def applies(cls, *, comparator: Comparator, negated: bool) -> bool:
+        """
+        :param comparator: The membership check, whose left operand is the collection.
+        :param negated: Whether the comparator is negated.
+        :return: Whether the collection is a literal whose members are worded.
+        """
         return (
             comparator.operation in (operator.contains, not_contains)
             and isinstance(comparator.left, Literal)
@@ -418,6 +423,12 @@ class LiteralMembershipTransform(GenericComparator):
     def render(
         cls, *, comparator: Comparator, context: RuleContext, negated: bool
     ) -> VerbalizationFragment:
+        """
+        :param comparator: The membership check to word.
+        :param context: The rule context the operands are worded in.
+        :param negated: Whether the comparator is negated.
+        :return: The member, the copula and the worded collection.
+        """
         excluded = (comparator.operation is not_contains) ^ negated
         word = Operators.EQ.select(negated=excluded)
         return PhraseFragment(
@@ -459,18 +470,9 @@ def comparator_operator(
     copula: bool = True,
 ) -> VerbalizationFragment:
     """
-    Select the operator fragment for *comparator* (e.g. *"is greater than"*, *"is not
-    equal to"*, *"is before"*).
-
-    Handles these orthogonal concerns declaratively:
-
-    * **Calculation equality** — ``==`` / ``!=`` against an aggregation reads
-      *"is equal to"* / *"is not equal to"* rather than the bare *"is"*.
-    * **Temporality** — datetime operands select the temporal phrase variant.
-    * **Negation / compactness** — flags forwarded to the vocabulary.
-    * **Number agreement** — the predicative (non-compact) surface factors its copula out as an
-      agreeing leaf (:func:`~…vocabulary.english.predicative_operator`), so a plural subject reads
-      *"are greater than"* without a duplicated plural phrase.
+    Select the operator fragment for *comparator*: *"is greater than"*, *"is before"*
+    between datetimes, *"is equal to"* against an aggregation. The copula of the
+    predicative surface agrees with *number*.
 
     :param comparator: The comparator expression.
     :param services: Shared verbalization state.
@@ -482,10 +484,7 @@ def comparator_operator(
     :param copula: Keep the leading copula on the predicative (non-compact) surface. Pass ``False``
         for the bare core (*"greater than"*) when a shared copula is factored out across coordinated
         tails (*"is greater than 50 or less than 10"*); ignored when *compact*.
-    :return: The operator fragment.
-
-    Of the example sentence it supplies only the operator span *is greater than*; the surrounding
-    chain and value come from the caller (:meth:`GenericComparator.render`).
+    :return: The operator fragment, without the operands around it.
 
     >>> verbalize_expression(variable(Robot, []).battery > 50)
     'the battery of a Robot is greater than 50'

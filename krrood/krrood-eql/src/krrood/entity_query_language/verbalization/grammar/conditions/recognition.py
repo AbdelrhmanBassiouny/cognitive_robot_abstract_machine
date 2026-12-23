@@ -1,3 +1,7 @@
+"""
+Predicates recognising the shapes of expression that are worded in a way of their own.
+"""
+
 from __future__ import annotations
 
 import dataclasses
