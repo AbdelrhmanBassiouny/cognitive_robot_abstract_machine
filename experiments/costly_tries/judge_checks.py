@@ -11,6 +11,7 @@ from __future__ import annotations
 import gzip
 import json
 import sys
+from collections import defaultdict
 from dataclasses import dataclass
 from math import comb
 from multiprocessing import Pool
@@ -147,28 +148,38 @@ def simulate(*, task: Task) -> None:
     )
 
 
-def tune_by_symptom(*, task: Task, weight: float) -> dict[str, str]:
+def tune_by_symptom(*, task: Task, weight: float) -> defaultdict[str, str]:
     """
     :param task: The task.
     :param weight: How many solved tasks a damaged object is worth.
-    :return: For every symptom, the single try that does best on the tuning cases.
+    :return: For every symptom, the single try that does best on its tuning cases; for one
+        they do not have, the single try that does best on all of them.
     """
     worth = {"solved": 1.0, "damaged": -weight, "open": 0.0}
+    labels = [action.label for action in Action.all_tries(task=task)]
+    overall = dict.fromkeys(labels, 0.0)
     totals: dict[str, dict[str, float]] = {}
     with gzip.open(results_path(name=f"tuning_{task}.json.gz")) as file:
         cases = json.load(file)["cases"]
     for case in cases:
         reports = {tuple(item["sequence"]): item for item in case["reports"]}
-        sums = totals.setdefault(reports[("try:",)]["symptom"], {})
-        for action in Action.all_tries(task=task):
-            report = reports[("try:", action.label)]
+        sums = totals.setdefault(
+            reports[("try:",)]["symptom"], dict.fromkeys(labels, 0.0)
+        )
+        for label in labels:
+            report = reports[("try:", label)]
             ending = ending_of_try(
                 solved=report["solved"],
                 damaged=report["damaged"],
                 seconds=report["seconds"],
             )
-            sums[action.label] = sums.get(action.label, 0.0) + worth[ending]
-    return {symptom: max(sums, key=sums.get) for symptom, sums in totals.items()}
+            sums[label] += worth[ending]
+            overall[label] += worth[ending]
+    best = {
+        symptom: max(labels, key=lambda label: (sums[label], overall[label]))
+        for symptom, sums in totals.items()
+    }
+    return defaultdict(lambda: max(labels, key=overall.get), best)
 
 
 # %% printing
