@@ -474,9 +474,13 @@ class ExternalTable(TableLike):
                 own_foreign_key = (
                     f"{dao_reference}.{next(iter(relationship.local_columns)).key}"
                 )
+                target_primary_key = (
+                    f"{target_reference}.{relationship.mapper.primary_key[0].key}"
+                )
                 arguments = (
                     f"{target_reference}, uselist=False, "
-                    f"foreign_keys=lambda: [{own_foreign_key}], post_update=True"
+                    f"foreign_keys=lambda: [{own_foreign_key}], "
+                    f"remote_side=lambda: [{target_primary_key}], post_update=True"
                 )
                 declared_type = relationship.info.get(
                     RelationshipInformationKey.DECLARED_TYPE
@@ -484,7 +488,7 @@ class ExternalTable(TableLike):
                 if declared_type is not None:
                     arguments += (
                         f", primaryjoin=lambda: {own_foreign_key} == "
-                        f"{target_reference}.database_id, "
+                        f"{target_primary_key}, "
                         f"info={{{_information_key(RelationshipInformationKey.DECLARED_TYPE)}: "
                         f"{module_and_class_name(declared_type)}}}"
                     )
@@ -1054,11 +1058,10 @@ class WrappedTable(TableLike):
 
     def create_one_to_one_relationship(self, *, wrapped_field: WrappedField):
         """
-        Create a one-to-one relationship with using the given field.
+        Add a foreign key to this table that refers to the object the field holds, and
+        the relationship reading that object.
 
-        This adds a foreign key and a relationship to this table.
-
-        :param wrapped_field: The field to get the information from.
+        :param wrapped_field: The field holding the object.
         """
         # create foreign key
         foreign_key_name = (
@@ -1089,9 +1092,9 @@ class WrappedTable(TableLike):
         # create relationship to remote side
         relationship_name = wrapped_field.field.name
         own_foreign_key = f"{self.tablename}.{foreign_key_name}"
-        # relationships have to be post updated since since it won't work in the case of subclasses with another ref otherwise
-        # they also stay lazy: eager selectin would cascade through many-to-one
-        # cycles at query time; from_data_access_object resolves them via the identity map instead
+        # post_update stores objects that refer to each other. The relationship stays lazy,
+        # since eager loading would follow reference cycles at query time.
+        # remote_side tells which end is referred to when both ends are the same table.
         if target_wrapped_table.domain_class in self.ormatic.open_classes:
             root = module_and_class_name(StoredObjectDAO)
             self.ormatic.imported_modules.add(
@@ -1109,7 +1112,9 @@ class WrappedTable(TableLike):
             relationship_type = f"Mapped[{target_wrapped_table.tablename}]"
             relationship_arguments = (
                 f"'{target_wrapped_table.tablename}', uselist=False, "
-                f"foreign_keys=lambda: [{own_foreign_key}], post_update=True"
+                f"foreign_keys=lambda: [{own_foreign_key}], "
+                f"remote_side=lambda: [{target_wrapped_table.qualified_full_primary_key_name}], "
+                f"post_update=True"
             )
         self.add_relationship(
             column_constructor=ColumnConstructor(
