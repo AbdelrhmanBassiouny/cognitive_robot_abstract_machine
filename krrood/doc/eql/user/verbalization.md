@@ -245,6 +245,17 @@ otherwise the first present of `name` / `id` / `label` / `key` / `uuid` (`Robot`
 reads *"a specific Robot with name 'R2D2'"*). With none of those, it falls back to a bare *"a
 specific Robot"*.
 
+A list, tuple or set of such objects names each of them the same way, and one with more than six
+members says only how many there are (*"seven Robots"*):
+
+```{code-cell} ipython3
+from krrood.entity_query_language.factories import in_
+
+print(verbalize_expression(in_(m.assigned_to, robots[:2])))
+```
+
+A collection of plain values keeps its Python form (*"['R2D2', 'BB8']"*).
+
 ## Factoring Repeated Comparisons
 
 Two comparisons that check the same fields on two parallel parts of an object — here a period's begin

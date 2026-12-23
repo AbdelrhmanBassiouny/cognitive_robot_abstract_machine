@@ -4,6 +4,7 @@ import dataclasses
 import operator
 from dataclasses import dataclass
 
+from typing_extensions import Any
 
 from krrood.symbol_graph.symbol_graph import Symbol
 from krrood.entity_query_language.core.base_expressions import SymbolicExpression
@@ -30,6 +31,7 @@ from krrood.entity_query_language.verbalization.microplanning.coordination impor
     SharedSubjectComparisons,
     SharedSubjectConjunction,
 )
+from krrood.entity_query_language.verbalization.value_lexicon import value_phrase
 from krrood.entity_query_language.verbalization.vocabulary.english import Operators
 
 
@@ -107,12 +109,54 @@ def is_concrete_object_literal(expression: SymbolicExpression) -> bool:
     >>> is_concrete_object_literal((robot.battery > 50).right)
     False
     """
-    if not isinstance(expression, Literal):
-        return False
-    value = expression._value_
+    return isinstance(expression, Literal) and is_concrete_object(expression._value_)
+
+
+def is_concrete_object(value: Any) -> bool:
+    """
+    :param value: Candidate value.
+    :return: Whether *value* is a domain-object instance, which is said by its identity.
+
+    >>> is_concrete_object(Robot(name="R2D2", battery=80, operational=True))
+    True
+    >>> is_concrete_object(Robot)
+    False
+    """
     if isinstance(value, type):
         return False
     return dataclasses.is_dataclass(value) or isinstance(value, Symbol)
+
+
+def is_builtin_collection(value: Any) -> bool:
+    """
+    :param value: Candidate value.
+    :return: Whether *value* is a list, a tuple or a set.
+
+    >>> is_builtin_collection([1, 2])
+    True
+    >>> is_builtin_collection("ab")
+    False
+    """
+    return isinstance(value, (list, tuple, set, frozenset))
+
+
+def is_worded_collection(value: Any) -> bool:
+    """
+    :param value: Candidate value.
+    :return: Whether *value* is a collection said by naming its members, because one of them reads
+        differently on its own (*"a specific Robot"*, *"RED"*) than inside the ``repr`` of *value*.
+
+    >>> is_worded_collection([Robot(name="R2D2", battery=80, operational=True)])
+    True
+    >>> is_worded_collection(["R2D2", 80])
+    False
+    """
+    return is_builtin_collection(value) and any(
+        is_concrete_object(member)
+        or is_worded_collection(member)
+        or value_phrase(member) != repr(member)
+        for member in value
+    )
 
 
 def is_atomic_value(expression: SymbolicExpression) -> bool:
@@ -120,8 +164,8 @@ def is_atomic_value(expression: SymbolicExpression) -> bool:
     :param expression: Candidate value expression (a comparator right side / assignment value).
     :return: ``True`` when the value renders as a single short token — a plain scalar / ``enum`` /
         type-object literal — so it may sit in a *"… are X, Y, and Z respectively"* coordination.
-        A concrete-object literal (*"a specific Body"*), a domain-listing variable (*"one of …"*), a
-        sub-query, or a range each renders as a phrase and is *not* atomic, so it is said on its own.
+        A concrete-object literal (*"a specific Body"*), a collection said by naming its members, a
+        domain-listing variable (*"one of …"*), a sub-query, or a range each renders as a phrase and is *not* atomic, so it is said on its own.
 
     >>> is_atomic_value((variable(Robot, []).battery > 50).right)
     True
@@ -132,7 +176,10 @@ def is_atomic_value(expression: SymbolicExpression) -> bool:
         return False
     if expression._value_ is None:
         return False
-    return not is_concrete_object_literal(expression)
+    return not (
+        is_concrete_object_literal(expression)
+        or is_worded_collection(expression._value_)
+    )
 
 
 def references(expression: SymbolicExpression, subject_variable: Variable) -> bool:
