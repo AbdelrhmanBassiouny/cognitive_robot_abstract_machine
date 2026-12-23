@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import itertools
 import logging
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import cached_property
 
 import numpy as np
@@ -157,6 +157,25 @@ class ShapeCollection(SubclassJSONSerializer):
         return ShapeCollection(
             shapes=[shape.copy_without_reference_frame() for shape in self.shapes]
         )
+
+    def copy_with_moved_shapes(
+        self, *, transformation: HomogeneousTransformationMatrix3Dimensional
+    ) -> ShapeCollection:
+        """
+        :param transformation: The motion of the shapes within the reference frame of
+            this collection.
+        :return: A collection of copies of the shapes, moved by ``transformation``. The
+            shapes of this collection stay as they are.
+        """
+        moved_shapes = ShapeCollection(
+            shapes=[
+                replace(shape, origin=transformation @ shape.origin)
+                for shape in self.shapes
+            ],
+            reference_frame=self.reference_frame,
+        )
+        moved_shapes.transform_all_shapes_to_own_frame()
+        return moved_shapes
 
     @cached_property
     def combined_mesh(self) -> Trimesh:
