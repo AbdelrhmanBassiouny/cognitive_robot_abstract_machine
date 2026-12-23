@@ -96,6 +96,36 @@ def test_recenter_origin_preserves_existing_rotation():
     )
 
 
+def test_recenter_origin_of_a_turned_shape_centers_it_on_the_reference_frame():
+    world = World()
+    with world.modify_world():
+        world.add_kinematic_structure_entity(
+            kinematic_structure_entity=Body(name=PrefixedName(name="root"))
+        )
+    mesh = Mesh.from_3d_points(
+        points_3d=[
+            Point3Dimensional(0, 0, 0),
+            Point3Dimensional(2, 0, 0),
+            Point3Dimensional(0, 4, 0),
+            Point3Dimensional(0, 0, 6),
+        ]
+    )
+    mesh.origin = HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
+        yaw=np.pi / 2, reference_frame=world.root
+    )
+
+    mesh.recenter_origin()
+
+    bounds = mesh.local_frame_bounding_box.transform_to_origin(
+        reference_T_new_origin=HomogeneousTransformationMatrix3Dimensional(
+            reference_frame=world.root
+        )
+    )
+    np.testing.assert_allclose(
+        bounds.to_array_bounds().lower, -bounds.to_array_bounds().upper
+    )
+
+
 def test_shape():
     mesh = Mesh.from_ply_file(
         ply_file_path=os.path.join(

@@ -484,19 +484,22 @@ class Shape(ABC, SubclassJSONSerializer, HasSimulatorProperties):
         """
         Moves the origin so the shape's local-frame bounding box is centered on it.
 
-        The translation is set to the negated bounding-box center while the origin's
-        existing rotation is preserved, leaving the shape's geometry symmetric about its
-        origin without re-orienting it.
+        The origin's existing rotation is preserved; its translation is replaced, so that
+        the center of the shape's geometry lies on the origin's reference frame.
         """
         bounding_box = self.local_frame_bounding_box
         center_x = (bounding_box.min_x + bounding_box.max_x) / 2
         center_y = (bounding_box.min_y + bounding_box.max_y) / 2
         center_z = (bounding_box.min_z + bounding_box.max_z) / 2
-        self.origin = (
+        rotation = (
             HomogeneousTransformationMatrix3Dimensional.from_point_rotation_matrix(
-                point=Point3Dimensional(-center_x, -center_y, -center_z),
                 rotation_matrix=self.origin.rotation_matrix,
                 reference_frame=self.origin.reference_frame,
+            )
+        )
+        self.origin = rotation @ (
+            HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
+                x=-center_x, y=-center_y, z=-center_z
             )
         )
 
