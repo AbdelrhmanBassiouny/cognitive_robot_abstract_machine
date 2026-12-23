@@ -131,3 +131,13 @@ def test_assigning_a_list_keeps_its_order():
     person.member_of = companies
 
     assert list(person.member_of) == companies
+
+
+def test_assigning_a_list_adds_an_item_implied_by_an_earlier_one_once():
+    parent = Company(name="ParentBassCo")
+    company = Company(name="BassCo", sub_organization_of=[parent])
+    subsidiary = Company(name="SubsidiaryBassCo")
+
+    subsidiary.sub_organization_of = [company, parent]
+
+    assert list(subsidiary.sub_organization_of) == [company, parent]

@@ -343,31 +343,36 @@ class PropertyDescriptor(Symbol, DataclassFieldDescriptor):
         items = make_list(value)
         container = getattr(instance, self.private_attr_name, None)
         if not isinstance(container, MonitoredContainer):
-            container = self._create_empty_container_like(container=value)
+            container = self._create_monitored_container(container_type=type(value))
             setattr(instance, self.private_attr_name, container)
         container._bind_owner(owner=instance)
         container._clear()
         for item in items:
-            container._add_item(item=item)
+            container._add_item(item=item, add_relation_to_the_graph=False)
+        # an item may imply a later one, which is only added if it is not there yet
+        for item in items:
+            self.add_relation_to_the_graph_and_apply_implications(
+                domain_value=instance, range_value=item
+            )
 
-    def _create_empty_container_like(
-        self, *, container: Iterable[Symbol]
+    def _create_monitored_container(
+        self, *, container_type: type[Iterable[Symbol]]
     ) -> MonitoredContainer[Symbol]:
         """
-        :param container: A container, monitored or not.
-        :return: A new monitored container of the same kind, without items or an owner.
+        :param container_type: The type of a container, monitored or not.
+        :return: A new monitored container of that kind, without items or an owner.
         :raises UnMonitoredContainerTypeForDescriptor: If no monitored container stands
-            for the type of the container.
+            for the type.
         """
-        if isinstance(container, MonitoredContainer):
-            return type(container)(descriptor=self)
-        if type(container) not in monitored_type_map:
+        if issubclass(container_type, MonitoredContainer):
+            return container_type(descriptor=self)
+        if container_type not in monitored_type_map:
             raise UnMonitoredContainerTypeForDescriptor(
                 clazz=self.domain,
                 field_name=self.wrapped_field.name,
-                container_type=type(container),
+                container_type=container_type,
             )
-        return monitored_type_map[type(container)](descriptor=self)
+        return monitored_type_map[container_type](descriptor=self)
 
     def update_value(
         self,
