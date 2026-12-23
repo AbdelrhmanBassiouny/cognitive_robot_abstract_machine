@@ -13,7 +13,6 @@ from krrood.entity_query_language.core.base_expressions import (
     SymbolicExpression,
     TruthValueOperator,
 )
-from krrood.entity_query_language.exceptions import NoChildToReplace
 
 
 @dataclass(kw_only=True, eq=False)
@@ -69,13 +68,6 @@ class CaseWhen(TruthValueOperator, Selectable):
         """
         Replace every operand that holds *old* with *new*.
         """
-        operands = (self.condition, self.then_value, self.else_value)
-        if all(
-            operand is None or operand._id_ != old_child._id_ for operand in operands
-        ):
-            raise NoChildToReplace(
-                expression=self, old_child=old_child, new_child=new_child
-            )
         if self.condition._id_ == old_child._id_:
             self.condition = new_child
         if self.then_value._id_ == old_child._id_:
@@ -90,10 +82,10 @@ class CaseWhen(TruthValueOperator, Selectable):
         """
         return "case_when"
 
-    def _uses_truth_value_of_(self, *, child: SymbolicExpression) -> bool:
+    def _has_condition_(self, *, child: SymbolicExpression) -> bool:
         """
-        Extends :meth:`TruthValueOperator._uses_truth_value_of_`: only the condition is
-        true or false, the two branches are values.
+        Extends :meth:`TruthValueOperator._has_condition_`: only the condition is true
+        or false, the two branches are values.
         """
         return child._id_ == self.condition._id_
 
@@ -107,7 +99,7 @@ class CaseWhen(TruthValueOperator, Selectable):
                 continue
             for branch_result in branch._evaluate_(sources=condition_result):
                 yield self._branch_result_(
-                    value=branch._process_result_(result=branch_result),
+                    value=branch_result[branch._id_],
                     child_result=branch_result,
                 )
 

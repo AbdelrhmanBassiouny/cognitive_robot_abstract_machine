@@ -1415,7 +1415,7 @@ class TruthValueOperator(SymbolicExpression, ABC):
     results.
     """
 
-    def _uses_truth_value_of_(self, *, child: SymbolicExpression) -> bool:
+    def _has_condition_(self, *, child: SymbolicExpression) -> bool:
         """
         :param child: A child of this expression.
         :return: Whether the child is a condition of this operator, rather than a value

@@ -10,7 +10,9 @@ import pytest
 
 from krrood.entity_query_language.factories import (
     a,
+    and_,
     case_when,
+    entity,
     not_,
     set_of,
     sum,
@@ -79,6 +81,16 @@ def test_a_false_condition_without_an_else_value_gives_none(bodies):
     values = [result[chosen] for result in a(set_of(body, chosen)).evaluate()]
 
     assert values == [1, 1, None, None]
+
+
+def test_a_chosen_condition_gives_its_truth(bodies):
+    body = variable(SizedBody, domain=bodies)
+    is_large_in_first = and_(body.group == "first", body.size > 10)
+    chosen = case_when(body.size > 5, is_large_in_first, False)
+
+    found = a(entity(body)).where(chosen).tolist()
+
+    assert found == [bodies[2]]
 
 
 # %% aggregating the chosen values
