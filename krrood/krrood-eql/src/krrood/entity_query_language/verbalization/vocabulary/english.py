@@ -667,6 +667,16 @@ class RangePhrases(VocabEnum):
     BETWEEN = OperatorWord(text="between")
 
 
+class ConditionalPhrases(VocabEnum):
+    """
+    The words joining a value to the condition that chooses it, and to the value taken
+    when the condition is false.
+    """
+
+    IF = PlainWord(text="if")
+    OTHERWISE = PlainWord(text="otherwise")
+
+
 class CoindexedPhrases(VocabEnum):
     """
     Fixed phrases for the factored co-indexed comparison rendering: the *"those
