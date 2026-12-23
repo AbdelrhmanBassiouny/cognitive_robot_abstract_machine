@@ -257,7 +257,7 @@ def door_world() -> World:
     return world
 
 
-def shape_bounds_at(world: World, *, door_angle: float) -> list[np.ndarray]:
+def door_and_handle_bounds(world: World, *, door_angle: float) -> list[np.ndarray]:
     """
     :param world: A copy of :func:`door_world`.
     :param door_angle: The angle to turn the door to.
@@ -277,13 +277,15 @@ def shape_bounds_at(world: World, *, door_angle: float) -> list[np.ndarray]:
 def test_a_centered_body_still_turns_about_its_joint(
     door_world, angle_when_centered, angle_afterwards
 ):
-    expected = shape_bounds_at(door_world, door_angle=angle_afterwards)
-    shape_bounds_at(door_world, door_angle=angle_when_centered)
+    expected = door_and_handle_bounds(door_world, door_angle=angle_afterwards)
+    door_and_handle_bounds(door_world, door_angle=angle_when_centered)
 
     CenterLocalGeometryAndPreserveWorldPose().apply(world=door_world)
 
     np.testing.assert_allclose(
-        shape_bounds_at(door_world, door_angle=angle_afterwards), expected, atol=1e-6
+        door_and_handle_bounds(door_world, door_angle=angle_afterwards),
+        expected,
+        atol=1e-6,
     )
 
 

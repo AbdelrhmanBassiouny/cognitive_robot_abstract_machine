@@ -706,6 +706,34 @@ def test_odometry_synchronizer_writes_the_pose_into_the_drive(
     )
 
 
+def test_odometry_places_a_base_shifted_against_its_drive(
+    rclpy_node, omni_drive_world: World
+):
+    connection = omni_drive_world.get_connection_by_name(name="root_T_base")
+    connection_T_base = HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
+        x=0.5, y=0.2
+    )
+    with omni_drive_world.modify_world():
+        connection.update_connection_T_child(connection_T_child=connection_T_base)
+    reported_pose = HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
+        x=1.5, y=-2.5, yaw=0.75
+    )
+    synchronizer = OdometrySynchronizer(
+        world=omni_drive_world,
+        node=rclpy_node,
+        topic_name="odom",
+        connection=connection,
+    )
+    synchronizer.latest_message = odometry_message(reported_pose)
+
+    assert synchronizer.apply() is True
+    assert_allclose(
+        connection.origin.to_np().astype(float),
+        reported_pose.to_np().astype(float) @ connection_T_base.to_np().astype(float),
+        atol=1e-9,
+    )
+
+
 def test_odometry_follows_a_base_moved_under_another_parent(
     rclpy_node, omni_drive_world_with_cabin: World
 ):
