@@ -212,16 +212,29 @@ class GroupedBy(MultiArityExpressionThatPerformsACartesianProduct):
                 group=groups[group_key], results=res.bindings
             )
 
-        if len(groups) == 0:
-            # if there are no groups, add one empty group with an empty list for each aggregated
-            # variable. CountAll has no child to seed; the empty group's row count of zero is
-            # injected later by its own identifier.
-            for aggregator in self.aggregators:
-                if isinstance(aggregator, CountAll):
-                    continue
-                groups[()][aggregator._child_._id_] = []
+        if len(groups) == 0 and len(self.aggregators) > len(
+            self._aggregators_of_type_count_all_
+        ):
+            groups[()] = self.create_empty_group()
 
         return groups, group_key_count
+
+    def create_empty_group(self) -> OperationResult:
+        """
+        :return: The group that holds no results, in which every aggregated variable has
+            no values.
+        """
+        aggregated_variables = {
+            aggregator._child_._id_: []
+            for aggregator in self.aggregators
+            if not isinstance(aggregator, CountAll)
+        }
+        row_counts = {
+            count_all._id_: 0 for count_all in self._aggregators_of_type_count_all_
+        }
+        return OperationResult(
+            bindings={self._id_: [], **aggregated_variables, **row_counts}, operand=self
+        )
 
     @lru_cache
     def get_group_key(self, *, result_values: frozenset[uuid.UUID]) -> GroupKey:

@@ -23,7 +23,6 @@ from sqlalchemy import (
     ColumnElement,
 )
 from sqlalchemy.orm import ColumnProperty, Session, aliased, sessionmaker
-from sqlalchemy.sql import operators
 
 from krrood.entity_query_language.query.query import (
     Query,
@@ -49,6 +48,7 @@ from krrood.entity_query_language.operators.aggregators import (
     Aggregator,
     CountAll,
     Count,
+    EntityAggregator,
     Extreme,
     Max,
     Min,
@@ -180,6 +180,32 @@ class UnsupportedAggregationKeyError(EQLTranslationError, TypeError):
         :return: How to compare the values without a key function.
         """
         return "Aggregate an attribute that holds the compared value instead."
+
+
+@dataclass(kw_only=True)
+class UnsupportedAggregationDefaultError(EQLTranslationError, TypeError):
+    """
+    Raised when nothing was found to aggregate, and an expression around the aggregation
+    would have to be calculated from its default value.
+    """
+
+    expression: SymbolicExpression
+    """
+    The selected expression around the aggregation.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"Nothing was found to aggregate, and the selected "
+            f"{type(self.expression).__name__} cannot be calculated from the default of "
+            f"the aggregation in it."
+        )
+
+    def suggest_correction(self) -> str:
+        """
+        :return: How to get the default value.
+        """
+        return "Select the aggregation itself and calculate the expression in Python."
 
 
 @dataclass(kw_only=True)
@@ -671,6 +697,13 @@ class EQLTranslator:
     session: Session
 
     sql_query: Select | None = None
+    """
+    The translated query.
+
+    .. note:: The default of an aggregation is not part of it, since a database would
+        convert the found values and the default to one type. :meth:`evaluate` gives it.
+    """
+
     join_manager: JoinManager = field(default_factory=JoinManager)
     result_loading: ResultLoading = field(default_factory=ResultLoading)
     """
@@ -702,6 +735,22 @@ class EQLTranslator:
         Get the root condition from the query.
         """
         return self.eql_query._conditions_root_
+
+    @property
+    def has_default_over_nothing(self) -> bool:
+        """
+        :return: Whether the query aggregates all it finds into one row, and an
+            aggregation states a default value for when it finds nothing. A query with
+            group keys never needs one, since a group without rows does not exist.
+        """
+        grouped_by = self.eql_query._grouped_by_builder_
+        if grouped_by is not None and grouped_by.variables_to_group_by:
+            return False
+        return any(
+            isinstance(expression, EntityAggregator)
+            and expression._default_value_ is not None
+            for expression in self.eql_query._descendants_
+        )
 
     @staticmethod
     def _require_dao_class(*, domain_type: type) -> type:
@@ -955,6 +1004,8 @@ class EQLTranslator:
                 query=self.eql_query._having_builder_.conditions_expression
             )
             if having is not None:
+                if self.has_default_over_nothing:
+                    having = or_(func.count() == 0, having)
                 self.sql_query = self.sql_query.having(having)
 
         if self.eql_query._ordered_by_builder_ is not None:
@@ -1106,9 +1157,12 @@ class EQLTranslator:
 
         if not self.result_loading.loads_selected_rows:
             raise UnsupportedResultLoadingError(result_loading=self.result_loading)
-        rows = self.session.execute(
-            self.sql_query.options(*self._build_loader_options_of_selected_classes())
-        ).all()
+        statement = self.sql_query.options(
+            *self._build_loader_options_of_selected_classes()
+        )
+        if self.has_default_over_nothing:
+            return self._evaluate_aggregation_with_default(statement=statement)
+        rows = self.session.execute(statement).all()
 
         if all_variables:
             # Entity variables — map each variable to its DAO object per row
@@ -1122,6 +1176,28 @@ class EQLTranslator:
             UnificationDict({var: value for var, value in zip(selected, row)})
             for row in rows
         ]
+
+    def _evaluate_aggregation_with_default(
+        self, *, statement: Select
+    ) -> list[UnificationDict]:
+        """
+        :param statement: The statement that aggregates all it finds into one row.
+        :return: The row, as the database gives it when anything was found to aggregate,
+            and as Python evaluates the query over nothing otherwise.
+        :raises UnsupportedAggregationDefaultError: When nothing was found, and a
+            selected expression is not an aggregation itself.
+        """
+        selected = self.select_like._selected_variables_
+        row = self.session.execute(statement.add_columns(func.count())).one_or_none()
+        if row is None:
+            return []
+        *values, number_of_found_rows = row
+        if number_of_found_rows > 0:
+            return [UnificationDict(dict(zip(selected, values)))]
+        for expression in selected:
+            if not isinstance(expression, Aggregator):
+                raise UnsupportedAggregationDefaultError(expression=expression)
+        return self.eql_query._evaluate_over_nothing_()
 
     def __iter__(self):
         """
@@ -1445,14 +1521,15 @@ class EQLTranslator:
 
     def _translate_aggregator(self, *, aggregator: Aggregator) -> Any:
         """
-        Translate an aggregation, with its distinct values and its default value.
+        Translate an aggregation, with its distinct values but without its default
+        value.
 
         :param aggregator: The aggregation.
         :return: The SQL expression of the aggregated value.
         :raises UnsupportedAggregationKeyError: When a key function compares the values,
             since a database cannot call it.
         :raises UnsupportedQueryTypeError: When SQL has no counterpart of the
-            aggregation.
+            aggregation, or of aggregating whole objects.
         """
         match aggregator:
             case Extreme() if aggregator._key_function_ is not None:
@@ -1472,13 +1549,9 @@ class EQLTranslator:
             case _:
                 raise UnsupportedQueryTypeError(query=aggregator)
         values = self.translate_query(query=aggregator._child_)
-        if aggregator._distinct_:
-            values = values.distinct()
-        if aggregator._default_value_ is None:
-            return aggregate(values)
-        default = aggregator._default_value_
-        default_type = values.type.coerce_compared_value(op=operators.eq, value=default)
-        return func.coalesce(aggregate(values), literal(default, default_type))
+        if values is None:
+            raise UnsupportedQueryTypeError(query=aggregator._child_)
+        return aggregate(values.distinct() if aggregator._distinct_ else values)
 
     def _translate_count(self, *, count: Count) -> Any:
         """
