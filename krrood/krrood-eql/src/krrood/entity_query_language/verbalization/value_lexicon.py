@@ -1,3 +1,7 @@
+"""
+The words Python values and types read as in a verbalized query.
+"""
+
 from __future__ import annotations
 
 import datetime
@@ -55,15 +59,11 @@ def type_members(value: Any) -> list[type] | None:
 
 def value_phrase(value: Any) -> str:
     """
-    Render a Python value as a human-readable string — the single value-lexicalisation
-    point.
+    Render a Python value as the text a reader knows it by: a type as its noun, an enum
+    member as its name, a date as a written date, ``None`` as *"nothing"* and anything
+    else as its ``repr``.
 
-    * ``None`` → ``"nothing"`` (a genuine value-slot absence; a top-level ``== None`` comparison
-      is rendered as an absence predicate, not via this function).
-    * A bare ``type`` → its ``__name__`` (``Apple`` → ``"Apple"``).
-    * An ``enum`` member → its ``name`` (``OPTION_A`` rather than ``<TestEnum.OPTION_A: …>``).
-    * A ``datetime`` with no time → ``"May 23, 2026"``; with a time → ``"May 23, 2026 at 14:30"``.
-    * Anything else → ``repr(value)``.
+    .. note:: A flag without any bit set has no name, so it reads as its ``repr``.
 
     :param value: Python value from a literal node.
     :return: Human-readable string representation.
@@ -82,7 +82,7 @@ def value_phrase(value: Any) -> str:
     if isinstance(value, type):
         return type_noun(value)
     if isinstance(value, enum.Enum):
-        return value.name
+        return value.name or repr(value)
     if isinstance(value, datetime.datetime):
         if value.time() == datetime.time.min:
             return value.strftime("%B %-d, %Y")

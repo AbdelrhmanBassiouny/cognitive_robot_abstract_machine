@@ -5,13 +5,17 @@ Predicates recognising the shapes of expression that are worded in a way of thei
 from __future__ import annotations
 
 import dataclasses
+import enum
 import operator
 from dataclasses import dataclass
 
 from typing_extensions import Any
 
 from krrood.symbol_graph.symbol_graph import Symbol
-from krrood.entity_query_language.core.base_expressions import SymbolicExpression
+from krrood.entity_query_language.core.base_expressions import (
+    HasExpression,
+    SymbolicExpression,
+)
 from krrood.entity_query_language.core.mapped_variable import Attribute, MappedVariable
 from krrood.entity_query_language.core.variable import Literal, Variable
 from krrood.entity_query_language.operators.aggregators import Aggregator, Extreme
@@ -35,7 +39,6 @@ from krrood.entity_query_language.verbalization.microplanning.coordination impor
     SharedSubjectComparisons,
     SharedSubjectConjunction,
 )
-from krrood.entity_query_language.verbalization.value_lexicon import value_phrase
 from krrood.entity_query_language.verbalization.vocabulary.english import Operators
 
 
@@ -125,10 +128,10 @@ def is_concrete_object(*, value: Any) -> bool:
 
     >>> is_concrete_object(value=Robot(name="R2D2", battery=80, operational=True))
     True
-    >>> is_concrete_object(value=variable(Robot, []))
+    >>> is_concrete_object(value=a(Robot))
     False
     """
-    if isinstance(value, (type, SymbolicExpression)):
+    if isinstance(value, (type, HasExpression)):
         return False
     return dataclasses.is_dataclass(value) or isinstance(value, Symbol)
 
@@ -136,8 +139,8 @@ def is_concrete_object(*, value: Any) -> bool:
 def is_collection_with_named_members(*, value: Any) -> bool:
     """
     :param value: Candidate value.
-    :return: Whether *value* is a list, tuple or set with a member that reads differently on
-        its own (*"a specific Robot"*, *"RED"*) than in the ``repr`` of *value*.
+    :return: Whether *value* is a list, tuple or set that holds, at any depth, something said by
+        its name: a concrete object, a class or an ``enum`` member.
 
     >>> is_collection_with_named_members(value=[Robot(name="R2D2", battery=80, operational=True)])
     True
@@ -149,7 +152,7 @@ def is_collection_with_named_members(*, value: Any) -> bool:
     return any(
         is_concrete_object(value=member)
         or is_collection_with_named_members(value=member)
-        or (member is not None and value_phrase(member) != repr(member))
+        or isinstance(member, (type, enum.Enum))
         for member in value
     )
 

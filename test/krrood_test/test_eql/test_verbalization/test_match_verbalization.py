@@ -13,6 +13,7 @@ values"*).
 
 from __future__ import annotations
 
+import datetime
 import enum
 from dataclasses import dataclass, field
 
@@ -362,6 +363,10 @@ def test_concrete_object_uses_declared_identifying_attributes():
 # %% collections of concrete objects
 
 
+class _Marking(enum.Flag):
+    PAINTED = enum.auto()
+
+
 @dataclass(kw_only=True, eq=False)
 class _Shelf:
     items: object = None
@@ -392,9 +397,11 @@ _VASE_TEXT = "a specific _Ornament with name 'vase'"
         ({_LAMP}, f"{{{_LAMP_TEXT}}}"),
         (frozenset({_LAMP}), f"{{{_LAMP_TEXT}}}"),
         ([_LAMP], f"[{_LAMP_TEXT}]"),
+        ((_LAMP,), f"({_LAMP_TEXT},)"),
         ([[_LAMP], _VASE], f"[[{_LAMP_TEXT}], {_VASE_TEXT}]"),
         ([1, "x", None, [2, 3], _LAMP], f"[1, 'x', None, [2, 3], {_LAMP_TEXT}]"),
         ([_Color.RED, Position], "[RED, Position]"),
+        ([_Marking.PAINTED, _Marking(0)], "[PAINTED, <_Marking: 0>]"),
         ([[Position], _LAMP], f"[[Position], {_LAMP_TEXT}]"),
     ],
 )
@@ -403,7 +410,10 @@ def test_collection_names_its_members_as_they_are_named_alone(items, expected):
     assert text == f"Generate a _Shelf given that its items is {expected}"
 
 
-@pytest.mark.parametrize("items", [[], (), set(), [1, 2], (1,), ["x"], [None]])
+@pytest.mark.parametrize(
+    "items",
+    [[], (), set(), [1, 2], (1,), ["x"], [None], [datetime.datetime(2026, 5, 23)]],
+)
 def test_collection_of_plain_values_keeps_its_python_form(items):
     text = verbalize_expression(a(_Shelf)(items=items))
     assert text == f"Generate a _Shelf given that its items is {items}"
@@ -418,8 +428,9 @@ def test_object_that_is_also_a_list_reads_as_an_object():
 
 def test_expression_in_a_list_does_not_read_as_a_concrete_object():
     shelf = variable(_Shelf, [])
-    text = verbalize_expression(shelf.items == [shelf.size, _LAMP])
-    assert text == f"the items of a _Shelf is [_Shelf.size, {_LAMP_TEXT}]"
+    pattern = a(_Ornament)(name="lamp")
+    text = verbalize_expression(shelf.items == [shelf.size, pattern, _LAMP])
+    assert text == f"the items of a _Shelf is [_Shelf.size, {pattern!r}, {_LAMP_TEXT}]"
 
 
 def test_collection_of_objects_as_an_operand_of_a_membership():

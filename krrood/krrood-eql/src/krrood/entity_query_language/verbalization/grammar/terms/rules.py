@@ -33,6 +33,7 @@ from krrood.entity_query_language.verbalization.fragments.features import (
 )
 from krrood.entity_query_language.verbalization.grammar.conditions.recognition import (
     is_collection_with_named_members,
+    is_concrete_object,
     is_concrete_object_literal,
 )
 from krrood.entity_query_language.verbalization.microplanning.coordination import (
@@ -203,8 +204,8 @@ class LiteralRule(PhraseRule):
         """
         :param members: The collection.
         :param context: The per-node context.
-        :return: The members as they read on their own, in the brackets of the collection, which
-            keep a list apart from its only member and from a list around it.
+        :return: The collection in its Python form, except that the members said by their name
+            read as they do on their own.
 
         >>> robots = [Robot(name=name, battery=80, operational=True) for name in ("A", "B")]
         >>> verbalize_expression(variable(Mission, []).assigned_to == robots)
@@ -219,32 +220,31 @@ class LiteralRule(PhraseRule):
             opening, closing = Punctuation.OPEN_PAREN, Punctuation.CLOSE_PAREN
         else:
             opening, closing = Punctuation.OPEN_BRACE, Punctuation.CLOSE_BRACE
-        return PhraseFragment(
-            parts=[
-                opening.as_fragment(),
-                PhraseFragment(
-                    parts=[
-                        self._member(value=member, context=context)
-                        for member in members
-                    ],
-                    separator=Separator.COMMA,
-                ),
-                closing.as_fragment(),
-            ]
-        )
+        parts = [
+            opening.as_fragment(),
+            PhraseFragment(
+                parts=[
+                    self._member(value=member, context=context) for member in members
+                ],
+                separator=Separator.COMMA,
+            ),
+            closing.as_fragment(),
+        ]
+        if isinstance(members, tuple) and len(members) == 1:
+            parts.insert(2, Punctuation.COMMA.as_fragment())
+        return PhraseFragment(parts=parts)
 
     def _member(self, *, value: Any, context: RuleContext) -> VerbalizationFragment:
         """
         :param value: A member of a collection.
         :param context: The per-node context.
-        :return: The member as it reads on its own, except for ``None``, since *"[nothing]"* would
-            read as an empty list, and for a nested collection, which always keeps its brackets.
+        :return: The member by its name if it is said by one, else in its Python form.
         """
         if is_collection_with_named_members(value=value):
             return self._collection(members=value, context=context)
-        if value is None:
-            return RoleFragment(text=repr(value), role=SemanticRole.LITERAL)
-        return self.build(node=Literal(_value_=value), context=context)
+        if is_concrete_object(value=value) or isinstance(value, (type, enum.Enum)):
+            return self.build(node=Literal(_value_=value), context=context)
+        return RoleFragment(text=repr(value), role=SemanticRole.LITERAL)
 
     def _concrete_object(
         self, *, node: Literal, context: RuleContext
