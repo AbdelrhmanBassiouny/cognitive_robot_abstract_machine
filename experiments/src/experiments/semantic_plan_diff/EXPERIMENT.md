@@ -197,8 +197,8 @@ These were added after the scores and had no threshold.
 ### What a real feature would need
 
 - The step matching and the expansion rule, which are about 1250 lines here with their
-  documentation, and a way to a plan without starting its demo: the demos cannot be imported without ROS and
-  meshes, which is why the plans had to be retold.
+  documentation, and a way to build a plan without starting its demo: the demos cannot
+  be imported without ROS and meshes, which is why the plans had to be retold.
 - One place on each kind of value that says what makes two of them equal and what names
   them, which the verbalizer could then use too.
 - For the reader of a pull request, the report next to the text diff rather than in its
@@ -219,3 +219,37 @@ These were added after the scores and had no threshold.
 - Differences below 0.5 mm or 0.002 rad count as none, by a tolerance chosen by hand.
 - A step whose place in the plan and value both change is matched by the fewest
   differing values, which was never tested where that is ambiguous.
+
+### Bugs met on the way
+
+None of them was fixed here.
+
+1. `PickUpAction.grasp_detection_threshold` does nothing. It is documented as the share of
+   rays that has to hit the object for it to count as held, and handed on to
+   `GraspingAction` and `ReachAction`, but no code reads it:
+   `grep -rn grasp_detection_threshold coraplex/src giskardpy/src`.
+2. A joint state cannot be hashed, although it defines `__hash__`, because that hashes two
+   lists:
+
+   ```python
+   from semantic_digital_twin.datastructures.joint_state import JointState
+   hash(JointState())  # TypeError: unhashable type: 'list'
+   ```
+
+3. A world cannot be printed before its collision detector was compiled. A context cannot
+   be printed before it has its `tick_variable` either, which breaks printing any plan
+   that searches for a standing pose:
+
+   ```python
+   from semantic_digital_twin.world import World
+   repr(World())  # AttributeError: ... no attribute 'compiled_collision_fks'
+   ```
+
+4. The verbalizer names one object ("a specific Wheel") but prints the `repr` of objects in
+   a list, which for `a(ParkArmsAction)(arms=[robot.right_arm])` is a sentence of 137626
+   characters:
+
+   ```python
+   verbalize_expression(a(Car)(wheel=Wheel(size=1), wheels=[Wheel(size=1)]))
+   # Generate a Car given that its wheel is a specific Wheel, and its wheels is [Wheel(size=1)]
+   ```
