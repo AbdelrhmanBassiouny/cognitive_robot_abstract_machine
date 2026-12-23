@@ -111,7 +111,7 @@ class ROSPackagePathLocator(PackageLocator):
         manifest = directory / ROSPackageDescription.MANIFEST_FILE
         if not manifest.is_file():
             return None
-        # ROS allows only ASCII letters in a package name, so any other character of the
+        # ROS allows only ASCII characters in a package name, so any other character of the
         # manifest can be replaced whatever encoding it uses.
         text = manifest.read_text(encoding="utf-8", errors="replace")
         text = re.sub(r"<!--.*?-->", "", text, flags=re.DOTALL)
