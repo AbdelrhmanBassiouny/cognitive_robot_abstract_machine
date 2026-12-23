@@ -514,11 +514,12 @@ def test_an_actuator_that_integrates_a_velocity_is_not_commanded_to_a_position(
         ),
     )
     [actuator] = world.actuators
+    commanded = actuator.set_point
     simulation = _start_simulation(world=world, simulated_worlds=simulated_worlds)
 
     simulation.step_simulation(duration=timedelta(seconds=1))
 
-    assert simulation.simulator._mj_data.ctrl.tolist() == [actuator.set_point]
+    assert simulation.simulator._mj_data.ctrl.tolist() == [commanded]
 
 
 def test_a_position_actuator_moves_a_scaled_joint_to_its_commanded_position(
