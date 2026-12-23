@@ -13,7 +13,7 @@ import pytest
 from scipy.spatial.transform import Rotation
 from urdf_parser_py import urdf as urdfpy
 
-from semantic_digital_twin.adapters.exceptions import UnsupportedURDFJointTypeError
+from semantic_digital_twin.adapters.exceptions import UnsupportedJointType
 from semantic_digital_twin.adapters.package_resolver import (
     CompositePathResolver,
     PackageUriResolver,
@@ -429,7 +429,7 @@ def test_a_joint_type_without_a_connection_is_rejected(joint_type):
         )
     )
 
-    with pytest.raises(UnsupportedURDFJointTypeError) as raised:
+    with pytest.raises(UnsupportedJointType) as raised:
         parser.create_world()
 
     assert raised.value.joint_name == "table_to_cup"

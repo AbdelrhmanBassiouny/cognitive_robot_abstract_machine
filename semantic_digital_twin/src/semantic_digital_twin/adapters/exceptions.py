@@ -69,32 +69,39 @@ class UnexpectedArrayShape(ParsingError):
 
 
 @dataclass(kw_only=True)
-class UnsupportedURDFJointTypeError(UsageError):
+class UnsupportedJointType(ParsingError):
     """
-    Raised when a joint of a URDF description has a type no connection stands for.
-    """
-
-    joint_name: str
-    """
-    The name of the joint.
+    Raised when a parsed joint uses a type that has no connection counterpart.
     """
 
-    joint_type: str
+    joint_name: str = field(kw_only=True)
     """
-    The type the description gives the joint.
+    The name of the joint that could not be mapped.
+    """
+
+    joint_type: str = field(kw_only=True)
+    """
+    The joint type that is not supported.
+    """
+
+    supported_types: list[str] = field(kw_only=True, default_factory=list)
+    """
+    The joint types that can be mapped to connections.
     """
 
     def error_message(self) -> str:
-        return (
-            f"The URDF joint '{self.joint_name}' has the type '{self.joint_type}', "
-            f"which no connection stands for."
-        )
+        """
+        Names the joint and its type, unlike :meth:`ParsingError.error_message`.
+        """
+        return f"Joint '{self.joint_name}' has unsupported type '{self.joint_type}'."
 
     def suggest_correction(self) -> str:
-        return (
-            "describe the joint with the types fixed, revolute, continuous, prismatic "
-            "or floating."
-        )
+        """
+        Lists the types to choose from, unlike :meth:`ParsingError.suggest_correction`.
+        """
+        if not self.supported_types:
+            return ""
+        return f"Use one of the supported types: {', '.join(sorted(self.supported_types))}."
 
 
 @dataclass(kw_only=True)
