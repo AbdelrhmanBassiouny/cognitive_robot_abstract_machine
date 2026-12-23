@@ -40,7 +40,7 @@ class CaseWhenRule(PhraseRule):
         >>> verbalize_expression(case_when(robot.battery > 50, 1))
         '1 if the battery of a Robot is greater than 50'
         >>> verbalize_expression(sum(case_when(robot.battery > 50, robot.battery, 0)))
-        'the sum of (batteries of Robots if the battery of a Robot is greater than 50, otherwise 0)'
+        'the sum of (batteries of Robots if the battery of the Robot is greater than 50, otherwise 0)'
         """
         parts = [
             context.child(node=node.then_value, number=context.number),
@@ -51,9 +51,7 @@ class CaseWhenRule(PhraseRule):
             parts += [
                 Punctuation.COMMA.as_fragment(),
                 ConditionalPhrases.OTHERWISE.as_fragment(),
-                context.child(
-                    node=node.else_value, number=context.number, as_value=True
-                ),
+                context.child(node=node.else_value, number=context.number),
             ]
         if node._parent_ is not None:
             parts = [
