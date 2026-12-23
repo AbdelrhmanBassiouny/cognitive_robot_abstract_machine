@@ -943,7 +943,7 @@ class QueryAssembler(Assembler[Query, QueryPlan]):
         """
         scope = self.context.scope
         if not scope.has_open_constraint_frame:
-            return self._as_noun(entity=entity)
+            return self.assemble_nested(node=entity)
 
         entity.build()
         where_expression = entity._where_expression_
