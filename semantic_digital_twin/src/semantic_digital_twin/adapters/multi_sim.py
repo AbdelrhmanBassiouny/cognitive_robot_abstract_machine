@@ -5200,7 +5200,9 @@ class MujocoSynchronizer(MultiSimSynchronizer):
             if len(positions) != len(previous_positions):
                 # Model shape changed since the last notification (e.g. a spawn
                 # just added DoFs). The spawner already wrote the initial qpos
-                # for the new entities; just rebase the diff and return.
+                # for the new entities, but not what their actuators hold.
+                with self.simulator._model_lock:
+                    self._command_actuators()
                 self._state_callback.update_previous_world_state()
                 return
 

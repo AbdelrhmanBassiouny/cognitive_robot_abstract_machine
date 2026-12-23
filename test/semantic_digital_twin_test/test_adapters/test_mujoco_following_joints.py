@@ -572,3 +572,33 @@ def test_a_joint_added_to_a_running_simulation_starts_at_its_position(
     assert world.get_connection_by_name(name="slide").position == pytest.approx(
         scaling.offset
     )
+
+
+def test_a_joint_added_with_its_position_actuator_stays_at_its_position(
+    simulated_worlds,
+):
+    world = World()
+    slide = DegreeOfFreedom(name=PrefixedName(name="slide"))
+    actuator = Actuator(name=PrefixedName(name="slide_actuator"))
+    actuator.add_dof(dof=slide)
+    actuator.add_simulator_property(
+        simulator_property=MujocoActuator(
+            gain_parameters=[100.0] + [0.0] * 9,
+            bias_type=mujoco.mjtBias.mjBIAS_AFFINE,
+            bias_parameters=[0.0, -100.0, -20.0] + [0.0] * 7,
+        )
+    )
+    with world.modify_world():
+        world.add_body(body=Body(name=PrefixedName(name="root")))
+    simulation = _start_simulation(world=world, simulated_worlds=simulated_worlds)
+
+    with world.modify_world():
+        world.add_degree_of_freedom(dof=slide)
+        _add_slide(world=world, name="slide", degree_of_freedom=slide, offset=0.1)
+        world.add_actuator(actuator=actuator)
+        world.state[slide.id].position = 0.5
+    simulation.step_simulation(duration=timedelta(seconds=1))
+
+    assert _joint_positions(
+        simulation=simulation, joint_names=["slide"]
+    ) == pytest.approx([0.6], abs=1e-2)
