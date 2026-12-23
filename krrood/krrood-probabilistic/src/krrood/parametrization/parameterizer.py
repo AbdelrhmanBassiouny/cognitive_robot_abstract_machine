@@ -1067,7 +1067,9 @@ class UnderspecifiedParameters(ModelQueryParameters):
             and attribute_match.assigned_variable._id_ in bindings
         ):
             value = bindings[attribute_match.assigned_variable._id_]
-            if self._is_assigned_a_domain_variable(attribute_match=attribute_match):
+            if self._samples_domain_objects(
+                variable_=variable_, attribute_match=attribute_match
+            ):
                 return sampled_variable.domain_object_to_sample(domain_object=value)
             return sampled_variable.value_to_sample(value=value)
         domain_object_feature = self._domain_object_features.get(variable_.name)
@@ -1085,15 +1087,23 @@ class UnderspecifiedParameters(ModelQueryParameters):
         raise ModelVariableNotBound(variable=variable_)
 
     @staticmethod
-    def _is_assigned_a_domain_variable(*, attribute_match: AttributeMatch) -> bool:
+    def _samples_domain_objects(
+        *,
+        variable_: krrood.random_events.variable.Variable,
+        attribute_match: AttributeMatch,
+    ) -> bool:
         """
-        :param attribute_match: An attribute match of the statement.
-        :return: Whether the attribute is assigned a variable ranging over a domain of
-            objects, whose values a model samples as keys of that domain.
+        :param variable_: A variable of a model.
+        :param attribute_match: The attribute the variable belongs to.
+        :return: Whether a sample of the variable stands for one of the objects that a
+            variable assigned to the attribute ranges over. A sample of a numeric
+            variable is the value itself.
         """
-        return isinstance(
-            attribute_match.assigned_value, SymbolicExpression
-        ) and not isinstance(attribute_match.assigned_value, Literal)
+        return (
+            not variable_.is_numeric
+            and isinstance(attribute_match.assigned_value, SymbolicExpression)
+            and not isinstance(attribute_match.assigned_value, Literal)
+        )
 
     def _values_by_sample_value(
         self,
@@ -1108,7 +1118,9 @@ class UnderspecifiedParameters(ModelQueryParameters):
             variable can hold, or ``None`` for a numeric variable, whose samples are the
             values themselves.
         """
-        if self._is_assigned_a_domain_variable(attribute_match=attribute_match):
+        if self._samples_domain_objects(
+            variable_=variable_, attribute_match=attribute_match
+        ):
             domain_objects_by_hash = {
                 hash(domain_object): domain_object
                 for domain_object in self._domain_objects_of(
