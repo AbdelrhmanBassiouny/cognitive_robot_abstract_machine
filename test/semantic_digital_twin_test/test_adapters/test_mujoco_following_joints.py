@@ -501,6 +501,26 @@ def test_a_motor_that_is_not_commanded_leaves_a_shifted_joint_at_rest(
     ) == pytest.approx([0.1])
 
 
+def test_an_actuator_that_integrates_a_velocity_is_not_commanded_to_a_position(
+    simulated_worlds,
+):
+    world = _slide_with_actuator(
+        scaling=JointScaling(multiplier=1.0, offset=0.1),
+        actuator=MujocoActuator(
+            dynamics_type=mujoco.mjtDyn.mjDYN_INTEGRATOR,
+            gain_parameters=[100.0] + [0.0] * 9,
+            bias_type=mujoco.mjtBias.mjBIAS_AFFINE,
+            bias_parameters=[0.0, -100.0, -20.0] + [0.0] * 7,
+        ),
+    )
+    [actuator] = world.actuators
+    simulation = _start_simulation(world=world, simulated_worlds=simulated_worlds)
+
+    simulation.step_simulation(duration=timedelta(seconds=1))
+
+    assert simulation.simulator._mj_data.ctrl.tolist() == [actuator.set_point]
+
+
 def test_a_position_actuator_moves_a_scaled_joint_to_its_commanded_position(
     scaling, simulated_worlds
 ):

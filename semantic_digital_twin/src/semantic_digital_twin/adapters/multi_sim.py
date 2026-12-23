@@ -1033,11 +1033,14 @@ class MujocoActuator(UniqueSimulatorProperty):
     def holds_position(self) -> bool:
         """
         Whether the actuator pulls what it drives towards a position, as MuJoCo's
-        ``position`` actuator does, so that its control input is that position.
+        ``position`` actuator does, so that its control input is that position. The
+        input of one that integrates it, as ``intvelocity`` does, is a velocity.
         """
         position_coefficient = self.bias_parameters[1]
         return (
-            self.bias_type == mujoco.mjtBias.mjBIAS_AFFINE and position_coefficient != 0
+            self.bias_type == mujoco.mjtBias.mjBIAS_AFFINE
+            and position_coefficient != 0
+            and self.dynamics_type != mujoco.mjtDyn.mjDYN_INTEGRATOR
         )
 
     @classmethod
@@ -2260,9 +2263,7 @@ class MujocoActiveConnection1DOFJoint(MujocoSingleJoint[ActiveConnection1DOF]):
         mujoco_actuator = actuator.get_simulator_property_of_type(
             property_type=MujocoActuator
         )
-        if isinstance(actuator, PositionServo) or (
-            mujoco_actuator is not None and mujoco_actuator.holds_position
-        ):
+        if mujoco_actuator is not None and mujoco_actuator.holds_position:
             return self.joint_position(degree_of_freedom_position=actuator.set_point)
         return super().control_of(actuator=actuator)
 
@@ -5178,9 +5179,7 @@ class MujocoSynchronizer(MultiSimSynchronizer):
         idx = state_index[connection.raw_dof.id]
         if positions[idx] == previous_positions[idx]:
             return
-        self.simulator._mj_data.qpos[qpos_address] = (
-            positions[idx] * connection.multiplier + connection.offset
-        )
+        self.simulator._mj_data.qpos[qpos_address] = connection.position
 
     def _on_state_change(self) -> None:
         """
