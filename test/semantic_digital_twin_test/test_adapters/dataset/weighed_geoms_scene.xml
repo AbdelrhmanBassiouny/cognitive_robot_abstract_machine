@@ -55,5 +55,10 @@
       <inertial pos="0.1 0 0" mass="3" fullinertia="0.1 0.2 0.25 0.01 0.02 0.03"/>
       <geom type="sphere" size="0.1" mass="2"/>
     </body>
+    <body name="weighed_visual">
+      <freejoint/>
+      <geom type="box" size="0.1 0.1 0.1" density="10" contype="0" conaffinity="0"/>
+      <geom type="sphere" size="0.1" pos="0.2 0 0" density="10"/>
+    </body>
   </worldbody>
 </mujoco>

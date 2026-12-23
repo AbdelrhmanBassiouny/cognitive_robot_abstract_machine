@@ -430,12 +430,16 @@ class MJCFParser(WorldModelParser):
     @cached_property
     def _compiled_model(self) -> mujoco.MjModel:
         """
-        The scene as MuJoCo compiles it, with every body of the file but without
-        materials and textures.
+        The scene as MuJoCo compiles it, with every body of the file but with a flat
+        colour in place of each texture, so that no image has to be read.
         """
         specification = self.spec.copy()
         specification.compiler.fusestatic = False
-        specification.compiler.discardvisual = True
+        for texture in specification.textures:
+            texture.file = ""
+            texture.cubefiles = [""] * len(texture.cubefiles)
+            texture.builtin = mujoco.mjtBuiltin.mjBUILTIN_FLAT
+            texture.width = texture.height = 1
         return specification.compile()
 
     def _compiled_inertial(self, *, mujoco_body: mujoco.MjsBody) -> Inertial:

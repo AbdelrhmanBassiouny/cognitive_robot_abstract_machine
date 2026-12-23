@@ -734,7 +734,12 @@ def test_a_body_weighs_what_the_settings_of_the_scene_make_it_weigh(setting, val
 
     world = parser.create_world()
 
-    for body_name in ("mass_of_a_geom", "several_geoms", "inertial_and_geom"):
+    for body_name in (
+        "mass_of_a_geom",
+        "several_geoms",
+        "inertial_and_geom",
+        "weighed_visual",
+    ):
         assert_weighs_as_compiled(
             world=world, body_name=body_name, compiled_model=compiled_model
         )
