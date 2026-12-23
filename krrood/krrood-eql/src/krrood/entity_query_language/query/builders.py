@@ -169,8 +169,17 @@ class HavingBuilder(FilterBuilder):
     """
 
     def build(self) -> Having:
+        """
+        See :meth:`ExpressionBuilder.build`.
+
+        :raises NonAggregatorInHavingConditionsError: If a condition reads something that
+            differs between the rows of a group.
+        """
+        grouped_by_builder = self.query._grouped_by_builder_
         operands = GroupedOperands(
-            variables_to_group_by=self.grouped_by.variables_to_group_by
+            variables_to_group_by=(
+                grouped_by_builder.variables_to_group_by if grouped_by_builder else ()
+            )
         )
         for condition in self.conditions:
             operands.add_aggregated(expression=condition)
@@ -197,6 +206,12 @@ class GroupedByBuilder(ExpressionBuilder):
         self.assert_correct_selected_variables()
 
     def build(self) -> GroupedBy:
+        """
+        See :meth:`ExpressionBuilder.build`.
+
+        :raises NonAggregatedSelectedVariablesError: If an expression with an aggregator
+            in the selection or the ordering has no single value for a group.
+        """
         operands = self.grouped_operands
         where = self.query._where_expression_
         children = OrderedSet()
