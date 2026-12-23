@@ -1,10 +1,13 @@
 import os
+from pathlib import Path
+from xml.etree import ElementTree
 
 import pytest
 
 from semantic_digital_twin.adapters.package_resolver import (
     PackageUriResolver,
     PrefixPathPackageLocator,
+    ROSPackageDescription,
     ROSPackageLocator,
     ROSPackagePathLocator,
 )
@@ -123,6 +126,33 @@ class TestPrefixPathPackageLocator:
 # %% resolving the entries of ROS_PACKAGE_PATH
 
 
+def _make_ros_package(*, directory: Path, name: str) -> Path:
+    """
+    :return: The directory, holding a manifest that names it a package.
+    """
+    directory.mkdir(parents=True)
+    manifest = ElementTree.Element("package")
+    ElementTree.SubElement(manifest, ROSPackageDescription.NAME_ELEMENT).text = name
+    ElementTree.ElementTree(manifest).write(
+        directory / ROSPackageDescription.MANIFEST_FILE
+    )
+    return directory
+
+
+def _resolve_through_package_path(
+    *, monkeypatch: pytest.MonkeyPatch, entries: list[Path], package_name: str
+) -> Path:
+    """
+    :return: The directory found for the package when ``ROS_PACKAGE_PATH`` lists the
+        entries.
+    """
+    monkeypatch.setenv(
+        ROSPackageDescription.PACKAGE_PATH_VARIABLE,
+        os.pathsep.join(str(entry) for entry in entries),
+    )
+    return Path(ROSPackagePathLocator().resolve(package_name=package_name))
+
+
 class TestROSPackagePathLocator:
     """
     Resolution of a package name through the directories ``ROS_PACKAGE_PATH`` lists.
@@ -131,39 +161,74 @@ class TestROSPackagePathLocator:
     def test_resolves_a_package_inside_a_listed_workspace(
         self, *, tmp_path, monkeypatch
     ):
-        expected = _make_package(tmp_path, "src", "some_package")
-        monkeypatch.setenv("ROS_PACKAGE_PATH", str(tmp_path / "src"))
+        package = _make_ros_package(
+            directory=tmp_path / "some_package", name="some_package"
+        )
 
-        resolved = ROSPackagePathLocator().resolve(package_name="some_package")
+        resolved = _resolve_through_package_path(
+            monkeypatch=monkeypatch, entries=[tmp_path], package_name="some_package"
+        )
 
-        assert resolved == expected
+        assert resolved == package
 
-    def test_resolves_a_package_that_is_listed_itself(self, *, tmp_path, monkeypatch):
-        expected = _make_package(tmp_path, "some_package")
-        monkeypatch.setenv("ROS_PACKAGE_PATH", expected)
+    @pytest.mark.parametrize("directory_name", ["some_package", "ros-some_package"])
+    def test_resolves_a_package_that_is_listed_itself(
+        self, *, tmp_path, monkeypatch, directory_name
+    ):
+        package = _make_ros_package(
+            directory=tmp_path / directory_name, name="some_package"
+        )
 
-        resolved = ROSPackagePathLocator().resolve(package_name="some_package")
+        resolved = _resolve_through_package_path(
+            monkeypatch=monkeypatch, entries=[package], package_name="some_package"
+        )
 
-        assert resolved == expected
+        assert resolved == package
 
     def test_a_package_whose_name_ends_with_the_wanted_name_is_passed_over(
         self, *, tmp_path, monkeypatch
     ):
-        longer_name = _make_package(tmp_path, "first", "other_some_package")
-        expected = _make_package(tmp_path, "second", "some_package")
-        monkeypatch.setenv("ROS_PACKAGE_PATH", os.pathsep.join([longer_name, expected]))
+        longer_name = _make_ros_package(
+            directory=tmp_path / "other_some_package", name="other_some_package"
+        )
+        package = _make_ros_package(
+            directory=tmp_path / "some_package", name="some_package"
+        )
 
-        resolved = ROSPackagePathLocator().resolve(package_name="some_package")
+        resolved = _resolve_through_package_path(
+            monkeypatch=monkeypatch,
+            entries=[longer_name, package],
+            package_name="some_package",
+        )
 
-        assert resolved == expected
+        assert resolved == package
+
+    def test_a_directory_without_a_manifest_is_passed_over(
+        self, *, tmp_path, monkeypatch
+    ):
+        repository = tmp_path / "first"
+        (repository / "some_package").mkdir(parents=True)
+        package = _make_ros_package(
+            directory=tmp_path / "second" / "some_package", name="some_package"
+        )
+
+        resolved = _resolve_through_package_path(
+            monkeypatch=monkeypatch,
+            entries=[repository, package.parent],
+            package_name="some_package",
+        )
+
+        assert resolved == package
 
     def test_raises_package_resolution_error_when_no_entry_holds_the_package(
         self, *, tmp_path, monkeypatch
     ):
-        monkeypatch.setenv("ROS_PACKAGE_PATH", str(tmp_path))
-
         with pytest.raises(PackageResolutionError):
-            ROSPackagePathLocator().resolve(package_name="missing_package")
+            _resolve_through_package_path(
+                monkeypatch=monkeypatch,
+                entries=[tmp_path],
+                package_name="missing_package",
+            )
 
 
 # %% integration with the default resolver chain
