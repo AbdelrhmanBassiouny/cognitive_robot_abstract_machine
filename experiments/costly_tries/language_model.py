@@ -11,6 +11,7 @@ import json
 import subprocess
 import sys
 import tempfile
+import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from enum import StrEnum
@@ -255,14 +256,14 @@ class LanguageModelMethod(Method):
             self.instructions,
         ]
         with tempfile.TemporaryDirectory() as folder:
-            done = subprocess.run(
-                command,
-                input=question,
-                capture_output=True,
-                text=True,
-                cwd=folder,
-                check=True,
-            )
+            for attempt in range(8):
+                done = subprocess.run(
+                    command, input=question, capture_output=True, text=True, cwd=folder
+                )
+                if done.returncode == 0:
+                    break
+                time.sleep(15 * (attempt + 1))
+        done.check_returncode()
         return json.loads(done.stdout)
 
     def parse(self, *, answer: str, tree: CaseTree) -> Action | None:
@@ -300,16 +301,24 @@ def language_model_costs() -> list[float]:
 
 def run_language_model(*, study: Study, model: str, workers: int = 10) -> None:
     """
-    Lets both versions work on every case of a study that was run before, once for each cost.
+    Lets both versions work on every case of a study that was run before, once for each cost,
+    and saves after each; what is saved already is not run again.
 
     :param study: The study.
     :param model: The model asked for.
     :param workers: How many cases to work on at once.
     """
     cases = CaseSet.load(path=study.cases_path)
+    answers_path = results_folder() / f"{study.name}_language_model.json"
+    transcripts_path = answers_path.with_name(f"{answers_path.stem}_transcript.json.gz")
     answers: dict[str, dict[str, dict[str, dict[str, list[str]]]]] = {}
     transcripts = {}
+    if answers_path.exists():
+        answers = json.loads(answers_path.read_text())
+        transcripts = json.loads(gzip.decompress(transcripts_path.read_bytes()))
     for wording, cost in product(Wording, language_model_costs()):
+        if wording in answers.get(f"{cost:.0f}", {}):
+            continue
         budget = Budget(cost_of_wrong_try=cost)
         instructions = make_instructions(
             task=study.task, wording=wording, budget=budget
@@ -340,15 +349,11 @@ def run_language_model(*, study: Study, model: str, workers: int = 10) -> None:
                 turn for method in methods.values() for turn in method.transcript
             ],
         }
+        cases.save(path=study.cases_path)
+        answers_path.write_text(json.dumps(answers, indent=0))
+        with gzip.GzipFile(transcripts_path, "w", mtime=0) as file:
+            file.write(json.dumps(transcripts, indent=0).encode())
         print(study.name, wording, cost, "done", flush=True)
-    cases.save(path=study.cases_path)
-    folder = results_folder()
-    (folder / f"{study.name}_language_model.json").write_text(
-        json.dumps(answers, indent=0)
-    )
-    path = folder / f"{study.name}_language_model_transcript.json.gz"
-    with gzip.GzipFile(path, "w", mtime=0) as file:
-        file.write(json.dumps(transcripts, indent=0).encode())
 
 
 if __name__ == "__main__":
