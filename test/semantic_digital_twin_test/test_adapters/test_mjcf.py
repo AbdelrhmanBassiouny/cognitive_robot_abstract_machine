@@ -10,14 +10,17 @@ import shutil
 import mujoco
 import numpy
 import pytest
+from scipy.spatial.transform import Rotation
 
 from semantic_digital_twin.adapters.mjcf import MJCFParser
 from semantic_digital_twin.adapters.package_resolver import PackageUriResolver
 from semantic_digital_twin.adapters.multi_sim import (
     MujocoBuilder,
+    MujocoCamera,
     MujocoLight,
     MujocoTendon,
 )
+from semantic_digital_twin.world import World
 from semantic_digital_twin.world_description.contact import (
     ContactFriction,
     ContactParameters,
@@ -632,3 +635,147 @@ def test_the_simulation_places_a_mesh_where_the_world_does(tmp_path, compiled_be
     assert compiled_mesh_vertex_bounds(builder.spec.compile()) == pytest.approx(
         world_mesh_vertex_bounds(turned_mesh_of(world)), abs=1e-6
     )
+
+
+# %% orientations and units MuJoCo resolves when it compiles a scene
+
+
+@pytest.fixture(scope="module")
+def orientations_and_units_file() -> str:
+    """
+    :return: The path of a scene that writes its orientations in every form MJCF has,
+        its angles in degrees and some of its geoms by their end points.
+    """
+    return os.path.join(DATASET_DIR, "orientations_and_units_scene.xml")
+
+
+@pytest.fixture(scope="module")
+def orientations_and_units_world(orientations_and_units_file) -> World:
+    """
+    :return: The world parsed from that scene.
+    """
+    return MJCFParser(file_path=orientations_and_units_file).create_world()
+
+
+@pytest.fixture(scope="module")
+def compiled_model(orientations_and_units_file) -> mujoco.MjModel:
+    """
+    :return: That scene as MuJoCo itself compiles it.
+    """
+    return mujoco.MjModel.from_xml_path(orientations_and_units_file)
+
+
+@pytest.fixture(scope="module")
+def compiled_data(compiled_model) -> mujoco.MjData:
+    """
+    :return: The state of that scene with every joint at zero.
+    """
+    data = mujoco.MjData(compiled_model)
+    mujoco.mj_forward(compiled_model, data)
+    return data
+
+
+BODY_NAMES = [
+    "euler",
+    "axis_angle",
+    "axes",
+    "framed",
+    "cylinder_between_points",
+    "box_between_points",
+    "inertial",
+    "hinged",
+    "sliding",
+    "unlimited",
+]
+"""
+The bodies of the scene, each named after what it exercises and holding one geom.
+"""
+
+
+@pytest.mark.parametrize("body_name", BODY_NAMES)
+def test_bodies_and_geoms_lie_where_mujoco_puts_them(
+    orientations_and_units_world, compiled_model, compiled_data, body_name
+):
+    world = orientations_and_units_world
+    body = world.get_body_by_name(name=body_name)
+    compiled_body = compiled_data.body(body_name)
+    [geom_index] = [
+        index
+        for index in range(compiled_model.ngeom)
+        if compiled_model.geom_bodyid[index] == compiled_body.id
+    ]
+
+    root_T_body = world.compute_forward_kinematics_np(root=world.root, tip=body)
+    [shape] = body.collision
+    root_T_shape = root_T_body @ shape.origin.to_np()
+
+    assert root_T_body[:3, 3] == pytest.approx(compiled_body.xpos)
+    assert root_T_body[:3, :3].flatten() == pytest.approx(compiled_body.xmat)
+    assert root_T_shape[:3, 3] == pytest.approx(compiled_data.geom_xpos[geom_index])
+    assert root_T_shape[:3, :3].flatten() == pytest.approx(
+        compiled_data.geom_xmat[geom_index]
+    )
+
+
+def test_a_cylinder_between_two_points_is_as_long_as_their_distance(
+    orientations_and_units_world,
+):
+    body = orientations_and_units_world.get_body_by_name(name="cylinder_between_points")
+    [cylinder] = body.collision
+
+    assert (cylinder.width, cylinder.height) == pytest.approx((0.2, 1.0))
+
+
+def test_a_box_between_two_points_is_as_long_as_their_distance(
+    orientations_and_units_world,
+):
+    body = orientations_and_units_world.get_body_by_name(name="box_between_points")
+    [box] = body.collision
+
+    assert (box.scale.x, box.scale.y, box.scale.z) == pytest.approx((0.2, 0.2, 2.0))
+
+
+def test_the_inertia_is_turned_like_its_frame(
+    orientations_and_units_world, compiled_model
+):
+    body = orientations_and_units_world.get_body_by_name(name="inertial")
+    compiled_body = compiled_model.body("inertial")
+    body_R_inertia = Rotation.from_quat(
+        compiled_body.iquat, scalar_first=True
+    ).as_matrix()
+
+    assert body.inertial.inertia.data == pytest.approx(
+        body_R_inertia @ numpy.diag(compiled_body.inertia) @ body_R_inertia.T
+    )
+
+
+@pytest.mark.parametrize("joint_name", ["hinge", "slide"])
+def test_joint_limits_are_in_radian_and_meter(
+    orientations_and_units_world, compiled_model, joint_name
+):
+    limits = orientations_and_units_world.get_degree_of_freedom_by_name(
+        name=joint_name
+    ).limits
+
+    assert (limits.lower.position, limits.upper.position) == pytest.approx(
+        tuple(compiled_model.joint(joint_name).range)
+    )
+
+
+def test_a_joint_declared_unlimited_has_no_limits(orientations_and_units_world):
+    limits = orientations_and_units_world.get_degree_of_freedom_by_name(
+        name="unlimited_hinge"
+    ).limits
+
+    assert limits.lower.position is None
+    assert limits.upper.position is None
+
+
+def test_a_camera_is_turned_as_mujoco_turns_it(
+    orientations_and_units_world, compiled_model
+):
+    camera = orientations_and_units_world.root.get_simulator_property_of_type(
+        property_type=MujocoCamera
+    )
+
+    assert camera.quaternion == pytest.approx(compiled_model.camera("overview").quat)
