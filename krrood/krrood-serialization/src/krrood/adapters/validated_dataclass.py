@@ -48,12 +48,16 @@ class ValidatedDataclass(SubclassJSONSerializer):
         """
         Refuse unsupported fields before pydantic describes the class.
         """
-        stored_fields = dataclasses.fields(cls)
-        for name, description in cls.__pydantic_fields__.items():
+        stored_fields = {field.name: field for field in dataclasses.fields(cls)}
+        described_fields = cls.__pydantic_fields__
+        for name in stored_fields | described_fields:
             field = cls.__dataclass_fields__[name]
-            if field not in stored_fields or not field.compare:
+            is_in_json = name in stored_fields and name in described_fields
+            if not is_in_json or not field.compare:
                 raise UnsupportedFieldError(owner=cls, field=field)
-            cls._check_field_type(field=field, annotation=description.annotation)
+            cls._check_field_type(
+                field=field, annotation=described_fields[name].annotation
+            )
         return handler(source)
 
     @classmethod

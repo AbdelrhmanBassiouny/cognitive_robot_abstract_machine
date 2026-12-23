@@ -175,3 +175,12 @@ def test_field_only_given_to_the_constructor_is_refused() -> None:
             scale: dataclasses.InitVar[float] = 1.0
 
     assert raised.value.field.name == "scale"
+
+
+def test_field_neither_given_nor_defaulted_is_refused() -> None:
+    with pytest.raises(UnsupportedFieldError) as raised:
+
+        class Holder(ValidatedDataclass):
+            doubled: float = dataclasses.field(init=False)
+
+    assert raised.value.field.name == "doubled"

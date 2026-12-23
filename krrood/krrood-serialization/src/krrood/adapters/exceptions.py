@@ -208,8 +208,8 @@ class UnsupportedFieldError(JSONSerializationError):
         return (
             "Use text, numbers, dates, enums, validated dataclasses, or collections "
             "with their element types given, each possibly in a union with None, and "
-            "never InitVar or compare=False. For classes with a to_json of their own, "
-            "use an ordinary dataclass."
+            "never InitVar, compare=False, or init=False without a default. For classes "
+            "with a to_json of their own, use an ordinary dataclass."
         )
 
 
@@ -233,4 +233,7 @@ class InstanceNotRestorableError(JSONSerializationError):
         return f"The JSON of {self.instance} would be read as {self.restored}."
 
     def suggest_correction(self) -> str:
-        return "Give each field a value of its declared type, not of a subclass."
+        return (
+            "Give each field a value of its declared type, not of a subclass, and leave "
+            "fields declared with init=False as the class sets them."
+        )

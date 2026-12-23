@@ -126,6 +126,8 @@ A field may hold:
 
 Every other type raises an ``UnsupportedFieldError`` that names the class and the field,
 when the class is defined, or when it is first used if a type it names is defined later.
+So do an ``InitVar`` and a field with ``compare=False``, or with ``init=False`` and no
+default.
 For fields holding classes with a ``to_json`` of their own, use an ordinary dataclass.
 
 Where the data is irregular, convert the value with pydantic's ``field_validator``
@@ -155,8 +157,9 @@ What it does not do:
   value is not checked.
 - A ``datetime`` keeps the offset of its time zone, not the name of the zone. A ``time``
   with a named zone loses it, and both lose ``fold``.
-- Writing raises an error for a ``dict`` with tuples or enums of numbers as keys, for an
-  enum whose values are tuples or dates, and for a ``set`` of validated dataclasses.
+- Writing raises an error for a ``dict`` with tuples as keys, or with members of a plain
+  ``Enum`` whose values are numbers, and for an enum whose values are tuples or dates. A
+  ``set`` of validated dataclasses cannot be made.
 - :meth:`~krrood.adapters.json_serializer.SubclassJSONSerializer.update_from_json_diff`
   does not convert or check what it puts into the fields.
 
