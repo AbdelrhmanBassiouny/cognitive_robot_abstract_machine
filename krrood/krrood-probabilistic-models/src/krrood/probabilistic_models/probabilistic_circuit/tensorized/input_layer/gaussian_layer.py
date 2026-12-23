@@ -469,9 +469,10 @@ class TruncatedGaussianLayer(
             )
             for bound in self.float_column(values=bounds)
         )
-        return (
+        return self.namespace.minimum(
             self.normal_probability_between(lower=lower, upper=upper)
-            / self.normalizing_constant
+            / self.normalizing_constant,
+            1.0,
         )
 
     def sample_of_nodes(

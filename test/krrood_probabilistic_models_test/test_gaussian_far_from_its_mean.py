@@ -28,6 +28,18 @@ from krrood.probabilistic_models.probabilistic_circuit.rx.probabilistic_circuit 
     leaf,
 )
 
+# %% intervals
+
+
+def simple_interval(lower: float, upper: float) -> SimpleInterval:
+    """
+    :param lower: The lower bound.
+    :param upper: The upper bound.
+    :return: The closed interval between the bounds.
+    """
+    return closed(lower, upper).simple_sets[0]
+
+
 # %% fixtures
 
 
@@ -55,15 +67,6 @@ def circuit(
     if request.param == "rustworkx":
         return circuit
     return RustworkxCircuitToLayeredCircuitConverter.convert(data=circuit)
-
-
-def simple_interval(lower: float, upper: float) -> SimpleInterval:
-    """
-    :param lower: The lower bound.
-    :param upper: The upper bound.
-    :return: The closed interval between the bounds.
-    """
-    return closed(lower, upper).simple_sets[0]
 
 
 # %% tests

@@ -526,6 +526,22 @@ def test_a_probability_too_small_for_single_precision_is_impossible(
     assert truncation.log_probability == -np.inf
 
 
+def test_a_probability_within_a_truncated_gaussian_never_exceeds_one(array_backend):
+    """
+    An interval that starts on the other side of the mean than the support, but covers
+    nearly all of it, has at most the probability one.
+    """
+    layer = TruncatedGaussianLayer(
+        node_variables=np.zeros(1, dtype=np.int64),
+        interval=array_backend.asarray([[-1e-8, 2.22]], dtype=array_backend.float32),
+        bounds=np.array([[int(Bound.CLOSED), int(Bound.CLOSED)]]),
+        location=array_backend.asarray([0.0], dtype=array_backend.float32),
+        log_scale=array_backend.asarray([0.0], dtype=array_backend.float32),
+    )
+    [probability] = layer.probability_between(bounds=np.array([1e-20, 2.22]))
+    assert float(probability) == 1.0
+
+
 # %% numeric queries compile with jax
 
 
