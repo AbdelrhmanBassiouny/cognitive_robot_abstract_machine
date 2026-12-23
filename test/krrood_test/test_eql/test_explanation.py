@@ -25,6 +25,7 @@ from krrood.entity_query_language.factories import (
     entity,
     variable_from,
     and_,
+    case_when,
     or_,
     not_,
     variable,
@@ -927,6 +928,27 @@ def test_query_graph_faded_subtree_propagation():
     literal_10 = next((c for c in unsatisfied_lt.children if "Literal" in c.name), None)
     if literal_10:
         assert literal_10.faded
+
+
+def test_the_chosen_value_of_a_case_when_is_not_faded():
+    """
+    A branch of a ``case_when`` is a value and not an unsatisfied condition.
+    """
+    val = variable_from([6])
+    source = variable(Item, domain=[Item(value=1)])
+    query = entity(inference(Item)(value=case_when(val == 6, source.value, 0))).where(
+        val > 5
+    )
+    [inferred] = query.evaluate()
+
+    graph = explain_inference(inferred).condition_graph()
+
+    [chosen_value] = [
+        node
+        for expression, node in graph.expression_node_map.items()
+        if isinstance(expression, Attribute)
+    ]
+    assert not chosen_value.faded
 
 
 def test_query_graph_satisfaction_colors_all_satisfied():
