@@ -757,17 +757,49 @@ def test_a_geom_outside_the_weighed_groups_adds_no_weight():
     )
 
 
-def test_a_missing_texture_does_not_keep_a_body_from_being_weighed():
+@pytest.mark.parametrize("channel_count", [1, 3, 4])
+def test_a_missing_texture_does_not_keep_a_body_from_being_weighed(channel_count):
     parser = MJCFParser(file_path=dataset_scene("weighed_geoms_scene.xml"))
     compiled_model = parser.spec.copy().compile()
     parser.spec.add_texture(
-        name="wood", file="missing.png", type=mujoco.mjtTexture.mjTEXTURE_2D
+        name="wood",
+        file="missing.png",
+        type=mujoco.mjtTexture.mjTEXTURE_2D,
+        nchannel=channel_count,
     )
 
     world = parser.create_world()
 
     assert_weighs_as_compiled(
         world=world, body_name="mass_of_a_geom", compiled_model=compiled_model
+    )
+
+
+def test_a_body_is_weighed_in_its_own_frame_if_the_joint_moves_that_to_its_center():
+    """
+    MuJoCo moves the frame of a body with an aligned free joint to its center of mass.
+    """
+    parser = MJCFParser(file_path=dataset_scene("weighed_geoms_scene.xml"))
+    unaligned_model = parser.spec.copy().compile()
+    [free_joint] = parser.spec.body("several_geoms").joints
+    free_joint.align = mujoco.mjtAlignFree.mjALIGNFREE_TRUE
+
+    world = parser.create_world()
+
+    assert_weighs_as_compiled(
+        world=world, body_name="several_geoms", compiled_model=unaligned_model
+    )
+
+
+def test_a_body_is_weighed_in_its_own_frame_if_the_scene_aligns_all_free_joints():
+    parser = MJCFParser(file_path=dataset_scene("weighed_geoms_scene.xml"))
+    unaligned_model = parser.spec.copy().compile()
+    parser.spec.compiler.alignfree = True
+
+    world = parser.create_world()
+
+    assert_weighs_as_compiled(
+        world=world, body_name="several_geoms", compiled_model=unaligned_model
     )
 
 
