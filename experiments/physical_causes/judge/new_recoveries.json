@@ -1,0 +1,1065 @@
+[
+ {
+  "identifier": "p002",
+  "faults": [
+   "biased_pose"
+  ],
+  "succeeded": false,
+  "succeeded_in_pilot": false,
+  "same_evidence_as_pilot": false,
+  "can_height": 0.86,
+  "can_uprightness": 1.0,
+  "normal_speed": {
+   "succeeded": true,
+   "simulated_seconds": 24.2,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_other_noise": {
+   "succeeded": true,
+   "simulated_seconds": 24.1,
+   "can_height": 0.845,
+   "can_uprightness": 0.0
+  },
+  "normal_speed_then_everything": {
+   "succeeded": true,
+   "simulated_seconds": 24.2,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "everything": {
+   "succeeded": true,
+   "simulated_seconds": 54.2,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  }
+ },
+ {
+  "identifier": "p003",
+  "faults": [],
+  "succeeded": true,
+  "succeeded_in_pilot": true,
+  "same_evidence_as_pilot": false,
+  "can_height": 0.861,
+  "can_uprightness": 1.0
+ },
+ {
+  "identifier": "p004",
+  "faults": [
+   "sluggish_arm"
+  ],
+  "succeeded": false,
+  "succeeded_in_pilot": false,
+  "same_evidence_as_pilot": false,
+  "can_height": 0.86,
+  "can_uprightness": 1.0,
+  "normal_speed": {
+   "succeeded": false,
+   "simulated_seconds": 25.95,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_other_noise": {
+   "succeeded": false,
+   "simulated_seconds": 26.05,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_then_everything": {
+   "succeeded": true,
+   "simulated_seconds": 81.15,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "everything": {
+   "succeeded": true,
+   "simulated_seconds": 55.1,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  }
+ },
+ {
+  "identifier": "p005",
+  "faults": [
+   "wrong_tool_offset"
+  ],
+  "succeeded": false,
+  "succeeded_in_pilot": false,
+  "same_evidence_as_pilot": false,
+  "can_height": 0.86,
+  "can_uprightness": 1.0,
+  "normal_speed": {
+   "succeeded": true,
+   "simulated_seconds": 24.25,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_other_noise": {
+   "succeeded": true,
+   "simulated_seconds": 24.1,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_then_everything": {
+   "succeeded": true,
+   "simulated_seconds": 24.25,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "everything": {
+   "succeeded": true,
+   "simulated_seconds": 54.0,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  }
+ },
+ {
+  "identifier": "p006",
+  "faults": [],
+  "succeeded": true,
+  "succeeded_in_pilot": true,
+  "same_evidence_as_pilot": false,
+  "can_height": 0.845,
+  "can_uprightness": 0.0
+ },
+ {
+  "identifier": "p009",
+  "faults": [
+   "wrong_plan"
+  ],
+  "succeeded": true,
+  "succeeded_in_pilot": true,
+  "same_evidence_as_pilot": false,
+  "can_height": 0.861,
+  "can_uprightness": 1.0
+ },
+ {
+  "identifier": "p012",
+  "faults": [
+   "wrong_closing_width"
+  ],
+  "succeeded": false,
+  "succeeded_in_pilot": false,
+  "same_evidence_as_pilot": false,
+  "can_height": 0.86,
+  "can_uprightness": 1.0,
+  "normal_speed": {
+   "succeeded": true,
+   "simulated_seconds": 22.55,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_other_noise": {
+   "succeeded": true,
+   "simulated_seconds": 22.5,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_then_everything": {
+   "succeeded": true,
+   "simulated_seconds": 22.55,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "everything": {
+   "succeeded": true,
+   "simulated_seconds": 49.85,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  }
+ },
+ {
+  "identifier": "p013",
+  "faults": [],
+  "succeeded": true,
+  "succeeded_in_pilot": true,
+  "same_evidence_as_pilot": false,
+  "can_height": 0.86,
+  "can_uprightness": 1.0
+ },
+ {
+  "identifier": "p015",
+  "faults": [
+   "wrong_closing_width"
+  ],
+  "succeeded": false,
+  "succeeded_in_pilot": false,
+  "same_evidence_as_pilot": false,
+  "can_height": 0.86,
+  "can_uprightness": 1.0,
+  "normal_speed": {
+   "succeeded": true,
+   "simulated_seconds": 23.75,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_other_noise": {
+   "succeeded": true,
+   "simulated_seconds": 23.65,
+   "can_height": 0.857,
+   "can_uprightness": 0.37
+  },
+  "normal_speed_then_everything": {
+   "succeeded": true,
+   "simulated_seconds": 23.75,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "everything": {
+   "succeeded": true,
+   "simulated_seconds": 52.65,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  }
+ },
+ {
+  "identifier": "p020",
+  "faults": [
+   "heavy_object"
+  ],
+  "succeeded": false,
+  "succeeded_in_pilot": false,
+  "same_evidence_as_pilot": false,
+  "can_height": 0.86,
+  "can_uprightness": 1.0,
+  "normal_speed": {
+   "succeeded": true,
+   "simulated_seconds": 24.1,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_other_noise": {
+   "succeeded": true,
+   "simulated_seconds": 24.25,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_then_everything": {
+   "succeeded": true,
+   "simulated_seconds": 24.1,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "everything": {
+   "succeeded": true,
+   "simulated_seconds": 53.95,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  }
+ },
+ {
+  "identifier": "p022",
+  "faults": [],
+  "succeeded": true,
+  "succeeded_in_pilot": true,
+  "same_evidence_as_pilot": false,
+  "can_height": 0.86,
+  "can_uprightness": 1.0
+ },
+ {
+  "identifier": "p023",
+  "faults": [
+   "wrong_plan"
+  ],
+  "succeeded": false,
+  "succeeded_in_pilot": false,
+  "same_evidence_as_pilot": false,
+  "can_height": 0.86,
+  "can_uprightness": 1.0,
+  "normal_speed": {
+   "succeeded": true,
+   "simulated_seconds": 24.2,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_other_noise": {
+   "succeeded": true,
+   "simulated_seconds": 24.1,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_then_everything": {
+   "succeeded": true,
+   "simulated_seconds": 24.2,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "everything": {
+   "succeeded": true,
+   "simulated_seconds": 53.95,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  }
+ },
+ {
+  "identifier": "p024",
+  "faults": [
+   "biased_pose"
+  ],
+  "succeeded": false,
+  "succeeded_in_pilot": false,
+  "same_evidence_as_pilot": false,
+  "can_height": 0.86,
+  "can_uprightness": 1.0,
+  "normal_speed": {
+   "succeeded": true,
+   "simulated_seconds": 24.85,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_other_noise": {
+   "succeeded": true,
+   "simulated_seconds": 24.85,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_then_everything": {
+   "succeeded": true,
+   "simulated_seconds": 24.85,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "everything": {
+   "succeeded": true,
+   "simulated_seconds": 56.0,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  }
+ },
+ {
+  "identifier": "p025",
+  "faults": [],
+  "succeeded": true,
+  "succeeded_in_pilot": true,
+  "same_evidence_as_pilot": false,
+  "can_height": 0.86,
+  "can_uprightness": 1.0
+ },
+ {
+  "identifier": "p026",
+  "faults": [
+   "heavy_object"
+  ],
+  "succeeded": false,
+  "succeeded_in_pilot": false,
+  "same_evidence_as_pilot": false,
+  "can_height": 0.86,
+  "can_uprightness": 1.0,
+  "normal_speed": {
+   "succeeded": true,
+   "simulated_seconds": 24.5,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_other_noise": {
+   "succeeded": true,
+   "simulated_seconds": 24.5,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_then_everything": {
+   "succeeded": true,
+   "simulated_seconds": 24.5,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "everything": {
+   "succeeded": true,
+   "simulated_seconds": 55.05,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  }
+ },
+ {
+  "identifier": "p027",
+  "faults": [
+   "heavy_object"
+  ],
+  "succeeded": false,
+  "succeeded_in_pilot": false,
+  "same_evidence_as_pilot": false,
+  "can_height": 0.86,
+  "can_uprightness": 1.0,
+  "normal_speed": {
+   "succeeded": true,
+   "simulated_seconds": 24.2,
+   "can_height": 0.861,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_other_noise": {
+   "succeeded": true,
+   "simulated_seconds": 24.25,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_then_everything": {
+   "succeeded": true,
+   "simulated_seconds": 24.2,
+   "can_height": 0.861,
+   "can_uprightness": 1.0
+  },
+  "everything": {
+   "succeeded": true,
+   "simulated_seconds": 54.35,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  }
+ },
+ {
+  "identifier": "p028",
+  "faults": [
+   "wrong_tool_offset"
+  ],
+  "succeeded": false,
+  "succeeded_in_pilot": false,
+  "same_evidence_as_pilot": false,
+  "can_height": 0.86,
+  "can_uprightness": 1.0,
+  "normal_speed": {
+   "succeeded": true,
+   "simulated_seconds": 24.9,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_other_noise": {
+   "succeeded": true,
+   "simulated_seconds": 24.85,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_then_everything": {
+   "succeeded": true,
+   "simulated_seconds": 24.9,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "everything": {
+   "succeeded": true,
+   "simulated_seconds": 55.75,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  }
+ },
+ {
+  "identifier": "p029",
+  "faults": [
+   "heavy_object"
+  ],
+  "succeeded": false,
+  "succeeded_in_pilot": false,
+  "same_evidence_as_pilot": false,
+  "can_height": 0.86,
+  "can_uprightness": 1.0,
+  "normal_speed": {
+   "succeeded": true,
+   "simulated_seconds": 22.85,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_other_noise": {
+   "succeeded": true,
+   "simulated_seconds": 22.75,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_then_everything": {
+   "succeeded": true,
+   "simulated_seconds": 22.85,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "everything": {
+   "succeeded": true,
+   "simulated_seconds": 50.55,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  }
+ },
+ {
+  "identifier": "p030",
+  "faults": [
+   "biased_pose"
+  ],
+  "succeeded": false,
+  "succeeded_in_pilot": false,
+  "same_evidence_as_pilot": false,
+  "can_height": 0.845,
+  "can_uprightness": 0.0,
+  "normal_speed": {
+   "succeeded": false,
+   "simulated_seconds": 22.5,
+   "can_height": 0.845,
+   "can_uprightness": 0.0
+  },
+  "normal_speed_other_noise": {
+   "succeeded": false,
+   "simulated_seconds": 22.5,
+   "can_height": 0.845,
+   "can_uprightness": 0.0
+  },
+  "normal_speed_then_everything": {
+   "succeeded": false,
+   "simulated_seconds": 72.75,
+   "can_height": 0.845,
+   "can_uprightness": 0.0
+  },
+  "everything": {
+   "succeeded": false,
+   "simulated_seconds": 50.1,
+   "can_height": 0.845,
+   "can_uprightness": 0.0
+  }
+ },
+ {
+  "identifier": "p035",
+  "faults": [
+   "slippery_object"
+  ],
+  "succeeded": false,
+  "succeeded_in_pilot": false,
+  "same_evidence_as_pilot": false,
+  "can_height": 0.86,
+  "can_uprightness": 1.0,
+  "normal_speed": {
+   "succeeded": true,
+   "simulated_seconds": 23.0,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_other_noise": {
+   "succeeded": true,
+   "simulated_seconds": 23.15,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_then_everything": {
+   "succeeded": true,
+   "simulated_seconds": 23.0,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "everything": {
+   "succeeded": true,
+   "simulated_seconds": 51.2,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  }
+ },
+ {
+  "identifier": "p038",
+  "faults": [
+   "wrong_closing_width"
+  ],
+  "succeeded": false,
+  "succeeded_in_pilot": false,
+  "same_evidence_as_pilot": false,
+  "can_height": 0.86,
+  "can_uprightness": 1.0,
+  "normal_speed": {
+   "succeeded": true,
+   "simulated_seconds": 24.15,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_other_noise": {
+   "succeeded": true,
+   "simulated_seconds": 24.25,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_then_everything": {
+   "succeeded": true,
+   "simulated_seconds": 24.15,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "everything": {
+   "succeeded": true,
+   "simulated_seconds": 54.1,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  }
+ },
+ {
+  "identifier": "p039",
+  "faults": [
+   "wrong_closing_width"
+  ],
+  "succeeded": false,
+  "succeeded_in_pilot": false,
+  "same_evidence_as_pilot": false,
+  "can_height": 0.86,
+  "can_uprightness": 1.0,
+  "normal_speed": {
+   "succeeded": true,
+   "simulated_seconds": 22.15,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_other_noise": {
+   "succeeded": true,
+   "simulated_seconds": 22.15,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_then_everything": {
+   "succeeded": true,
+   "simulated_seconds": 22.15,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "everything": {
+   "succeeded": true,
+   "simulated_seconds": 48.75,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  }
+ },
+ {
+  "identifier": "p041",
+  "faults": [
+   "sluggish_arm"
+  ],
+  "succeeded": false,
+  "succeeded_in_pilot": false,
+  "same_evidence_as_pilot": false,
+  "can_height": 0.86,
+  "can_uprightness": 1.0,
+  "normal_speed": {
+   "succeeded": false,
+   "simulated_seconds": 24.35,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_other_noise": {
+   "succeeded": false,
+   "simulated_seconds": 24.4,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_then_everything": {
+   "succeeded": true,
+   "simulated_seconds": 78.9,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "everything": {
+   "succeeded": true,
+   "simulated_seconds": 54.65,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  }
+ },
+ {
+  "identifier": "p043",
+  "faults": [],
+  "succeeded": true,
+  "succeeded_in_pilot": true,
+  "same_evidence_as_pilot": false,
+  "can_height": 0.86,
+  "can_uprightness": 1.0
+ },
+ {
+  "identifier": "p045",
+  "faults": [
+   "wrong_closing_width"
+  ],
+  "succeeded": false,
+  "succeeded_in_pilot": false,
+  "same_evidence_as_pilot": false,
+  "can_height": 0.86,
+  "can_uprightness": 1.0,
+  "normal_speed": {
+   "succeeded": true,
+   "simulated_seconds": 22.85,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_other_noise": {
+   "succeeded": true,
+   "simulated_seconds": 22.95,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_then_everything": {
+   "succeeded": true,
+   "simulated_seconds": 22.85,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "everything": {
+   "succeeded": true,
+   "simulated_seconds": 50.85,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  }
+ },
+ {
+  "identifier": "p046",
+  "faults": [
+   "sluggish_arm"
+  ],
+  "succeeded": false,
+  "succeeded_in_pilot": false,
+  "same_evidence_as_pilot": false,
+  "can_height": 0.86,
+  "can_uprightness": 1.0,
+  "normal_speed": {
+   "succeeded": false,
+   "simulated_seconds": 22.5,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_other_noise": {
+   "succeeded": false,
+   "simulated_seconds": 22.4,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_then_everything": {
+   "succeeded": true,
+   "simulated_seconds": 72.25,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "everything": {
+   "succeeded": true,
+   "simulated_seconds": 49.8,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  }
+ },
+ {
+  "identifier": "p047",
+  "faults": [
+   "wrong_plan"
+  ],
+  "succeeded": false,
+  "succeeded_in_pilot": false,
+  "same_evidence_as_pilot": false,
+  "can_height": 0.845,
+  "can_uprightness": 0.0,
+  "normal_speed": {
+   "succeeded": false,
+   "simulated_seconds": 22.1,
+   "can_height": 0.845,
+   "can_uprightness": 0.0
+  },
+  "normal_speed_other_noise": {
+   "succeeded": false,
+   "simulated_seconds": 22.0,
+   "can_height": 0.845,
+   "can_uprightness": 0.0
+  },
+  "normal_speed_then_everything": {
+   "succeeded": false,
+   "simulated_seconds": 71.0,
+   "can_height": 0.845,
+   "can_uprightness": 0.0
+  },
+  "everything": {
+   "succeeded": false,
+   "simulated_seconds": 48.8,
+   "can_height": 0.845,
+   "can_uprightness": 0.0
+  }
+ },
+ {
+  "identifier": "p048",
+  "faults": [
+   "heavy_object"
+  ],
+  "succeeded": false,
+  "succeeded_in_pilot": false,
+  "same_evidence_as_pilot": false,
+  "can_height": 0.86,
+  "can_uprightness": 1.0,
+  "normal_speed": {
+   "succeeded": true,
+   "simulated_seconds": 22.9,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_other_noise": {
+   "succeeded": true,
+   "simulated_seconds": 22.75,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_then_everything": {
+   "succeeded": true,
+   "simulated_seconds": 22.9,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "everything": {
+   "succeeded": true,
+   "simulated_seconds": 50.55,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  }
+ },
+ {
+  "identifier": "p053",
+  "faults": [
+   "sluggish_arm"
+  ],
+  "succeeded": false,
+  "succeeded_in_pilot": false,
+  "same_evidence_as_pilot": false,
+  "can_height": 0.86,
+  "can_uprightness": 1.0,
+  "normal_speed": {
+   "succeeded": false,
+   "simulated_seconds": 24.25,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_other_noise": {
+   "succeeded": false,
+   "simulated_seconds": 24.2,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_then_everything": {
+   "succeeded": true,
+   "simulated_seconds": 75.05,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "everything": {
+   "succeeded": true,
+   "simulated_seconds": 50.85,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  }
+ },
+ {
+  "identifier": "p054",
+  "faults": [
+   "sluggish_arm"
+  ],
+  "succeeded": false,
+  "succeeded_in_pilot": false,
+  "same_evidence_as_pilot": false,
+  "can_height": 0.86,
+  "can_uprightness": 1.0,
+  "normal_speed": {
+   "succeeded": false,
+   "simulated_seconds": 24.5,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_other_noise": {
+   "succeeded": false,
+   "simulated_seconds": 24.5,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_then_everything": {
+   "succeeded": true,
+   "simulated_seconds": 75.85,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "everything": {
+   "succeeded": true,
+   "simulated_seconds": 51.4,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  }
+ },
+ {
+  "identifier": "p057",
+  "faults": [],
+  "succeeded": true,
+  "succeeded_in_pilot": true,
+  "same_evidence_as_pilot": false,
+  "can_height": 0.863,
+  "can_uprightness": 0.63
+ },
+ {
+  "identifier": "p059",
+  "faults": [
+   "slippery_object"
+  ],
+  "succeeded": false,
+  "succeeded_in_pilot": false,
+  "same_evidence_as_pilot": false,
+  "can_height": 0.86,
+  "can_uprightness": 1.0,
+  "normal_speed": {
+   "succeeded": true,
+   "simulated_seconds": 24.45,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_other_noise": {
+   "succeeded": true,
+   "simulated_seconds": 24.45,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_then_everything": {
+   "succeeded": true,
+   "simulated_seconds": 24.45,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "everything": {
+   "succeeded": true,
+   "simulated_seconds": 54.6,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  }
+ },
+ {
+  "identifier": "p061",
+  "faults": [
+   "wrong_tool_offset"
+  ],
+  "succeeded": false,
+  "succeeded_in_pilot": false,
+  "same_evidence_as_pilot": false,
+  "can_height": 0.86,
+  "can_uprightness": 1.0,
+  "normal_speed": {
+   "succeeded": true,
+   "simulated_seconds": 22.1,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_other_noise": {
+   "succeeded": true,
+   "simulated_seconds": 22.1,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_then_everything": {
+   "succeeded": true,
+   "simulated_seconds": 22.1,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "everything": {
+   "succeeded": true,
+   "simulated_seconds": 48.9,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  }
+ },
+ {
+  "identifier": "p064",
+  "faults": [],
+  "succeeded": true,
+  "succeeded_in_pilot": true,
+  "same_evidence_as_pilot": false,
+  "can_height": 0.86,
+  "can_uprightness": 1.0
+ },
+ {
+  "identifier": "p065",
+  "faults": [
+   "biased_pose"
+  ],
+  "succeeded": false,
+  "succeeded_in_pilot": false,
+  "same_evidence_as_pilot": false,
+  "can_height": 0.86,
+  "can_uprightness": 1.0,
+  "normal_speed": {
+   "succeeded": true,
+   "simulated_seconds": 24.1,
+   "can_height": 0.845,
+   "can_uprightness": 0.0
+  },
+  "normal_speed_other_noise": {
+   "succeeded": true,
+   "simulated_seconds": 24.15,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_then_everything": {
+   "succeeded": true,
+   "simulated_seconds": 24.1,
+   "can_height": 0.845,
+   "can_uprightness": 0.0
+  },
+  "everything": {
+   "succeeded": true,
+   "simulated_seconds": 54.1,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  }
+ },
+ {
+  "identifier": "p066",
+  "faults": [
+   "biased_pose"
+  ],
+  "succeeded": false,
+  "succeeded_in_pilot": false,
+  "same_evidence_as_pilot": false,
+  "can_height": 0.86,
+  "can_uprightness": 1.0,
+  "normal_speed": {
+   "succeeded": true,
+   "simulated_seconds": 22.75,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_other_noise": {
+   "succeeded": true,
+   "simulated_seconds": 22.65,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_then_everything": {
+   "succeeded": true,
+   "simulated_seconds": 22.75,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "everything": {
+   "succeeded": true,
+   "simulated_seconds": 50.5,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  }
+ },
+ {
+  "identifier": "p068",
+  "faults": [
+   "object_pushed"
+  ],
+  "succeeded": false,
+  "succeeded_in_pilot": false,
+  "same_evidence_as_pilot": false,
+  "can_height": 0.86,
+  "can_uprightness": 1.0,
+  "normal_speed": {
+   "succeeded": true,
+   "simulated_seconds": 22.85,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_other_noise": {
+   "succeeded": true,
+   "simulated_seconds": 22.85,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "normal_speed_then_everything": {
+   "succeeded": true,
+   "simulated_seconds": 22.85,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  },
+  "everything": {
+   "succeeded": true,
+   "simulated_seconds": 50.9,
+   "can_height": 0.86,
+   "can_uprightness": 1.0
+  }
+ }
+]
