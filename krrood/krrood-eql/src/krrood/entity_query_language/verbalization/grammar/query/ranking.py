@@ -181,10 +181,9 @@ class LeadingRankForm(RankingForm):
     def render(cls, *, request: RankingRequest) -> RankingSurface:
         """:return: The quality (+ count) leading the noun, with no key named.
 
-        >>> plan = RankingPlan(limit_number=2, direction=SortDirection.DESCENDING,
-        ...     relation=RankingKeyRelation.OTHER, order_key=None)
-        >>> flatten_fragment_to_plain_text(LeadingRankForm.render(request=RankingRequest(plan=plan)).pre_head)
-        'first two'
+        >>> robot = variable(Robot, [])
+        >>> verbalize_expression(entity(robot).ordered_by(variable=robot, descending=True).limit(n=2))
+        'Find the top two Robots'
         """
         n = request.plan.limit_number
         direction = (
