@@ -139,6 +139,31 @@ class UnsupportedNestedQueryError(EQLTranslationError, TypeError):
 
 
 @dataclass(kw_only=True)
+class UnsupportedDistinctnessError(EQLTranslationError, TypeError):
+    """
+    Raised when a query keeps one result for each value of something other than what it
+    selects, while SQL compares the selected rows.
+    """
+
+    query: Query
+    """
+    The query whose results are distinct by other values than the selected ones.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"The results of {self.query} are distinct by {self.query._distinct_on}, "
+            f"which is not what it selects."
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "Select what the results are distinct by, or load the objects and evaluate "
+            "the query on them in Python."
+        )
+
+
+@dataclass(kw_only=True)
 class UnsupportedOperatorError(EQLTranslationError, TypeError):
     """
     Raised when an EQL operator has no SQLAlchemy translation.
@@ -953,7 +978,21 @@ class EQLTranslator:
             self.sql_query = self.sql_query.limit(self.eql_query._limit_)
 
         if self.eql_query._distinct_on:
-            self.sql_query = self.sql_query.distinct()
+            self._apply_distinctness()
+
+    def _apply_distinctness(self) -> None:
+        """
+        Keep one of the rows that are equal in everything the query selects.
+
+        :raises UnsupportedDistinctnessError: When the results are distinct by other
+            values than the selected ones.
+        """
+        selected_ids = {
+            variable._id_ for variable in self.eql_query._selected_variables_
+        }
+        if set(self.eql_query._distinct_on_ids_) != selected_ids:
+            raise UnsupportedDistinctnessError(query=self.eql_query)
+        self.sql_query = self.sql_query.distinct()
 
     def evaluate(self) -> list[Any]:
         """

@@ -49,6 +49,7 @@ from krrood.entity_query_language.factories import (
 from krrood.ormatic.data_access_objects.helper import to_data_access_object
 from krrood.ormatic.eql_interface import (
     eql_to_sql,
+    UnsupportedDistinctnessError,
     UnsupportedNestedQueryError,
     UnsupportedQueryTypeError,
 )
@@ -511,6 +512,41 @@ def test_translate_distinct(session, database):
 
     results = translator.evaluate()
     assert len(results) == 2
+
+
+def test_distinct_selected_attributes_give_each_row_once(session, database):
+    from ..dataset.ormatic_interface import BodyDAO
+
+    session.add_all([BodyDAO(name="Body", size=10), BodyDAO(name="Body", size=10)])
+    session.commit()
+    body = variable(type_=Body, domain=[])
+    query = a(set_of(body.name, body.size).distinct(body.name, body.size))
+
+    [row] = eql_to_sql(query, session).evaluate()
+
+    assert list(row.values()) == ["Body", 10]
+
+
+@pytest.mark.parametrize(
+    "build_query",
+    [
+        pytest.param(lambda body: a(entity(body).distinct(body.name)), id="object"),
+        pytest.param(
+            lambda body: a(set_of(body.name, body.size).distinct(body.name)),
+            id="attributes",
+        ),
+    ],
+)
+def test_results_distinct_by_what_is_not_selected_are_refused(
+    session, database, build_query
+):
+    """
+    ``SELECT DISTINCT`` compares whole rows, so it would keep two objects of one name.
+    """
+    query = build_query(variable(type_=Body, domain=[]))
+
+    with pytest.raises(UnsupportedDistinctnessError):
+        eql_to_sql(query, session)
 
 
 def test_translate_not(session, database):
