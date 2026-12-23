@@ -64,7 +64,7 @@ def is_condition_participant(
     if isinstance(expression, (Comparator, Predicate, LogicalOperator)):
         return True
     if parent is not None:
-        return isinstance(parent, TruthValueOperator) and parent._has_condition_(
+        return isinstance(parent, TruthValueOperator) and parent._is_condition_child_(
             child=expression
         )
     evaluation_context = get_evaluation_context()
@@ -75,7 +75,7 @@ def is_condition_participant(
     structural_parent = expression._parent_
     return isinstance(
         structural_parent, TruthValueOperator
-    ) and structural_parent._has_condition_(child=expression)
+    ) and structural_parent._is_condition_child_(child=expression)
 
 
 class EvaluationTracker(EvaluationObserver):

@@ -82,10 +82,10 @@ class CaseWhen(TruthValueOperator, Selectable):
         """
         return "case_when"
 
-    def _has_condition_(self, *, child: SymbolicExpression) -> bool:
+    def _is_condition_child_(self, *, child: SymbolicExpression) -> bool:
         """
-        Extends :meth:`TruthValueOperator._has_condition_`: only the condition is true
-        or false, the two branches are values.
+        Extends :meth:`TruthValueOperator._is_condition_child_`: only the condition is
+        true or false, the two branches are values.
         """
         return child._id_ == self.condition._id_
 
