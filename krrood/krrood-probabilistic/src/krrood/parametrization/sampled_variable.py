@@ -44,20 +44,31 @@ class SampledVariable:
             ],
         )
 
+    @property
+    def domain_holds_hashes(self) -> bool:
+        """
+        :return: Whether the domain of this symbolic variable holds the hashes of the
+            objects it stands for, instead of the values themselves.
+        """
+        return all(
+            type(element) is int for element in self.variable.domain.element_indices
+        )
+
     def domain_object_to_sample(self, *, domain_object: Any) -> Any:
         """
-        :param domain_object: An object the variable, whose domain holds objects or the
-            hashes of objects, stands for.
+        :param domain_object: An object or a value the variable stands for.
         :return: What a sample holds for the object.
-        :raises ValueOutsideVariableDomain: If neither the object nor its hash is in the
-            domain of the variable.
+        :raises ValueOutsideVariableDomain: If the object is outside the domain of the
+            variable, see :attr:`domain_holds_hashes`.
         """
+        if not self.domain_holds_hashes:
+            return self.value_to_sample(value=domain_object)
         return self._single_position(
             value=domain_object,
             positions=[
                 index
                 for element, index in self.variable.domain.element_indices.items()
-                if element in (domain_object, hash(domain_object))
+                if element == hash(domain_object)
             ],
         )
 

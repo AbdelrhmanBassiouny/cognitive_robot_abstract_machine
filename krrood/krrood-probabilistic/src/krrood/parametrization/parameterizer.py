@@ -1114,12 +1114,12 @@ class UnderspecifiedParameters(ModelQueryParameters):
                     assigned_value=attribute_match.assigned_value
                 )
             }
-            return {
-                index: domain_objects_by_hash[key]
-                for element, index in variable_.domain.element_indices.items()
-                for key in (element, hash(element))
-                if key in domain_objects_by_hash
-            }
+            if SampledVariable(variable=variable_).domain_holds_hashes:
+                return {
+                    index: domain_objects_by_hash[element]
+                    for element, index in variable_.domain.element_indices.items()
+                    if element in domain_objects_by_hash
+                }
         if not variable_.is_numeric:
             return dict(enumerate(variable_.domain.all_elements))
         return None
