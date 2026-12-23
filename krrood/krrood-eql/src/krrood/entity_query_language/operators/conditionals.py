@@ -5,16 +5,18 @@ Conditional EQL operator constructs.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing_extensions import Any, List
+from typing_extensions import Any, Iterable
 
 from krrood.entity_query_language.core.base_expressions import (
+    OperationResult,
     Selectable,
     SymbolicExpression,
+    TruthValueOperator,
 )
 
 
 @dataclass(kw_only=True, eq=False)
-class CaseWhen(Selectable):
+class CaseWhen(TruthValueOperator, Selectable):
     """
     Represents a conditional expression: CASE WHEN condition THEN value ELSE else_value END.
 
@@ -78,28 +80,37 @@ class CaseWhen(Selectable):
         if self.else_value is not None and self.else_value._id_ == old_child._id_:
             self.else_value = new_child
 
+    @property
     def _name_(self) -> str:
-        """
-        Return the symbolic name of this expression node.
-        """
         return "case_when"
 
-    def _evaluate__(self, *, sources: Any) -> Any:
+    def _evaluate__(self, *, sources: OperationResult) -> Iterable[OperationResult]:
         """
-        Evaluate the condition locally in Python.
+        Yield the value of the branch that each result of the condition selects, which
+        is ``None`` for a false condition without an else value.
+        """
+        for condition_result in self._evaluate_child_as_condition_(
+            child=self.condition, sources=sources
+        ):
+            branch = self.then_value if condition_result.is_true else self.else_value
+            if branch is None:
+                yield self._branch_result_(value=None, child_result=condition_result)
+                continue
+            for branch_result in branch._evaluate_(sources=condition_result):
+                yield self._branch_result_(
+                    value=branch._process_result_(result=branch_result),
+                    child_result=branch_result,
+                )
 
-        :param sources: The variable bindings for evaluation
-        :return: then_value if condition is true, else_value otherwise
+    def _branch_result_(
+        self, *, value: Any, child_result: OperationResult
+    ) -> OperationResult:
         """
-        cond_result = self.condition._evaluate__(sources=sources)
-        is_true = (
-            bool(cond_result)
-            if not isinstance(cond_result, list)
-            else len(cond_result) > 0
+        :param value: The value of the selected branch.
+        :param child_result: The result this one is derived from.
+        :return: The result binding the value to this expression.
+        """
+        return self._build_operation_result_(
+            bindings=child_result.bindings | {self._id_: value},
+            child_result=child_result,
         )
-
-        if is_true:
-            return self.then_value._evaluate__(sources=sources)
-        if self.else_value is not None:
-            return self.else_value._evaluate__(sources=sources)
-        return None
