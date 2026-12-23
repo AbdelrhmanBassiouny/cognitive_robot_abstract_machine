@@ -480,6 +480,25 @@ def test_marginal_adds_the_weights_of_products_that_share_a_leaf(
     assert np.exp(marginal.root.log_weights) == pytest.approx([0.8, 0.2])
 
 
+def test_adding_probability_to_an_edge_connects_units_new_to_the_circuit(x):
+    circuit = ProbabilisticCircuit()
+    root = SumUnit(probabilistic_circuit=circuit)
+    interval_leaf = UnivariateContinuousLeaf(
+        distribution=UniformDistribution(
+            variable=x, interval=closed(0, 1).simple_sets[0]
+        )
+    )
+
+    for probability in [0.25, 0.5]:
+        circuit.add_probability_to_edge(
+            parent=root, child=interval_leaf, log_weight=np.log(probability)
+        )
+
+    [(log_weight, subcircuit)] = root.log_weighted_subcircuits
+    assert np.exp(log_weight) == pytest.approx(0.75)
+    assert subcircuit is interval_leaf
+
+
 def test_simplify_adds_the_weights_of_a_leaf_shared_with_a_nested_mixture(
     nested_mixture_sharing_a_leaf, x
 ):

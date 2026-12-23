@@ -1367,6 +1367,7 @@ class ProbabilisticCircuit(GroundableCircuit[Unit], SubclassJSONSerializer):
         :param log_weight: The logarithm of the probability to add, ``None`` for a
             parent that is not a sum unit.
         """
+        self.add_nodes_from(units=[parent, child])
         if log_weight is not None and self.graph.has_edge(parent.index, child.index):
             log_weight = np.logaddexp(
                 self.graph.get_edge_data(parent.index, child.index), log_weight
