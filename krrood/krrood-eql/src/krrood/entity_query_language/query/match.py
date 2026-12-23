@@ -55,6 +55,7 @@ from krrood.entity_query_language.core.variable import (
     Variable,
 )
 from krrood.entity_query_language.evaluable import Evaluable
+from krrood.entity_query_language.evaluation_context import EvaluationContext
 from krrood.entity_query_language.exceptions import (
     CalledMatchAfterResolution,
     CalledMatchMultipleTimes,
@@ -145,8 +146,12 @@ class NestedPatternDomain(ExpressionDomain[T]):
         """
         Overrides :meth:`ExpressionDomain._elements_in_value_`: the attribute equals the
         pattern as a whole, so a value that is a collection is its own only element.
+
+        An object that does not exist in the evaluation is left out.
         """
-        return () if value is None else (value,)
+        if value is None:
+            return ()
+        return EvaluationContext.current_term_reader().existing_values(values=(value,))
 
 
 # %% patterns
