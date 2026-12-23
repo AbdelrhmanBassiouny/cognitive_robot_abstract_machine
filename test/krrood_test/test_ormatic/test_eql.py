@@ -2111,6 +2111,52 @@ def test_exists_over_the_class_of_the_selected_variable(session, stored_cabinet)
         ]
 
 
+@pytest.mark.parametrize(
+    "conditions, handle_names",
+    [
+        pytest.param(
+            lambda drawer, fixed: [
+                exists(fixed, fixed.child == drawer.handle),
+                drawer.container == fixed.parent,
+            ],
+            ["handle 0"],
+            id="exists before the other condition",
+        ),
+        pytest.param(
+            lambda drawer, fixed: [
+                drawer.handle == fixed.child,
+                exists(fixed, fixed.parent == drawer.container),
+            ],
+            ["handle 0"],
+            id="exists after the other condition",
+        ),
+        pytest.param(
+            lambda drawer, fixed: [exists(drawer, drawer.handle.name == "handle 1")],
+            ["handle 1"],
+            id="exists over the selected variable",
+        ),
+    ],
+)
+def test_exists_over_a_variable_the_query_reads_as_well(
+    session,
+    stored_cabinet,
+    conditions: Callable[[Drawer, FixedConnection], list[SymbolicExpression]],
+    handle_names: list[str],
+):
+    """
+    The variable of an ``exists`` stands for the same object in the rest of the query.
+    """
+    drawer = stored_cabinet.drawer()
+    query = an(
+        entity(drawer).where(*conditions(drawer, stored_cabinet.fixed_connection()))
+    )
+
+    stored_drawers = eql_to_sql(query, session).evaluate()
+
+    for drawers in (stored_drawers, query.evaluate()):
+        assert [drawer.handle.name for drawer in drawers] == handle_names
+
+
 def test_attribute_of_a_query_with_conditions_is_rejected(session, stored_cabinet):
     """
     The conditions of a query of which only an attribute is read are not dropped.

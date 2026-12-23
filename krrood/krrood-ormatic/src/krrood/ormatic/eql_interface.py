@@ -1743,24 +1743,26 @@ class EQLTranslator:
 
         The existential variable's type must map to a DAO class. Conditions in the
         EXISTS body are translated without touching the outer query's JOINs so that
-        outer-variable references become correlated column references.
+        outer-variable references become correlated column references. A variable that
+        the outer query reads as well needs no subquery, only the condition.
 
         :param exists_node: The EQL Exists node (variable + condition).
-        :return: A SQLAlchemy EXISTS expression.
+        :return: A SQLAlchemy EXISTS expression, or the condition itself.
         :raises NoDAOFoundForTypeError: When the existential variable type has no DAO.
         """
         existential_variable = exists_node.variable
         condition = exists_node.condition
         dao_class = self._require_dao_class(domain_type=existential_variable._type_)
         tables = self.join_manager.tables_by_variable
-        table_outside = tables.get(existential_variable._id_)
-        table = table_outside or self.join_manager.assign_table(
+        if existential_variable._id_ in tables:
+            # The outer query already takes one row of the variable.
+            return self._translate_exists_condition(condition=condition)
+        table = self.join_manager.assign_table(
             variable=existential_variable, dao_class=dao_class
         )
         sub_where = self._translate_exists_condition(condition=condition)
-        if table_outside is None:
-            # The table can be read in the subquery only.
-            del tables[existential_variable._id_]
+        # The table can be read in the subquery only.
+        del tables[existential_variable._id_]
         sub_query = select(literal(1)).select_from(table)
         if sub_where is not None:
             sub_query = sub_query.where(sub_where)
