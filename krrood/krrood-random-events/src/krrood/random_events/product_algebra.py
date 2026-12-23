@@ -126,6 +126,17 @@ class SimpleEvent(AbstractSimpleSet, VariableMap):
         }
         return SimpleEvent.from_data(result)
 
+    def _result_combined_with(
+        self, *, other: Self, cpp_object: rl.SimpleEvent
+    ) -> SimpleEvent:
+        """
+        Like :meth:`AbstractSimpleSet._result_combined_with`, but the result has the
+        variables of both events.
+        """
+        if self.keys() == other.keys():
+            return self._from_cpp(cpp_object=cpp_object)
+        return (self | other)._from_cpp(cpp_object=cpp_object)
+
     def as_composite_set(self) -> Event:
         return Event.from_simple_sets(self)
 
@@ -315,7 +326,12 @@ class Event(AbstractCompositeSet):
     """
 
     cpp_object: rl.Event = field(default_factory=lambda: rl.Event(set()))
-    simple_set_example: SimpleEvent = field(init=False)
+    simple_set_example: SimpleEvent = field(
+        init=False, default_factory=SimpleEvent.from_data
+    )
+    """
+    A simple event over at least the variables of this event.
+    """
 
     _variables: SortedSet | None = field(init=False, default=None)
     """
@@ -445,27 +461,38 @@ class Event(AbstractCompositeSet):
 
         all_variables = self.variables | SortedSet(variables)
 
-        return Event.from_simple_sets(
+        result = Event.from_simple_sets(
             *[
                 simple_set.fill_missing_variables_pure(variables=all_variables)
                 for simple_set in self.simple_sets
             ]
         )
-
-    def union_with(self, *, other: Self) -> Self:
-        """
-        :param other: The other event
-        :return: The union of this event with the other event
-        """
-        result = self._from_cpp(cpp_object=self.cpp_object.union_with(other.cpp_object))
-        # If the two events have different variable sets, update _variables to the union.
-        if (
-            other._variables is not None
-            and self._variables is not None
-            and other._variables != self._variables
-        ):
-            result._variables = self._variables | other._variables
+        result.fill_missing_variables(variables=all_variables)
         return result
+
+    def _result_combined_with(self, *, other: Self, cpp_object: rl.Event) -> Event:
+        """
+        Like :meth:`AbstractCompositeSet._result_combined_with`, but the result has the
+        variables of both events.
+        """
+        result = self._from_cpp(cpp_object=cpp_object)
+        if self.variables == other.variables:
+            return result
+        result.simple_set_example = self.simple_set_example | other.simple_set_example
+        result._variables = self.variables | other.variables
+        return result.fill_missing_variables_pure()
+
+    def complement(self) -> Event:
+        """
+        See :meth:`AbstractCompositeSet.complement`.
+
+        The complement of an empty event leaves each of its variables on its domain.
+        """
+        if not self.is_empty():
+            return super().complement()
+        return SimpleEvent.from_data(
+            {variable: variable.domain for variable in self.variables}
+        ).as_composite_set()
 
     def marginal(self, *, variables: VariableSet) -> Event:
         """
@@ -546,8 +573,8 @@ class Event(AbstractCompositeSet):
         :param simple_set: The simple set to add
         """
         super().add_simple_set(simple_set=simple_set)
-        self._variables = None  # Invalidate cache; new simple set may add variables
-        self.fill_missing_variables()
+        self.simple_set_example = self.simple_set_example | simple_set
+        self.fill_missing_variables(variables=simple_set.variables)
 
     def to_json(self) -> dict[str, Any]:
         variables = [to_json(variable) for variable in self.variables]
