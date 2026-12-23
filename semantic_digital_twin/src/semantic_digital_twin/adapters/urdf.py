@@ -30,7 +30,6 @@ from krrood_spatial_math.spatial_types import (
 from semantic_digital_twin.utils import (
     suppress_stdout_stderr,
     hacky_urdf_parser_fix,
-    robot_name_from_urdf_string,
 )
 from semantic_digital_twin.world import World
 from semantic_digital_twin.world_description.connection_properties import (
@@ -161,7 +160,7 @@ class URDFParser(WorldModelParser):
         self.urdf = hacky_urdf_parser_fix(self.urdf)
         self.parsed = urdfpy.URDF.from_xml_string(self.urdf)
         if self.prefix is None:
-            self.prefix = robot_name_from_urdf_string(self.urdf)
+            self.prefix = self.parsed.name
 
     @classmethod
     def from_file(
