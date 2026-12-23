@@ -1022,6 +1022,8 @@ class AttributeMatch(AbstractMatchExpression[T]):
             self._conditions_.append(
                 HasType(variable=self.attribute, types_=self.assigned_value._type_)
             )
+        elif self.may_hold_none:
+            self._conditions_.append(self.attribute != None)
 
         self._conditions_.extend(self.assigned_value._conditions_)
 
@@ -1069,23 +1071,26 @@ class AttributeMatch(AbstractMatchExpression[T]):
     def is_type_filter_needed(self) -> bool:
         """
         Whether the attribute has to be filtered by the type of the nested pattern: when
-        the attribute's type is unknown, when the pattern names a strict subclass of it,
-        or when the attribute holds one value that is declared optional, so that an
-        attribute holding ``None`` does not match.
+        the attribute's type is unknown, or when the pattern names a strict subclass of
+        it.
         """
         attribute_type = self._type_
         if not attribute_type:
             return True
         pattern_type = self.assigned_value._type_
-        if not pattern_type:
+        if not pattern_type or pattern_type is attribute_type:
             return False
-        if (
+        return issubclass(pattern_type, attribute_type)
+
+    @cached_property
+    def may_hold_none(self) -> bool:
+        """
+        Whether the attribute holds one value and is declared optional, so that it may
+        hold ``None``, which no nested pattern matches.
+        """
+        return (
             self.attribute._is_declared_optional_
             and self.attribute._declared_value_kind_ is DeclaredValueKind.SINGLE_VALUE
-        ):
-            return True
-        return pattern_type is not attribute_type and issubclass(
-            pattern_type, attribute_type
         )
 
     @property
