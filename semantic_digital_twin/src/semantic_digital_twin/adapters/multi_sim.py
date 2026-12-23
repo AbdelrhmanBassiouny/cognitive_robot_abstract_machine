@@ -4844,7 +4844,7 @@ class MujocoSynchronizer(MultiSimSynchronizer):
             self._move_position_set_points(
                 positions=positions, previous_positions=previous_positions
             )
-            self._command_actuators()
+            self._command_actuators(controls=self._actuator_controls())
 
     def _move_position_set_points(
         self,
@@ -4943,15 +4943,15 @@ class MujocoSynchronizer(MultiSimSynchronizer):
             set_point + servo.gains.damping / servo.gains.stiffness * commanded_velocity
         )
 
-    def _command_actuators(self) -> None:
+    def _command_actuators(self, *, controls: dict[str, float]) -> None:
         """
-        Hand every actuator whose control input changed its new one, instead of writing
-        the world's positions into ``qpos``: a position servo's joint then reaches its
-        set point through the actuator's own dynamics, as fast and as hard as its gains
-        allow, rather than being teleported there, and a velocity servo's joint moves
-        at its set point.
+        Hand every actuator whose control input changed its new one. Its joint then moves
+        through the actuator's own dynamics, as fast and as hard as its gains allow,
+        rather than being teleported.
+
+        :param controls: The control input of each actuator to command, by its name.
         """
-        for actuator_name, control in self._actuator_controls().items():
+        for actuator_name, control in controls.items():
             if self._sent_controls.get(actuator_name) == control:
                 continue
             self.simulator.set_actuator_control(
@@ -4970,7 +4970,7 @@ class MujocoSynchronizer(MultiSimSynchronizer):
         """
         self._sent_controls.clear()
         self._position_set_points.clear()
-        self._command_actuators()
+        self._command_actuators(controls=self._actuator_controls())
 
     @property
     def servo_commands(self) -> MujocoServoCommands:
@@ -5198,11 +5198,17 @@ class MujocoSynchronizer(MultiSimSynchronizer):
             previous_positions = self._state_callback.previous_world_state_data
 
             if len(positions) != len(previous_positions):
-                # Model shape changed since the last notification (e.g. a spawn
-                # just added DoFs). The spawner already wrote the initial qpos
-                # for the new entities, but not what their actuators hold.
+                # A spawn just added DoFs. The spawner already wrote the initial qpos of
+                # the new entities, but not what their actuators hold. The other
+                # actuators keep the control they are working towards.
                 with self.simulator._model_lock:
-                    self._command_actuators()
+                    self._command_actuators(
+                        controls={
+                            actuator_name: control
+                            for actuator_name, control in self._actuator_controls().items()
+                            if actuator_name not in self._sent_controls
+                        }
+                    )
                 self._state_callback.update_previous_world_state()
                 return
 

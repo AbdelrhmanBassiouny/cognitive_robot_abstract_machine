@@ -468,6 +468,19 @@ def test_a_joint_follows_a_scaled_joint(scaling, has_servo, simulated_worlds):
 # %% actuators MuJoCo describes
 
 
+@pytest.fixture
+def position_actuator() -> MujocoActuator:
+    """
+    :return: What MuJoCo knows about an actuator that holds the position it is
+        controlled to.
+    """
+    return MujocoActuator(
+        gain_parameters=[100.0] + [0.0] * 9,
+        bias_type=mujoco.mjtBias.mjBIAS_AFFINE,
+        bias_parameters=[0.0, -100.0, -20.0] + [0.0] * 7,
+    )
+
+
 def _slide_with_actuator(*, scaling: JointScaling, actuator: MujocoActuator) -> World:
     """
     :param scaling: How the slide moves with its degree of freedom.
@@ -523,15 +536,11 @@ def test_an_actuator_that_integrates_a_velocity_is_not_commanded_to_a_position(
 
 
 def test_a_position_actuator_moves_a_scaled_joint_to_its_commanded_position(
-    scaling, simulated_worlds
+    scaling, position_actuator, simulated_worlds
 ):
     world = _slide_with_actuator(
         scaling=scaling,
-        actuator=MujocoActuator(
-            gain_parameters=[100.0] + [0.0] * 9,
-            bias_type=mujoco.mjtBias.mjBIAS_AFFINE,
-            bias_parameters=[0.0, -100.0, -20.0] + [0.0] * 7,
-        ),
+        actuator=position_actuator,
     )
     simulation = _start_simulation(world=world, simulated_worlds=simulated_worlds)
 
@@ -575,19 +584,13 @@ def test_a_joint_added_to_a_running_simulation_starts_at_its_position(
 
 
 def test_a_joint_added_with_its_position_actuator_stays_at_its_position(
-    simulated_worlds,
+    position_actuator, simulated_worlds
 ):
     world = World()
     slide = DegreeOfFreedom(name=PrefixedName(name="slide"))
     actuator = Actuator(name=PrefixedName(name="slide_actuator"))
     actuator.add_dof(dof=slide)
-    actuator.add_simulator_property(
-        simulator_property=MujocoActuator(
-            gain_parameters=[100.0] + [0.0] * 9,
-            bias_type=mujoco.mjtBias.mjBIAS_AFFINE,
-            bias_parameters=[0.0, -100.0, -20.0] + [0.0] * 7,
-        )
-    )
+    actuator.add_simulator_property(simulator_property=position_actuator)
     with world.modify_world():
         world.add_body(body=Body(name=PrefixedName(name="root")))
     simulation = _start_simulation(world=world, simulated_worlds=simulated_worlds)
@@ -602,3 +605,24 @@ def test_a_joint_added_with_its_position_actuator_stays_at_its_position(
     assert _joint_positions(
         simulation=simulation, joint_names=["slide"]
     ) == pytest.approx([0.6], abs=1e-2)
+
+
+def test_an_actuator_keeps_its_command_while_another_joint_is_added(
+    position_actuator, simulated_worlds
+):
+    world = _slide_with_actuator(
+        scaling=JointScaling(multiplier=1.0, offset=0.0), actuator=position_actuator
+    )
+    other_slide = DegreeOfFreedom(name=PrefixedName(name="other_slide"))
+    simulation = _start_simulation(world=world, simulated_worlds=simulated_worlds)
+    world.get_connection_by_name(name="slide").position = 0.5
+    simulation.step_simulation(duration=timedelta(seconds=0.1))
+
+    with world.modify_world():
+        world.add_degree_of_freedom(dof=other_slide)
+        _add_slide(world=world, name="other_slide", degree_of_freedom=other_slide)
+    simulation.step_simulation(duration=timedelta(seconds=5))
+
+    assert _joint_positions(
+        simulation=simulation, joint_names=["slide"]
+    ) == pytest.approx([0.5], abs=1e-2)
