@@ -95,15 +95,9 @@ class BodyFilter(Step):
 class CenterLocalGeometryAndPreserveWorldPose(Step):
     """
     Moves the origin of each body to the center of the bounding box of its collision
-    shapes, while its shapes, collision spheres and center of mass stay where they are
-    in the world.
+    shapes, while its shapes, collision spheres and center of mass stay in place.
 
-    An example is a world parsed from an FBX file, where every body has its origin at
-    (0, 0, 0).
-
-    .. note:: The root of the world is moved too, so if it has collision shapes, all
-        poses relative to it change.
-
+    .. note:: Poses relative to the root change if the root has collision shapes.
     .. warning:: A body on a turning joint keeps its place only while the joint is at
         zero. The cameras and lights attached to a body are moved with its origin.
     """
