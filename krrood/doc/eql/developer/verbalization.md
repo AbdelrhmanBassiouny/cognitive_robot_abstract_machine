@@ -406,7 +406,7 @@ Value lexicalisation (Python value → text — e.g. `None` → *"nothing"*, an 
 
 ### Constraint frames (BindingScope)
 
-Used by the `InstantiatedVariable` path: when an `Entity` is a chain root inside an `InstantiatedVariable`, its WHERE condition is *deferred* into a frame rather than verbalized inline.  After all binding overrides are registered, the deferred expressions are emitted as a *"such that …"* clause.
+Used by the `InstantiatedVariable` path: when an `Entity` is a chain root inside an `InstantiatedVariable`, its WHERE condition is *deferred* into a frame rather than verbalized inline.  After all binding overrides are registered, the deferred expressions are emitted as a *"such that …"* clause.  Anywhere else, the condition follows the noun of the `Entity` directly: *"the name of a Robot whose battery is greater than 50"*.
 
 ```python
 context.scope.push_constraint_frame()

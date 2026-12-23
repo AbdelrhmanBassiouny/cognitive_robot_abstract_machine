@@ -1,3 +1,7 @@
+"""
+The sentence of a query, and the noun a query inside another expression reads as.
+"""
+
 from __future__ import annotations
 
 from dataclasses import replace
@@ -927,28 +931,28 @@ class QueryAssembler(Assembler[Query, QueryPlan]):
 
     def inline_noun(self, *, entity: Query) -> VerbalizationFragment:
         """
-        The entity's WHERE condition is deferred to the binding scope so it can be
-        emitted as a *"such that …"* clause after all binding overrides are registered.
-
-        :param entity: The entity used as a chain root inside an instantiated variable.
-        :return: The inline-noun form for *entity*.
-
-        It contributes only the chain-root noun *"a Robot"*; the surrounding *"the name of"* is
-        supplied by the enclosing attribute chain:
+        :param entity: The entity an attribute chain starts from.
+        :return: The noun of *entity*, whose WHERE is said right after it, or at the end of the
+            instantiated variable that is being said around it.
 
         >>> verbalize_expression(an(entity(variable(Robot, []))).name)
         'the name of a Robot'
+        >>> robot = variable(Robot, [])
+        >>> verbalize_expression(an(entity(robot).where(robot.battery > 50)).name)
+        'the name of a Robot whose battery is greater than 50'
         """
-        entity.build()
-        variable = entity.selected_variable
-        type_name = FallbackNouns.ENTITY.name_of(node=variable)
+        scope = self.context.scope
+        if not scope.has_open_constraint_frame:
+            return self._as_noun(entity=entity)
 
+        entity.build()
         where_expression = entity._where_expression_
         if where_expression is not None:
-            self.context.scope.defer_constraint(expression=where_expression.condition)
-
-        # A referring noun phrase (referent_id below) — a repeat reduces to "the <type>" in the pass.
+            scope.defer_constraint(expression=where_expression.condition)
+        variable = entity.selected_variable
         return NounPhrase(
-            head=RoleFragment.for_variable(label=type_name, expression=variable),
+            head=RoleFragment.for_variable(
+                label=FallbackNouns.ENTITY.name_of(node=variable), expression=variable
+            ),
             referent_id=subject_referent_id(variable),
         )
