@@ -2255,8 +2255,9 @@ class MujocoActiveConnection1DOFJoint(MujocoSingleJoint[ActiveConnection1DOF]):
         """
         :param actuator: An actuator driving the connection's degree of freedom.
         :return: The velocity the joint is commanded to for a velocity servo, the
-            position it is commanded to for an actuator that holds a position, and the
-            actuator's set point for any other.
+            position it is commanded to for one whose :class:`MujocoActuator` holds a
+            position, and the actuator's set point for any other, a position servo
+            included.
         """
         if isinstance(actuator, VelocityServo):
             return self.connection.velocity
@@ -4929,10 +4930,9 @@ class MujocoSynchronizer(MultiSimSynchronizer):
     def _position_servo_control(self, *, servo: PositionServo) -> float:
         """
         :param servo: A position servo of the world.
-        :return: The control input that makes `servo` push its joint towards its entry
-            in :attr:`_position_set_points` and, by the damping of its gains, towards the
-            velocity the world commands, so the joint follows a moving set point without
-            trailing behind it.
+        :return: The position to command the servo's degree of freedom to: its entry in
+            :attr:`_position_set_points`, ahead by as much as the damping of the servo's
+            gains would make it trail behind at the velocity the world commands.
         """
         [degree_of_freedom] = servo.dofs
         set_point = self._position_set_points.setdefault(
