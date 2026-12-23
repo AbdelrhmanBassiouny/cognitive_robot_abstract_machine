@@ -1104,6 +1104,8 @@ class UnderspecifiedParameters(ModelQueryParameters):
         :raises ValueOutsideVariableDomain: If the value is outside the domain of a
             symbolic variable.
         """
+        if variable_.is_numeric:
+            return value
         if attribute_match is not None and cls._is_assigned_a_domain_variable(
             attribute_match=attribute_match
         ):
@@ -1116,17 +1118,15 @@ class UnderspecifiedParameters(ModelQueryParameters):
                     if element == hash(value)
                 ],
             )
-        if not variable_.is_numeric:
-            return cls._single_sample_value(
-                variable_=variable_,
-                value=value,
-                sample_values=[
-                    domain_value.element_index
-                    for domain_value in variable_.domain
-                    if domain_value.element == value
-                ],
-            )
-        return value
+        return cls._single_sample_value(
+            variable_=variable_,
+            value=value,
+            sample_values=[
+                domain_value.element_index
+                for domain_value in variable_.domain
+                if domain_value.element == value
+            ],
+        )
 
     @staticmethod
     def _single_sample_value(
@@ -1161,6 +1161,8 @@ class UnderspecifiedParameters(ModelQueryParameters):
             variable can hold, or ``None`` for a numeric variable, whose samples are the
             values themselves.
         """
+        if variable_.is_numeric:
+            return None
         if self._is_assigned_a_domain_variable(attribute_match=attribute_match):
             domain_objects_by_hash = {
                 hash(domain_object): domain_object
@@ -1173,9 +1175,7 @@ class UnderspecifiedParameters(ModelQueryParameters):
                 for element, index in variable_.domain.element_indices.items()
                 if element in domain_objects_by_hash
             }
-        if not variable_.is_numeric:
-            return dict(enumerate(variable_.domain.all_elements))
-        return None
+        return dict(enumerate(variable_.domain.all_elements))
 
     @staticmethod
     def _process_attribute_match_type(*, type_):

@@ -645,6 +645,17 @@ def test_probabilistic_backend_grounds_a_keyword_bound_to_values_created_on_ever
     )
 
 
+def test_probabilistic_backend_grounds_a_numeric_keyword_bound_to_a_variable():
+    heights = [1.0, 2.0]
+    backend = ProbabilisticBackend(number_of_samples=10)
+    query = a(KRROODPosition)(x=..., y=..., z=variable(float, heights))
+
+    positions = list(query.evaluate(backend=backend))
+
+    assert len(positions) == backend.number_of_samples
+    assert {position.z for position in positions} <= set(heights)
+
+
 # %% generation constructs instances from bindings rather than writing into the pattern
 
 
