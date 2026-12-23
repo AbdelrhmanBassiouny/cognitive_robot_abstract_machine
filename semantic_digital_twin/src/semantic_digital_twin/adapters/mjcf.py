@@ -19,6 +19,7 @@ from scipy.spatial.transform import Rotation
 from typing_extensions import Self
 from xml.etree import ElementTree as ET
 
+from semantic_digital_twin.adapters.exceptions import MJCFMeshWithoutVerticesError
 from semantic_digital_twin.adapters.multi_sim import (
     ContactCategories,
     MujocoActuator,
@@ -196,6 +197,7 @@ class MJCFParser(WorldModelParser):
         self.world = World()
         worldbody: mujoco.MjsBody = self.spec.worldbody
         self._name_unnamed_bodies()
+        self._check_meshes_have_vertices()
         with self.world.modify_world():
             self.parse_equalities()
             self.parse_tendons()
@@ -220,6 +222,18 @@ class MJCFParser(WorldModelParser):
                 self.parse_actuator(mujoco_actuator=mujoco_actuator)
 
         return self.world
+
+    def _check_meshes_have_vertices(self) -> None:
+        """
+        :raises MJCFMeshWithoutVerticesError: If a geom has a mesh for which the scene
+            holds neither a file nor vertices.
+        """
+        for mujoco_geom in self.spec.geoms:
+            if mujoco_geom.type != mujoco.mjtGeom.mjGEOM_MESH:
+                continue
+            mujoco_mesh = self.spec.mesh(mujoco_geom.meshname)
+            if not mujoco_mesh.file and len(mujoco_mesh.uservert) == 0:
+                raise MJCFMeshWithoutVerticesError(mesh_name=mujoco_mesh.name)
 
     def _name_unnamed_bodies(self) -> None:
         """
@@ -692,10 +706,7 @@ class MJCFParser(WorldModelParser):
         texture_coordinates = numpy.array(mujoco_mesh.usertexcoord).reshape(-1, 2)
         # MuJoCo counts the second coordinate from the top of the texture image.
         texture_coordinates[:, 1] = 1 - texture_coordinates[:, 1]
-        corners = mujoco_mesh.userfacetexcoord
-        if len(corners) == 0:
-            corners = mujoco_mesh.userface
-        return texture_coordinates[numpy.array(corners, dtype=int)]
+        return texture_coordinates[numpy.array(mujoco_mesh.userface, dtype=int)]
 
     def parse_joint(
         self,

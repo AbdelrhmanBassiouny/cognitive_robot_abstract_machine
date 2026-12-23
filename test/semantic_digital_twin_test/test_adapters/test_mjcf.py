@@ -11,6 +11,7 @@ import mujoco
 import numpy
 import pytest
 
+from semantic_digital_twin.adapters.exceptions import MJCFMeshWithoutVerticesError
 from semantic_digital_twin.adapters.mjcf import MJCFParser
 from semantic_digital_twin.adapters.package_resolver import PackageUriResolver
 from semantic_digital_twin.adapters.multi_sim import (
@@ -699,3 +700,13 @@ def test_a_mesh_without_a_file_keeps_its_texture_coordinates(inline_mesh_scene):
         (*vertex, horizontal, 1 - from_top)
         for vertex, (horizontal, from_top) in zip(vertices, coordinates)
     }
+
+
+def test_a_mesh_a_plugin_generates_is_rejected_by_its_name():
+    parser = MJCFParser(file_path=os.path.join(DATASET_DIR, "plugin_mesh_scene.xml"))
+    [mujoco_mesh] = parser.spec.meshes
+
+    with pytest.raises(MJCFMeshWithoutVerticesError) as raised:
+        parser.create_world()
+
+    assert raised.value.mesh_name == mujoco_mesh.name
