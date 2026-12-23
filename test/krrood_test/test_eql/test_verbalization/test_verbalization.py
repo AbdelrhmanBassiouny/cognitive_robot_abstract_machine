@@ -940,6 +940,28 @@ def test_verbalize_case_when_without_an_else_value():
     assert text == "'yes' if an Integer is greater than 1"
 
 
+def test_verbalize_case_when_inside_an_aggregation():
+    number = variable(int, [1, 2])
+
+    text = verbalize_expression(eql.max(eql.case_when(number > 1, number, 0)))
+
+    assert text == (
+        "the maximum of (an Integer if the Integer is greater than 1, otherwise 0)"
+    )
+
+
+def test_verbalize_case_when_inside_a_case_when():
+    number = variable(int, [1, 2])
+    inner = eql.case_when(number > 1, "large", "small")
+
+    text = verbalize_expression(eql.case_when(number > 0, inner, "negative"))
+
+    assert text == (
+        "('large' if an Integer is greater than 1, otherwise 'small') "
+        "if the Integer is greater than 0, otherwise 'negative'"
+    )
+
+
 def test_verbalize_max_min():
     # MAX/MIN use SINGULAR_OF: child is verbalized via regular chain form, not plural.
     x = variable(int, [1, 2])
