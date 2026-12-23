@@ -331,18 +331,11 @@ class WrappedField(FactoryParameter, Generic[FieldValue], SubClassSafeGeneric):
         )
 
     @cached_property
-    def allows_none(self) -> bool:
-        """
-        Whether the field's annotation names ``None`` next to at least one type.
-        """
-        return NoneType in self._union_members_ and len(self._union_members_) > 1
-
-    @cached_property
     def is_optional(self) -> bool:
         """
         Whether the field's annotation names ``None`` next to exactly one type.
         """
-        return self.allows_none and len(self._union_members_) == 2
+        return self.admits_none and len(self._union_members_) == 2
 
     @cached_property
     def contained_type(self):

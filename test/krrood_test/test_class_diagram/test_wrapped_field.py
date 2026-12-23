@@ -12,7 +12,7 @@ import pytest
 from types import NoneType
 
 from sortedcontainers import SortedSet
-from typing_extensions import Any, List, Type, TypeVar
+from typing_extensions import Any, Callable, List, Type, TypeVar
 
 from krrood.class_diagrams.class_diagram import WrappedClass
 from krrood.class_diagrams.utils import common_base_class
@@ -401,3 +401,53 @@ def test_field_accepts_elements_of_the_collection_it_declares(
     """
     wrapped_field = wrapped_field_of_numbers_and_collections(field_name=field_name)
     assert wrapped_field.accepts_element(element=element) is accepted
+
+
+# %% annotations naming None
+
+
+@dataclass(kw_only=True)
+class FieldsNamingNone:
+    """
+    A class whose field annotations name ``None`` in different places.
+    """
+
+    of_one_type: int | None
+    """
+    A number, or ``None`` in its place.
+    """
+
+    of_several_types: int | str | None
+    """
+    A number or a text, or ``None`` in their place.
+    """
+
+    returning_none: Callable[[], None]
+    """
+    A function, whose result is ``None``.
+    """
+
+    holding_none: dict[str, None]
+    """
+    A mapping, whose values are ``None``.
+    """
+
+
+@pytest.mark.parametrize(
+    "field_name, admits_none",
+    [
+        ("of_one_type", True),
+        ("of_several_types", True),
+        ("returning_none", False),
+        ("holding_none", False),
+    ],
+)
+def test_only_a_union_naming_none_admits_none(field_name: str, admits_none: bool):
+    """
+    ``None`` inside another type's arguments says nothing about the field's own value.
+    """
+    wrapped_field = WrappedField(
+        clazz=WrappedClass(clazz=FieldsNamingNone),
+        field=get_field_by_name(FieldsNamingNone, field_name),
+    )
+    assert wrapped_field.admits_none is admits_none
