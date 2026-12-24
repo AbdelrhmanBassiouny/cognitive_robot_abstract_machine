@@ -367,8 +367,16 @@ if __name__ == "__main__":
         (SolutionName.FACTS_GIVEN, SolutionName.NOTES),
     ):
         if {better, other} <= last.keys():
-            print(
-                Comparison(better=last[better], other=last[other]).describe(
-                    seeds=arguments.seeds
+            comparison = Comparison(better=last[better], other=last[other])
+            print(comparison.describe(seeds=arguments.seeds))
+            deviation = float(comparison.differences(seeds=arguments.seeds).std())
+            print(f"   deviation at one failure: {deviation:.2f}")
+            for between in (0.0, 5.0, 10.0):
+                size = SizeOfTest(
+                    deviation_of_failures=deviation, deviation_of_workshops=between
                 )
-            )
+                leads = ", ".join(
+                    f"{number}: {size.find_smallest_lead(number_of_workshops=number):.1f}"
+                    for number in (4, 6, 8, 12, 16)
+                )
+                print(f"   smallest lead by workshops, {between:.0f} apart: {leads}")
