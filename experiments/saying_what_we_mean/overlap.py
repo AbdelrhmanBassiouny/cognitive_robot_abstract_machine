@@ -38,6 +38,15 @@ def read_picked(
     return {pool[number - 1].name for number in numbers}
 
 
+def made_alike(picked: set[str]) -> set[str]:
+    """
+    :param picked: How the practice kitchens somebody asked about were made.
+    :return: These and the end states made by the very same steps.
+    """
+    twins = {"all steps", "all steps, drawn again"}
+    return picked | twins if picked & twins else picked
+
+
 def main() -> None:
     """
     Prints the errors with and without the scored states that were made like an answered
@@ -66,7 +75,9 @@ def main() -> None:
     for decision in decisions:
         groups.setdefault(name_of(decision["condition"]), []).append(decision)
     for name, group in groups.items():
-        rest = [row for row in group if row["state"] not in picked[row["task"]]]
+        rest = [
+            row for row in group if row["state"] not in made_alike(picked[row["task"]])
+        ]
         everything, without = (
             mean(balanced_error(rows).values()) for rows in (group, rest)
         )

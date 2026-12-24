@@ -9,25 +9,25 @@ Three parts. Nothing here has been run except the small check for room (`README.
 - **What a method knows.** The same for all: the order, the kitchen at the start, and the same list of facts about a kitchen
   (`situation.py`). Python and EQL get the same named relations (touches, is inside, gap between, is open by ...), so the
   language of the goal is the only difference.
-- **Same model, same effort, same budget.** At most the same number of tokens, questions and repair rounds for each task. What a
+- **Same model, same effort, same budget.** At most the same number of questions, repair rounds and written tokens for each task. The manual a language needs is not taken off its budget, but reported as its price (about 4 000 tokens read for EQL). What a
   method does not use is reported, not given to another. Questions, practice kitchens, examples and repairs are part of the budget, so every method that can use them gets them.
 - **Tuning.** Every form gets the same number of tuning rounds on the 20 tuning tasks, by the same written procedure, and its prompt is
   then frozen by a commit before the counted tasks are touched. The ten tasks of the check for room are tuning tasks and never counted.
 - **Repeats.** Three for every goal and plan a language model writes. Judging a single end state is done once, because its chance errors average out over 14 states; on 20 tasks it is done three times to show the spread. Rates are first averaged within a task, then over tasks. Ranges come from
   redrawing tasks, 10 000 times.
 - **What is saved.** Code version, the whole model of the kitchen, seed (the seed alone is not enough: the benchmark now and then draws other objects from the same seed, so a reopened kitchen is compared with the record first), prompt, raw answer, tokens, seconds; for every end state the joint positions, the facts, the
-  check's verdict; for every robot run the joint positions at 20 Hz, sensor values, and which goal was active when. One program
+  check's verdict; for every robot run the joint positions 25 times a second, sensor values, and which goal was active when; for every decision its time, what the method saw, what it chose and why, the written goal, its reading in plain words, and the questions with their answers. One program
   computes all numbers from these files.
-- **Scenes for the video.** Fixed beforehand: for each pair of neighbouring methods in the final order, one task is drawn by lot (seed
-  20261226) from those where exactly one of the two was right, and one from those where both were wrong. If there is none, the video says so.
+- **The plan is frozen in a form a program can check.** Before the first counted run, `plan.yaml` (question, what refutes each hypothesis, main measure, number of cases, stopping rule, rule for the scenes with its seed) is committed and pushed, and the checking program for experiment rules is run on it. The check for room was run before that program existed and does not follow its format.
+- **Scenes for the video.** Three scenes, fixed before the runs by a rule and its seed (20261226): a typical success, a typical failure from another task, and a case on which the methods differ. Within each group the case is the one with the smallest hash of seed, group and case. If a group is empty, the video says so.
 
 ## Which tasks
 
 Task classes whose check reads only the present state, that open here, and for which a recipe of putting things and moving doors reaches
 an end state the check accepts. Of the 314 task classes that qualify by the first two tests, tasks are drawn by lot until 20 for tuning, 80 to be counted and 30 in reserve have a check that fits its instruction. Tasks drawn that have no working recipe after one hour are replaced by the next in the lot, and listed.
 
-Before counting, every drawn check is read beside its instruction with the definitions of `audit.md`. The tasks fall into two groups that
-are **reported apart**: those whose check fits the instruction, and those whose check is wrong or incomplete. A method that rejects what a wrong check accepts is not
+Before counting, every drawn check is read beside its instruction with the definitions of `audit.md`, twice: the second reader is fresh and does not see the first reading. How often the two agree is reported. Where they disagree, an end state made in the simulator decides if one can show the fault; otherwise the task is put apart, not counted. The tasks fall into two groups that
+are **reported apart**: those whose check fits the instruction, and those whose check is wrong, incomplete or stricter. A method that rejects what a wrong check accepts is not
 at fault, so the main result uses the first group. Mishaps (a dish upside down, something on the floor) that the check accepts are never counted as
 right or wrong; they get their own column.
 
@@ -49,6 +49,12 @@ Each task appears at every step, so steps are compared on the same tasks.
 Steps 3 and 4 are also what guards against tasks a model has seen in training: the changed check is nowhere on the internet. For each task the model is asked beforehand to write the
 published check from the class name alone; tasks where it does so with the right numbers are marked, and all results are also given without them.
 
+## First of all: is there room?
+
+The check for room did not show it for the main result: without "one part does not matter", methods with questions erred in 10 %, all from one task of five. So before anything is counted, the 20 tuning tasks, drawn by lot, are run at steps 2 and 3 with A?, P? and E?, with scored and askable end states kept apart.
+**Counting starts only if** at step 3, without "one part does not matter", the better of A? and P? makes at least 10 points more errors than the program that knows the rules with the same answers, and errs at all on at least 7 of the 20 tasks.
+If not, step 4 is tried on the same tasks by the same rule. If that fails too, hypotheses 2 and 3 are not run, the lack of room is the result, and the user decides whether hypothesis 1 is worth running alone.
+
 ## Part one: judging end states
 
 **Question.** Which way of writing a goal tells a kitchen that is as the person wanted from one that is not?
@@ -57,8 +63,11 @@ published check from the class name alone; tasks where it does so with the right
 target itself moved; a bystander knocked over. Near the line the hidden check draws, two more on either side of it. About 14 scored ones for each task and kitchen.
 The check labels them, whatever they were made for.
 
+**End states that hang on a number nobody was told.** "Next to" is 15 cm in one check and "fully open" is 70 % in another. Without asking, a method meets such a number only by luck. A program finds these end states: it halves and doubles each number of the hidden check, and marks every end state whose verdict turns.
+They are scored apart from the main result. They are fair only to methods that may ask, and only where an answer can reveal the number. So at step 3 a change is only drawn if at least one kitchen that can be asked about gets another verdict through it.
+
 **Which are scored and which can be asked about.** Kitchens made the same way in two houses nearly always get the same verdict (120 of 129 in the check for room), so an answer about one would give the other away. For each task the ways of making end states are therefore split by lot into two halves:
-one half can be asked about, in another house; only the other half is scored, for every method alike. That needs about 28 ways for each task. A task counts only if at least three scored end states are accepted and three refused.
+one half can be asked about, in another house; only the other half is scored, for every method alike. Ways that carry out the very same steps, such as "all steps" and "all steps, drawn again", always go into the same half. That needs about 28 ways for each task. A task counts only if at least three scored end states are accepted and three refused.
 
 **Methods.**
 
@@ -71,10 +80,11 @@ one half can be asked about, in another house; only the other half is scored, fo
 
 - **W is there to tell "writing it down" from "a formal language".** If W? does as well as P? and E?, writing down is the finding.
 - **Reading back is given to W, P and E alike.** Following CycleSQL (arXiv 2411.02948), where turning a query back into words alone was unreliable, the method sees its goal in plain words together with two practice kitchens the goal accepts and two it refuses, without the person's opinion, and may correct the goal once.
-  A gets the same four kitchens. EQL's sentence is made by a program from the condition, which is its real advantage: it cannot flatter the condition. For Python the model that explains sees only the code, not the order. P and E are also run without reading back.
+  A has no written goal that could pick kitchens; it gets four drawn by lot, also without an opinion, and may note down once what it will look for. EQL's sentence is made by a program from the condition, which is its real advantage: it cannot flatter the condition. For Python the model that explains sees only the code, not the order. P and E are also run without reading back.
 - **The plain sentence**, "First say what you are unsure about", is tried with A, P and E, as it is, and in a second wording fixed beforehand that adds "then decide as this person most likely would".
 - **The same practice kitchens without answers** (A0, P0, E0): a control. If seeing them helps as much as the answers do, then variety is the finding, not asking.
-- **A told, P told, E told**: given the hidden check. They show how far the facts allow anyone to get: the best possible.
+- **A told, P told, E told**: given the hidden check. They only test whether the facts are enough. They are no yardstick, because they know what the others were never told.
+- **What the answers allow**: a program that knows the published check and the rules of the changes, but not which change was drawn, and hears the same answers (`reachable.py`). This is the yardstick for every method that asks; without answers it is the yardstick for those that do not.
 - **Same help for Python and EQL.** The same named relations, fixed before the counted tasks are drawn and with no numbers built in; the same number of examples with the same content; one repair if the goal does not run.
 
 **Questions.** A question is a kitchen: "would this one be right?" This is how TiCoder (arXiv 2404.10100) asks about code with tests, and it needs no language model to play the person.
@@ -102,6 +112,16 @@ In the check for room the difference between two methods on the same task had a 
 **Stopping rule.** All tasks are run, and nobody looks at a comparison before. An answer that cannot be used, after the one repair every form gets, counts as wrong. If a step turns out too easy, it stays in and is reported as too easy; whether steps are too easy is decided on the tuning tasks. The run stops early only for a fault of our own programs, never of a method's answers;
 then the fault is written down and every method is run again.
 
+## A side part: finding checks that are already wrong
+
+The faulty checks are not only a nuisance. They are this experiment's question found in the wild: somebody wrote down a goal, and it does not say what was meant.
+
+**Question.** Shown an instruction and the check that exists for it, which way of writing a goal finds out that the two do not fit?
+
+**Cases.** All checks both readers agree on, faulty and fitting ones mixed, in the proportion they have in the lot, so that false alarms count too. Those that accept too much and those that refuse too much are reported apart. A fault counts as true only if an end state in the simulator shows it.
+**Methods.** The model reads the check and judges it (the simplest way); the same with the plain sentence; the check is explained in plain words by a model that does not see the instruction, and then compared; the goal is written anew from the instruction alone, in Python or in EQL, both are run on the same end states, and where they disagree the model says who is right.
+**Measured.** Faults found, false alarms, and whether the end state that is shown really proves the fault. **Refuted**, for each written form, if simply reading the check finds as many faults with no more false alarms. **Size.** With about 200 checks read, some 70 faulty ones are expected, but the audit's range allows 36 to 113. Three repeats. It needs no new end states beyond those of part one, so only tasks with a recipe can be used; how many faults can be shown there is not known yet.
+
 ## Part two: planning
 
 **Question.** Which way from an order to steps leaves the kitchen as the person wanted?
@@ -112,7 +132,8 @@ then the fault is written down and every method is run again.
 - **S+check**: a program checks the steps, says which step fails and why, and the model tries again.
 - **E+plan**: the model writes an EQL goal, a planner finds the steps.
 - **PDDL+FD**: the model writes the goal in PDDL, the usual planning language, and Fast Downward finds the steps. As in LLM+P (arXiv 2304.11477), it gets the domain file and one worked example; so does EQL.
-- **S?+check, E?+plan and PDDL?+FD**: the same with the same three answered questions and with reading back. For all three, reading back shows the kitchen the plan would lead to, and allows one correction.
+- **S?+check, E?+plan and PDDL?+FD**: the same, plus the same three answered questions.
+- **Reading back is given to all of them, with and without questions**, except S: the method sees the kitchen its plan would lead to, in plain words, and may correct its steps or its goal once. So a method and its version with questions differ in the questions alone. On the 20 tuning tasks each is also run without reading back, to see what that is worth.
 
 **The same for all.** Up to five repairs with a reason: a step that is not possible, a goal that does not run, or a goal no plan reaches. The kitchen's actions (go, take, put, open, shut, turn a knob) are written once and translated by a program into EQL actions, PDDL and the list of steps the model reads. A test checks on 500 random steps that all three allow and change the same things.
 **The spots are the same too**: before planning, a program draws 20 free spots for each surface and works out for each what is near it, in words and in numbers. All methods choose among these spots, so none can fail only because its language has no word for "within 15 cm". The start facts come from the simulator for all, because what is asked here is the goal, not the start.
@@ -131,8 +152,8 @@ for a new plan from there, at most twice. A real grasp is not simulated: a robot
 3. *EQL and PDDL are equal*, which is what we expect. Refuted if one is better.
 
 **The smallest sound EQL planner.** `krrood.planning` already has states, actions with preconditions and effects, and the query for all applicable actions. What is missing is the search. `smallest_planner.py` adds it in about 40 lines: breadth first, a set of states seen, the goal evaluated in each.
-It is sound, because each state comes from applying an action whose precondition held and the goal is evaluated by EQL itself; it finds a shortest plan, and says there is none if the states run out. Tried here: storing 3 things in a shut cabinet, 8 steps, took 0.3 s. It does not scale: with 5 things and 3 places a six-step plan took
-14 s, with 8 things and 4 places it found nothing in 45 s. So part two needs one step more, which is the item `compiled-search-ff` of the plan `eql-planning`: ground the actions through EQL once, search on numbers, use the heuristic of FF. Until that exists, the EQL condition is translated to PDDL and solved by Fast Downward
+It is sound, because each state comes from applying an action whose precondition held and the goal is evaluated by EQL itself; it finds a shortest plan, and says there is none if the states run out. Tried here (`python smallest_planner.py <things> <places> <things to store>`): storing 3 things in a shut cabinet, 8 steps, took 0.4 s. It does not scale: with 5 things and 3 places a six-step plan took
+12 s, with 8 things and 4 places it found nothing in 45 s. One trap: EQL looks at every object that exists in the running program, so things left over from an earlier problem join the next one. Each problem needs a process of its own. So part two needs one step more, which is the item `compiled-search-ff` of the plan `eql-planning`: ground the actions through EQL once, search on numbers, use the heuristic of FF. Until that exists, the EQL condition is translated to PDDL and solved by Fast Downward
 (plan item `unified-planning-backend`), and each plan is then replayed through EQL, which keeps it sound. In that case E+plan and PDDL+FD use the same search and differ only in how the goal is written, which is the cleaner comparison.
 
 **Size.** 80 tasks: 20 with 2 to 8 steps, 60 with 9 and more. 3 wordings, 3 repeats, 7 methods: 5040 plans, of which about 2500 differ and are carried out. We have not measured how much success differs from task to task. If its deviation is 40 points, 60 tasks show a difference of 17 points or more, so part two finds only large differences, and "equal within 10 points" will probably stay undecided.
@@ -153,19 +174,19 @@ rejected. Refuted if a plain review by the model does as well. The nearest work 
 
 ## Cost
 
-Computed from what the check for room really used: judging one end state read 3 400 tokens and wrote 430; writing one Python check read 2 800 and wrote 1 080; picking one question read 12 000 and wrote 670. EQL needs its manual in the prompt, taken here as 4 000 tokens more for the EQL ways. "Hours" are for eight questions or three simulators at once.
+Computed from what the check for room really used: judging one end state read 3 400 tokens and wrote 430, and read 6 800 once answers were part of the text; writing one Python check read 2 800 and wrote 1 080, and read 5 900 with answers; picking one question read 12 000 and wrote 670. About half of the calls carry answers or practice kitchens. EQL needs its manual in the prompt, taken here as 4 000 tokens more for the EQL ways. "Hours" are for eight questions or three simulators at once.
 
 | what | how many | tokens read | tokens written | hours |
 | --- | --- | --- | --- | --- |
-| part one, judging: 8 ways, 14 end states of one kitchen, steps 2 and 3 on 80 tasks, 1 and 4 on 40 | 27 000 | 92 million | 12 million | 4 |
-| part one, written goals: 18 ways, the same tasks and steps, 3 repeats, 2 calls each | 25 900 | 119 million | 28 million | 7 |
+| part one, judging: 8 ways, 14 end states of one kitchen, steps 2 and 3 on 80 tasks, 1 and 4 on 40 | 27 000 | 138 million | 12 million | 4 |
+| part one, written goals: 18 ways, the same tasks and steps, 3 repeats, 2 calls each | 25 900 | 159 million | 28 million | 7 |
 | part one, questions: the shared ones, and the second way to pick on 40 tasks | 2 200 | 15 million | 2 million | 1 |
 | part one, end states of 80 tasks in 3 kitchens, their practice kitchens and changed checks | 480 kitchens | | | 8 |
-| part two, plans, about 4 calls each | 20 200 | 107 million | 21 million | 7 |
+| part two, plans, about 4 calls each | 20 200 | 134 million | 21 million | 7 |
 | part two, carrying plans out, about 30 seconds each | 2 500 | | | 7 |
-| **both parts** | | **about 330 million** | **about 63 million** | **about 34** |
+| **both parts** | | **about 445 million** | **about 63 million** | **about 34** |
 
-Most of what is read is the same text again and again, which a provider charges less for. Not included: writing about 120 more recipes and reading about 200 checks beside their instructions, which nobody has measured yet; the runs that are reported apart (faulty checks, "one part does not matter"), about a tenth more; and part three.
-**A smaller version** of part one, steps 2 and 3 only, without the controls, the second wording and the second way to pick, costs about 80 million tokens read and 13 million written, and still answers its four hypotheses.
+Most of what is read is the same text again and again, which a provider charges less for. Not included: writing about 120 more recipes and reading about 200 checks beside their instructions, twice, which nobody has measured yet; the runs that are reported apart (faulty checks, "one part does not matter"), about a tenth more; and part three.
+**A smaller version** of part one, steps 2 and 3 only, without the controls, the second wording and the second way to pick, costs about 115 million tokens read and 13 million written, and still answers its four hypotheses.
 
 **Order.** Part one first. Part two starts only once part one shows how much questions help and which form loses, because its goal forms are taken from there.

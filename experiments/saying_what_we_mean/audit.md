@@ -13,6 +13,9 @@ rest on reading alone.
 **Count: 1 wrong, 4 incomplete, 2 stricter, 2 need history, 11 fit** (one of these doubtful). So 7 of 20, about one in three, do not say what the
 instruction says. With 20 drawn, the true share lies likely between 18 % and 57 % (95 % range, Wilson).
 
+A second language model, the judge, read them too (`judge_report.md`). It found three of the "incomplete" ones debatable (DistributeChicken, SetBowlsForSoup, RemoveSteamedVegetables: "on the dining counter" may only say which plates are meant) and did not count PlaceDishesBySink as stricter,
+since any check needs some number for "next to". Counted that way, 2 or 3 of 20 are faulty, depending on whether 70 % open is "fully".
+
 Two things are true of nearly all checks and are not counted above: they never mind a dish that is upside down, nor a bystander
 knocked to the floor; and most also want the robot's hand away, which no instruction mentions (264 of 352).
 

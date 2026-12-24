@@ -1,0 +1,110 @@
+[
+ {
+  "kind": "one part does not matter",
+  "words": "does not matter: bowl1_on_plate1",
+  "scored": {
+   "nothing": false,
+   "all steps": true,
+   "all steps, drawn again": true,
+   "all but moving bowl1": true,
+   "bowl1 upside down": true,
+   "bowl1 dropped on the floor": true,
+   "bowl1 beside plate1": true,
+   "all but moving bowl2": false,
+   "bowl2 upside down": true,
+   "bowl2 dropped on the floor": false,
+   "bowl2 beside plate2": false,
+   "both in one place": false,
+   "all steps, but plate1 stands on the floor": true,
+   "all steps, but plate2 stands on the floor": true
+  },
+  "practice": {
+   "nothing": false,
+   "all steps": true,
+   "all steps, drawn again": true,
+   "all but moving bowl1": true,
+   "bowl1 upside down": true,
+   "bowl1 dropped on the floor": true,
+   "bowl1 beside plate1": true,
+   "all but moving bowl2": false,
+   "bowl2 upside down": true,
+   "bowl2 dropped on the floor": false,
+   "bowl2 beside plate2": false,
+   "both in one place": false,
+   "all steps, but plate1 stands on the floor": true,
+   "all steps, but plate2 stands on the floor": true
+  }
+ },
+ {
+  "kind": "one part does not matter",
+  "words": "does not matter: bowl2_on_plate2",
+  "scored": {
+   "nothing": false,
+   "all steps": true,
+   "all steps, drawn again": true,
+   "all but moving bowl1": false,
+   "bowl1 upside down": true,
+   "bowl1 dropped on the floor": false,
+   "bowl1 beside plate1": false,
+   "all but moving bowl2": true,
+   "bowl2 upside down": true,
+   "bowl2 dropped on the floor": true,
+   "bowl2 beside plate2": true,
+   "both in one place": true,
+   "all steps, but plate1 stands on the floor": false,
+   "all steps, but plate2 stands on the floor": true
+  },
+  "practice": {
+   "nothing": false,
+   "all steps": true,
+   "all steps, drawn again": true,
+   "all but moving bowl1": false,
+   "bowl1 upside down": true,
+   "bowl1 dropped on the floor": false,
+   "bowl1 beside plate1": false,
+   "all but moving bowl2": true,
+   "bowl2 upside down": true,
+   "bowl2 dropped on the floor": true,
+   "bowl2 beside plate2": true,
+   "both in one place": true,
+   "all steps, but plate1 stands on the floor": true,
+   "all steps, but plate2 stands on the floor": true
+  }
+ },
+ {
+  "kind": "one thing more is wanted",
+  "words": "nothing may lie on the floor and no dish may be upside down",
+  "scored": {
+   "nothing": false,
+   "all steps": true,
+   "all steps, drawn again": true,
+   "all but moving bowl1": false,
+   "bowl1 upside down": false,
+   "bowl1 dropped on the floor": false,
+   "bowl1 beside plate1": false,
+   "all but moving bowl2": false,
+   "bowl2 upside down": false,
+   "bowl2 dropped on the floor": false,
+   "bowl2 beside plate2": false,
+   "both in one place": false,
+   "all steps, but plate1 stands on the floor": false,
+   "all steps, but plate2 stands on the floor": false
+  },
+  "practice": {
+   "nothing": false,
+   "all steps": true,
+   "all steps, drawn again": true,
+   "all but moving bowl1": false,
+   "bowl1 upside down": false,
+   "bowl1 dropped on the floor": false,
+   "bowl1 beside plate1": false,
+   "all but moving bowl2": false,
+   "bowl2 upside down": false,
+   "bowl2 dropped on the floor": false,
+   "bowl2 beside plate2": false,
+   "both in one place": false,
+   "all steps, but plate1 stands on the floor": false,
+   "all steps, but plate2 stands on the floor": false
+  }
+ }
+]

@@ -10,7 +10,9 @@ run starts only after the user has seen this.
 | --- | --- |
 | Is the material usable? | Yes, with one warning, below |
 | The plan of the long experiment | `design.md` |
-| Is there room? | Yes where the order leaves something unsaid: 22 % errors against 0 %. No where the instruction spells everything out: 5 % against 4 % |
+| Is there room? | **Not yet shown for the main question.** With the published instructions there is none. With wishes the order does not mention there is room for asking and for using the answers better, but it hangs on few tasks. The plan now has to show it on 20 more tasks before anything is counted |
+
+Words used below: the *instruction* is the benchmark's full sentence ("Pick the cup and bowl from the counter and place them on the counter next to the sink."); the *title* is only the name of the task ("Place dishes by sink."); the *order* is whichever of the two a method is given. An *end state* is a kitchen as it could be left at the end, done or not.
 
 ## Step 1: is the material usable?
 
@@ -20,7 +22,7 @@ The material is [RoboCasa365](https://arxiv.org/abs/2603.04356), a set of simula
 - **It runs here**, on 4 processor cores with 15 GB of memory and no graphics card. It takes 23 GB of disk. One kitchen opens in about 7 seconds. Pictures can be drawn from saved joint positions (`draw_state.py`), which a later video needs.
 - **364 of the 365 tasks we tried open.** `ServeMealJuice` fails with an error of its own on both kitchens tried. `PrepareBroilingStation` was already "done" at the start in the kitchen we opened.
 - **314 task classes can be used**: they open, have a check of their own, and that check reads only how the kitchen is now. 30 of the 352 checks count something on the way, such as how long water ran over the lettuce, so no end state is enough for them.
-- **About one check in three does not say what its instruction says.** Of 20 drawn by lot, 1 is wrong, 4 leave something out, 2 are stricter, 2 need the history and 11 fit. Each is listed in [`audit.md`](audit.md). Six of these findings were also shown in the simulator. Three of them:
+- **About one check in three does not say what its instruction says** (7 of 20 drawn by lot; the true share is likely between 18 % and 57 %; read by one language model). **5 of the 20 accept too much**: 1 measures the wrong thing and 4 leave something out. **2 of the 20 refuse too much.** Of the rest, 2 need the history and 11 fit. Each is listed in [`audit.md`](audit.md). Six of these findings were also shown in the simulator. Three of them:
   - "Clear the mugs and bowl far away from the sink" is measured from the *food in the sink*. Carry the food away, leave every dish, and the check says done.
   - "Place one drumstick on each plate on the dining counter" passes with a plate standing on the floor.
   - In the hot dog task, a sausage lying on the bun on the plate is refused, because the sausage must touch the plate itself.
@@ -30,31 +32,33 @@ The material is [RoboCasa365](https://arxiv.org/abs/2603.04356), a set of simula
 *"Not done", says the benchmark's check.*
 - **The warning.** The checks are not a perfect record of what a person wanted. The long run therefore reads every drawn check beside its instruction first, and reports tasks with a faulty check apart.
   Also, the paper says the authors wrote the code, from ideas a language model gave; it does not say that no model wrote any check, and one helper function carries the note "From ChatGPT". "Checks written by people" is what the authors claim, not something we could prove.
-- **A model may have seen these tasks**: they have been public since at least March 2026. The plan answers this with changed checks that are nowhere on the internet, and by asking the model beforehand to write each check from memory (`design.md`). For the ten tasks of step 3 the model did not know them.
+- **A model may have seen these tasks**: they have been public since at least March 2026. The plan answers this with changed checks that are nowhere on the internet, and by asking the model beforehand to write each check from memory (`design.md`). The model said it knew none of the ten tasks of step 3.
 
 Because it is usable, no other source was needed.
 
 ### Is the audit itself right?
 
-One language model read the 20 checks, and no person did. What was shown in the simulator does not depend on that reading. The rest does.
+One language model read the 20 checks, and no person did. The judge, another one, read them too: it agreed on 15 and mostly on a sixteenth (the fridge drawer), called three of the "leave something out" debatable ("on the dining counter" may only say *which* plates are meant) and one of the "stricter" wrong. Counted its way, 2 or 3 of 20 are faulty, not 7. So "one in three" is our reading, and a strict one. The long run therefore has every check read twice. What was shown in the simulator does not depend on that reading. The rest does.
 
 ## Step 2: the plan
 
 See [`design.md`](design.md). It was written before any counted run. In short:
 
 - **Part one, judging end states.** 80 tasks. No goal, a rule in plain words, a Python check, or EQL; each without questions and with up to three. The main question is whether EQL beats a Python check that gets the same questions and is read back in the same way. If the two are equal, asking is the finding and EQL has lost.
+- **A side part, finding checks that are already wrong**: shown an instruction and its published check, which way of writing a goal notices that they do not fit?
 - **Part two, planning.** 80 tasks. Steps written by a model, with and without a checking program, against goals in EQL or in the usual planning language (PDDL) with a planner.
 - **Part three, code contracts**, is a sketch.
-- **Cost** of parts one and two: about 330 million tokens read, 63 million written, about 34 hours. A smaller part one alone costs about 80 million read and 13 million written.
+- **Cost** of parts one and two: about 445 million tokens read, 63 million written, about 34 hours. A smaller part one alone costs about 115 million read and 13 million written.
 
 A fresh reader argued for each method in turn and found ten faults that had to be fixed. Its report is in [`reader_report.md`](reader_report.md), unedited; the plan was changed afterwards.
 
 ## Step 3: is there room?
 
-**Yes, where the order leaves something unsaid. No, where the published instruction spells everything out.**
+**With the published instructions: no. With wishes the order does not mention: yes for asking, but for the main question of the plan it is not shown yet.** The first version of this page said "there is clear room". The judge showed that this was too much.
 
-Ten of the twenty tasks were drawn by lot, one kitchen each, about 13 end states per task. A mid-size language model at medium effort got the order and the facts, in two ways: it judged each end state directly ("no goal"), or it wrote a
-Python check beforehand. Each was also tried with one plain sentence, "First say what you are unsure about." The last row is the best possible: a Python check written by a model that was shown the hidden check.
+Ten of the twenty tasks were used, one kitchen each, about 13 end states per task. **These ten were not drawn by lot.** They were picked from the twenty by hand, with no rule written down beforehand, and they hold 6 of the 7 tasks whose check we call faulty. So the errors below are those of these ten tasks, not of the benchmark.
+
+A mid-size language model at medium effort got the order and the facts, in two ways: it judged each end state directly ("no goal"), or it wrote a Python check beforehand. Each was also tried with one plain sentence, "First say what you are unsure about." The last row, "told the hidden check", is a Python check written by a model that was shown the hidden check. It tests whether our facts are enough to rebuild the check. **It is not a goal the others could reach**, because it knows what they were never told.
 
 *Error* is the mean of wrongly accepted and wrongly rejected end states; a coin gets 50 %. Every task counts alike. In brackets is the range that holds 95 % of the results when the ten tasks are drawn anew. *Mishaps* are end states the hidden check accepts although something lies on the floor or a dish is upside down; they are
 kept out of the error, since refusing them is no fault. *Faultless* is the share of tasks with no error at all.
@@ -73,10 +77,12 @@ Two end states are left out here, on which the check contradicts its own instruc
 | Python check, the instruction, with the plain sentence |   7% (1% to 16%) |   4% (1% to 8%) |  11% (0% to 26%) |   5% (0% to 12%) | 55% |
 | Python check, only the title |  23% (10% to 37%) |   8% (1% to 17%) |  38% (10% to 65%) |   5% (0% to 14%) | 20% |
 | Python check, only the title, with the plain sentence |  20% (7% to 34%) |   6% (1% to 12%) |  34% (8% to 61%) |   5% (0% to 14%) | 35% |
-| **best possible**: Python check, told the hidden check |   4% (0% to 11%) |   3% (0% to 10%) |   5% (0% to 15%) | 100% (100% to 100%) | 90% |
+| *not reachable*: Python check, told the hidden check |   4% (0% to 11%) |   3% (0% to 10%) |   5% (0% to 15%) | 100% (100% to 100%) | 90% |
 
-- **With the full instruction there is no clear room**: 5 % error against 4 % for the best possible. What is left is mostly numbers nobody was told, such as how far "next to" is. An experiment on the published instructions alone would show nothing.
-- **With only the title there is some room**, 14 % for the simplest method against 4 %, but most of it comes from two of the ten tasks. "Clear sink area" is a real misunderstanding: the model wanted the food out of the sink too.
+- **With the full instruction there is no clear room.** Judging without a written goal errs in 5 %. The 4 % of the last row are no lower limit: one of its checks gave no usable answer on the hot dog task, and another refused a finished freezer task. The hidden check itself would err in 0 %. Either way 5 points are too few to compare methods in.
+- **What is left has two sources.** Some are numbers nobody was told, such as how far "next to" is. Others are plain mistakes: Python checks that refuse a correctly finished cabinet task, and judging that refuses a jar standing upside down, which the check does not mind.
+- **With only the title there is some room**, 15 % errors without and 14 % with the plain sentence, but most of it comes from two of the ten tasks. "Clear sink area" is a real misunderstanding: the model wanted the food out of the sink too.
+- **Writing the goal in Python did not help here.** It was about as good as judging directly with the instruction (7 % against 5 %) and worse with only the title (23 % against 15 %).
 
 ### Made harder: the person wants something the order does not say
 
@@ -90,26 +96,52 @@ picks a kitchen from another house and asks "would this be right?", and the chan
 | no goal, only the title, 3 questions |  11% (5% to 17%) |   8% (2% to 14%) |  14% (7% to 22%) |  31% (6% to 61%) | 40% |
 | Python check, only the title |  26% (15% to 38%) |   5% (1% to 9%) |  47% (24% to 73%) |   4% (0% to 11%) | 10% |
 | Python check, only the title, 3 questions |  13% (5% to 21%) |   6% (1% to 11%) |  19% (7% to 32%) |  29% (4% to 57%) | 45% |
-| **best possible**: Python check, told the hidden check |   0% (0% to 0%) |   0% (0% to 0%) |   0% (0% to 0%) | 100% (100% to 100%) | 100% |
+| *not reachable*: Python check, told the hidden check |   0% (0% to 0%) |   0% (0% to 0%) |   0% (0% to 0%) | 100% (100% to 100%) | 100% |
 
-- **There is clear room.** The simplest method, no goal and the plain sentence, is wrong in 22 % of cases, the best possible in none.
-- **Three questions cut the error from 26 % to 11 % (no goal) and 13 % (Python check), but part of that is a fault of this trial.** The practice kitchens were made in the same ways as the scored ones, so an answer often gave a scored verdict away. Without those end states the errors are 22 % without questions and 13 % with them for no goal, 23 % and 15 % for Python (`overlap.py`).
-  The plan now keeps the two apart. This is a trial on ten tasks that were also used to build the program, not a result: it says the room can be reached, no more.
+- **These numbers flatter the questions.** The practice kitchens were made in the same ways as the scored ones, so an answer often gave a scored verdict away. The next table leaves out every scored end state made like one that was asked about (`overlap.py`, `reachable.py`).
+- **The 0 % is no yardstick.** The last row was shown a change that was drawn at random and told to nobody else. So we computed what anyone could reach *with the same three answers*: a program that knows the published check and the rules by which checks are changed, but not which change was drawn, and decides as well as the answers allow.
+
+| method, end states given away by an answer left out | error, all ten tasks | error, five tasks, without "one part does not matter" |
+| --- | --- | --- |
+| no goal | 23% | 20% |
+| no goal, with the plain sentence | 19% | 18% |
+| no goal, 3 questions | 16% | 10% |
+| Python check | 24% | 17% |
+| Python check, 3 questions | 19% | 10% |
+| the program that knows the rules, no questions | 8% | 5% |
+| the program that knows the rules, the same 3 answers | 2% | 0% |
+
+- **Asking is worth 5 to 7 points on all ten tasks**, less than the 15 and 13 points the first table suggests.
+- **The answers hold much more than the model takes from them**: 2 % would be possible, 16 % and 19 % were reached. In part this is because the program knows how such changes are made, which no method can know.
+- **For the plan's main result the room is not shown.** The plan leaves out "one part does not matter", because it often makes an odd person who is content with half of the order. On the five tasks without it, both methods with questions err in 10 %, and all of that comes from a single task, "Clear sink area". Two of the five allowed only one change, so there was nothing to find out.
+  Before anything is counted, the plan now requires a new check for room on its 20 tuning tasks, with EQL in it, and says what happens if it fails.
+- **Written goals did not beat judging directly**: a Python check with questions errs in 19 %, no goal with questions in 16 %.
 - **Questions have a price.** They taught the methods to accept mishaps, because the changed check lets them pass: 7 % without questions, 31 % with them (no goal).
-- **Where the room lies is a warning.** By kind of change, the error of the simplest method was 26 % where a part does not matter (five tasks), 35 % for another number (two tasks), and 7 % for the demand "nothing on the floor, no dish upside down" (three tasks), which a model expects anyway.
-  The first kind often makes an odd person, one who is content with half of the order. The plan therefore reports the kinds apart, leaves the first out of the main result, and adds a more lifelike kind that still needs its own check for room.
 - **EQL was not tried here.** Nothing on this page says how well it does.
 
 ### Does the model know these tasks by heart?
 
-We gave the model the ten class names and asked for the check from memory (`memory_check.py`). It said ten times that it did not remember, and none of its ten guesses had the right numbers and parts. It does know the benchmark's helper functions. So for this model the tasks are not spoiled; another model has to be asked again.
+We gave the model the ten class names and asked for the check from memory (`memory_check.py`). It said ten times that it did not remember, and none of its ten guesses had the right numbers and parts. It does know the benchmark's helper functions. One guess, for stacking the bowls, came close to the real check, which its name nearly gives away. So we see no sign that this model knows the tasks, but a model that says it does not remember is weak evidence; another model has to be asked again.
 
 ### What went wrong on the way
 
-- The first version of the best possible was wrong in 8 % of cases on the changed checks. The model had noticed that the hidden check contradicts the order, said so, and followed the order. The prompt now says that the hidden check is what the person wants. Only this row was run again; the old answers are in
+- The first version of the check that is told the hidden check was wrong in 8 % of cases on the changed checks. The model had noticed that the hidden check contradicts the order, said so, and followed the order. The prompt now says that the hidden check is what the person wants. Only this row was run again; the old answers are in
   `results/answers_superseded_*.jsonl.gz`.
 - The benchmark now and then draws other objects from the same seed. A saved end state is therefore only reopened in a kitchen whose start matches the record (`reopen` in `kitchen.py`). On all ten tasks the old checks then gave the same verdicts again.
 - The benchmark's own boxes around things are too large, which put a drumstick below its plate. Heights and gaps now come from the real shapes.
+
+### What the judge changed
+
+A fresh judge attacked steps 1 to 3. Its report is in [`judge_report.md`](judge_report.md), unedited. It found six faults that had to be repaired, and all six were right:
+
+1. *22 % against 0 % is no fair distance*: the page now compares with what the same three answers allow.
+2. *Twins*: "all steps" and "all steps, drawn again" are the same steps; both are now left out when one was asked about. The gain from questions fell to 7 and 5 points.
+3. *"There is clear room" was too much*: withdrawn, and the plan got a check that must be passed first.
+4. *The ten tasks were not drawn by lot*: true, withdrawn.
+5. *The 4 % are failures of the reference, not a limit*: said above.
+6. *Reading back was given to some planning methods only*: now all get it.
+
+Most of its smaller points were taken up too. The check for room was not run again.
 
 ## How end states are made
 
@@ -137,7 +169,7 @@ Tasks, instructions and checks: RoboCasa, MIT licence, © its authors, version 1
 | `room_check.py`, `questions.py`, `checks.py`, `language_model.py`, `prompts/` | the check for room |
 | `hidden_changes.py`, `change_checks.py` | change the hidden checks by lot |
 | `memory_check.py` | asks a model for the checks from memory |
-| `score.py`, `overlap.py` | compute every number of the check for room |
+| `score.py`, `overlap.py`, `reachable.py` | compute every number of the check for room |
 | `reader_report.md`, `judge_report.md` | what the fresh reader and the judge said, unedited |
 | `smallest_planner.py` | the smallest sound planner for EQL goals, see `design.md` |
 | `results/` | end states, answers, decisions and tables |
@@ -152,6 +184,7 @@ The simulator needs Python 3.11, and EQL 3.12 or newer, so there are two environ
     python build_states.py ClearSinkArea 1 results/states
     python draw_state.py results/states/ClearSinkArea_1.json "all steps" picture.png
     python change_checks.py ClearSinkArea results/states results/changed 1 results/practice results/changed_practice 2
+    python reachable.py decide ClearSinkArea results/states results/practice results/every_change
 
     # the other side
     python room_check.py results/states results/answers <client> <model> 2
@@ -159,6 +192,8 @@ The simulator needs Python 3.11, and EQL 3.12 or newer, so there are two environ
     python score.py results/decisions_published.json.gz results/room_published.json results/contested.json
     python score.py results/decisions_changed.json.gz results/room_changed.json
     python overlap.py results/decisions_changed.json.gz results/answers_changed.jsonl.gz results/changed results/changed_practice
+    python reachable.py score results/decisions_changed.json.gz results/answers_changed.jsonl.gz results/changed results/changed_practice results/every_change
+    python smallest_planner.py 5 3 2
     python -m pytest test
 
 `<client>` is the command-line client of the language model. At most three simulators fit into 15 GB of memory at once.

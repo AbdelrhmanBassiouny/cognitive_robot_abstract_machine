@@ -1,0 +1,104 @@
+[
+ {
+  "kind": "one part does not matter",
+  "words": "does not matter: cab_closed",
+  "scored": {
+   "nothing": false,
+   "all steps": true,
+   "all steps, drawn again": true,
+   "all but moving obj1": false,
+   "obj1 upside down": true,
+   "obj1 dropped on the floor": false,
+   "all but moving obj2": false,
+   "obj2 upside down": true,
+   "obj2 dropped on the floor": false,
+   "cab open by 3% instead of 0%": true,
+   "cab open by 40% instead of 0%": true,
+   "cab open by 80% instead of 0%": true,
+   "all steps, but distr_counter fell on the floor": true
+  },
+  "practice": {
+   "nothing": false,
+   "all steps": true,
+   "all steps, drawn again": true,
+   "all but moving obj1": false,
+   "obj1 upside down": true,
+   "obj1 dropped on the floor": false,
+   "all but moving obj2": false,
+   "obj2 upside down": true,
+   "obj2 dropped on the floor": false,
+   "cab open by 3% instead of 0%": true,
+   "cab open by 40% instead of 0%": true,
+   "cab open by 80% instead of 0%": true,
+   "all steps, but distr_counter fell on the floor": true
+  }
+ },
+ {
+  "kind": "one part does not matter",
+  "words": "does not matter: obj1_inside_cab",
+  "scored": {
+   "nothing": false,
+   "all steps": true,
+   "all steps, drawn again": true,
+   "all but moving obj1": true,
+   "obj1 upside down": true,
+   "obj1 dropped on the floor": true,
+   "all but moving obj2": false,
+   "obj2 upside down": true,
+   "obj2 dropped on the floor": false,
+   "cab open by 3% instead of 0%": false,
+   "cab open by 40% instead of 0%": false,
+   "cab open by 80% instead of 0%": false,
+   "all steps, but distr_counter fell on the floor": true
+  },
+  "practice": {
+   "nothing": false,
+   "all steps": true,
+   "all steps, drawn again": true,
+   "all but moving obj1": true,
+   "obj1 upside down": true,
+   "obj1 dropped on the floor": true,
+   "all but moving obj2": false,
+   "obj2 upside down": true,
+   "obj2 dropped on the floor": false,
+   "cab open by 3% instead of 0%": false,
+   "cab open by 40% instead of 0%": false,
+   "cab open by 80% instead of 0%": false,
+   "all steps, but distr_counter fell on the floor": true
+  }
+ },
+ {
+  "kind": "one part does not matter",
+  "words": "does not matter: obj2_inside_cab",
+  "scored": {
+   "nothing": false,
+   "all steps": true,
+   "all steps, drawn again": true,
+   "all but moving obj1": false,
+   "obj1 upside down": true,
+   "obj1 dropped on the floor": false,
+   "all but moving obj2": true,
+   "obj2 upside down": true,
+   "obj2 dropped on the floor": true,
+   "cab open by 3% instead of 0%": false,
+   "cab open by 40% instead of 0%": false,
+   "cab open by 80% instead of 0%": false,
+   "all steps, but distr_counter fell on the floor": true
+  },
+  "practice": {
+   "nothing": false,
+   "all steps": true,
+   "all steps, drawn again": true,
+   "all but moving obj1": false,
+   "obj1 upside down": true,
+   "obj1 dropped on the floor": false,
+   "all but moving obj2": true,
+   "obj2 upside down": true,
+   "obj2 dropped on the floor": true,
+   "cab open by 3% instead of 0%": false,
+   "cab open by 40% instead of 0%": false,
+   "cab open by 80% instead of 0%": false,
+   "all steps, but distr_counter fell on the floor": true
+  }
+ }
+]

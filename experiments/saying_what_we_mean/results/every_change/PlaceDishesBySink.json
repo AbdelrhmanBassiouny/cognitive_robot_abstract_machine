@@ -1,0 +1,30 @@
+[
+ {
+  "kind": "one thing more is wanted",
+  "words": "nothing may lie on the floor and no dish may be upside down",
+  "scored": {
+   "nothing": false,
+   "all steps": false,
+   "all steps, drawn again": true,
+   "all but moving dish0": false,
+   "dish0 upside down": false,
+   "dish0 dropped on the floor": false,
+   "all but moving dish1": false,
+   "dish1 upside down": false,
+   "dish1 dropped on the floor": false,
+   "on the counter, but further along": false
+  },
+  "practice": {
+   "nothing": false,
+   "all steps": true,
+   "all steps, drawn again": true,
+   "all but moving dish0": false,
+   "dish0 upside down": false,
+   "dish0 dropped on the floor": false,
+   "all but moving dish1": false,
+   "dish1 upside down": false,
+   "dish1 dropped on the floor": false,
+   "on the counter, but further along": false
+  }
+ }
+]

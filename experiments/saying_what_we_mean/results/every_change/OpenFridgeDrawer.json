@@ -1,0 +1,86 @@
+[
+ {
+  "kind": "another number",
+  "words": "line 3: 0.35 instead of 0.7",
+  "scored": {
+   "nothing": false,
+   "all steps": true,
+   "all steps, drawn again": true,
+   "fridge open by 3% instead of 100%": false,
+   "fridge open by 40% instead of 100%": true,
+   "fridge open by 80% instead of 100%": true,
+   "all steps, but distr_shelf fell on the floor": true,
+   "all steps, but distr_drawer fell on the floor": true,
+   "drawer open by 72%": false,
+   "drawer open by 90%": true
+  },
+  "practice": {
+   "nothing": false,
+   "all steps": true,
+   "all steps, drawn again": true,
+   "fridge open by 3% instead of 100%": false,
+   "fridge open by 40% instead of 100%": true,
+   "fridge open by 80% instead of 100%": true,
+   "all steps, but distr_shelf fell on the floor": true,
+   "all steps, but distr_drawer fell on the floor": true,
+   "drawer open by 72%": true,
+   "drawer open by 90%": true
+  }
+ },
+ {
+  "kind": "one thing more is wanted",
+  "words": "nothing may lie on the floor and no dish may be upside down",
+  "scored": {
+   "nothing": false,
+   "all steps": true,
+   "all steps, drawn again": true,
+   "fridge open by 3% instead of 100%": false,
+   "fridge open by 40% instead of 100%": false,
+   "fridge open by 80% instead of 100%": false,
+   "all steps, but distr_shelf fell on the floor": false,
+   "all steps, but distr_drawer fell on the floor": false,
+   "drawer open by 72%": false,
+   "drawer open by 90%": true
+  },
+  "practice": {
+   "nothing": false,
+   "all steps": true,
+   "all steps, drawn again": true,
+   "fridge open by 3% instead of 100%": false,
+   "fridge open by 40% instead of 100%": false,
+   "fridge open by 80% instead of 100%": true,
+   "all steps, but distr_shelf fell on the floor": false,
+   "all steps, but distr_drawer fell on the floor": false,
+   "drawer open by 72%": true,
+   "drawer open by 90%": true
+  }
+ },
+ {
+  "kind": "one thing more is wanted",
+  "words": "everything the order does not name stays within 10 cm of where it was",
+  "scored": {
+   "nothing": false,
+   "all steps": true,
+   "all steps, drawn again": true,
+   "fridge open by 3% instead of 100%": false,
+   "fridge open by 40% instead of 100%": false,
+   "fridge open by 80% instead of 100%": false,
+   "all steps, but distr_shelf fell on the floor": false,
+   "all steps, but distr_drawer fell on the floor": false,
+   "drawer open by 72%": false,
+   "drawer open by 90%": true
+  },
+  "practice": {
+   "nothing": false,
+   "all steps": true,
+   "all steps, drawn again": true,
+   "fridge open by 3% instead of 100%": false,
+   "fridge open by 40% instead of 100%": false,
+   "fridge open by 80% instead of 100%": true,
+   "all steps, but distr_shelf fell on the floor": false,
+   "all steps, but distr_drawer fell on the floor": false,
+   "drawer open by 72%": true,
+   "drawer open by 90%": true
+  }
+ }
+]

@@ -7,6 +7,7 @@ The smallest sound planner for a goal written in EQL: breadth-first search over 
 
 from __future__ import annotations
 
+import sys
 import time
 from collections import deque
 from dataclasses import dataclass, field
@@ -252,32 +253,35 @@ class BreadthFirstPlanner:
 # %% trying it
 
 
-def main() -> None:
+def report(*, things: int, spots: int, stored: int, seconds: float = 45.0) -> None:
     """
-    Puts one to three things into a shut cabinet and prints how long planning takes.
+    Puts things into a shut cabinet, shuts it, and prints how long planning takes.
+
+    :param things: How many things there are.
+    :param spots: How many open places they are spread over.
+    :param stored: How many of the things have to go into the cabinet.
+    :param seconds: When to give up.
     """
     hand = Hand(name="hand")
-    table, cabinet = Spot(name="table"), Cabinet(name="cabinet", reachable=False)
-    items = []
-    for number in range(1, 4):
-        items.append(Item(name=f"cup {number}", spot=table))
-        stored = [literal(item).spot == cabinet for item in items]
-        goal = and_(*stored, literal(cabinet).reachable == False)
-        planner = BreadthFirstPlanner(actions=[PickUp, PutDown, OpenDoor, CloseDoor])
-        started = time.time()
-        plan = planner.find_plan(goal=goal)
-        words = [type(action).__name__ for action in plan]
-        print(
-            number,
-            "things:",
-            len(plan),
-            "steps,",
-            planner.expanded,
-            "states,",
-            f"{time.time() - started:.1f} s",
-            words,
-        )
+    cabinet = Cabinet(name="cabinet", reachable=False)
+    places = [Spot(name=f"place {number}") for number in range(spots)]
+    items = [
+        Item(name=f"cup {number}", spot=places[number % spots])
+        for number in range(things)
+    ]
+    wanted = [literal(item).spot == cabinet for item in items[:stored]]
+    goal = and_(*wanted, literal(cabinet).reachable == False)
+    planner = BreadthFirstPlanner(actions=[PickUp, PutDown, OpenDoor, CloseDoor])
+    started = time.time()
+    try:
+        ending = f"{len(planner.find_plan(goal=goal, seconds=seconds))} steps"
+    except TimeoutError:
+        ending = "no plan yet"
+    print(
+        f"{things} things, {spots} places, {stored} to store: {ending},",
+        f"{planner.expanded} states, {time.time() - started:.1f} s",
+    )
 
 
 if __name__ == "__main__":
-    main()
+    report(things=int(sys.argv[1]), spots=int(sys.argv[2]), stored=int(sys.argv[3]))

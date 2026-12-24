@@ -95,26 +95,36 @@ class SecondLook:
         return type("Changed", (original,), methods)
 
 
-def draw_change(*, look: SecondLook, seed: int, least: int = 2) -> HiddenChange:
+def fitting_changes(*, look: SecondLook, least: int = 2) -> list[HiddenChange]:
     """
     :param look: The task's end states.
-    :param seed: The lot.
-    :param least: How many verdicts it has to turn.
-    :return: A change that turns that many verdicts and leaves both verdicts possible;
-        first its kind is drawn, then the change.
+    :param least: How many verdicts a change has to turn.
+    :return: The changes that turn that many and leave both verdicts possible.
     """
     accepted = [state.accepted for state in look.states.end_states]
     changes = [unchanged(look.states.check), *every_change(look.states.check)]
     again, *others = look.decide(changes)
     print("verdicts that did not repeat:", sum(a != b for a, b in zip(again, accepted)))
-    fitting: dict[ChangeKind, list[HiddenChange]] = {}
+    fitting = []
     for change, verdicts in zip(changes[1:], others, strict=True):
         turned = sum(a != b for a, b in zip(verdicts, again))
         if turned >= least and len(set(verdicts)) == 2:
-            fitting.setdefault(change.kind, []).append(change)
+            fitting.append(change)
             print("  fits:", change.kind, "|", change.words, "| turns", turned)
+    return fitting
+
+
+def draw_change(*, look: SecondLook, seed: int) -> HiddenChange:
+    """
+    :param look: The task's end states.
+    :param seed: The lot.
+    :return: One of the fitting changes; first its kind is drawn, then the change.
+    """
+    by_kind: dict[ChangeKind, list[HiddenChange]] = {}
+    for change in fitting_changes(look=look):
+        by_kind.setdefault(change.kind, []).append(change)
     dice = random.Random(f"{seed} {look.states.task}")
-    return dice.choice(fitting[dice.choice(sorted(fitting))])
+    return dice.choice(by_kind[dice.choice(sorted(by_kind))])
 
 
 if __name__ == "__main__":

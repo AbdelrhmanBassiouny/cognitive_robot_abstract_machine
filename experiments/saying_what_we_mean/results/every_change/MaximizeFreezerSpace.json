@@ -1,0 +1,104 @@
+[
+ {
+  "kind": "one part does not matter",
+  "words": "does not matter: item1_on_target_rack",
+  "scored": {
+   "nothing": false,
+   "all steps": true,
+   "all steps, drawn again": true,
+   "all but moving item1": true,
+   "item1 upside down": true,
+   "item1 dropped on the floor": true,
+   "all but moving item2": false,
+   "item2 upside down": true,
+   "item2 dropped on the floor": false,
+   "fridge open by 3% instead of 0%": false,
+   "fridge open by 40% instead of 0%": false,
+   "fridge open by 80% instead of 0%": false,
+   "all steps, but item3 fell on the floor": false
+  },
+  "practice": {
+   "nothing": false,
+   "all steps": true,
+   "all steps, drawn again": true,
+   "all but moving item1": true,
+   "item1 upside down": true,
+   "item1 dropped on the floor": true,
+   "all but moving item2": false,
+   "item2 upside down": true,
+   "item2 dropped on the floor": false,
+   "fridge open by 3% instead of 0%": false,
+   "fridge open by 40% instead of 0%": false,
+   "fridge open by 80% instead of 0%": false,
+   "all steps, but item3 fell on the floor": false
+  }
+ },
+ {
+  "kind": "one part does not matter",
+  "words": "does not matter: item2_on_target_rack",
+  "scored": {
+   "nothing": false,
+   "all steps": true,
+   "all steps, drawn again": true,
+   "all but moving item1": false,
+   "item1 upside down": true,
+   "item1 dropped on the floor": false,
+   "all but moving item2": true,
+   "item2 upside down": true,
+   "item2 dropped on the floor": true,
+   "fridge open by 3% instead of 0%": false,
+   "fridge open by 40% instead of 0%": false,
+   "fridge open by 80% instead of 0%": false,
+   "all steps, but item3 fell on the floor": false
+  },
+  "practice": {
+   "nothing": false,
+   "all steps": true,
+   "all steps, drawn again": true,
+   "all but moving item1": false,
+   "item1 upside down": true,
+   "item1 dropped on the floor": false,
+   "all but moving item2": true,
+   "item2 upside down": true,
+   "item2 dropped on the floor": true,
+   "fridge open by 3% instead of 0%": false,
+   "fridge open by 40% instead of 0%": false,
+   "fridge open by 80% instead of 0%": false,
+   "all steps, but item3 fell on the floor": false
+  }
+ },
+ {
+  "kind": "one part does not matter",
+  "words": "does not matter: freezer_closed",
+  "scored": {
+   "nothing": false,
+   "all steps": true,
+   "all steps, drawn again": true,
+   "all but moving item1": false,
+   "item1 upside down": true,
+   "item1 dropped on the floor": false,
+   "all but moving item2": false,
+   "item2 upside down": true,
+   "item2 dropped on the floor": false,
+   "fridge open by 3% instead of 0%": true,
+   "fridge open by 40% instead of 0%": true,
+   "fridge open by 80% instead of 0%": true,
+   "all steps, but item3 fell on the floor": false
+  },
+  "practice": {
+   "nothing": false,
+   "all steps": true,
+   "all steps, drawn again": true,
+   "all but moving item1": false,
+   "item1 upside down": true,
+   "item1 dropped on the floor": false,
+   "all but moving item2": false,
+   "item2 upside down": true,
+   "item2 dropped on the floor": false,
+   "fridge open by 3% instead of 0%": true,
+   "fridge open by 40% instead of 0%": true,
+   "fridge open by 80% instead of 0%": true,
+   "all steps, but item3 fell on the floor": false
+  }
+ }
+]

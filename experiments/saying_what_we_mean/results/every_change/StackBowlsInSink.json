@@ -1,0 +1,29 @@
+[
+ {
+  "kind": "one thing more is wanted",
+  "words": "nothing may lie on the floor and no dish may be upside down",
+  "scored": {
+   "nothing": false,
+   "all steps": true,
+   "all steps, drawn again": true,
+   "all but moving receptacle1": false,
+   "receptacle1 upside down": false,
+   "receptacle1 dropped on the floor": false,
+   "all but moving receptacle2": false,
+   "receptacle2 upside down": false,
+   "receptacle2 dropped on the floor": false
+  },
+  "practice": {
+   "nothing": false,
+   "all steps": true,
+   "all steps, drawn again": true,
+   "all but moving receptacle1": false,
+   "receptacle1 upside down": false,
+   "receptacle1 dropped on the floor": false,
+   "all but moving receptacle2": false,
+   "receptacle2 upside down": false,
+   "receptacle2 dropped on the floor": false,
+   "receptacle2 beside receptacle1": false
+  }
+ }
+]
