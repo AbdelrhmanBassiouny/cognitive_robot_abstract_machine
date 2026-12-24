@@ -77,13 +77,27 @@ class FilmedFailure:
     The plans to film.
     """
 
+    @staticmethod
+    def build_name(*, seed: int, is_exam: bool, number: int) -> str:
+        """
+        :param seed: The seed of the workshop.
+        :param is_exam: Whether the failure belongs to the exam.
+        :param number: The number of the failure.
+        :return: The name of its file without the ending.
+        """
+        kind = "exam" if is_exam else "stream"
+        return f"workshop_{seed}_{kind}_{number:03d}"
+
     @property
     def name(self) -> str:
         """
         The name of its file without the ending.
         """
-        kind = "exam" if self.stored.is_exam else "stream"
-        return f"workshop_{self.seed}_{kind}_{self.stored.failure.number:03d}"
+        return self.build_name(
+            seed=self.seed,
+            is_exam=self.stored.is_exam,
+            number=self.stored.failure.number,
+        )
 
     def find_circumstances(self) -> WorkshopCase:
         """
@@ -153,7 +167,8 @@ def find_carried_out(*, logs: Path, worlds: Path) -> list[FilmedFailure]:
     """
     :param logs: The folder of the logs.
     :param worlds: The folder of the simulated workshops.
-    :return: Every failure with the plans that some solution chose for it.
+    :return: Every failure with the plans that some solution carried out for it; after a
+        call for a person that is none.
     """
     wanted: dict[tuple[int, bool, int], set[Plan]] = {}
     for path in sorted(logs.glob("*.jsonl")):
@@ -162,10 +177,9 @@ def find_carried_out(*, logs: Path, worlds: Path) -> list[FilmedFailure]:
             entry = json.loads(line)
             if entry["entry"] not in (Entry.DECISION, Entry.EXAM):
                 continue
-            if Plan[entry["plan"]] is Plan.CALL_A_PERSON:
-                continue
             key = (seed, entry["entry"] == Entry.EXAM, entry["number"])
-            wanted.setdefault(key, set()).add(Plan[entry["plan"]])
+            carried_out = {Plan[entry["plan"]]} - {Plan.CALL_A_PERSON}
+            wanted.setdefault(key, set()).update(carried_out)
     return [
         FilmedFailure(
             seed=seed,

@@ -6,17 +6,21 @@ says.
 from __future__ import annotations
 
 import json
+import shutil
+from hashlib import sha256
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from cases import Task
-from exceptions import RedrawnEndingDiffersError
+from exceptions import CannotRunError, RedrawnEndingDiffersError
 from failures import Colour, Ending, Failure, ObjectKind, Outcome, Plan
 from films import FilmedFailure
 from language_model import LanguageModel, Usage
-from long_run import Entry, LongRun, SolutionName
+from long_run import Entry, LongRun, RunLog, SolutionName
+from run_folders import RunFolder, SavedFile
 from room import (
     CheckForRoom,
     Comparison,
@@ -242,6 +246,99 @@ def test_film_that_ends_differently_is_refused(filmed_failure: FilmedFailure):
         replace(filmed_failure, stored=stored).film()
 
 
+# %% the folder of a run
+
+
+@pytest.fixture
+def run_folder(filmed_failure: FilmedFailure, tmp_path: Path) -> RunFolder:
+    """
+    :return: A run that took one decision in the stream and called a person in the last
+        exam about the same failure.
+    """
+    stored, (plan,) = filmed_failure.stored, filmed_failure.plans
+    logs, films = tmp_path / "logs", tmp_path / "films"
+    films.mkdir()
+    (logs / "questions").mkdir(parents=True)
+    filmed_failure.store(folder=films)
+    log = RunLog(path=logs / "notes_5_1.jsonl")
+    log.write_start()
+    log.write(
+        entry=Entry.DECISION,
+        number=stored.failure.number,
+        plan=plan.name,
+        because="a note",
+        outcome=stored.outcomes[plan].name,
+        raw_replies=["a reply"],
+        usage={"dollars": 0.25},
+    )
+    log.write(entry=Entry.MEMORY, after=5, learned={"usage": {"dollars": 0.5}})
+    question = {"instructions": "decide", "question": "what now", "reply": "a reply"}
+    (logs / "questions" / log.path.name).write_text(json.dumps(question) + "\n")
+    exam = replace(filmed_failure, stored=replace(stored, is_exam=True), plans=[])
+    for ending in ("json", "npz"):
+        shutil.copy(
+            films / f"{filmed_failure.name}.{ending}", films / f"{exam.name}.{ending}"
+        )
+    log.write(
+        entry=Entry.EXAM,
+        number=stored.failure.number,
+        after=300,
+        plan=Plan.CALL_A_PERSON.name,
+        because="unclear",
+        outcome=Outcome.CALLED.name,
+        raw_replies=["a reply"],
+        usage={"dollars": 0.25},
+    )
+    return RunFolder(log=log.path, films=films, runs=tmp_path / "runs")
+
+
+def test_run_folder_lists_every_file_with_its_hash(run_folder: RunFolder):
+    run_folder.write()
+    content = json.loads((run_folder.folder / "run.json").read_text())
+    assert content["files"].keys() == set(SavedFile)
+    for file in content["files"].values():
+        saved = (run_folder.folder / file["path"]).read_bytes()
+        assert sha256(saved).hexdigest() == file["sha256"]
+    assert {path.name for path in run_folder.folder.iterdir()} == {
+        "run.json",
+        *(file.file_name for file in SavedFile),
+    }
+
+
+def test_run_folder_counts_deciding_and_learning_as_cost(run_folder: RunFolder):
+    run_folder.write()
+    content = json.loads((run_folder.folder / "run.json").read_text())
+    assert (content["solution"], content["case"], content["seed"]) == (
+        SolutionName.NOTES,
+        "workshop_5",
+        1,
+    )
+    assert content["cost"] == 1.0
+    assert content["outcome"] == {"points_after_300": 100 * Outcome.CALLED.value}
+
+
+def test_states_hold_the_first_try_and_only_the_plans_carried_out(
+    run_folder: RunFolder, filmed_failure: FilmedFailure
+):
+    run_folder.write()
+    (plan,) = filmed_failure.plans
+    exam = replace(filmed_failure.stored, is_exam=True)
+    exam_name = replace(filmed_failure, stored=exam).name
+    with (
+        np.load(run_folder.folder / SavedFile.STATES.file_name) as states,
+        np.load(run_folder.films / f"{filmed_failure.name}.npz") as film,
+    ):
+        assert set(states) == {
+            f"{filmed_failure.name}/first_try",
+            f"{filmed_failure.name}/{plan.name}",
+            f"{exam_name}/first_try",
+        }
+        assert np.array_equal(
+            states[f"{filmed_failure.name}/{plan.name}"][-1],
+            np.round(film[plan.name][-1], 4),
+        )
+
+
 # %% what a solution sees
 
 
@@ -455,6 +552,27 @@ def test_best_possible_finds_the_plan_that_works(share_learned: float):
         failures.append((1, stored))
     learner = InformedLearner(failures=failures, share_learned=share_learned)
     assert learner.choose() == [Plan.SQUEEZE] * 40
+
+
+def test_best_possible_is_stored_like_a_run(tmp_path: Path):
+    failures = [
+        (1, make_failure(number=203, is_exam=True)),
+        (1, make_failure(number=3)),
+    ]
+    check = CheckForRoom(failures=failures, logs=tmp_path)
+    check.store_best_possible(chosen=[Plan.SQUEEZE, Plan.SLOW], seeds=[1], repeat=1)
+    (found,) = check.read_logs()
+    assert (found.name, found.after) == (SolutionName.BEST_POSSIBLE, 300)
+    assert found.points == {
+        ExamQuestion(seed=1, number=203): failures[0][1].outcomes[Plan.SQUEEZE].value
+    }
+
+
+def test_best_possible_cannot_be_run():
+    with pytest.raises(CannotRunError):
+        SolutionName.BEST_POSSIBLE.build(
+            language_model=ScriptedModel(replies=[]), seed=0, workshop=Workshop(seed=1)
+        )
 
 
 def test_differences_are_taken_failure_by_failure():

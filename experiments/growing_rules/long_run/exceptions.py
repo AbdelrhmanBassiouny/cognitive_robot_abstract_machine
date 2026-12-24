@@ -45,3 +45,21 @@ class RedrawnEndingDiffersError(DataclassException):
 
     def suggest_correction(self) -> str:
         return "use the versions of the code and of the simulator that made the world"
+
+
+@dataclass(kw_only=True)
+class CannotRunError(DataclassException):
+    """
+    Raised when a solution is to run that is only worked out from a finished world.
+    """
+
+    solution_name: str
+    """
+    The solution.
+    """
+
+    def error_message(self) -> str:
+        return f"{self.solution_name} takes no decisions in a run"
+
+    def suggest_correction(self) -> str:
+        return "store it with room.py --store-best-possible"

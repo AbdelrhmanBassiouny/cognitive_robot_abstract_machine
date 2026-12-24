@@ -1,0 +1,70 @@
+experiment: growing-rules-check-for-room
+problem:
+  id: failures-that-change
+  text: >-
+    A robot arm meets 300 failures one after another, and causes and materials change meanwhile. The long run
+    is to compare kinds of memory. That is only worth its price if plain notes leave room below the best possible, if
+    knowing the facts would fill part of it, and if there is anything to remember at all.
+  who: Everybody who has to choose the memory of a robot that works for a long time.
+sources:
+  - "ExpeL, https://arxiv.org/abs/2308.10144: rules a language model writes from its own experience."
+  - "AutoManual, https://arxiv.org/abs/2405.16247: a manual of rules that a language model writes and keeps."
+  - "The workshop, the solutions and the reasons for every choice: ../long_run/README.md."
+  - >-
+    PILOT, DONE BEFORE THIS PLAN AND NOT COUNTED. The three requirements below were committed on 24 December 2026 at 17:49 UTC
+    (commit 60c12e1a98), before any run of the final world, and are unchanged. Then, before this plan file existed,
+    workshop 1 was run with all solutions and workshop 2 with all but the notes; the notes got to failure 104 of
+    workshop 2. In workshop 1 after 300 failures: notes 25.0, told the facts 36.0, learned trees 14.8, no memory -5.8.
+    With workshops 1 and 2 as material the best possible was 20.0 points above the notes in workshop 1. So whoever
+    wrote this plan expected all three requirements to be met. The counted workshops, 3 and 4, are new to
+    every solution, and nothing in the prompts, the solutions or the world was changed after the pilot. The number of
+    the repeat is 1 instead of 0, which only changes the lots of the learned trees.
+hypotheses:
+  - id: room
+    text: Notes stay at least 10 points per 100 failures below the best possible after 300 failures.
+    refuted_if: The lead of the best possible over the notes, both workshops together, is below 10.0.
+  - id: room-for-memory
+    text: Notes stay at least 5 points per 100 failures below the same model that is told the true facts.
+    refuted_if: The lead of the model that is told the facts over the notes, both workshops together, is below 5.0.
+  - id: something-to-remember
+    text: Notes are better than no memory.
+    refuted_if: The 95 percent range of the lead of the notes over no memory, redrawn over the failures, does not lie wholly above 0.
+solutions:
+  - id: notes
+    text: A language model with own notes of at most 12000 characters, rewritten after every five failures.
+    uses_language_model: true
+  - id: without_memory
+    text: The same language model that sees only the failure before it. It takes only the last exam.
+    uses_language_model: true
+  - id: facts_given
+    text: >-
+      A control and no rival. The same language model without memory, told the true facts about the last period and what
+      each measurement points to. It takes only the last exam.
+    uses_language_model: true
+  - id: learned_trees
+    text: 200 randomised decision trees that guess from all own tries what each plan counts.
+    uses_language_model: false
+  - id: best_possible
+    text: >-
+      No rival but the ceiling. Randomised trees that get the measurements, the true facts and the results of all plans
+      on all other failures of workshops 1 to 4, and choose for failures they have not seen (ten parts). It is an estimate; the
+      true best could be higher.
+    uses_language_model: false
+main_measure:
+  id: points_after_300
+  text: >-
+    Points per 100 failures in the exam after 300: 100 fresh failures of the third period per workshop, one plan each,
+    nothing learned meanwhile. Solved 1, a person called 0, tried in vain -0.25, broken or spilled -1.
+runs:
+  - {solutions: [notes, without_memory, facts_given, learned_trees, best_possible], cases: [workshop_3, workshop_4], seeds: [1]}
+smallest_effect: >-
+  The check decides by the three requirements and not by a test of significance. In the pilot the difference between two
+  language-model solutions at one failure had a standard deviation of 0.44 to 0.66 points. With 200 failures a
+  lead of about 9 to 13 points per 100 failures would be found in 80 percent of repetitions, for these two workshops only. So
+  a lead near the required 5 is not proven by this check.
+stopping_rule: >-
+  Every planned run is carried out once, and nothing is judged before the last one is finished. An interrupted run goes on from its last
+  finished block. If a requirement is not met, the workshop is made harder and a new plan with new workshops is written.
+  The long run is not started after this check; the user decides.
+cost_limit: {amount: 60, unit: US dollars at list prices}
+results_command: [python, count.py]

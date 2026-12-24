@@ -6,6 +6,7 @@ import json
 import subprocess
 import tempfile
 import time
+from threading import Lock
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
@@ -62,6 +63,24 @@ class LanguageModel:
     usage: Usage = field(default_factory=Usage)
     """What all questions of this process together have cost."""
 
+    transcript: Path | None = None
+    """The file that gets every question with its reply, one per line."""
+
+    lock: Lock = field(default_factory=Lock, repr=False)
+    """Held while a line is written, since questions are asked at the same time."""
+
+    def keep_question(self, *, instructions: str, question: str, reply: str) -> None:
+        """
+        Add a question to the :attr:`transcript`.
+
+        :param instructions: The instructions that came with it.
+        :param question: The question.
+        :param reply: What the language model said.
+        """
+        line = {"instructions": instructions, "question": question, "reply": reply}
+        with self.lock, self.transcript.open("a") as file:
+            file.write(json.dumps(line) + "\n")
+
     def ask(self, *, instructions: str, question: str, usage: Usage) -> str:
         """
         :param instructions: What stays the same between questions.
@@ -103,6 +122,10 @@ class LanguageModel:
             total.output_tokens += answer["usage"]["output_tokens"]
             total.dollars += answer["total_cost_usd"]
             total.seconds += answer["duration_ms"] / 1000
+        if self.transcript is not None:
+            self.keep_question(
+                instructions=instructions, question=question, reply=answer["result"]
+            )
         return answer["result"]
 
 

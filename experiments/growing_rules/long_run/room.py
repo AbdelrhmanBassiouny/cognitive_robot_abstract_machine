@@ -18,7 +18,7 @@ from sklearn.ensemble import ExtraTreesRegressor
 
 from actions import Repair
 from failures import Ending, Failure, ObjectKind, Outcome, Plan
-from long_run import Entry, SolutionName
+from long_run import Entry, RunLog, SolutionName
 from stored_workshop import StoredFailure, StoredWorkshop
 from workshop import Strength, Workshop
 
@@ -295,6 +295,35 @@ class CheckForRoom:
             },
         )
 
+    def store_best_possible(
+        self, *, chosen: list[Plan], seeds: list[int], repeat: int
+    ) -> None:
+        """
+        Write the last exam of the best possible as the logs of runs.
+
+        :param chosen: The plans of the best possible.
+        :param seeds: The workshops that get a log.
+        :param repeat: The number of the repeat in the names of the logs.
+        """
+        for wanted in seeds:
+            log = RunLog(
+                path=self.logs / f"{SolutionName.BEST_POSSIBLE}_{wanted}_{repeat}.jsonl"
+            )
+            log.write_start()
+            for (seed, stored), plan in zip(self.failures, chosen):
+                if seed != wanted or not stored.is_exam or stored.failure.number < 200:
+                    continue
+                log.write(
+                    entry=Entry.EXAM,
+                    number=stored.failure.number,
+                    after=300,
+                    plan=plan.name,
+                    because="promises most to a learner that knows the true facts and "
+                    "the results of all plans on all other failures",
+                    outcome=stored.outcomes[plan].name,
+                    memory_after=300,
+                )
+
     def read_logs(self) -> list[ExamPoints]:
         """
         :return: The points of every solution in every exam.
@@ -329,6 +358,8 @@ if __name__ == "__main__":
     parser.add_argument("--seeds", type=int, nargs="+", required=True)
     parser.add_argument("--practice-seeds", type=int, nargs="*", default=[])
     parser.add_argument("--logs", type=Path, required=True)
+    parser.add_argument("--store-best-possible", action="store_true")
+    parser.add_argument("--repeat", type=int, default=1)
     arguments = parser.parse_args()
     check = CheckForRoom(
         failures=[
@@ -338,6 +369,13 @@ if __name__ == "__main__":
         ],
         logs=arguments.logs,
     )
+    if arguments.store_best_possible:
+        check.store_best_possible(
+            chosen=InformedLearner(failures=check.failures).choose(),
+            seeds=arguments.seeds,
+            repeat=arguments.repeat,
+        )
+        raise SystemExit
     for share in (0.25, 0.5, 0.75):
         fewer = InformedLearner(failures=check.failures, share_learned=share).choose()
         points = check.find_ceiling(after=300, chosen=fewer, seeds=arguments.seeds)

@@ -2,7 +2,7 @@
 
 Which kind of memory still helps a robot after 300 failures, and does not break what it knew after 30?
 
-**State.** This is the design and the check for room. The long run itself has not been started. Solutions 1, 2 and 9
+**State.** This is the design and the check for room, of which only the pilot has run. The long run itself has not been started. Solutions 1, 2 and 9
 are written; 3 to 8, the second robot, the test of the reasons and the videos are designed here but not written.
 
 A fresh reader argued for every rival and approved each version on conditions
@@ -128,11 +128,12 @@ by hand: one case that both solved, one that neither solved, one that only one s
 workshops, named `workshop_<seed>_exam_<number>`. Favoured: the EQL rules (6). Rival: the better of notes and
 Python program. Seed of the lot: 3002. For the check for room the same rule is used with the notes and the model without memory.
 
-## The check for room: written before it was run
+## The check for room
 
-Notes (2) and the learned trees (9) go through all 300 failures of workshops 1 and 2. The model without memory (1) and the one that
-is told the facts only take the last exam (`--only-last-exam`), since they learn nothing. The best possible is worked out from both
-workshops and two practice workshops; it is also worked out from fewer failures, to see whether it still rises.
+**Counted.** The plan, the counting program and later the runs are in [../check_for_room](../check_for_room). All five
+(notes, no memory, told the facts, learned trees, best possible) take workshops 3 and 4. The model without memory and the one that is
+told the facts only take the last exam (`--only-last-exam`), since they learn nothing. The best possible is worked out from workshops
+1 to 4.
 
 All numbers are points per 100 failures in the exam after 300, both workshops together, 200 failures. The 95 percent
 ranges redraw the failures and not the workshops: two workshops say nothing about others.
@@ -144,3 +145,9 @@ ranges redraw the failures and not the workshops: two workshops say nothing abou
 | Is there anything to remember? | notes better than no memory, with the whole range above 0 |
 
 If one fails, the workshop is changed and the check repeated with new seeds. The notes prompt is not changed after this check.
+
+**Pilot, not counted.** These three requirements were committed before any run of the final world, for workshops 1 and 2.
+The runs then began before there was a plan file that somebody else had checked, and without every prompt being saved. They were
+broken off when the notes were at failure 104 of workshop 2. In workshop 1 the notes reached 25.0 points, the model that is told
+the facts 36.0, the learned trees 14.8, no memory -5.8; the best possible was 20.0 above the notes. So whoever wrote the
+plan expected the three answers to be yes. Nothing in prompts, solutions or world was changed afterwards.

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -17,6 +18,7 @@ from pathlib import Path
 
 from typing_extensions import Any
 
+from exceptions import CannotRunError
 from failures import Outcome, Plan
 from language_model import LanguageModel
 from solutions import (
@@ -87,6 +89,12 @@ class SolutionName(StrEnum):
     A control that is told the true facts of the last period.
     """
 
+    BEST_POSSIBLE = "best_possible"
+    """
+    What knows every fact and the results of all plans on all other failures; worked out
+    by ``room.py`` and not run.
+    """
+
     def build(
         self, *, language_model: LanguageModel, seed: int, workshop: Workshop
     ) -> Solution:
@@ -108,6 +116,57 @@ class SolutionName(StrEnum):
                     language_model=language_model,
                     facts=WorkshopFacts(period=workshop.periods[-1]).text,
                 )
+            case SolutionName.BEST_POSSIBLE:
+                raise CannotRunError(solution_name=self)
+
+
+# %% the log
+
+
+@dataclass(kw_only=True)
+class RunLog:
+    """
+    The file one run of one solution in one workshop writes.
+    """
+
+    path: Path
+    """
+    The file; it gets one line per decision and per block.
+    """
+
+    def write(self, *, entry: Entry, **content: Any) -> None:
+        """
+        :param entry: What the line is about.
+        :param content: What it says.
+        """
+        with self.path.open("a") as file:
+            when = datetime.now(UTC).isoformat(timespec="seconds")
+            line = {"entry": entry.value, "when": when, **content}
+            file.write(json.dumps(line) + "\n")
+
+    def write_start(self) -> None:
+        """
+        Store the commit, the versions of the programs and the hashes of the code and
+        the prompts.
+        """
+        here = Path(__file__).parent
+        self.write(
+            entry=Entry.START,
+            code_commit=subprocess.run(
+                ["git", "rev-parse", "HEAD"],
+                cwd=here,
+                capture_output=True,
+                text=True,
+                check=True,
+            ).stdout.strip(),
+            versions={
+                name: version(name) for name in ("mujoco", "numpy", "scikit-learn")
+            },
+            hashes={
+                path.relative_to(here).as_posix(): sha256(path.read_bytes()).hexdigest()
+                for path in sorted([*here.glob("*.py"), *here.glob("prompts/*.md")])
+            },
+        )
 
 
 # %% running
@@ -164,37 +223,18 @@ class LongRun:
     All failures that are over.
     """
 
-    def write(self, *, entry: Entry, **content: Any) -> None:
+    @property
+    def run_log(self) -> RunLog:
         """
-        :param entry: What the line is about.
-        :param content: What it says.
+        What writes the :attr:`log`.
         """
-        with self.log.open("a") as file:
-            when = datetime.now(UTC).isoformat(timespec="seconds")
-            line = {"entry": entry.value, "when": when, **content}
-            file.write(json.dumps(line) + "\n")
-
-    def write_start(self) -> None:
-        """
-        Store the versions of the programs and the hashes of the code and the prompts.
-        """
-        here = Path(__file__).parent
-        self.write(
-            entry=Entry.START,
-            versions={
-                name: version(name) for name in ("mujoco", "numpy", "scikit-learn")
-            },
-            hashes={
-                path.relative_to(here).as_posix(): sha256(path.read_bytes()).hexdigest()
-                for path in sorted([*here.glob("*.py"), *here.glob("prompts/*.md")])
-            },
-        )
+        return RunLog(path=self.log)
 
     def run(self) -> None:
         """
         Go on from where the log ends until the last exam.
         """
-        self.write_start()
+        self.run_log.write_start()
         if self.is_only_last_exam:
             self.hold_exam(after=self.number_of_failures)
             return
@@ -208,7 +248,7 @@ class LongRun:
                 block = list(pool.map(self.meet, stream[done : done + self.block_size]))
             learned = self.solution.learn(episodes=block)
             self.episodes += block
-            self.write(
+            self.run_log.write(
                 entry=Entry.MEMORY,
                 after=len(self.episodes),
                 memory=self.solution.memory,
@@ -314,7 +354,7 @@ class LongRun:
         :param outcome: What came of it.
         :param where: Which failure and which try it was.
         """
-        self.write(
+        self.run_log.write(
             entry=entry,
             **where,
             plan=decision.plan.name,
@@ -340,19 +380,22 @@ if __name__ == "__main__":
     parser.add_argument("--exams", type=int, nargs="*", default=[10, 30, 100, 200, 300])
     parser.add_argument("--only-last-exam", action="store_true")
     arguments = parser.parse_args()
+    run_name = f"{arguments.solution}_{arguments.seed}_{arguments.repeat}"
+    questions = arguments.logs / "questions"
+    questions.mkdir(parents=True, exist_ok=True)
     LongRun(
         solution=arguments.solution.build(
             language_model=LanguageModel(
                 name=arguments.model,
                 effort=arguments.effort,
                 most_dollars=arguments.most_dollars,
+                transcript=questions / f"{run_name}.jsonl",
             ),
             seed=arguments.repeat,
             workshop=Workshop(seed=arguments.seed),
         ),
         workshop=StoredWorkshop(seed=arguments.seed, folder=arguments.worlds).load(),
-        log=arguments.logs
-        / f"{arguments.solution}_{arguments.seed}_{arguments.repeat}.jsonl",
+        log=arguments.logs / f"{run_name}.jsonl",
         number_of_failures=arguments.failures,
         exams=tuple(arguments.exams),
         is_only_last_exam=arguments.only_last_exam,
