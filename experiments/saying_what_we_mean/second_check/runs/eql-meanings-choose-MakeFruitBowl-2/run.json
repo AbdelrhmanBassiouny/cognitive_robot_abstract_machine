@@ -1,0 +1,40 @@
+{
+ "code_commit": "2d76cd711579ac8daffde055ca9549730efebfeb",
+ "solution": "eql-meanings-choose",
+ "case": "MakeFruitBowl",
+ "seed": 2,
+ "cost": 0.00176,
+ "outcome": {
+  "main_variant": "check changed",
+  "kinds": {
+   "as published": "as published",
+   "check changed": "one thing more is wanted",
+   "choice settled": "a free choice is settled"
+  },
+  "possible_wishes": {
+   "as published": 1,
+   "check changed": 6,
+   "choice settled": 6
+  },
+  "tokens_written": 1040,
+  "seconds": 12.7
+ },
+ "files": {
+  "states": {
+   "path": "states.json",
+   "sha256": "f8c22014e49106a4dbe182eb3c79cf94371ee0f305078ef413f826747970cb0c"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "af3f8456fedafbb0ee74d6fdcbe4a55dbc0aa23148babe82069478ae6c514a8c"
+  },
+  "prompt": {
+   "path": "prompt.json.gz",
+   "sha256": "504db386a644e9584070af6471f27fb997b73d63c95a6cc3044c7c0e27434d08"
+  },
+  "raw_answers": {
+   "path": "raw_answers.json.gz",
+   "sha256": "b79ba923aeede86871f72880d05aeaf125ddc666bc577b0bb197435c557e0e64"
+  }
+ }
+}

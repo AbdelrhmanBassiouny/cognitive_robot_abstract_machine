@@ -1,0 +1,38 @@
+{
+ "code_commit": "2d76cd711579ac8daffde055ca9549730efebfeb",
+ "solution": "knows-the-lot-asked",
+ "case": "MeatSkewerAssembly",
+ "seed": 1,
+ "cost": 0.00333,
+ "outcome": {
+  "main_variant": "choice settled",
+  "kinds": {
+   "as published": "as published",
+   "choice settled": "a free choice is settled"
+  },
+  "possible_wishes": {
+   "as published": 1,
+   "choice settled": 1
+  },
+  "tokens_written": 207,
+  "seconds": 28.6
+ },
+ "files": {
+  "states": {
+   "path": "states.json",
+   "sha256": "2c83856563eeeb69ac764ec5f4679883dc9bbc043700daf14fbcf45c36863b46"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "2db74abaae5fc77e2fad2d80348b05329ad8a96e5881da7a46c63e48846cb95d"
+  },
+  "prompt": {
+   "path": "prompt.json.gz",
+   "sha256": "d80aa387a9d1fa09f9241f322a6062927108d8ed6b644debacd80daa1b5d279e"
+  },
+  "raw_answers": {
+   "path": "raw_answers.json.gz",
+   "sha256": "3f2108a21e1131b7eddadba39d434f8e656044c60e9f15c9054c98aaa53d192c"
+  }
+ }
+}

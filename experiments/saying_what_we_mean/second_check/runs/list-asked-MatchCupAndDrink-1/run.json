@@ -1,0 +1,40 @@
+{
+ "code_commit": "2d76cd711579ac8daffde055ca9549730efebfeb",
+ "solution": "list-asked",
+ "case": "MatchCupAndDrink",
+ "seed": 1,
+ "cost": 0.317258,
+ "outcome": {
+  "main_variant": "check changed",
+  "kinds": {
+   "as published": "as published",
+   "check changed": "one thing more is wanted",
+   "choice settled": "a free choice is settled"
+  },
+  "possible_wishes": {
+   "as published": 1,
+   "check changed": 19,
+   "choice settled": 19
+  },
+  "tokens_written": 29816,
+  "seconds": 299.0
+ },
+ "files": {
+  "states": {
+   "path": "states.json",
+   "sha256": "c6dd1c5a772b5cc55e87f67e5be0992ed43cf1236addb4d5903b4c050f50173f"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "536eaa727627ed6d1f14e57e5b2a369123e51bee816130efc0fac16d1b999d7e"
+  },
+  "prompt": {
+   "path": "prompt.json.gz",
+   "sha256": "5581b3d17d1c9305159d439eda4fff13799d8c5594df87cc312cb7e24bf7b7c6"
+  },
+  "raw_answers": {
+   "path": "raw_answers.json.gz",
+   "sha256": "ba582c0c4c9f6c65bfbe6fea602c8f1e8583904bdf6e715cf69a7e214fa9d4b8"
+  }
+ }
+}

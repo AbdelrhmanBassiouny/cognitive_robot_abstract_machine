@@ -1,0 +1,40 @@
+{
+ "code_commit": "2d76cd711579ac8daffde055ca9549730efebfeb",
+ "solution": "judge-asked",
+ "case": "MakeFruitBowl",
+ "seed": 1,
+ "cost": 0.372622,
+ "outcome": {
+  "main_variant": "check changed",
+  "kinds": {
+   "as published": "as published",
+   "check changed": "one thing more is wanted",
+   "choice settled": "a free choice is settled"
+  },
+  "possible_wishes": {
+   "as published": 1,
+   "check changed": 6,
+   "choice settled": 6
+  },
+  "tokens_written": 23604,
+  "seconds": 250.8
+ },
+ "files": {
+  "states": {
+   "path": "states.json",
+   "sha256": "f8c22014e49106a4dbe182eb3c79cf94371ee0f305078ef413f826747970cb0c"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "8ffb8a4cc9b2bf2bb8d1e9b4cbf9ce7ae2ad6b199a34a4db0cca751ab2bd2651"
+  },
+  "prompt": {
+   "path": "prompt.json.gz",
+   "sha256": "efc8170804c805f1c0485d199aa47a7b78041e8a4f5f66a79365acf7ea988faa"
+  },
+  "raw_answers": {
+   "path": "raw_answers.json.gz",
+   "sha256": "05101b96e574432c592040dc7317b0e24d2843469ec50042c014402f426ae545"
+  }
+ }
+}

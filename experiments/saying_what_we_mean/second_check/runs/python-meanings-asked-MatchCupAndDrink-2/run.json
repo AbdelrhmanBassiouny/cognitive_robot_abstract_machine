@@ -1,0 +1,40 @@
+{
+ "code_commit": "2d76cd711579ac8daffde055ca9549730efebfeb",
+ "solution": "python-meanings-asked",
+ "case": "MatchCupAndDrink",
+ "seed": 2,
+ "cost": 0.004862,
+ "outcome": {
+  "main_variant": "check changed",
+  "kinds": {
+   "as published": "as published",
+   "check changed": "one thing more is wanted",
+   "choice settled": "a free choice is settled"
+  },
+  "possible_wishes": {
+   "as published": 1,
+   "check changed": 19,
+   "choice settled": 19
+  },
+  "tokens_written": 1086,
+  "seconds": 36.0
+ },
+ "files": {
+  "states": {
+   "path": "states.json",
+   "sha256": "c6dd1c5a772b5cc55e87f67e5be0992ed43cf1236addb4d5903b4c050f50173f"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "cca7001a6037134af013168d4d4acfb997f50656173dc894d2fde1a683cfddb4"
+  },
+  "prompt": {
+   "path": "prompt.json.gz",
+   "sha256": "adc72302edb592ca57128473b1cefea59b52e655fa6ee0a1b7aea3ae1dd571ab"
+  },
+  "raw_answers": {
+   "path": "raw_answers.json.gz",
+   "sha256": "b20adc9babfdcdde322a8288c3b56ccd360b8061c6067aa31df0a45908ac54a6"
+  }
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "code_commit": "2d76cd711579ac8daffde055ca9549730efebfeb",
+ "solution": "eql-meanings-choose",
+ "case": "MatchCupAndDrink",
+ "seed": 3,
+ "cost": 0.001728,
+ "outcome": {
+  "main_variant": "check changed",
+  "kinds": {
+   "as published": "as published",
+   "check changed": "one thing more is wanted",
+   "choice settled": "a free choice is settled"
+  },
+  "possible_wishes": {
+   "as published": 1,
+   "check changed": 19,
+   "choice settled": 19
+  },
+  "tokens_written": 1288,
+  "seconds": 15.7
+ },
+ "files": {
+  "states": {
+   "path": "states.json",
+   "sha256": "c6dd1c5a772b5cc55e87f67e5be0992ed43cf1236addb4d5903b4c050f50173f"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "3b5346b10a174e20a328350c7b58005f8c5aaf56ad54abcaf6b177ac20f825b5"
+  },
+  "prompt": {
+   "path": "prompt.json.gz",
+   "sha256": "2e37a072f0339b7c76d0ce9c198d7facfaeba383dbb6fafa680769cae299f8f1"
+  },
+  "raw_answers": {
+   "path": "raw_answers.json.gz",
+   "sha256": "bb93f48acf5264e0822d2f1eb1c0238757186bdef283151cda65d6fedeb61432"
+  }
+ }
+}
