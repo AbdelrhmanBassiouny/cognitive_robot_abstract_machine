@@ -51,9 +51,21 @@ published check from the class name alone; tasks where it does so with the right
 
 ## First of all: is there room?
 
-The check for room did not show it for the main result: without "one part does not matter", methods with questions erred in 10 %, all from one task of five. So before anything is counted, the 20 tuning tasks, drawn by lot, are run at steps 2 and 3 with A?, P? and E?, with scored and askable end states kept apart.
+The check for room did not show it for the main result: without "one part does not matter", methods with questions erred in 10 %, all from one task of five. So before anything is counted, the 20 tuning tasks, drawn by lot, are run at steps 2 and 3 with A?, L?, P?, E?, MP?, ME?, MP?? and ME??, with scored and askable end states kept apart.
 **Counting starts only if** at step 3, without "one part does not matter", the better of A? and P? makes at least 10 points more errors than the program that knows the rules with the same answers, and errs at all on at least 7 of the 20 tasks.
-If not, step 4 is tried on the same tasks by the same rule. If that fails too, hypotheses 2 and 3 are not run, the lack of room is the result, and the user decides whether hypothesis 1 is worth running alone.
+The rule looks at A? and P? only, so that a new method cannot change whether it is passed. The fourth kind of hidden wish, a free choice settled, is tried here too, and each kind is reported apart.
+
+**Cost of this check**, estimated: 25 million tokens read, 4 million written, one model at medium effort. Not included: writing 20 recipes and the EQL form, which nobody has measured. `plan.yaml` is committed and pushed before its first run.
+
+| what | calls | tokens read |
+| --- | --- | --- |
+| A? and L? judge 14 end states of 20 tasks, at step 2, step 3 and with a free choice settled | 1 700 | 11 million |
+| P? and E?, 3 repeats, 2 calls each | 720 | 6 million |
+| the meanings of MP and ME, 3 repeats, one repair | 240 | 2 million |
+| shared questions | 180 | 2 million |
+| controls told the hidden check, second reading of the checks, spare | | 4 million |
+
+If the check is not passed, step 4 is tried on the same tasks by the same rule. If that fails too, hypotheses 2 and 3 are not run, the lack of room is the result, and the user decides whether hypothesis 1 is worth running alone.
 
 ## Part one: judging end states
 
@@ -78,6 +90,19 @@ one half can be asked about, in another house; only the other half is scored, fo
 | a check in Python | P | P? |
 | a condition in EQL | E | E? |
 
+Four more methods join them, all with questions. In the check for room the answers would have allowed 2 % errors, but 16 and 19 % were reached: the model hears the answers and does not use them well. These methods ask whether a program uses them better.
+
+| | who writes the possible meanings | who strikes them out and decides |
+| --- | --- | --- |
+| L? | the model lists 10 to 30 possible meanings of the order in words | the model strikes out what an answer contradicts, then judges |
+| MP? | the model writes 10 to 30 checks in Python | a program |
+| ME? | the same in EQL | a program |
+| MP?? and ME?? | the same meanings as MP? and ME? | a program, which also chooses the questions |
+
+- **How the program works.** The model writes the meanings before any question, from the order and the start alone: other numbers, parts that may not matter, extra wishes, free choices. The program strikes out every meaning that contradicts an answer. If none is left, it keeps those that contradict the fewest. It decides each kitchen by the majority of the meanings left; a tie is "not done".
+  In MP?? and ME?? it asks next about the practice kitchen that divides the meanings left most evenly.
+- **What is compared.** L? against A? shows whether listing helps, MP? against L? whether the program helps, ME? against MP? whether EQL helps, and MP?? against MP? whether better questions help. All but the last use the same shared questions.
+- **Kept fair.** The model is not told by which rules the hidden checks were changed; only the yardstick knows them. All four may write the same number of tokens and meanings.
 - **W is there to tell "writing it down" from "a formal language".** If W? does as well as P? and E?, writing down is the finding.
 - **Reading back is given to W, P and E alike.** Following CycleSQL (arXiv 2411.02948), where turning a query back into words alone was unreliable, the method sees its goal in plain words together with two practice kitchens the goal accepts and two it refuses, without the person's opinion, and may correct the goal once.
   A has no written goal that could pick kitchens; it gets four drawn by lot, also without an opinion, and may note down once what it will look for. EQL's sentence is made by a program from the condition, which is its real advantage: it cannot flatter the condition. For Python the model that explains sees only the code, not the order. P and E are also run without reading back.
