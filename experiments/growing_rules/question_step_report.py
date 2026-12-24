@@ -120,8 +120,8 @@ class WayReport:
     @property
     def number_with_python_words(self) -> int:
         """
-        How many answers at the shell were handed in with Python's own ``and``, ``or`` or
-        ``not``, which drops a part of the condition without a word.
+        How many answers at the shell were handed in with Python's own ``and``, ``or``
+        or ``not``, which drops a part of the condition without a word.
         """
         return sum(
             any(
@@ -137,6 +137,7 @@ class WayReport:
         Print every measure.
         """
         number = len(self.answers)
+        priced = [answer for answer in self.answers if answer["usage"]["calls"]]
         print(f"\n{self.way.value} ({number} answers)")
         for name in ("first_fault", "fault"):
             print(
@@ -157,13 +158,15 @@ class WayReport:
         )
         print(f"  unseen cases right: {before:.1f}% before, {after:.1f}% after")
         print(
-            f"  replies {sum(answer['usage']['calls'] for answer in self.answers) / number:.1f}, "
+            f"  replies {sum(answer['usage']['calls'] for answer in priced) / len(priced):.1f}, "
             f"hand-ins {sum(answer['hand_ins'] for answer in self.answers) / number:.2f}, "
-            f"output tokens {sum(answer['usage']['output_tokens'] for answer in self.answers) / number:.0f}, "
-            f"dollars {sum(answer['usage']['dollars'] for answer in self.answers) / number:.3f} per answer; "
+            f"output tokens {sum(answer['usage']['output_tokens'] for answer in priced) / len(priced):.0f}, "
+            f"dollars {sum(answer['usage']['dollars'] for answer in priced) / len(priced):.3f} per answer; "
             f"reading {sum(answer['reading_usage']['dollars'] for answer in self.answers):.2f} dollars in all"
         )
-        print(f"  answers with Python's own and/or/not: {self.number_with_python_words}")
+        print(
+            f"  answers with Python's own and/or/not: {self.number_with_python_words}"
+        )
 
 
 if __name__ == "__main__":

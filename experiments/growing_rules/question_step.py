@@ -1,8 +1,8 @@
-"""Tries the question step with real answers of a language model.
+"""
+Tries the question step with real answers of a language model.
 
-Every way of answering gets the same questions. All of them are judged
-by the same few lines, which read only for which stored cases the final
-condition holds.
+Every way of answering gets the same questions. All of them are judged by the same few
+lines, which read only for which stored cases the final condition holds.
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ from krrood.entity_query_language.rdr.condition_language import (
 from krrood.entity_query_language.rdr.dialogue import ConditionReply, DialogueOutcome
 from krrood.entity_query_language.rdr.exceptions import (
     ConditionLanguageError,
-    ExpertAbort,
+    NoAnswerProvided,
 )
 from krrood.entity_query_language.rdr.expert import Expert
 from krrood.entity_query_language.rdr.guard_condition import GuardCondition
@@ -43,34 +43,52 @@ from shell_arm import ShellTypist
 
 
 class Way(StrEnum):
-    """A way of answering a question."""
+    """
+    A way of answering a question.
+    """
 
     SHELL = "shell"
-    """The interactive shell as it is."""
+    """
+    The interactive shell as it is.
+    """
 
     INTERFACE = "interface"
-    """The new interface without look-ups."""
+    """
+    The new interface without look-ups.
+    """
 
     LOOK_UPS = "look_ups"
-    """The new interface with look-ups."""
+    """
+    The new interface with look-ups.
+    """
 
     RULES_AS_LANGUAGE = "rules_as_language"
-    """With look-ups, and the rules shown only in the condition language."""
+    """
+    With look-ups, and the rules shown only in the condition language.
+    """
 
     RULES_AS_WORDS = "rules_as_words"
-    """With look-ups, and the rules shown only in words."""
+    """
+    With look-ups, and the rules shown only in words.
+    """
 
     WORDS_FIRST = "words_first"
-    """With look-ups, and the rule said in words before it is written."""
+    """
+    With look-ups, and the rule said in words before it is written.
+    """
 
     @property
     def number_of_look_ups(self) -> int:
-        """How many look-ups are allowed."""
+        """
+        How many look-ups are allowed.
+        """
         return 0 if self is Way.INTERFACE else 6
 
     @property
     def rule_text(self) -> RuleText:
-        """How the rules are shown."""
+        """
+        How the rules are shown.
+        """
         match self:
             case Way.RULES_AS_LANGUAGE:
                 return RuleText.LANGUAGE
@@ -80,9 +98,12 @@ class Way(StrEnum):
 
 
 class Fault(StrEnum):
-    """What is wrong with an answer, the worst first."""
+    """
+    What is wrong with an answer, the worst first.
+    """
 
     NO_CONDITION = "no usable condition"
+    STOPS_WITH_ERROR = "stops with an error on a recorded case"
     MISSES_NEW_CASE = "false for the new case"
     HOLDS_FOR_CORNER_CASE = "true for the corner case"
     CHANGES_RECORDED_CASE = "changes a recorded case"
@@ -94,22 +115,34 @@ class Fault(StrEnum):
 
 @dataclass(kw_only=True)
 class Judge:
-    """Judges a condition by the cases it holds for."""
+    """
+    Judges a condition by the cases it holds for.
+    """
 
     question: PracticeQuestion
-    """The question the condition answers."""
+    """
+    The question the condition answers.
+    """
 
     cases: list[PracticeCase]
-    """All stored cases."""
+    """
+    All stored cases.
+    """
 
     concluded: list[Any] = field(init=False)
-    """What the rules conclude for each stored case."""
+    """
+    What the rules conclude for each stored case.
+    """
 
     fired: list[Any] = field(init=False)
-    """Which rule fires for each stored case."""
+    """
+    Which rule fires for each stored case.
+    """
 
     corner_case: FailedGrasp | None = field(init=False)
-    """The case the rule that fires for the new case was written for."""
+    """
+    The case the rule that fires for the new case was written for.
+    """
 
     def __post_init__(self) -> None:
         rdr = EQLSingleClassRDR.load(path=str(self.question.rules_path))
@@ -120,14 +153,20 @@ class Judge:
             self.fired[self.question.case_position]
         )
 
-    def find_fault(self, *, holds_for: list[bool] | None) -> Fault:
+    def find_fault(self, *, holds_for: list[bool | None] | None) -> Fault:
         """
-        :param holds_for: For each stored case whether the condition holds.
+        :param holds_for: For each stored case whether the condition holds, ``None`` for a
+            case that stops it with an error.
         :return: What is wrong with it.
         """
         if holds_for is None:
             return Fault.NO_CONDITION
         new = self.question.case_position
+        if any(
+            holds_for[position] is None and self.fired[position] == self.fired[new]
+            for position in self.question.recorded_positions
+        ):
+            return Fault.STOPS_WITH_ERROR
         if not holds_for[new]:
             return Fault.MISSES_NEW_CASE
         if self.corner_case is not None and any(
@@ -145,9 +184,10 @@ class Judge:
             return Fault.CHANGES_RECORDED_CASE
         return Fault.NONE
 
-    def count_unseen(self, *, holds_for: list[bool] | None) -> dict[str, int]:
+    def count_unseen(self, *, holds_for: list[bool | None] | None) -> dict[str, int]:
         """
-        :param holds_for: For each stored case whether the condition holds.
+        :param holds_for: For each stored case whether the condition holds, ``None`` for a
+            case that stops it with an error.
         :return: How many cases that were not recorded the rules get right before and
             after the new rule joins them.
         """
@@ -159,15 +199,21 @@ class Judge:
             and position != new
             and position not in self.question.recorded_positions
         ]
+        holds_after = [
+            holds_for is not None
+            and self.fired[position] == self.fired[new]
+            and holds_for[position]
+            for position in unseen
+        ]
         after = [
             (
-                self.cases[new].repair
-                if holds_for is not None
-                and holds_for[position]
-                and self.fired[position] == self.fired[new]
+                None
+                if holds is None
+                else self.cases[new].repair
+                if holds
                 else self.concluded[position]
             )
-            for position in unseen
+            for position, holds in zip(unseen, holds_after)
         ]
         return {
             "unseen": len(unseen),
@@ -187,16 +233,24 @@ class Judge:
 
 @dataclass(kw_only=True)
 class WordsReader:
-    """Compares a condition with its description in words."""
+    """
+    Compares a condition with its description in words.
+    """
 
     language_model: LanguageModel
-    """The reader, who never sees the condition."""
+    """
+    The reader, who never sees the condition.
+    """
 
     attributes: str
-    """What the measurements mean."""
+    """
+    What the measurements mean.
+    """
 
     cases: list[PracticeCase]
-    """All stored cases."""
+    """
+    All stored cases.
+    """
 
     def compare(
         self,
@@ -208,7 +262,8 @@ class WordsReader:
     ) -> dict[str, Any]:
         """
         :param words: The description.
-        :param holds_for: For each stored case whether the condition holds.
+        :param holds_for: For each stored case whether the condition holds, ``None`` for a
+            case that stops it with an error.
         :param question: The question the condition answers.
         :param usage: Where the cost is added.
         :return: Eight fresh cases, whether the condition holds for them, and whether the
@@ -257,25 +312,39 @@ def describe_case(*, case: FailedGrasp) -> str:
 
 @dataclass(kw_only=True)
 class QuestionStep:
-    """Asks the questions in every way and writes down what came out."""
+    """
+    Asks the questions in every way and writes down what came out.
+    """
 
     language_model: LanguageModel
-    """Who answers and who reads the words."""
+    """
+    Who answers and who reads the words.
+    """
 
     krrood_source: Path
-    """The source folder of the version of ``krrood`` that has the shell."""
+    """
+    The source folder of the version of ``krrood`` that has the shell.
+    """
 
     path: Path
-    """The file that gets one line per answer."""
+    """
+    The file that gets one line per answer.
+    """
 
     raw_cases: list[dict[str, Any]] = field(init=False)
-    """All stored cases as they are stored."""
+    """
+    All stored cases as they are stored.
+    """
 
     cases: list[PracticeCase] = field(init=False)
-    """All stored cases."""
+    """
+    All stored cases.
+    """
 
     attributes: str = field(init=False)
-    """What the measurements mean, as the new interface says it."""
+    """
+    What the measurements mean, as the new interface says it.
+    """
 
     def __post_init__(self) -> None:
         source = Path(__file__).parent / "results" / "practice_cases.json.gz"
@@ -377,7 +446,7 @@ class QuestionStep:
         new = self.cases[question.case_position]
         try:
             rdr.fit_case(new.case, new.repair, Expert(interface=program))
-        except ExpertAbort:
+        except NoAnswerProvided:
             pass
         dialogue = program.dialogues[-1]
         replies = [
@@ -451,10 +520,11 @@ class QuestionStep:
         )
 
     def run(self, *, ways: list[Way], number_of_questions: int, workers: int) -> None:
-        """Ask what was not answered yet.
+        """
+        Ask what was not answered yet.
 
-        Each question gets a process of its own, since rules cannot be
-        built or asked in two threads at once.
+        Each question gets a process of its own, since rules cannot be built or asked in
+        two threads at once.
 
         :param ways: The ways to try.
         :param number_of_questions: How many of the questions to ask.
@@ -474,14 +544,26 @@ class QuestionStep:
             if (way, question.identifier) not in done
         ]
         self.language_model.most_dollars /= workers
-        with ProcessPoolExecutor(workers) as pool, self.path.open("a") as file:
-            running = [
-                pool.submit(self.answer, way=way, question=question)
+        with ProcessPoolExecutor(workers) as pool:
+            running = {
+                pool.submit(self.answer_and_store, way=way, question=question): (
+                    way,
+                    question,
+                )
                 for way, question in tasks
-            ]
+            }
             for finished in as_completed(running):
-                file.write(json.dumps(finished.result()) + "\n")
-                file.flush()
+                way, question = running[finished]
+                print(way.value, question.identifier, finished.exception() or "done")
+
+    def answer_and_store(self, *, way: Way, question: PracticeQuestion) -> None:
+        """
+        :param way: How to answer.
+        :param question: The question, whose judged answer is added to the file.
+        """
+        found = self.answer(way=way, question=question)
+        with self.path.open("a") as file:
+            file.write(json.dumps(found) + "\n")
 
 
 if __name__ == "__main__":

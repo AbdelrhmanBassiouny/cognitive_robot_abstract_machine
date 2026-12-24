@@ -139,6 +139,7 @@ class ShellAnswer:
     usage: Usage = field(default_factory=Usage)
     """What the replies have cost."""
 
+
 @dataclass(kw_only=True)
 class ShellTypist:
     """Lets a language model answer questions at the shell."""

@@ -42,6 +42,7 @@ class Usage:
     dollars: float = 0.0
     """The price at list prices."""
 
+
 @dataclass(kw_only=True)
 class LanguageModel:
     """A language model without tools, files or memory of its own."""

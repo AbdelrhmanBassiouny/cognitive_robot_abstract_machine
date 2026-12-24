@@ -15,8 +15,9 @@ from enum import StrEnum
 from pathlib import Path
 
 from krrood.entity_query_language.core.base_expressions import SymbolicExpression
+from krrood.entity_query_language.core.variable import Variable
 from krrood.entity_query_language.rdr.answer_vocabulary import AnswerName
-from krrood.entity_query_language.rdr.exceptions import ExpertAbort
+from krrood.entity_query_language.rdr.exceptions import NoAnswerProvided
 from krrood.entity_query_language.rdr.expert import Expert
 from krrood.entity_query_language.rdr.guard_condition import GuardCondition
 from krrood.entity_query_language.rdr.interactive import IPythonInterface
@@ -41,8 +42,9 @@ class ShellFile(StrEnum):
     """All cases, handed over once the shell has closed."""
 
     HOLDS_FOR = "holds_for.json"
-    """For each of those cases whether the condition holds, or ``null`` without
-    a condition."""
+    """For each of those cases whether the condition holds, ``null`` for a case
+    that stops it with an error, or ``null`` altogether without a condition."""
+
 
 @dataclass
 class RememberingInterface(IPythonInterface):
@@ -55,6 +57,23 @@ class RememberingInterface(IPythonInterface):
         answers = super().interact(context, requests, initial_errors=initial_errors)
         self.accepted = answers[AnswerName.CONDITIONS]
         return answers
+
+
+def find_out_whether_it_holds(
+    *, condition: SymbolicExpression, case_variable: Variable, case: FailedGrasp
+) -> bool | None:
+    """
+    :param condition: A condition the shell accepted.
+    :param case_variable: What the condition is about.
+    :param case: A case.
+    :return: Whether the condition holds, or ``None`` when the case stops it with an error.
+    """
+    try:
+        return GuardCondition(original_expression=condition).holds_for(
+            shared_variable=case_variable, case=case
+        )
+    except TypeError:
+        return None
 
 
 def ask(*, folder: Path) -> None:
@@ -71,7 +90,7 @@ def ask(*, folder: Path) -> None:
             Repair(question["repair"]),
             Expert(interface=interface),
         )
-    except ExpertAbort as error:
+    except NoAnswerProvided as error:
         print(error.error_message())
     (folder / ShellFile.CLOSED).touch()
     while not (folder / ShellFile.CASES).exists():
@@ -79,10 +98,11 @@ def ask(*, folder: Path) -> None:
     cases = json.loads((folder / ShellFile.CASES).read_text())
     holds_for = None
     if interface.accepted is not None:
-        guard = GuardCondition(original_expression=interface.accepted)
         holds_for = [
-            guard.holds_for(
-                shared_variable=rdr.case_variable, case=FailedGrasp.from_json(data=case)
+            find_out_whether_it_holds(
+                condition=interface.accepted,
+                case_variable=rdr.case_variable,
+                case=FailedGrasp.from_json(data=case),
             )
             for case in cases
         ]

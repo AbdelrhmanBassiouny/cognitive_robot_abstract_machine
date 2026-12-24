@@ -59,6 +59,7 @@ class Repair(Enum):
     CHECK_PLACE = "check_place"
     """Look at the tray from above first and put the cup on a clear place."""
 
+
 # %% a case
 
 

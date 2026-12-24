@@ -1,8 +1,9 @@
-"""The questions the question step is tried on.
+"""
+The questions the question step is tried on.
 
-A simple program without a language model grows rules on cases in random
-order. Every place where the rules were wrong is a possible question,
-and that program's own answer shows that the question can be answered.
+A simple program without a language model grows rules on cases in random order. Every
+place where the rules were wrong is a possible question, and that program's own answer
+shows that the question can be answered.
 """
 
 from __future__ import annotations
@@ -22,7 +23,7 @@ from krrood.entity_query_language.rdr.dialogue import (
     DoesNotKnowReply,
     Reply,
 )
-from krrood.entity_query_language.rdr.exceptions import ExpertAbort
+from krrood.entity_query_language.rdr.exceptions import NoAnswerProvided
 from krrood.entity_query_language.rdr.expert import Expert
 from krrood.entity_query_language.rdr.program_interface import ProgramInterface
 from krrood.entity_query_language.rdr.rule_acceptance import RecordedCases
@@ -35,16 +36,24 @@ from practice_cases import FailedGrasp, PracticeCase
 
 @dataclass(kw_only=True, frozen=True)
 class Comparison:
-    """A comparison of one attribute with one value."""
+    """
+    A comparison of one attribute with one value.
+    """
 
     attribute_name: str
-    """The attribute it reads."""
+    """
+    The attribute it reads.
+    """
 
     operator: str
-    """``==``, ``>`` or ``<``."""
+    """
+    ``==``, ``>`` or ``<``.
+    """
 
     value: Enum | float
-    """What the attribute is compared with."""
+    """
+    What the attribute is compared with.
+    """
 
     def holds_for(self, *, case: FailedGrasp) -> bool:
         """
@@ -64,7 +73,9 @@ class Comparison:
 
     @property
     def text(self) -> str:
-        """The comparison in the condition language."""
+        """
+        The comparison in the condition language.
+        """
         value = (
             f"{type(self.value).__name__}.{self.value.name}"
             if isinstance(self.value, Enum)
@@ -75,20 +86,29 @@ class Comparison:
 
 @dataclass(kw_only=True)
 class SimpleRuleWriter(ProgramInterface):
-    """Answers with the one or two comparisons that fit the recorded cases
-    best."""
+    """
+    Answers with the one or two comparisons that fit the recorded cases best.
+    """
 
     withheld_attribute_names: list[str] = field(default_factory=list)
-    """Nothing, since these cases hold nothing hidden."""
+    """
+    Nothing, since these cases hold nothing hidden.
+    """
 
     number_of_tries: int = 300
-    """How many conditions it offers, the best fitting first."""
+    """
+    How many conditions it offers, the best fitting first.
+    """
 
     recorded_cases: RecordedCases
-    """The cases it judges a condition by."""
+    """
+    The cases it judges a condition by.
+    """
 
     drafts: list[str] = field(init=False, default_factory=list)
-    """The conditions still to offer for the present question."""
+    """
+    The conditions still to offer for the present question.
+    """
 
     def reply_to(self, *, dialogue: Dialogue) -> Reply:
         if not dialogue.exchanges:
@@ -177,19 +197,29 @@ class SimpleRuleWriter(ProgramInterface):
 
 @dataclass(kw_only=True)
 class PracticeQuestion:
-    """A moment at which the rules are wrong about a new case."""
+    """
+    A moment at which the rules are wrong about a new case.
+    """
 
     identifier: str
-    """The name of the question and of the file with its rules."""
+    """
+    The name of the question and of the file with its rules.
+    """
 
     recorded_positions: list[int]
-    """Where the recorded cases stand among all stored cases, oldest first."""
+    """
+    Where the recorded cases stand among all stored cases, oldest first.
+    """
 
     case_position: int
-    """Where the case in question stands among all stored cases."""
+    """
+    Where the case in question stands among all stored cases.
+    """
 
     simple_answer: str
-    """The accepted condition of :class:`SimpleRuleWriter`."""
+    """
+    The accepted condition of :class:`SimpleRuleWriter`.
+    """
 
     @classmethod
     def folder(cls) -> Path:
@@ -200,7 +230,9 @@ class PracticeQuestion:
 
     @property
     def rules_path(self) -> Path:
-        """The file with the rules as they are when the question comes up."""
+        """
+        The file with the rules as they are when the question comes up.
+        """
         return self.folder() / f"{self.identifier}.py"
 
     @classmethod
@@ -232,17 +264,24 @@ class PracticeQuestion:
 
 @dataclass(kw_only=True)
 class QuestionMaker:
-    """Grows rules on cases in one random order and keeps the questions that
-    come up."""
+    """
+    Grows rules on cases in one random order and keeps the questions that come up.
+    """
 
     order: int
-    """The seed of the order."""
+    """
+    The seed of the order.
+    """
 
     number_of_questions: int = 10
-    """How many questions to keep, spread evenly over all that come up."""
+    """
+    How many questions to keep, spread evenly over all that come up.
+    """
 
     least_recorded_cases: int = 6
-    """How many cases are recorded before a question counts."""
+    """
+    How many cases are recorded before a question counts.
+    """
 
     def make(self) -> list[PracticeQuestion]:
         """
@@ -269,7 +308,7 @@ class QuestionMaker:
             writer = SimpleRuleWriter(recorded_cases=recorded)
             try:
                 rdr.fit_case(case, repair, Expert(interface=writer))
-            except ExpertAbort:
+            except NoAnswerProvided:
                 continue
             if wrong and len(done) >= self.least_recorded_cases:
                 questions.append(

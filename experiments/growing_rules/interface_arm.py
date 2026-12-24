@@ -34,6 +34,7 @@ class RuleText(StrEnum):
     WORDS = "condition_in_words"
     """Only in words."""
 
+
 @dataclass(kw_only=True)
 class LanguageModelProgram(ProgramInterface):
     """Passes a dialogue to a language model and reads what it replies."""
