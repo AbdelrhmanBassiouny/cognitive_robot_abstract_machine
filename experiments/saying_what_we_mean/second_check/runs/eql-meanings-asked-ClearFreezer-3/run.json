@@ -1,0 +1,40 @@
+{
+ "code_commit": "efe85bb7239224a185726e44540c2454ffa37ebf",
+ "solution": "eql-meanings-asked",
+ "case": "ClearFreezer",
+ "seed": 3,
+ "cost": 0.007481,
+ "outcome": {
+  "main_variant": "choice settled",
+  "kinds": {
+   "as published": "as published",
+   "check changed": "one thing more is wanted",
+   "choice settled": "a free choice is settled"
+  },
+  "possible_wishes": {
+   "as published": 1,
+   "check changed": 12,
+   "choice settled": 12
+  },
+  "tokens_written": 1553,
+  "seconds": 50.3
+ },
+ "files": {
+  "states": {
+   "path": "states.json",
+   "sha256": "9f32a7f9bcbfd612df7f5943ea4f7b64bbb217663637d5847fc11b3416be5be0"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "63aa0f6806e5e476914c1fac8a55c88a1d8a46527aa475e0a5e05dedc8ba379f"
+  },
+  "prompt": {
+   "path": "prompt.json.gz",
+   "sha256": "add7fbff7c61c030ef8152a8b2007ce3da2c45ced66bbaafb30f69b09e5a953b"
+  },
+  "raw_answers": {
+   "path": "raw_answers.json.gz",
+   "sha256": "17e2fb82274364dc36897ed6ae6c39e9d79ec980f0a7616d894c77140596c291"
+  }
+ }
+}

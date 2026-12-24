@@ -1,0 +1,40 @@
+{
+ "code_commit": "efe85bb7239224a185726e44540c2454ffa37ebf",
+ "solution": "python-asked",
+ "case": "ClearFreezer",
+ "seed": 3,
+ "cost": 0.066507,
+ "outcome": {
+  "main_variant": "choice settled",
+  "kinds": {
+   "as published": "as published",
+   "check changed": "one thing more is wanted",
+   "choice settled": "a free choice is settled"
+  },
+  "possible_wishes": {
+   "as published": 1,
+   "check changed": 12,
+   "choice settled": 12
+  },
+  "tokens_written": 8056,
+  "seconds": 97.9
+ },
+ "files": {
+  "states": {
+   "path": "states.json",
+   "sha256": "9f32a7f9bcbfd612df7f5943ea4f7b64bbb217663637d5847fc11b3416be5be0"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "1faa1a2d95496c8351f55152d095c75ee3386f90e8cd3ba6ebb6c370d803e3c6"
+  },
+  "prompt": {
+   "path": "prompt.json.gz",
+   "sha256": "4f45fcf7c7d76b260f90a72a639c0ce0a2a774bd1f5a4b4079b49619cbe713c0"
+  },
+  "raw_answers": {
+   "path": "raw_answers.json.gz",
+   "sha256": "8c5881130c58ae9ff2d0f23ec3a6bd8daabc94b08e6fe269a6eded8a99ca6618"
+  }
+ }
+}

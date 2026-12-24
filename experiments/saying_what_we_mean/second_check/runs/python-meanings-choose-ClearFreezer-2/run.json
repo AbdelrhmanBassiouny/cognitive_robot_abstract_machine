@@ -1,0 +1,40 @@
+{
+ "code_commit": "efe85bb7239224a185726e44540c2454ffa37ebf",
+ "solution": "python-meanings-choose",
+ "case": "ClearFreezer",
+ "seed": 2,
+ "cost": 0.001754,
+ "outcome": {
+  "main_variant": "choice settled",
+  "kinds": {
+   "as published": "as published",
+   "check changed": "one thing more is wanted",
+   "choice settled": "a free choice is settled"
+  },
+  "possible_wishes": {
+   "as published": 1,
+   "check changed": 12,
+   "choice settled": 12
+  },
+  "tokens_written": 1004,
+  "seconds": 12.7
+ },
+ "files": {
+  "states": {
+   "path": "states.json",
+   "sha256": "9f32a7f9bcbfd612df7f5943ea4f7b64bbb217663637d5847fc11b3416be5be0"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "a73fcd8f75a28f36598cbff5ee554d19699f6267d593ec2c650f86d3114440dd"
+  },
+  "prompt": {
+   "path": "prompt.json.gz",
+   "sha256": "a1ecacfa35acd62f38e1011f2f2ebba560bdf3f35d285a0e01f5a45cc3d1212a"
+  },
+  "raw_answers": {
+   "path": "raw_answers.json.gz",
+   "sha256": "1c5b74edc626f2aad86f4ff72194e8f4829b589f9a4c4f144c88e4e89b2ee3a7"
+  }
+ }
+}
