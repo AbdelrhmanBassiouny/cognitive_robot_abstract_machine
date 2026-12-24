@@ -202,3 +202,5 @@ The simulator needs Python 3.11, and EQL 3.12 or newer, so there are two environ
 
 The simulator's Python cannot import this repository's packages, so `kitchen.py` has two plain exceptions of its own, and three places catch errors: a spot that is not found, a task that does not open, and a check written by a language model that crashes. In each case the error itself is what is recorded.
 Several methods take more than one parameter by position.
+
+In the second check ([`second_check/`](second_check/)) more places catch errors, and each records the error itself: a goal written by the model that crashes, or that EQL cannot read back (`written_goals.py`), and a way that a house has no room, door or thing for (`build_ways.py`). `count.py` has its own small copy of the balanced error, because the rules check runs it alone, in a copy of its folder.

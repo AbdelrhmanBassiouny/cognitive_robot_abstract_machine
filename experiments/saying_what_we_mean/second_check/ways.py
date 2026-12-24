@@ -10,7 +10,7 @@ import json
 from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 
-from situation import EndState, Situation
+from situation import EndState, Situation, TaskStates
 
 # %% one house
 
@@ -119,6 +119,20 @@ class House:
                 for state in self.end_states
             ],
             names={name: new[word] for name, word in self.names.items()},
+        )
+
+    def to_task_states(self) -> TaskStates:
+        """
+        :return: The kitchen as the methods and :mod:`draw_state` know one.
+        """
+        return TaskStates(
+            task=self.task,
+            seed=self.seed,
+            instruction=self.instruction,
+            start=self.start,
+            end_states=self.end_states,
+            names=self.names,
+            check=self.check,
         )
 
     def save(self, path: Path) -> None:

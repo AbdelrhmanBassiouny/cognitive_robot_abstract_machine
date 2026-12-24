@@ -167,7 +167,7 @@ def build(
     recipe: WideRecipe,
     half: int,
     first_seed: int,
-    most: int = 7,
+    most: int = 8,
     most_mishaps: int = 2,
 ) -> House:
     """

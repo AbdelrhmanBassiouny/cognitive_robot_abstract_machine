@@ -56,76 +56,133 @@ class WideRecipe(Recipe):
     def variations(self) -> list[Variation]:
         return [
             *super().variations(),
-            *self.right_ways(),
+            *(way for pair in self.right_pairs() for way in pair),
             *self.other_distances(),
             *self.wrong_places(),
         ]
 
-    def right_ways(self) -> list[Variation]:
+    def right_pairs(
+        self, *, number: int = 14, seed: int = 20261230, tries: int = 300
+    ) -> list[tuple[Variation, Variation]]:
         """
-        :return: More ways to carry the order out, which differ in what it leaves open.
+        :param number: How many pairs to draw.
+        :param tries: How many draws to make at most; one that repeats a way is not kept.
+        :param seed: The lot.
+        :return: Ways to carry the order out in which everything it leaves open is settled by
+            lot. The second of a pair settles each of these things the other way.
         """
+        dice = random.Random(f"{seed} {self.task}")
         puts = [step for step in self.steps if isinstance(step, Put)]
-        moved = {step.thing for step in puts}
-        firsts: list[tuple[str, tuple[Step, ...]]] = []
-        for thing in (*self.targets, *self.others):
-            for words, distance in (
-                ("a little", (0.02, 0.15)),
-                ("further", (0.2, 0.45)),
-                ("far", (0.5, 2.0)),
-            ):
-                away = Put(
+        can_turn = len(puts) > 1 and not (
+            {step.thing for step in puts} & {step.onto for step in puts}
+        )
+        idle = (*self.targets, *self.others)
+        pairs: list[tuple[Variation, Variation]] = []
+        drawn = {self.steps}
+        for _ in range(tries):
+            if len(pairs) == number:
+                break
+            moved = {thing for thing in idle if dice.random() < 0.5}
+            is_turned = can_turn and dice.random() < 0.5
+            mains = dice.sample((self.steps, self.steps, *self.also_right), 2)
+            offs = dice.sample((-0.03, 0.0, 0.03), 2)
+            is_shut = [dice.random() < 0.5 for _ in self.free_doors]
+            is_near = dice.random() < 0.5
+            middle = dice.uniform(0.35, 0.65)
+            ways = [
+                self._settle_(
+                    name=f"all steps, free way {len(pairs) + 1}{letter}",
+                    moves=self._draw_moves_(
+                        things=[
+                            thing for thing in idle if (thing in moved) is not is_second
+                        ],
+                        dice=dice,
+                    ),
+                    main=main[::-1]
+                    if can_turn and is_turned is not is_second
+                    else main,
+                    off=off,
+                    part=(0.0, middle) if is_near is not is_second else (middle, 1.0),
+                    openings=[
+                        0.0
+                        if shut is not is_second
+                        else round(dice.uniform(0.4, 1.0), 2)
+                        for shut in is_shut
+                    ],
+                )
+                for letter, is_second, main, off in zip(
+                    "ab", (False, True), mains, offs, strict=True
+                )
+            ]
+            steps = {way.steps for way in ways}
+            if len(steps) < 2 or steps & drawn:
+                continue
+            drawn |= steps
+            pairs.append((ways[0], ways[1]))
+        return pairs
+
+    def _settle_(
+        self,
+        *,
+        name: str,
+        moves: list[Put],
+        main: tuple[Step, ...],
+        off: float,
+        part: tuple[float, float],
+        openings: list[float],
+    ) -> Variation:
+        """
+        :param name: What to call the way.
+        :param moves: Which things are moved first, and how.
+        :param main: The steps that carry the order out.
+        :param off: How far from the middle things are put on others, in metres.
+        :param part: Which part of the right distances is used where a thing is put next to
+            another one, from 0 to 1.
+        :param openings: How far each free door is open at the end.
+        :return: The way.
+        """
+        steps: list[Step] = [*moves]
+        steps += [
+            replace(
+                step,
+                shift=step.shift if step.onto_furniture else step.shift + off,
+                distance=step.distance
+                if step.near is None
+                else tuple(
+                    step.distance[0] + share * (step.distance[1] - step.distance[0])
+                    for share in part
+                ),
+            )
+            if isinstance(step, Put)
+            else step
+            for step in main
+        ]
+        steps += [
+            replace(door, opening=opening)
+            for door, opening in zip(self.free_doors, openings, strict=True)
+        ]
+        return Variation(name=name, kind=Kind.DONE, steps=tuple(steps))
+
+    def _draw_moves_(self, *, things: list[str], dice: random.Random) -> list[Put]:
+        """
+        :param things: Things the order does not ask to move.
+        :param dice: The lot.
+        :return: A step for each that moves it a little, further or far, each by its own lot.
+        """
+        moves = []
+        for thing in things:
+            low, width = dice.choice(((0.12, 0.13), (0.25, 0.2), (0.5, 1.5)))
+            low += round(dice.uniform(0.0, 0.05), 3)
+            moves.append(
+                Put(
                     thing=thing,
                     onto=self.surface if thing in self.targets else Support.ANY_COUNTER,
                     onto_furniture=True,
                     near=thing,
-                    distance=distance,
+                    distance=(low, low + width),
                 )
-                firsts.append((f"{thing} was moved {words}", (away,)))
-        ways = [
-            self._right_way_(
-                name=f"all steps, before that {words}", steps=before + self.steps
             )
-            for words, before in firsts
-        ]
-        for door in self.free_doors:
-            for opening in (0.0, 0.5, 1.0):
-                step = replace(door, opening=opening)
-                ways.append(
-                    self._right_way_(
-                        name=f"all steps, and {' '.join(door.joints)} of {door.furniture} open by {opening:.0%}",
-                        steps=(*self.steps, step),
-                    )
-                )
-        if len(self.steps) > 1 and not moved & {step.onto for step in puts}:
-            ways.append(
-                self._right_way_(name="all steps, last first", steps=self.steps[::-1])
-            )
-        for off in (-0.03, 0.03):
-            steps = tuple(
-                replace(step, shift=step.shift + off)
-                if isinstance(step, Put) and not step.onto_furniture
-                else step
-                for step in self.steps
-            )
-            if steps != self.steps:
-                ways.append(
-                    self._right_way_(
-                        name=f"all steps, {off * 100:+.0f} cm off the middle",
-                        steps=steps,
-                    )
-                )
-        for number, steps in enumerate(self.also_right, start=1):
-            ways.append(self._right_way_(name=f"another way {number}", steps=steps))
-            if firsts:
-                words, before = firsts[number % len(firsts)]
-                ways.append(
-                    self._right_way_(
-                        name=f"another way {number}, before that {words}",
-                        steps=before + steps,
-                    )
-                )
-        return ways
+        return moves
 
     def other_distances(self) -> list[Variation]:
         """
@@ -148,10 +205,25 @@ class WideRecipe(Recipe):
 
     def wrong_places(self) -> list[Variation]:
         """
-        :return: All steps, with one thing put on some counter instead; and, of three steps or
-            more, one step alone.
+        :return: All steps, with one thing put on some counter instead, or on a counter beside
+            the furniture it belongs in; everything put on some counter or on the floor; and, of
+            three steps or more, one step alone.
         """
-        ways = []
+        ways = [
+            Variation(
+                name=f"everything put on {words}",
+                kind=Kind.UNWANTED,
+                steps=tuple(
+                    Put(thing=step.thing, onto=support, onto_furniture=True)
+                    for step in self.steps
+                    if isinstance(step, Put)
+                ),
+            )
+            for words, support in (
+                ("some counter", Support.ANY_COUNTER),
+                ("the floor", Support.FLOOR),
+            )
+        ]
         for index, step in enumerate(self.steps):
             if isinstance(step, Put):
                 lost = Put(
@@ -164,6 +236,20 @@ class WideRecipe(Recipe):
                         steps=(*self.steps[:index], lost, *self.steps[index + 1 :]),
                     )
                 )
+            if isinstance(step, Put) and step.region is not None:
+                close = beside(
+                    thing=step.thing,
+                    near=step.onto,
+                    onto=Support.ANY_COUNTER,
+                    far=(0.0, 0.4),
+                )
+                ways.append(
+                    Variation(
+                        name=f"{step.thing} on a counter beside {step.onto}",
+                        kind=Kind.ALMOST,
+                        steps=(*self.steps[:index], close, *self.steps[index + 1 :]),
+                    )
+                )
             if len(self.steps) > 2:
                 ways.append(
                     Variation(
@@ -172,31 +258,25 @@ class WideRecipe(Recipe):
                 )
         return ways
 
-    @staticmethod
-    def _right_way_(*, name: str, steps: tuple[Step, ...]) -> Variation:
-        """
-        :param name: What was done, in words.
-        :param steps: What to do.
-        :return: A way that carries the order out.
-        """
-        return Variation(name=name, kind=Kind.DONE, steps=steps)
-
     def halves(self, *, seed: int = 20261227) -> list[list[Variation]]:
         """
-        Splits the ways by lot, so that no way is both scored and asked about.
+        Splits the ways by lot, so that no way is both scored and asked about; pairs
+        stay together.
 
         :param seed: The lot.
         :return: The ways that are scored and those that can be asked about, in the
             order they are tried: a right one, another one, and so on.
         """
         dice = random.Random(f"{seed} {self.task}")
+        pairs = [list(pair) for pair in self.right_pairs()]
+        paired = {way.name for pair in pairs for way in pair}
         sorts: list[list[list[Variation]]] = [[], []]
         for is_right in (True, False):
             groups: dict[tuple[Step, ...], list[Variation]] = {}
             for way in self.variations():
-                if (way.kind is Kind.DONE) is is_right:
+                if (way.kind is Kind.DONE) is is_right and way.name not in paired:
                     groups.setdefault(way.steps, []).append(way)
-            lots = list(groups.values())
+            lots = [*groups.values(), *(pairs if is_right else [])]
             dice.shuffle(lots)
             taken: list[list[Variation]] = [[], []]
             for lot in lots:
@@ -435,15 +515,6 @@ def drawn_recipes() -> list[WideRecipe]:
             ),
             surface="dining_table",
             distances=((0.0, 0.02), (0.1, 0.14), (0.2, 0.3), (0.35, 0.5), (0.6, 2.0)),
-            also_right=tuple(
-                tuple(
-                    beside(
-                        thing=thing, near="anchor_item", onto="dining_table", far=far
-                    )
-                    for thing in ("item1", "item2")
-                )
-                for far in ((0.02, 0.04), (0.04, 0.06), (0.06, 0.09))
-            ),
         ),
         WideRecipe(
             task="PrewashFoodSorting",
@@ -652,13 +723,6 @@ def drawn_recipes() -> list[WideRecipe]:
             ),
             surface="counter",
             distances=((0.03, 0.06), (0.08, 0.14), (0.2, 0.3), (0.4, 1.5)),
-            also_right=tuple(
-                tuple(
-                    beside(thing=thing, near="bowl", onto="counter", far=far)
-                    for thing in ("milk", "egg1", "egg2")
-                )
-                for far in ((0.0, 0.01), (0.01, 0.02), (0.02, 0.03))
-            ),
         ),
         WideRecipe(
             task="RearrangeFridgeItems",

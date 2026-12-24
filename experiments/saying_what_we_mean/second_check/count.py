@@ -99,6 +99,13 @@ class SavedRun:
         """
         return self.record["outcome"]["main_variant"]
 
+    @property
+    def possible_wishes(self) -> int:
+        """
+        :return: How many wishes the lot could have drawn for that version.
+        """
+        return self.record["outcome"]["possible_wishes"][self.main_variant]
+
     def shares(self, *, variant: str) -> dict[str, float]:
         """
         :param variant: A version of the task.
@@ -325,9 +332,12 @@ class Count:
         }
 
 
-def main() -> None:
+def main(*, least_wishes: int = 5) -> None:
     """
     Prints every number as JSON.
+
+    :param least_wishes: How many wishes count as several. With one the yardstick knows
+        it.
     """
     folder = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).parent / "runs"
     runs = [
@@ -337,6 +347,11 @@ def main() -> None:
     first = [run for run in runs if not run.case.endswith("+")]
     result: dict[str, object] = {"counted_runs": sorted(run.name for run in runs)}
     result |= Count(runs=first).report()
+    several = [run for run in first if run.possible_wishes >= least_wishes]
+    if several:
+        result["room_on_tasks_with_several_possible_wishes"] = Count(
+            runs=several
+        ).pass_rule()
     if harder:
         result["two_changes_at_once"] = Count(runs=harder).report()
     print(json.dumps(result, indent=1, ensure_ascii=False, sort_keys=True))

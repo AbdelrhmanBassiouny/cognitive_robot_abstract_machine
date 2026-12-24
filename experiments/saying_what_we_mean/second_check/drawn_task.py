@@ -198,17 +198,7 @@ class DrawnTask:
                 for state in house.end_states
                 if state.name in said
             ]
-            made.append(
-                TaskStates(
-                    task=self.task,
-                    seed=house.seed,
-                    instruction=house.instruction,
-                    start=house.start,
-                    end_states=ends,
-                    names=house.names,
-                    check=house.check,
-                )
-            )
+            made.append(replace(house, end_states=ends).to_task_states())
         return made[0], made[1]
 
 
@@ -256,9 +246,9 @@ class Lottery:
         :return: What the person of the published check says.
         """
         nobody = LanguageModel(client="", name="", folder=Path())
-        practice = self._as_task_(house=self.houses[1])
+        practice = self.houses[1].to_task_states()
         pool = Dialogue(
-            model=nobody, task=self._as_task_(house=self.houses[0]), practice=practice
+            model=nobody, task=self.houses[0].to_task_states(), practice=practice
         ).pool()
         return Wish(
             kind=WishKind.PUBLISHED,
@@ -327,20 +317,6 @@ class Lottery:
             drawn=drawn,
             main=Variant.CHOICE_SETTLED if is_free else Variant.CHECK_CHANGED,
             wishes=wishes,
-        )
-
-    @staticmethod
-    def _as_task_(*, house: House) -> TaskStates:
-        """
-        :param house: A house.
-        :return: It with the verdicts of the published check.
-        """
-        return TaskStates(
-            task=house.task,
-            seed=house.seed,
-            instruction=house.instruction,
-            start=house.start,
-            end_states=house.end_states,
         )
 
     def _candidates_(self) -> list[tuple[str, Wish]]:
@@ -512,7 +488,7 @@ def draw_all(
     """
     :param houses: The folder of the houses.
     :param wanted: How many tasks are wanted.
-    :param seed: Draws which tasks count with a settled choice, a third of them.
+    :param seed: Draws which tasks count with a settled choice, half of them.
     :return: The first usable tasks in the order of the lot.
     """
     lotteries = []
@@ -533,7 +509,7 @@ def draw_all(
     lotteries = lotteries[:wanted]
     order = list(range(len(lotteries)))
     random.Random(seed).shuffle(order)
-    free = set(order[: round(len(order) / 3)])
+    free = set(order[: round(len(order) / 2)])
     return [
         lottery.draw(is_free_main=index in free)
         for index, lottery in enumerate(lotteries)

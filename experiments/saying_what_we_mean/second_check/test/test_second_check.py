@@ -132,7 +132,7 @@ def kitchens() -> list[Situation]:
 def test_both_languages_decide_alike(
     language: Language, kitchens: list[Situation]
 ) -> None:
-    text = Path(__file__).with_name(f"{language.lower()}_goals.txt").read_text()
+    text = Path(__file__).with_name(f"{language.lower()}_goals.md").read_text()
     outcome = WrittenGoals.from_answer(text=text, language=language).decide(
         ends=kitchens
     )
@@ -304,6 +304,7 @@ def make_run(*, solution: str, case: str, said: str) -> SavedRun:
     outcome = {
         "main_variant": "check changed",
         "kinds": {"check changed": "one thing more is wanted"},
+        "possible_wishes": {"check changed": 5},
         "tokens_written": 0,
     }
     record = {"solution": solution, "case": case, "seed": 1, "cost": 0.0}

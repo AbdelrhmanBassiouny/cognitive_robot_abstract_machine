@@ -191,6 +191,11 @@ class Runner:
                     for name, wish in drawn.drawn.items()
                     if name in run.variants
                 },
+                "possible_wishes": {
+                    name: len(drawn.wishes_for(variant=Variant(name)))
+                    for name in drawn.drawn
+                    if name in run.variants
+                },
                 "tokens_written": round(
                     sum(
                         answer.output_tokens / ledger.shares[mark]

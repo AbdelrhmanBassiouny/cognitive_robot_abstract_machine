@@ -28,6 +28,7 @@ class ChoiceSort(StrEnum):
     SEPARATE = "the {thing} does not touch the {other}"
     PART = "the {thing} is in this part: {other}"
     UPRIGHT = "the {thing} is not tipped over"
+    STAYS = "the {thing} stays within 10 cm of where it was"
 
 
 @dataclass(kw_only=True, frozen=True)
@@ -81,6 +82,8 @@ class FreeChoice:
                 return other not in thing.touching
             case ChoiceSort.PART:
                 return other in thing.inside
+            case ChoiceSort.STAYS:
+                return thing.moved < 0.1
         return thing.tilt < 30
 
     def describe(self, *, names: dict[str, str]) -> str:
@@ -167,4 +170,9 @@ def every_free_choice(
         for thing, part in product(own, sorted(parts))
     ]
     choices += [FreeChoice(sort=ChoiceSort.UPRIGHT, thing=thing) for thing in own]
+    choices += [
+        FreeChoice(sort=ChoiceSort.STAYS, thing=thing)
+        for thing in targets
+        if thing in known
+    ]
     return choices

@@ -1,0 +1,71 @@
+experiment: saying-what-we-mean-second-check
+problem:
+  id: hidden-wishes
+  text: >-
+    A household robot gets short orders that leave things out. Even if it may ask three questions, it may stop in a
+    kitchen the person did not mean and call the work done.
+  who: People who give household robots short orders, and whoever has to decide how a robot writes down what it was asked.
+sources:
+  - "RoboCasa365, arXiv 2603.04356: the kitchens, the tasks and the checks"
+  - "The first check for room in the folder above (README.md), which showed no room for the main question"
+  - "The plan of the long experiment (design.md in the folder above), section 'First of all: is there room?'"
+hypotheses:
+  - id: room
+    text: >-
+      With three answers and a hidden wish, the better of judge-asked and python-asked still makes at least 10 points more
+      errors than knows-the-lot-asked, and errs at all on at least 7 of the 20 tasks.
+    refuted_if: >-
+      The gap is smaller than 10 points or it errs on fewer than 7 tasks (part "room" of the results). Then, and only then,
+      the cases ending in "+", with two hidden wishes, are run on the tasks where two wishes fit, and judged once by the same rule: 10 points, and errors on at least 7 of them.
+  - id: program-strikes-out-better
+    text: A program that strikes out possible meanings errs less than the language model that strikes them out itself (python-meanings-asked against list-asked).
+    refuted_if: The program errs more, or the whole range of the difference lies within 5 points of 0.
+  - id: eql-beats-python
+    text: A goal in EQL with the same questions and the same reading back errs less than one in Python (eql-asked against python-asked).
+    refuted_if: Python errs less, or the whole range of the difference lies within 5 points of 0.
+  - id: better-questions-help
+    text: Questions a program picks because they divide the possible meanings best leave fewer errors than those the model picks (the two "choose" methods against the same methods with shared questions).
+    refuted_if: The shared questions leave fewer errors for both languages, or both whole ranges lie within 5 points of 0.
+solutions:
+  - {id: judge-asked, uses_language_model: true, text: "The model hears three answers, notes what to look for and judges every kitchen itself."}
+  - {id: list-asked, uses_language_model: true, text: "The model lists possible meanings in words, strikes out what the answers contradict and judges every kitchen itself."}
+  - {id: python-asked, uses_language_model: true, text: "The model writes one Python check after the answers, sees it read back and may correct it once."}
+  - {id: eql-asked, uses_language_model: true, text: "The same in EQL, read back by EQL itself."}
+  - {id: python-meanings-asked, uses_language_model: true, text: "The model writes 10 to 30 Python checks before any question; a program strikes out by the shared answers and the majority decides."}
+  - {id: eql-meanings-asked, uses_language_model: true, text: "The same in EQL."}
+  - {id: python-meanings-choose, uses_language_model: true, text: "The same Python checks as python-meanings-asked, but the program picks the questions."}
+  - {id: eql-meanings-choose, uses_language_model: true, text: "The same EQL conditions as eql-meanings-asked, but the program picks the questions."}
+  - {id: python-told, uses_language_model: true, text: "Control: the model is shown the hidden check and writes it in Python."}
+  - {id: eql-told, uses_language_model: true, text: "Control: the model is shown the hidden check and writes it in EQL."}
+  - {id: knows-the-lot-asked, uses_language_model: true, text: "Yardstick: a program that knows the published check and every wish with its chance, and hears the shared answers. The questions were picked by the model."}
+  - {id: knows-the-lot, uses_language_model: false, text: "The same program without any answer."}
+main_measure:
+  id: error_at_step_three
+  text: >-
+    For the version of each task that counts, the mean of the share of refused kitchens accepted and of accepted kitchens
+    refused; averaged over repeats, then over tasks. Accepted kitchens with a mishap are left out and counted apart. No usable
+    answer is an error. Besides the pass rule, the same gap is given for the tasks with at least five possible wishes, because the
+    yardstick knows a wish that is the only possible one.
+runs:
+  - solutions: [python-asked, eql-asked, python-meanings-asked, eql-meanings-asked, python-meanings-choose, eql-meanings-choose]
+    cases: &tasks ["AlcoholServingPrep", "BreadAndCheese", "BreadSetupSlicing", "ClearFreezer", "ClusterItemsForClearing", "CondimentCollection", "CutBuffetPizza", "FillKettle", "MakeFruitBowl", "MatchCupAndDrink", "MeatSkewerAssembly", "MeatTransfer", "OrganizeBakingIngredients", "OrganizeMetallicUtensils", "PickPlaceToasterOvenToCounter", "PlaceBreakfastItemsAway", "PortionInTupperware", "PrewashFoodSorting", "RearrangeFridgeItems", "SanitizePrepCuttingBoard"]
+    seeds: [1, 2, 3]
+  - solutions: [judge-asked, list-asked, python-told, eql-told, knows-the-lot-asked, knows-the-lot]
+    cases: *tasks
+    seeds: [1]
+  - solutions: [python-asked]
+    cases: &two ["AlcoholServingPrep+", "BreadAndCheese+", "ClearFreezer+", "CondimentCollection+", "FillKettle+", "MakeFruitBowl+", "MatchCupAndDrink+", "MeatTransfer+", "PickPlaceToasterOvenToCounter+", "PlaceBreakfastItemsAway+", "PortionInTupperware+", "PrewashFoodSorting+", "SanitizePrepCuttingBoard+"]
+    seeds: [1, 2, 3]
+  - solutions: [judge-asked, knows-the-lot-asked, knows-the-lot]
+    cases: *two
+    seeds: [1]
+smallest_effect: >-
+  About 10 points. In the first check the difference between two methods on one task varied by 7 to 16 points; with 20
+  tasks a true difference of 4 to 10 points is then found with a chance of 80 %. This is enough for the pass rule, not for ranking the methods.
+stopping_rule: >-
+  Every planned run is made once. The cases ending in "+" are run only if the hypothesis "room" is refuted on the others; if it is
+  not, they are listed as left out. Runs stop early only for a fault of our own programs, which is written down, and then every method is run again.
+cost_limit: {amount: 30, unit: million tokens read}
+results_command: [python3, count.py]
+not_saved:
+  sensor_values: There is no robot motion; each case is a kitchen at rest, saved with its joint positions.
