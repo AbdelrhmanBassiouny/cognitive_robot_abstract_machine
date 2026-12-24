@@ -1,5 +1,17 @@
 changes: []
 left_out: []
-results: []
-evidence: []
+results:
+  - id: best-over-notes
+    text: After 300 failures the best possible is 15.8 points per 100 failures above the notes (8.5 to 22.9).
+    experiment: growing-rules-check-for-room
+  - id: facts-over-notes
+    text: The model that is told the true facts is 2.9 points above the notes (-4.8 to 10.2); 5 were required.
+    experiment: growing-rules-check-for-room
+  - id: notes-over-nothing
+    text: The notes are 40.4 points above the model without memory (30.5 to 50.2).
+    experiment: growing-rules-check-for-room
+evidence:
+  - {id: there-is-room, result: best-over-notes, hypothesis: room, verdict: supports}
+  - {id: facts-hardly-help, result: facts-over-notes, hypothesis: room-for-memory, verdict: refutes}
+  - {id: memory-helps, result: notes-over-nothing, hypothesis: something-to-remember, verdict: supports}
 forecasts: []

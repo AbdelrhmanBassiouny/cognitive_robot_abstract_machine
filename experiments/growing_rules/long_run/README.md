@@ -2,8 +2,10 @@
 
 Which kind of memory still helps a robot after 300 failures, and does not break what it knew after 30?
 
-**State.** This is the design and the check for room, of which only the pilot has run. The long run itself has not been started. Solutions 1, 2 and 9
-are written; 3 to 8, the second robot, the test of the reasons and the videos are designed here but not written.
+**State.** This is the design. The check for room has run, and one of its three requirements is not met, see
+[../check_for_room/README.md](../check_for_room/README.md). The long run itself has not been started; whether it is, and with which workshop,
+is still to be decided. Solutions 1, 2 and 9 are written; 3 to 8, the second robot, question B, the test of the reasons and the videos
+are designed here but not written.
 
 A fresh reader argued for every rival and approved each version on conditions
 ([reader_report.md](reader_report.md), unedited; it judged the version before this one). What it called necessary
@@ -105,7 +107,57 @@ they disagree, and keep the more careful one if there is none; no instruction, b
 condition that no stored case needs. Each solution enters the long run with the one that gave it the most points
 after 100 practice failures. Solution 6 also runs with no instruction.
 
-## Measures
+## Two main questions
+
+Both have the same weight, and the measures of both are fixed before the long run starts. Equal points do not mean that rules are not
+worth it: notes cannot be checked before the robot acts, so nothing about them can be shown to be safe.
+
+**A. How well does it act?** Points in the exam after 300, as described under "Measures of question A".
+
+**B. What can be shown about its knowledge before the robot acts?** Measured and not assumed, in the same way for every solution, on the
+memory after 300 failures:
+
+| part | what is done | what is reported |
+|---|---|---|
+| 1. Safety demands | Three demands are written down before the run, such as *never a hard squeeze on a colour whose cups are known to break from it*. For each solution we ask whether it can break them | whether each demand is shown for *every* possible failure, or only not broken in the tried ones; and the share broken among 200 hard failures, searched for on purpose close to the limits of the demands, in the same way for all |
+| 2. A new lesson | Ten late lessons are taken in one after another. Before each is used, the solution has to name the stored failures it will now decide differently | share of the really changed decisions that were known before; harmful changes that slipped through |
+| 3. Wrong lessons | We plant five wrong lessons in the memory of each solution, each in its own form | how many are found, after how many failures, and how many other lessons are lost when they are removed |
+| 4. Asked again | 50 failures, each asked three times: twice the same, once with its measurements in another order | share of failures with always the same decision |
+| 5. The given reason | In 50 failures the measurement named as the reason is changed to an ordinary value, and in 50 others one that was not named | share of decisions that change; a true reason changes the first and not the second. This stands beside the test of the true cause under A |
+| 6. Questions to the knowledge | Twenty questions whose answers a program works out beforehand, such as *which lessons depend on the wrist camera*, *for which failures is a hard squeeze chosen*, *which lessons came from failure 40*; after 30, 100 and 300 failures. For notes and the rulebook the language model answers from the text; for the Python program from its syntax tree and from runs; for rules by queries | share of right answers that are complete, and share of given answers that are right |
+| 7. Contradictions | Five pairs of lessons with opposite advice for the same failure and five lessons that can never apply are planted, among as many harmless ones that only look alike | found; kept out from the start; false alarms |
+
+**Fair rivals for B.** Notes and the text rulebook also run with a *guard*: a small checking program in front of every decision that refuses a plan which
+breaks a written demand, and then calls a person. The Python program has its tests and, where its code allows, a solver.
+If the guard gives the same safety as the rules, that is a finding against rules as such.
+
+**What a proof covers.** It shows that the rules never break the demand *as it is written*. It does not show that the demand is right, that the
+measurements are true, or that a cup is really of the class that its colour stands for. Where the rules are silent, the model decides and
+nothing is proven; the share of such decisions is reported next to every proof.
+
+**Ripple-down rules and contradictions.** Their order gives exactly one answer for each failure, so they never say two things at once. That
+is no proof that they do not contradict each other: the order can *hide* a contradiction, because the later rule simply does not speak. So part 7
+counts a hidden pair as found only when the solution names it, and an exception that was made on purpose, below the rule it corrects, is no
+contradiction but has to be told apart from one.
+
+**What the entity query language can do today**, found by reading and one small trial, nothing built:
+
+| needed for B | today |
+|---|---|
+| All conditions under which a rule tree chooses a plan, exceptions and silent siblings included | there: `get_conclusion_sufficient_conditions_from_a_rule_tree`. Its `is_satisfiable` only says that a path exists, not that its conditions can be true together |
+| Decide exactly whether conditions can be true together | there for a comparison of one attribute with a number or a named value, joined with `and_`, `or_` and `not_`: `WhereExpressionToRandomEventTranslator` turns them into sets that can be intersected and tested for emptiness |
+| Conditions on measurements that can be missing | **not there**: the translation stops with an error at `None`. The interface of stage 1 adds `!= None` to every comparison of such a measurement, and 15 of the 24 attributes can be missing, so this comes first. Each such attribute needs a second variable that says whether it is there |
+| Comparisons between two measurements, and with `+`, `-` or a number times a measurement | **not there**: refused. These are linear, so a linear solver could decide them |
+| A product of two measurements | **not there**, and in general hard; such a rule could be refused when safety matters |
+| Which decisions a new rule changes, for every possible failure | **not there**, but it follows from the first two: the new condition, intersected with the conditions under which its rule speaks. For stored failures the replay of stage 1 gives it already |
+| Questions to the rules (part 6) | mostly there: every rule can be read as an object with its condition and its conclusion, the rules store the case each was made for, and the condition under which a plan is chosen can be listed. A ready question *which rules read this measurement* is **not there**; the expression of the condition can be walked for it. After a merge of rules (solution 7) the case a rule came from has to be kept on purpose |
+| Contradictions and lessons that can never apply (part 7) | stored failures: a new rule that changes one of them is refused (stage 1). All possible failures: **not there**. Two rules contradict when their own conditions can be true together and their plans differ; a rule never applies when its condition and everything that lets it speak cannot be true together. Both are the same test for emptiness as above, with the same gaps |
+| Write down a demand and test rules against it | **not there**; it is the intersection of the demand with the conditions for a plan |
+
+So missing measurements and one small program that intersects the sets would make parts B1 and B2 exact for all rules without calculations. Rules
+with calculations would be reported as *not shown*.
+
+## Measures of question A
 
 **Main measure.** Points per 100 failures in the exam after 300: 100 fresh failures of the third period, one plan
 each, nothing learned meanwhile. **Main comparison:** the EQL rules (6) against the better of notes (2) and Python
@@ -114,12 +166,14 @@ program (5) (picking the better one afterwards leans slightly against the bet, a
 **Also:** the exams after 10, 30, 100 and 200; the share solved and the share broken; points in the stream; earlier
 exams taken again after 300, for what is still true; the second robot after 0 and 30 of its own failures; tokens and
 time. *Is the reason the true one?* For 100 decisions the named cause is taken away in the simulation: with a true
-reason the first try then works. Only the main measure decides; a good result elsewhere does not replace it *(reader)*.
+reason the first try then works. For question A only the main measure decides; a good result elsewhere does not replace it *(reader)*.
 The exams after 10 to 200 have 25 failures per workshop and are for the curve only. *Still true* is an earlier exam failure whose best plan
 is the same in the world of the third period.
 
-**The bet loses if** notes or the Python program do as well after 300 failures at the same cost. The margins stand under
-"Size and cost", which is written after the check, before the long run.
+**When the bet loses.** Two answers, given apart and never added up. *Acting:* the bet loses if notes or the Python program are ahead, with
+the whole range above 0. A lead of either side below 7 points counts as undecided, and equal points as no loss for the rules by themselves.
+*Showing:* the bet loses if notes with a guard, or the Python program, reach the rules in parts 1 to 7. Each part is reported by itself, and
+no sum is made of them, since any weights would be our taste.
 
 **Everything is stored** (`long_run.py`): every plan with its time, its reason, the note, rule or case behind it, every version of
 the memory (after each block of five), all raw replies and prices, the versions of the programs and the hashes of
@@ -134,25 +188,61 @@ Python program. Seed of the lot: 3002. For the check for room the same rule is u
 
 ## The check for room
 
-**Counted.** The plan, the counting program and later the runs are in [../check_for_room](../check_for_room). All five
-(notes, no memory, told the facts, learned trees, best possible) take workshops 3 and 4. The model without memory and the one that is
-told the facts only take the last exam (`--only-last-exam`), since they learn nothing. The best possible is worked out from workshops
-1 to 4.
+Plan, counting program, runs and result: [../check_for_room](../check_for_room). Workshops 3 and 4, 200 failures, points per 100 after 300:
 
-All numbers are points per 100 failures in the exam after 300, both workshops together, 200 failures. The 95 percent
-ranges redraw the failures and not the workshops: two workshops say nothing about others.
+| question | required | found | met |
+|---|---|---|---|
+| Is there room? Best possible above notes | 10 | 15.8 | yes |
+| Is it room for a memory? Told the facts above notes | 5 | 2.9 | **no** |
+| Is there anything to remember? Notes above no memory | range above 0 | 40.4 (30.5 to 50.2) | yes |
 
-| question | answer that lets the long run go ahead |
-|---|---|
-| Is there room? | notes at least 10 below the best possible |
-| Is it room for a *memory*? | notes at least 5 below the model that is told the facts |
-| Is there anything to remember? | notes better than no memory, with the whole range above 0 |
+What follows for question A: with this workshop a better memory of facts can hardly show itself as long as the *model* decides. Rules, programs and
+trees decide themselves, so there is room for them, but it is room for better decisions and not for better remembering. Before the long run
+either the workshop is made harder to remember (more colours, more changes, facts that are seldom seen) and checked again, or question A
+is asked with this in mind.
 
-If one fails, the workshop is changed and the check repeated with new seeds. The notes prompt is not changed after this check.
+The three scenes of a video about the check, drawn by the rule above among 200 cases: `workshop_4_exam_255` (both solved), `workshop_3_exam_254` (neither),
+`workshop_4_exam_201` (they differ; the notes called a person and the model without memory solved it).
 
-**Pilot, not counted.** These three requirements were committed before any run of the final world, for workshops 1 and 2.
-The runs then began before there was a plan file that somebody else had checked, and without every prompt being saved. They were
-broken off when the notes were at failure 104 of workshop 2. In workshop 1 the notes reached 25.0 points, the model that is told
-the facts 36.0, the learned trees 14.8, no memory -5.8; the best possible was 20.0 above the notes. So whoever wrote the
-plan expected the three answers to be yes. Afterwards the notes got the look-ups; world, requirements and the other prompts
-are the same.
+A pilot in workshops 1 and 2 ran before the plan was checked by somebody else. It is not counted; its results stand in `plan.yaml`.
+
+## Size and cost
+
+**Size.** In the check, the difference between two solutions with a language model at one failure had a standard deviation of 0.53 points.
+How much the true lead differs from workshop to workshop is hardly known: two workshops gave 5.0 and 0.8. With a deviation of 5
+between workshops, a test at the level of 5 percent finds these leads in 80 percent of repetitions:
+
+| workshops | 4 | 6 | 8 | 12 | 16 |
+|---|---|---|---|---|---|
+| smallest lead, in points per 100 failures | 10.2 | 8.3 | **7.2** | 5.9 | 5.1 |
+| if workshops differ by 10 | 15.8 | 12.9 | 11.2 | 9.1 | 7.9 |
+
+**Proposed: 8 new workshops, each solution once in each.** A second run in the same workshop would help less than another workshop. The test then
+shows a lead of about 7 points and nothing smaller; equal points do not prove that two solutions are equal. The spread between workshops
+is worked out again after the first four, and the number is only changed by a rule written into the plan beforehand.
+
+**Cost** at list prices. Measured: notes 20 dollars, 280000 to 350000 written tokens and 25 minutes per workshop; no memory 1.1 dollars per 100 decisions; trees nothing.
+Everything else is an estimate from the number of calls, and can be wrong by half:
+
+| per workshop | dollars | written tokens |
+|---|---|---|
+| 1 no memory, all exams | 2 | 100000 |
+| 2 notes | 20 | 320000 |
+| 3 similar cases | 15 | 250000 |
+| 4 rulebook | 25 | 400000 |
+| 5 program | 15 | 250000 |
+| 6 EQL rules, with and without the chosen instruction | 25 | 400000 |
+| 7 EQL rules, may rewrite | 18 | 300000 |
+| 8 EQL rules with concepts | 18 | 300000 |
+| 9 trees | 0 | 0 |
+| second robot and earlier exams again | 15 | 250000 |
+| question B, all solutions | 30 | 500000 |
+| **together** | **about 185** | **about 3 million** |
+
+| | dollars | machine time |
+|---|---|---|
+| trying the six instructions with four solutions on two practice workshops, 100 failures each | 300 | 8 hours |
+| 8 workshops, all solutions | 1500 | 6 hours of simulation, 10 hours of runs with four at a time |
+| only notes, program, EQL rules (6), trees and no memory, with question B, 8 workshops | 650 | 6 and 5 hours |
+
+The writing of solutions 3 to 8, of the guard and of question B comes before that and is not in these numbers.

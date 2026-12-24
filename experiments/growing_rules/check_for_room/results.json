@@ -1,0 +1,81 @@
+{
+ "counted_runs": [
+  "best_possible_3_1",
+  "best_possible_4_1",
+  "facts_given_3_1",
+  "facts_given_4_1",
+  "learned_trees_3_1",
+  "learned_trees_4_1",
+  "notes_3_1",
+  "notes_4_1",
+  "without_memory_3_1",
+  "without_memory_4_1"
+ ],
+ "points_after_300": {
+  "best_possible": 47.4,
+  "facts_given": 34.5,
+  "learned_trees": 11.8,
+  "notes": 31.6,
+  "without_memory": -8.8
+ },
+ "points_after": {
+  "10": {
+   "learned_trees": 7.5,
+   "notes": 56.0
+  },
+  "30": {
+   "learned_trees": 17.5,
+   "notes": 54.5
+  },
+  "100": {
+   "learned_trees": 38.0,
+   "notes": 55.5
+  },
+  "200": {
+   "learned_trees": 13.5,
+   "notes": 39.0
+  },
+  "300": {
+   "best_possible": 47.4,
+   "facts_given": 34.5,
+   "learned_trees": 11.8,
+   "notes": 31.6,
+   "without_memory": -8.8
+  }
+ },
+ "leads": [
+  {
+   "question": "Is there room?",
+   "lead": 15.8,
+   "range": [
+    8.5,
+    22.9
+   ],
+   "failures": 200,
+   "deviation_at_one_failure": 0.51,
+   "is_met": true
+  },
+  {
+   "question": "Is it room for a memory?",
+   "lead": 2.9,
+   "range": [
+    -4.8,
+    10.2
+   ],
+   "failures": 200,
+   "deviation_at_one_failure": 0.529,
+   "is_met": false
+  },
+  {
+   "question": "Is there anything to remember?",
+   "lead": 40.4,
+   "range": [
+    30.5,
+    50.2
+   ],
+   "failures": 200,
+   "deviation_at_one_failure": 0.71,
+   "is_met": true
+  }
+ ]
+}
