@@ -1,0 +1,305 @@
+"""
+Lets a solution meet the failures of a workshop one block after another and stores every
+decision.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass, field
+from enum import StrEnum
+from pathlib import Path
+
+from typing_extensions import Any
+
+from failures import Outcome, Plan
+from language_model import LanguageModel
+from solutions import (
+    Decision,
+    Episode,
+    LearnedTrees,
+    Notes,
+    Solution,
+    Trial,
+    WithoutMemory,
+)
+from stored_workshop import StoredFailure, StoredWorkshop
+
+# %% what is stored
+
+
+class Entry(StrEnum):
+    """
+    What a line of the log is about.
+    """
+
+    DECISION = "decision"
+    """
+    A plan chosen in the stream.
+    """
+
+    MEMORY = "memory"
+    """
+    What is remembered after a block.
+    """
+
+    EXAM = "exam"
+    """
+    A plan chosen in an exam.
+    """
+
+
+class SolutionName(StrEnum):
+    """
+    The solutions that can run.
+    """
+
+    WITHOUT_MEMORY = "without_memory"
+    """
+    Only the failure at hand.
+    """
+
+    NOTES = "notes"
+    """
+    Own notes.
+    """
+
+    LEARNED_TREES = "learned_trees"
+    """
+    No language model.
+    """
+
+    def build(self, *, language_model: LanguageModel, seed: int) -> Solution:
+        """
+        :param language_model: Who decides and learns, where one does.
+        :param seed: The seed of everything drawn by lot.
+        :return: The solution at its start.
+        """
+        match self:
+            case SolutionName.WITHOUT_MEMORY:
+                return WithoutMemory(language_model=language_model)
+            case SolutionName.NOTES:
+                return Notes(language_model=language_model)
+            case SolutionName.LEARNED_TREES:
+                return LearnedTrees(seed=seed)
+
+
+# %% running
+
+
+@dataclass(kw_only=True)
+class LongRun:
+    """
+    One solution in one workshop.
+    """
+
+    solution: Solution
+    """
+    The solution.
+    """
+
+    workshop: list[StoredFailure]
+    """
+    All failures of the workshop.
+    """
+
+    log: Path
+    """
+    The file that gets one line per decision and per block.
+    """
+
+    number_of_failures: int = 300
+    """
+    How long the stream is.
+    """
+
+    block_size: int = 5
+    """
+    How many failures are decided before anything is learned from them.
+    """
+
+    exams: tuple[int, ...] = (10, 30, 100, 200, 300)
+    """
+    After how many failures there is an exam.
+    """
+
+    workers: int = 5
+    """
+    How many decisions are made at once.
+    """
+
+    episodes: list[Episode] = field(init=False, default_factory=list)
+    """
+    All failures that are over.
+    """
+
+    def write(self, *, entry: Entry, **content: Any) -> None:
+        """
+        :param entry: What the line is about.
+        :param content: What it says.
+        """
+        with self.log.open("a") as file:
+            file.write(json.dumps({"entry": entry.value, **content}) + "\n")
+
+    def run(self) -> None:
+        """
+        Go on from where the log ends until the last exam.
+        """
+        stream = [stored for stored in self.workshop if not stored.is_exam]
+        self.pick_up()
+        if len(self.episodes) in self.exams:
+            self.hold_exam(after=len(self.episodes))
+        while len(self.episodes) < self.number_of_failures:
+            done = len(self.episodes)
+            with ThreadPoolExecutor(self.workers) as pool:
+                block = list(pool.map(self.meet, stream[done : done + self.block_size]))
+            learned = self.solution.learn(episodes=block)
+            self.episodes += block
+            self.write(
+                entry=Entry.MEMORY,
+                after=len(self.episodes),
+                memory=self.solution.memory,
+                episodes=[
+                    [[trial.plan.name, trial.outcome.name] for trial in episode.trials]
+                    for episode in block
+                ],
+                learned=learned,
+            )
+            if len(self.episodes) in self.exams:
+                self.hold_exam(after=len(self.episodes))
+
+    def pick_up(self) -> None:
+        """
+        Read what an interrupted run has already done.
+
+        Decisions of a block that was not finished stay in the log and are made again.
+        """
+        if not self.log.exists():
+            return
+        entries = [json.loads(line) for line in self.log.read_text().splitlines()]
+        blocks = [entry for entry in entries if entry["entry"] == Entry.MEMORY]
+        if not blocks:
+            return
+        stream = [stored for stored in self.workshop if not stored.is_exam]
+        trials = [episode for block in blocks for episode in block["episodes"]]
+        self.episodes = [
+            Episode(
+                failure=stored.failure,
+                trials=[
+                    Trial(plan=Plan[plan], outcome=Outcome[outcome])
+                    for plan, outcome in episode
+                ],
+            )
+            for stored, episode in zip(stream, trials)
+        ]
+        self.solution.restore(memory=blocks[-1]["memory"], episodes=self.episodes)
+
+    def meet(self, stored: StoredFailure) -> Episode:
+        """
+        :param stored: A failure of the stream.
+        :return: What the solution did about it.
+        """
+        episode = Episode(failure=stored.failure)
+        while not episode.is_over:
+            decision = self.solution.decide(episode=episode, is_exam=False)
+            outcome = stored.outcomes[decision.plan]
+            self.write_decision(
+                entry=Entry.DECISION,
+                number=stored.failure.number,
+                number_of_try=len(episode.trials),
+                decision=decision,
+                outcome=outcome,
+            )
+            episode.trials.append(Trial(plan=decision.plan, outcome=outcome))
+        return episode
+
+    def hold_exam(self, *, after: int) -> None:
+        """
+        Let the solution decide once about fresh failures, without learning.
+
+        :param after: How many failures it has met.
+        """
+        last_period = max(0, (after - 1) // 100) * 100
+        done = set()
+        if self.log.exists():
+            entries = [json.loads(line) for line in self.log.read_text().splitlines()]
+            done = {
+                entry["number"]
+                for entry in entries
+                if entry["entry"] == Entry.EXAM and entry["after"] == after
+            }
+        exam = [
+            stored
+            for stored in self.workshop
+            if stored.is_exam
+            and last_period <= stored.failure.number < last_period + 100
+            and stored.failure.number not in done
+        ]
+
+        def answer(stored: StoredFailure) -> None:
+            decision = self.solution.decide(
+                episode=Episode(failure=stored.renumbered(number=after).failure),
+                is_exam=True,
+            )
+            self.write_decision(
+                entry=Entry.EXAM,
+                number=stored.failure.number,
+                after=after,
+                decision=decision,
+                outcome=stored.outcomes[decision.plan],
+            )
+
+        with ThreadPoolExecutor(self.workers) as pool:
+            list(pool.map(answer, exam))
+
+    def write_decision(
+        self, *, entry: Entry, decision: Decision, outcome: Outcome, **where: int
+    ) -> None:
+        """
+        :param entry: Whether it belongs to the stream or to an exam.
+        :param decision: What was decided.
+        :param outcome: What came of it.
+        :param where: Which failure and which try it was.
+        """
+        self.write(
+            entry=entry,
+            **where,
+            plan=decision.plan.name,
+            because=decision.because,
+            outcome=outcome.name,
+            memory_after=len(self.episodes),
+            raw_replies=decision.raw_replies,
+            usage=vars(decision.usage),
+        )
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--solution", type=SolutionName, required=True)
+    parser.add_argument("--seed", type=int, required=True)
+    parser.add_argument("--repeat", type=int, default=0)
+    parser.add_argument("--worlds", type=Path, required=True)
+    parser.add_argument("--logs", type=Path, required=True)
+    parser.add_argument("--model", default="")
+    parser.add_argument("--effort", default="medium")
+    parser.add_argument("--most-dollars", type=float, default=15.0)
+    parser.add_argument("--failures", type=int, default=300)
+    parser.add_argument("--exams", type=int, nargs="*", default=[10, 30, 100, 200, 300])
+    arguments = parser.parse_args()
+    LongRun(
+        solution=arguments.solution.build(
+            language_model=LanguageModel(
+                name=arguments.model,
+                effort=arguments.effort,
+                most_dollars=arguments.most_dollars,
+            ),
+            seed=arguments.repeat,
+        ),
+        workshop=StoredWorkshop(seed=arguments.seed, folder=arguments.worlds).load(),
+        log=arguments.logs
+        / f"{arguments.solution}_{arguments.seed}_{arguments.repeat}.jsonl",
+        number_of_failures=arguments.failures,
+        exams=tuple(arguments.exams),
+    ).run()

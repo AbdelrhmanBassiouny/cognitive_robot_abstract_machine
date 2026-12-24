@@ -1,0 +1,35 @@
+<mujoco model="cup_to_tray">
+  <!-- A cup with a drink stands on a worktop; it belongs on one of two places of a tray. -->
+  <compiler angle="radian" autolimits="true"/>
+  <option timestep="0.002" integrator="implicitfast" cone="elliptic" impratio="10"/>
+  <visual>
+    <global offwidth="1600" offheight="1000"/>
+    <headlight ambient="0.45 0.45 0.45" diffuse="0.5 0.5 0.5"/>
+  </visual>
+  <asset>
+    <texture name="sky" type="skybox" builtin="gradient" rgb1="0.93 0.95 0.97" rgb2="0.8 0.85 0.9" width="64" height="64"/>
+  </asset>
+  <include file="arm.xml"/>
+  <worldbody>
+    <light pos="0.3 -0.5 2" dir="0.1 0.2 -1"/>
+    <geom name="floor" type="plane" pos="0 0 -0.75" size="3 3 0.1" rgba="0.75 0.72 0.68 1"/>
+    <geom name="worktop" type="box" pos="0.62 0.05 -0.02" size="0.24 0.55 0.02" rgba="0.86 0.78 0.66 1" friction="0.45 0.005 0.0001"/>
+    <body name="tray" pos="0.62 0.32 0">
+      <geom name="tray_plate" type="box" pos="0 0 0.004" size="0.09 0.16 0.004" rgba="0.35 0.5 0.65 1" friction="0.5 0.005 0.0001"/>
+      <geom name="lid" type="box" pos="0.03 -0.08 -0.5" size="0.03 0.05 0.004" friction="0.4 0.005 0.0001" rgba="0.8 0.3 0.2 1"/>
+    </body>
+    <body name="cup" pos="0.62 -0.2 0.001">
+      <freejoint name="cup"/>
+      <inertial pos="0 0 0.05" mass="0.35" diaginertia="0.0006 0.0006 0.0002"/>
+      <geom name="cup_wall" type="cylinder" pos="0 0 0.0615" size="0.034 0.0585" rgba="0.95 0.95 0.98 0.9"/>
+      <geom name="foot_0" type="sphere" size="0.003" friction="0.2 0.005 0.0001" pos="0.031 0 0.003"/>
+      <geom name="foot_1" type="sphere" size="0.003" friction="0.2 0.005 0.0001" pos="0.02192 0.02192 0.003"/>
+      <geom name="foot_2" type="sphere" size="0.003" friction="0.2 0.005 0.0001" pos="0 0.031 0.003"/>
+      <geom name="foot_3" type="sphere" size="0.003" friction="0.2 0.005 0.0001" pos="-0.02192 0.02192 0.003"/>
+      <geom name="foot_4" type="sphere" size="0.003" friction="0.2 0.005 0.0001" pos="-0.031 0 0.003"/>
+      <geom name="foot_5" type="sphere" size="0.003" friction="0.2 0.005 0.0001" pos="-0.02192 -0.02192 0.003"/>
+      <geom name="foot_6" type="sphere" size="0.003" friction="0.2 0.005 0.0001" pos="0 -0.031 0.003"/>
+      <geom name="foot_7" type="sphere" size="0.003" friction="0.2 0.005 0.0001" pos="0.02192 -0.02192 0.003"/>
+    </body>
+  </worldbody>
+</mujoco>
