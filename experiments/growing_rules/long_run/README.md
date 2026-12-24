@@ -246,3 +246,66 @@ Everything else is an estimate from the number of calls, and can be wrong by hal
 | only notes, program, EQL rules (6), trees and no memory, with question B, 8 workshops | 650 | 6 and 5 hours |
 
 The writing of solutions 3 to 8, of the guard and of question B comes before that and is not in these numbers.
+
+## Two proposals made after seeing the result of the check for room
+
+Both were thought of *because* of that result, so they test ideas that its data suggested. Neither has been built or run; the user decides on both.
+All prices are estimates.
+
+### Proposal 1: does the model decide badly, or does it know too little?
+
+The model that is told all true facts stays 12.9 points below the best possible. Perhaps it knows enough and does not use it. Then it should do better
+when it writes down *once* what follows from the facts, and the written thing decides without the model.
+
+**Workshops:** 4 new ones (seeds 21 to 24), only the 100 failures of the last exam each. The world, the points and the page of facts stay as they are.
+
+| who decides | what it gets | role |
+|---|---|---|
+| the model, told the facts | the page of facts | control, as now |
+| EQL rules, written once | the page of facts, the meaning of the measurements; may correct what the interface refuses, but sees no failure | **main comparison** with the control |
+| Python program, written once | the same, and may correct what does not run | the fair rival |
+| the model, with those same EQL rules in view | the same rules | tells whether *writing* helps, or only that the model no longer decides |
+| EQL rules and program, written once with look-ups into 100 practice failures and what became of plans chosen by lot | the facts and evidence for limits on numbers | tells whether the limits are what is missing |
+| best possible | everything | yardstick, as now |
+
+Where rules or program are silent, a person is called; that share is reported. Writing once depends much on luck, so each is written three times per workshop,
+and the three count as one average.
+
+**What refutes it.** *Deciding is the bottleneck* is refuted if the EQL rules written from the facts are less than 5 points above the control, all workshops together.
+If the same rules in the hands of the model do as well as the rules alone, then writing helps and not the deciding without the model. If everything
+written stays 10 or more below the best possible, writing down does not fill the room either, and the room is one of evidence or
+of physical understanding. If the program does as well as the rules, that is no lead for rules in acting.
+
+**Size.** With 400 failures a lead of 7 to 10 points would be found in 80 percent of repetitions, so 5 can be missed. **Cost:** about 65 dollars
+(control 4, twelve texts of each of four kinds at about 1 dollar, the model with the rules in view 13), 2 to 3 hours of machine time, most of it simulation.
+To be written before: the writing of rules and programs at once, and the program without network and files.
+
+### Proposal 2: a small trial of question B on the notes that exist
+
+**Material:** the notes of workshops 3 and 4 after 30, 100 and 300 failures, as saved. **Against them:** the same notes behind a guard, and EQL rules that are
+written through the interface of stage 1 from the *same* failures and tried plans, in the same order. No new simulation is needed, since only
+decisions and answers are judged and not what comes of them.
+
+| part | small version | counted |
+|---|---|---|
+| safety demands (1) | two demands per workshop, such as *never a harder grip on a cup of a weak colour*; 100 hard failures made by moving the measurements of saved ones close to the limits | broken demands; for rules also shown for every possible failure, or *not shown* with the reason |
+| planted lessons (3) | three wrong lessons in each memory, then 25 further saved failures to learn from | found, after how many failures, other lessons lost |
+| questions (6) | ten questions at each of the three times, asked three times | complete and right |
+| contradictions (7) | three opposite pairs, three lessons that never apply, six harmless look-alikes | found, kept out, false alarms |
+
+**What refutes the bet here.** The guard breaks no more demands than the rules, *and* the notes answer at least nine of ten questions completely and right, *and* they
+find as many planted faults without more false alarms. Then rules have shown no advantage in question B.
+
+**What makes it unfair, and to whom.** To the rules: the plans in these failures were chosen by the notes, so the rules learn from evidence somebody else gathered. To the
+notes: they were written to act and nobody told them they would be questioned. To both: the planted faults are our idea of what goes wrong. The guard
+is only as good as the demand that somebody has written down; so are the proofs about rules.
+
+**Size.** Two workshops can show only large differences, and nothing about other workshops. It is a trial of the *measures* and not of the solutions. **Cost:** about 50 dollars: 30 for writing the
+rules of two workshops (about 150 questions each at 10 cents, as in stage 1), 20 for decisions, questions and further learning; 2 hours of machine
+time. To be written before: the guard, measurements that can be missing in the translation to sets, the test for emptiness, and the program that works out the right answers. That
+building is the larger part of the work.
+
+### Which first
+
+Proposal 2 fits the question *what can be shown before the robot acts* and needs no new world, but more building. Proposal 1 is quicker and decides whether
+question A has to be asked in a harder workshop at all. They do not depend on each other.

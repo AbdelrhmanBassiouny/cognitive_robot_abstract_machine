@@ -14,4 +14,29 @@ evidence:
   - {id: there-is-room, result: best-over-notes, hypothesis: room, verdict: supports}
   - {id: facts-hardly-help, result: facts-over-notes, hypothesis: room-for-memory, verdict: refutes}
   - {id: memory-helps, result: notes-over-nothing, hypothesis: something-to-remember, verdict: supports}
-forecasts: []
+forecasts:
+  - id: notes-again
+    text: In the next counted workshops of this kind the notes have between 22 and 42 points per 100 failures after 300 failures, averaged over the workshops.
+    solution: notes
+    chance: 0.8
+    check_on: 2027-03-01
+  - id: nothing-again
+    text: In the next counted workshops of this kind the model without memory again has fewer than 0 points per 100 failures after 300 failures.
+    solution: without_memory
+    chance: 0.85
+    check_on: 2027-03-01
+  - id: facts-again
+    text: In the next counted workshops of this kind the model that is told the true facts again stays at least 8 points below the best possible.
+    solution: facts_given
+    chance: 0.75
+    check_on: 2027-03-01
+  - id: trees-again
+    text: In the next counted workshops of this kind the learned trees stay at least 10 points below the notes after 300 failures.
+    solution: learned_trees
+    chance: 0.8
+    check_on: 2027-03-01
+  - id: ceiling-again
+    text: In the next counted workshops of this kind the best possible has between 40 and 55 points per 100 failures after 300 failures.
+    solution: best_possible
+    chance: 0.8
+    check_on: 2027-03-01
