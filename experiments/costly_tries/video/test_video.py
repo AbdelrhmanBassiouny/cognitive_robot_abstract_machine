@@ -362,6 +362,20 @@ def test_with_a_price_for_damage_the_smallest_lead_is_shown(
     assert story.find_smallest_lead_with_price().points == pytest.approx(min(leads))
 
 
+def test_slow_motions_solve_no_case_with_a_heavy_cup(
+    counted: list[CountedCase], measures: Measures
+) -> None:
+    heavy = [case for case in counted if "overfull" in case.sources]
+    slow = {
+        ending
+        for case in heavy
+        for label, ending in case.single_tries.items()
+        if "move_slowly" in label
+    }
+    assert "solved" not in slow
+    assert measures.count_heavy_cups_solved_slowly() == (0, len(heavy))
+
+
 # %% what is said
 
 

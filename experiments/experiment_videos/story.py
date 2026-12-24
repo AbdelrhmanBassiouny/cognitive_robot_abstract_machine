@@ -5,19 +5,19 @@ A story told once that becomes both a narrated video and a deck of slides.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import timedelta
 from pathlib import Path
 
 from krrollywood.captions import CaptionStyle
 from krrollywood.deck.components import TakeAway
-from krrollywood.deck.deck import Deck
-from krrollywood.deck.elements import Picture
-from krrollywood.deck.geometry import Position
+from krrollywood.deck.deck import Deck, PageDecoration
+from krrollywood.deck.elements import Element, Paragraph, Picture, TextFrame
+from krrollywood.deck.geometry import Position, Rectangle, Size
 from krrollywood.deck.pdf import PDFRenderer
 from krrollywood.deck.power_point import PowerPointRenderer
-from krrollywood.deck.slides import ContentSlide, Slide
-from krrollywood.deck.style import PredefinedDeckTheme
+from krrollywood.deck.slides import ContentSlide, PlainSlide, Slide
+from krrollywood.deck.style import DeckTheme, PredefinedDeckTheme
 from krrollywood.encoding import EncoderPreset, H264Encoder, VideoFile
 from krrollywood.frame import Resolution
 from krrollywood.narration import NarratedLine, NarratedScene, Storyboard
@@ -27,6 +27,7 @@ from krrollywood.shading import EvenShade, Shade
 from krrollywood.slides import HeldSlide, SingleFrameSlide
 from krrollywood.theme import PredefinedVideoTheme
 from krrollywood.timeline import TimelineStyle, Transition
+from krrood_image.color import Color
 from krrood.units import BitRate, DataSize
 from krrood_image.image import ColorImage
 from typing_extensions import Sequence
@@ -71,6 +72,37 @@ class LargeCaption(CaptionStyle):
                 alignment=Alignment.CENTER,
             )
         return ColorImage(pixels=page.pixels.copy())
+
+
+# %% the look of the slides
+
+
+@dataclass(kw_only=True)
+class PageDecorationWithoutLogo(PageDecoration):
+    """
+    The title bar and the footer of a slide, without the logo of any institution.
+    """
+
+    def elements(
+        self,
+        *,
+        slide: Slide,
+        page_number: int,
+        sections: list[str],
+        page_size: Size,
+        theme: DeckTheme,
+    ) -> list[Element]:
+        """
+        As :meth:`PageDecoration.elements`, without the logo.
+        """
+        decoration = super().elements(
+            slide=slide,
+            page_number=page_number,
+            sections=sections,
+            page_size=page_size,
+            theme=theme,
+        )
+        return [item for item in decoration if not isinstance(item, Picture)]
 
 
 # %% chapters
@@ -234,9 +266,9 @@ class Story:
     The title.
     """
 
-    opening: Slide
+    opening_words: str
     """
-    The first slide of the deck.
+    What stands below the title on the first slide of the deck.
     """
 
     chapters: list[Chapter]
@@ -321,6 +353,26 @@ class Story:
         )
         return video
 
+    def make_opening(self, *, picture_path: Path) -> Slide:
+        """
+        :param picture_path: The picture on the first slide.
+        :return: The first slide of the deck.
+        """
+        title = TextFrame(
+            area=Rectangle(left=0.72, top=0.35, width=11.9, height=0.8),
+            paragraphs=[Paragraph(text=f"{{b:{self.title}}}")],
+            font_size=36,
+        )
+        words = TextFrame(
+            area=Rectangle(left=0.72, top=1.15, width=11.9, height=0.5),
+            paragraphs=[Paragraph(text=self.opening_words)],
+            font_size=20,
+        )
+        picture = Picture(
+            path=picture_path, position=Position(x=0.72, y=1.95), width=11.9
+        )
+        return PlainSlide(items=[title, words, picture], title=self.title)
+
     def write_slides(self, *, folder: Path) -> list[Path]:
         """
         :param folder: Where the slides and their pictures go.
@@ -335,8 +387,16 @@ class Story:
         deck = Deck(
             title=self.title,
             author="",
-            slides=[self.opening, *slides, self.credits],
-            theme=PredefinedDeckTheme.NEUTRAL,
+            slides=[
+                self.make_opening(picture_path=pictures / "slide_01.png"),
+                *slides,
+                self.credits,
+            ],
+            theme=replace(
+                PredefinedDeckTheme.NEUTRAL.value,
+                accent=Color.from_hexadecimal(hexadecimal_color=Ink.TEXT),
+            ),
+            decoration=PageDecorationWithoutLogo(),
         )
         paths = [folder / "slides.pptx", folder / "slides.pdf"]
         PowerPointRenderer(deck=deck, path=paths[0]).render()

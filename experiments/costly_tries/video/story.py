@@ -23,7 +23,7 @@ from experiment_videos.page import Ink
 from experiment_videos.scene_choice import SceneRole
 from experiment_videos.story import Chapter, FigureChapter, FilmChapter, Story
 from krrollywood.deck.elements import Paragraph
-from krrollywood.deck.slides import BulletSlide, TitleSlide
+from krrollywood.deck.slides import BulletSlide
 from krrollywood.narration import NarratedLine
 
 from costly_tries.video.look import ArmShapes
@@ -89,13 +89,8 @@ class CostlyTriesStory:
         title = "Does it pay to know why a robot failed?"
         return Story(
             title=title,
-            opening=TitleSlide(
-                course="An experiment in simulation",
-                title=title,
-                people=[],
-                place=f"{self.case_count} cases, two tasks, one robot arm",
-                date="December 2026",
-            ),
+            opening_words=f"An experiment in simulation: {self.case_count} cases, two "
+            "tasks, one robot arm. December 2026.",
             chapters=[
                 self.tell_problem(),
                 self.tell_causes(),
@@ -309,6 +304,7 @@ class CostlyTriesStory:
         :return: The case in which rule and told robot differ.
         """
         title = "Here knowing the cause helped"
+        solved, heavy = self.measures.count_heavy_cups_solved_slowly()
         return FilmChapter(
             title=title,
             subtitle="",
@@ -327,7 +323,7 @@ class CostlyTriesStory:
                     "and loses the cup too."
                 ),
             ),
-            take_away="Moving slowly is right for other causes, but wrong for a heavy cup",
+            take_away=f"A heavy cup and slow motions: {solved} of {heavy} such cases solved",
         )
 
     def tell_success(self) -> Chapter:

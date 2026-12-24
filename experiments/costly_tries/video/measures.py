@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from math import comb
 
 import numpy as np
+from actions import Repair
 from case_tree import CaseTree
 from cases import Source, Task
 from experiment_videos.figures import EndingCounts, Lead
@@ -230,6 +231,27 @@ class Measures:
             == Ending.SOLVED
             for case in read_counted(task=task)
         )
+
+    @staticmethod
+    def count_heavy_cups_solved_slowly() -> tuple[int, int]:
+        """
+        :return: How many cases with a much heavier cup some set of repairs with slow
+            motions solves as the only try, and how many such cases there are.
+        """
+        heavy = [
+            case
+            for case in read_counted(task=Task.CUP)
+            if Source.OVERFULL in case.sources
+        ]
+        solved = sum(
+            any(
+                ending == Ending.SOLVED
+                for label, ending in case.single_tries.items()
+                if Repair.MOVE_SLOWLY in label
+            )
+            for case in heavy
+        )
+        return solved, len(heavy)
 
     @staticmethod
     def count_practice_cases() -> int:
