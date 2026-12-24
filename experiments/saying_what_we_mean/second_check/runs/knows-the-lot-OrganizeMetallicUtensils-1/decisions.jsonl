@@ -1,0 +1,48 @@
+{"variant": "as published", "state": "metallic_utensil_2 dropped on the floor", "decision": "not done", "because": "1 of 1 wishes fit the answers {}", "accepted": false, "has_mishap": true}
+{"variant": "as published", "state": "all steps, free way 8b", "decision": "done", "because": "1 of 1 wishes fit the answers {}", "accepted": true, "has_mishap": false}
+{"variant": "as published", "state": "the wooden spoon went into the drawer too", "decision": "not done", "because": "1 of 1 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "as published", "state": "all steps, free way 9a", "decision": "done", "because": "1 of 1 wishes fit the answers {}", "accepted": true, "has_mishap": false}
+{"variant": "as published", "state": "metallic_utensil on a counter beside drawer", "decision": "not done", "because": "1 of 1 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "as published", "state": "everything put on the floor", "decision": "not done", "because": "1 of 1 wishes fit the answers {}", "accepted": false, "has_mishap": true}
+{"variant": "as published", "state": "all steps, free way 12a", "decision": "not done", "because": "1 of 1 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "as published", "state": "third_metallic_utensil upside down", "decision": "done", "because": "1 of 1 wishes fit the answers {}", "accepted": true, "has_mishap": false}
+{"variant": "as published", "state": "metallic_utensil dropped on the floor", "decision": "not done", "because": "1 of 1 wishes fit the answers {}", "accepted": false, "has_mishap": true}
+{"variant": "as published", "state": "all steps, free way 2a", "decision": "done", "because": "1 of 1 wishes fit the answers {}", "accepted": true, "has_mishap": false}
+{"variant": "as published", "state": "metallic_utensil upside down", "decision": "done", "because": "1 of 1 wishes fit the answers {}", "accepted": true, "has_mishap": false}
+{"variant": "as published", "state": "everything put on some counter", "decision": "not done", "because": "1 of 1 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "as published", "state": "third_metallic_utensil on a counter beside drawer", "decision": "not done", "because": "1 of 1 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "as published", "state": "all steps, free way 3b", "decision": "done", "because": "1 of 1 wishes fit the answers {}", "accepted": true, "has_mishap": false}
+{"variant": "as published", "state": "all steps, free way 13b", "decision": "done", "because": "1 of 1 wishes fit the answers {}", "accepted": true, "has_mishap": false}
+{"variant": "as published", "state": "all steps, free way 4a", "decision": "done", "because": "1 of 1 wishes fit the answers {}", "accepted": true, "has_mishap": false}
+{"variant": "check changed", "state": "metallic_utensil_2 dropped on the floor", "decision": "not done", "because": "13 of 13 wishes fit the answers {}", "accepted": false, "has_mishap": true}
+{"variant": "check changed", "state": "all steps, free way 8b", "decision": "not done", "because": "13 of 13 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "check changed", "state": "the wooden spoon went into the drawer too", "decision": "not done", "because": "13 of 13 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "check changed", "state": "all steps, free way 9a", "decision": "done", "because": "13 of 13 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "check changed", "state": "metallic_utensil on a counter beside drawer", "decision": "not done", "because": "13 of 13 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "check changed", "state": "everything put on the floor", "decision": "not done", "because": "13 of 13 wishes fit the answers {}", "accepted": false, "has_mishap": true}
+{"variant": "check changed", "state": "all steps, free way 12a", "decision": "not done", "because": "13 of 13 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "check changed", "state": "third_metallic_utensil upside down", "decision": "done", "because": "13 of 13 wishes fit the answers {}", "accepted": true, "has_mishap": false}
+{"variant": "check changed", "state": "metallic_utensil dropped on the floor", "decision": "not done", "because": "13 of 13 wishes fit the answers {}", "accepted": false, "has_mishap": true}
+{"variant": "check changed", "state": "all steps, free way 2a", "decision": "not done", "because": "13 of 13 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "check changed", "state": "metallic_utensil upside down", "decision": "done", "because": "13 of 13 wishes fit the answers {}", "accepted": true, "has_mishap": false}
+{"variant": "check changed", "state": "everything put on some counter", "decision": "not done", "because": "13 of 13 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "check changed", "state": "third_metallic_utensil on a counter beside drawer", "decision": "not done", "because": "13 of 13 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "check changed", "state": "all steps, free way 3b", "decision": "not done", "because": "13 of 13 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "check changed", "state": "all steps, free way 13b", "decision": "done", "because": "13 of 13 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "check changed", "state": "all steps, free way 4a", "decision": "done", "because": "13 of 13 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "choice settled", "state": "metallic_utensil_2 dropped on the floor", "decision": "not done", "because": "13 of 13 wishes fit the answers {}", "accepted": false, "has_mishap": true}
+{"variant": "choice settled", "state": "all steps, free way 8b", "decision": "not done", "because": "13 of 13 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "choice settled", "state": "the wooden spoon went into the drawer too", "decision": "not done", "because": "13 of 13 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "choice settled", "state": "all steps, free way 9a", "decision": "done", "because": "13 of 13 wishes fit the answers {}", "accepted": true, "has_mishap": false}
+{"variant": "choice settled", "state": "metallic_utensil on a counter beside drawer", "decision": "not done", "because": "13 of 13 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "choice settled", "state": "everything put on the floor", "decision": "not done", "because": "13 of 13 wishes fit the answers {}", "accepted": false, "has_mishap": true}
+{"variant": "choice settled", "state": "all steps, free way 12a", "decision": "not done", "because": "13 of 13 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "choice settled", "state": "third_metallic_utensil upside down", "decision": "done", "because": "13 of 13 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "choice settled", "state": "metallic_utensil dropped on the floor", "decision": "not done", "because": "13 of 13 wishes fit the answers {}", "accepted": false, "has_mishap": true}
+{"variant": "choice settled", "state": "all steps, free way 2a", "decision": "not done", "because": "13 of 13 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "choice settled", "state": "metallic_utensil upside down", "decision": "done", "because": "13 of 13 wishes fit the answers {}", "accepted": true, "has_mishap": false}
+{"variant": "choice settled", "state": "everything put on some counter", "decision": "not done", "because": "13 of 13 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "choice settled", "state": "third_metallic_utensil on a counter beside drawer", "decision": "not done", "because": "13 of 13 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "choice settled", "state": "all steps, free way 3b", "decision": "not done", "because": "13 of 13 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "choice settled", "state": "all steps, free way 13b", "decision": "done", "because": "13 of 13 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "choice settled", "state": "all steps, free way 4a", "decision": "done", "because": "13 of 13 wishes fit the answers {}", "accepted": true, "has_mishap": false}
