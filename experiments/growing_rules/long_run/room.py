@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
@@ -18,7 +18,7 @@ from sklearn.ensemble import ExtraTreesRegressor
 
 from actions import Repair
 from failures import Ending, Failure, ObjectKind, Outcome, Plan
-from long_run import Entry
+from long_run import Entry, SolutionName
 from stored_workshop import StoredFailure, StoredWorkshop
 from workshop import Strength, Workshop
 
@@ -63,7 +63,7 @@ class InformedLearner:
         strength = Strength[stored.truth["strength"]]
         repairs = [repair.value in plan.value for repair in Repair]
         numbers = [
-            float(failure.known.get(name, -1000.0))
+            float(failure.known.get(name, np.nan))
             for name in Failure.__dataclass_fields__
             if name not in ("number", "kind", "colour", "ending", "plan")
         ]
@@ -109,27 +109,66 @@ class InformedLearner:
 # %% comparing
 
 
+@dataclass(kw_only=True, frozen=True)
+class ExamQuestion:
+    """
+    One failure of an exam.
+    """
+
+    seed: int
+    """
+    The seed of the workshop.
+    """
+
+    number: int
+    """
+    The number of the failure.
+    """
+
+
+@dataclass(kw_only=True)
+class ExamPoints:
+    """
+    What the decisions of one solution count in the exams after equally many failures.
+    """
+
+    name: str
+    """
+    The solution.
+    """
+
+    after: int
+    """
+    After how many failures the exams were.
+    """
+
+    points: dict[ExamQuestion, float]
+    """
+    What the plan for each failure counted, averaged over repeated runs.
+    """
+
+    @property
+    def mean(self) -> float:
+        """
+        Points per 100 failures.
+        """
+        return 100 * float(np.mean(list(self.points.values())))
+
+
 @dataclass(kw_only=True)
 class Comparison:
     """
-    The points of a solution and of the best possible on the same failures.
+    Two solutions on the same failures.
     """
 
-    points: np.ndarray
+    better: ExamPoints
     """
-    What each decision of the solution counts.
-    """
-
-    best: np.ndarray
-    """
-    What each decision of the best possible counts.
+    The one expected to be better.
     """
 
-    generator: np.random.Generator = field(
-        default_factory=lambda: np.random.default_rng(0)
-    )
+    other: ExamPoints
     """
-    The source of the redraws.
+    The other one.
     """
 
     number_of_redraws: int = 10000
@@ -137,68 +176,147 @@ class Comparison:
     From how many redraws of the failures the range is read.
     """
 
-    @property
-    def text(self) -> str:
+    def differences(self, *, seeds: list[int]) -> np.ndarray:
         """
-        Both, and the room between them with its 95 percent range, in points of 100
-        failures.
+        :param seeds: The workshops that count.
+        :return: By how much the better one is ahead at each failure.
         """
-        room = self.best - self.points
-        lots = self.generator.integers(
-            len(room), size=(self.number_of_redraws, len(room))
+        return np.array(
+            [
+                self.better.points[question] - points
+                for question, points in self.other.points.items()
+                if question.seed in seeds
+            ]
         )
-        low, high = np.percentile(room[lots].mean(axis=1), [2.5, 97.5])
+
+    def describe(self, *, seeds: list[int]) -> str:
+        """
+        :param seeds: The workshops that count.
+        :return: The lead per 100 failures with its 95 percent range. The failures are
+            redrawn and the workshops are not, so it holds for these workshops only.
+        """
+        differences = self.differences(seeds=seeds)
+        lots = np.random.default_rng(0).integers(
+            len(differences), size=(self.number_of_redraws, len(differences))
+        )
+        low, high = np.percentile(differences[lots].mean(axis=1), [2.5, 97.5])
         return (
-            f"{100 * self.points.mean():6.1f} of {100 * self.best.mean():.1f}, "
-            f"room {100 * room.mean():.1f} ({100 * low:.1f} to {100 * high:.1f}), "
-            f"{len(room)} failures"
+            f"{self.better.name} - {self.other.name} after {self.other.after}, "
+            f"workshops {seeds}: {100 * differences.mean():.1f} "
+            f"({100 * low:.1f} to {100 * high:.1f}), {len(differences)} failures"
         )
+
+
+@dataclass(kw_only=True)
+class CheckForRoom:
+    """
+    Reads worlds and logs and compares everything that took the last exam.
+    """
+
+    failures: list[tuple[int, StoredFailure]]
+    """
+    All failures, each with the seed of its workshop.
+    """
+
+    logs: Path
+    """
+    The folder of the logs.
+    """
+
+    def find_ceiling(
+        self, *, after: int, chosen: list[Plan], seeds: list[int]
+    ) -> ExamPoints:
+        """
+        :param after: After how many failures the exam is.
+        :param chosen: The plans of the best possible.
+        :param seeds: The workshops that count.
+        :return: What the best possible counts in it.
+        """
+        first = max(0, (after - 1) // 100) * 100
+        return ExamPoints(
+            name="best possible",
+            after=after,
+            points={
+                ExamQuestion(seed=seed, number=stored.failure.number): stored.outcomes[
+                    plan
+                ].value
+                for (seed, stored), plan in zip(self.failures, chosen)
+                if stored.is_exam
+                and seed in seeds
+                and first <= stored.failure.number < first + 100
+            },
+        )
+
+    def read_logs(self) -> list[ExamPoints]:
+        """
+        :return: The points of every solution in every exam.
+        """
+        found: dict[tuple[str, int], dict[ExamQuestion, list[float]]] = {}
+        for path in sorted(self.logs.glob("*.jsonl")):
+            name, seed, _ = path.stem.rsplit("_", 2)
+            for line in path.read_text().splitlines():
+                entry = json.loads(line)
+                if entry["entry"] != Entry.EXAM:
+                    continue
+                question = ExamQuestion(seed=int(seed), number=entry["number"])
+                found.setdefault((name, entry["after"]), {}).setdefault(
+                    question, []
+                ).append(Outcome[entry["outcome"]].value)
+        return [
+            ExamPoints(
+                name=name,
+                after=after,
+                points={
+                    question: float(np.mean(counts))
+                    for question, counts in questions.items()
+                },
+            )
+            for (name, after), questions in sorted(found.items())
+        ]
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--worlds", type=Path, required=True)
     parser.add_argument("--seeds", type=int, nargs="+", required=True)
+    parser.add_argument("--practice-seeds", type=int, nargs="*", default=[])
     parser.add_argument("--logs", type=Path, required=True)
     arguments = parser.parse_args()
-    failures = [
-        (seed, stored)
-        for seed in arguments.seeds
-        for stored in StoredWorkshop(seed=seed, folder=arguments.worlds).load()
-    ]
-    chosen = InformedLearner(failures=failures).choose()
-    best = {
-        (seed, stored.is_exam, stored.failure.number): stored.outcomes[plan].value
-        for (seed, stored), plan in zip(failures, chosen)
+    check = CheckForRoom(
+        failures=[
+            (seed, stored)
+            for seed in arguments.seeds + arguments.practice_seeds
+            for stored in StoredWorkshop(seed=seed, folder=arguments.worlds).load()
+        ],
+        logs=arguments.logs,
+    )
+    chosen = InformedLearner(failures=check.failures).choose()
+    results = check.read_logs()
+    ceilings = {
+        after: check.find_ceiling(after=after, chosen=chosen, seeds=arguments.seeds)
+        for after in (10, 30, 100, 200, 300)
     }
-    hindsight = {
-        (seed, stored.is_exam, stored.failure.number): max(
-            outcome.value for outcome in stored.outcomes.values()
-        )
-        for seed, stored in failures
-    }
-    for first in (0, 100, 200):
-        keys = [key for key in best if key[1] and first <= key[2] < first + 100]
-        print(
-            f"exam failures {first}-{first + 99}: best possible "
-            f"{100 * np.mean([best[key] for key in keys]):.1f}, with hindsight "
-            f"{100 * np.mean([hindsight[key] for key in keys]):.1f}"
-        )
-    for path in sorted(arguments.logs.glob("*.jsonl")):
-        seed = int(path.stem.split("_")[-2])
-        entries = [json.loads(line) for line in path.read_text().splitlines()]
-        exams = [entry for entry in entries if entry["entry"] == Entry.EXAM]
-        for after in sorted({entry["after"] for entry in exams}):
-            found = [entry for entry in exams if entry["after"] == after]
+    groups = [[seed] for seed in arguments.seeds] + [arguments.seeds]
+    for ceiling in ceilings.values():
+        print(f"best possible after {ceiling.after}: {ceiling.mean:.1f}")
+    for result in results:
+        print(f"{result.name} after {result.after}: {result.mean:.1f}")
+        for seeds in groups:
+            if any(question.seed in seeds for question in result.points):
+                print(
+                    "  ",
+                    Comparison(better=ceilings[result.after], other=result).describe(
+                        seeds=seeds
+                    ),
+                )
+    last = {result.name: result for result in results if result.after == 300}
+    for better, other in (
+        (SolutionName.NOTES, SolutionName.WITHOUT_MEMORY),
+        (SolutionName.FACTS_GIVEN, SolutionName.NOTES),
+    ):
+        if {better, other} <= last.keys():
             print(
-                path.stem,
-                after,
-                Comparison(
-                    points=np.array(
-                        [Outcome[entry["outcome"]].value for entry in found]
-                    ),
-                    best=np.array(
-                        [best[seed, True, entry["number"]] for entry in found]
-                    ),
-                ).text,
+                Comparison(better=last[better], other=last[other]).describe(
+                    seeds=arguments.seeds
+                )
             )

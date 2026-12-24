@@ -6,18 +6,30 @@ says.
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import pytest
 
 from cases import Task
+from exceptions import RedrawnEndingDiffersError
 from failures import Colour, Ending, Failure, ObjectKind, Outcome, Plan
+from films import FilmedFailure
 from language_model import LanguageModel, Usage
-from long_run import Entry, LongRun
-from solutions import Decision, Episode, LearnedTrees, Notes, Solution, Trial
+from long_run import Entry, LongRun, SolutionName
+from room import CheckForRoom, Comparison, ExamPoints, ExamQuestion
+from solutions import (
+    Decision,
+    Episode,
+    LearnedTrees,
+    Notes,
+    RunPrompt,
+    Solution,
+    Trial,
+)
 from stored_workshop import StoredFailure
 from workshop import Strength, Workshop
+from workshop_facts import WorkshopFacts
 from workshop_runs import SimulatedFailure
 
 # %% fixtures
@@ -160,6 +172,54 @@ def test_stored_failure_survives_saving():
     assert found == stored
 
 
+# %% films
+
+
+@pytest.fixture(scope="module")
+def filmed_failure() -> FilmedFailure:
+    """
+    :return: A really simulated failure, of which the last plan is filmed.
+    """
+    simulated = SimulatedFailure.draw(
+        workshop=Workshop(seed=5), number=1, is_exam=False
+    )
+    return FilmedFailure(
+        seed=5,
+        stored=StoredFailure.from_simulation(simulated=simulated, is_exam=False),
+        plans=[list(simulated.seconds)[-1]],
+    )
+
+
+def test_film_shows_the_first_try_and_the_carried_out_plan(
+    filmed_failure: FilmedFailure,
+):
+    (plan,) = filmed_failure.plans
+    films = filmed_failure.film()
+    assert list(films) == ["first_try", plan.name]
+    run = SimulatedFailure.start(circumstances=filmed_failure.find_circumstances())
+    seconds = filmed_failure.stored.seconds[plan]
+    assert films[plan.name].shape[1] == run.model.nq
+    assert len(films[plan.name]) == pytest.approx(
+        seconds / run.seconds_per_frame, rel=0.05
+    )
+
+
+def test_film_that_ends_differently_is_refused(filmed_failure: FilmedFailure):
+    (plan,) = filmed_failure.plans
+    others = {
+        Outcome.SOLVED: Outcome.BROKEN,
+        Outcome.BROKEN: Outcome.NOT_SOLVED,
+        Outcome.NOT_SOLVED: Outcome.SOLVED,
+    }
+    stored = replace(
+        filmed_failure.stored,
+        outcomes=filmed_failure.stored.outcomes
+        | {plan: others[filmed_failure.stored.outcomes[plan]]},
+    )
+    with pytest.raises(RedrawnEndingDiffersError):
+        replace(filmed_failure, stored=stored).film()
+
+
 # %% what a solution sees
 
 
@@ -201,6 +261,8 @@ def test_notes_apply_changes_in_order():
 @pytest.mark.parametrize(
     "reply",
     [
+        {"changes": [{"find": "red"}]},
+        {"changes": ["red"]},
         {"changes": [{"find": "r", "replace": ""}, {"find": "none", "replace": ""}]},
         {"notes": "x" * 12001},
         {"other": 1},
@@ -276,3 +338,94 @@ def test_learned_trees_find_the_plan_that_works():
     solution.learn(episodes=episodes)
     exam = Episode(failure=make_failure(number=41).failure)
     assert solution.decide(episode=exam, is_exam=True).plan is Plan.SQUEEZE
+
+
+def test_exam_offers_one_plan_and_the_stream_three():
+    model = ScriptedModel(replies=['{"plan": "SLOW", "because": "x"}'] * 2)
+    episode = Episode(failure=make_failure(number=3).failure)
+    for is_exam in (True, False):
+        Notes(language_model=model).decide(episode=episode, is_exam=is_exam)
+    stream_offer = RunPrompt.TRIES_IN_STREAM.text.format(number_of_tries=3)
+    exam_offer = RunPrompt.TRIES_IN_EXAM.text
+    assert [
+        (exam_offer in question, stream_offer in question)
+        for question in model.questions
+    ] == [(True, False), (False, True)]
+
+
+def test_only_the_control_is_told_the_facts():
+    workshop = Workshop(seed=5)
+    weak = WorkshopFacts(period=workshop.periods[-1]).name_colours(
+        task=Task.DRAWER, strength=Strength.WEAK
+    )
+    asked = {}
+    for name in (
+        SolutionName.FACTS_GIVEN,
+        SolutionName.NOTES,
+        SolutionName.WITHOUT_MEMORY,
+    ):
+        model = ScriptedModel(replies=['{"plan": "SLOW", "because": "x"}'])
+        name.build(language_model=model, seed=0, workshop=workshop).decide(
+            episode=Episode(failure=make_failure(number=3).failure), is_exam=True
+        )
+        asked[name] = weak in model.questions[0]
+    assert asked == {
+        SolutionName.FACTS_GIVEN: True,
+        SolutionName.NOTES: False,
+        SolutionName.WITHOUT_MEMORY: False,
+    }
+
+
+def test_run_of_the_last_exam_alone_leaves_the_stream_out(tmp_path: Path):
+    run = LongRun(
+        solution=ScriptedSolution(plans=[Plan.SQUEEZE]),
+        workshop=[make_failure(number=number) for number in range(5)]
+        + [make_failure(number=number, is_exam=True) for number in (3, 203, 204)],
+        log=tmp_path / "log.jsonl",
+        is_only_last_exam=True,
+    )
+    run.run()
+    entries = [
+        json.loads(line) for line in (tmp_path / "log.jsonl").read_text().splitlines()
+    ]
+    assert sorted(
+        (entry["entry"], entry["after"], entry["number"]) for entry in entries
+    ) == [(Entry.EXAM, 300, 203), (Entry.EXAM, 300, 204)]
+
+
+# %% the check for room
+
+
+def test_logs_of_several_workshops_and_repeats_are_brought_together(tmp_path: Path):
+    for seed, repeat, plan in (
+        (1, 0, Plan.SQUEEZE),
+        (1, 1, Plan.SLOW),
+        (2, 0, Plan.SQUEEZE),
+    ):
+        LongRun(
+            solution=ScriptedSolution(plans=[plan]),
+            workshop=[make_failure(number=203, is_exam=True)],
+            log=tmp_path / f"without_memory_{seed}_{repeat}.jsonl",
+            is_only_last_exam=True,
+        ).run()
+    found = CheckForRoom(failures=[], logs=tmp_path).read_logs()
+    assert found == [
+        ExamPoints(
+            name=SolutionName.WITHOUT_MEMORY.value,
+            after=300,
+            points={
+                ExamQuestion(seed=1, number=203): 0.0,
+                ExamQuestion(seed=2, number=203): 1.0,
+            },
+        )
+    ]
+
+
+def test_differences_are_taken_failure_by_failure():
+    first, second = ExamQuestion(seed=1, number=1), ExamQuestion(seed=2, number=1)
+    comparison = Comparison(
+        better=ExamPoints(name="a", after=300, points={second: 1.0, first: 0.0}),
+        other=ExamPoints(name="b", after=300, points={first: -1.0, second: 1.0}),
+    )
+    assert comparison.differences(seeds=[1, 2]).tolist() == [1.0, 0.0]
+    assert comparison.differences(seeds=[2]).tolist() == [0.0]

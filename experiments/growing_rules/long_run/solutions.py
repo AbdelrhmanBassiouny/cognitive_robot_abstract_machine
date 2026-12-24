@@ -126,6 +126,18 @@ class RunPrompt(StrEnum):
     DECIDE = "decide"
     """The task and the plans, the same for every solution."""
 
+    TRIES_IN_STREAM = "tries_in_stream"
+    """That a plan may be chosen several times."""
+
+    TRIES_IN_EXAM = "tries_in_exam"
+    """That a plan is chosen only once."""
+
+    FACTS = "facts"
+    """The frame around the true facts about the workshop."""
+
+    LAST_PERIOD = "last_period"
+    """The true facts about the last period."""
+
     PLANS = "plans"
     """What the plans do."""
 
@@ -151,15 +163,17 @@ class WithoutMemory(Solution):
     number_of_repeats: int = 3
     """How often it is asked again after an unreadable reply."""
 
-    @property
-    def task(self) -> str:
-        """What every solution with a language model is told about the task."""
+    def describe_task(self, *, tries: str) -> str:
+        """
+        :param tries: How often a plan may be chosen, in words.
+        :return: What every solution with a language model is told about the task.
+        """
         vocabulary = CaseVocabulary.from_case_type(
             case_type=Failure, withheld_attribute_names=["plan"]
         )
         return RunPrompt.DECIDE.text.format(
             plans=RunPrompt.PLANS.text,
-            number_of_tries=Episode(failure=None).number_of_tries,
+            number_of_tries=tries,
             attributes="\n".join(
                 f"- {attribute.attribute_name}: {' '.join((attribute.meaning or '').split())}"
                 for attribute in vocabulary.attributes
@@ -177,9 +191,17 @@ class WithoutMemory(Solution):
         usage, raw_replies = Usage(), []
         available = Plan.available(task=Task(episode.failure.kind.value))
         question = f"The failure:\n{episode.text}"
+        tries = (
+            RunPrompt.TRIES_IN_EXAM.text
+            if is_exam
+            else RunPrompt.TRIES_IN_STREAM.text.format(
+                number_of_tries=episode.number_of_tries
+            )
+        )
+        instructions = self.describe_task(tries=tries) + self.recall(episode=episode)
         for _ in range(self.number_of_repeats):
             said = self.language_model.ask(
-                instructions=self.task + self.recall(episode=episode),
+                instructions=instructions,
                 question=question,
                 usage=usage,
             )
@@ -226,17 +248,35 @@ class Notes(WithoutMemory):
     most_characters: int = 12000
     """How long the notes may be."""
 
+    episodes: list[Episode] = field(default_factory=list)
+    """All failures so far, for looking back."""
+
+    number_to_look_back: int = 25
+    """How many earlier failures are shown again while learning."""
+
     def recall(self, *, episode: Episode) -> str:
         return "\n" + RunPrompt.NOTES_DECIDE.text.format(notes=self.notes)
 
     def learn(self, *, episodes: list[Episode]) -> dict[str, Any]:
         usage, raw_replies = Usage(), []
-        news = "\n\n".join(episode.text for episode in episodes)
-        question = f"Your notes:\n{self.notes}\n\nThe newest failures:\n\n{news}"
+        earlier, news = (
+            "\n\n".join(episode.text for episode in some) or "none"
+            for some in (self.episodes[-self.number_to_look_back :], episodes)
+        )
+        self.episodes += episodes
+        question = (
+            f"Your notes:\n{self.notes}\n\nEarlier failures:\n\n{earlier}"
+            f"\n\nThe newest failures:\n\n{news}"
+        )
+        tries = RunPrompt.TRIES_IN_STREAM.text.format(
+            number_of_tries=episodes[0].number_of_tries
+        )
         for _ in range(self.number_of_repeats):
             said = self.language_model.ask(
                 instructions=RunPrompt.NOTES_LEARN.text.format(
-                    task=self.task.split("Answer with exactly one JSON")[0],
+                    task=self.describe_task(tries=tries).split(
+                        "Answer with exactly one JSON"
+                    )[0],
                     most_characters=self.most_characters,
                 ),
                 question=question,
@@ -263,14 +303,18 @@ class Notes(WithoutMemory):
             case {"changes": list(changes), **others}:
                 changed = self.notes
                 for change in changes:
-                    found = changed.count(str(change["find"]))
+                    match change:
+                        case {"find": str(old), "replace": str(new)} if old:
+                            found = changed.count(old)
+                        case _:
+                            return ChangedNotes(
+                                fault='each change needs a "find" and a "replace"'
+                            )
                     if found != 1:
                         return ChangedNotes(
-                            fault=f"{change['find']!r} occurs {found} times in the notes"
+                            fault=f"{old!r} occurs {found} times in the notes"
                         )
-                    changed = changed.replace(
-                        str(change["find"]), str(change["replace"])
-                    )
+                    changed = changed.replace(old, new)
                 changed = f"{changed}\n{others.get('append', '')}".strip()
             case _:
                 return ChangedNotes(fault='it has neither "changes" nor "notes"')
@@ -287,6 +331,7 @@ class Notes(WithoutMemory):
 
     def restore(self, *, memory: str, episodes: list[Episode]) -> None:
         self.notes = memory
+        self.episodes = list(episodes)
 
 
 @dataclass(kw_only=True)
@@ -298,6 +343,20 @@ class ChangedNotes:
 
     fault: str | None = None
     """What is wrong with the wish, ``None`` when nothing is."""
+
+
+@dataclass(kw_only=True)
+class FactsGiven(WithoutMemory):
+    """A language model that is told every true fact a memory could hold.
+
+    It is no rival but a control: what it lacks is not memory.
+    """
+
+    facts: str
+    """The facts."""
+
+    def recall(self, *, episode: Episode) -> str:
+        return RunPrompt.FACTS.text.format(facts=self.facts)
 
 
 # %% without a language model
@@ -329,11 +388,11 @@ class LearnedTrees(Solution):
         """
         :param failure: A failure.
         :param plan: A plan for it.
-        :return: Both as numbers; a missing measurement becomes a very low one.
+        :return: Both as numbers, a missing measurement as not a number.
         """
         known = failure.known
         numbers = [
-            float(known.get(name, -1000.0))
+            float(known.get(name, np.nan))
             for name in Failure.__dataclass_fields__
             if name not in ("kind", "colour", "ending", "plan")
         ]

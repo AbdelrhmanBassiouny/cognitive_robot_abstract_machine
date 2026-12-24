@@ -8,7 +8,7 @@ from enum import Enum, StrEnum
 
 from typing_extensions import Any, Self
 
-from actions import Action, Repair
+from actions import Action, Repair, Report
 from cases import Task
 
 # %% what can be seen of an object
@@ -403,3 +403,13 @@ class Outcome(Enum):
 
     BROKEN = -1.0
     """The cup or the handle is broken, or the drink is spilled."""
+
+    @classmethod
+    def from_report(cls, *, report: Report) -> Self:
+        """
+        :param report: What the simulation reports of a try.
+        :return: What came of it.
+        """
+        if report.damaged:
+            return cls.BROKEN
+        return cls.SOLVED if report.solved else cls.NOT_SOLVED

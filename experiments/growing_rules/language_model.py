@@ -42,6 +42,9 @@ class Usage:
     dollars: float = 0.0
     """The price at list prices."""
 
+    seconds: float = 0.0
+    """How long it thought and wrote."""
+
 
 @dataclass(kw_only=True)
 class LanguageModel:
@@ -99,6 +102,7 @@ class LanguageModel:
             total.calls += 1
             total.output_tokens += answer["usage"]["output_tokens"]
             total.dollars += answer["total_cost_usd"]
+            total.seconds += answer["duration_ms"] / 1000
         return answer["result"]
 
 

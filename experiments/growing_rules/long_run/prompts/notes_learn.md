@@ -5,9 +5,9 @@ have seen.
 
 {task}
 
-Below are your notes and the newest failures, each with the plans that were tried and what came of them. Bring
-the notes up to date. Write whatever helps in whatever form you like: rules with their limits, what a colour
-stands, numbers from cases that matter, how often something held, doubts, and what may have changed lately.
+Below are your notes, the newest failures, each with the plans that were tried and what came of them, and
+before them some earlier failures for looking back. Bring the notes up to date. Write whatever helps in whatever form you like: rules with their limits,
+numbers from cases that matter, how often something held, doubts.
 Add, correct, merge and delete as you see fit. Keep what is still true. The notes may have at most
 {most_characters} characters.
 

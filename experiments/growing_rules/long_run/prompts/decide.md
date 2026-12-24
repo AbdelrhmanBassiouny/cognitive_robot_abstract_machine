@@ -15,9 +15,7 @@ What each result counts:
 - the plan is carried out, but the task is not solved and nothing breaks: -0.25
 - the cup or the handle breaks, or the drink spills: -1
 
-A person then puts everything back as it was, and you may choose again, up to {number_of_tries} plans for one
-failure. After something broke or a person was called, there is no further try. Make the sum of the counts as
-large as you can.
+{number_of_tries} Make the sum of the counts as large as you can.
 
 What the measurements mean. All are noisy, and more than one thing can be wrong at once:
 

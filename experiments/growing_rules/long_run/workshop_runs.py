@@ -43,6 +43,11 @@ class WorkshopRun(TaskRun, ABC):
     The time between two frames.
     """
 
+    next_frame_at: float = field(init=False, default=0.0)
+    """
+    When the next frame is due, in seconds of the simulation.
+    """
+
     def put_wrist_camera_out_of_place(self, *, axes: tuple[int, int]) -> None:
         """
         :param axes: The two world axes in whose plane the camera is shifted.
@@ -54,8 +59,20 @@ class WorkshopRun(TaskRun, ABC):
 
     def step(self) -> None:
         super().step()
-        if self.data.time >= len(self.frames) * self.seconds_per_frame:
+        if self.data.time >= self.next_frame_at:
             self.frames.append(self.data.qpos.astype(np.float32))
+            self.next_frame_at = self.data.time + self.seconds_per_frame
+
+    def cut_film(self) -> np.ndarray:
+        """
+        End the film and begin a new one at the current moment.
+
+        :return: The frames of the film that ended, one per row.
+        """
+        film = np.array(self.frames, dtype=np.float32)
+        self.frames = []
+        self.next_frame_at = self.data.time
+        return film
 
 
 @dataclass(kw_only=True)
@@ -172,13 +189,7 @@ class SimulatedFailure:
             ),
             outcomes={Plan.CALL_A_PERSON: Outcome.CALLED}
             | {
-                plan: (
-                    Outcome.BROKEN
-                    if report.damaged
-                    else Outcome.SOLVED
-                    if report.solved
-                    else Outcome.NOT_SOLVED
-                )
+                plan: Outcome.from_report(report=report)
                 for plan, report in reports.items()
             },
             seconds={

@@ -24,7 +24,7 @@ class Strength(Enum):
     WEAK = ((12.0, 20.0), (45.0, 75.0))
     """Breaks when the robot squeezes a cup or pulls a handle harder."""
 
-    MIDDLING = ((28.0, 33.0), (120.0, 135.0))
+    MIDDLING = ((33.0, 37.0), (120.0, 135.0))
     """Bears the first grip motor and pull, but not the stronger second ones."""
 
     STRONG = ((48.0, 70.0), (170.0, 222.0))
@@ -112,6 +112,10 @@ class Workshop:
 
     share_of_cups: float = 0.6
     """How often the task is a cup."""
+
+    slippery_cup_limit: float = 0.4
+    """How slippery a cup is at most, from 0 for slightly to 1 for very slippery;
+    beyond this limit the robot drops most cups even when it squeezes them."""
 
     periods: list[Period] = field(init=False)
     """The periods in order."""
@@ -291,7 +295,14 @@ class Workshop:
                 problems=tuple(
                     Problem(
                         source=cause,
-                        strength=float(generator.uniform()),
+                        strength=float(
+                            generator.uniform(
+                                0.0,
+                                self.slippery_cup_limit
+                                if task is Task.CUP and cause is Source.SLIPPERY
+                                else 1.0,
+                            )
+                        ),
                         direction=float(generator.uniform(0, 2 * np.pi)),
                     )
                     for cause in causes

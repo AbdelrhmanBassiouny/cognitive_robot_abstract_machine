@@ -19,6 +19,7 @@ from language_model import LanguageModel
 from solutions import (
     Decision,
     Episode,
+    FactsGiven,
     LearnedTrees,
     Notes,
     Solution,
@@ -26,6 +27,8 @@ from solutions import (
     WithoutMemory,
 )
 from stored_workshop import StoredFailure, StoredWorkshop
+from workshop import Workshop
+from workshop_facts import WorkshopFacts
 
 # %% what is stored
 
@@ -71,10 +74,18 @@ class SolutionName(StrEnum):
     No language model.
     """
 
-    def build(self, *, language_model: LanguageModel, seed: int) -> Solution:
+    FACTS_GIVEN = "facts_given"
+    """
+    A control that is told the true facts of the last period.
+    """
+
+    def build(
+        self, *, language_model: LanguageModel, seed: int, workshop: Workshop
+    ) -> Solution:
         """
         :param language_model: Who decides and learns, where one does.
         :param seed: The seed of everything drawn by lot.
+        :param workshop: Where it runs; only the control is told something about it.
         :return: The solution at its start.
         """
         match self:
@@ -84,6 +95,11 @@ class SolutionName(StrEnum):
                 return Notes(language_model=language_model)
             case SolutionName.LEARNED_TREES:
                 return LearnedTrees(seed=seed)
+            case SolutionName.FACTS_GIVEN:
+                return FactsGiven(
+                    language_model=language_model,
+                    facts=WorkshopFacts(period=workshop.periods[-1]).text,
+                )
 
 
 # %% running
@@ -125,6 +141,11 @@ class LongRun:
     After how many failures there is an exam.
     """
 
+    is_only_last_exam: bool = False
+    """
+    Whether the stream is left out, for a solution that learns nothing from it.
+    """
+
     workers: int = 5
     """
     How many decisions are made at once.
@@ -147,6 +168,9 @@ class LongRun:
         """
         Go on from where the log ends until the last exam.
         """
+        if self.is_only_last_exam:
+            self.hold_exam(after=self.number_of_failures)
+            return
         stream = [stored for stored in self.workshop if not stored.is_exam]
         self.pick_up()
         if len(self.episodes) in self.exams:
@@ -287,6 +311,7 @@ if __name__ == "__main__":
     parser.add_argument("--most-dollars", type=float, default=15.0)
     parser.add_argument("--failures", type=int, default=300)
     parser.add_argument("--exams", type=int, nargs="*", default=[10, 30, 100, 200, 300])
+    parser.add_argument("--only-last-exam", action="store_true")
     arguments = parser.parse_args()
     LongRun(
         solution=arguments.solution.build(
@@ -296,10 +321,12 @@ if __name__ == "__main__":
                 most_dollars=arguments.most_dollars,
             ),
             seed=arguments.repeat,
+            workshop=Workshop(seed=arguments.seed),
         ),
         workshop=StoredWorkshop(seed=arguments.seed, folder=arguments.worlds).load(),
         log=arguments.logs
         / f"{arguments.solution}_{arguments.seed}_{arguments.repeat}.jsonl",
         number_of_failures=arguments.failures,
         exams=tuple(arguments.exams),
+        is_only_last_exam=arguments.only_last_exam,
     ).run()
