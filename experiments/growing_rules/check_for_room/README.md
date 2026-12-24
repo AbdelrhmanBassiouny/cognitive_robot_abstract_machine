@@ -33,6 +33,9 @@ The page of facts (`../long_run/prompts/last_period.md`) was written by the auth
 | slippery cup | there is no small lift | all 76 such cups have a small lift, half of them with a load of 0.4 or less, none above 1.4 |
 | wobbling stand | in the small lift the opening changes far below 0 and the load is near 0 | in all 34 cases the opening changed by less than 1.5 downwards; half have a load of 3 or more |
 
+Both signs fit the period *before*, failures 100 to 199: there slippery cups have no small lift, and most wobbling ones that have one lose the cup in it. The page
+kept them although the last period differs. (The judge's 40 slippery cups are those of workshops 3 and 4.)
+
 So the model took slippery cups for wobbling ones: it carried 9 of the 22 cups that were only slippery slowly, broke 4 of them and solved none. Only the control
 got this page; the other four solutions are not touched.
 
