@@ -1,0 +1,116 @@
+"""Asking a language model through its command line program."""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import tempfile
+import time
+from dataclasses import dataclass, field
+from enum import StrEnum
+from pathlib import Path
+
+from typing_extensions import Any
+
+
+class Prompt(StrEnum):
+    """The instructions a language model can get, by the name of their file."""
+
+    TASK = "task"
+    INTERFACE = "interface"
+    LOOK_UPS = "look_ups"
+    WORDS_FIRST = "words_first"
+    SHELL = "shell"
+    READER = "reader"
+
+    @property
+    def text(self) -> str:
+        """What the file says."""
+        return (Path(__file__).parent / "prompts" / f"{self.value}.md").read_text()
+
+
+@dataclass(kw_only=True)
+class Usage:
+    """What asking has cost."""
+
+    calls: int = 0
+    """How many times the language model was asked."""
+
+    output_tokens: int = 0
+    """How many tokens it wrote, its thinking included."""
+
+    dollars: float = 0.0
+    """The price at list prices."""
+
+@dataclass(kw_only=True)
+class LanguageModel:
+    """A language model without tools, files or memory of its own."""
+
+    name: str
+    """The name the command line program knows it by."""
+
+    effort: str
+    """How long it thinks."""
+
+    most_dollars: float
+    """When this much is spent in one process, nothing more is asked there."""
+
+    usage: Usage = field(default_factory=Usage)
+    """What all questions of this process together have cost."""
+
+    def ask(self, *, instructions: str, question: str, usage: Usage) -> str:
+        """
+        :param instructions: What stays the same between questions.
+        :param question: The question.
+        :param usage: Where the cost of this question is added as well.
+        :return: The answer.
+        """
+        if self.usage.dollars > self.most_dollars:
+            raise SystemExit("The money for this run is spent.")
+        command = [
+            "claude",
+            "-p",
+            "--model",
+            self.name,
+            "--effort",
+            self.effort,
+            "--safe-mode",
+            "--strict-mcp-config",
+            "--tools",
+            "",
+            "--no-session-persistence",
+            "--output-format",
+            "json",
+            "--system-prompt",
+            instructions,
+        ]
+        with tempfile.TemporaryDirectory() as folder:
+            for attempt in range(4):
+                done = subprocess.run(
+                    command, input=question, capture_output=True, text=True, cwd=folder
+                )
+                if done.returncode == 0:
+                    break
+                time.sleep(10 * (attempt + 1))
+        done.check_returncode()
+        answer: dict[str, Any] = json.loads(done.stdout)
+        for total in (self.usage, usage):
+            total.calls += 1
+            total.output_tokens += answer["usage"]["output_tokens"]
+            total.dollars += answer["total_cost_usd"]
+        return answer["result"]
+
+
+def read_json_object(*, text: str) -> dict[str, Any] | str:
+    """
+    :param text: What a language model said.
+    :return: The one JSON object in it, or what is wrong.
+    """
+    start, end = text.find("{"), text.rfind("}")
+    if start == -1 or end < start:
+        return "there is no JSON object in it"
+    try:
+        found = json.loads(text[start : end + 1])
+    except json.JSONDecodeError as error:
+        return f"it is not one JSON object: {error}"
+    return found

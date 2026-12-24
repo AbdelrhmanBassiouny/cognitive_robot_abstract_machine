@@ -1,0 +1,28 @@
+"""Auto-generated EQL-RDR rule tree.
+
+Edit only to keep the existing rules working: a changed API or domain model is a
+reason to edit a rule. Do not change the tree's structure, and do not add rules.
+"""
+from krrood.entity_query_language.factories import add, alternative, entity, refinement, variable
+from practice_cases import Ending, FailedGrasp, Repair
+
+failedGrasp = variable(FailedGrasp, domain=[])
+query = entity(failedGrasp).where(failedGrasp.ending == Ending.SLID_OUT)
+with query:
+    add(failedGrasp.repair, Repair.LOOK_CLOSER)
+    with alternative(failedGrasp.ending == Ending.TOUCHED_ON_THE_WAY):
+        add(failedGrasp.repair, Repair.MOVE_SLOWLY)
+        with refinement(failedGrasp.fingers_off < 2.2):
+            add(failedGrasp.repair, Repair.LOOK_CLOSER)
+        with refinement(failedGrasp.cup_seen_at_x > 643.4):
+            add(failedGrasp.repair, Repair.RECALIBRATE_HAND)
+    with alternative(failedGrasp.ending == Ending.CLOSED_ON_NOTHING):
+        add(failedGrasp.repair, Repair.NONE)
+query.build()
+
+# Stable handles for loading.
+RDR_CASE_TYPE = FailedGrasp
+RDR_CONCLUSION_ATTRIBUTE = "repair"
+RDR_CASE_VARIABLE = failedGrasp
+RDR_QUERY = query
+RDR_CORNER_CASES = {0: FailedGrasp(ending=Ending.SLID_OUT, cup_seen_at_x=603.6, cup_seen_at_y=-137.4, arm_shaking=2.2, height_when_touched=None, opening_after_closing=58.1, load_after_lift=0.0, opening_after_lift=-0.2, height_when_put_down=None, cameras_apart=23.8, fingers_off=0.9, shaking_after_swing=3.4, height_on_place=1.2, load_in_small_lift=3.6, opening_change_in_small_lift=1.2, repair=None), 1: FailedGrasp(ending=Ending.TOUCHED_ON_THE_WAY, cup_seen_at_x=566.3, cup_seen_at_y=-215.0, arm_shaking=2.3, height_when_touched=118.1, opening_after_closing=None, load_after_lift=None, opening_after_lift=None, height_when_put_down=None, cameras_apart=6.7, fingers_off=2.5, shaking_after_swing=3.9, height_on_place=2.5, load_in_small_lift=2.7, opening_change_in_small_lift=-0.4, repair=None), 2: FailedGrasp(ending=Ending.TOUCHED_ON_THE_WAY, cup_seen_at_x=603.2, cup_seen_at_y=-55.6, arm_shaking=2.0, height_when_touched=117.6, opening_after_closing=None, load_after_lift=None, opening_after_lift=None, height_when_put_down=None, cameras_apart=18.9, fingers_off=1.9, shaking_after_swing=3.0, height_on_place=1.1, load_in_small_lift=4.1, opening_change_in_small_lift=1.5, repair=None), 3: FailedGrasp(ending=Ending.TOUCHED_ON_THE_WAY, cup_seen_at_x=683.2, cup_seen_at_y=-208.1, arm_shaking=1.5, height_when_touched=117.6, opening_after_closing=None, load_after_lift=None, opening_after_lift=None, height_when_put_down=None, cameras_apart=3.3, fingers_off=14.2, shaking_after_swing=4.1, height_on_place=0.1, load_in_small_lift=2.4, opening_change_in_small_lift=0.6, repair=None), 4: FailedGrasp(ending=Ending.CLOSED_ON_NOTHING, cup_seen_at_x=681.8, cup_seen_at_y=-281.2, arm_shaking=1.2, height_when_touched=None, opening_after_closing=0.2, load_after_lift=None, opening_after_lift=None, height_when_put_down=None, cameras_apart=6.7, fingers_off=1.6, shaking_after_swing=3.3, height_on_place=0.3, load_in_small_lift=3.6, opening_change_in_small_lift=-0.4, repair=None)}
