@@ -27,7 +27,6 @@ from coraplex.robot_plans.mixins import (
     HasArmParameter,
     HasGraspApproach,
     HasGraspCandidateParameter,
-    HasGraspDetectionThresholdParameter,
     HasMaxGraspClosingVelocityParameter,
     HasLiftCruiseLinearVelocityParameter,
     HasObjectFrictionParameter,
@@ -69,7 +68,6 @@ class ReachAction(
     HasGraspApproach,
     HasPreApproachCruiseLinearVelocityParameter,
     HasFinalApproachCruiseLinearVelocityParameter,
-    HasGraspDetectionThresholdParameter,
 ):
     """
     Let the robot reach a specific pose.
@@ -139,7 +137,6 @@ class PickUpAction(
     HasMaxGraspClosingVelocityParameter,
     HasLiftCruiseLinearVelocityParameter,
     HasObjectFrictionParameter,
-    HasGraspDetectionThresholdParameter,
     HasTolerateFingerStallParameter,
     HasFingerStallMinimumTimeParameter,
 ):
@@ -182,7 +179,6 @@ class PickUpAction(
                 max_grasp_closing_velocity=self.max_grasp_closing_velocity,
                 finger_stall_minimum_time=self.finger_stall_minimum_time,
                 tolerate_finger_stall=self.tolerate_finger_stall,
-                grasp_detection_threshold=self.grasp_detection_threshold,
                 position_threshold=self.position_threshold,
                 orientation_threshold=self.orientation_threshold,
             ),
@@ -249,7 +245,6 @@ class GraspingAction(
     HasMaxGraspClosingVelocityParameter,
     HasLiftCruiseLinearVelocityParameter,
     HasObjectFrictionParameter,
-    HasGraspDetectionThresholdParameter,
     HasTolerateFingerStallParameter,
     HasFingerStallMinimumTimeParameter,
 ):
@@ -303,7 +298,6 @@ class GraspingAction(
                 open_gripper_at_pre_pose=True,
                 position_threshold=self.position_threshold,
                 orientation_threshold=self.orientation_threshold,
-                grasp_detection_threshold=self.grasp_detection_threshold,
             ),
             self.closing_step(
                 closing_goal=self.gripper_goal_type.create_gripper_goal(

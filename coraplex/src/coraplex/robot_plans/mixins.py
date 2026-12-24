@@ -200,24 +200,6 @@ class HasAllowGripperCollisionParameter(ParameterMixin):
     """
 
 
-# %% thresholds
-
-
-@dataclass(kw_only=True, eq=False)
-class HasGraspDetectionThresholdParameter(ParameterMixin):
-    """
-    Mixin for actions that check whether an object is held between the gripper's
-    fingers.
-    """
-
-    grasp_detection_threshold: float = 0.9
-    """
-    Minimum fraction of sampled rays between the gripper's fingers that must hit the
-    target object for it to count as grasped/held (see
-    :func:`~semantic_digital_twin.reasoning.robot_predicates.is_body_gripped`).
-    """
-
-
 # %% per-action tuning
 
 
