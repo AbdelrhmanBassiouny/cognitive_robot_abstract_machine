@@ -105,7 +105,8 @@ def every_free_choice(
     :param houses: The two houses of a task.
     :param moved: The benchmark's names of the things the order asks to move.
     :param targets: Those of the things they are put on or next to.
-    :return: Every wish that makes sense in both houses, whether or not it changes a verdict.
+    :return: Every wish that makes sense in both houses and is about things the order is about
+        or furniture, whether or not it changes a verdict.
     """
     known = set.intersection(*(set(house.names) for house in houses))
     names = houses[0].names
@@ -132,7 +133,8 @@ def every_free_choice(
     measured = [
         name
         for name in sorted(known)
-        if all(
+        if (name in own or name not in movable)
+        and all(
             house.names[name] in thing.gap_to
             for house in houses
             for thing in house.start.things
@@ -145,7 +147,7 @@ def every_free_choice(
         if thing != other:
             choices.append(FreeChoice(sort=sort, thing=thing, other=other, limit=limit))
     for thing, other, sort in product(
-        own, movable, (ChoiceSort.TOGETHER, ChoiceSort.SEPARATE)
+        own, own, (ChoiceSort.TOGETHER, ChoiceSort.SEPARATE)
     ):
         if thing != other:
             choices.append(FreeChoice(sort=sort, thing=thing, other=other))

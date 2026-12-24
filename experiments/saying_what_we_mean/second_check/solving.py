@@ -287,10 +287,18 @@ class Scene:
         """
         self.task, self.practice = self.drawn.states(variant=self.variant)
         self.dialogue = Dialogue(
-            model=SharedQuestions(ledger=self.ledger, shares=15),
+            model=SharedQuestions(ledger=self.ledger, shares=self.runs_that_ask),
             task=self.task,
             practice=self.practice,
         )
+
+    @property
+    def runs_that_ask(self) -> int:
+        """
+        :return: How many planned runs use the same questions: with two changes, one run each
+            that judges and that knows the lot, and three that write a Python goal.
+        """
+        return 5 if self.variant is Variant.TWO_CHANGES else 15
 
     @property
     def introduction(self) -> str:

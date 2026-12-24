@@ -26,6 +26,10 @@ from krrood.entity_query_language import factories  # noqa: E402
 from krrood.entity_query_language.verbalization.pipeline import (  # noqa: E402
     verbalize_expression,
 )
+from krrood.entity_query_language.core.base_expressions import (
+    SymbolicExpression,
+    UnificationDict,
+)  # noqa: E402
 from krrood.patterns.called_positionally import called_positionally  # noqa: E402
 from situation import Place, Situation, Thing  # noqa: E402
 
@@ -189,11 +193,15 @@ def known_names(*, language: Language) -> dict[str, object]:
 def holds(*, answer: object) -> bool:
     """
     :param answer: What a goal returned: a truth value, or an EQL condition.
-    :return: Whether it holds. An EQL condition holds if it has any result; its own
-        ``evaluate_condition`` calls a result that binds nothing false.
+    :return: Whether it holds. A combined EQL condition holds if it has any result, even one
+        that binds nothing, which its own ``evaluate_condition`` calls false; a single relation
+        holds if its result is true.
     """
-    if hasattr(answer, "evaluate"):
-        return next(iter(answer.evaluate()), None) is not None
+    if isinstance(answer, SymbolicExpression):
+        return any(
+            isinstance(result, UnificationDict) or bool(result)
+            for result in answer.evaluate()
+        )
     return bool(answer)
 
 

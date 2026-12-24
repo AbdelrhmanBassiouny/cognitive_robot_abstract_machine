@@ -244,7 +244,11 @@ class Count:
         :return: By kind of wish and method, the error and on how many tasks it rests.
         """
         kinds = sorted(
-            {kind for run in self.runs for kind in run.record["outcome"]["kinds"].values()}
+            {
+                kind
+                for run in self.runs
+                for kind in run.record["outcome"]["kinds"].values()
+            }
         )
         table: dict[str, dict] = {}
         for kind in kinds:
@@ -291,7 +295,9 @@ class Count:
                     one["decision"] not in (Said.DONE, Said.NOT_DONE) for one in every
                 ),
                 "mishaps_called_done": round(mean(mishaps), 4) if mishaps else None,
-                "million_tokens_read": round(sum(run.record["cost"] for run in runs), 4),
+                "million_tokens_read": round(
+                    sum(run.record["cost"] for run in runs), 4
+                ),
                 "tokens_written": sum(
                     run.record["outcome"]["tokens_written"] for run in runs
                 ),

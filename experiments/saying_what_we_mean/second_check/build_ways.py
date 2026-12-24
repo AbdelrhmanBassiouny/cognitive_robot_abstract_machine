@@ -128,27 +128,59 @@ class DrawnKitchen(Kitchen):
 def open_house(*, recipe: WideRecipe, first_seed: int, tries: int = 12) -> DrawnKitchen:
     """
     :param recipe: How the task is done.
-    :param first_seed: The first seed to try, 1 for a scored house and 2 for one to ask about;
-        then every second one.
+    :param first_seed: The first seed to try, 1 for a scored house and 2 for one to ask
+        about; then every second one.
     :param tries: How many to try.
-    :return: The first house that has everything the steps need, else the last one.
+    :return: The first house in which all steps can be done and please the published check, else
+        the last one.
     """
-    needed = {step.thing for step in recipe.steps if isinstance(step, Put)}
     for seed in range(first_seed, first_seed + 2 * tries, 2):
         kitchen = DrawnKitchen(task=recipe.task, seed=seed)
-        if needed <= set(kitchen.environment.objects):
+        reason = leave(kitchen=kitchen, steps=recipe.steps)
+        if not reason and kitchen.is_accepted():
             break
+        print("not this house:", seed, reason or "the check refuses", flush=True)
+    kitchen.restart()
     return kitchen
 
 
-def build(*, recipe: WideRecipe, half: int, most: int = 7) -> House:
+def leave(*, kitchen: DrawnKitchen, steps: tuple[Step, ...]) -> str:
+    """
+    Does some steps from the start on.
+
+    :param kitchen: The kitchen.
+    :param steps: What to do.
+    :return: Why that is not possible, empty if it was done.
+    """
+    kitchen.restart()
+    try:
+        for step in steps:
+            kitchen.do(step)
+    except (NoRoom, NoDoor, NoThing) as reason:
+        return str(reason)
+    kitchen.settle(seconds=1.5)
+    return ""
+
+
+def build(
+    *,
+    recipe: WideRecipe,
+    half: int,
+    first_seed: int,
+    most: int = 7,
+    most_mishaps: int = 2,
+) -> House:
     """
     :param recipe: How the task is done.
     :param half: 1 for the scored half of the ways, 2 for those that can be asked about.
-    :param most: The most right ways, and the most other ways, that are made.
+    :param first_seed: The first house to try.
+    :param most: How many ways are kept that the published check accepts, and how many it
+        refuses.
+    :param most_mishaps: How many more are kept that it accepts although something lies on the
+        floor or upside down.
     :return: The kitchen and the ways it was left.
     """
-    kitchen = open_house(recipe=recipe, first_seed=half)
+    kitchen = open_house(recipe=recipe, first_seed=first_seed)
     start = kitchen.situation()
     changes = [
         change
@@ -156,22 +188,14 @@ def build(*, recipe: WideRecipe, half: int, most: int = 7) -> House:
         if change.kind is ChangeKind.NUMBER
     ]
     end_states, failures, verdicts = [], [], []
+    left = {(True, False): most, (False, False): most, (True, True): most_mishaps}
     for way in recipe.halves()[half - 1]:
-        alike = [
-            state
-            for state in end_states
-            if (state.kind == Kind.DONE) is (way.kind is Kind.DONE)
-        ]
-        if len(alike) >= most:
-            continue
-        kitchen.restart()
-        try:
-            for step in way.steps:
-                kitchen.do(step)
-        except (NoRoom, NoDoor, NoThing) as reason:
+        if not left[True, False] and not left[False, False]:
+            break
+        reason = leave(kitchen=kitchen, steps=way.steps)
+        if reason:
             failures.append(f"{way.name}: {reason}")
             continue
-        kitchen.settle(seconds=1.5)
         state = EndState(
             name=way.name,
             kind=way.kind,
@@ -179,21 +203,14 @@ def build(*, recipe: WideRecipe, half: int, most: int = 7) -> House:
             accepted=kitchen.is_accepted(),
             simulator_positions=kitchen.environment.sim.data.qpos.tolist(),
         )
+        found = state.situation.mishaps()
+        group = (state.accepted, state.accepted and bool(found))
+        if not left[group]:
+            continue
+        left[group] -= 1
         end_states.append(state)
         verdicts.append(kitchen.judge(changes))
-        found = state.situation.mishaps()
-        print(
-            recipe.task,
-            half,
-            "|",
-            way.kind,
-            "|",
-            way.name,
-            "|",
-            state.accepted,
-            found,
-            flush=True,
-        )
+        print(way.kind, "|", way.name, "|", state.accepted, found, flush=True)
     return House(
         task=recipe.task,
         seed=kitchen.seed,
@@ -214,9 +231,42 @@ def build(*, recipe: WideRecipe, half: int, most: int = 7) -> House:
     )
 
 
+def build_enough(
+    *,
+    recipe: WideRecipe,
+    half: int,
+    least_accepted: int = 5,
+    least_refused: int = 3,
+    last_seed: int = 24,
+) -> House:
+    """
+    :param recipe: How the task is done.
+    :param half: 1 for the scored half of the ways, 2 for those that can be asked about.
+    :param least_accepted: How many accepted ways without a mishap a house has to allow.
+    :param least_refused: How many refused ones.
+    :param last_seed: The last seed to try.
+    :return: The first house that allows as many, else the one with the most accepted ways.
+    """
+    houses = []
+    seed = half
+    while seed <= last_seed:
+        house = build(recipe=recipe, half=half, first_seed=seed)
+        clean = sum(
+            state.accepted and not state.situation.mishaps()
+            for state in house.end_states
+        )
+        refused = sum(not state.accepted for state in house.end_states)
+        if clean >= least_accepted and refused >= least_refused:
+            return house
+        print("too few ways here:", house.seed, clean, refused, flush=True)
+        houses.append((min(clean, refused), house))
+        seed = house.seed + 2
+    return max(houses, key=lambda pair: pair[0])[1]
+
+
 if __name__ == "__main__":
     task, number, folder = sys.argv[1], int(sys.argv[2]), Path(sys.argv[3])
     drawn = next(recipe for recipe in drawn_recipes() if recipe.task == task)
-    house = build(recipe=drawn, half=number)
+    house = build_enough(recipe=drawn, half=number)
     house.save(folder / f"{task}_{number}.json.gz")
     print("could not make:", house.failures)

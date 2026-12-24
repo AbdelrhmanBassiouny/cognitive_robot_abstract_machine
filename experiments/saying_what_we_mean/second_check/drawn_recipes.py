@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import random
 from dataclasses import dataclass, replace
+from itertools import zip_longest
 
 from recipes import Kind, Put, Recipe, SetOpening, Step, Support, Variation
 
@@ -53,7 +54,12 @@ class WideRecipe(Recipe):
         return sorted(set(named) - {step.thing for step in puts})
 
     def variations(self) -> list[Variation]:
-        return [*super().variations(), *self.right_ways(), *self.other_distances()]
+        return [
+            *super().variations(),
+            *self.right_ways(),
+            *self.other_distances(),
+            *self.wrong_places(),
+        ]
 
     def right_ways(self) -> list[Variation]:
         """
@@ -140,6 +146,32 @@ class WideRecipe(Recipe):
             for low, high in self.distances
         ]
 
+    def wrong_places(self) -> list[Variation]:
+        """
+        :return: All steps, with one thing put on some counter instead; and, of three steps or
+            more, one step alone.
+        """
+        ways = []
+        for index, step in enumerate(self.steps):
+            if isinstance(step, Put):
+                lost = Put(
+                    thing=step.thing, onto=Support.ANY_COUNTER, onto_furniture=True
+                )
+                ways.append(
+                    Variation(
+                        name=f"{step.thing} put on some counter instead",
+                        kind=Kind.ALMOST,
+                        steps=(*self.steps[:index], lost, *self.steps[index + 1 :]),
+                    )
+                )
+            if len(self.steps) > 2:
+                ways.append(
+                    Variation(
+                        name=f"only step {index + 1}", kind=Kind.ALMOST, steps=(step,)
+                    )
+                )
+        return ways
+
     @staticmethod
     def _right_way_(*, name: str, steps: tuple[Step, ...]) -> Variation:
         """
@@ -155,10 +187,10 @@ class WideRecipe(Recipe):
 
         :param seed: The lot.
         :return: The ways that are scored and those that can be asked about, in the
-            order they are tried.
+            order they are tried: a right one, another one, and so on.
         """
         dice = random.Random(f"{seed} {self.task}")
-        halves: list[list[Variation]] = [[], []]
+        sorts: list[list[list[Variation]]] = [[], []]
         for is_right in (True, False):
             groups: dict[tuple[Step, ...], list[Variation]] = {}
             for way in self.variations():
@@ -169,9 +201,12 @@ class WideRecipe(Recipe):
             taken: list[list[Variation]] = [[], []]
             for lot in lots:
                 min(taken, key=len).extend(lot)
-            for half, ways in zip(halves, taken, strict=True):
-                half += ways
-        return halves
+            for half, ways in zip(sorts, taken, strict=True):
+                half.append(ways)
+        return [
+            [way for pair in zip_longest(*half) for way in pair if way is not None]
+            for half in sorts
+        ]
 
 
 # %% the drawn tasks
