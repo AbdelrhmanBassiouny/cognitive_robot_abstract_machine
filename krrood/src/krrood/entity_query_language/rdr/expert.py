@@ -43,13 +43,22 @@ from krrood.exceptions import DataclassException
 @dataclass
 class ConditionsValidator(AnswerValidator):
     """
-    Validates that a conditions answer is an EQL expression built over the case
-    variable.
+    Validates that a conditions answer is an EQL expression built over the case variable
+    that makes an acceptable rule.
+    """
+
+    context: Optional[CaseContext] = None
+    """
+    The case the rule is written for, or ``None`` to accept every expression.
     """
 
     def validate(self, value: Any) -> Optional[DataclassException]:
         if isinstance(value, SymbolicExpression):
-            return None
+            return (
+                self.context.find_objection(condition=value)
+                if self.context is not None
+                else None
+            )
         if value is None:
             return ConditionsRequired(
                 answer_name=AnswerName.CONDITIONS,
@@ -119,7 +128,7 @@ class Expert:
         suggestion = context.suggested_condition
         request = AnswerRequest(
             name=AnswerName.CONDITIONS,
-            validate=ConditionsValidator(),
+            validate=ConditionsValidator(context=context),
             example=AnswerName.CONDITIONS.example_assignment,
             default=suggestion.expression if suggestion is not None else None,
         )

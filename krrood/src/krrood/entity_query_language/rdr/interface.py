@@ -28,6 +28,7 @@ from typing_extensions import TYPE_CHECKING, Any, Callable, Dict, List, Optional
 from krrood.entity_query_language.core.mapped_variable import CanBehaveLikeAVariable
 from krrood.entity_query_language.rdr.exceptions import ExpertAbort
 from krrood.entity_query_language.rdr.answer_vocabulary import AnswerName, NamespaceName
+from krrood.entity_query_language.rdr.guard_condition import GuardCondition
 from krrood.entity_query_language.scope import get_definition_scope
 from krrood.exceptions import DataclassException
 
@@ -36,7 +37,9 @@ if TYPE_CHECKING:
     from krrood.entity_query_language.rdr.conclusion_helper import ConclusionHelper
     from krrood.entity_query_language.rdr.conclusion_domain import ConclusionDomain
     from krrood.entity_query_language.rdr.condition_resolver import ResolvedCondition
+    from krrood.entity_query_language.rdr.corner_case import CornerCaseStore
     from krrood.entity_query_language.rdr.observer import ClassificationTrace
+    from krrood.entity_query_language.rdr.rule_acceptance import RuleAcceptance
 
 
 @dataclass
@@ -99,6 +102,43 @@ class CaseContext:
     expert in HINT mode; ``None`` when no hint is available (AUTOMATIC mode or resolver
     found nothing).
     """
+
+    conclusion_attribute_name: Optional[str] = None
+    """
+    The attribute of the case the rules conclude on, whose value the case must not give
+    away.
+    """
+
+    corner_cases: Optional[CornerCaseStore] = None
+    """
+    The corner case of every rule, or ``None`` when they are unknown.
+    """
+
+    rule_acceptance: Optional[RuleAcceptance] = None
+    """
+    The checks the new rule has to pass, or ``None`` when every rule is accepted.
+    """
+
+    def holds_for(self, *, condition: SymbolicExpression, case: Any) -> bool:
+        """
+        :param condition: A condition over :attr:`case_variable`.
+        :param case: This case or another one.
+        :return: Whether the condition holds for the case.
+        """
+        return GuardCondition(original_expression=condition).holds_for(
+            shared_variable=self.case_variable, case=case
+        )
+
+    def find_objection(
+        self, *, condition: SymbolicExpression
+    ) -> Optional[DataclassException]:
+        """
+        :param condition: The condition a rule for this case would fire on.
+        :return: The reason not to accept the rule, or ``None``.
+        """
+        if self.rule_acceptance is None:
+            return None
+        return self.rule_acceptance.find_objection(context=self, condition=condition)
 
     @property
     def has_target(self) -> bool:

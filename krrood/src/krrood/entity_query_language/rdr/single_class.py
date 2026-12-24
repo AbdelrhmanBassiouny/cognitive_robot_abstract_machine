@@ -70,6 +70,10 @@ from krrood.entity_query_language.rdr.progress import (
     ProgressDescription,
     ProgressReporter,
 )
+from krrood.entity_query_language.rdr.rule_acceptance import (
+    RecordedCases,
+    RuleAcceptance,
+)
 from krrood.entity_query_language.rdr.rule_tree import (
     insert_alternative,
     insert_refinement,
@@ -144,6 +148,13 @@ class EQLSingleClassRDR:
     hint.
 
     Has no effect while :attr:`condition_resolver` is ``None``.
+    """
+
+    recorded_cases: Optional[RecordedCases] = None
+    """
+    Every fitted case with its conclusion, which no later rule may change.
+
+    ``None`` records nothing and accepts every rule that can be inserted.
     """
 
     model_saver: ModelSaver = field(default_factory=TemporaryModelSaver)
@@ -254,7 +265,7 @@ class EQLSingleClassRDR:
             self.query, self.case_variable, self.conclusion_variable, case
         )
 
-    def _trace(self, case: Any) -> ClassificationTrace:
+    def trace_classification(self, *, case: Any) -> ClassificationTrace:
         """
         :param case: The case to classify.
         :return: A trace of which rules fired, were evaluated, and were skipped.
@@ -288,7 +299,10 @@ class EQLSingleClassRDR:
         if self.query is None:
             return ""
         return render_rule_tree(
-            self._trace(case), head=head, tail=tail, use_color=use_color
+            self.trace_classification(case=case),
+            head=head,
+            tail=tail,
+            use_color=use_color,
         )
 
     # %% fitting one case
@@ -352,14 +366,16 @@ class EQLSingleClassRDR:
         """
         context = self._build_context(case, target)
         if context.has_target and context.current_conclusion == target:
-            return target
-
-        if expert is None:
+            conclusion = target
+        elif expert is None:
             raise ExpertRequired(case=case)
-
-        if context.has_target:
-            return self._fit_against_target(context, expert)
-        return self._fit_by_labelling(context, expert)
+        elif context.has_target:
+            conclusion = self._fit_against_target(context, expert)
+        else:
+            conclusion = self._fit_by_labelling(context, expert)
+        if self.recorded_cases is not None:
+            self.recorded_cases.record(case=case, conclusion=conclusion)
+        return conclusion
 
     def _build_context(self, case: Any, target: Any) -> CaseContext:
         """
@@ -370,7 +386,7 @@ class EQLSingleClassRDR:
         :return: The context, carrying the current conclusion the tree produces, the
             trace that produced it, and the corner case of whichever rule fired.
         """
-        trace = None if self.query is None else self._trace(case)
+        trace = None if self.query is None else self.trace_classification(case=case)
         return CaseContext(
             case_instance=case,
             case_variable=self.case_variable,
@@ -378,6 +394,9 @@ class EQLSingleClassRDR:
             target_conclusion=target,
             trace=trace,
             conclusion_domain=self.conclusion_domain,
+            conclusion_attribute_name=self.conclusion_attribute_name,
+            corner_cases=self.corner_cases,
+            rule_acceptance=self.rule_acceptance,
             corner_case=self.corner_cases.get_corner_case_for_node(
                 trace.firing_anchor_id if trace is not None else None
             ),
@@ -393,7 +412,11 @@ class EQLSingleClassRDR:
         :return: The target conclusion.
         """
         resolved = self._resolve_condition(context)
-        if resolved is not None and self.resolution_mode is ResolutionMode.AUTOMATIC:
+        if (
+            resolved is not None
+            and self.resolution_mode is ResolutionMode.AUTOMATIC
+            and context.find_objection(condition=resolved.expression) is None
+        ):
             condition = resolved.expression
         else:
             condition = expert.ask_for_conditions(
@@ -595,6 +618,15 @@ class EQLSingleClassRDR:
             self.progress_reporter.reset(len(pending))
 
     # %% reading the rule tree
+
+    @property
+    def rule_acceptance(self) -> Optional[RuleAcceptance]:
+        """
+        The checks a new rule has to pass, or ``None`` when no cases are recorded.
+        """
+        if self.recorded_cases is None:
+            return None
+        return RuleAcceptance(rdr=self, recorded_cases=self.recorded_cases)
 
     @property
     def conditions_root(self) -> Optional[SymbolicExpression]:
