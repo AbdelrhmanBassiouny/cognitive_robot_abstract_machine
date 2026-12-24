@@ -66,7 +66,7 @@ class SecondLook:
         """
         environment = self.kitchen.environment
         original = type(environment)
-        classes = [self._changed_class_(change) for change in changes]
+        classes = [self.kitchen.changed_class(change=change) for change in changes]
         verdicts: list[list[bool]] = [[] for _ in changes]
         for state in self.states.end_states:
             environment.sim.data.qpos[:] = state.simulator_positions
@@ -81,18 +81,6 @@ class SecondLook:
                 said.append(met and bool(environment._check_success()))
                 environment.__class__ = original
         return verdicts
-
-    def _changed_class_(self, change: HiddenChange) -> type:
-        """
-        :param change: A changed check.
-        :return: The task's class with the changed check in place of its own.
-        """
-        original = type(self.kitchen.environment)
-        space = dict(vars(sys.modules[original.__module__]))
-        before = set(space)
-        exec(compile(change.source, "changed check", "exec"), space)
-        methods = {name: value for name, value in space.items() if name not in before}
-        return type("Changed", (original,), methods)
 
 
 def fitting_changes(*, look: SecondLook, least: int = 2) -> list[HiddenChange]:

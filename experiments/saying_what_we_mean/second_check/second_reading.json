@@ -1,0 +1,184 @@
+[
+ {
+  "place": 1,
+  "task": "CoolBakedCake",
+  "verdict": "fits",
+  "why": "",
+  "sure": true
+ },
+ {
+  "place": 2,
+  "task": "BreadSetupSlicing",
+  "verdict": "fits",
+  "why": "",
+  "sure": true
+ },
+ {
+  "place": 3,
+  "task": "PortionInTupperware",
+  "verdict": "fits",
+  "why": "",
+  "sure": true
+ },
+ {
+  "place": 4,
+  "task": "CondimentCollection",
+  "verdict": "fits",
+  "why": "",
+  "sure": true
+ },
+ {
+  "place": 6,
+  "task": "OrganizeMetallicUtensils",
+  "verdict": "fits",
+  "why": "",
+  "sure": true
+ },
+ {
+  "place": 9,
+  "task": "ClearFreezer",
+  "verdict": "fits",
+  "why": "",
+  "sure": true
+ },
+ {
+  "place": 10,
+  "task": "MatchCupAndDrink",
+  "verdict": "fits",
+  "why": "",
+  "sure": true
+ },
+ {
+  "place": 11,
+  "task": "PickPlaceCounterToMicrowave",
+  "verdict": "stricter",
+  "why": "The check demands the squash rest on a plate inside the microwave, while the instruction only says to place it in the microwave.",
+  "sure": true
+ },
+ {
+  "place": 12,
+  "task": "PrepareSausageCheese",
+  "verdict": "incomplete",
+  "why": "The instruction says the cutting board is on the counter, but the check never reads the board's contact with the counter.",
+  "sure": false
+ },
+ {
+  "place": 13,
+  "task": "MakeFruitBowl",
+  "verdict": "fits",
+  "why": "",
+  "sure": true
+ },
+ {
+  "place": 15,
+  "task": "PrepMarinatingMeat",
+  "verdict": "incomplete",
+  "why": "The condiment bottle only has to touch the counter; being next to the cutting board is not checked.",
+  "sure": true
+ },
+ {
+  "place": 16,
+  "task": "ClusterItemsForClearing",
+  "verdict": "fits",
+  "why": "",
+  "sure": true
+ },
+ {
+  "place": 19,
+  "task": "PrewashFoodSorting",
+  "verdict": "fits",
+  "why": "",
+  "sure": true
+ },
+ {
+  "place": 20,
+  "task": "PickPlaceToasterOvenToCounter",
+  "verdict": "fits",
+  "why": "",
+  "sure": true
+ },
+ {
+  "place": 21,
+  "task": "SanitizePrepCuttingBoard",
+  "verdict": "fits",
+  "why": "",
+  "sure": true
+ },
+ {
+  "place": 23,
+  "task": "FillKettle",
+  "verdict": "fits",
+  "why": "",
+  "sure": false
+ },
+ {
+  "place": 24,
+  "task": "BreadAndCheese",
+  "verdict": "fits",
+  "why": "",
+  "sure": true
+ },
+ {
+  "place": 30,
+  "task": "AlcoholServingPrep",
+  "verdict": "fits",
+  "why": "",
+  "sure": false
+ },
+ {
+  "place": 31,
+  "task": "MeatSkewerAssembly",
+  "verdict": "fits",
+  "why": "",
+  "sure": true
+ },
+ {
+  "place": 32,
+  "task": "OrganizeBakingIngredients",
+  "verdict": "fits",
+  "why": "",
+  "sure": false
+ },
+ {
+  "place": 33,
+  "task": "RearrangeFridgeItems",
+  "verdict": "fits",
+  "why": "",
+  "sure": true
+ },
+ {
+  "place": 34,
+  "task": "CutBuffetPizza",
+  "verdict": "fits",
+  "why": "",
+  "sure": true
+ },
+ {
+  "place": 35,
+  "task": "MeatTransfer",
+  "verdict": "fits",
+  "why": "",
+  "sure": false
+ },
+ {
+  "place": 37,
+  "task": "PlaceBreakfastItemsAway",
+  "verdict": "fits",
+  "why": "",
+  "sure": true
+ },
+ {
+  "place": 38,
+  "task": "LoadCondimentsInFridge",
+  "verdict": "fits",
+  "why": "",
+  "sure": true
+ },
+ {
+  "place": 39,
+  "task": "SetupButterPlate",
+  "verdict": "incomplete",
+  "why": "The plate is never required to be on the dining table, and the knife may be on any counter.",
+  "sure": true
+ }
+]

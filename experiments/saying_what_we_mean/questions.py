@@ -60,6 +60,14 @@ class Dialogue:
         :param order: The order as the model knows it.
         :return: What was asked and answered, as text for the one who has to decide later.
         """
+        return self.tell(picked=self.ask_person(order=order))
+
+    def ask_person(self, *, order: str) -> dict[int, bool]:
+        """
+        :param order: The order as the model knows it.
+        :return: By the number of a kitchen in the pool, whether the person would be
+            content.
+        """
         pool = self.pool()
         listed = "\n\n".join(
             f"PRACTICE KITCHEN {number}\n{state.situation.describe()}"
@@ -87,6 +95,14 @@ class Dialogue:
             found = re.findall(r"ASK: (\d+)", answer.text)
             if found and 1 <= int(found[-1]) <= len(pool):
                 picked[int(found[-1])] = pool[int(found[-1]) - 1].accepted
+        return picked
+
+    def tell(self, *, picked: dict[int, bool]) -> str:
+        """
+        :param picked: What :meth:`ask_person` returned.
+        :return: It as text for the one who has to decide later.
+        """
+        pool = self.pool()
         told = "\n\n".join(
             f"PRACTICE KITCHEN {number}: the person said {self._word_(right)}\n"
             f"{pool[number - 1].situation.describe()}"

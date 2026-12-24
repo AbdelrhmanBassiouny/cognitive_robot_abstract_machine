@@ -1,0 +1,1 @@
+You are shown a small Python function about a kitchen. Say in plain words when it returns True, and when it does not. Say what it does, not what it may be meant for; leave nothing out, and give every number. Answer with that alone, in at most ten sentences.

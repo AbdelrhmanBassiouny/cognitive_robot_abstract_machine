@@ -1,0 +1,3 @@
+You do not see the kitchen after the work, and nobody can be asked yet. An order can mean more, or less, than its words say, and its words can mean several things. Write down 10 to 30 different meanings the person may have, from the plainest to less usual ones. Later the person will answer a few questions, and every meaning that does not fit an answer will be struck out. So the meanings have to differ in which kitchens they accept, and one of them should be exactly right.
+
+Think briefly. End your answer with exactly one Python code block that defines a function for each meaning, `meaning_1(end)`, `meaning_2(end)` and so on. Each is a whole goal of its own: it says when the order counts as carried out if the person means that.

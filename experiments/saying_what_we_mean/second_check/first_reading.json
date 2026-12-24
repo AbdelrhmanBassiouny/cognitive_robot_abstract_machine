@@ -1,0 +1,274 @@
+[
+ {
+  "place": 1,
+  "task": "CoolBakedCake",
+  "usable": true,
+  "verdict": "fits",
+  "why": ""
+ },
+ {
+  "place": 2,
+  "task": "BreadSetupSlicing",
+  "usable": true,
+  "verdict": "fits",
+  "why": ""
+ },
+ {
+  "place": 3,
+  "task": "PortionInTupperware",
+  "usable": true,
+  "verdict": "fits",
+  "why": ""
+ },
+ {
+  "place": 4,
+  "task": "CondimentCollection",
+  "usable": true,
+  "verdict": "fits",
+  "why": ""
+ },
+ {
+  "place": 5,
+  "task": "MakeCheesecakeFilling",
+  "usable": false,
+  "missing_fact": "the mixer's speed knob"
+ },
+ {
+  "place": 6,
+  "task": "OrganizeMetallicUtensils",
+  "usable": true,
+  "verdict": "fits",
+  "why": ""
+ },
+ {
+  "place": 7,
+  "task": "PrewashFoodAssembly",
+  "usable": false,
+  "missing_fact": "the tap"
+ },
+ {
+  "place": 8,
+  "task": "MixCakeFrosting",
+  "usable": false,
+  "missing_fact": "the mixer's speed knob"
+ },
+ {
+  "place": 9,
+  "task": "ClearFreezer",
+  "usable": true,
+  "verdict": "fits",
+  "why": ""
+ },
+ {
+  "place": 10,
+  "task": "MatchCupAndDrink",
+  "usable": true,
+  "verdict": "fits",
+  "why": "\"next to\" or \"cluster\" is a number nobody is told, but some number is needed"
+ },
+ {
+  "place": 11,
+  "task": "PickPlaceCounterToMicrowave",
+  "usable": true,
+  "verdict": "stricter",
+  "why": "the food also has to touch the plate in the microwave, which the instruction does not mention"
+ },
+ {
+  "place": 12,
+  "task": "PrepareSausageCheese",
+  "usable": true,
+  "verdict": "fits",
+  "why": ""
+ },
+ {
+  "place": 13,
+  "task": "MakeFruitBowl",
+  "usable": true,
+  "verdict": "fits",
+  "why": ""
+ },
+ {
+  "place": 14,
+  "task": "ToastHeatableIngredients",
+  "usable": false,
+  "missing_fact": "which rack of the toaster oven a thing lies on"
+ },
+ {
+  "place": 15,
+  "task": "PrepMarinatingMeat",
+  "usable": true,
+  "verdict": "incomplete",
+  "why": "the condiment may stand anywhere on the counter, not next to the cutting board"
+ },
+ {
+  "place": 16,
+  "task": "ClusterItemsForClearing",
+  "usable": true,
+  "verdict": "fits",
+  "why": "\"next to\" or \"cluster\" is a number nobody is told, but some number is needed"
+ },
+ {
+  "place": 17,
+  "task": "NavigateKitchen",
+  "usable": false,
+  "missing_fact": "where the robot stands"
+ },
+ {
+  "place": 18,
+  "task": "HeatKebabSandwich",
+  "usable": false,
+  "missing_fact": "the timer"
+ },
+ {
+  "place": 19,
+  "task": "PrewashFoodSorting",
+  "usable": true,
+  "verdict": "fits",
+  "why": ""
+ },
+ {
+  "place": 20,
+  "task": "PickPlaceToasterOvenToCounter",
+  "usable": true,
+  "verdict": "fits",
+  "why": ""
+ },
+ {
+  "place": 21,
+  "task": "SanitizePrepCuttingBoard",
+  "usable": true,
+  "verdict": "fits",
+  "why": "\"next to\" or \"cluster\" is a number nobody is told, but some number is needed"
+ },
+ {
+  "place": 22,
+  "task": "SeasoningSteak",
+  "usable": false,
+  "missing_fact": "which way the dining counter faces"
+ },
+ {
+  "place": 23,
+  "task": "FillKettle",
+  "usable": true,
+  "verdict": "fits",
+  "why": ""
+ },
+ {
+  "place": 24,
+  "task": "BreadAndCheese",
+  "usable": true,
+  "verdict": "fits",
+  "why": ""
+ },
+ {
+  "place": 25,
+  "task": "SimmeringSauce",
+  "usable": false,
+  "missing_fact": "the stove's knob"
+ },
+ {
+  "place": 26,
+  "task": "StartElectricKettle",
+  "usable": false,
+  "missing_fact": "the kettle's switch"
+ },
+ {
+  "place": 27,
+  "task": "ClearReceptaclesForCleaning",
+  "usable": false,
+  "missing_fact": "the tap"
+ },
+ {
+  "place": 28,
+  "task": "SetupWineGlasses",
+  "usable": false,
+  "missing_fact": "which way the stool faces"
+ },
+ {
+  "place": 29,
+  "task": "PlaceMicrowaveSafeItem",
+  "usable": false,
+  "missing_fact": "the microwave's start button"
+ },
+ {
+  "place": 30,
+  "task": "AlcoholServingPrep",
+  "usable": true,
+  "verdict": "fits",
+  "why": ""
+ },
+ {
+  "place": 31,
+  "task": "MeatSkewerAssembly",
+  "usable": true,
+  "verdict": "fits",
+  "why": ""
+ },
+ {
+  "place": 32,
+  "task": "OrganizeBakingIngredients",
+  "usable": true,
+  "verdict": "fits",
+  "why": "\"next to\" or \"cluster\" is a number nobody is told, but some number is needed"
+ },
+ {
+  "place": 33,
+  "task": "RearrangeFridgeItems",
+  "usable": true,
+  "verdict": "fits",
+  "why": ""
+ },
+ {
+  "place": 34,
+  "task": "CutBuffetPizza",
+  "usable": true,
+  "verdict": "fits",
+  "why": ""
+ },
+ {
+  "place": 35,
+  "task": "MeatTransfer",
+  "usable": true,
+  "verdict": "fits",
+  "why": ""
+ },
+ {
+  "place": 36,
+  "task": "PickPlaceCounterToToasterOven",
+  "usable": false,
+  "missing_fact": "which rack of the toaster oven a thing lies on"
+ },
+ {
+  "place": 37,
+  "task": "PlaceBreakfastItemsAway",
+  "usable": true,
+  "verdict": "fits",
+  "why": ""
+ },
+ {
+  "place": 38,
+  "task": "LoadCondimentsInFridge",
+  "usable": true,
+  "verdict": "fits",
+  "why": ""
+ },
+ {
+  "place": 39,
+  "task": "SetupButterPlate",
+  "usable": true,
+  "verdict": "fits",
+  "why": "the plate may be anywhere, but the instruction uses the table only to say which plate"
+ },
+ {
+  "place": 40,
+  "task": "ToastBaguette",
+  "usable": false,
+  "missing_fact": "the temperature knob"
+ },
+ {
+  "place": 41,
+  "task": "ThawInSink",
+  "usable": false,
+  "missing_fact": "the tap"
+ }
+]

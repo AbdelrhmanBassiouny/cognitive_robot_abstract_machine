@@ -6,6 +6,7 @@ benchmark's own check. Runs in the simulator's Python environment, see the READM
 from __future__ import annotations
 
 import inspect
+import sys
 from collections import Counter
 from dataclasses import dataclass, field
 from functools import cached_property
@@ -21,6 +22,7 @@ from robocasa.utils import object_utils
 from robosuite.controllers import load_composite_controller_config
 from scipy.spatial.transform import Rotation
 
+from hidden_changes import HiddenChange
 from recipes import Put, SetOpening, Step, Support
 from situation import Place, Situation, TaskStates, Thing
 
@@ -760,6 +762,18 @@ class Kitchen:
             and name != "_setup_kitchen_references"
         ]
         return "\n".join(inspect.getsource(method) for method in methods)
+
+    def changed_class(self, *, change: HiddenChange) -> type:
+        """
+        :param change: A changed check.
+        :return: The task's class with the changed check in place of its own.
+        """
+        original = type(self.environment)
+        space = dict(vars(sys.modules[original.__module__]))
+        before = set(space)
+        exec(compile(change.source, "changed check", "exec"), space)
+        methods = {name: value for name, value in space.items() if name not in before}
+        return type("Changed", (original,), methods)
 
     def is_accepted(self) -> bool:
         """
