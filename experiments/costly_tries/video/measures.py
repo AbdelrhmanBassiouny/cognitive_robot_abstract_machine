@@ -1,5 +1,6 @@
 """
-Every number the video and the slides of costly tries show, counted from the saved results.
+Every number the video and the slides of costly tries show, counted from the saved
+results.
 """
 
 from __future__ import annotations
@@ -212,7 +213,8 @@ class Measures:
         :return: How many of its cases some set of repairs solves as the only try.
         """
         return sum(
-            Ending.SOLVED in case.single_tries.values() for case in read_counted(task=task)
+            Ending.SOLVED in case.single_tries.values()
+            for case in read_counted(task=task)
         )
 
     @staticmethod

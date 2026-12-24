@@ -5,7 +5,7 @@ A story told once that becomes both a narrated video and a deck of slides.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import timedelta
 from pathlib import Path
 
@@ -31,6 +31,7 @@ from krrood.units import BitRate, DataSize
 from krrood_image.image import ColorImage
 from typing_extensions import Sequence
 
+from experiment_videos.exceptions import VideoOutOfBounds
 from experiment_videos.figures import Figure
 from experiment_videos.film import RunFilm, StagePage
 from experiment_videos.page import Alignment, Ink, Page
@@ -41,7 +42,8 @@ from experiment_videos.page import Alignment, Ink, Page
 @dataclass(kw_only=True)
 class LargeCaption(CaptionStyle):
     """
-    Subtitles large enough for a full high definition frame, in the free band at its bottom.
+    Subtitles large enough for a full high definition frame, in the free band at its
+    bottom.
     """
 
     shade: Shade = EvenShade(darkness=0.0)
@@ -190,6 +192,38 @@ class FilmChapter(Chapter):
 
 
 @dataclass(kw_only=True)
+class VideoBounds:
+    """
+    How long and how large a video may be.
+    """
+
+    shortest_seconds: float = 120.0
+    """
+    The shortest length.
+    """
+
+    longest_seconds: float = 240.0
+    """
+    The longest length.
+    """
+
+    largest_size: int = 32_000_000
+    """
+    The largest file, in bytes, so that a page can hold it.
+    """
+
+    def check_measures(self, *, seconds: float, size: int) -> None:
+        """
+        :param seconds: How long a video is.
+        :param size: How large its file is, in bytes.
+        :raises VideoOutOfBounds: If it is outside the bounds.
+        """
+        fits = self.shortest_seconds <= seconds <= self.longest_seconds
+        if not fits or size > self.largest_size:
+            raise VideoOutOfBounds(seconds=seconds, size=size)
+
+
+@dataclass(kw_only=True)
 class Story:
     """
     What is told about an experiment, and how it is written to files.
@@ -225,13 +259,20 @@ class Story:
     How many frames a second of the video has.
     """
 
+    bounds: VideoBounds = field(default_factory=VideoBounds)
+    """
+    How long and how large the video may be.
+    """
+
     @property
     def films(self) -> list[RunFilm]:
         """
         :return: The chapters that show runs.
         """
         return [
-            chapter.film for chapter in self.chapters if isinstance(chapter, FilmChapter)
+            chapter.film
+            for chapter in self.chapters
+            if isinstance(chapter, FilmChapter)
         ]
 
     @property
@@ -273,7 +314,12 @@ class Story:
             )
             + "\n"
         )
-        return production.written_to(path=path)
+        video = production.written_to(path=path)
+        self.bounds.check_measures(
+            seconds=narrated.role_taker.duration.total_seconds(),
+            size=path.stat().st_size,
+        )
+        return video
 
     def write_slides(self, *, folder: Path) -> list[Path]:
         """

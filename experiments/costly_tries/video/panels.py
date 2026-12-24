@@ -1,6 +1,6 @@
 """
-Turns counted runs of costly tries into what the viewer sees: the robot, what it does, the saved
-rule or test behind it, its sensors and how it ended.
+Turns counted runs of costly tries into what the viewer sees: the robot, what it does,
+the saved rule or test behind it, its sensors and how it ended.
 """
 
 from __future__ import annotations
@@ -172,9 +172,7 @@ class ReasonTeller:
         :return: The label of the try the rule on the screen asks for.
         """
         if self.method is MethodName.SOURCE_GIVEN:
-            return self.find_source_rule(
-                sources=list(self.replay.counted.case.sources)
-            )
+            return self.find_source_rule(sources=list(self.replay.counted.case.sources))
         if self.method is MethodName.TESTS and self.found_sources:
             return self.find_source_rule(sources=self.found_sources)
         return self.symptom_rule
@@ -223,9 +221,7 @@ class ReasonTeller:
             return self.tell_test_reason(label=label, ended=ended)
         found = self.found_sources
         if not found:
-            return (
-                f"the tests found nothing. So it uses the rule robot's rule for {ended}."
-            )
+            return f"the tests found nothing. So it uses the rule robot's rule for {ended}."
         named = join_words(words=[describe_source(source=item) for item in found])
         rule = (
             "These are its rules for both"
@@ -250,9 +246,7 @@ class ReasonTeller:
         :param report: What a test measured.
         :return: The value, its limit and what that means.
         """
-        reading = TestReading.find(
-            report=report, thresholds=self.tuned.thresholds
-        )
+        reading = TestReading.find(report=report, thresholds=self.tuned.thresholds)
         source = self.tuned.thresholds.read(report=report)
         side = "over" if reading.value > reading.limit else "under"
         verdict = "all right" if source is None else describe_source(source=source)
@@ -455,7 +449,9 @@ class FilmMaker:
                 reading_name=Reading.WRIST_FORCE, words="Force at wrist", unit="N"
             ),
             SensorDisplay(
-                reading_name=Reading.FINGER_OPENING, words="Fingers, last read", unit="mm"
+                reading_name=Reading.FINGER_OPENING,
+                words="Fingers, last read",
+                unit="mm",
             ),
         ]
 
@@ -607,9 +603,7 @@ class FilmMaker:
             start=first.start,
             end=first.end,
         )
-        return CloseFilm(
-            title=title, subtitle=subtitle, panels=[panel], speed=speed
-        )
+        return CloseFilm(title=title, subtitle=subtitle, panels=[panel], speed=speed)
 
     def make_close_look(
         self,
@@ -632,6 +626,4 @@ class FilmMaker:
             replay=self.find_replay(role=role, method=method), width=1200, height=780
         )
         panel.start = panel.ending.second - before
-        return CloseFilm(
-            title=title, subtitle=subtitle, panels=[panel], speed=1
-        )
+        return CloseFilm(title=title, subtitle=subtitle, panels=[panel], speed=1)

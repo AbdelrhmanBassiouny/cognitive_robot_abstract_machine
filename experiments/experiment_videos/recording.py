@@ -1,6 +1,6 @@
 """
-What is kept of a run so that it can be drawn afterwards: the states of the simulation, what
-the sensors read, and what the robot did when.
+What is kept of a run so that it can be drawn afterwards: the states of the simulation,
+what the sensors read, and what the robot did when.
 """
 
 from __future__ import annotations
@@ -130,9 +130,7 @@ class RunRecording:
         :param name: The name of a measured value.
         :return: The first time it was measured.
         """
-        return next(
-            item for item in self.measurements if item.measurement_name == name
-        )
+        return next(item for item in self.measurements if item.measurement_name == name)
 
     # %% saving
 

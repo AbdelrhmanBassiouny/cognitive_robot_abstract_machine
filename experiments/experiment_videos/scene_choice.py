@@ -1,5 +1,6 @@
 """
-The rule that picks which counted cases a video shows, so that nobody picks them by hand.
+The rule that picks which counted cases a video shows, so that nobody picks them by
+hand.
 """
 
 from __future__ import annotations
@@ -137,7 +138,9 @@ class SceneRule:
         """
         scenes: list[ChosenScene] = []
         for role in SceneRole:
-            pool = [case for case in cases if self.belongs_to_pool(case=case, role=role)]
+            pool = [
+                case for case in cases if self.belongs_to_pool(case=case, role=role)
+            ]
             if role is SceneRole.TYPICAL_FAILURE:
                 shown_task = scenes[0].task_name
                 pool = [case for case in pool if case.task_name != shown_task] or pool

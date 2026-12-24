@@ -57,6 +57,11 @@ class Card:
     The colour of its edge.
     """
 
+    steps: tuple[str, ...] = ()
+    """
+    What leads to what, drawn as a chain of boxes at the bottom of the card.
+    """
+
 
 @dataclass(kw_only=True)
 class CardFigure(Figure):
@@ -119,10 +124,22 @@ class CardFigure(Figure):
             width=box.width - 52,
             height=box.height - 50,
         )
-        top = page.write_rows(text=card.heading, box=inner, size=38, is_bold=True) + 18
+        heading_size = max(38, self.text_size + 2)
+        chain_height = 74 * len(card.steps)
+        top = (
+            page.write_rows(
+                text=card.heading, box=inner, size=heading_size, is_bold=True
+            )
+            + 18
+        )
         for row in card.rows:
             page.fill(
-                box=Box(left=inner.left, top=top + 13, width=10, height=10),
+                box=Box(
+                    left=inner.left,
+                    top=top + 0.42 * self.text_size,
+                    width=10,
+                    height=10,
+                ),
                 ink=card.color,
                 corner=5,
             )
@@ -133,12 +150,54 @@ class CardFigure(Figure):
                         left=inner.left + 26,
                         top=top,
                         width=inner.width - 26,
-                        height=inner.bottom - top,
+                        height=inner.bottom - chain_height - top,
                     ),
                     size=self.text_size,
                 )
                 + 16
             )
+        self.draw_chain(
+            page=page,
+            card=card,
+            box=Box(
+                left=inner.left,
+                top=inner.bottom - chain_height,
+                width=inner.width,
+                height=chain_height,
+            ),
+        )
+
+    def draw_chain(self, *, page: Page, card: Card, box: Box) -> None:
+        """
+        :param page: The page.
+        :param card: A card.
+        :param box: Where the chain of its steps goes.
+        """
+        for number, step in enumerate(card.steps):
+            top = box.top + number * 74
+            page.fill(
+                box=Box(left=box.left, top=top, width=box.width, height=50),
+                ink=page.ground,
+                corner=10,
+                outline=card.color,
+            )
+            page.write(
+                text=step,
+                left=box.left + box.width / 2,
+                top=top + 8,
+                size=28,
+                alignment=Alignment.CENTER,
+                room=box.width - 20,
+            )
+            if number:
+                page.write(
+                    text="↓",
+                    left=box.left + box.width / 2,
+                    top=top - 28,
+                    size=26,
+                    is_bold=True,
+                    alignment=Alignment.CENTER,
+                )
 
 
 # %% counts of endings

@@ -1,6 +1,7 @@
 """
-The story of costly tries, for its video and its slides. Every number in it is counted from the
-saved results.
+The story of costly tries, for its video and its slides.
+
+Every number in it is counted from the saved results.
 """
 
 from __future__ import annotations
@@ -36,8 +37,8 @@ from costly_tries.video.words import MethodName, describe_source
 @dataclass(kw_only=True)
 class CostlyTriesStory:
     """
-    Tells costly tries: a failure, the robots compared, the same cases side by side, the numbers,
-    and what did not hold.
+    Tells costly tries: a failure, the robots compared, the same cases side by side, the
+    numbers, and what did not hold.
     """
 
     picture_folder: Path
@@ -199,6 +200,11 @@ class CostlyTriesStory:
                             "Example: “slid out of the fingers”: use all repairs at once",
                         ),
                         color=MethodName.SYMPTOM_ORDER.color,
+                        steps=(
+                            "how the first try ended",
+                            "rule for this ending",
+                            "repair",
+                        ),
                     ),
                     Card(
                         heading=MethodName.TESTS.words,
@@ -208,6 +214,12 @@ class CostlyTriesStory:
                             "Finds nothing? Then it does what the rule robot does",
                         ),
                         color=MethodName.TESTS.color,
+                        steps=(
+                            "small tests",
+                            "causes found",
+                            "rules for these causes",
+                            "repair",
+                        ),
                     ),
                     Card(
                         heading=MethodName.SOURCE_GIVEN.words,
@@ -217,9 +229,14 @@ class CostlyTriesStory:
                             "Not a real robot: it shows how much knowing could bring",
                         ),
                         color=MethodName.SOURCE_GIVEN.color,
+                        steps=(
+                            "true causes, given",
+                            "rules for these causes",
+                            "repair",
+                        ),
                     ),
                 ],
-                text_size=40,
+                text_size=33,
             ),
             lines=(
                 NarratedLine(
@@ -576,9 +593,7 @@ class CostlyTriesStory:
             method=rule
         )
         untold = self.measures.untold_cases_ahead
-        solvable = {
-            task: self.measures.count_solvable(task=task) for task in Task
-        }
+        solvable = {task: self.measures.count_solvable(task=task) for task in Task}
         all_repairs = {
             task: self.measures.count_solved_by_all_repairs(task=task) for task in Task
         }
@@ -663,7 +678,7 @@ class CostlyTriesStory:
                         color=Ink.TEXT,
                     ),
                 ],
-                text_size=46,
+                text_size=42,
             ),
             lines=(
                 NarratedLine(

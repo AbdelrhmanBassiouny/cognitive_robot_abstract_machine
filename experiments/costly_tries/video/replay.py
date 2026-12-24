@@ -1,5 +1,6 @@
 """
-Simulates counted runs of costly tries again from their seeds and records them for drawing.
+Simulates counted runs of costly tries again from their seeds and records them for
+drawing.
 
 A replay only counts when every report equals the one saved in the counted run.
 """

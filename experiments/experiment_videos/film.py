@@ -1,6 +1,6 @@
 """
-Recorded runs as moving pictures: beside the robot what it does, why, what its sensors say and how
-it ended.
+Recorded runs as moving pictures: beside the robot what it does, why, what its sensors
+say and how it ended.
 """
 
 from __future__ import annotations
@@ -211,7 +211,9 @@ class RunPanel:
         :return: What it does then.
         """
         return [
-            note for note in self.notes if note.second <= second or note is self.notes[0]
+            note
+            for note in self.notes
+            if note.second <= second or note is self.notes[0]
         ][-1]
 
     # %% drawing
@@ -265,9 +267,7 @@ class RunPanel:
             room=box.width - 20,
         )
 
-    def draw_text(
-        self, *, page: Page, box: Box, second: float, size: int = 26
-    ) -> None:
+    def draw_text(self, *, page: Page, box: Box, second: float, size: int = 26) -> None:
         """
         :param page: The page.
         :param box: Where what it does, why and the sensors go.
@@ -350,7 +350,9 @@ class RunPanel:
             for x, y in zip(times, values[first : now + 1])
         ]
         page.drawing.line(
-            [(box.left, box.bottom), (box.right, box.bottom)], fill=Ink.HAIRLINE, width=2
+            [(box.left, box.bottom), (box.right, box.bottom)],
+            fill=Ink.HAIRLINE,
+            width=2,
         )
         if len(points) > 1:
             page.drawing.line(points, fill=self.color, width=3)
@@ -362,8 +364,8 @@ class RunPanel:
 @dataclass(kw_only=True)
 class RunFilm(HeldSlide, ABC):
     """
-    Runs played together on one page, all from their start; the last picture stays until the film
-    ends.
+    Runs played together on one page, all from their start; the last picture stays until
+    the film ends.
     """
 
     title: str
@@ -462,7 +464,8 @@ class RunFilm(HeldSlide, ABC):
 
     def draw_pictures(self, *, frames_per_second: int) -> None:
         """
-        Draws every picture of the robot the film needs, so that it plays without waiting.
+        Draws every picture of the robot the film needs, so that it plays without
+        waiting.
 
         :param frames_per_second: How many frames one second of the film has.
         """
@@ -546,7 +549,10 @@ class CloseFilm(RunFilm):
             panel.draw_ending(
                 page=page,
                 box=Box(
-                    left=0, top=page.height - 52, width=self.picture_width - 1, height=51
+                    left=0,
+                    top=page.height - 52,
+                    width=self.picture_width - 1,
+                    height=51,
                 ),
             )
         left = self.picture_width + 36
@@ -566,8 +572,9 @@ class CloseFilm(RunFilm):
 @dataclass(kw_only=True)
 class StagePage(Page):
     """
-    A whole frame of the video: a title, what it says below it, and a figure. The bottom stays
-    free for the subtitles.
+    A whole frame of the video: a title, what it says below it, and a figure.
+
+    The bottom stays free for the subtitles.
     """
 
     width: int = 1920
@@ -593,9 +600,7 @@ class StagePage(Page):
         if badge:
             badge_width = frame.measure_text(text=badge, size=28, is_bold=True) + 40
             frame.fill(
-                box=Box(
-                    left=right - badge_width, top=30, width=badge_width, height=50
-                ),
+                box=Box(left=right - badge_width, top=30, width=badge_width, height=50),
                 ink=Ink.TEXT,
                 corner=25,
             )

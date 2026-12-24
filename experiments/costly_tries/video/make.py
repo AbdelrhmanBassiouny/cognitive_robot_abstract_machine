@@ -1,7 +1,8 @@
 """
 Makes the video and the slides of costly tries.
 
-    python -m costly_tries.video.make --menagerie <folder universal_robots_ur10e> --output <folder>
+python -m costly_tries.video.make --menagerie <folder universal_robots_ur10e> --output
+<folder>
 """
 
 from __future__ import annotations

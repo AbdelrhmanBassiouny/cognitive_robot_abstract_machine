@@ -1,6 +1,6 @@
 """
-How the recorded runs of costly tries look: the same scene as in the simulation, with the arm's
-real shapes, a cup with a drink and a piece of furniture around the drawer.
+How the recorded runs of costly tries look: the same scene as in the simulation, with
+the arm's real shapes, a cup with a drink and a piece of furniture around the drawer.
 
 Everything added here is only seen. The states drawn are the recorded ones.
 """
@@ -57,7 +57,8 @@ class ArmShapes:
 
     def add_to(self, *, scene: mujoco.MjSpec) -> None:
         """
-        Hides the simple shapes the simulation used and adds the meshes, which touch nothing.
+        Hides the simple shapes the simulation used and adds the meshes, which touch
+        nothing.
 
         :param scene: The scene.
         """
@@ -223,8 +224,8 @@ class SceneLook:
 
     def copy_case(self) -> None:
         """
-        Takes over what is wrong in the case where it can be seen: the bent hand and the thing
-        on the tray.
+        Takes over what is wrong in the case where it can be seen: the bent hand and the
+        thing on the tray.
         """
         self.model.body_pos[:] = self.run.model.body_pos
         if self.task is Task.CUP:
