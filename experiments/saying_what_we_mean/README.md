@@ -42,10 +42,12 @@ One language model read the 20 checks, and no person did. What was shown in the 
 
 See [`design.md`](design.md). It was written before any counted run. In short:
 
-- **Part one, judging end states.** 80 tasks. No goal, a Python check, or EQL read back; each without questions and with up to three. The main question is whether EQL beats a Python check that gets the same questions and the same read-back. If not, asking is the finding and EQL has lost.
-- **Part two, planning.** 60 tasks. Steps written by a model, with and without a checking program, against goals in EQL or in the usual planning language (PDDL) with a planner.
+- **Part one, judging end states.** 80 tasks. No goal, a rule in plain words, a Python check, or EQL; each without questions and with up to three. The main question is whether EQL beats a Python check that gets the same questions and is read back in the same way. If the two are equal, asking is the finding and EQL has lost.
+- **Part two, planning.** 80 tasks. Steps written by a model, with and without a checking program, against goals in EQL or in the usual planning language (PDDL) with a planner.
 - **Part three, code contracts**, is a sketch.
-- **Cost** of parts one and two: about 250 million tokens read, 41 million written, about 21 hours. A half-size part one alone costs about 90 million read and 14 million written.
+- **Cost** of parts one and two: about 330 million tokens read, 63 million written, about 34 hours. A smaller part one alone costs about 80 million read and 13 million written.
+
+A fresh reader argued for each method in turn and found ten faults that had to be fixed. Its report is in [`reader_report.md`](reader_report.md), unedited; the plan was changed afterwards.
 
 ## Step 3: is there room?
 
@@ -91,7 +93,9 @@ picks a kitchen from another house and asks "would this be right?", and the chan
 | **best possible**: Python check, told the hidden check |   0% (0% to 0%) |   0% (0% to 0%) |   0% (0% to 0%) | 100% (100% to 100%) | 100% |
 
 - **There is clear room.** The simplest method, no goal and the plain sentence, is wrong in 22 % of cases, the best possible in none.
-- **Three questions look worth about half of the error, with or without a written goal.** This is a trial on ten tasks that were also used to build the program, not a result. It says the room can be reached, no more. Questions also taught the methods to accept what the changed check accepts, mishaps included.
+- **Three questions cut the error from 26 % to 11 % (no goal) and 13 % (Python check), but part of that is a fault of this trial.** The practice kitchens were made in the same ways as the scored ones, so an answer often gave a scored verdict away. Without those end states the errors are 22 % without questions and 13 % with them for no goal, 23 % and 15 % for Python (`overlap.py`).
+  The plan now keeps the two apart. This is a trial on ten tasks that were also used to build the program, not a result: it says the room can be reached, no more.
+- **Questions have a price.** They taught the methods to accept mishaps, because the changed check lets them pass: 7 % without questions, 31 % with them (no goal).
 - **Where the room lies is a warning.** By kind of change, the error of the simplest method was 26 % where a part does not matter (five tasks), 35 % for another number (two tasks), and 7 % for the demand "nothing on the floor, no dish upside down" (three tasks), which a model expects anyway.
   The first kind often makes an odd person, one who is content with half of the order. The plan therefore reports the kinds apart, leaves the first out of the main result, and adds a more lifelike kind that still needs its own check for room.
 - **EQL was not tried here.** Nothing on this page says how well it does.
@@ -133,7 +137,8 @@ Tasks, instructions and checks: RoboCasa, MIT licence, © its authors, version 1
 | `room_check.py`, `questions.py`, `checks.py`, `language_model.py`, `prompts/` | the check for room |
 | `hidden_changes.py`, `change_checks.py` | change the hidden checks by lot |
 | `memory_check.py` | asks a model for the checks from memory |
-| `score.py` | computes every number of the check for room |
+| `score.py`, `overlap.py` | compute every number of the check for room |
+| `reader_report.md`, `judge_report.md` | what the fresh reader and the judge said, unedited |
 | `smallest_planner.py` | the smallest sound planner for EQL goals, see `design.md` |
 | `results/` | end states, answers, decisions and tables |
 | `test/` | tests of the parts that need no simulator |
@@ -153,6 +158,7 @@ The simulator needs Python 3.11, and EQL 3.12 or newer, so there are two environ
     python room_check.py results/changed results/answers_changed <client> <model> 2 results/changed_practice
     python score.py results/decisions_published.json.gz results/room_published.json results/contested.json
     python score.py results/decisions_changed.json.gz results/room_changed.json
+    python overlap.py results/decisions_changed.json.gz results/answers_changed.jsonl.gz results/changed results/changed_practice
     python -m pytest test
 
 `<client>` is the command-line client of the language model. At most three simulators fit into 15 GB of memory at once.
