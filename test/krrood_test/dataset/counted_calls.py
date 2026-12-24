@@ -9,6 +9,7 @@ from dataclasses import dataclass
 
 from typing_extensions import Iterator
 
+from krrood.entity_query_language.factories import an, entity, variable
 from krrood.entity_query_language.predicate import (
     Predicate,
     RenderedFields,
@@ -78,6 +79,33 @@ class IsWithinReach(Predicate):
     def __call__(self) -> bool:
         self.place.times_asked += 1
         return self.place.distance <= self.reach
+
+    @classmethod
+    def _verbalization_fragment_(cls, fields: RenderedFields) -> VerbalizationFragment:
+        return FunctionVerbalizationTemplates.possessive(cls, *fields.values())
+
+
+@dataclass(kw_only=True, eq=False)
+class IsNearby(Predicate):
+    """
+    Whether a place is at most a given distance away, found by a query, so that the
+    answer follows the state the evaluation reads.
+    """
+
+    place: Place
+    """
+    The place checked.
+    """
+
+    reach: float
+    """
+    The greatest distance that is nearby.
+    """
+
+    def __call__(self) -> bool:
+        self.place.times_asked += 1
+        place = variable(Place, domain=[self.place])
+        return an(entity(place).where(place.distance <= self.reach)).tolist() != []
 
     @classmethod
     def _verbalization_fragment_(cls, fields: RenderedFields) -> VerbalizationFragment:
