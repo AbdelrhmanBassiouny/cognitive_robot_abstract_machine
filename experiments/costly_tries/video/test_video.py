@@ -71,6 +71,21 @@ def find_solved(*, counted: list[CountedCase], method: MethodName) -> np.ndarray
     )
 
 
+def count_tested() -> int:
+    """
+    :return: In how many cases the saved plan of the testing robot begins with a test, with
+        one try left.
+    """
+    return sum(
+        not decision["cost600_price0"][MethodName.TESTS]["actions"][0].startswith("try")
+        for task in Task
+        for decision in json.loads(
+            results_path(name=f"counted_{task}_decisions.json").read_text()
+        ).values()
+        if decision["cost600_price0"][MethodName.TESTS]["actions"]
+    )
+
+
 def list_numbers(*, chapter: Chapter) -> list[str]:
     """
     :return: Every number said in a chapter.
@@ -362,6 +377,17 @@ def test_with_a_price_for_damage_the_smallest_lead_is_shown(
     assert story.find_smallest_lead_with_price().points == pytest.approx(min(leads))
 
 
+def test_with_a_price_for_damage_the_rule_robot_is_compared_too(
+    counted: list[CountedCase], story: CostlyTriesStory
+) -> None:
+    worth = {"solved": 1, "damaged": -1, "open": 0}
+    told, rule = (
+        np.mean([worth[case.endings["600", "1", method]] for case in counted]) * 100
+        for method in (MethodName.SOURCE_GIVEN, MethodName.SYMPTOM_ORDER)
+    )
+    assert story.tell_lead().figure.leads[3].points == pytest.approx(told - rule)
+
+
 def test_slow_motions_solve_no_case_with_a_heavy_cup(
     counted: list[CountedCase], measures: Measures
 ) -> None:
@@ -406,6 +432,18 @@ def test_every_number_said_is_counted_from_the_results(
         )
         for cost in ("0", "30", "60", "120", "180", "240", "300", "450")
     ]
+    rule_gaps = [
+        count(counted=counted, method=MethodName.SOURCE_GIVEN, cost=cost)["solved"]
+        - count(counted=counted, method=MethodName.SYMPTOM_ORDER, cost=cost)["solved"]
+        for cost in ("0", "30", "60", "120", "180", "240", "300", "450", "600")
+    ]
+    broken_told = count(counted=counted, method=MethodName.SOURCE_GIVEN, cost="0")[
+        "damaged"
+    ]
+    broken = [
+        count(counted=counted, method=rival, cost="0")["damaged"]
+        for rival in story.simple_rivals
+    ]
     cases = str(len(counted))
     practice = str(sum(len(read_results(name=f"tuning_{task}")) for task in Task))
     lead = story.tell_lead().figure.leads[0]
@@ -415,9 +453,15 @@ def test_every_number_said_is_counted_from_the_results(
         story.tell_endings: [
             cases,
             *map(str, (told["solved"], rule["solved"], tests["solved"])),
+            str(count_tested()),
             *map(str, (rule["damaged"], told["damaged"], tests["damaged"])),
         ],
-        story.tell_costs: [str(max(gaps))],
+        story.tell_costs: [
+            str(max(gaps)),
+            str(min(rule_gaps)),
+            str(max(rule_gaps)),
+            *map(str, (broken_told, min(broken), max(broken))),
+        ],
         story.tell_lead: [
             str(ahead),
             f"{ahead / len(counted) * 100:.1f}",
@@ -426,7 +470,7 @@ def test_every_number_said_is_counted_from_the_results(
             f"{lead.high:.1f}",
             "9",
         ],
-        story.tell_judge: [str(untold), str(ahead)],
+        story.tell_judge: ["16", str(untold), str(ahead)],
     }
     for tell, numbers in expected.items():
         assert list_numbers(chapter=tell()) == numbers

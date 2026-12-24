@@ -192,7 +192,7 @@ class CostlyTriesStory:
                         rows=(
                             "Sees only how the first try ended",
                             "Has one rule for each way to fail",
-                            "Example: “slid out of the fingers”: use all repairs at once",
+                            "Example: “cup slid out of the fingers”: use all repairs at once",
                         ),
                         color=MethodName.SYMPTOM_ORDER.color,
                         steps=(
@@ -204,7 +204,7 @@ class CostlyTriesStory:
                     Card(
                         heading=MethodName.TESTS.words,
                         rows=(
-                            "First runs small tests, such as comparing its two cameras",
+                            "Runs small tests first, but only where that paid off in practice",
                             "Has one rule for each cause it finds",
                             "Finds nothing? Then it does what the rule robot does",
                         ),
@@ -221,7 +221,7 @@ class CostlyTriesStory:
                         rows=(
                             "Is told every true cause, for free",
                             "Has one rule for each cause",
-                            "Not a real robot: it shows how much knowing could bring",
+                            "Not a real robot: it asks what knowing the cause is worth",
                         ),
                         color=MethodName.SOURCE_GIVEN.color,
                         steps=(
@@ -237,7 +237,7 @@ class CostlyTriesStory:
                 NarratedLine(
                     written="We compared robots with the same sensors and the same repairs. "
                     "The rule robot looks only at how the first try ended. "
-                    "The testing robot runs small tests to find the cause. "
+                    "The testing robot can run small tests to find the cause. "
                     "The told robot gets the true cause for free."
                 ),
             ),
@@ -278,8 +278,8 @@ class CostlyTriesStory:
                         heading="3. The count",
                         rows=(
                             f"{self.case_count} new cases, the same for every robot",
-                            "In each, the first try has just failed",
-                            "The next scenes: only one more try is left",
+                            "In each, the first try has failed, but broke nothing",
+                            "The next scenes: drawn by lot, one more try left",
                         ),
                         color=Ink.TEXT,
                     ),
@@ -291,7 +291,7 @@ class CostlyTriesStory:
                     written="Their rules come from practice. A program tried the repairs on "
                     f"{practice} practice cases and kept what solved most. Then the rules were "
                     f"fixed, and all robots got the same {self.case_count} new cases. "
-                    "In the next scenes only one more try is left."
+                    "The next scenes are drawn by lot, and only one more try is left."
                 ),
             ),
             take_away=f"Rules from {practice} practice cases, counted on {self.case_count} new ones",
@@ -353,7 +353,7 @@ class CostlyTriesStory:
         """
         :return: A case both failed.
         """
-        title = "Here knowing the cause did not help"
+        title = "Here even the told robot failed"
         return FilmChapter(
             title=title,
             subtitle="",
@@ -363,9 +363,10 @@ class CostlyTriesStory:
             lines=(
                 NarratedLine(
                     written="And knowing the cause is no guarantee. The camera is shifted, and a "
-                    "flat thing is on the tray. The rule robot squeezes too hard and crushes the "
-                    "cup. The other two choose the same repairs. The testing robot succeeds, "
-                    "but the told robot loses the cup."
+                    "flat thing is on the tray. Testing robot and told robot both know that, and "
+                    "choose the same three repairs. The told robot loses the cup, the testing "
+                    "robot succeeds. The rule robot uses all repairs, and squeezes so hard that "
+                    "the cup counts as crushed."
                 ),
             ),
             take_away="The same repairs worked once and failed once",
@@ -389,10 +390,10 @@ class CostlyTriesStory:
             lines=(
                 NarratedLine(
                     written="Here is that moment at real speed. The cup tilts in the light grip "
-                    "and slips out. Small differences in the grip decided this case."
+                    "and slips out. The testing robot did the same repairs, and kept the cup."
                 ),
             ),
-            take_away="Small differences in the grip decided this case",
+            take_away="The testing robot did the same repairs and kept the cup",
         )
 
     # %% the numbers
@@ -414,9 +415,11 @@ class CostlyTriesStory:
             for method in (
                 MethodName.FIXED_ORDER,
                 MethodName.LANGUAGE_MODEL,
+                MethodName.ALL_TESTS,
                 MethodName.CAREFUL,
             )
         ]
+        tested = self.measures.count_tested_cases()
         return FigureChapter(
             title="All cases, with one try left",
             subtitle="How the second try ended for every robot.",
@@ -429,7 +432,8 @@ class CostlyTriesStory:
                 NarratedLine(
                     written=f"Now all {self.case_count} cases with one try left. The told robot "
                     f"solved {told.solved}, the rule robot {rule.solved}, and the testing robot "
-                    f"{tests.solved}."
+                    f"{tests.solved}. The testing robot tested in only {tested} cases. "
+                    "In the others, testing had not paid off in practice."
                 ),
                 NarratedLine(
                     written=f"The rule robot broke more: {rule.damaged}, against {told.damaged} "
@@ -447,6 +451,16 @@ class CostlyTriesStory:
         """
         costs = self.measures.costs
         told = MethodName.SOURCE_GIVEN
+        rule_gaps = [
+            self.measures.count_solved(method=told, cost=cost)
+            - self.measures.count_solved(method=MethodName.SYMPTOM_ORDER, cost=cost)
+            for cost in costs
+        ]
+        told_damaged = self.measures.count_damaged(method=told, cost=costs[0])
+        rival_damaged = [
+            self.measures.count_damaged(method=rival, cost=costs[0])
+            for rival in self.simple_rivals
+        ]
 
         def make_curve(*, method: MethodName, label_shift: float) -> Curve:
             return Curve(
@@ -466,7 +480,7 @@ class CostlyTriesStory:
             )
 
         return FigureChapter(
-            title="Cheap wrong tries make the cause less important",
+            title="If a wrong try costs less",
             subtitle="Every robot has 10 minutes. Each wrong try takes some of them away.",
             figure=CurveFigure(
                 curves=[
@@ -486,12 +500,18 @@ class CostlyTriesStory:
             lines=(
                 NarratedLine(
                     written="What if a wrong try costs less? Then the robots can try again, and "
-                    "one of the simple rules always comes close: it is at most "
+                    "the best simple rule is at most "
                     f"{self.find_largest_gap_with_cheap_tries()} cases behind the told robot. "
-                    "The gap grows only when a single try is left."
+                    "But which rule is best depends on the cost, and our rule robot stays "
+                    f"{min(rule_gaps)} to {max(rule_gaps)} cases behind."
+                ),
+                NarratedLine(
+                    written="With free tries the told robot also breaks less: "
+                    f"{told_damaged}, against {min(rival_damaged)} to {max(rival_damaged)}."
                 ),
             ),
-            take_away="When wrong tries are cheap, some simple rule nearly keeps up",
+            take_away=f"With free tries the told robot breaks {told_damaged}, simple rules "
+            f"{min(rival_damaged)} to {max(rival_damaged)}",
         )
 
     def find_largest_gap_with_cheap_tries(self) -> int:
@@ -538,13 +558,18 @@ class CostlyTriesStory:
                         method=MethodName.TESTS,
                         rival=rule,
                     ),
+                    self.measures.find_lead(
+                        words="Told robot against rule robot, solved minus broken*",
+                        method=told,
+                        rival=rule,
+                        price_of_damage=1.0,
+                    ),
                     with_price,
                 ],
-                marks=(-10, -5, 0, 5, 10),
-                footer=f"Told robot alone solved {ahead} cases, rule robot alone {behind}. "
-                f"Chance of such a split by luck: {self.measures.chance_of_lead:.3f}, "
-                f"and {self.measures.corrected_chance:.2f} after correcting for "
-                f"{len(self.measures.costs)} costs.",
+                marks=(-10, -5, 0, 5, 10, 15),
+                footer=f"Only the told robot solved {ahead} cases, only the rule robot {behind}. "
+                f"Luck alone: {self.measures.corrected_chance * 100:.0f} times in 100, for all "
+                f"{len(self.measures.costs)} costs. *All rules tuned again for this.",
             ),
             lines=(
                 NarratedLine(
@@ -554,8 +579,9 @@ class CostlyTriesStory:
                     f"{len(self.measures.costs)} costs, so this is a hint and not a proof."
                 ),
                 NarratedLine(
-                    written="Finding the cause by tests brought no clear gain. And if a broken "
-                    "object counts as one lost task, even knowing the cause did not clearly pay."
+                    written="Our testing robot had no clear gain. And if a broken object costs one "
+                    "solved task, and all rules are tuned for that, the lead over the best "
+                    "simple rule is not clear either."
                 ),
             ),
             take_away=f"{more} tasks more of {self.case_count}: a hint, not a proof",
@@ -568,7 +594,7 @@ class CostlyTriesStory:
         return min(
             (
                 self.measures.find_lead(
-                    words="Told robot against best simple rule, solved minus broken",
+                    words="Told robot against best simple rule, solved minus broken*",
                     method=MethodName.SOURCE_GIVEN,
                     rival=rival,
                     price_of_damage=1.0,
@@ -601,7 +627,7 @@ class CostlyTriesStory:
                     Card(
                         heading="Held",
                         rows=(
-                            "Every number, and every run simulated again",
+                            "Every number, and all 16 cases simulated again",
                             "No robot could peek at the true cause",
                             "With one try left the told robot solved most",
                         ),
@@ -612,7 +638,7 @@ class CostlyTriesStory:
                         rows=(
                             f"“Firm lead”: {untold} of the {more} cases come from causes no "
                             "test can find",
-                            "“Tests save objects”: careful rules break as few",
+                            "“Tests save objects”: with one try left, a careful rule breaks fewer",
                             "“Language models do not pay”: we asked one, without examples",
                         ),
                         color=Ink.BAD,
@@ -633,10 +659,10 @@ class CostlyTriesStory:
             ),
             lines=(
                 NarratedLine(
-                    written="An independent judge counted everything again. The numbers held, "
-                    "but seven of our statements went too far, and we corrected them. "
-                    f"For example, {untold} of the {more} cases come from causes that no test of "
-                    "ours can find."
+                    written="An independent judge counted everything again, and simulated "
+                    "16 cases again. The numbers held, but seven of our statements went too far, and we corrected them. "
+                    f"For example, {untold} of the {more} more tasks come from causes that no "
+                    "test of ours can find."
                 ),
                 NarratedLine(
                     written="And our drawer was too easy a question. Using all repairs at once "
@@ -660,7 +686,7 @@ class CostlyTriesStory:
                         rows=(
                             "A good rule for how a try ended goes a long way",
                             "Knowing the cause may help when only one try is left",
-                            "Looking for the cause with our tests brought no clear gain",
+                            "With cheap tries, knowing the cause broke fewer things",
                         ),
                         color=Ink.TEXT,
                     ),
@@ -678,7 +704,8 @@ class CostlyTriesStory:
             ),
             lines=(
                 NarratedLine(
-                    written="So here, knowing the cause helped little. Next we need new cases, "
+                    written="So here, knowing the cause helped to solve only a few tasks more. "
+                    "With cheap tries it also broke fewer things. Next we need new cases, "
                     "a price for broken objects that is fixed first, and tasks where the right "
                     "repair for one cause does harm for another."
                 ),
@@ -698,7 +725,8 @@ class CostlyTriesStory:
                     "The scenes are counted runs, simulated again from their saved seeds. "
                     "Every report of a replay equals the saved one, or it is not shown.",
                     "The cases were drawn by lot, one from each of three groups: both solved it, "
-                    "neither solved it, only one solved it.",
+                    "neither solved it, only one solved it. The failure had to come from the other "
+                    "task than the success, so here from the cup.",
                     "The rule for the lot was written after the results were known, but before "
                     "any case was drawn.",
                     "All numbers are counted from the saved results by the program that drew "

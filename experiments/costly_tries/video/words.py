@@ -19,6 +19,7 @@ class MethodName(StrEnum):
 
     SYMPTOM_ORDER = "order by symptom"
     TESTS = "worthwhile tests, then repair"
+    ALL_TESTS = "all tests, then repair"
     SOURCE_GIVEN = "source given"
     FIXED_ORDER = "fixed order"
     CAREFUL = "careful first"
@@ -32,9 +33,10 @@ class MethodName(StrEnum):
         return {
             MethodName.SYMPTOM_ORDER: "Rule robot",
             MethodName.TESTS: "Testing robot",
+            MethodName.ALL_TESTS: "Robot that always tests",
             MethodName.SOURCE_GIVEN: "Told robot",
             MethodName.FIXED_ORDER: "One rule for all failures",
-            MethodName.CAREFUL: "Careful rule, no force",
+            MethodName.CAREFUL: "Careful rule, force last",
             MethodName.LANGUAGE_MODEL: "Language model, no examples",
         }[self]
 
@@ -46,9 +48,10 @@ class MethodName(StrEnum):
         return {
             MethodName.SYMPTOM_ORDER: "sees only how the first try ended",
             MethodName.TESTS: "runs small tests to find the cause",
+            MethodName.ALL_TESTS: "runs every test it has",
             MethodName.SOURCE_GIVEN: "is told the true cause, for free",
             MethodName.FIXED_ORDER: "always does the same",
-            MethodName.CAREFUL: "all repairs but the forceful one",
+            MethodName.CAREFUL: "harmless repairs first, force last",
             MethodName.LANGUAGE_MODEL: "decides from the reports",
         }[self]
 
@@ -60,6 +63,7 @@ class MethodName(StrEnum):
         return {
             MethodName.SYMPTOM_ORDER: "#eb6834",
             MethodName.TESTS: "#4a3aa7",
+            MethodName.ALL_TESTS: "#8a909b",
             MethodName.SOURCE_GIVEN: "#2a78d6",
             MethodName.FIXED_ORDER: "#8a909b",
             MethodName.CAREFUL: "#8a909b",

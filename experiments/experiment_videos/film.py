@@ -393,7 +393,7 @@ class RunFilm(HeldSlide, ABC):
     How long it is held; longer than :attr:`playing_time` where more is said over it.
     """
 
-    held_after_end: float = 1.5
+    held_after_end: float = 3.0
     """
     How many seconds the last picture stays at least.
     """

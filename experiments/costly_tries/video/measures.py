@@ -78,12 +78,23 @@ class Measures:
         """
         return sum(item.solved for item in self.find_outcomes(method=method, cost=cost))
 
-    def count_damaged(self, *, method: MethodName) -> int:
+    def count_damaged(self, *, method: MethodName, cost: float | None = None) -> int:
         """
         :param method: A method.
-        :return: In how many cases it broke something with one try left.
+        :param cost: What a wrong try costs, None for one try left.
+        :return: In how many cases it broke something.
         """
-        return sum(item.damaged for item in self.find_outcomes(method=method))
+        return sum(
+            item.damaged for item in self.find_outcomes(method=method, cost=cost)
+        )
+
+    def count_tested_cases(self) -> int:
+        """
+        :return: In how many cases the testing robot ran a test with one try left.
+        """
+        return sum(
+            item.tests > 0 for item in self.find_outcomes(method=MethodName.TESTS)
+        )
 
     def count_endings(self, *, method: MethodName) -> EndingCounts:
         """

@@ -153,7 +153,7 @@ class Chapter(ABC):
         return NarratedScene(
             role_taker=self.make_video(),
             lines=self.lines,
-            transition=Transition.DISSOLVE,
+            transition=Transition.CUT,
         )
 
     def make_slide(self, *, picture_path: Path) -> Slide:

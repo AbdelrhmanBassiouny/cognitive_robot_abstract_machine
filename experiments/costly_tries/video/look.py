@@ -215,7 +215,7 @@ class SceneLook:
             self.furnish_drawer(scene=scene)
         scene.visual.global_.offwidth = max(self.width, 1600)
         scene.visual.global_.offheight = max(self.height, 1000)
-        scene.visual.quality.shadowsize = 4096
+        scene.visual.quality.shadowsize = 8192
         scene.visual.quality.offsamples = 8
         self.model = scene.compile()
         self.copy_case()
@@ -243,15 +243,18 @@ class SceneLook:
         scene.visual.headlight.ambient = [0.42, 0.42, 0.42]
         scene.visual.headlight.diffuse = [0.28, 0.28, 0.28]
         scene.visual.headlight.specular = [0.1, 0.1, 0.1]
+        direction, floor = [0.35, 0.35, -1.3], [0.86, 0.88, 0.90, 1]
+        if self.task is Task.DRAWER:
+            direction, floor = [0.75, 0.35, -1.1], [0.925, 0.945, 0.965, 1]
         for light in scene.lights:
             light.type = mujoco.mjtLightType.mjLIGHT_DIRECTIONAL
             light.pos = [0.0, -1.2, 2.6]
-            light.dir = [0.35, 0.35, -1.3]
+            light.dir = direction
             light.diffuse = [0.52, 0.51, 0.50]
             light.specular = [0.2, 0.2, 0.2]
         scene.texture("sky").rgb1 = [0.875, 0.89, 0.902]
         scene.texture("sky").rgb2 = [0.875, 0.89, 0.902]
-        scene.geom("floor").rgba = [0.86, 0.88, 0.90, 1]
+        scene.geom("floor").rgba = floor
         scene.geom("floor").size = [1.45, 1.45, 0.1]
         scene.visual.map.shadowclip = 2.0
 
