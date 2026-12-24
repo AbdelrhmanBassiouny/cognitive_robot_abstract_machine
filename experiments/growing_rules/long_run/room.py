@@ -217,6 +217,44 @@ class Comparison:
         )
 
 
+@dataclass(kw_only=True, frozen=True)
+class SizeOfTest:
+    """
+    How small a lead a test over several workshops can show.
+    """
+
+    deviation_of_failures: float
+    """
+    The standard deviation of the lead at one failure, in points.
+    """
+
+    deviation_of_workshops: float
+    """
+    The standard deviation of the true lead between workshops, in points per 100
+    failures.
+    """
+
+    failures_per_workshop: int = 100
+    """
+    How many failures the last exam of a workshop has.
+    """
+
+    sureness: float = 2.8
+    """
+    How many standard errors a lead has to have, so that a test at the level of 5
+    percent finds it in 80 percent of all repetitions.
+    """
+
+    def find_smallest_lead(self, *, number_of_workshops: int) -> float:
+        """
+        :param number_of_workshops: How many workshops are counted.
+        :return: The smallest lead the test can show, in points per 100 failures.
+        """
+        chance = (100 * self.deviation_of_failures) ** 2 / self.failures_per_workshop
+        variance = (chance + self.deviation_of_workshops**2) / number_of_workshops
+        return self.sureness * float(np.sqrt(variance))
+
+
 @dataclass(kw_only=True)
 class CheckForRoom:
     """

@@ -23,6 +23,7 @@ from room import (
     ExamPoints,
     ExamQuestion,
     InformedLearner,
+    SizeOfTest,
 )
 from solutions import (
     Decision,
@@ -464,3 +465,11 @@ def test_differences_are_taken_failure_by_failure():
     )
     assert comparison.differences(seeds=[1, 2]).tolist() == [1.0, 0.0]
     assert comparison.differences(seeds=[2]).tolist() == [0.0]
+
+
+def test_smallest_lead_shrinks_with_the_root_of_the_number_of_workshops():
+    size = SizeOfTest(
+        deviation_of_failures=0.6, deviation_of_workshops=8.0, sureness=1.0
+    )
+    assert size.find_smallest_lead(number_of_workshops=1) == 10.0
+    assert size.find_smallest_lead(number_of_workshops=4) == 5.0
