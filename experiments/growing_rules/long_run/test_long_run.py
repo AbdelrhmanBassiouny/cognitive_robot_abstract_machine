@@ -15,6 +15,7 @@ import numpy as np
 import pytest
 
 from cases import Task
+from earlier_failures import EarlierFailures
 from exceptions import CannotRunError, RedrawnEndingDiffersError
 from failures import Colour, Ending, Failure, ObjectKind, Outcome, Plan
 from films import FilmedFailure
@@ -395,6 +396,59 @@ def test_notes_stay_as_they_are_after_an_unusable_reply(reply: object):
 
 
 # %% the run
+
+
+def make_earlier_failures() -> list[Episode]:
+    """
+    :return: Two failures that a harder grip solved and one, met later, that it broke.
+    """
+    return [
+        Episode(
+            failure=make_failure(number=number).failure,
+            trials=[Trial(plan=Plan.SQUEEZE, outcome=outcome)],
+        )
+        for number, outcome in enumerate(
+            [Outcome.SOLVED, Outcome.SOLVED, Outcome.BROKEN]
+        )
+    ]
+
+
+def test_look_up_counts_only_the_failures_the_condition_holds_for():
+    found = EarlierFailures(episodes=make_earlier_failures()).answer(
+        look_up={
+            "look_up": "matching_failures",
+            "condition": "case_variable.number >= 1",
+        }
+    )
+    assert found.splitlines() == [
+        "True for 2 of 3 earlier failures.",
+        "- SQUEEZE: 1 times solved, 1 times broken",
+        "number 2: SQUEEZE: broken",
+        "number 1: SQUEEZE: solved",
+    ]
+
+
+@pytest.mark.parametrize(
+    "condition", ["__import__('os')", "case_variable.plan == None", "number >"]
+)
+def test_look_up_refuses_what_is_no_condition(condition: str):
+    found = EarlierFailures(episodes=make_earlier_failures()).answer(
+        look_up={"look_up": "matching_failures", "condition": condition}
+    )
+    assert found.startswith("The condition was refused")
+
+
+def test_notes_may_look_up_a_limited_number_of_times():
+    look_up = json.dumps({"look_up": "failure", "number": 0})
+    model = ScriptedModel(replies=[look_up, look_up, '{"notes": "red breaks"}'])
+    notes = Notes(language_model=model, number_of_look_ups=1)
+    earlier = make_earlier_failures()
+    notes.learn(episodes=earlier)
+    assert notes.notes == "red breaks"
+    first, second, third = model.questions
+    assert second.startswith(first)
+    assert second.count(earlier[0].text) == first.count(earlier[0].text) + 1
+    assert third.count(earlier[0].text) == second.count(earlier[0].text)
 
 
 def test_failure_ends_when_solved_and_points_add_up():

@@ -404,6 +404,11 @@ class Outcome(Enum):
     BROKEN = -1.0
     """The cup or the handle is broken, or the drink is spilled."""
 
+    @property
+    def words(self) -> str:
+        """The outcome as a language model reads it."""
+        return self.name.lower().replace("_", " ")
+
     @classmethod
     def from_report(cls, *, report: Report) -> Self:
         """

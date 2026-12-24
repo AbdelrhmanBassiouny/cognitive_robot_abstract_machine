@@ -63,14 +63,18 @@ decision costs no call; where they are silent, the model decides with the rules 
 | solution | what it remembers | how it learns after a block |
 |---|---|---|
 | 1. No memory | nothing | - |
-| 2. Notes | own text of at most 12000 characters, all of it shown at every decision | sees the last 25 failures again *(reader)*; edits, merges and deletes as it likes |
+| 2. Notes | own text of at most 12000 characters, all of it shown at every decision | sees the last 25 failures again *(reader)*; may look things up; edits, merges and deletes as it likes |
 | 3. Similar earlier cases | all failures with the plans tried and their results | nothing is written. A decision sees the 10 most similar failures of the same task, by scaled distance over the measurements, colour counted. The scaling, the number of cases and how much newer ones count are tuned on practice workshops *(reader)* |
 | 4. Plain-text rulebook | numbered rules, see below | see below |
-| 5. Python program | one function from a failure to a plan or `None` | rewrites or edits it; the program runs without network, files or imports. All earlier failures are replayed; it sees every one that would now be decided against what is known (see below), and has four tries; if none is accepted, the old program stays |
+| 5. Python program | one function from a failure to a plan or `None` | rewrites or edits it; the program runs without network, files or imports. All earlier failures are replayed; it sees every one that would now be decided against what is known (see below), and has four tries; may look things up; if none is accepted, the old program stays |
 | 6. EQL ripple-down rules | a tree of rules; a new rule is only added as an exception or at the end | asked through the interface of stage 1 with look-ups, only when the rules were silent or wrong and a plan is known to work |
 | 7. EQL rules, may rewrite | the same tree | as 6, and after every 25 failures it may merge, change or remove rules, under the same rule of acceptance as 5 *(reader)* |
 | 8. EQL rules with named concepts | as 6, and named intermediate conclusions, as in Nested Ripple-Down Rules: a concept is the conclusion of its own rules and can be used in other conditions. The instructions explain this with an example from another world, not from this one *(reader)* | as 6, and it may define or correct a concept |
 | 9. Learned trees | all own tries | 200 randomised trees guess what each plan would count (`LearnedTrees`), with a lot for trying uncertain plans in the stream; leaf size and the weight of newer tries are tuned on practice workshops *(reader)* |
+
+**Look-ups for everybody that writes.** In the test of the question step the look-ups made rules fit better, and not the interface.
+So solutions 2, 4 and 5 get them as well (`earlier_failures.py`): at most six per block, among all earlier failures, by a condition
+in the same small language or by number; the answer counts what each plan led to. Written for the notes so far.
 
 **The rulebook (4)** follows two published systems, both read in full.
 
@@ -150,4 +154,5 @@ If one fails, the workshop is changed and the check repeated with new seeds. The
 The runs then began before there was a plan file that somebody else had checked, and without every prompt being saved. They were
 broken off when the notes were at failure 104 of workshop 2. In workshop 1 the notes reached 25.0 points, the model that is told
 the facts 36.0, the learned trees 14.8, no memory -5.8; the best possible was 20.0 above the notes. So whoever wrote the
-plan expected the three answers to be yes. Nothing in prompts, solutions or world was changed afterwards.
+plan expected the three answers to be yes. Afterwards the notes got the look-ups; world, requirements and the other prompts
+are the same.

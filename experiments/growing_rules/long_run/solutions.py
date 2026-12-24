@@ -14,57 +14,13 @@ from typing_extensions import Any
 
 from actions import Repair
 from cases import Task
+from earlier_failures import EarlierFailures
+from episodes import Episode, Trial
 from failures import Ending, Failure, ObjectKind, Outcome, Plan
 from krrood.entity_query_language.rdr.condition_language import CaseVocabulary
 from language_model import LanguageModel, Usage, read_json_object
 
-# %% what happened
-
-
-@dataclass(kw_only=True)
-class Trial:
-    """One plan that was carried out."""
-
-    plan: Plan
-    """The plan."""
-
-    outcome: Outcome
-    """What came of it."""
-
-
-@dataclass(kw_only=True)
-class Episode:
-    """A failure and everything the robot did about it."""
-
-    failure: Failure
-    """What the robot measured."""
-
-    trials: list[Trial] = field(default_factory=list)
-    """The plans in the order they were chosen."""
-
-    number_of_tries: int = 3
-    """How many plans may be chosen for one failure."""
-
-    @property
-    def is_over(self) -> bool:
-        """Whether nothing more can be chosen."""
-        return len(self.trials) == self.number_of_tries or any(
-            trial.outcome is not Outcome.NOT_SOLVED for trial in self.trials
-        )
-
-    @property
-    def points(self) -> float:
-        """What everything together counts."""
-        return sum(trial.outcome.value for trial in self.trials)
-
-    @property
-    def text(self) -> str:
-        """The episode in words for a language model."""
-        tried = "; ".join(
-            f"{trial.plan.name}: {trial.outcome.name.lower().replace('_', ' ')}"
-            for trial in self.trials
-        )
-        return f"{json.dumps(self.failure.known)}\nTried: {tried or 'nothing yet'}"
+# %% decisions
 
 
 @dataclass(kw_only=True)
@@ -146,6 +102,9 @@ class RunPrompt(StrEnum):
 
     NOTES_LEARN = "notes_learn"
     """How to keep the notes."""
+
+    EARLIER_FAILURES = "earlier_failures"
+    """How to look things up among all earlier failures."""
 
     @property
     def text(self) -> str:
@@ -254,6 +213,10 @@ class Notes(WithoutMemory):
     number_to_look_back: int = 25
     """How many earlier failures are shown again while learning."""
 
+    number_of_look_ups: int = 6
+    """How often something may be looked up among all earlier failures before the notes
+    are changed."""
+
     def recall(self, *, episode: Episode) -> str:
         return "\n" + RunPrompt.NOTES_DECIDE.text.format(notes=self.notes)
 
@@ -268,27 +231,48 @@ class Notes(WithoutMemory):
             f"Your notes:\n{self.notes}\n\nEarlier failures:\n\n{earlier}"
             f"\n\nThe newest failures:\n\n{news}"
         )
-        tries = RunPrompt.TRIES_IN_STREAM.text.format(
+        instructions = self.describe_learning(
             number_of_tries=episodes[0].number_of_tries
         )
-        for _ in range(self.number_of_repeats):
+        look_ups_left, faults_left = self.number_of_look_ups, self.number_of_repeats
+        while faults_left:
             said = self.language_model.ask(
-                instructions=RunPrompt.NOTES_LEARN.text.format(
-                    task=self.describe_task(tries=tries).split(
-                        "Answer with exactly one JSON"
-                    )[0],
-                    most_characters=self.most_characters,
-                ),
-                question=question,
-                usage=usage,
+                instructions=instructions, question=question, usage=usage
             )
             raw_replies.append(said)
-            changed = self.apply(reply=read_json_object(text=said))
+            reply = read_json_object(text=said)
+            if look_ups_left and isinstance(reply, dict) and "look_up" in reply:
+                look_ups_left -= 1
+                found = EarlierFailures(episodes=self.episodes).answer(look_up=reply)
+                question += (
+                    f"\n\nYou looked up: {json.dumps(reply)}\n{found}"
+                    f"\nLook-ups left: {look_ups_left}"
+                )
+                continue
+            changed = self.apply(reply=reply)
             if changed.fault is None:
                 self.notes = changed.notes
                 break
+            faults_left -= 1
             question += f"\n\nYour last reply was not used: {changed.fault}"
         return {"raw_replies": raw_replies, "usage": vars(usage)}
+
+    def describe_learning(self, *, number_of_tries: int) -> str:
+        """
+        :param number_of_tries: How often a plan may be chosen in the stream.
+        :return: How to bring the notes up to date.
+        """
+        tries = RunPrompt.TRIES_IN_STREAM.text.format(number_of_tries=number_of_tries)
+        task = self.describe_task(tries=tries).split("Answer with exactly one JSON")[0]
+        look_ups = RunPrompt.EARLIER_FAILURES.text.format(
+            number_of_look_ups=self.number_of_look_ups
+        )
+        return (
+            RunPrompt.NOTES_LEARN.text.format(
+                task=task, most_characters=self.most_characters
+            )
+            + look_ups
+        )
 
     def apply(self, *, reply: dict[str, Any] | str) -> ChangedNotes:
         """

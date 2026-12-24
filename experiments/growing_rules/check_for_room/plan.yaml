@@ -17,8 +17,11 @@ sources:
     workshop 2. In workshop 1 after 300 failures: notes 25.0, told the facts 36.0, learned trees 14.8, no memory -5.8.
     With workshops 1 and 2 as material the best possible was 20.0 points above the notes in workshop 1. So whoever
     wrote this plan expected all three requirements to be met. The counted workshops, 3 and 4, are new to
-    every solution, and nothing in the prompts, the solutions or the world was changed after the pilot. The number of
-    the repeat is 1 instead of 0, which only changes the lots of the learned trees.
+    every solution. Three things changed after the pilot. While learning, the notes may now look things up among all earlier
+    failures (at most six times per five failures), as the rule solutions can, because the test of the question step showed that
+    look-ups and not the interface make the difference; if it helps the notes, the room gets smaller. Workshops 1 and 2 instead of 11 and 12
+    are the further material of the best possible. The number of the repeat is 1 instead of 0, which only changes the
+    lots of the learned trees. World, other prompts and requirements are the same.
 hypotheses:
   - id: room
     text: Notes stay at least 10 points per 100 failures below the best possible after 300 failures.
@@ -31,7 +34,9 @@ hypotheses:
     refuted_if: The 95 percent range of the lead of the notes over no memory, redrawn over the failures, does not lie wholly above 0.
 solutions:
   - id: notes
-    text: A language model with own notes of at most 12000 characters, rewritten after every five failures.
+    text: >-
+      A language model with own notes of at most 12000 characters, rewritten after every five failures; before that it may look
+      things up among all earlier failures at most six times.
     uses_language_model: true
   - id: without_memory
     text: The same language model that sees only the failure before it. It takes only the last exam.
@@ -66,5 +71,5 @@ stopping_rule: >-
   Every planned run is carried out once, and nothing is judged before the last one is finished. An interrupted run goes on from its last
   finished block. If a requirement is not met, the workshop is made harder and a new plan with new workshops is written.
   The long run is not started after this check; the user decides.
-cost_limit: {amount: 60, unit: US dollars at list prices}
+cost_limit: {amount: 90, unit: US dollars at list prices}
 results_command: [python, count.py]
