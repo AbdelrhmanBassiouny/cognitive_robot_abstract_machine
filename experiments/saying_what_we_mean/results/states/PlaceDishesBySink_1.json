@@ -1,0 +1,1849 @@
+{
+ "task": "PlaceDishesBySink",
+ "seed": 1,
+ "instruction": "Pick the cup and bowl from the counter and place them on the counter next to the sink.",
+ "start": {
+  "things": [
+   {
+    "name": "cup",
+    "x": 2.727,
+    "y": -3.066,
+    "height_above_floor": 0.92,
+    "radius": 0.067,
+    "tilt": 0.0,
+    "touching": [
+     "counter"
+    ],
+    "inside": [],
+    "gap_to": {
+     "bowl": 0.079,
+     "sink": 2.25,
+     "stove": 0.207,
+     "counter": 0.0,
+     "counter sink": 2.079
+    },
+    "centre_distance_to": {
+     "bowl": 0.311
+    },
+    "moved": 0.0
+   },
+   {
+    "name": "bowl",
+    "x": 2.922,
+    "y": -3.308,
+    "height_above_floor": 0.92,
+    "radius": 0.17,
+    "tilt": 0.0,
+    "touching": [
+     "counter"
+    ],
+    "inside": [],
+    "gap_to": {
+     "cup": 0.079,
+     "sink": 2.427,
+     "stove": 0.378,
+     "counter": 0.0,
+     "counter sink": 2.202
+    },
+    "centre_distance_to": {
+     "cup": 0.311
+    },
+    "moved": 0.0
+   }
+  ],
+  "places": [
+   {
+    "name": "sink",
+    "openings": {}
+   },
+   {
+    "name": "stove",
+    "openings": {
+     "door joint": -0.0
+    }
+   },
+   {
+    "name": "counter",
+    "openings": {}
+   },
+   {
+    "name": "counter sink",
+    "openings": {}
+   }
+  ]
+ },
+ "end_states": [
+  {
+   "name": "nothing",
+   "kind": "nothing done",
+   "situation": {
+    "things": [
+     {
+      "name": "cup",
+      "x": 2.727,
+      "y": -3.066,
+      "height_above_floor": 0.92,
+      "radius": 0.067,
+      "tilt": 0.0,
+      "touching": [
+       "counter"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bowl": 0.079,
+       "sink": 2.25,
+       "stove": 0.207,
+       "counter": 0.0,
+       "counter sink": 2.079
+      },
+      "centre_distance_to": {
+       "bowl": 0.311
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "bowl",
+      "x": 2.922,
+      "y": -3.308,
+      "height_above_floor": 0.92,
+      "radius": 0.17,
+      "tilt": 0.0,
+      "touching": [
+       "counter"
+      ],
+      "inside": [],
+      "gap_to": {
+       "cup": 0.079,
+       "sink": 2.427,
+       "stove": 0.378,
+       "counter": 0.0,
+       "counter sink": 2.202
+      },
+      "centre_distance_to": {
+       "cup": 0.311
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "sink",
+      "openings": {}
+     },
+     {
+      "name": "stove",
+      "openings": {
+       "door joint": -0.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     },
+     {
+      "name": "counter sink",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": false,
+   "simulator_positions": [
+    -7.61258,
+    -12.31571,
+    0.0,
+    0.0,
+    -0.04048,
+    -1.0277,
+    -0.02312,
+    -2.31222,
+    0.03606,
+    1.50831,
+    0.69384,
+    0.02009,
+    -0.02003,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.00731,
+    -4e-05,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -3e-05,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0003,
+    -6e-05,
+    -0.00713,
+    0.0,
+    -0.00037,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    2.72701,
+    -3.06553,
+    0.96798,
+    0.8346,
+    -9e-05,
+    -0.0008,
+    -0.55086,
+    2.92202,
+    -3.30773,
+    0.98176,
+    0.70553,
+    -3e-05,
+    -3e-05,
+    -0.70868
+   ]
+  },
+  {
+   "name": "all steps",
+   "kind": "done",
+   "situation": {
+    "things": [
+     {
+      "name": "cup",
+      "x": 0.412,
+      "y": -2.391,
+      "height_above_floor": 0.92,
+      "radius": 0.067,
+      "tilt": 0.0,
+      "touching": [
+       "counter sink"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bowl": 0.844,
+       "sink": 0.096,
+       "stove": 2.079,
+       "counter": 2.171,
+       "counter sink": 0.0
+      },
+      "centre_distance_to": {
+       "bowl": 1.027
+      },
+      "moved": 2.411
+     },
+     {
+      "name": "bowl",
+      "x": 0.188,
+      "y": -1.388,
+      "height_above_floor": 1.13,
+      "radius": 0.17,
+      "tilt": 0.0,
+      "touching": [
+       "another accessory (37)"
+      ],
+      "inside": [],
+      "gap_to": {
+       "cup": 0.844,
+       "sink": 0.232,
+       "stove": 2.295,
+       "counter": 2.644,
+       "counter sink": 0.21
+      },
+      "centre_distance_to": {
+       "cup": 1.027
+      },
+      "moved": 3.347
+     }
+    ],
+    "places": [
+     {
+      "name": "sink",
+      "openings": {}
+     },
+     {
+      "name": "stove",
+      "openings": {
+       "door joint": -0.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     },
+     {
+      "name": "counter sink",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": false,
+   "simulator_positions": [
+    -7.61258,
+    -12.31571,
+    0.0,
+    0.0,
+    -0.04048,
+    -1.0277,
+    -0.02312,
+    -2.31222,
+    0.03606,
+    1.50831,
+    0.69384,
+    0.02006,
+    -0.02,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.00731,
+    -4e-05,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -3e-05,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0003,
+    -6e-05,
+    -0.00713,
+    0.0,
+    -0.00037,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.41233,
+    -2.39061,
+    0.96798,
+    0.8346,
+    -9e-05,
+    -0.00076,
+    -0.55086,
+    0.18806,
+    -1.38796,
+    1.19228,
+    0.70728,
+    0.00202,
+    0.0009,
+    -0.70693
+   ]
+  },
+  {
+   "name": "all steps, drawn again",
+   "kind": "done",
+   "situation": {
+    "things": [
+     {
+      "name": "cup",
+      "x": 0.467,
+      "y": -2.341,
+      "height_above_floor": 0.92,
+      "radius": 0.067,
+      "tilt": 0.0,
+      "touching": [
+       "counter sink"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bowl": 0.754,
+       "sink": 0.046,
+       "stove": 2.024,
+       "counter": 2.127,
+       "counter sink": 0.0
+      },
+      "centre_distance_to": {
+       "bowl": 0.923
+      },
+      "moved": 2.374
+     },
+     {
+      "name": "bowl",
+      "x": 0.43,
+      "y": -1.418,
+      "height_above_floor": 0.92,
+      "radius": 0.17,
+      "tilt": 0.0,
+      "touching": [
+       "counter sink"
+      ],
+      "inside": [],
+      "gap_to": {
+       "cup": 0.754,
+       "sink": 0.069,
+       "stove": 2.043,
+       "counter": 2.413,
+       "counter sink": 0.0
+      },
+      "centre_distance_to": {
+       "cup": 0.923
+      },
+      "moved": 3.127
+     }
+    ],
+    "places": [
+     {
+      "name": "sink",
+      "openings": {}
+     },
+     {
+      "name": "stove",
+      "openings": {
+       "door joint": -0.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     },
+     {
+      "name": "counter sink",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": true,
+   "simulator_positions": [
+    -7.61258,
+    -12.31571,
+    0.0,
+    0.0,
+    -0.04048,
+    -1.0277,
+    -0.02312,
+    -2.31222,
+    0.03606,
+    1.50831,
+    0.69384,
+    0.02006,
+    -0.02,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.00731,
+    -4e-05,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -3e-05,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0003,
+    -6e-05,
+    -0.00713,
+    0.0,
+    -0.00037,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.4669,
+    -2.34059,
+    0.96798,
+    0.8346,
+    -9e-05,
+    -0.00076,
+    -0.55086,
+    0.42996,
+    -1.41838,
+    0.98176,
+    0.70553,
+    -0.00018,
+    -9e-05,
+    -0.70868
+   ]
+  },
+  {
+   "name": "all but moving dish0",
+   "kind": "almost done",
+   "situation": {
+    "things": [
+     {
+      "name": "cup",
+      "x": 2.727,
+      "y": -3.066,
+      "height_above_floor": 0.92,
+      "radius": 0.067,
+      "tilt": 0.0,
+      "touching": [
+       "counter"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bowl": 2.209,
+       "sink": 2.25,
+       "stove": 0.207,
+       "counter": 0.0,
+       "counter sink": 2.079
+      },
+      "centre_distance_to": {
+       "bowl": 2.411
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "bowl",
+      "x": 0.392,
+      "y": -2.465,
+      "height_above_floor": 0.92,
+      "radius": 0.17,
+      "tilt": 0.0,
+      "touching": [
+       "counter sink"
+      ],
+      "inside": [],
+      "gap_to": {
+       "cup": 2.209,
+       "sink": 0.098,
+       "stove": 2.028,
+       "counter": 2.1,
+       "counter sink": 0.0
+      },
+      "centre_distance_to": {
+       "cup": 2.411
+      },
+      "moved": 2.666
+     }
+    ],
+    "places": [
+     {
+      "name": "sink",
+      "openings": {}
+     },
+     {
+      "name": "stove",
+      "openings": {
+       "door joint": -0.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     },
+     {
+      "name": "counter sink",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": false,
+   "simulator_positions": [
+    -7.61258,
+    -12.31571,
+    0.0,
+    0.0,
+    -0.04048,
+    -1.0277,
+    -0.02312,
+    -2.31222,
+    0.03606,
+    1.50831,
+    0.69384,
+    0.02008,
+    -0.02001,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.00731,
+    -4e-05,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -3e-05,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0003,
+    -6e-05,
+    -0.00713,
+    0.0,
+    -0.00037,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    2.72702,
+    -3.06553,
+    0.96798,
+    0.8346,
+    -9e-05,
+    -0.00077,
+    -0.55086,
+    0.3923,
+    -2.46501,
+    0.98176,
+    0.70553,
+    -0.00019,
+    -9e-05,
+    -0.70868
+   ]
+  },
+  {
+   "name": "dish0 upside down",
+   "kind": "done in a way nobody wanted",
+   "situation": {
+    "things": [
+     {
+      "name": "cup",
+      "x": 0.095,
+      "y": -2.252,
+      "height_above_floor": 0.919,
+      "radius": 0.067,
+      "tilt": 179.0,
+      "touching": [
+       "counter sink"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bowl": 0.099,
+       "sink": 0.0,
+       "stove": 2.397,
+       "counter": 2.509,
+       "counter sink": 0.0
+      },
+      "centre_distance_to": {
+       "bowl": 0.3
+      },
+      "moved": 2.755
+     },
+     {
+      "name": "bowl",
+      "x": 0.362,
+      "y": -2.387,
+      "height_above_floor": 0.92,
+      "radius": 0.17,
+      "tilt": 0.0,
+      "touching": [
+       "counter sink"
+      ],
+      "inside": [],
+      "gap_to": {
+       "cup": 0.099,
+       "sink": 0.02,
+       "stove": 2.058,
+       "counter": 2.139,
+       "counter sink": 0.0
+      },
+      "centre_distance_to": {
+       "cup": 0.3
+      },
+      "moved": 2.72
+     }
+    ],
+    "places": [
+     {
+      "name": "sink",
+      "openings": {}
+     },
+     {
+      "name": "stove",
+      "openings": {
+       "door joint": -0.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     },
+     {
+      "name": "counter sink",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": true,
+   "simulator_positions": [
+    -7.61258,
+    -12.31571,
+    0.0,
+    0.0,
+    -0.04048,
+    -1.0277,
+    -0.02312,
+    -2.31222,
+    0.03606,
+    1.50831,
+    0.69384,
+    0.02006,
+    -0.02,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.00731,
+    -4e-05,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -3e-05,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0003,
+    -6e-05,
+    -0.00713,
+    0.0,
+    -0.00037,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.09489,
+    -2.25196,
+    0.96732,
+    -0.00132,
+    0.83459,
+    0.55079,
+    -0.00905,
+    0.36244,
+    -2.38684,
+    0.98176,
+    0.70553,
+    -0.00019,
+    -9e-05,
+    -0.70868
+   ]
+  },
+  {
+   "name": "dish0 dropped on the floor",
+   "kind": "done in a way nobody wanted",
+   "situation": {
+    "things": [
+     {
+      "name": "cup",
+      "x": 0.509,
+      "y": -5.413,
+      "height_above_floor": -0.0,
+      "radius": 0.067,
+      "tilt": 0.0,
+      "touching": [
+       "another floor (16)",
+       "floor"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bowl": 2.893,
+       "sink": 3.172,
+       "stove": 3.234,
+       "counter": 2.117,
+       "counter sink": 0.646
+      },
+      "centre_distance_to": {
+       "bowl": 2.942
+      },
+      "moved": 3.359
+     },
+     {
+      "name": "bowl",
+      "x": 0.522,
+      "y": -2.472,
+      "height_above_floor": 0.92,
+      "radius": 0.17,
+      "tilt": 0.0,
+      "touching": [
+       "counter sink"
+      ],
+      "inside": [],
+      "gap_to": {
+       "cup": 2.893,
+       "sink": 0.105,
+       "stove": 1.898,
+       "counter": 1.97,
+       "counter sink": 0.0
+      },
+      "centre_distance_to": {
+       "cup": 2.942
+      },
+      "moved": 2.541
+     }
+    ],
+    "places": [
+     {
+      "name": "sink",
+      "openings": {}
+     },
+     {
+      "name": "stove",
+      "openings": {
+       "door joint": -0.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     },
+     {
+      "name": "counter sink",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": false,
+   "simulator_positions": [
+    -7.61258,
+    -12.31571,
+    0.0,
+    0.0,
+    -0.04048,
+    -1.0277,
+    -0.02312,
+    -2.31222,
+    0.03606,
+    1.50831,
+    0.69384,
+    0.02006,
+    -0.02,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.00731,
+    -4e-05,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -3e-05,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0003,
+    -6e-05,
+    -0.00713,
+    0.0,
+    -0.00037,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.50864,
+    -5.41341,
+    0.04798,
+    0.8346,
+    -9e-05,
+    -0.00076,
+    -0.55086,
+    0.52192,
+    -2.47192,
+    0.98176,
+    0.70553,
+    -0.00018,
+    -9e-05,
+    -0.70868
+   ]
+  },
+  {
+   "name": "all but moving dish1",
+   "kind": "almost done",
+   "situation": {
+    "things": [
+     {
+      "name": "cup",
+      "x": 0.578,
+      "y": -2.302,
+      "height_above_floor": 0.92,
+      "radius": 0.067,
+      "tilt": 0.0,
+      "touching": [
+       "counter sink"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bowl": 2.331,
+       "sink": 0.007,
+       "stove": 1.913,
+       "counter": 2.026,
+       "counter sink": 0.0
+      },
+      "centre_distance_to": {
+       "bowl": 2.551
+      },
+      "moved": 2.28
+     },
+     {
+      "name": "bowl",
+      "x": 2.922,
+      "y": -3.308,
+      "height_above_floor": 0.92,
+      "radius": 0.17,
+      "tilt": 0.0,
+      "touching": [
+       "counter"
+      ],
+      "inside": [],
+      "gap_to": {
+       "cup": 2.331,
+       "sink": 2.427,
+       "stove": 0.378,
+       "counter": 0.0,
+       "counter sink": 2.202
+      },
+      "centre_distance_to": {
+       "cup": 2.551
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "sink",
+      "openings": {}
+     },
+     {
+      "name": "stove",
+      "openings": {
+       "door joint": -0.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     },
+     {
+      "name": "counter sink",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": false,
+   "simulator_positions": [
+    -7.61258,
+    -12.31571,
+    0.0,
+    0.0,
+    -0.04048,
+    -1.0277,
+    -0.02312,
+    -2.31222,
+    0.03606,
+    1.50831,
+    0.69384,
+    0.02008,
+    -0.02001,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.00731,
+    -4e-05,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -3e-05,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0003,
+    -6e-05,
+    -0.00713,
+    0.0,
+    -0.00037,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.57816,
+    -2.30198,
+    0.96798,
+    0.8346,
+    -9e-05,
+    -0.0008,
+    -0.55086,
+    2.92202,
+    -3.30773,
+    0.98176,
+    0.70553,
+    -3e-05,
+    -3e-05,
+    -0.70868
+   ]
+  },
+  {
+   "name": "dish1 upside down",
+   "kind": "done in a way nobody wanted",
+   "situation": {
+    "things": [
+     {
+      "name": "cup",
+      "x": 0.434,
+      "y": -1.539,
+      "height_above_floor": 0.92,
+      "radius": 0.067,
+      "tilt": 0.0,
+      "touching": [
+       "counter sink"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bowl": 0.716,
+       "sink": 0.02,
+       "stove": 2.099,
+       "counter": 2.445,
+       "counter sink": 0.0
+      },
+      "centre_distance_to": {
+       "bowl": 0.917
+      },
+      "moved": 2.755
+     },
+     {
+      "name": "bowl",
+      "x": 0.169,
+      "y": -2.417,
+      "height_above_floor": 0.92,
+      "radius": 0.17,
+      "tilt": 180.0,
+      "touching": [
+       "counter sink"
+      ],
+      "inside": [],
+      "gap_to": {
+       "cup": 0.716,
+       "sink": 0.05,
+       "stove": 2.251,
+       "counter": 2.327,
+       "counter sink": 0.0
+      },
+      "centre_distance_to": {
+       "cup": 0.917
+      },
+      "moved": 2.893
+     }
+    ],
+    "places": [
+     {
+      "name": "sink",
+      "openings": {}
+     },
+     {
+      "name": "stove",
+      "openings": {
+       "door joint": -0.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     },
+     {
+      "name": "counter sink",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": true,
+   "simulator_positions": [
+    -7.61258,
+    -12.31571,
+    0.0,
+    0.0,
+    -0.04048,
+    -1.0277,
+    -0.02312,
+    -2.31222,
+    0.03606,
+    1.50831,
+    0.69384,
+    0.02006,
+    -0.02,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.00731,
+    -4e-05,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -3e-05,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0003,
+    -6e-05,
+    -0.00713,
+    0.0,
+    -0.00037,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.43355,
+    -1.53936,
+    0.96798,
+    0.8346,
+    -9e-05,
+    -0.00076,
+    -0.55086,
+    0.16904,
+    -2.4173,
+    0.98175,
+    0.0,
+    0.70553,
+    0.70868,
+    -0.0
+   ]
+  },
+  {
+   "name": "dish1 dropped on the floor",
+   "kind": "done in a way nobody wanted",
+   "situation": {
+    "things": [
+     {
+      "name": "cup",
+      "x": 0.311,
+      "y": -1.471,
+      "height_above_floor": 0.92,
+      "radius": 0.067,
+      "tilt": 0.0,
+      "touching": [
+       "counter sink"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bowl": 4.154,
+       "sink": 0.088,
+       "stove": 2.233,
+       "counter": 2.586,
+       "counter sink": 0.0
+      },
+      "centre_distance_to": {
+       "bowl": 4.299
+      },
+      "moved": 2.895
+     },
+     {
+      "name": "bowl",
+      "x": 2.121,
+      "y": -5.37,
+      "height_above_floor": -0.0,
+      "radius": 0.17,
+      "tilt": 0.0,
+      "touching": [
+       "another floor (16)",
+       "floor"
+      ],
+      "inside": [],
+      "gap_to": {
+       "cup": 4.154,
+       "sink": 3.374,
+       "stove": 2.458,
+       "counter": 0.568,
+       "counter sink": 1.498
+      },
+      "centre_distance_to": {
+       "cup": 4.299
+      },
+      "moved": 2.396
+     }
+    ],
+    "places": [
+     {
+      "name": "sink",
+      "openings": {}
+     },
+     {
+      "name": "stove",
+      "openings": {
+       "door joint": -0.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     },
+     {
+      "name": "counter sink",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": false,
+   "simulator_positions": [
+    -7.61258,
+    -12.31571,
+    0.0,
+    0.0,
+    -0.04048,
+    -1.0277,
+    -0.02312,
+    -2.31222,
+    0.03606,
+    1.50831,
+    0.69384,
+    0.02006,
+    -0.02,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.00731,
+    -4e-05,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -3e-05,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0003,
+    -6e-05,
+    -0.00713,
+    0.0,
+    -0.00037,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.31068,
+    -1.47074,
+    0.96798,
+    0.8346,
+    -9e-05,
+    -0.00076,
+    -0.55086,
+    2.12124,
+    -5.37024,
+    0.06176,
+    0.70553,
+    -0.00019,
+    -9e-05,
+    -0.70868
+   ]
+  },
+  {
+   "name": "on the counter, but further along",
+   "kind": "almost done",
+   "situation": {
+    "things": [
+     {
+      "name": "cup",
+      "x": 0.128,
+      "y": -1.139,
+      "height_above_floor": 0.92,
+      "radius": 0.067,
+      "tilt": 0.0,
+      "touching": [
+       "counter sink"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bowl": 1.341,
+       "sink": 0.42,
+       "stove": 2.499,
+       "counter": 2.916,
+       "counter sink": 0.0
+      },
+      "centre_distance_to": {
+       "bowl": 1.527
+      },
+      "moved": 3.235
+     },
+     {
+      "name": "bowl",
+      "x": 0.369,
+      "y": -2.647,
+      "height_above_floor": 0.92,
+      "radius": 0.17,
+      "tilt": 0.0,
+      "touching": [
+       "counter sink"
+      ],
+      "inside": [],
+      "gap_to": {
+       "cup": 1.341,
+       "sink": 0.28,
+       "stove": 2.051,
+       "counter": 2.111,
+       "counter sink": 0.0
+      },
+      "centre_distance_to": {
+       "cup": 1.527
+      },
+      "moved": 2.637
+     }
+    ],
+    "places": [
+     {
+      "name": "sink",
+      "openings": {}
+     },
+     {
+      "name": "stove",
+      "openings": {
+       "door joint": -0.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     },
+     {
+      "name": "counter sink",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": false,
+   "simulator_positions": [
+    -7.61258,
+    -12.31571,
+    0.0,
+    0.0,
+    -0.04048,
+    -1.0277,
+    -0.02312,
+    -2.31222,
+    0.03606,
+    1.50831,
+    0.69384,
+    0.02006,
+    -0.02,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.00731,
+    -4e-05,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -3e-05,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0003,
+    -6e-05,
+    -0.00713,
+    0.0,
+    -0.00037,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.12836,
+    -1.13935,
+    0.96798,
+    0.8346,
+    -9e-05,
+    -0.00075,
+    -0.55086,
+    0.36931,
+    -2.64673,
+    0.98176,
+    0.70553,
+    -0.00019,
+    -9e-05,
+    -0.70868
+   ]
+  }
+ ],
+ "names": {
+  "dish0": "cup",
+  "dish1": "bowl",
+  "sink": "sink",
+  "stove": "stove",
+  "counter": "counter",
+  "counter_sink": "counter sink"
+ },
+ "check": "    def _check_success(self):\n        \"\"\"\n        Success criteria:\n        1. Both dishes must be within dist_threshold of the sink (by bbox min\u2011distance).\n        2. Both dishes must be in contact with the counter.\n        3. The gripper must be far from both dishes.\n        \"\"\"\n        dist_threshold = 0.15\n\n        dish0_dist = OU.obj_fixture_bbox_min_dist(self, \"dish0\", self.sink)\n        dish1_dist = OU.obj_fixture_bbox_min_dist(self, \"dish1\", self.sink)\n        dishes_close = (dish0_dist < dist_threshold) and (dish1_dist < dist_threshold)\n\n        on_counter0 = OU.check_obj_fixture_contact(self, \"dish0\", self.counter_sink)\n        on_counter1 = OU.check_obj_fixture_contact(self, \"dish1\", self.counter_sink)\n        dishes_on_counter = on_counter0 and on_counter1\n\n        gripper_far0 = OU.gripper_obj_far(self, obj_name=\"dish0\")\n        gripper_far1 = OU.gripper_obj_far(self, obj_name=\"dish1\")\n        gripper_far = gripper_far0 and gripper_far1\n\n        return dishes_close and dishes_on_counter and gripper_far\n",
+ "failures": []
+}

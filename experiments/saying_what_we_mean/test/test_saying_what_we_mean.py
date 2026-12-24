@@ -1,0 +1,181 @@
+"""
+Tests of the parts that need neither the simulator nor a language model.
+
+Run from the folder above: python -m pytest test
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).parents[1]))
+
+from checks import PythonCheck
+from recipes import Kind, Put, SetOpening, Support, all_recipes
+from score import Rate, score_condition
+from situation import Place, Situation, TaskStates, Thing
+
+# %% fixtures
+
+
+def make_thing(*, name: str, tilt: float = 0.0, touching: tuple[str, ...] = ("table",)) -> Thing:
+    """
+    :param name: The thing's name.
+    :param tilt: How far it is tipped.
+    :param touching: What it touches.
+    :return: A thing at the origin.
+    """
+    return Thing(
+        name=name,
+        x=0.0,
+        y=0.0,
+        height_above_floor=0.9,
+        radius=0.1,
+        tilt=tilt,
+        touching=list(touching),
+        inside=[],
+        gap_to={},
+        centre_distance_to={},
+        moved=0.0,
+    )
+
+
+def make_situation(*things: Thing) -> Situation:
+    """
+    :param things: The things in it.
+    :return: A kitchen with one door.
+    """
+    return Situation(things=list(things), places=[Place(name="cabinet", openings={"door": 0.0})])
+
+
+@pytest.fixture(scope="module")
+def saved_tasks() -> list[TaskStates]:
+    """
+    :return: The end states this folder holds.
+    """
+    folder = Path(__file__).parents[1] / "results" / "states"
+    return [TaskStates.load(path) for path in sorted(folder.glob("*.json"))]
+
+
+# %% situations
+
+
+def test_situation_survives_json():
+    situation = make_situation(make_thing(name="cup"))
+    assert Situation.from_json(situation.to_json()).to_json() == situation.to_json()
+
+
+@pytest.mark.parametrize(
+    ("thing", "count"),
+    [
+        (make_thing(name="cup"), 0),
+        (make_thing(name="cup", tilt=175.0), 1),
+        (make_thing(name="sponge", tilt=175.0), 0),
+        (make_thing(name="cup", touching=("floor",)), 1),
+    ],
+)
+def test_mishaps_are_dishes_upside_down_and_things_on_the_floor(thing: Thing, count: int):
+    assert len(make_situation(thing).mishaps()) == count
+
+
+# %% recipes
+
+
+def test_every_recipe_has_a_start_and_a_done_state():
+    for recipe in all_recipes():
+        kinds = [variation.kind for variation in recipe.variations()]
+        assert kinds.count(Kind.START) == 1
+        assert Kind.DONE in kinds
+
+
+def test_skipping_a_step_leaves_only_that_step_out():
+    recipe = next(recipe for recipe in all_recipes() if recipe.task == "StackBowlsInSink")
+    variations = {variation.name: variation for variation in recipe.variations()}
+    assert variations["all but moving receptacle1"].steps == recipe.steps[1:]
+
+
+def test_dropping_a_thing_puts_it_on_the_floor():
+    recipe = next(recipe for recipe in all_recipes() if recipe.task == "StackBowlsInSink")
+    variations = {variation.name: variation for variation in recipe.variations()}
+    dropped = variations["receptacle1 dropped on the floor"].steps[0]
+    assert isinstance(dropped, Put)
+    assert dropped.onto == Support.FLOOR
+
+
+def test_a_door_is_also_left_open_a_little_and_a_lot():
+    recipe = next(recipe for recipe in all_recipes() if recipe.task == "CandleCleanup")
+    openings = {
+        step.opening
+        for variation in recipe.variations()
+        for step in variation.steps
+        if isinstance(step, SetOpening)
+    }
+    assert openings == {0.0, 0.03, 0.4, 0.8}
+
+
+# %% saved end states
+
+
+def test_each_task_has_accepted_and_refused_end_states(saved_tasks: list[TaskStates]):
+    assert len(saved_tasks) == len(all_recipes())
+    for task in saved_tasks:
+        assert {state.accepted for state in task.end_states} == {True, False}
+
+
+def test_the_untouched_kitchen_is_never_accepted(saved_tasks: list[TaskStates]):
+    for task in saved_tasks:
+        [start] = [state for state in task.end_states if state.kind == Kind.START]
+        assert not start.accepted
+
+
+# %% checks written by a model
+
+
+def decide(code: str, *, situation: Situation) -> list[bool | None]:
+    """
+    :param code: The body of a reply.
+    :param situation: The kitchen, before and after.
+    :return: What the check in it says.
+    """
+    return PythonCheck.from_answer(f"```python\n{code}\n```").decide(
+        start=situation, ends=[situation]
+    )
+
+
+def test_a_check_decides():
+    code = "def is_done(start, end):\n    return end.thing('cup').tilt < 10"
+    assert decide(code, situation=make_situation(make_thing(name="cup"))) == [True]
+    assert decide(code, situation=make_situation(make_thing(name="cup", tilt=90.0))) == [False]
+
+
+def test_a_check_cannot_reach_files():
+    code = "import os\ndef is_done(start, end):\n    return True"
+    assert decide(code, situation=make_situation(make_thing(name="cup"))) == [None]
+
+
+def test_a_reply_without_code_gives_no_verdict():
+    check = PythonCheck.from_answer("I am not sure.")
+    situation = make_situation(make_thing(name="cup"))
+    assert check.decide(start=situation, ends=[situation]) == [None]
+
+
+# %% scores
+
+
+def test_every_task_counts_alike():
+    rate = Rate.over_tasks({"many": [True] * 9 + [False], "few": [False]})
+    assert rate.value == pytest.approx(0.45)
+    assert rate.tasks == 2
+
+
+def test_mishaps_are_kept_apart():
+    decision = {"task": "t", "repeat": 0, "mishaps": [], "accepted": True, "verdict": True}
+    row = score_condition(
+        {}, [decision, decision | {"accepted": False}, decision | {"mishaps": ["cup"]}]
+    )
+    assert row.wrongly_accepted.value == 1.0
+    assert row.wrongly_rejected.value == 0.0
+    assert row.accepted_mishaps.value == 1.0

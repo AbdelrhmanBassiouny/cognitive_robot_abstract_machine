@@ -1,0 +1,2152 @@
+{
+ "classes with a check of their own": 352,
+ "by group": {
+  "atomic": 51,
+  "composite": 301
+ },
+ "read only the present state": 322,
+ "need history": 30,
+ "also want the hand away": 264,
+ "different tasks tried here": 365,
+ "different tasks that opened": 364,
+ "already done at the start": [
+  "PrepareBroilingStation"
+ ],
+ "open and read only the present state": 314,
+ "sample": [
+  "ClearSinkArea",
+  "PlaceDishesBySink",
+  "RefillCondimentStation",
+  "StackBowlsInSink",
+  "RetrieveIceTray",
+  "MaximizeFreezerSpace",
+  "ArrangeBreadBowl",
+  "OpenFridgeDrawer",
+  "WashLettuce",
+  "RetrieveMeat",
+  "DistributeChicken",
+  "AddLemonToFish",
+  "SetBowlsForSoup",
+  "AddIceCubes",
+  "FryingPanAdjustment",
+  "CandleCleanup",
+  "HotDogSetup",
+  "MultistepSteaming",
+  "MoveToFreezerDrawer",
+  "RemoveSteamedVegetables"
+ ],
+ "checks": [
+  {
+   "task": "OpenBlenderLid",
+   "file": "atomic/kitchen_blender.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "CloseBlenderLid",
+   "file": "atomic/kitchen_blender.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "TurnOnBlender",
+   "file": "atomic/kitchen_blender.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "PickPlaceCoffee",
+   "file": "atomic/kitchen_coffee.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "StartCoffeeMachine",
+   "file": "atomic/kitchen_coffee.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "ManipulateDoor",
+   "file": "atomic/kitchen_doors.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "OpenToasterOvenDoor",
+   "file": "atomic/kitchen_doors.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "CloseToasterOvenDoor",
+   "file": "atomic/kitchen_doors.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "ManipulateDrawer",
+   "file": "atomic/kitchen_drawer.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "SlideDishwasherRack",
+   "file": "atomic/kitchen_drawer.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "OpenFridgeDrawer",
+   "file": "atomic/kitchen_drawer.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "CloseFridgeDrawer",
+   "file": "atomic/kitchen_drawer.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "TurnOnElectricKettle",
+   "file": "atomic/kitchen_electric_kettle.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "CloseElectricKettleLid",
+   "file": "atomic/kitchen_electric_kettle.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "OpenElectricKettleLid",
+   "file": "atomic/kitchen_electric_kettle.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "MicrowavePressButton",
+   "file": "atomic/kitchen_microwave.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "NavigateKitchen",
+   "file": "atomic/kitchen_navigate.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "PreheatOven",
+   "file": "atomic/kitchen_oven.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "SlideOvenRack",
+   "file": "atomic/kitchen_oven.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "PickPlaceCounterToCabinet",
+   "file": "atomic/kitchen_pick_place.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PickPlaceCabinetToCounter",
+   "file": "atomic/kitchen_pick_place.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PickPlaceCounterToSink",
+   "file": "atomic/kitchen_pick_place.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PickPlaceSinkToCounter",
+   "file": "atomic/kitchen_pick_place.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PickPlaceCounterToMicrowave",
+   "file": "atomic/kitchen_pick_place.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PickPlaceMicrowaveToCounter",
+   "file": "atomic/kitchen_pick_place.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PickPlaceCounterToOven",
+   "file": "atomic/kitchen_pick_place.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PickPlaceCounterToStove",
+   "file": "atomic/kitchen_pick_place.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PickPlaceStoveToCounter",
+   "file": "atomic/kitchen_pick_place.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PickPlaceToasterToCounter",
+   "file": "atomic/kitchen_pick_place.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PickPlaceCounterToToasterOven",
+   "file": "atomic/kitchen_pick_place.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PickPlaceToasterOvenToCounter",
+   "file": "atomic/kitchen_pick_place.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PickPlaceCounterToStandMixer",
+   "file": "atomic/kitchen_pick_place.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PickPlaceFridgeShelfToDrawer",
+   "file": "atomic/kitchen_pick_place.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PickPlaceFridgeDrawerToShelf",
+   "file": "atomic/kitchen_pick_place.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PickPlaceCounterToDrawer",
+   "file": "atomic/kitchen_pick_place.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PickPlaceDrawerToCounter",
+   "file": "atomic/kitchen_pick_place.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PickPlaceCounterToBlender",
+   "file": "atomic/kitchen_pick_place.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "CheesyBread",
+   "file": "atomic/kitchen_pick_place.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "MakeIcedCoffee",
+   "file": "atomic/kitchen_pick_place.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PackDessert",
+   "file": "atomic/kitchen_pick_place.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "ManipulateSinkFaucet",
+   "file": "atomic/kitchen_sink.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "TurnSinkSpout",
+   "file": "atomic/kitchen_sink.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "AdjustWaterTemperature",
+   "file": "atomic/kitchen_sink.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "OpenStandMixerHead",
+   "file": "atomic/kitchen_stand_mixer.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "CloseStandMixerHead",
+   "file": "atomic/kitchen_stand_mixer.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "ManipulateStoveKnob",
+   "file": "atomic/kitchen_stove.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "LowerHeat",
+   "file": "atomic/kitchen_stove.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "TurnOnToaster",
+   "file": "atomic/kitchen_toaster.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "AdjustToasterOvenTemperature",
+   "file": "atomic/kitchen_toaster_oven.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "TurnOnToasterOven",
+   "file": "atomic/kitchen_toaster_oven.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "SlideToasterOvenRack",
+   "file": "atomic/kitchen_toaster_oven.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "MakeIceLemonade",
+   "file": "composite/adding_ice_to_beverages/make_ice_lemonade.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PlaceEqualIceCubes",
+   "file": "composite/adding_ice_to_beverages/place_equal_ice_cubes.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PlaceIceInCup",
+   "file": "composite/adding_ice_to_beverages/place_ice_in_cup.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "RetrieveIceTray",
+   "file": "composite/adding_ice_to_beverages/retrieve_ice_tray.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "ArrangeBuffetDessert",
+   "file": "composite/arranging_buffet/arrange_buffet_dessert.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "CutBuffetPizza",
+   "file": "composite/arranging_buffet/cut_buffet_pizza.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "DivideBuffetTrays",
+   "file": "composite/arranging_buffet/divide_buffet_trays.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PlaceBeveragesTogether",
+   "file": "composite/arranging_buffet/place_beverages_together.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "TongBuffetSetup",
+   "file": "composite/arranging_buffet/tong_buffet_setup.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "GatherTableware",
+   "file": "composite/arranging_cabinets/gather_tableware.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "ResetCabinetDoors",
+   "file": "composite/arranging_cabinets/reset_cabinet_doors.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "StackCans",
+   "file": "composite/arranging_cabinets/stack_cans.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "CategorizeCondiments",
+   "file": "composite/arranging_condiments/categorize_condiments.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "LineUpCondiments",
+   "file": "composite/arranging_condiments/line_up_condiments.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "OrganizeCondiments",
+   "file": "composite/arranging_condiments/organize_condiments.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "CookieDoughPrep",
+   "file": "composite/baking/cookie_dough_prep.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "CoolBakedCake",
+   "file": "composite/baking/cool_baked_cake.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "CoolBakedCookies",
+   "file": "composite/baking/cool_baked_cookies.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "CupcakeCleanup",
+   "file": "composite/baking/cupcake_cleanup.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "MixCakeFrosting",
+   "file": "composite/baking/mix_cake_frosting.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "OrganizeBakingIngredients",
+   "file": "composite/baking/organize_baking_ingredients.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PastryDisplay",
+   "file": "composite/baking/pastry_display.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "BoilCorn",
+   "file": "composite/boiling/boil_corn.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "BoilEggs",
+   "file": "composite/boiling/boil_eggs.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "BoilPot",
+   "file": "composite/boiling/boil_pot.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "CoolKettle",
+   "file": "composite/boiling/cool_kettle.py",
+   "needs_history": true,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "FillKettle",
+   "file": "composite/boiling/fill_kettle.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "HeatMultipleWater",
+   "file": "composite/boiling/heat_multiple_water.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PlaceLidToBoil",
+   "file": "composite/boiling/place_lid_to_boil.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "StartElectricKettle",
+   "file": "composite/boiling/start_electric_kettle.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "ArrangeTea",
+   "file": "composite/brewing/arrange_tea.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "DeliverBrewedCoffee",
+   "file": "composite/brewing/deliver_brewed_coffee.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "KettleBoiling",
+   "file": "composite/brewing/kettle_boiling.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "OrganizeCoffeeCondiments",
+   "file": "composite/brewing/organize_coffee_condiments.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PrepareCoffee",
+   "file": "composite/brewing/prepare_coffee.py",
+   "needs_history": true,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "SweetenCoffee",
+   "file": "composite/brewing/sweeten_coffee.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "OvenBroilFish",
+   "file": "composite/broiling_fish/oven_broil_fish.py",
+   "needs_history": true,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "PrepareBroilingStation",
+   "file": "composite/broiling_fish/prepare_broiling_station.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "RemoveBroiledFish",
+   "file": "composite/broiling_fish/remove_broiled_fish.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "ToasterOvenBroilFish",
+   "file": "composite/broiling_fish/toaster_oven_broil_fish.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "WashFish",
+   "file": "composite/broiling_fish/wash_fish.py",
+   "needs_history": true,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "ArrangeCuttingFruits",
+   "file": "composite/chopping_food/arrange_cutting_fruits.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "ArrangeVegetables",
+   "file": "composite/chopping_food/arrange_vegetables.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "BreadSetupSlicing",
+   "file": "composite/chopping_food/bread_setup_slicing.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "ClearCuttingBoard",
+   "file": "composite/chopping_food/clear_cutting_board.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "MeatTransfer",
+   "file": "composite/chopping_food/meat_transfer.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "OrganizeVegetables",
+   "file": "composite/chopping_food/organize_vegetables.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "CuttingToolSelection",
+   "file": "composite/chopping_vegetables/cutting_tool_selection.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "GatherCuttingTools",
+   "file": "composite/chopping_vegetables/gather_cutting_tools.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "CleanBlenderJug",
+   "file": "composite/cleaning_appliances/clean_blender_jug.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PrepFridgeForCleaning",
+   "file": "composite/cleaning_appliances/prep_fridge_for_cleaning.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PrepSinkForCleaning",
+   "file": "composite/cleaning_appliances/prep_sink_for_cleaning.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "ClearFoodWaste",
+   "file": "composite/cleaning_sink/clear_food_waste.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "ClearSinkArea",
+   "file": "composite/cleaning_sink/clear_sink_area.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "RinseSinkBasin",
+   "file": "composite/cleaning_sink/rinse_sink_basin.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "BowlAndCup",
+   "file": "composite/clearing_table/bowl_and_cup.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "CandleCleanup",
+   "file": "composite/clearing_table/candle_cleanup.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "ClearReceptaclesForCleaning",
+   "file": "composite/clearing_table/clear_receptacles_for_cleaning.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "ClusterItemsForClearing",
+   "file": "composite/clearing_table/cluster_items_for_clearing.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "CondimentCollection",
+   "file": "composite/clearing_table/condiment_collection.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "DessertAssembly",
+   "file": "composite/clearing_table/dessert_assembly.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "DrinkwareConsolidation",
+   "file": "composite/clearing_table/drinkware_consolidation.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "FoodCleanup",
+   "file": "composite/clearing_table/food_cleanup.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "DefrostByCategory",
+   "file": "composite/defrosting_food/defrost_by_category.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "MicrowaveThawing",
+   "file": "composite/defrosting_food/microwave_thawing.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "MicrowaveThawingFridge",
+   "file": "composite/defrosting_food/microwave_thawing_fridge.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "MoveToCounter",
+   "file": "composite/defrosting_food/move_to_counter.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "QuickThaw",
+   "file": "composite/defrosting_food/quick_thaw.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "ThawInSink",
+   "file": "composite/defrosting_food/thaw_in_sink.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "BuildAppetizerPlate",
+   "file": "composite/filling_serving_dishes/build_appetizer_plate.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "DisplayMeatVariety",
+   "file": "composite/filling_serving_dishes/display_meat_variety.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "MeatSkewerAssembly",
+   "file": "composite/filling_serving_dishes/meat_skewer_assembly.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "MixedFruitPlatter",
+   "file": "composite/filling_serving_dishes/mixed_fruit_platter.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "AssembleCookingArray",
+   "file": "composite/frying/assemble_cooking_array.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "DistributeSteakOnPans",
+   "file": "composite/frying/distribute_steak_on_pans.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "FryingPanAdjustment",
+   "file": "composite/frying/frying_pan_adjustment.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "MealPrepStaging",
+   "file": "composite/frying/meal_prep_staging.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "PressChicken",
+   "file": "composite/frying/press_chicken.py",
+   "needs_history": true,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "RotatePan",
+   "file": "composite/frying/rotate_pan.py",
+   "needs_history": true,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "SearingMeat",
+   "file": "composite/frying/searing_meat.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "SetupFrying",
+   "file": "composite/frying/setup_frying.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "AddLemonToFish",
+   "file": "composite/garnishing_dishes/add_lemon_to_fish.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "AddSugarCubes",
+   "file": "composite/garnishing_dishes/add_sugar_cubes.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "GarnishCake",
+   "file": "composite/garnishing_dishes/garnish_cake.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "GarnishCupcake",
+   "file": "composite/garnishing_dishes/garnish_cupcake.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "GarnishPancake",
+   "file": "composite/garnishing_dishes/garnish_pancake.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "LoadDishwasher",
+   "file": "composite/loading_dishwasher/load_dishwasher.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "PrepareDishwasher",
+   "file": "composite/loading_dishwasher/prepare_dishwasher.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "CreateChildFriendlyFridge",
+   "file": "composite/loading_fridge/create_child_friendly_fridge.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "LoadCondimentsInFridge",
+   "file": "composite/loading_fridge/load_condiments_in_fridge.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "LoadFridgeByType",
+   "file": "composite/loading_fridge/load_fridge_by_type.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "LoadFridgeFifo",
+   "file": "composite/loading_fridge/load_fridge_fifo.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "LoadPreparedFood",
+   "file": "composite/loading_fridge/load_prepared_food.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "MoveFreezerToFridge",
+   "file": "composite/loading_fridge/move_freezer_to_fridge.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "PlaceVeggiesInDrawer",
+   "file": "composite/loading_fridge/place_veggies_in_drawer.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "RearrangeFridgeItems",
+   "file": "composite/loading_fridge/rearrange_fridge_items.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "ChooseRipeFruit",
+   "file": "composite/making_juice/choose_ripe_fruit.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "FillBlenderJug",
+   "file": "composite/making_juice/fill_blender_jug.py",
+   "needs_history": true,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "JuiceFruitReamer",
+   "file": "composite/making_juice/juice_fruit_reamer.py",
+   "needs_history": true,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "PrepareCheeseStation",
+   "file": "composite/making_salads/prepare_cheese_station.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "WashLettuce",
+   "file": "composite/making_salads/wash_lettuce.py",
+   "needs_history": true,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "AddIceCubes",
+   "file": "composite/making_smoothies/add_ice_cubes.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "AddSweetener",
+   "file": "composite/making_smoothies/add_sweetener.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "BlendIngredients",
+   "file": "composite/making_smoothies/blend_ingredients.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "PlaceStraw",
+   "file": "composite/making_smoothies/place_straw.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PrepareSmoothie",
+   "file": "composite/making_smoothies/prepare_smoothie.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "ArrangeTeaAccompaniments",
+   "file": "composite/making_tea/arrange_tea_accompaniments.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "ServeTea",
+   "file": "composite/making_tea/serve_tea.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "StrainerSetup",
+   "file": "composite/making_tea/strainer_setup.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "BreadSelection",
+   "file": "composite/making_toast/bread_selection.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PrepareToast",
+   "file": "composite/making_toast/prepare_toast.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "SweetSavoryToastSetup",
+   "file": "composite/making_toast/sweet_savory_toast_setup.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "ClearFreezer",
+   "file": "composite/managing_freezer_space/clear_freezer.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "FreezeBottledWaters",
+   "file": "composite/managing_freezer_space/freeze_bottled_waters.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "FreezeIceTray",
+   "file": "composite/managing_freezer_space/freeze_ice_tray.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "MaximizeFreezerSpace",
+   "file": "composite/managing_freezer_space/maximize_freezer_space.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "MoveFridgeToFreezer",
+   "file": "composite/managing_freezer_space/move_fridge_to_freezer.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "MoveToFreezerDrawer",
+   "file": "composite/managing_freezer_space/move_to_freezer_drawer.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "ReorganizeFrozenVegetables",
+   "file": "composite/managing_freezer_space/reorganize_frozen_vegetables.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "SeparateFreezerRack",
+   "file": "composite/managing_freezer_space/separate_freezer_rack.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "ChooseMeasuringCup",
+   "file": "composite/measuring_ingredients/choose_measuring_cup.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "OrganizeMeasuringCups",
+   "file": "composite/measuring_ingredients/organize_measuring_cups.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "WeighIngredients",
+   "file": "composite/measuring_ingredients/weigh_ingredients.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PrepForTenderizing",
+   "file": "composite/meat_preparation/prep_for_tenderizing.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PrepMarinatingMeat",
+   "file": "composite/meat_preparation/prep_marinating_meat.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "FilterMicrowavableItem",
+   "file": "composite/microwaving_food/filter_microwavable_item.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "MicrowaveCorrectMeal",
+   "file": "composite/microwaving_food/microwave_correct_meal.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "MicrowaveDefrostMeat",
+   "file": "composite/microwaving_food/microwave_defrost_meat.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PlaceMicrowaveSafeItem",
+   "file": "composite/microwaving_food/place_microwave_safe_item.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "ReheatMeal",
+   "file": "composite/microwaving_food/reheat_meal.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "ReturnHeatedFood",
+   "file": "composite/microwaving_food/return_heated_food.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "ColorfulSalsa",
+   "file": "composite/mixing_and_blending/colorful_salsa.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "MakeBananaMilkshake",
+   "file": "composite/mixing_and_blending/make_banana_milkshake.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "SpicyMarinade",
+   "file": "composite/mixing_and_blending/spicy_marinade.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "BlendSalsaMix",
+   "file": "composite/mixing_ingredients/blend_salsa_mix.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "BlendVegetableSauce",
+   "file": "composite/mixing_ingredients/blend_vegetable_sauce.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "CheeseMixing",
+   "file": "composite/mixing_ingredients/cheese_mixing.py",
+   "needs_history": true,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "MakeCheesecakeFilling",
+   "file": "composite/mixing_ingredients/make_cheesecake_filling.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "MakeChocolateMilk",
+   "file": "composite/mixing_ingredients/make_chocolate_milk.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PrepareVeggieDip",
+   "file": "composite/mixing_ingredients/prepare_veggie_dip.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "EmptyDishRack",
+   "file": "composite/organizing_dishes_and_containers/empty_dish_rack.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "OrganizeMugsByHandle",
+   "file": "composite/organizing_dishes_and_containers/organize_mugs_by_handle.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "StackBowlsCabinet",
+   "file": "composite/organizing_dishes_and_containers/stack_bowls_cabinet.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "RecycleBottlesBySize",
+   "file": "composite/organizing_recycling/recycle_bottles_by_size.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "RecycleBottlesByType",
+   "file": "composite/organizing_recycling/recycle_bottles_by_type.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "RecycleSodaCans",
+   "file": "composite/organizing_recycling/recycle_soda_cans.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "RecycleStackedYogurt",
+   "file": "composite/organizing_recycling/recycle_stacked_yogurt.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "ArrangeUtensilsByType",
+   "file": "composite/organizing_utensils/arrange_utensils_by_type.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "ClusterUtensilsInDrawer",
+   "file": "composite/organizing_utensils/cluster_utensils_in_drawer.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "OrganizeMetallicUtensils",
+   "file": "composite/organizing_utensils/organize_metalic_utensils.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PackFoodByTemp",
+   "file": "composite/packing_lunches/pack_food_by_temp.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PackFruitContainer",
+   "file": "composite/packing_lunches/pack_fruit_container.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PackIdenticalLunches",
+   "file": "composite/packing_lunches/pack_identical_lunches.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PackSnack",
+   "file": "composite/packing_lunches/pack_snack.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "BalancedMealPrep",
+   "file": "composite/plating_food/balanced_meal_prep.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PlateSteakMeal",
+   "file": "composite/plating_food/plate_steak_meal.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PlateStoreDinner",
+   "file": "composite/plating_food/plate_store_dinner.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "DistributeChicken",
+   "file": "composite/portioning_meals/distribute_chicken.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PortionFruitBowl",
+   "file": "composite/portioning_meals/portion_fruit_bowl.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PortionHotDogs",
+   "file": "composite/portioning_meals/portion_hot_dogs.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PortionInTupperware",
+   "file": "composite/portioning_meals/portion_in_tupperware.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PortionOnSize",
+   "file": "composite/portioning_meals/portion_on_size.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PortionYogurt",
+   "file": "composite/portioning_meals/portion_yogurt.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "ScalePortioning",
+   "file": "composite/portioning_meals/scale_portioning.py",
+   "needs_history": true,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "AddMarshmallow",
+   "file": "composite/preparing_hot_chocolate/add_marshmallow.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "SweetenHotChocolate",
+   "file": "composite/preparing_hot_chocolate/sweeten_hot_chocolate.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "BlendMarinade",
+   "file": "composite/preparing_marinade/blend_marinade.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "GatherMarinadeIngredients",
+   "file": "composite/preparing_marinade/gather_marinade_ingredients.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PlaceMeatInMarinade",
+   "file": "composite/preparing_marinade/place_meat_in_marinade.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "GatherVegetables",
+   "file": "composite/preparing_sandwiches/gather_vegetables.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "HeatKebabSandwich",
+   "file": "composite/preparing_sandwiches/heat_kebab_sandwich.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "HotDogSetup",
+   "file": "composite/preparing_sandwiches/hot_dog_setup.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PrepareSandwichStation",
+   "file": "composite/preparing_sandwiches/prepare_sandwich_station.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PrepareSausageCheese",
+   "file": "composite/preparing_sandwiches/prepare_sausage_cheese.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "ToastHeatableIngredients",
+   "file": "composite/preparing_sandwiches/toast_heatable_ingredients.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "HeatMug",
+   "file": "composite/reheating_food/heat_mug.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "MakeLoadedPotato",
+   "file": "composite/reheating_food/make_loaded_potato.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "ReheatMeatOnStove",
+   "file": "composite/reheating_food/reheat_meat_on_stove.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "SimmeringSauce",
+   "file": "composite/reheating_food/simmering_sauce.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "WaffleReheat",
+   "file": "composite/reheating_food/waffle_reheat.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "WarmCroissant",
+   "file": "composite/reheating_food/warm_croissant.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "BeverageSorting",
+   "file": "composite/restocking_supplies/beverage_sorting.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "FreshProduceOrganization",
+   "file": "composite/restocking_supplies/fresh_produce_organization.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "RefillCondimentStation",
+   "file": "composite/restocking_supplies/refill_condiment_station.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "RestockBowls",
+   "file": "composite/restocking_supplies/restock_bowls.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "RestockCannedFood",
+   "file": "composite/restocking_supplies/restock_canned_food.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "RestockPantry",
+   "file": "composite/restocking_supplies/restock_pantry.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "RestockSinkSupplies",
+   "file": "composite/restocking_supplies/restock_sink_supplies.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "StockingBreakfastFoods",
+   "file": "composite/restocking_supplies/stocking_breakfast_foods.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "RemoveCuttingBoardItems",
+   "file": "composite/sanitizing_cutting_board/remove_cutting_board_items.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "RinseCuttingBoard",
+   "file": "composite/sanitizing_cutting_board/rinse_cutting_board.py",
+   "needs_history": true,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "SanitizePrepCuttingBoard",
+   "file": "composite/sanitizing_cutting_board/sanitize_prep_cutting_board.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "ScrubCuttingBoard",
+   "file": "composite/sanitizing_cutting_board/scrub_cutting_board.py",
+   "needs_history": true,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "ArrangeSinkSanitization",
+   "file": "composite/sanitizing_surface/arrange_sink_sanitization.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "CleanMicrowave",
+   "file": "composite/sanitizing_surface/clean_microwave.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "CountertopCleanup",
+   "file": "composite/sanitizing_surface/countertop_cleanup.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PrepForSanitizing",
+   "file": "composite/sanitizing_surface/prep_for_sanitizing.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "SanitizeSink",
+   "file": "composite/sanitizing_surface/sanitize_sink.py",
+   "needs_history": true,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "WipeTable",
+   "file": "composite/sanitizing_surface/wipe_table.py",
+   "needs_history": true,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "AdjustHeat",
+   "file": "composite/sauteing_vegetables/adjust_heat.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "ButterOnPan",
+   "file": "composite/sauteing_vegetables/butter_on_pan.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "PlaceVegetablesEvenly",
+   "file": "composite/sauteing_vegetables/place_vegetables_evenly.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PreheatPot",
+   "file": "composite/sauteing_vegetables/preheat_pot.py",
+   "needs_history": true,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "ShakePan",
+   "file": "composite/sauteing_vegetables/shake_pan.py",
+   "needs_history": true,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "StirVegetables",
+   "file": "composite/sauteing_vegetables/stir_vegetables.py",
+   "needs_history": true,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "TiltPan",
+   "file": "composite/sauteing_vegetables/tilt_pan.py",
+   "needs_history": true,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "LemonSeasoningFish",
+   "file": "composite/seasoning_food/lemon_seasoning_fish.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "SeasoningSteak",
+   "file": "composite/seasoning_food/seasoning_steak.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "SetUpSpiceStation",
+   "file": "composite/seasoning_food/setup_spice_station.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "DeliverStraw",
+   "file": "composite/serving_beverages/deliver_straw.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "MatchCupAndDrink",
+   "file": "composite/serving_beverages/match_cup_and_drink.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PrepareCocktailStation",
+   "file": "composite/serving_beverages/prepare_cocktail_station.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PrepareDrinkStation",
+   "file": "composite/serving_beverages/prepare_drink_station.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "ServeMealJuice",
+   "file": "composite/serving_beverages/serve_meal_juice.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "SetupSodaBowl",
+   "file": "composite/serving_beverages/setup_soda_bowl.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "AlcoholServingPrep",
+   "file": "composite/serving_food/alcohol_serving_prep.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "DessertUpgrade",
+   "file": "composite/serving_food/dessert_upgrade.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PanTransfer",
+   "file": "composite/serving_food/pan_transfer.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PlaceFoodInBowls",
+   "file": "composite/serving_food/place_food_in_bowls.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PrepareSoupServing",
+   "file": "composite/serving_food/prepare_soup_serving.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "ServeSteak",
+   "file": "composite/serving_food/serve_steak.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "AlignSilverware",
+   "file": "composite/setting_the_table/align_silverware.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "ArrangeBreadBasket",
+   "file": "composite/setting_the_table/arrange_bread_basket.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "ArrangeBreadBowl",
+   "file": "composite/setting_the_table/arrange_bread_bowl.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "ArrangeDrinkware",
+   "file": "composite/setting_the_table/arrange_drinkware.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "BeverageOrganization",
+   "file": "composite/setting_the_table/beverage_organization.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "DateNight",
+   "file": "composite/setting_the_table/date_night.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "SeasoningSpiceSetup",
+   "file": "composite/setting_the_table/seasoning_spice_setup.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "SetBowlsForSoup",
+   "file": "composite/setting_the_table/set_bowls_for_soup.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "SetupBowls",
+   "file": "composite/setting_the_table/setup_bowls.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "SetupButterPlate",
+   "file": "composite/setting_the_table/setup_butter_plate.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "SetupFruitBowl",
+   "file": "composite/setting_the_table/setup_fruit_bowl.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "SetupWineGlasses",
+   "file": "composite/setting_the_table/setup_wine_glasses.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "SizeSorting",
+   "file": "composite/setting_the_table/size_sorting.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "TurnOffSimmeredSauceHeat",
+   "file": "composite/simmering_sauces/turn_off_simmered_sauce_heat.py",
+   "needs_history": true,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "CleanBoard",
+   "file": "composite/slicing_meat/clean_board.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "RetrieveMeat",
+   "file": "composite/slicing_meat/retrieve_meat.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "SetUpCuttingStation",
+   "file": "composite/slicing_meat/set_up_cutting_station.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "AddToSoupPot",
+   "file": "composite/slow_cooking/add_to_soup_pot.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "BeginSlowCooking",
+   "file": "composite/slow_cooking/begin_slow_cooking.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "StopSlowCooking",
+   "file": "composite/slow_cooking/stop_slow_cooking.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "BreadAndCheese",
+   "file": "composite/snack_preparation/bread_and_cheese.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "CerealAndBowl",
+   "file": "composite/snack_preparation/cereal_and_bowl.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "MakeFruitBowl",
+   "file": "composite/snack_preparation/make_fruit_bowl.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "VeggieDipPrep",
+   "file": "composite/snack_preparation/veggie_dip_prep.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "YogurtDelightPrep",
+   "file": "composite/snack_preparation/yogurt_delight_prep.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "SeparateRawIngredients",
+   "file": "composite/sorting_ingredients/separate_raw_ingredients.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "SortBreakfastIngredients",
+   "file": "composite/sorting_ingredients/sort_breakfast_ingredients.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "MultistepSteaming",
+   "file": "composite/steaming_food/multistep_steaming.py",
+   "needs_history": true,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "SteamFish",
+   "file": "composite/steaming_food/steam_fish.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "SteamInMicrowave",
+   "file": "composite/steaming_food/steam_in_microwave.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "PrepareVeggiesForSteaming",
+   "file": "composite/steaming_vegetables/prepare_veggies_for_steaming.py",
+   "needs_history": true,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "RemoveSteamedVegetables",
+   "file": "composite/steaming_vegetables/remove_steamed_vegetables.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "SteamVeggiesWithWater",
+   "file": "composite/steaming_vegetables/steam_veggies_with_water.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "FreezeCookedFood",
+   "file": "composite/storing_leftovers/freeze_cooked_food.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "PrepareStoringLeftovers",
+   "file": "composite/storing_leftovers/prepare_storing_leftovers.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "StoreDumplings",
+   "file": "composite/storing_leftovers/store_dumplings.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "StoreLeftoversByType",
+   "file": "composite/storing_leftovers/store_leftovers_by_type.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "StoreLeftoversInBowl",
+   "file": "composite/storing_leftovers/store_leftovers_in_bowl.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "DrawerUtensilSort",
+   "file": "composite/tidying_cabinets_and_drawers/drawer_utensil_sort.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "OrganizeCleaningSupplies",
+   "file": "composite/tidying_cabinets_and_drawers/organize_cleaning_supplies.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PlaceBreakfastItemsAway",
+   "file": "composite/tidying_cabinets_and_drawers/place_breakfast_items_away.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "SnackSorting",
+   "file": "composite/tidying_cabinets_and_drawers/snack_sorting.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "UtensilShuffle",
+   "file": "composite/tidying_cabinets_and_drawers/utensil_shuffle.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "GetToastedBread",
+   "file": "composite/toasting_bread/get_toasted_bread.py",
+   "needs_history": true,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PJSandwichPrep",
+   "file": "composite/toasting_bread/pj_sandwich_prep.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "ServeWarmCroissant",
+   "file": "composite/toasting_bread/serve_warm_croissant.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "ToastBagel",
+   "file": "composite/toasting_bread/toast_bagel.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "ToastBaguette",
+   "file": "composite/toasting_bread/toast_baguette.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "ToastOnCorrectRack",
+   "file": "composite/toasting_bread/toast_on_correct_rack.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "ToastOneSlotPair",
+   "file": "composite/toasting_bread/toast_one_slot_pair.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "AdjustWaterTemperature",
+   "file": "composite/washing_dishes/change_water_temp.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "ClearSink",
+   "file": "composite/washing_dishes/clear_sink.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "CollectWashingSupplies",
+   "file": "composite/washing_dishes/collect_washing_supplies.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "DivideBasins",
+   "file": "composite/washing_dishes/divide_basins.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "DryDishes",
+   "file": "composite/washing_dishes/dry_dishes.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "DryDrinkware",
+   "file": "composite/washing_dishes/dry_drinkware.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "DumpLeftovers",
+   "file": "composite/washing_dishes/dump_leftovers.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PlaceDishesBySink",
+   "file": "composite/washing_dishes/place_dishes_by_sink.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PlaceOnDishRack",
+   "file": "composite/washing_dishes/place_on_dish_rack.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PreRinseStation",
+   "file": "composite/washing_dishes/pre_rinse_station.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PreSoakPan",
+   "file": "composite/washing_dishes/pre_soak_pan.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "ReturnWashingSupplies",
+   "file": "composite/washing_dishes/return_washing_supplies.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "RinseBowls",
+   "file": "composite/washing_dishes/rinse_bowls.py",
+   "needs_history": true,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "RinseFragileItem",
+   "file": "composite/washing_dishes/rinse_fragile_item.py",
+   "needs_history": true,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "ScrubBowl",
+   "file": "composite/washing_dishes/scrub_bowl.py",
+   "needs_history": true,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "SoakSponge",
+   "file": "composite/washing_dishes/soak_sponge.py",
+   "needs_history": true,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "SortingCleanup",
+   "file": "composite/washing_dishes/sorting_cleanup.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "StackBowlsInSink",
+   "file": "composite/washing_dishes/stack_bowls.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "TransportCookware",
+   "file": "composite/washing_dishes/transport_cookware.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "AfterwashSorting",
+   "file": "composite/washing_fruits_and_vegetables/afterwash_sorting.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "AirDryFruit",
+   "file": "composite/washing_fruits_and_vegetables/airdry_fruit.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "ClearClutter",
+   "file": "composite/washing_fruits_and_vegetables/clear_clutter.py",
+   "needs_history": true,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "ClearSinkSpace",
+   "file": "composite/washing_fruits_and_vegetables/clear_sink_space.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "DrainVeggies",
+   "file": "composite/washing_fruits_and_vegetables/drain_veggies.py",
+   "needs_history": true,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "GatherProduceWashing",
+   "file": "composite/washing_fruits_and_vegetables/gather_produce_washing.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PrepareVegetableRoasting",
+   "file": "composite/washing_fruits_and_vegetables/prepare_vegetable_roasting.py",
+   "needs_history": true,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PrewashFoodAssembly",
+   "file": "composite/washing_fruits_and_vegetables/prewash_food_assembly.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  },
+  {
+   "task": "PrewashFoodSorting",
+   "file": "composite/washing_fruits_and_vegetables/prewash_food_sorting.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "WashFruitColander",
+   "file": "composite/washing_fruits_and_vegetables/wash_fruit_colander.py",
+   "needs_history": false,
+   "needs_gripper_away": false
+  },
+  {
+   "task": "WashInSaucepan",
+   "file": "composite/washing_fruits_and_vegetables/wash_in_saucepan.py",
+   "needs_history": false,
+   "needs_gripper_away": true
+  }
+ ]
+}
