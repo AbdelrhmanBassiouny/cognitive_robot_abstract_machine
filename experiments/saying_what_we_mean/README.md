@@ -45,7 +45,7 @@ See [`design.md`](design.md). It was written before any counted run. In short:
 - **Part one, judging end states.** 80 tasks. No goal, a Python check, or EQL read back; each without questions and with up to three. The main question is whether EQL beats a Python check that gets the same questions and the same read-back. If not, asking is the finding and EQL has lost.
 - **Part two, planning.** 60 tasks. Steps written by a model, with and without a checking program, against goals in EQL or in the usual planning language (PDDL) with a planner.
 - **Part three, code contracts**, is a sketch.
-- **Cost** of parts one and two: about 250 million tokens read, 41 million written, about 21 hours. A half-size part one costs about a third.
+- **Cost** of parts one and two: about 250 million tokens read, 41 million written, about 21 hours. A half-size part one alone costs about 90 million read and 14 million written.
 
 ## Step 3: is there room?
 
@@ -74,7 +74,7 @@ Two end states are left out here, on which the check contradicts its own instruc
 | **best possible**: Python check, told the hidden check |   4% (0% to 11%) |   3% (0% to 10%) |   5% (0% to 15%) | 100% (100% to 100%) | 90% |
 
 - **With the full instruction there is no clear room**: 5 % error against 4 % for the best possible. What is left is mostly numbers nobody was told, such as how far "next to" is. An experiment on the published instructions alone would show nothing.
-- **With only the title there is some room**, 14 % for the simplest method against 4 %, but it comes from three of the ten tasks. "Clear sink area" is a real misunderstanding: the model wanted the food out of the sink too.
+- **With only the title there is some room**, 14 % for the simplest method against 4 %, but most of it comes from two of the ten tasks. "Clear sink area" is a real misunderstanding: the model wanted the food out of the sink too.
 
 ### Made harder: the person wants something the order does not say
 
