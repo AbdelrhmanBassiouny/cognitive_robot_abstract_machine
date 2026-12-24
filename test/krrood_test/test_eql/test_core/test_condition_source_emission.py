@@ -51,6 +51,19 @@ def test_emitted_condition_reads_as_the_authored_condition():
     )
 
 
+def test_calculation_is_emitted_with_the_parentheses_it_needs():
+    """A calculation is emitted as the Python calculation it was authored as."""
+    door = variable(Door, domain=[])
+    condition = (1 - (door.width - 2) * 3) / 4 > door.width + 1
+    context = ConditionEmissionContext(variable_names_by_id={door._id_: "door"})
+
+    source = ast_unparse_expression(
+        ConditionSourceEmitter.emit_source(subject=condition, context=context)
+    )
+
+    assert source == "(1 - (door.width - 2) * 3) / 4 > door.width + 1"
+
+
 def test_emitting_a_variable_without_a_source_name_raises():
     """A variable the context gives no name has no emitted form."""
     door = variable(Door, domain=[])

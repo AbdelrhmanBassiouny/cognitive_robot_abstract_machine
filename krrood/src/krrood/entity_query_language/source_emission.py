@@ -14,6 +14,8 @@ from typing_extensions import Any, Callable, TypeVar
 
 from krrood.code_generation.ast_helpers import (
     ast_attribute_access,
+    ast_calculation,
+    ast_calculation_operator_class,
     ast_call,
     ast_compare,
     ast_comparison_operator_class,
@@ -35,6 +37,7 @@ from krrood.entity_query_language.factories import (
     or_,
     refinement,
 )
+from krrood.entity_query_language.operators.arithmetic import ArithmeticOperation
 from krrood.entity_query_language.operators.comparator import Comparator
 from krrood.entity_query_language.operators.core_logical_operators import (
     AND,
@@ -159,6 +162,22 @@ class ComparisonSourceEmitter(ConditionSourceEmitter[Comparator]):
             self.emit_source(subject=subject.left, context=self.context),
             ast_comparison_operator_class(subject.operation),
             self.emit_source(subject=subject.right, context=self.context),
+        )
+
+
+@dataclass(kw_only=True)
+class CalculationSourceEmitter(ConditionSourceEmitter[ArithmeticOperation]):
+    """
+    Emits a calculation as a Python calculation with its emitted operands.
+    """
+
+    def emit(self, *, subject: ArithmeticOperation) -> ast.expr:
+        return ast_calculation(
+            left=self.emit_source(subject=subject.left, context=self.context),
+            operator_class=ast_calculation_operator_class(
+                operation=subject.math_operator.function
+            ),
+            right=self.emit_source(subject=subject.right, context=self.context),
         )
 
 
