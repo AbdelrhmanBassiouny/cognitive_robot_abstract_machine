@@ -125,6 +125,15 @@ class RunRecording:
         index = int(np.searchsorted(self.seconds, second, side="right")) - 1
         return max(0, min(index, len(self.seconds) - 1))
 
+    def find_measurement(self, *, name: str) -> RecordedMeasurement:
+        """
+        :param name: The name of a measured value.
+        :return: The first time it was measured.
+        """
+        return next(
+            item for item in self.measurements if item.measurement_name == name
+        )
+
     # %% saving
 
     def save(self, *, path: Path) -> None:

@@ -177,7 +177,7 @@ class SceneLook:
     The width of a picture in pixels.
     """
 
-    height: int = 336
+    height: int = 384
     """
     The height of a picture in pixels.
     """
@@ -251,7 +251,7 @@ class SceneLook:
         scene.texture("sky").rgb1 = [0.875, 0.89, 0.902]
         scene.texture("sky").rgb2 = [0.875, 0.89, 0.902]
         scene.geom("floor").rgba = [0.86, 0.88, 0.90, 1]
-        scene.geom("floor").size = [1.7, 1.7, 0.1]
+        scene.geom("floor").size = [1.45, 1.45, 0.1]
         scene.visual.map.shadowclip = 2.0
 
     @staticmethod
