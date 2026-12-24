@@ -29,7 +29,7 @@ from krrood.entity_query_language.predicate import Symbol
 from krrood.symbol_graph.symbol_graph import (
     SymbolGraph,
 )
-from krrood.entity_query_language.utils import make_set
+from krrood.entity_query_language.utils import make_list, make_set
 from krrood.patterns.caching import memoize
 from krrood.patterns.dataclass_field_descriptor import DataclassFieldDescriptor
 from krrood.utils import recursive_subclasses
@@ -332,46 +332,47 @@ class PropertyDescriptor(Symbol, DataclassFieldDescriptor):
         ):
             value._bind_owner(owner=owner)
 
-    def _ensure_monitored_type(
-        self, *, value: Iterable[Symbol] | Symbol, obj: Any | None = None
-    ) -> MonitoredContainer[Symbol] | Symbol:
-        """
-        Ensure that the value is a monitored container type or is not iterable.
-
-        :param value: The value to ensure its type.
-        :param obj: The owner instance.
-        :return: The value with a monitored container-type if it is iterable, otherwise the value itself.
-        """
-        if self.is_iterable and not isinstance(value, MonitoredContainer):
-            try:
-                monitored_type = monitored_type_map[type(value)]
-            except KeyError:
-                raise UnMonitoredContainerTypeForDescriptor(
-                    clazz=self.domain,
-                    field_name=self.wrapped_field.name,
-                    container_type=type(value),
-                )
-            monitored_value = monitored_type(descriptor=self)
-            for v in make_set(value):
-                monitored_value._add_item(item=v, inferred=False)
-            value = monitored_value
-        return value
-
     def write(self, *, instance: Symbol, value: Any) -> None:
-        attr = getattr(instance, self.private_attr_name, None)
-        if self.is_iterable and not isinstance(attr, MonitoredContainer):
-            attr = self._ensure_monitored_type(value=value, obj=instance)
-            self._bind_owner_if_container_type(value=attr, owner=instance)
-            setattr(instance, self.private_attr_name, attr)
-        if isinstance(attr, MonitoredContainer):
-            attr._clear()
-            for v in make_set(value):
-                attr._add_item(item=v, inferred=False)
-        else:
+        if not self.is_iterable:
             setattr(instance, self.private_attr_name, value)
             self.add_relation_to_the_graph_and_apply_implications(
                 domain_value=instance, range_value=value
             )
+            return
+        # the value may be the very container that is cleared below
+        items = make_list(value)
+        container = getattr(instance, self.private_attr_name, None)
+        if not isinstance(container, MonitoredContainer):
+            container = self._create_monitored_container(container_type=type(value))
+            setattr(instance, self.private_attr_name, container)
+        container._bind_owner(owner=instance)
+        container._clear()
+        for item in items:
+            container._add_item(item=item, add_relation_to_the_graph=False)
+        # an item may imply a later one, which is only added if it is not there yet
+        for item in items:
+            self.add_relation_to_the_graph_and_apply_implications(
+                domain_value=instance, range_value=item
+            )
+
+    def _create_monitored_container(
+        self, *, container_type: type[Iterable[Symbol]]
+    ) -> MonitoredContainer[Symbol]:
+        """
+        :param container_type: The type of a container, monitored or not.
+        :return: A new monitored container of that kind, without items or an owner.
+        :raises UnMonitoredContainerTypeForDescriptor: If no monitored container stands
+            for the type.
+        """
+        if issubclass(container_type, MonitoredContainer):
+            return container_type(descriptor=self)
+        if container_type not in monitored_type_map:
+            raise UnMonitoredContainerTypeForDescriptor(
+                clazz=self.domain,
+                field_name=self.wrapped_field.name,
+                container_type=container_type,
+            )
+        return monitored_type_map[container_type](descriptor=self)
 
     def update_value(
         self,
