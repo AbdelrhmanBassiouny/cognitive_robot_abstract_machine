@@ -31,7 +31,7 @@ The page of facts (`../long_run/prompts/last_period.md`) was written by the auth
 | cause | what the page said | what is true in the last period of workshops 1 to 4 |
 |---|---|---|
 | slippery cup | there is no small lift | all 76 such cups have a small lift, half of them with a load of 0.4 or less, none above 1.4 |
-| wobbling stand | in the small lift the opening changes far below 0 and the load is near 0 | in all 34 cases the opening changed by less than 1.5 downwards; half have a load of 3 or more |
+| wobbling stand | in the small lift the opening changes far below 0 and the load is near 0 | in all 34 cases the opening changed by at most 1.5 downwards; half have a load of 3 or more |
 
 Both signs fit the period *before*, failures 100 to 199: there slippery cups have no small lift, and most wobbling ones that have one lose the cup in it. The page
 kept them although the last period differs. (The judge's 40 slippery cups are those of workshops 3 and 4.)
