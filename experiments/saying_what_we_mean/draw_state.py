@@ -13,7 +13,7 @@ import mujoco
 import numpy
 from PIL import Image
 
-from kitchen import Kitchen
+from kitchen import reopen
 from situation import TaskStates
 
 # %% drawing
@@ -35,7 +35,7 @@ def draw(
     :param away: How far the camera stands from the middle of the things, in metres.
     :return: The kitchen seen from above and beside the robot.
     """
-    kitchen = Kitchen(task=states.task, seed=states.seed)
+    kitchen = reopen(states=states)
     [end_state] = [state for state in states.end_states if state.name == name]
     simulation = kitchen.environment.sim
     simulation.data.qpos[:] = end_state.simulator_positions

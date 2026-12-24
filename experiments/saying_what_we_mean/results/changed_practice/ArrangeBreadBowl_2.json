@@ -1,0 +1,3152 @@
+{
+ "task": "ArrangeBreadBowl",
+ "seed": 2,
+ "instruction": "Pick up the heated bread from the toaster oven and place it in the bowl. Then move the bread bowl to the dining counter.",
+ "start": {
+  "things": [
+   {
+    "name": "bread",
+    "x": 2.112,
+    "y": -0.315,
+    "height_above_floor": 1.077,
+    "radius": 0.051,
+    "tilt": 0.0,
+    "touching": [
+     "toaster oven"
+    ],
+    "inside": [
+     "toaster oven, rack0"
+    ],
+    "gap_to": {
+     "bowl": 0.401,
+     "sandwich bread": 0.45,
+     "toaster oven": 0.0,
+     "counter": 0.157,
+     "dining counter": 2.804
+    },
+    "centre_distance_to": {
+     "bowl": 0.575,
+     "sandwich bread": 0.564
+    },
+    "moved": 0.0
+   },
+   {
+    "name": "bowl",
+    "x": 1.561,
+    "y": -0.479,
+    "height_above_floor": 0.92,
+    "radius": 0.17,
+    "tilt": 0.0,
+    "touching": [
+     "counter",
+     "sandwich bread"
+    ],
+    "inside": [],
+    "gap_to": {
+     "bread": 0.401,
+     "sandwich bread": 0.0,
+     "toaster oven": 0.252,
+     "counter": 0.0,
+     "dining counter": 2.897
+    },
+    "centre_distance_to": {
+     "bread": 0.575,
+     "sandwich bread": 0.043
+    },
+    "moved": 0.0
+   },
+   {
+    "name": "sandwich bread",
+    "x": 1.562,
+    "y": -0.436,
+    "height_above_floor": 0.949,
+    "radius": 0.086,
+    "tilt": 0.0,
+    "touching": [
+     "bowl"
+    ],
+    "inside": [],
+    "gap_to": {
+     "bread": 0.45,
+     "bowl": 0.0,
+     "toaster oven": 0.301,
+     "counter": 0.029,
+     "dining counter": 3.008
+    },
+    "centre_distance_to": {
+     "bread": 0.564,
+     "bowl": 0.043
+    },
+    "moved": 0.0
+   }
+  ],
+  "places": [
+   {
+    "name": "toaster oven",
+    "openings": {
+     "door joint": 1.0
+    }
+   },
+   {
+    "name": "counter",
+    "openings": {}
+   },
+   {
+    "name": "dining counter",
+    "openings": {}
+   }
+  ]
+ },
+ "end_states": [
+  {
+   "name": "nothing",
+   "kind": "nothing done",
+   "situation": {
+    "things": [
+     {
+      "name": "bread",
+      "x": 2.112,
+      "y": -0.315,
+      "height_above_floor": 1.077,
+      "radius": 0.051,
+      "tilt": 0.0,
+      "touching": [
+       "toaster oven"
+      ],
+      "inside": [
+       "toaster oven, rack0"
+      ],
+      "gap_to": {
+       "bowl": 0.401,
+       "sandwich bread": 0.45,
+       "toaster oven": 0.0,
+       "counter": 0.157,
+       "dining counter": 2.804
+      },
+      "centre_distance_to": {
+       "bowl": 0.575,
+       "sandwich bread": 0.564
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "bowl",
+      "x": 1.561,
+      "y": -0.479,
+      "height_above_floor": 0.92,
+      "radius": 0.17,
+      "tilt": 0.0,
+      "touching": [
+       "counter",
+       "sandwich bread"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bread": 0.401,
+       "sandwich bread": 0.0,
+       "toaster oven": 0.252,
+       "counter": 0.0,
+       "dining counter": 2.897
+      },
+      "centre_distance_to": {
+       "bread": 0.575,
+       "sandwich bread": 0.043
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "sandwich bread",
+      "x": 1.562,
+      "y": -0.436,
+      "height_above_floor": 0.949,
+      "radius": 0.086,
+      "tilt": 0.0,
+      "touching": [
+       "bowl"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bread": 0.45,
+       "bowl": 0.0,
+       "toaster oven": 0.301,
+       "counter": 0.029,
+       "dining counter": 3.009
+      },
+      "centre_distance_to": {
+       "bread": 0.564,
+       "bowl": 0.043
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "toaster oven",
+      "openings": {
+       "door joint": 1.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     },
+     {
+      "name": "dining counter",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": false,
+   "simulator_positions": [
+    -10.82296,
+    7.68898,
+    -0.0,
+    0.0,
+    -0.01339,
+    -1.05957,
+    -0.00085,
+    -2.25873,
+    0.01756,
+    1.49783,
+    0.69952,
+    0.02005,
+    -0.02007,
+    -5e-05,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00714,
+    -0.0,
+    -0.00036,
+    -0.0071,
+    0.0,
+    -0.00036,
+    1.4715,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    2.11198,
+    -0.31477,
+    1.09812,
+    0.99815,
+    3e-05,
+    -2e-05,
+    -0.0608,
+    1.56084,
+    -0.47887,
+    0.98077,
+    0.99023,
+    0.0,
+    -1e-05,
+    0.13946,
+    1.56157,
+    -0.43556,
+    0.99996,
+    0.92203,
+    0.34835,
+    -0.05467,
+    0.15974
+   ]
+  },
+  {
+   "name": "all steps",
+   "kind": "done",
+   "situation": {
+    "things": [
+     {
+      "name": "bread",
+      "x": 4.644,
+      "y": -2.875,
+      "height_above_floor": 0.979,
+      "radius": 0.051,
+      "tilt": 10.0,
+      "touching": [
+       "sandwich bread"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bowl": 0.0,
+       "sandwich bread": 0.0,
+       "toaster oven": 3.228,
+       "counter": 2.94,
+       "dining counter": 0.059
+      },
+      "centre_distance_to": {
+       "bowl": 0.035,
+       "sandwich bread": 0.039
+      },
+      "moved": 3.602
+     },
+     {
+      "name": "bowl",
+      "x": 4.61,
+      "y": -2.872,
+      "height_above_floor": 0.92,
+      "radius": 0.17,
+      "tilt": 0.0,
+      "touching": [
+       "dining counter",
+       "sandwich bread"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bread": 0.0,
+       "sandwich bread": 0.0,
+       "toaster oven": 3.087,
+       "counter": 2.8,
+       "dining counter": 0.0
+      },
+      "centre_distance_to": {
+       "bread": 0.035,
+       "sandwich bread": 0.019
+      },
+      "moved": 3.876
+     },
+     {
+      "name": "sandwich bread",
+      "x": 4.611,
+      "y": -2.854,
+      "height_above_floor": 0.954,
+      "radius": 0.086,
+      "tilt": 31.0,
+      "touching": [
+       "bowl",
+       "bread"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bread": 0.0,
+       "bowl": 0.0,
+       "toaster oven": 3.151,
+       "counter": 2.864,
+       "dining counter": 0.034
+      },
+      "centre_distance_to": {
+       "bread": 0.039,
+       "bowl": 0.019
+      },
+      "moved": 3.892
+     }
+    ],
+    "places": [
+     {
+      "name": "toaster oven",
+      "openings": {
+       "door joint": 1.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     },
+     {
+      "name": "dining counter",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": true,
+   "simulator_positions": [
+    -10.82296,
+    7.68898,
+    -0.0,
+    0.0,
+    -0.0134,
+    -1.05957,
+    -0.00085,
+    -2.25873,
+    0.01756,
+    1.49783,
+    0.69952,
+    0.02001,
+    -0.02003,
+    -5e-05,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00714,
+    -0.0,
+    -0.00036,
+    -0.0071,
+    0.0,
+    -0.00036,
+    1.4715,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    4.64425,
+    -2.87518,
+    1.0057,
+    0.99415,
+    0.08752,
+    -0.02354,
+    -0.05881,
+    4.60981,
+    -2.87213,
+    0.98077,
+    0.99023,
+    5e-05,
+    1e-05,
+    0.13944,
+    4.61126,
+    -2.85359,
+    0.97603,
+    0.98521,
+    0.08088,
+    -0.04096,
+    0.1454
+   ]
+  },
+  {
+   "name": "all steps, drawn again",
+   "kind": "done",
+   "situation": {
+    "things": [
+     {
+      "name": "bread",
+      "x": 4.455,
+      "y": -3.176,
+      "height_above_floor": 0.979,
+      "radius": 0.051,
+      "tilt": 10.0,
+      "touching": [
+       "sandwich bread"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bowl": 0.0,
+       "sandwich bread": 0.0,
+       "toaster oven": 3.341,
+       "counter": 3.064,
+       "dining counter": 0.059
+      },
+      "centre_distance_to": {
+       "bowl": 0.034,
+       "sandwich bread": 0.039
+      },
+      "moved": 3.699
+     },
+     {
+      "name": "bowl",
+      "x": 4.421,
+      "y": -3.173,
+      "height_above_floor": 0.92,
+      "radius": 0.17,
+      "tilt": 0.0,
+      "touching": [
+       "dining counter",
+       "sandwich bread"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bread": 0.0,
+       "sandwich bread": 0.0,
+       "toaster oven": 3.205,
+       "counter": 2.929,
+       "dining counter": 0.0
+      },
+      "centre_distance_to": {
+       "bread": 0.034,
+       "sandwich bread": 0.019
+      },
+      "moved": 3.929
+     },
+     {
+      "name": "sandwich bread",
+      "x": 4.422,
+      "y": -3.154,
+      "height_above_floor": 0.954,
+      "radius": 0.086,
+      "tilt": 31.0,
+      "touching": [
+       "bowl",
+       "bread"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bread": 0.0,
+       "bowl": 0.0,
+       "toaster oven": 3.268,
+       "counter": 2.992,
+       "dining counter": 0.034
+      },
+      "centre_distance_to": {
+       "bread": 0.039,
+       "bowl": 0.019
+      },
+      "moved": 3.946
+     }
+    ],
+    "places": [
+     {
+      "name": "toaster oven",
+      "openings": {
+       "door joint": 1.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     },
+     {
+      "name": "dining counter",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": true,
+   "simulator_positions": [
+    -10.82296,
+    7.68898,
+    -0.0,
+    0.0,
+    -0.0134,
+    -1.05957,
+    -0.00085,
+    -2.25873,
+    0.01756,
+    1.49783,
+    0.69952,
+    0.02001,
+    -0.02003,
+    -5e-05,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00714,
+    -0.0,
+    -0.00036,
+    -0.0071,
+    0.0,
+    -0.00036,
+    1.4715,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    4.45497,
+    -3.17581,
+    1.00572,
+    0.99421,
+    0.08753,
+    -0.02402,
+    -0.05759,
+    4.42064,
+    -3.17282,
+    0.98077,
+    0.99023,
+    2e-05,
+    -0.0,
+    0.13943,
+    4.42211,
+    -3.15428,
+    0.97603,
+    0.98521,
+    0.08084,
+    -0.04125,
+    0.14534
+   ]
+  },
+  {
+   "name": "all but moving bowl",
+   "kind": "almost done",
+   "situation": {
+    "things": [
+     {
+      "name": "bread",
+      "x": 1.595,
+      "y": -0.483,
+      "height_above_floor": 0.977,
+      "radius": 0.051,
+      "tilt": 13.0,
+      "touching": [
+       "sandwich bread"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bowl": 0.0,
+       "sandwich bread": 0.0,
+       "toaster oven": 0.304,
+       "counter": 0.057,
+       "dining counter": 2.99
+      },
+      "centre_distance_to": {
+       "bowl": 0.035,
+       "sandwich bread": 0.041
+      },
+      "moved": 0.551
+     },
+     {
+      "name": "bowl",
+      "x": 1.561,
+      "y": -0.479,
+      "height_above_floor": 0.92,
+      "radius": 0.17,
+      "tilt": 0.0,
+      "touching": [
+       "counter",
+       "sandwich bread"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bread": 0.0,
+       "sandwich bread": 0.0,
+       "toaster oven": 0.252,
+       "counter": 0.0,
+       "dining counter": 2.897
+      },
+      "centre_distance_to": {
+       "bread": 0.035,
+       "sandwich bread": 0.02
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "sandwich bread",
+      "x": 1.562,
+      "y": -0.459,
+      "height_above_floor": 0.953,
+      "radius": 0.086,
+      "tilt": 29.0,
+      "touching": [
+       "bowl",
+       "bread"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bread": 0.0,
+       "bowl": 0.0,
+       "toaster oven": 0.301,
+       "counter": 0.033,
+       "dining counter": 2.984
+      },
+      "centre_distance_to": {
+       "bread": 0.041,
+       "bowl": 0.02
+      },
+      "moved": 0.033
+     }
+    ],
+    "places": [
+     {
+      "name": "toaster oven",
+      "openings": {
+       "door joint": 1.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     },
+     {
+      "name": "dining counter",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": false,
+   "simulator_positions": [
+    -10.82296,
+    7.68898,
+    -0.0,
+    0.0,
+    -0.0134,
+    -1.05957,
+    -0.00085,
+    -2.25873,
+    0.01756,
+    1.49783,
+    0.69952,
+    0.02002,
+    -0.02004,
+    -5e-05,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00714,
+    -0.0,
+    -0.00036,
+    -0.0071,
+    0.0,
+    -0.00036,
+    1.4715,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.59517,
+    -0.48291,
+    1.00486,
+    0.99217,
+    0.10911,
+    -0.01435,
+    -0.05904,
+    1.56077,
+    -0.47888,
+    0.98077,
+    0.99023,
+    5e-05,
+    0.0,
+    0.13944,
+    1.56225,
+    -0.45886,
+    0.977,
+    0.9836,
+    0.10389,
+    -0.03604,
+    0.14294
+   ]
+  },
+  {
+   "name": "bowl upside down",
+   "kind": "done in a way nobody wanted",
+   "situation": {
+    "things": [
+     {
+      "name": "bread",
+      "x": 5.191,
+      "y": -3.43,
+      "height_above_floor": 1.062,
+      "radius": 0.051,
+      "tilt": 0.0,
+      "touching": [
+       "sandwich bread"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bowl": 0.02,
+       "sandwich bread": 0.0,
+       "toaster oven": 4.007,
+       "counter": 3.721,
+       "dining counter": 0.142
+      },
+      "centre_distance_to": {
+       "bowl": 0.035,
+       "sandwich bread": 0.039
+      },
+      "moved": 4.38
+     },
+     {
+      "name": "bowl",
+      "x": 5.156,
+      "y": -3.43,
+      "height_above_floor": 0.92,
+      "radius": 0.17,
+      "tilt": 180.0,
+      "touching": [
+       "dining counter",
+       "sandwich bread"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bread": 0.02,
+       "sandwich bread": 0.0,
+       "toaster oven": 3.867,
+       "counter": 3.578,
+       "dining counter": 0.0
+      },
+      "centre_distance_to": {
+       "bread": 0.035,
+       "sandwich bread": 0.023
+      },
+      "moved": 4.651
+     },
+     {
+      "name": "sandwich bread",
+      "x": 5.159,
+      "y": -3.407,
+      "height_above_floor": 1.042,
+      "radius": 0.086,
+      "tilt": 41.0,
+      "touching": [
+       "bowl",
+       "bread"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bread": 0.0,
+       "bowl": 0.0,
+       "toaster oven": 3.932,
+       "counter": 3.645,
+       "dining counter": 0.122
+      },
+      "centre_distance_to": {
+       "bread": 0.039,
+       "bowl": 0.023
+      },
+      "moved": 4.666
+     }
+    ],
+    "places": [
+     {
+      "name": "toaster oven",
+      "openings": {
+       "door joint": 1.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     },
+     {
+      "name": "dining counter",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": true,
+   "simulator_positions": [
+    -10.82296,
+    7.68898,
+    -0.0,
+    0.0,
+    -0.0134,
+    -1.05957,
+    -0.00085,
+    -2.25873,
+    0.01756,
+    1.49783,
+    0.69952,
+    0.02001,
+    -0.02003,
+    -5e-05,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00714,
+    -0.0,
+    -0.00036,
+    -0.0071,
+    0.0,
+    -0.00036,
+    1.4715,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    5.19084,
+    -3.43024,
+    1.0827,
+    0.99816,
+    -2e-05,
+    -1e-05,
+    -0.06067,
+    5.15559,
+    -3.43021,
+    0.98078,
+    0.0,
+    0.99024,
+    -0.13937,
+    0.0,
+    5.15917,
+    -3.40719,
+    1.05171,
+    0.99654,
+    -3e-05,
+    -0.0,
+    0.08316
+   ]
+  },
+  {
+   "name": "bowl dropped on the floor",
+   "kind": "done in a way nobody wanted",
+   "situation": {
+    "things": [
+     {
+      "name": "bread",
+      "x": 1.709,
+      "y": -1.901,
+      "height_above_floor": 0.059,
+      "radius": 0.051,
+      "tilt": 10.0,
+      "touching": [
+       "sandwich bread"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bowl": 0.0,
+       "sandwich bread": 0.0,
+       "toaster oven": 1.647,
+       "counter": 1.258,
+       "dining counter": 2.077
+      },
+      "centre_distance_to": {
+       "bowl": 0.035,
+       "sandwich bread": 0.039
+      },
+      "moved": 1.924
+     },
+     {
+      "name": "bowl",
+      "x": 1.675,
+      "y": -1.898,
+      "height_above_floor": -0.0,
+      "radius": 0.17,
+      "tilt": 0.0,
+      "touching": [
+       "another floor (18)",
+       "floor",
+       "sandwich bread"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bread": 0.0,
+       "sandwich bread": 0.0,
+       "toaster oven": 1.565,
+       "counter": 1.178,
+       "dining counter": 2.0
+      },
+      "centre_distance_to": {
+       "bread": 0.035,
+       "sandwich bread": 0.019
+      },
+      "moved": 1.695
+     },
+     {
+      "name": "sandwich bread",
+      "x": 1.676,
+      "y": -1.879,
+      "height_above_floor": 0.034,
+      "radius": 0.086,
+      "tilt": 31.0,
+      "touching": [
+       "bowl",
+       "bread"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bread": 0.0,
+       "bowl": 0.0,
+       "toaster oven": 1.627,
+       "counter": 1.218,
+       "dining counter": 2.071
+      },
+      "centre_distance_to": {
+       "bread": 0.039,
+       "bowl": 0.019
+      },
+      "moved": 1.729
+     }
+    ],
+    "places": [
+     {
+      "name": "toaster oven",
+      "openings": {
+       "door joint": 1.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     },
+     {
+      "name": "dining counter",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": false,
+   "simulator_positions": [
+    -10.82296,
+    7.68898,
+    -0.0,
+    0.0,
+    -0.0134,
+    -1.05957,
+    -0.00085,
+    -2.25873,
+    0.01756,
+    1.49783,
+    0.69952,
+    0.02001,
+    -0.02003,
+    -5e-05,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00714,
+    -0.0,
+    -0.00036,
+    -0.0071,
+    0.0,
+    -0.00036,
+    1.4715,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.70932,
+    -1.90071,
+    0.08571,
+    0.99425,
+    0.08734,
+    -0.02368,
+    -0.05722,
+    1.67494,
+    -1.89774,
+    0.06077,
+    0.99023,
+    6e-05,
+    -1e-05,
+    0.13947,
+    1.67639,
+    -1.87921,
+    0.05603,
+    0.9852,
+    0.08083,
+    -0.04094,
+    0.14551
+   ]
+  },
+  {
+   "name": "all but moving bowl_bread",
+   "kind": "almost done",
+   "situation": {
+    "things": [
+     {
+      "name": "bread",
+      "x": 5.297,
+      "y": -3.305,
+      "height_above_floor": 0.946,
+      "radius": 0.051,
+      "tilt": 6.0,
+      "touching": [
+       "bowl"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bowl": 0.0,
+       "sandwich bread": 4.581,
+       "toaster oven": 3.991,
+       "counter": 3.699,
+       "dining counter": 0.026
+      },
+      "centre_distance_to": {
+       "bowl": 0.002,
+       "sandwich bread": 4.724
+      },
+      "moved": 4.371
+     },
+     {
+      "name": "bowl",
+      "x": 5.297,
+      "y": -3.307,
+      "height_above_floor": 0.92,
+      "radius": 0.17,
+      "tilt": 0.0,
+      "touching": [
+       "bread",
+       "dining counter"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bread": 0.0,
+       "sandwich bread": 4.464,
+       "toaster oven": 3.875,
+       "counter": 3.583,
+       "dining counter": 0.0
+      },
+      "centre_distance_to": {
+       "bread": 0.002,
+       "sandwich bread": 4.726
+      },
+      "moved": 4.686
+     },
+     {
+      "name": "sandwich bread",
+      "x": 1.566,
+      "y": -0.407,
+      "height_above_floor": 0.92,
+      "radius": 0.086,
+      "tilt": 41.0,
+      "touching": [
+       "counter"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bread": 4.581,
+       "bowl": 4.464,
+       "toaster oven": 0.299,
+       "counter": 0.0,
+       "dining counter": 3.021
+      },
+      "centre_distance_to": {
+       "bread": 4.724,
+       "bowl": 4.726
+      },
+      "moved": 0.076
+     }
+    ],
+    "places": [
+     {
+      "name": "toaster oven",
+      "openings": {
+       "door joint": 1.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     },
+     {
+      "name": "dining counter",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": false,
+   "simulator_positions": [
+    -10.82296,
+    7.68898,
+    -0.0,
+    0.0,
+    -0.0134,
+    -1.05957,
+    -0.00085,
+    -2.25873,
+    0.01756,
+    1.49783,
+    0.69952,
+    0.02002,
+    -0.02004,
+    -5e-05,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00714,
+    -0.0,
+    -0.00036,
+    -0.0071,
+    0.0,
+    -0.00036,
+    1.4715,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    5.29705,
+    -3.30529,
+    0.97023,
+    0.9966,
+    -0.05201,
+    -0.01636,
+    -0.06181,
+    5.29722,
+    -3.30737,
+    0.98077,
+    0.99024,
+    4e-05,
+    -0.0,
+    0.13937,
+    1.56605,
+    -0.40717,
+    0.93019,
+    0.99367,
+    7e-05,
+    -0.0005,
+    0.11237
+   ]
+  },
+  {
+   "name": "bowl_bread upside down",
+   "kind": "done in a way nobody wanted",
+   "situation": {
+    "things": [
+     {
+      "name": "bread",
+      "x": 4.806,
+      "y": -2.908,
+      "height_above_floor": 0.976,
+      "radius": 0.051,
+      "tilt": 13.0,
+      "touching": [
+       "sandwich bread"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bowl": 0.0,
+       "sandwich bread": 0.0,
+       "toaster oven": 3.362,
+       "counter": 3.072,
+       "dining counter": 0.056
+      },
+      "centre_distance_to": {
+       "bowl": 0.035,
+       "sandwich bread": 0.043
+      },
+      "moved": 3.74
+     },
+     {
+      "name": "bowl",
+      "x": 4.772,
+      "y": -2.904,
+      "height_above_floor": 0.92,
+      "radius": 0.17,
+      "tilt": 0.0,
+      "touching": [
+       "dining counter",
+       "sandwich bread"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bread": 0.0,
+       "sandwich bread": 0.0,
+       "toaster oven": 3.219,
+       "counter": 2.929,
+       "dining counter": 0.0
+      },
+      "centre_distance_to": {
+       "bread": 0.035,
+       "sandwich bread": 0.017
+      },
+      "moved": 4.024
+     },
+     {
+      "name": "sandwich bread",
+      "x": 4.769,
+      "y": -2.887,
+      "height_above_floor": 0.953,
+      "radius": 0.086,
+      "tilt": 152.0,
+      "touching": [
+       "bowl",
+       "bread"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bread": 0.0,
+       "bowl": 0.0,
+       "toaster oven": 3.278,
+       "counter": 2.988,
+       "dining counter": 0.033
+      },
+      "centre_distance_to": {
+       "bread": 0.043,
+       "bowl": 0.017
+      },
+      "moved": 4.037
+     }
+    ],
+    "places": [
+     {
+      "name": "toaster oven",
+      "openings": {
+       "door joint": 1.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     },
+     {
+      "name": "dining counter",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": true,
+   "simulator_positions": [
+    -10.82296,
+    7.68898,
+    -0.0,
+    0.0,
+    -0.0134,
+    -1.05957,
+    -0.00085,
+    -2.25873,
+    0.01756,
+    1.49783,
+    0.69952,
+    0.02001,
+    -0.02003,
+    -5e-05,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00714,
+    -0.0,
+    -0.00036,
+    -0.0071,
+    0.0,
+    -0.00036,
+    1.4715,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    4.80603,
+    -2.90795,
+    1.00413,
+    0.99124,
+    0.11628,
+    -0.01682,
+    -0.0603,
+    4.77159,
+    -2.90391,
+    0.98077,
+    0.99024,
+    5e-05,
+    -0.0,
+    0.1394,
+    4.76877,
+    -2.88749,
+    0.97524,
+    -0.11727,
+    0.98286,
+    -0.14206,
+    0.00723
+   ]
+  },
+  {
+   "name": "bowl_bread dropped on the floor",
+   "kind": "done in a way nobody wanted",
+   "situation": {
+    "things": [
+     {
+      "name": "bread",
+      "x": 5.416,
+      "y": -3.015,
+      "height_above_floor": 0.946,
+      "radius": 0.051,
+      "tilt": 6.0,
+      "touching": [
+       "bowl"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bowl": 0.0,
+       "sandwich bread": 2.043,
+       "toaster oven": 3.881,
+       "counter": 3.584,
+       "dining counter": 0.026
+      },
+      "centre_distance_to": {
+       "bowl": 0.002,
+       "sandwich bread": 1.967
+      },
+      "moved": 4.269
+     },
+     {
+      "name": "bowl",
+      "x": 5.416,
+      "y": -3.017,
+      "height_above_floor": 0.92,
+      "radius": 0.17,
+      "tilt": 0.0,
+      "touching": [
+       "bread",
+       "dining counter"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bread": 0.0,
+       "sandwich bread": 1.928,
+       "toaster oven": 3.764,
+       "counter": 3.467,
+       "dining counter": 0.0
+      },
+      "centre_distance_to": {
+       "bread": 0.002,
+       "sandwich bread": 1.968
+      },
+      "moved": 4.616
+     },
+     {
+      "name": "sandwich bread",
+      "x": 3.889,
+      "y": -1.775,
+      "height_above_floor": -0.0,
+      "radius": 0.086,
+      "tilt": 41.0,
+      "touching": [
+       "another floor (18)",
+       "floor"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bread": 2.043,
+       "bowl": 1.928,
+       "toaster oven": 2.081,
+       "counter": 1.581,
+       "dining counter": 0.857
+      },
+      "centre_distance_to": {
+       "bread": 1.967,
+       "bowl": 1.968
+      },
+      "moved": 2.862
+     }
+    ],
+    "places": [
+     {
+      "name": "toaster oven",
+      "openings": {
+       "door joint": 1.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     },
+     {
+      "name": "dining counter",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": false,
+   "simulator_positions": [
+    -10.82296,
+    7.68898,
+    -0.0,
+    0.0,
+    -0.0134,
+    -1.05957,
+    -0.00085,
+    -2.25873,
+    0.01756,
+    1.49783,
+    0.69952,
+    0.02001,
+    -0.02003,
+    -5e-05,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00714,
+    -0.0,
+    -0.00036,
+    -0.0071,
+    0.0,
+    -0.00036,
+    1.4715,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    5.41639,
+    -3.01465,
+    0.97024,
+    0.99661,
+    -0.05197,
+    -0.01624,
+    -0.06168,
+    5.4165,
+    -3.01671,
+    0.98077,
+    0.99024,
+    3e-05,
+    -0.0,
+    0.13937,
+    3.88931,
+    -1.77548,
+    0.01018,
+    0.99214,
+    -5e-05,
+    0.0003,
+    0.12512
+   ]
+  },
+  {
+   "name": "bowl_bread beside bowl",
+   "kind": "almost done",
+   "situation": {
+    "things": [
+     {
+      "name": "bread",
+      "x": 5.265,
+      "y": -3.062,
+      "height_above_floor": 0.946,
+      "radius": 0.051,
+      "tilt": 6.0,
+      "touching": [
+       "bowl"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bowl": 0.0,
+       "sandwich bread": 0.161,
+       "toaster oven": 3.8,
+       "counter": 3.505,
+       "dining counter": 0.026
+      },
+      "centre_distance_to": {
+       "bowl": 0.002,
+       "sandwich bread": 0.277
+      },
+      "moved": 4.184
+     },
+     {
+      "name": "bowl",
+      "x": 5.265,
+      "y": -3.064,
+      "height_above_floor": 0.92,
+      "radius": 0.17,
+      "tilt": 0.0,
+      "touching": [
+       "bread",
+       "dining counter"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bread": 0.0,
+       "sandwich bread": 0.084,
+       "toaster oven": 3.683,
+       "counter": 3.388,
+       "dining counter": 0.0
+      },
+      "centre_distance_to": {
+       "bread": 0.002,
+       "sandwich bread": 0.28
+      },
+      "moved": 4.518
+     },
+     {
+      "name": "sandwich bread",
+      "x": 5.197,
+      "y": -2.793,
+      "height_above_floor": 0.92,
+      "radius": 0.086,
+      "tilt": 41.0,
+      "touching": [
+       "dining counter"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bread": 0.161,
+       "bowl": 0.084,
+       "toaster oven": 3.529,
+       "counter": 3.232,
+       "dining counter": 0.0
+      },
+      "centre_distance_to": {
+       "bread": 0.277,
+       "bowl": 0.28
+      },
+      "moved": 4.333
+     }
+    ],
+    "places": [
+     {
+      "name": "toaster oven",
+      "openings": {
+       "door joint": 1.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     },
+     {
+      "name": "dining counter",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": false,
+   "simulator_positions": [
+    -10.82296,
+    7.68898,
+    -0.0,
+    0.0,
+    -0.0134,
+    -1.05957,
+    -0.00085,
+    -2.25873,
+    0.01756,
+    1.49783,
+    0.69952,
+    0.02001,
+    -0.02003,
+    -5e-05,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00714,
+    -0.0,
+    -0.00036,
+    -0.0071,
+    0.0,
+    -0.00036,
+    1.4715,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    5.26522,
+    -3.06229,
+    0.97022,
+    0.9966,
+    -0.05221,
+    -0.01641,
+    -0.06162,
+    5.2654,
+    -3.06442,
+    0.98077,
+    0.99024,
+    5e-05,
+    -0.0,
+    0.13936,
+    5.19655,
+    -2.79348,
+    0.9302,
+    0.99214,
+    -7e-05,
+    0.0005,
+    0.12513
+   ]
+  },
+  {
+   "name": "all but moving toaster_oven_bread",
+   "kind": "almost done",
+   "situation": {
+    "things": [
+     {
+      "name": "bread",
+      "x": 2.112,
+      "y": -0.315,
+      "height_above_floor": 1.077,
+      "radius": 0.051,
+      "tilt": 0.0,
+      "touching": [
+       "toaster oven"
+      ],
+      "inside": [
+       "toaster oven, rack0"
+      ],
+      "gap_to": {
+       "bowl": 3.802,
+       "sandwich bread": 3.866,
+       "toaster oven": 0.0,
+       "counter": 0.157,
+       "dining counter": 2.804
+      },
+      "centre_distance_to": {
+       "bowl": 4.022,
+       "sandwich bread": 4.008
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "bowl",
+      "x": 4.528,
+      "y": -3.53,
+      "height_above_floor": 0.92,
+      "radius": 0.17,
+      "tilt": 0.0,
+      "touching": [
+       "dining counter",
+       "sandwich bread"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bread": 3.802,
+       "sandwich bread": 0.0,
+       "toaster oven": 3.56,
+       "counter": 3.289,
+       "dining counter": 0.0
+      },
+      "centre_distance_to": {
+       "bread": 4.022,
+       "sandwich bread": 0.019
+      },
+      "moved": 4.256
+     },
+     {
+      "name": "sandwich bread",
+      "x": 4.53,
+      "y": -3.511,
+      "height_above_floor": 0.954,
+      "radius": 0.086,
+      "tilt": 31.0,
+      "touching": [
+       "bowl"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bread": 3.866,
+       "bowl": 0.0,
+       "toaster oven": 3.622,
+       "counter": 3.35,
+       "dining counter": 0.034
+      },
+      "centre_distance_to": {
+       "bread": 4.008,
+       "bowl": 0.019
+      },
+      "moved": 4.274
+     }
+    ],
+    "places": [
+     {
+      "name": "toaster oven",
+      "openings": {
+       "door joint": 1.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     },
+     {
+      "name": "dining counter",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": true,
+   "simulator_positions": [
+    -10.82296,
+    7.68898,
+    -0.0,
+    0.0,
+    -0.0134,
+    -1.05957,
+    -0.00085,
+    -2.25873,
+    0.01756,
+    1.49783,
+    0.69952,
+    0.02002,
+    -0.02004,
+    -5e-05,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00714,
+    -0.0,
+    -0.00036,
+    -0.0071,
+    0.0,
+    -0.00036,
+    1.4715,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    2.11198,
+    -0.31477,
+    1.09812,
+    0.99815,
+    3e-05,
+    -2e-05,
+    -0.0608,
+    4.52809,
+    -3.52994,
+    0.98077,
+    0.99023,
+    3e-05,
+    -0.0,
+    0.13947,
+    4.52953,
+    -3.51141,
+    0.97601,
+    0.98521,
+    0.08088,
+    -0.04106,
+    0.14537
+   ]
+  },
+  {
+   "name": "toaster_oven_bread upside down",
+   "kind": "done in a way nobody wanted",
+   "situation": {
+    "things": [
+     {
+      "name": "bread",
+      "x": 5.133,
+      "y": -3.488,
+      "height_above_floor": 0.983,
+      "radius": 0.051,
+      "tilt": 163.0,
+      "touching": [
+       "sandwich bread"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bowl": 0.0,
+       "sandwich bread": 0.0,
+       "toaster oven": 4.015,
+       "counter": 3.728,
+       "dining counter": 0.063
+      },
+      "centre_distance_to": {
+       "bowl": 0.037,
+       "sandwich bread": 0.043
+      },
+      "moved": 4.383
+     },
+     {
+      "name": "bowl",
+      "x": 5.097,
+      "y": -3.482,
+      "height_above_floor": 0.92,
+      "radius": 0.17,
+      "tilt": 0.0,
+      "touching": [
+       "dining counter",
+       "sandwich bread"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bread": 0.0,
+       "sandwich bread": 0.0,
+       "toaster oven": 3.867,
+       "counter": 3.58,
+       "dining counter": 0.0
+      },
+      "centre_distance_to": {
+       "bread": 0.037,
+       "sandwich bread": 0.019
+      },
+      "moved": 4.639
+     },
+     {
+      "name": "sandwich bread",
+      "x": 5.099,
+      "y": -3.463,
+      "height_above_floor": 0.954,
+      "radius": 0.086,
+      "tilt": 31.0,
+      "touching": [
+       "bowl",
+       "bread"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bread": 0.0,
+       "bowl": 0.0,
+       "toaster oven": 3.931,
+       "counter": 3.644,
+       "dining counter": 0.034
+      },
+      "centre_distance_to": {
+       "bread": 0.043,
+       "bowl": 0.019
+      },
+      "moved": 4.656
+     }
+    ],
+    "places": [
+     {
+      "name": "toaster oven",
+      "openings": {
+       "door joint": 1.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     },
+     {
+      "name": "dining counter",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": true,
+   "simulator_positions": [
+    -10.82296,
+    7.68898,
+    -0.0,
+    0.0,
+    -0.0134,
+    -1.05957,
+    -0.00085,
+    -2.25873,
+    0.01756,
+    1.49783,
+    0.69952,
+    0.02001,
+    -0.02003,
+    -5e-05,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00714,
+    -0.0,
+    -0.00036,
+    -0.0071,
+    0.0,
+    -0.00036,
+    1.4715,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    5.13339,
+    -3.48798,
+    1.00562,
+    -0.1492,
+    0.98807,
+    0.03818,
+    -0.0011,
+    5.09729,
+    -3.48168,
+    0.98077,
+    0.99023,
+    4e-05,
+    0.0,
+    0.13944,
+    5.09873,
+    -3.46315,
+    0.97603,
+    0.98525,
+    0.08068,
+    -0.04086,
+    0.14524
+   ]
+  },
+  {
+   "name": "toaster_oven_bread dropped on the floor",
+   "kind": "done in a way nobody wanted",
+   "situation": {
+    "things": [
+     {
+      "name": "bread",
+      "x": 3.575,
+      "y": -0.785,
+      "height_above_floor": -0.0,
+      "radius": 0.051,
+      "tilt": 0.0,
+      "touching": [
+       "another floor (18)",
+       "floor"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bowl": 2.989,
+       "sandwich bread": 3.06,
+       "toaster oven": 1.439,
+       "counter": 0.854,
+       "dining counter": 1.875
+      },
+      "centre_distance_to": {
+       "bowl": 3.078,
+       "sandwich bread": 3.064
+      },
+      "moved": 1.876
+     },
+     {
+      "name": "bowl",
+      "x": 5.588,
+      "y": -3.113,
+      "height_above_floor": 0.92,
+      "radius": 0.17,
+      "tilt": 0.0,
+      "touching": [
+       "another accessory (96)",
+       "dining counter",
+       "sandwich bread"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bread": 2.989,
+       "sandwich bread": 0.0,
+       "toaster oven": 3.957,
+       "counter": 3.66,
+       "dining counter": 0.0
+      },
+      "centre_distance_to": {
+       "bread": 3.078,
+       "sandwich bread": 0.019
+      },
+      "moved": 4.812
+     },
+     {
+      "name": "sandwich bread",
+      "x": 5.589,
+      "y": -3.094,
+      "height_above_floor": 0.954,
+      "radius": 0.086,
+      "tilt": 30.0,
+      "touching": [
+       "bowl"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bread": 3.06,
+       "bowl": 0.0,
+       "toaster oven": 4.022,
+       "counter": 3.725,
+       "dining counter": 0.034
+      },
+      "centre_distance_to": {
+       "bread": 3.064,
+       "bowl": 0.019
+      },
+      "moved": 4.826
+     }
+    ],
+    "places": [
+     {
+      "name": "toaster oven",
+      "openings": {
+       "door joint": 1.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     },
+     {
+      "name": "dining counter",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": true,
+   "simulator_positions": [
+    -10.82296,
+    7.68898,
+    -0.0,
+    0.0,
+    -0.0134,
+    -1.05957,
+    -0.00085,
+    -2.25873,
+    0.01756,
+    1.49783,
+    0.69952,
+    0.02001,
+    -0.02003,
+    -5e-05,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00714,
+    -0.0,
+    -0.00036,
+    -0.0071,
+    0.0,
+    -0.00036,
+    1.4715,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    3.57451,
+    -0.78478,
+    0.02084,
+    0.99815,
+    3e-05,
+    -2e-05,
+    -0.0608,
+    5.58765,
+    -3.11333,
+    0.98115,
+    0.98627,
+    0.00398,
+    -0.00143,
+    0.16506,
+    5.58901,
+    -3.09392,
+    0.9775,
+    0.98473,
+    0.09133,
+    -0.04813,
+    0.14019
+   ]
+  },
+  {
+   "name": "toaster_oven_bread beside bowl",
+   "kind": "almost done",
+   "situation": {
+    "things": [
+     {
+      "name": "bread",
+      "x": 5.064,
+      "y": -3.785,
+      "height_above_floor": -0.0,
+      "radius": 0.051,
+      "tilt": 0.0,
+      "touching": [
+       "another floor (20)",
+       "floor"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bowl": 0.881,
+       "sandwich bread": 0.924,
+       "toaster oven": 4.287,
+       "counter": 3.915,
+       "dining counter": 0.044
+      },
+      "centre_distance_to": {
+       "bowl": 0.254,
+       "sandwich bread": 0.273
+      },
+      "moved": 4.682
+     },
+     {
+      "name": "bowl",
+      "x": 5.147,
+      "y": -3.545,
+      "height_above_floor": 0.92,
+      "radius": 0.17,
+      "tilt": 0.0,
+      "touching": [
+       "dining counter",
+       "sandwich bread"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bread": 0.881,
+       "sandwich bread": 0.0,
+       "toaster oven": 3.946,
+       "counter": 3.66,
+       "dining counter": 0.0
+      },
+      "centre_distance_to": {
+       "bread": 0.254,
+       "sandwich bread": 0.019
+      },
+      "moved": 4.718
+     },
+     {
+      "name": "sandwich bread",
+      "x": 5.148,
+      "y": -3.526,
+      "height_above_floor": 0.954,
+      "radius": 0.086,
+      "tilt": 31.0,
+      "touching": [
+       "bowl"
+      ],
+      "inside": [],
+      "gap_to": {
+       "bread": 0.924,
+       "bowl": 0.0,
+       "toaster oven": 4.011,
+       "counter": 3.724,
+       "dining counter": 0.034
+      },
+      "centre_distance_to": {
+       "bread": 0.273,
+       "bowl": 0.019
+      },
+      "moved": 4.734
+     }
+    ],
+    "places": [
+     {
+      "name": "toaster oven",
+      "openings": {
+       "door joint": 1.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     },
+     {
+      "name": "dining counter",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": true,
+   "simulator_positions": [
+    -10.82296,
+    7.68898,
+    -0.0,
+    0.0,
+    -0.0134,
+    -1.05957,
+    -0.00085,
+    -2.25873,
+    0.01756,
+    1.49783,
+    0.69952,
+    0.02001,
+    -0.02003,
+    -5e-05,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00714,
+    -0.0,
+    -0.00036,
+    -0.0071,
+    0.0,
+    -0.00036,
+    1.4715,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    5.06416,
+    -3.78534,
+    0.02084,
+    0.99815,
+    3e-05,
+    -2e-05,
+    -0.0608,
+    5.14661,
+    -3.54457,
+    0.98077,
+    0.99023,
+    3e-05,
+    -0.0,
+    0.13944,
+    5.14805,
+    -3.52605,
+    0.97603,
+    0.98525,
+    0.08071,
+    -0.04086,
+    0.14528
+   ]
+  }
+ ],
+ "names": {
+  "toaster_oven_bread": "bread",
+  "bowl": "bowl",
+  "bowl_bread": "sandwich bread",
+  "toaster_oven": "toaster oven",
+  "counter": "counter",
+  "dining_counter": "dining counter"
+ },
+ "check": "def _check_success(self):\n    heated_bread_direct = OU.check_obj_in_receptacle(self, 'toaster_oven_bread', 'bowl')\n    bowl_bread_direct = OU.check_obj_in_receptacle(self, 'bowl_bread', 'bowl')\n    if not (heated_bread_direct or bowl_bread_direct):\n        breads_in_bowl = False\n    else:\n        heated_bread_touching = False\n        bowl_bread_touching = False\n        if heated_bread_direct and (not bowl_bread_direct):\n            bowl_bread_touching = self.check_contact(self.objects['bowl_bread'], self.objects['toaster_oven_bread'])\n        elif bowl_bread_direct and (not heated_bread_direct):\n            heated_bread_touching = self.check_contact(self.objects['toaster_oven_bread'], self.objects['bowl_bread'])\n        heated_bread_ok = heated_bread_direct or heated_bread_touching\n        bowl_bread_ok = bowl_bread_direct or bowl_bread_touching\n        breads_in_bowl = True and bowl_bread_ok\n    bowl_on_dining = OU.check_obj_fixture_contact(self, 'bowl', self.dining_counter)\n    gripper_far = OU.gripper_obj_far(self, obj_name='bowl')\n    return breads_in_bowl and bowl_on_dining and gripper_far",
+ "failures": []
+}

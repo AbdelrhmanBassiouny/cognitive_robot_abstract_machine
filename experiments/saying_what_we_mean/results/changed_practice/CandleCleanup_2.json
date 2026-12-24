@@ -1,0 +1,3402 @@
+{
+ "task": "CandleCleanup",
+ "seed": 2,
+ "instruction": "Pick the jar and candle from the dining table and place them in the open cabinet. Close the cabinet after placing the objects.",
+ "start": {
+  "things": [
+   {
+    "name": "jar",
+    "x": 4.961,
+    "y": -2.827,
+    "height_above_floor": 0.92,
+    "radius": 0.104,
+    "tilt": 0.0,
+    "touching": [
+     "dining table"
+    ],
+    "inside": [],
+    "gap_to": {
+     "candle": 0.092,
+     "olive oil bottle": 0.444,
+     "vinegar": 4.053,
+     "cab": 3.266,
+     "dining table": 0.0
+    },
+    "centre_distance_to": {
+     "candle": 0.248,
+     "olive oil bottle": 0.592,
+     "vinegar": 4.185
+    },
+    "moved": 0.0
+   },
+   {
+    "name": "candle",
+    "x": 4.753,
+    "y": -2.962,
+    "height_above_floor": 0.92,
+    "radius": 0.055,
+    "tilt": 0.0,
+    "touching": [
+     "dining table"
+    ],
+    "inside": [],
+    "gap_to": {
+     "jar": 0.092,
+     "olive oil bottle": 0.252,
+     "vinegar": 4.038,
+     "cab": 3.276,
+     "dining table": 0.0
+    },
+    "centre_distance_to": {
+     "jar": 0.248,
+     "olive oil bottle": 0.346,
+     "vinegar": 4.122
+    },
+    "moved": 0.0
+   },
+   {
+    "name": "olive oil bottle",
+    "x": 4.438,
+    "y": -3.104,
+    "height_above_floor": 0.92,
+    "radius": 0.038,
+    "tilt": 0.0,
+    "touching": [
+     "dining table"
+    ],
+    "inside": [],
+    "gap_to": {
+     "jar": 0.444,
+     "candle": 0.252,
+     "vinegar": 3.926,
+     "cab": 3.207,
+     "dining table": 0.0
+    },
+    "centre_distance_to": {
+     "jar": 0.592,
+     "candle": 0.346,
+     "vinegar": 4.006
+    },
+    "moved": 0.0
+   },
+   {
+    "name": "vinegar",
+    "x": 1.784,
+    "y": -0.103,
+    "height_above_floor": 1.42,
+    "radius": 0.041,
+    "tilt": 0.0,
+    "touching": [
+     "cab"
+    ],
+    "inside": [
+     "cab, level0"
+    ],
+    "gap_to": {
+     "jar": 4.053,
+     "candle": 4.038,
+     "olive oil bottle": 3.926,
+     "cab": 0.0,
+     "dining table": 3.208
+    },
+    "centre_distance_to": {
+     "jar": 4.185,
+     "candle": 4.122,
+     "olive oil bottle": 4.006
+    },
+    "moved": 0.0
+   }
+  ],
+  "places": [
+   {
+    "name": "cab",
+    "openings": {
+     "leftdoorhinge": 0.992,
+     "rightdoorhinge": 0.975
+    }
+   },
+   {
+    "name": "dining table",
+    "openings": {}
+   }
+  ]
+ },
+ "end_states": [
+  {
+   "name": "nothing",
+   "kind": "nothing done",
+   "situation": {
+    "things": [
+     {
+      "name": "jar",
+      "x": 4.961,
+      "y": -2.827,
+      "height_above_floor": 0.92,
+      "radius": 0.104,
+      "tilt": 0.0,
+      "touching": [
+       "dining table"
+      ],
+      "inside": [],
+      "gap_to": {
+       "candle": 0.092,
+       "olive oil bottle": 0.444,
+       "vinegar": 4.053,
+       "cab": 3.266,
+       "dining table": 0.0
+      },
+      "centre_distance_to": {
+       "candle": 0.248,
+       "olive oil bottle": 0.592,
+       "vinegar": 4.185
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "candle",
+      "x": 4.753,
+      "y": -2.962,
+      "height_above_floor": 0.92,
+      "radius": 0.055,
+      "tilt": 0.0,
+      "touching": [
+       "dining table"
+      ],
+      "inside": [],
+      "gap_to": {
+       "jar": 0.092,
+       "olive oil bottle": 0.252,
+       "vinegar": 4.038,
+       "cab": 3.276,
+       "dining table": 0.0
+      },
+      "centre_distance_to": {
+       "jar": 0.248,
+       "olive oil bottle": 0.346,
+       "vinegar": 4.122
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "olive oil bottle",
+      "x": 4.438,
+      "y": -3.104,
+      "height_above_floor": 0.92,
+      "radius": 0.038,
+      "tilt": 0.0,
+      "touching": [
+       "dining table"
+      ],
+      "inside": [],
+      "gap_to": {
+       "jar": 0.444,
+       "candle": 0.252,
+       "vinegar": 3.926,
+       "cab": 3.207,
+       "dining table": 0.0
+      },
+      "centre_distance_to": {
+       "jar": 0.592,
+       "candle": 0.346,
+       "vinegar": 4.006
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "vinegar",
+      "x": 1.784,
+      "y": -0.103,
+      "height_above_floor": 1.42,
+      "radius": 0.041,
+      "tilt": 0.0,
+      "touching": [
+       "cab"
+      ],
+      "inside": [
+       "cab, level0"
+      ],
+      "gap_to": {
+       "jar": 4.053,
+       "candle": 4.038,
+       "olive oil bottle": 3.926,
+       "cab": 0.0,
+       "dining table": 3.208
+      },
+      "centre_distance_to": {
+       "jar": 4.185,
+       "candle": 4.122,
+       "olive oil bottle": 4.006
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "cab",
+      "openings": {
+       "leftdoorhinge": 0.992,
+       "rightdoorhinge": 0.975
+      }
+     },
+     {
+      "name": "dining table",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": false,
+   "simulator_positions": [
+    12.4789,
+    -5.20872,
+    0.0,
+    0.0,
+    -0.01432,
+    -1.04041,
+    0.00611,
+    -2.26253,
+    0.03335,
+    1.52963,
+    0.65422,
+    0.02004,
+    -0.02008,
+    -5e-05,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -1.55806,
+    1.53,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00714,
+    -0.0,
+    -0.00036,
+    -0.0071,
+    0.0,
+    -0.00036,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    4.96113,
+    -2.8269,
+    0.99746,
+    0.06084,
+    -0.00271,
+    -0.00156,
+    0.99814,
+    4.7534,
+    -2.96191,
+    0.99576,
+    -0.18499,
+    -0.0008,
+    -5e-05,
+    0.98274,
+    4.43774,
+    -3.10374,
+    1.01896,
+    0.23762,
+    -4e-05,
+    0.00019,
+    0.97136,
+    1.78407,
+    -0.10304,
+    1.50527,
+    0.93466,
+    -1e-05,
+    0.0,
+    0.35554
+   ]
+  },
+  {
+   "name": "all steps",
+   "kind": "done",
+   "situation": {
+    "things": [
+     {
+      "name": "jar",
+      "x": 1.979,
+      "y": -0.102,
+      "height_above_floor": 2.013,
+      "radius": 0.104,
+      "tilt": 0.0,
+      "touching": [],
+      "inside": [
+       "cab, level1",
+       "cab, level2"
+      ],
+      "gap_to": {
+       "candle": 0.108,
+       "olive oil bottle": 3.838,
+       "vinegar": 0.43,
+       "cab": 0.0,
+       "dining table": 3.198
+      },
+      "centre_distance_to": {
+       "candle": 0.228,
+       "olive oil bottle": 3.88,
+       "vinegar": 0.195
+      },
+      "moved": 4.185
+     },
+     {
+      "name": "candle",
+      "x": 1.886,
+      "y": -0.309,
+      "height_above_floor": 2.013,
+      "radius": 0.055,
+      "tilt": 0.0,
+      "touching": [],
+      "inside": [
+       "cab, level1",
+       "cab, level2"
+      ],
+      "gap_to": {
+       "jar": 0.108,
+       "olive oil bottle": 3.789,
+       "vinegar": 0.445,
+       "cab": 0.0,
+       "dining table": 3.129
+      },
+      "centre_distance_to": {
+       "jar": 0.228,
+       "olive oil bottle": 3.784,
+       "vinegar": 0.23
+      },
+      "moved": 4.056
+     },
+     {
+      "name": "olive oil bottle",
+      "x": 4.438,
+      "y": -3.104,
+      "height_above_floor": 0.92,
+      "radius": 0.038,
+      "tilt": 0.0,
+      "touching": [
+       "dining table"
+      ],
+      "inside": [],
+      "gap_to": {
+       "jar": 3.838,
+       "candle": 3.789,
+       "vinegar": 3.926,
+       "cab": 3.207,
+       "dining table": 0.0
+      },
+      "centre_distance_to": {
+       "jar": 3.88,
+       "candle": 3.784,
+       "vinegar": 4.006
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "vinegar",
+      "x": 1.784,
+      "y": -0.103,
+      "height_above_floor": 1.42,
+      "radius": 0.041,
+      "tilt": 0.0,
+      "touching": [
+       "cab"
+      ],
+      "inside": [
+       "cab, level0"
+      ],
+      "gap_to": {
+       "jar": 0.43,
+       "candle": 0.445,
+       "olive oil bottle": 3.926,
+       "cab": 0.0,
+       "dining table": 3.208
+      },
+      "centre_distance_to": {
+       "jar": 0.195,
+       "candle": 0.23,
+       "olive oil bottle": 4.006
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "cab",
+      "openings": {
+       "leftdoorhinge": 0.0,
+       "rightdoorhinge": 0.0
+      }
+     },
+     {
+      "name": "dining table",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": true,
+   "simulator_positions": [
+    12.4789,
+    -5.20872,
+    0.0,
+    0.0,
+    -0.01432,
+    -1.04041,
+    0.00611,
+    -2.26253,
+    0.03335,
+    1.52963,
+    0.65422,
+    0.02001,
+    -0.02004,
+    -5e-05,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00714,
+    -0.0,
+    -0.00036,
+    -0.0071,
+    0.0,
+    -0.00036,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.9795,
+    -0.10169,
+    2.09079,
+    0.06085,
+    -0.00276,
+    -0.00161,
+    0.99814,
+    1.88594,
+    -0.30937,
+    2.08906,
+    -0.185,
+    -0.0008,
+    -0.0001,
+    0.98274,
+    4.43774,
+    -3.10374,
+    1.01896,
+    0.23762,
+    -5e-05,
+    0.0002,
+    0.97136,
+    1.78407,
+    -0.10304,
+    1.50527,
+    0.93466,
+    -1e-05,
+    0.0,
+    0.35554
+   ]
+  },
+  {
+   "name": "all steps, drawn again",
+   "kind": "done",
+   "situation": {
+    "things": [
+     {
+      "name": "jar",
+      "x": 1.96,
+      "y": -0.148,
+      "height_above_floor": 2.013,
+      "radius": 0.104,
+      "tilt": 0.0,
+      "touching": [],
+      "inside": [
+       "cab, level1",
+       "cab, level2"
+      ],
+      "gap_to": {
+       "candle": 0.442,
+       "olive oil bottle": 3.815,
+       "vinegar": 0.427,
+       "cab": 0.0,
+       "dining table": 3.171
+      },
+      "centre_distance_to": {
+       "candle": 0.128,
+       "olive oil bottle": 3.857,
+       "vinegar": 0.181
+      },
+      "moved": 4.169
+     },
+     {
+      "name": "candle",
+      "x": 1.854,
+      "y": -0.221,
+      "height_above_floor": 1.42,
+      "radius": 0.055,
+      "tilt": 0.0,
+      "touching": [
+       "cab"
+      ],
+      "inside": [
+       "cab, level0"
+      ],
+      "gap_to": {
+       "jar": 0.442,
+       "olive oil bottle": 3.782,
+       "vinegar": 0.048,
+       "cab": 0.0,
+       "dining table": 3.063
+      },
+      "centre_distance_to": {
+       "jar": 0.128,
+       "olive oil bottle": 3.872,
+       "vinegar": 0.137
+      },
+      "moved": 4.021
+     },
+     {
+      "name": "olive oil bottle",
+      "x": 4.438,
+      "y": -3.104,
+      "height_above_floor": 0.92,
+      "radius": 0.038,
+      "tilt": 0.0,
+      "touching": [
+       "dining table"
+      ],
+      "inside": [],
+      "gap_to": {
+       "jar": 3.815,
+       "candle": 3.782,
+       "vinegar": 3.926,
+       "cab": 3.207,
+       "dining table": 0.0
+      },
+      "centre_distance_to": {
+       "jar": 3.857,
+       "candle": 3.872,
+       "vinegar": 4.006
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "vinegar",
+      "x": 1.784,
+      "y": -0.103,
+      "height_above_floor": 1.42,
+      "radius": 0.041,
+      "tilt": 0.0,
+      "touching": [
+       "cab"
+      ],
+      "inside": [
+       "cab, level0"
+      ],
+      "gap_to": {
+       "jar": 0.427,
+       "candle": 0.048,
+       "olive oil bottle": 3.926,
+       "cab": 0.0,
+       "dining table": 3.208
+      },
+      "centre_distance_to": {
+       "jar": 0.181,
+       "candle": 0.137,
+       "olive oil bottle": 4.006
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "cab",
+      "openings": {
+       "leftdoorhinge": 0.0,
+       "rightdoorhinge": 0.0
+      }
+     },
+     {
+      "name": "dining table",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": true,
+   "simulator_positions": [
+    12.4789,
+    -5.20872,
+    0.0,
+    0.0,
+    -0.01432,
+    -1.04041,
+    0.00611,
+    -2.26253,
+    0.03335,
+    1.52963,
+    0.65422,
+    0.02001,
+    -0.02004,
+    -5e-05,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00714,
+    -0.0,
+    -0.00036,
+    -0.0071,
+    0.0,
+    -0.00036,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.9596,
+    -0.14826,
+    2.09079,
+    0.06085,
+    -0.00275,
+    -0.0016,
+    0.99814,
+    1.85393,
+    -0.22062,
+    1.49576,
+    -0.18498,
+    -0.00081,
+    -0.00014,
+    0.98274,
+    4.43774,
+    -3.10375,
+    1.01896,
+    0.23762,
+    -3e-05,
+    0.00018,
+    0.97136,
+    1.78407,
+    -0.10304,
+    1.50527,
+    0.93466,
+    -1e-05,
+    0.0,
+    0.35554
+   ]
+  },
+  {
+   "name": "all but moving obj1",
+   "kind": "almost done",
+   "situation": {
+    "things": [
+     {
+      "name": "jar",
+      "x": 4.961,
+      "y": -2.827,
+      "height_above_floor": 0.92,
+      "radius": 0.104,
+      "tilt": 0.0,
+      "touching": [
+       "dining table"
+      ],
+      "inside": [],
+      "gap_to": {
+       "candle": 3.632,
+       "olive oil bottle": 0.444,
+       "vinegar": 4.053,
+       "cab": 3.266,
+       "dining table": 0.0
+      },
+      "centre_distance_to": {
+       "candle": 3.732,
+       "olive oil bottle": 0.592,
+       "vinegar": 4.185
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "candle",
+      "x": 2.293,
+      "y": -0.218,
+      "height_above_floor": 1.717,
+      "radius": 0.055,
+      "tilt": 0.0,
+      "touching": [],
+      "inside": [
+       "cab, level0",
+       "cab, level1"
+      ],
+      "gap_to": {
+       "jar": 3.632,
+       "olive oil bottle": 3.545,
+       "vinegar": 0.459,
+       "cab": 0.0,
+       "dining table": 2.899
+      },
+      "centre_distance_to": {
+       "jar": 3.732,
+       "olive oil bottle": 3.595,
+       "vinegar": 0.522
+      },
+      "moved": 3.771
+     },
+     {
+      "name": "olive oil bottle",
+      "x": 4.438,
+      "y": -3.104,
+      "height_above_floor": 0.92,
+      "radius": 0.038,
+      "tilt": 0.0,
+      "touching": [
+       "dining table"
+      ],
+      "inside": [],
+      "gap_to": {
+       "jar": 0.444,
+       "candle": 3.545,
+       "vinegar": 3.926,
+       "cab": 3.207,
+       "dining table": 0.0
+      },
+      "centre_distance_to": {
+       "jar": 0.592,
+       "candle": 3.595,
+       "vinegar": 4.006
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "vinegar",
+      "x": 1.784,
+      "y": -0.103,
+      "height_above_floor": 1.42,
+      "radius": 0.041,
+      "tilt": 0.0,
+      "touching": [
+       "cab"
+      ],
+      "inside": [
+       "cab, level0"
+      ],
+      "gap_to": {
+       "jar": 4.053,
+       "candle": 0.459,
+       "olive oil bottle": 3.926,
+       "cab": 0.0,
+       "dining table": 3.208
+      },
+      "centre_distance_to": {
+       "jar": 4.185,
+       "candle": 0.522,
+       "olive oil bottle": 4.006
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "cab",
+      "openings": {
+       "leftdoorhinge": 0.0,
+       "rightdoorhinge": 0.0
+      }
+     },
+     {
+      "name": "dining table",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": true,
+   "simulator_positions": [
+    12.4789,
+    -5.20872,
+    0.0,
+    0.0,
+    -0.01432,
+    -1.04041,
+    0.00611,
+    -2.26253,
+    0.03335,
+    1.52963,
+    0.65422,
+    0.02001,
+    -0.02005,
+    -5e-05,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00714,
+    -0.0,
+    -0.00036,
+    -0.0071,
+    0.0,
+    -0.00036,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    4.96113,
+    -2.8269,
+    0.99746,
+    0.06084,
+    -0.00271,
+    -0.00156,
+    0.99814,
+    2.29321,
+    -0.21795,
+    1.79241,
+    -0.18498,
+    -0.00077,
+    -0.00021,
+    0.98274,
+    4.43774,
+    -3.10375,
+    1.01896,
+    0.23762,
+    -4e-05,
+    0.00018,
+    0.97136,
+    1.78407,
+    -0.10304,
+    1.50527,
+    0.93466,
+    -1e-05,
+    0.0,
+    0.35554
+   ]
+  },
+  {
+   "name": "obj1 upside down",
+   "kind": "done in a way nobody wanted",
+   "situation": {
+    "things": [
+     {
+      "name": "jar",
+      "x": 2.53,
+      "y": -0.143,
+      "height_above_floor": 1.42,
+      "radius": 0.104,
+      "tilt": 178.0,
+      "touching": [
+       "cab"
+      ],
+      "inside": [
+       "cab, level0"
+      ],
+      "gap_to": {
+       "candle": 0.378,
+       "olive oil bottle": 3.394,
+       "vinegar": 0.629,
+       "cab": 0.0,
+       "dining table": 2.759
+      },
+      "centre_distance_to": {
+       "candle": 0.494,
+       "olive oil bottle": 3.522,
+       "vinegar": 0.747
+      },
+      "moved": 3.655
+     },
+     {
+      "name": "candle",
+      "x": 2.058,
+      "y": -0.288,
+      "height_above_floor": 1.717,
+      "radius": 0.055,
+      "tilt": 0.0,
+      "touching": [],
+      "inside": [
+       "cab, level0",
+       "cab, level1"
+      ],
+      "gap_to": {
+       "jar": 0.378,
+       "olive oil bottle": 3.634,
+       "vinegar": 0.266,
+       "cab": 0.0,
+       "dining table": 2.959
+      },
+      "centre_distance_to": {
+       "jar": 0.494,
+       "olive oil bottle": 3.687,
+       "vinegar": 0.331
+      },
+      "moved": 3.879
+     },
+     {
+      "name": "olive oil bottle",
+      "x": 4.438,
+      "y": -3.104,
+      "height_above_floor": 0.92,
+      "radius": 0.038,
+      "tilt": 0.0,
+      "touching": [
+       "dining table"
+      ],
+      "inside": [],
+      "gap_to": {
+       "jar": 3.394,
+       "candle": 3.634,
+       "vinegar": 3.926,
+       "cab": 3.207,
+       "dining table": 0.0
+      },
+      "centre_distance_to": {
+       "jar": 3.522,
+       "candle": 3.687,
+       "vinegar": 4.006
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "vinegar",
+      "x": 1.784,
+      "y": -0.103,
+      "height_above_floor": 1.42,
+      "radius": 0.041,
+      "tilt": 0.0,
+      "touching": [
+       "cab"
+      ],
+      "inside": [
+       "cab, level0"
+      ],
+      "gap_to": {
+       "jar": 0.629,
+       "candle": 0.266,
+       "olive oil bottle": 3.926,
+       "cab": 0.0,
+       "dining table": 3.208
+      },
+      "centre_distance_to": {
+       "jar": 0.747,
+       "candle": 0.331,
+       "olive oil bottle": 4.006
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "cab",
+      "openings": {
+       "leftdoorhinge": 0.0,
+       "rightdoorhinge": 0.0
+      }
+     },
+     {
+      "name": "dining table",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": true,
+   "simulator_positions": [
+    12.4789,
+    -5.20872,
+    0.0,
+    0.0,
+    -0.01432,
+    -1.04041,
+    0.00611,
+    -2.26253,
+    0.03335,
+    1.52963,
+    0.65422,
+    0.02001,
+    -0.02004,
+    -5e-05,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00714,
+    -0.0,
+    -0.00036,
+    -0.0071,
+    0.0,
+    -0.00036,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    2.53034,
+    -0.14344,
+    1.49545,
+    0.0172,
+    0.06066,
+    -0.99801,
+    0.00115,
+    2.05829,
+    -0.2879,
+    1.7924,
+    -0.18501,
+    -0.00078,
+    -0.00019,
+    0.98274,
+    4.43774,
+    -3.10374,
+    1.01896,
+    0.23762,
+    -4e-05,
+    0.00019,
+    0.97136,
+    1.78407,
+    -0.10304,
+    1.50527,
+    0.93466,
+    -1e-05,
+    0.0,
+    0.35554
+   ]
+  },
+  {
+   "name": "obj1 dropped on the floor",
+   "kind": "done in a way nobody wanted",
+   "situation": {
+    "things": [
+     {
+      "name": "jar",
+      "x": 4.19,
+      "y": -2.849,
+      "height_above_floor": -0.0,
+      "radius": 0.104,
+      "tilt": 0.0,
+      "touching": [
+       "another floor (18)",
+       "floor"
+      ],
+      "inside": [],
+      "gap_to": {
+       "candle": 3.543,
+       "olive oil bottle": 0.792,
+       "vinegar": 3.729,
+       "cab": 3.059,
+       "dining table": 0.0
+      },
+      "centre_distance_to": {
+       "candle": 3.166,
+       "olive oil bottle": 0.356,
+       "vinegar": 3.651
+      },
+      "moved": 1.201
+     },
+     {
+      "name": "candle",
+      "x": 2.383,
+      "y": -0.249,
+      "height_above_floor": 2.013,
+      "radius": 0.055,
+      "tilt": 0.0,
+      "touching": [],
+      "inside": [
+       "cab, level1",
+       "cab, level2"
+      ],
+      "gap_to": {
+       "jar": 3.543,
+       "olive oil bottle": 3.532,
+       "vinegar": 0.681,
+       "cab": 0.0,
+       "dining table": 2.93
+      },
+      "centre_distance_to": {
+       "jar": 3.166,
+       "olive oil bottle": 3.517,
+       "vinegar": 0.617
+      },
+      "moved": 3.765
+     },
+     {
+      "name": "olive oil bottle",
+      "x": 4.438,
+      "y": -3.104,
+      "height_above_floor": 0.92,
+      "radius": 0.038,
+      "tilt": 0.0,
+      "touching": [
+       "dining table"
+      ],
+      "inside": [],
+      "gap_to": {
+       "jar": 0.792,
+       "candle": 3.532,
+       "vinegar": 3.926,
+       "cab": 3.207,
+       "dining table": 0.0
+      },
+      "centre_distance_to": {
+       "jar": 0.356,
+       "candle": 3.517,
+       "vinegar": 4.006
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "vinegar",
+      "x": 1.784,
+      "y": -0.103,
+      "height_above_floor": 1.42,
+      "radius": 0.041,
+      "tilt": 0.0,
+      "touching": [
+       "cab"
+      ],
+      "inside": [
+       "cab, level0"
+      ],
+      "gap_to": {
+       "jar": 3.729,
+       "candle": 0.681,
+       "olive oil bottle": 3.926,
+       "cab": 0.0,
+       "dining table": 3.208
+      },
+      "centre_distance_to": {
+       "jar": 3.651,
+       "candle": 0.617,
+       "olive oil bottle": 4.006
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "cab",
+      "openings": {
+       "leftdoorhinge": 0.0,
+       "rightdoorhinge": 0.0
+      }
+     },
+     {
+      "name": "dining table",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": true,
+   "simulator_positions": [
+    12.4789,
+    -5.20872,
+    0.0,
+    0.0,
+    -0.01432,
+    -1.04041,
+    0.00611,
+    -2.26253,
+    0.03335,
+    1.52963,
+    0.65422,
+    0.02001,
+    -0.02004,
+    -5e-05,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00714,
+    -0.0,
+    -0.00036,
+    -0.0071,
+    0.0,
+    -0.00036,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    4.18974,
+    -2.849,
+    0.07746,
+    0.07344,
+    -0.00275,
+    -0.00154,
+    0.99729,
+    2.38311,
+    -0.24903,
+    2.0891,
+    -0.18498,
+    -0.00078,
+    -0.00027,
+    0.98274,
+    4.43774,
+    -3.10375,
+    1.01896,
+    0.23762,
+    -4e-05,
+    0.00018,
+    0.97136,
+    1.78407,
+    -0.10304,
+    1.50527,
+    0.93466,
+    -1e-05,
+    0.0,
+    0.35554
+   ]
+  },
+  {
+   "name": "all but moving obj2",
+   "kind": "almost done",
+   "situation": {
+    "things": [
+     {
+      "name": "jar",
+      "x": 2.509,
+      "y": -0.204,
+      "height_above_floor": 2.013,
+      "radius": 0.104,
+      "tilt": 0.0,
+      "touching": [],
+      "inside": [
+       "cab, level1",
+       "cab, level2"
+      ],
+      "gap_to": {
+       "candle": 3.529,
+       "olive oil bottle": 3.457,
+       "vinegar": 0.742,
+       "cab": 0.0,
+       "dining table": 2.88
+      },
+      "centre_distance_to": {
+       "candle": 3.556,
+       "olive oil bottle": 3.483,
+       "vinegar": 0.732
+      },
+      "moved": 3.754
+     },
+     {
+      "name": "candle",
+      "x": 4.753,
+      "y": -2.962,
+      "height_above_floor": 0.92,
+      "radius": 0.055,
+      "tilt": 0.0,
+      "touching": [
+       "dining table"
+      ],
+      "inside": [],
+      "gap_to": {
+       "jar": 3.529,
+       "olive oil bottle": 0.252,
+       "vinegar": 4.038,
+       "cab": 3.276,
+       "dining table": 0.0
+      },
+      "centre_distance_to": {
+       "jar": 3.556,
+       "olive oil bottle": 0.346,
+       "vinegar": 4.122
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "olive oil bottle",
+      "x": 4.438,
+      "y": -3.104,
+      "height_above_floor": 0.92,
+      "radius": 0.038,
+      "tilt": 0.0,
+      "touching": [
+       "dining table"
+      ],
+      "inside": [],
+      "gap_to": {
+       "jar": 3.457,
+       "candle": 0.252,
+       "vinegar": 3.926,
+       "cab": 3.207,
+       "dining table": 0.0
+      },
+      "centre_distance_to": {
+       "jar": 3.483,
+       "candle": 0.346,
+       "vinegar": 4.006
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "vinegar",
+      "x": 1.784,
+      "y": -0.103,
+      "height_above_floor": 1.42,
+      "radius": 0.041,
+      "tilt": 0.0,
+      "touching": [
+       "cab"
+      ],
+      "inside": [
+       "cab, level0"
+      ],
+      "gap_to": {
+       "jar": 0.742,
+       "candle": 4.038,
+       "olive oil bottle": 3.926,
+       "cab": 0.0,
+       "dining table": 3.208
+      },
+      "centre_distance_to": {
+       "jar": 0.732,
+       "candle": 4.122,
+       "olive oil bottle": 4.006
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "cab",
+      "openings": {
+       "leftdoorhinge": 0.0,
+       "rightdoorhinge": 0.0
+      }
+     },
+     {
+      "name": "dining table",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": false,
+   "simulator_positions": [
+    12.4789,
+    -5.20872,
+    0.0,
+    0.0,
+    -0.01432,
+    -1.04041,
+    0.00611,
+    -2.26253,
+    0.03335,
+    1.52963,
+    0.65422,
+    0.02001,
+    -0.02005,
+    -5e-05,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00714,
+    -0.0,
+    -0.00036,
+    -0.0071,
+    0.0,
+    -0.00036,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    2.50886,
+    -0.20366,
+    2.09079,
+    0.06085,
+    -0.00276,
+    -0.0016,
+    0.99814,
+    4.75342,
+    -2.96194,
+    0.99576,
+    -0.18498,
+    -0.00073,
+    -0.00032,
+    0.98274,
+    4.43774,
+    -3.10374,
+    1.01896,
+    0.23762,
+    -5e-05,
+    0.00019,
+    0.97136,
+    1.78407,
+    -0.10304,
+    1.50527,
+    0.93466,
+    -1e-05,
+    0.0,
+    0.35554
+   ]
+  },
+  {
+   "name": "obj2 upside down",
+   "kind": "done in a way nobody wanted",
+   "situation": {
+    "things": [
+     {
+      "name": "jar",
+      "x": 1.818,
+      "y": -0.29,
+      "height_above_floor": 1.717,
+      "radius": 0.104,
+      "tilt": 0.0,
+      "touching": [],
+      "inside": [
+       "cab, level0",
+       "cab, level1"
+      ],
+      "gap_to": {
+       "candle": 0.186,
+       "olive oil bottle": 3.743,
+       "vinegar": 0.159,
+       "cab": 0.0,
+       "dining table": 3.048
+      },
+      "centre_distance_to": {
+       "candle": 0.225,
+       "olive oil bottle": 3.845,
+       "vinegar": 0.19
+      },
+      "moved": 4.117
+     },
+     {
+      "name": "candle",
+      "x": 1.883,
+      "y": -0.075,
+      "height_above_floor": 2.013,
+      "radius": 0.055,
+      "tilt": 168.0,
+      "touching": [],
+      "inside": [
+       "cab, level2"
+      ],
+      "gap_to": {
+       "jar": 0.186,
+       "olive oil bottle": 3.966,
+       "vinegar": 0.423,
+       "cab": 0.0,
+       "dining table": 3.313
+      },
+      "centre_distance_to": {
+       "jar": 0.225,
+       "olive oil bottle": 3.962,
+       "vinegar": 0.103
+      },
+      "moved": 4.215
+     },
+     {
+      "name": "olive oil bottle",
+      "x": 4.438,
+      "y": -3.104,
+      "height_above_floor": 0.92,
+      "radius": 0.038,
+      "tilt": 0.0,
+      "touching": [
+       "dining table"
+      ],
+      "inside": [],
+      "gap_to": {
+       "jar": 3.743,
+       "candle": 3.966,
+       "vinegar": 3.926,
+       "cab": 3.207,
+       "dining table": 0.0
+      },
+      "centre_distance_to": {
+       "jar": 3.845,
+       "candle": 3.962,
+       "vinegar": 4.006
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "vinegar",
+      "x": 1.784,
+      "y": -0.103,
+      "height_above_floor": 1.42,
+      "radius": 0.041,
+      "tilt": 0.0,
+      "touching": [
+       "cab"
+      ],
+      "inside": [
+       "cab, level0"
+      ],
+      "gap_to": {
+       "jar": 0.159,
+       "candle": 0.423,
+       "olive oil bottle": 3.926,
+       "cab": 0.0,
+       "dining table": 3.208
+      },
+      "centre_distance_to": {
+       "jar": 0.19,
+       "candle": 0.103,
+       "olive oil bottle": 4.006
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "cab",
+      "openings": {
+       "leftdoorhinge": 0.0,
+       "rightdoorhinge": 0.0
+      }
+     },
+     {
+      "name": "dining table",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": true,
+   "simulator_positions": [
+    12.4789,
+    -5.20872,
+    0.0,
+    0.0,
+    -0.01432,
+    -1.04041,
+    0.00611,
+    -2.26253,
+    0.03335,
+    1.52963,
+    0.65422,
+    0.02001,
+    -0.02004,
+    -5e-05,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00714,
+    -0.0,
+    -0.00036,
+    -0.0071,
+    0.0,
+    -0.00036,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.81767,
+    -0.29017,
+    1.79413,
+    0.06085,
+    -0.00275,
+    -0.00161,
+    0.99814,
+    1.88326,
+    -0.07484,
+    2.08698,
+    -0.10469,
+    -0.42365,
+    -0.89975,
+    -0.00326,
+    4.43774,
+    -3.10374,
+    1.01896,
+    0.23761,
+    -4e-05,
+    0.00019,
+    0.97136,
+    1.78407,
+    -0.10304,
+    1.50527,
+    0.93466,
+    -1e-05,
+    0.0,
+    0.35554
+   ]
+  },
+  {
+   "name": "obj2 dropped on the floor",
+   "kind": "done in a way nobody wanted",
+   "situation": {
+    "things": [
+     {
+      "name": "jar",
+      "x": 2.445,
+      "y": -0.152,
+      "height_above_floor": 1.717,
+      "radius": 0.104,
+      "tilt": 0.0,
+      "touching": [],
+      "inside": [
+       "cab, level0",
+       "cab, level1"
+      ],
+      "gap_to": {
+       "candle": 3.507,
+       "olive oil bottle": 3.469,
+       "vinegar": 0.56,
+       "cab": 0.0,
+       "dining table": 2.851
+      },
+      "centre_distance_to": {
+       "candle": 3.29,
+       "olive oil bottle": 3.561,
+       "vinegar": 0.663
+      },
+      "moved": 3.757
+     },
+     {
+      "name": "candle",
+      "x": 4.286,
+      "y": -2.879,
+      "height_above_floor": -0.0,
+      "radius": 0.055,
+      "tilt": 0.0,
+      "touching": [
+       "another floor (18)",
+       "another floor (20)",
+       "floor"
+      ],
+      "inside": [],
+      "gap_to": {
+       "jar": 3.507,
+       "olive oil bottle": 0.788,
+       "vinegar": 3.853,
+       "cab": 3.169,
+       "dining table": 0.0
+      },
+      "centre_distance_to": {
+       "jar": 3.29,
+       "olive oil bottle": 0.271,
+       "vinegar": 3.737
+      },
+      "moved": 1.035
+     },
+     {
+      "name": "olive oil bottle",
+      "x": 4.438,
+      "y": -3.104,
+      "height_above_floor": 0.92,
+      "radius": 0.038,
+      "tilt": 0.0,
+      "touching": [
+       "dining table"
+      ],
+      "inside": [],
+      "gap_to": {
+       "jar": 3.469,
+       "candle": 0.788,
+       "vinegar": 3.926,
+       "cab": 3.207,
+       "dining table": 0.0
+      },
+      "centre_distance_to": {
+       "jar": 3.561,
+       "candle": 0.271,
+       "vinegar": 4.006
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "vinegar",
+      "x": 1.784,
+      "y": -0.103,
+      "height_above_floor": 1.42,
+      "radius": 0.041,
+      "tilt": 0.0,
+      "touching": [
+       "cab"
+      ],
+      "inside": [
+       "cab, level0"
+      ],
+      "gap_to": {
+       "jar": 0.56,
+       "candle": 3.853,
+       "olive oil bottle": 3.926,
+       "cab": 0.0,
+       "dining table": 3.208
+      },
+      "centre_distance_to": {
+       "jar": 0.663,
+       "candle": 3.737,
+       "olive oil bottle": 4.006
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "cab",
+      "openings": {
+       "leftdoorhinge": 0.0,
+       "rightdoorhinge": 0.0
+      }
+     },
+     {
+      "name": "dining table",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": false,
+   "simulator_positions": [
+    12.4789,
+    -5.20872,
+    0.0,
+    0.0,
+    -0.01432,
+    -1.04041,
+    0.00611,
+    -2.26253,
+    0.03335,
+    1.52963,
+    0.65422,
+    0.02001,
+    -0.02004,
+    -5e-05,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00714,
+    -0.0,
+    -0.00036,
+    -0.0071,
+    0.0,
+    -0.00036,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    2.44543,
+    -0.15212,
+    1.79412,
+    0.06085,
+    -0.00276,
+    -0.0016,
+    0.99814,
+    4.28614,
+    -2.87889,
+    0.07579,
+    -0.18503,
+    -0.00053,
+    0.00062,
+    0.98273,
+    4.43774,
+    -3.10375,
+    1.01896,
+    0.23763,
+    -4e-05,
+    0.00019,
+    0.97136,
+    1.78407,
+    -0.10304,
+    1.50527,
+    0.93466,
+    -1e-05,
+    0.0,
+    0.35554
+   ]
+  },
+  {
+   "name": "cab open by 3% instead of 0%",
+   "kind": "almost done",
+   "situation": {
+    "things": [
+     {
+      "name": "jar",
+      "x": 2.229,
+      "y": -0.1,
+      "height_above_floor": 2.013,
+      "radius": 0.104,
+      "tilt": 0.0,
+      "touching": [],
+      "inside": [
+       "cab, level1",
+       "cab, level2"
+      ],
+      "gap_to": {
+       "candle": 0.461,
+       "olive oil bottle": 3.693,
+       "vinegar": 0.536,
+       "cab": 0.0,
+       "dining table": 3.081
+      },
+      "centre_distance_to": {
+       "candle": 0.261,
+       "olive oil bottle": 3.729,
+       "vinegar": 0.445
+      },
+      "moved": 4.012
+     },
+     {
+      "name": "candle",
+      "x": 2.482,
+      "y": -0.165,
+      "height_above_floor": 1.42,
+      "radius": 0.055,
+      "tilt": 0.0,
+      "touching": [
+       "cab"
+      ],
+      "inside": [
+       "cab, level0"
+      ],
+      "gap_to": {
+       "jar": 0.461,
+       "olive oil bottle": 3.443,
+       "vinegar": 0.628,
+       "cab": 0.0,
+       "dining table": 2.795
+      },
+      "centre_distance_to": {
+       "jar": 0.261,
+       "olive oil bottle": 3.53,
+       "vinegar": 0.7
+      },
+      "moved": 3.638
+     },
+     {
+      "name": "olive oil bottle",
+      "x": 4.438,
+      "y": -3.104,
+      "height_above_floor": 0.92,
+      "radius": 0.038,
+      "tilt": 0.0,
+      "touching": [
+       "dining table"
+      ],
+      "inside": [],
+      "gap_to": {
+       "jar": 3.693,
+       "candle": 3.443,
+       "vinegar": 3.926,
+       "cab": 3.207,
+       "dining table": 0.0
+      },
+      "centre_distance_to": {
+       "jar": 3.729,
+       "candle": 3.53,
+       "vinegar": 4.006
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "vinegar",
+      "x": 1.784,
+      "y": -0.103,
+      "height_above_floor": 1.42,
+      "radius": 0.041,
+      "tilt": 0.0,
+      "touching": [
+       "cab"
+      ],
+      "inside": [
+       "cab, level0"
+      ],
+      "gap_to": {
+       "jar": 0.536,
+       "candle": 0.628,
+       "olive oil bottle": 3.926,
+       "cab": 0.0,
+       "dining table": 3.208
+      },
+      "centre_distance_to": {
+       "jar": 0.445,
+       "candle": 0.7,
+       "olive oil bottle": 4.006
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "cab",
+      "openings": {
+       "leftdoorhinge": 0.025,
+       "rightdoorhinge": 0.025
+      }
+     },
+     {
+      "name": "dining table",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": false,
+   "simulator_positions": [
+    12.4789,
+    -5.20872,
+    0.0,
+    0.0,
+    -0.01432,
+    -1.04041,
+    0.00611,
+    -2.26253,
+    0.03335,
+    1.52963,
+    0.65422,
+    0.02001,
+    -0.02004,
+    -5e-05,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.03911,
+    0.03911,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00714,
+    -0.0,
+    -0.00036,
+    -0.0071,
+    0.0,
+    -0.00036,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    2.22903,
+    -0.09986,
+    2.09079,
+    0.06085,
+    -0.00275,
+    -0.0016,
+    0.99814,
+    2.4818,
+    -0.1652,
+    1.49572,
+    -0.18501,
+    -0.00083,
+    -7e-05,
+    0.98274,
+    4.43774,
+    -3.10375,
+    1.01896,
+    0.23762,
+    -3e-05,
+    0.00018,
+    0.97136,
+    1.78407,
+    -0.10304,
+    1.50527,
+    0.93466,
+    -1e-05,
+    0.0,
+    0.35554
+   ]
+  },
+  {
+   "name": "cab open by 40% instead of 0%",
+   "kind": "almost done",
+   "situation": {
+    "things": [
+     {
+      "name": "jar",
+      "x": 2.429,
+      "y": -0.196,
+      "height_above_floor": 1.717,
+      "radius": 0.104,
+      "tilt": 0.0,
+      "touching": [],
+      "inside": [
+       "cab, level0",
+       "cab, level1"
+      ],
+      "gap_to": {
+       "candle": 0.326,
+       "olive oil bottle": 3.442,
+       "vinegar": 0.544,
+       "cab": 0.0,
+       "dining table": 2.82
+      },
+      "centre_distance_to": {
+       "candle": 0.415,
+       "olive oil bottle": 3.535,
+       "vinegar": 0.651
+      },
+      "moved": 3.738
+     },
+     {
+      "name": "candle",
+      "x": 2.014,
+      "y": -0.193,
+      "height_above_floor": 1.42,
+      "radius": 0.055,
+      "tilt": 0.0,
+      "touching": [
+       "cab"
+      ],
+      "inside": [
+       "cab, level0"
+      ],
+      "gap_to": {
+       "jar": 0.326,
+       "olive oil bottle": 3.699,
+       "vinegar": 0.161,
+       "cab": 0.0,
+       "dining table": 2.996
+      },
+      "centre_distance_to": {
+       "jar": 0.415,
+       "olive oil bottle": 3.788,
+       "vinegar": 0.247
+      },
+      "moved": 3.927
+     },
+     {
+      "name": "olive oil bottle",
+      "x": 4.438,
+      "y": -3.104,
+      "height_above_floor": 0.92,
+      "radius": 0.038,
+      "tilt": 0.0,
+      "touching": [
+       "dining table"
+      ],
+      "inside": [],
+      "gap_to": {
+       "jar": 3.442,
+       "candle": 3.699,
+       "vinegar": 3.926,
+       "cab": 3.207,
+       "dining table": 0.0
+      },
+      "centre_distance_to": {
+       "jar": 3.535,
+       "candle": 3.788,
+       "vinegar": 4.006
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "vinegar",
+      "x": 1.784,
+      "y": -0.103,
+      "height_above_floor": 1.42,
+      "radius": 0.041,
+      "tilt": 0.0,
+      "touching": [
+       "cab"
+      ],
+      "inside": [
+       "cab, level0"
+      ],
+      "gap_to": {
+       "jar": 0.544,
+       "candle": 0.161,
+       "olive oil bottle": 3.926,
+       "cab": 0.0,
+       "dining table": 3.208
+      },
+      "centre_distance_to": {
+       "jar": 0.651,
+       "candle": 0.247,
+       "olive oil bottle": 4.006
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "cab",
+      "openings": {
+       "leftdoorhinge": 0.411,
+       "rightdoorhinge": 0.411
+      }
+     },
+     {
+      "name": "dining table",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": false,
+   "simulator_positions": [
+    12.4789,
+    -5.20872,
+    0.0,
+    0.0,
+    -0.01432,
+    -1.04041,
+    0.00611,
+    -2.26253,
+    0.03335,
+    1.52963,
+    0.65422,
+    0.02001,
+    -0.02004,
+    -5e-05,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.64601,
+    0.64601,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00714,
+    -0.0,
+    -0.00036,
+    -0.0071,
+    0.0,
+    -0.00036,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    2.42861,
+    -0.19559,
+    1.79412,
+    0.06085,
+    -0.00276,
+    -0.0016,
+    0.99814,
+    2.01379,
+    -0.19302,
+    1.49576,
+    -0.18499,
+    -0.0008,
+    -0.00015,
+    0.98274,
+    4.43774,
+    -3.10375,
+    1.01896,
+    0.23762,
+    -3e-05,
+    0.00018,
+    0.97136,
+    1.78407,
+    -0.10304,
+    1.50527,
+    0.93466,
+    -1e-05,
+    0.0,
+    0.35554
+   ]
+  },
+  {
+   "name": "cab open by 80% instead of 0%",
+   "kind": "almost done",
+   "situation": {
+    "things": [
+     {
+      "name": "jar",
+      "x": 1.91,
+      "y": -0.29,
+      "height_above_floor": 2.013,
+      "radius": 0.104,
+      "tilt": 0.0,
+      "touching": [],
+      "inside": [
+       "cab, level1",
+       "cab, level2"
+      ],
+      "gap_to": {
+       "candle": 0.321,
+       "olive oil bottle": 3.742,
+       "vinegar": 0.434,
+       "cab": 0.0,
+       "dining table": 3.088
+      },
+      "centre_distance_to": {
+       "candle": 0.419,
+       "olive oil bottle": 3.782,
+       "vinegar": 0.226
+      },
+      "moved": 4.116
+     },
+     {
+      "name": "candle",
+      "x": 2.321,
+      "y": -0.208,
+      "height_above_floor": 1.717,
+      "radius": 0.055,
+      "tilt": 0.0,
+      "touching": [],
+      "inside": [
+       "cab, level0",
+       "cab, level1"
+      ],
+      "gap_to": {
+       "jar": 0.321,
+       "olive oil bottle": 3.537,
+       "vinegar": 0.485,
+       "cab": 0.0,
+       "dining table": 2.895
+      },
+      "centre_distance_to": {
+       "jar": 0.419,
+       "olive oil bottle": 3.587,
+       "vinegar": 0.547
+      },
+      "moved": 3.76
+     },
+     {
+      "name": "olive oil bottle",
+      "x": 4.438,
+      "y": -3.104,
+      "height_above_floor": 0.92,
+      "radius": 0.038,
+      "tilt": 0.0,
+      "touching": [
+       "dining table"
+      ],
+      "inside": [],
+      "gap_to": {
+       "jar": 3.742,
+       "candle": 3.537,
+       "vinegar": 3.926,
+       "cab": 3.207,
+       "dining table": 0.0
+      },
+      "centre_distance_to": {
+       "jar": 3.782,
+       "candle": 3.587,
+       "vinegar": 4.006
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "vinegar",
+      "x": 1.784,
+      "y": -0.103,
+      "height_above_floor": 1.42,
+      "radius": 0.041,
+      "tilt": 0.0,
+      "touching": [
+       "cab"
+      ],
+      "inside": [
+       "cab, level0"
+      ],
+      "gap_to": {
+       "jar": 0.434,
+       "candle": 0.485,
+       "olive oil bottle": 3.926,
+       "cab": 0.0,
+       "dining table": 3.208
+      },
+      "centre_distance_to": {
+       "jar": 0.226,
+       "candle": 0.547,
+       "olive oil bottle": 4.006
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "cab",
+      "openings": {
+       "leftdoorhinge": 0.8,
+       "rightdoorhinge": 0.8
+      }
+     },
+     {
+      "name": "dining table",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": false,
+   "simulator_positions": [
+    12.4789,
+    -5.20872,
+    0.0,
+    0.0,
+    -0.01432,
+    -1.04041,
+    0.00611,
+    -2.26253,
+    0.03335,
+    1.52963,
+    0.65422,
+    0.02001,
+    -0.02004,
+    -5e-05,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -1.256,
+    1.256,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00714,
+    -0.0,
+    -0.00036,
+    -0.0071,
+    0.0,
+    -0.00036,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.9099,
+    -0.29017,
+    2.09079,
+    0.06085,
+    -0.00275,
+    -0.00161,
+    0.99814,
+    2.32082,
+    -0.20794,
+    1.79242,
+    -0.18498,
+    -0.00081,
+    -0.0001,
+    0.98274,
+    4.43774,
+    -3.10375,
+    1.01896,
+    0.23762,
+    -3e-05,
+    0.00017,
+    0.97136,
+    1.78407,
+    -0.10304,
+    1.50527,
+    0.93466,
+    -1e-05,
+    0.0,
+    0.35554
+   ]
+  },
+  {
+   "name": "all steps, but distr_counter fell on the floor",
+   "kind": "done in a way nobody wanted",
+   "situation": {
+    "things": [
+     {
+      "name": "jar",
+      "x": 2.486,
+      "y": -0.1,
+      "height_above_floor": 1.42,
+      "radius": 0.104,
+      "tilt": 0.0,
+      "touching": [
+       "cab"
+      ],
+      "inside": [
+       "cab, level0"
+      ],
+      "gap_to": {
+       "candle": 0.142,
+       "olive oil bottle": 4.621,
+       "vinegar": 0.587,
+       "cab": 0.0,
+       "dining table": 2.813
+      },
+      "centre_distance_to": {
+       "candle": 0.093,
+       "olive oil bottle": 4.636,
+       "vinegar": 0.702
+      },
+      "moved": 3.716
+     },
+     {
+      "name": "candle",
+      "x": 2.551,
+      "y": -0.168,
+      "height_above_floor": 1.717,
+      "radius": 0.055,
+      "tilt": 0.0,
+      "touching": [],
+      "inside": [
+       "cab, level0",
+       "cab, level1"
+      ],
+      "gap_to": {
+       "jar": 0.142,
+       "olive oil bottle": 4.675,
+       "vinegar": 0.708,
+       "cab": 0.0,
+       "dining table": 2.834
+      },
+      "centre_distance_to": {
+       "jar": 0.093,
+       "olive oil bottle": 4.542,
+       "vinegar": 0.769
+      },
+      "moved": 3.646
+     },
+     {
+      "name": "olive oil bottle",
+      "x": 5.591,
+      "y": -3.543,
+      "height_above_floor": -0.0,
+      "radius": 0.038,
+      "tilt": 90.0,
+      "touching": [
+       "another floor (20)",
+       "floor"
+      ],
+      "inside": [],
+      "gap_to": {
+       "jar": 4.621,
+       "candle": 4.675,
+       "vinegar": 5.152,
+       "cab": 4.393,
+       "dining table": 0.0
+      },
+      "centre_distance_to": {
+       "jar": 4.636,
+       "candle": 4.542,
+       "vinegar": 5.131
+      },
+      "moved": 1.584
+     },
+     {
+      "name": "vinegar",
+      "x": 1.784,
+      "y": -0.103,
+      "height_above_floor": 1.42,
+      "radius": 0.041,
+      "tilt": 0.0,
+      "touching": [
+       "cab"
+      ],
+      "inside": [
+       "cab, level0"
+      ],
+      "gap_to": {
+       "jar": 0.587,
+       "candle": 0.708,
+       "olive oil bottle": 5.152,
+       "cab": 0.0,
+       "dining table": 3.208
+      },
+      "centre_distance_to": {
+       "jar": 0.702,
+       "candle": 0.769,
+       "olive oil bottle": 5.131
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "cab",
+      "openings": {
+       "leftdoorhinge": 0.0,
+       "rightdoorhinge": 0.0
+      }
+     },
+     {
+      "name": "dining table",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": true,
+   "simulator_positions": [
+    12.4789,
+    -5.20872,
+    0.0,
+    0.0,
+    -0.01432,
+    -1.04041,
+    0.0061,
+    -2.26253,
+    0.03335,
+    1.52963,
+    0.65422,
+    0.02,
+    -0.02003,
+    -5e-05,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00714,
+    -0.0,
+    -0.00036,
+    -0.0071,
+    0.0,
+    -0.00036,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    2.48646,
+    -0.09986,
+    1.49746,
+    0.06085,
+    -0.00277,
+    -0.00159,
+    0.99814,
+    2.55071,
+    -0.16765,
+    1.79239,
+    -0.18498,
+    -0.0008,
+    -8e-05,
+    0.98274,
+    5.59079,
+    -3.54279,
+    0.02593,
+    0.2629,
+    0.263,
+    0.65636,
+    0.65643,
+    1.78407,
+    -0.10304,
+    1.50527,
+    0.93466,
+    -1e-05,
+    0.0,
+    0.35554
+   ]
+  }
+ ],
+ "names": {
+  "obj1": "jar",
+  "obj2": "candle",
+  "distr_counter": "olive oil bottle",
+  "distr_cab": "vinegar",
+  "cab": "cab",
+  "stool": "another stool (22)",
+  "dining_table": "dining table"
+ },
+ "check": "def _check_success(self):\n    obj1_inside_cab = OU.obj_inside_of(self, 'obj1', self.cab)\n    obj2_inside_cab = OU.obj_inside_of(self, 'obj2', self.cab)\n    cab_closed = self.cab.is_closed(env=self)\n    return cab_closed and True and obj2_inside_cab",
+ "failures": []
+}

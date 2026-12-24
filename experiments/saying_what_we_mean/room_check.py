@@ -7,17 +7,19 @@ python room_check.py <folder of states> <folder of answers> <client> <model> <re
 
 from __future__ import annotations
 
+import gzip
 import json
 import re
 import sys
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from enum import StrEnum
 from itertools import product
 from pathlib import Path
 
 from checks import PythonCheck
 from language_model import LanguageModel
+from questions import Dialogue
 from situation import EndState, TaskStates
 
 # %% conditions
@@ -63,6 +65,18 @@ class Condition:
     Whether it is asked, in one plain sentence, to say what it is unsure about.
     """
 
+    asked: bool = False
+    """
+    Whether the person answered three questions before.
+    """
+
+    @property
+    def mark(self) -> str:
+        """
+        :return: What a question's label gets if questions were answered before.
+        """
+        return " asked" if self.asked else ""
+
     @property
     def sentence(self) -> str:
         """
@@ -92,6 +106,21 @@ class Condition:
             )
         ]
         return [*conditions, cls(form=Form.PYTHON, wording=Wording.TOLD, warned=False)]
+
+    @classmethod
+    def short(cls) -> list[Condition]:
+        """
+        :return: The conditions put to the changed checks.
+        """
+        title = Wording.TITLE
+        return [
+            cls(form=Form.NONE, wording=title, warned=False),
+            cls(form=Form.NONE, wording=title, warned=True),
+            cls(form=Form.NONE, wording=title, warned=False, asked=True),
+            cls(form=Form.PYTHON, wording=title, warned=False),
+            cls(form=Form.PYTHON, wording=title, warned=False, asked=True),
+            cls(form=Form.PYTHON, wording=Wording.TOLD, warned=False),
+        ]
 
 
 @dataclass(kw_only=True)
@@ -165,6 +194,21 @@ class RoomCheck:
     How often each check is written anew.
     """
 
+    conditions: list[Condition] = field(default_factory=Condition.all)
+    """
+    What to compare.
+    """
+
+    practice: dict[str, TaskStates] = field(default_factory=dict)
+    """
+    By task, end states of another kitchen to ask about.
+    """
+
+    answers: dict[str, str] = field(default_factory=dict)
+    """
+    By task, what was asked and answered beforehand.
+    """
+
     workers: int = 8
     """
     How many questions to ask at once.
@@ -176,8 +220,13 @@ class RoomCheck:
         """
         jobs = []
         with ThreadPoolExecutor(max_workers=self.workers) as pool:
+            asking = [task for task in self.tasks if task.task in self.practice]
+            held = pool.map(self._ask_, asking)
+            self.answers = {
+                task.task: text for task, text in zip(asking, held, strict=True)
+            }
             for task, condition, repeat in product(
-                self.tasks, Condition.all(), range(self.repeats)
+                self.tasks, self.conditions, range(self.repeats)
             ):
                 if condition.form is Form.PYTHON:
                     jobs.append(
@@ -189,6 +238,16 @@ class RoomCheck:
                         for state in task.end_states
                     ]
         return [decision for job in jobs for decision in job.result()]
+
+    def _ask_(self, task: TaskStates) -> str:
+        """
+        :param task: The task.
+        :return: What the person was asked, knowing only the title, and what they said.
+        """
+        dialogue = Dialogue(
+            model=self.model, task=task, practice=self.practice[task.task]
+        )
+        return dialogue.hold(order=task.title)
 
     def _introduce_(self, task: TaskStates, condition: Condition) -> str:
         """
@@ -208,7 +267,10 @@ class RoomCheck:
                 .replace("{check}", task.check)
                 + "\n"
             )
-        return f"{text}THE KITCHEN AT THE START\n{task.start.describe()}\n"
+        text += f"THE KITCHEN AT THE START\n{task.start.describe()}\n"
+        if condition.asked:
+            text += "\n" + self.answers[task.task]
+        return text
 
     def _judge_(
         self, task: TaskStates, condition: Condition, state: EndState
@@ -222,7 +284,7 @@ class RoomCheck:
         question = self._introduce_(task, condition)
         question += f"\nTHE KITCHEN NOW\n{state.situation.describe()}\n"
         answer = self.model.ask(
-            label=f"{task.task} {condition.form} {condition.wording} {condition.warned} 0",
+            label=f"{task.task} {condition.form} {condition.wording} {condition.warned} 0{condition.mark}",
             instructions=condition.instructions,
             question=question,
         )
@@ -240,7 +302,7 @@ class RoomCheck:
         :return: The check's decision on every end state.
         """
         answer = self.model.ask(
-            label=f"{task.task} {condition.form} {condition.wording} {condition.warned} {repeat}",
+            label=f"{task.task} {condition.form} {condition.wording} {condition.warned} {repeat}{condition.mark}",
             instructions=condition.instructions,
             question=self._introduce_(task, condition),
         )
@@ -287,8 +349,11 @@ if __name__ == "__main__":
         model=LanguageModel(client=sys.argv[3], name=sys.argv[4], folder=answers),
         repeats=int(sys.argv[5]),
     )
+    if len(sys.argv) > 6:
+        loaded = [TaskStates.load(path) for path in Path(sys.argv[6]).glob("*.json")]
+        check.practice = {task.task: task for task in loaded}
+        check.conditions = Condition.short()
     decisions = check.run()
-    answers.with_suffix(".json").write_text(
-        json.dumps([asdict(decision) for decision in decisions], indent=0) + "\n"
-    )
+    saved = json.dumps([asdict(decision) for decision in decisions]) + "\n"
+    answers.with_suffix(".json.gz").write_bytes(gzip.compress(saved.encode()))
     print(len(decisions), "decisions")

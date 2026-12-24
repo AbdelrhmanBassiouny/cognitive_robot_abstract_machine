@@ -1,0 +1,3848 @@
+{
+ "task": "MaximizeFreezerSpace",
+ "seed": 1,
+ "instruction": "Take the potato and peach from the highest rack and move them to the second highest rack where the chili pepper and lemon wedge are located, to maximize freezer space. Close the freezer door after rearranging.",
+ "start": {
+  "things": [
+   {
+    "name": "potato",
+    "x": 5.879,
+    "y": -2.888,
+    "height_above_floor": 1.381,
+    "radius": 0.051,
+    "tilt": 0.0,
+    "touching": [
+     "fridge"
+    ],
+    "inside": [
+     "fridge, freezer shelf 1 from the top",
+     "fridge, freezer shelf 2 from the top"
+    ],
+    "gap_to": {
+     "peach": 0.028,
+     "chili pepper": 0.3,
+     "lemon wedge": 0.276,
+     "fridge": 0.0,
+     "counter": 0.485
+    },
+    "centre_distance_to": {
+     "peach": 0.109,
+     "chili pepper": 0.012,
+     "lemon wedge": 0.109
+    },
+    "moved": 0.0
+   },
+   {
+    "name": "peach",
+    "x": 5.936,
+    "y": -2.981,
+    "height_above_floor": 1.381,
+    "radius": 0.043,
+    "tilt": 0.0,
+    "touching": [
+     "fridge"
+    ],
+    "inside": [
+     "fridge, freezer shelf 1 from the top",
+     "fridge, freezer shelf 2 from the top"
+    ],
+    "gap_to": {
+     "potato": 0.028,
+     "chili pepper": 0.301,
+     "lemon wedge": 0.275,
+     "fridge": 0.0,
+     "counter": 0.524
+    },
+    "centre_distance_to": {
+     "potato": 0.109,
+     "chili pepper": 0.099,
+     "lemon wedge": 0.012
+    },
+    "moved": 0.0
+   },
+   {
+    "name": "chili pepper",
+    "x": 5.88,
+    "y": -2.899,
+    "height_above_floor": 1.054,
+    "radius": 0.053,
+    "tilt": 0.0,
+    "touching": [
+     "fridge"
+    ],
+    "inside": [
+     "fridge, freezer shelf 2 from the top",
+     "fridge, freezer shelf 3 from the top"
+    ],
+    "gap_to": {
+     "potato": 0.3,
+     "peach": 0.301,
+     "lemon wedge": 0.013,
+     "fridge": 0.0,
+     "counter": 0.213
+    },
+    "centre_distance_to": {
+     "potato": 0.012,
+     "peach": 0.099,
+     "lemon wedge": 0.099
+    },
+    "moved": 0.0
+   },
+   {
+    "name": "lemon wedge",
+    "x": 5.946,
+    "y": -2.974,
+    "height_above_floor": 1.054,
+    "radius": 0.051,
+    "tilt": 0.0,
+    "touching": [
+     "fridge"
+    ],
+    "inside": [
+     "fridge, freezer shelf 2 from the top",
+     "fridge, freezer shelf 3 from the top"
+    ],
+    "gap_to": {
+     "potato": 0.276,
+     "peach": 0.275,
+     "chili pepper": 0.013,
+     "fridge": 0.0,
+     "counter": 0.281
+    },
+    "centre_distance_to": {
+     "potato": 0.109,
+     "peach": 0.012,
+     "chili pepper": 0.099
+    },
+    "moved": 0.0
+   }
+  ],
+  "places": [
+   {
+    "name": "fridge",
+    "openings": {
+     "freezer door joint": 0.913,
+     "freezer drawer0 joint": 0.0,
+     "fridge door joint": 0.0,
+     "fridge drawer0 joint": 0.0,
+     "fridge drawer1 joint": 0.0
+    }
+   },
+   {
+    "name": "counter",
+    "openings": {}
+   }
+  ]
+ },
+ "end_states": [
+  {
+   "name": "nothing",
+   "kind": "nothing done",
+   "situation": {
+    "things": [
+     {
+      "name": "potato",
+      "x": 5.879,
+      "y": -2.888,
+      "height_above_floor": 1.381,
+      "radius": 0.051,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 1 from the top",
+       "fridge, freezer shelf 2 from the top"
+      ],
+      "gap_to": {
+       "peach": 0.028,
+       "chili pepper": 0.3,
+       "lemon wedge": 0.276,
+       "fridge": 0.0,
+       "counter": 0.485
+      },
+      "centre_distance_to": {
+       "peach": 0.109,
+       "chili pepper": 0.012,
+       "lemon wedge": 0.109
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "peach",
+      "x": 5.936,
+      "y": -2.981,
+      "height_above_floor": 1.381,
+      "radius": 0.043,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 1 from the top",
+       "fridge, freezer shelf 2 from the top"
+      ],
+      "gap_to": {
+       "potato": 0.028,
+       "chili pepper": 0.301,
+       "lemon wedge": 0.275,
+       "fridge": 0.0,
+       "counter": 0.524
+      },
+      "centre_distance_to": {
+       "potato": 0.109,
+       "chili pepper": 0.099,
+       "lemon wedge": 0.012
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "chili pepper",
+      "x": 5.88,
+      "y": -2.899,
+      "height_above_floor": 1.054,
+      "radius": 0.053,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "potato": 0.3,
+       "peach": 0.301,
+       "lemon wedge": 0.013,
+       "fridge": 0.0,
+       "counter": 0.213
+      },
+      "centre_distance_to": {
+       "potato": 0.012,
+       "peach": 0.099,
+       "lemon wedge": 0.099
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "lemon wedge",
+      "x": 5.946,
+      "y": -2.974,
+      "height_above_floor": 1.054,
+      "radius": 0.051,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "potato": 0.276,
+       "peach": 0.275,
+       "chili pepper": 0.013,
+       "fridge": 0.0,
+       "counter": 0.281
+      },
+      "centre_distance_to": {
+       "potato": 0.109,
+       "peach": 0.012,
+       "chili pepper": 0.099
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "fridge",
+      "openings": {
+       "freezer door joint": 0.913,
+       "freezer drawer0 joint": 0.0,
+       "fridge door joint": 0.0,
+       "fridge drawer0 joint": 0.0,
+       "fridge drawer1 joint": 0.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": false,
+   "simulator_positions": [
+    -4.74046,
+    -13.23054,
+    0.0,
+    0.0,
+    -0.03324,
+    -1.0407,
+    -0.04343,
+    -2.2748,
+    0.01648,
+    1.49371,
+    0.72404,
+    0.0201,
+    -0.02002,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -1e-05,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.43435,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.00015,
+    -0.00025,
+    -0.00644,
+    -0.0,
+    -0.00066,
+    -0.00355,
+    -0.0,
+    -0.00066,
+    5.87922,
+    -2.88758,
+    1.41185,
+    0.80493,
+    0.00058,
+    0.00056,
+    -0.59337,
+    5.93618,
+    -2.98052,
+    1.41168,
+    0.62804,
+    -0.00051,
+    -0.00061,
+    -0.77818,
+    5.88011,
+    -2.89946,
+    1.06674,
+    0.46074,
+    0.00793,
+    -0.00901,
+    -0.88745,
+    5.94596,
+    -2.97361,
+    1.07796,
+    0.83263,
+    0.08057,
+    -0.04403,
+    -0.54617
+   ]
+  },
+  {
+   "name": "all steps",
+   "kind": "done",
+   "situation": {
+    "things": [
+     {
+      "name": "potato",
+      "x": 6.269,
+      "y": -2.915,
+      "height_above_floor": 1.054,
+      "radius": 0.051,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "peach": 0.036,
+       "chili pepper": 0.309,
+       "lemon wedge": 0.244,
+       "fridge": 0.0,
+       "counter": 0.225
+      },
+      "centre_distance_to": {
+       "peach": 0.099,
+       "chili pepper": 0.389,
+       "lemon wedge": 0.328
+      },
+      "moved": 0.509
+     },
+     {
+      "name": "peach",
+      "x": 6.268,
+      "y": -2.816,
+      "height_above_floor": 1.054,
+      "radius": 0.043,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "potato": 0.036,
+       "chili pepper": 0.316,
+       "lemon wedge": 0.27,
+       "fridge": 0.0,
+       "counter": 0.159
+      },
+      "centre_distance_to": {
+       "potato": 0.099,
+       "chili pepper": 0.397,
+       "lemon wedge": 0.359
+      },
+      "moved": 0.494
+     },
+     {
+      "name": "chili pepper",
+      "x": 5.88,
+      "y": -2.899,
+      "height_above_floor": 1.054,
+      "radius": 0.053,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "potato": 0.309,
+       "peach": 0.316,
+       "lemon wedge": 0.013,
+       "fridge": 0.0,
+       "counter": 0.213
+      },
+      "centre_distance_to": {
+       "potato": 0.389,
+       "peach": 0.397,
+       "lemon wedge": 0.099
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "lemon wedge",
+      "x": 5.946,
+      "y": -2.974,
+      "height_above_floor": 1.054,
+      "radius": 0.051,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "potato": 0.244,
+       "peach": 0.27,
+       "chili pepper": 0.013,
+       "fridge": 0.0,
+       "counter": 0.281
+      },
+      "centre_distance_to": {
+       "potato": 0.328,
+       "peach": 0.359,
+       "chili pepper": 0.099
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "fridge",
+      "openings": {
+       "freezer door joint": -0.0,
+       "freezer drawer0 joint": 0.0,
+       "fridge door joint": 0.0,
+       "fridge drawer0 joint": 0.0,
+       "fridge drawer1 joint": 0.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": true,
+   "simulator_positions": [
+    -4.74046,
+    -13.23054,
+    0.0,
+    0.0,
+    -0.03323,
+    -1.0407,
+    -0.04343,
+    -2.2748,
+    0.01648,
+    1.49371,
+    0.72404,
+    0.02006,
+    -0.01998,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -1e-05,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.00015,
+    -0.00025,
+    -0.00644,
+    -0.0,
+    -0.00066,
+    -0.00355,
+    -0.0,
+    -0.00066,
+    6.26912,
+    -2.91503,
+    1.08537,
+    0.80489,
+    0.00047,
+    0.00062,
+    -0.59342,
+    6.26824,
+    -2.81569,
+    1.08521,
+    0.62789,
+    -0.0004,
+    -0.00064,
+    -0.7783,
+    5.88011,
+    -2.89946,
+    1.06674,
+    0.46074,
+    0.00793,
+    -0.00901,
+    -0.88745,
+    5.94595,
+    -2.97361,
+    1.07797,
+    0.83279,
+    0.0806,
+    -0.04408,
+    -0.54592
+   ]
+  },
+  {
+   "name": "all steps, drawn again",
+   "kind": "done",
+   "situation": {
+    "things": [
+     {
+      "name": "potato",
+      "x": 6.015,
+      "y": -2.861,
+      "height_above_floor": 1.054,
+      "radius": 0.051,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "peach": 0.054,
+       "chili pepper": 0.055,
+       "lemon wedge": 0.05,
+       "fridge": 0.0,
+       "counter": 0.184
+      },
+      "centre_distance_to": {
+       "peach": 0.131,
+       "chili pepper": 0.14,
+       "lemon wedge": 0.132
+      },
+      "moved": 0.355
+     },
+     {
+      "name": "peach",
+      "x": 6.07,
+      "y": -2.98,
+      "height_above_floor": 1.054,
+      "radius": 0.043,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "potato": 0.054,
+       "chili pepper": 0.118,
+       "lemon wedge": 0.052,
+       "fridge": 0.0,
+       "counter": 0.284
+      },
+      "centre_distance_to": {
+       "potato": 0.131,
+       "chili pepper": 0.207,
+       "lemon wedge": 0.124
+      },
+      "moved": 0.353
+     },
+     {
+      "name": "chili pepper",
+      "x": 5.88,
+      "y": -2.899,
+      "height_above_floor": 1.054,
+      "radius": 0.053,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "potato": 0.055,
+       "peach": 0.118,
+       "lemon wedge": 0.013,
+       "fridge": 0.0,
+       "counter": 0.213
+      },
+      "centre_distance_to": {
+       "potato": 0.14,
+       "peach": 0.207,
+       "lemon wedge": 0.099
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "lemon wedge",
+      "x": 5.946,
+      "y": -2.974,
+      "height_above_floor": 1.054,
+      "radius": 0.051,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "potato": 0.05,
+       "peach": 0.052,
+       "chili pepper": 0.013,
+       "fridge": 0.0,
+       "counter": 0.281
+      },
+      "centre_distance_to": {
+       "potato": 0.132,
+       "peach": 0.124,
+       "chili pepper": 0.099
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "fridge",
+      "openings": {
+       "freezer door joint": -0.0,
+       "freezer drawer0 joint": 0.0,
+       "fridge door joint": 0.0,
+       "fridge drawer0 joint": 0.0,
+       "fridge drawer1 joint": 0.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": true,
+   "simulator_positions": [
+    -4.74046,
+    -13.23054,
+    0.0,
+    0.0,
+    -0.03323,
+    -1.0407,
+    -0.04343,
+    -2.2748,
+    0.01648,
+    1.49371,
+    0.72404,
+    0.02006,
+    -0.01998,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -1e-05,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.00015,
+    -0.00025,
+    -0.00644,
+    -0.0,
+    -0.00066,
+    -0.00355,
+    -0.0,
+    -0.00066,
+    6.01489,
+    -2.86106,
+    1.08537,
+    0.80489,
+    0.00047,
+    0.00064,
+    -0.59342,
+    6.07026,
+    -2.98014,
+    1.0852,
+    0.62795,
+    -0.00045,
+    -0.00062,
+    -0.77825,
+    5.88011,
+    -2.89946,
+    1.06674,
+    0.46074,
+    0.00793,
+    -0.00901,
+    -0.88745,
+    5.94596,
+    -2.97361,
+    1.07797,
+    0.83281,
+    0.08059,
+    -0.04399,
+    -0.54589
+   ]
+  },
+  {
+   "name": "all but moving item1",
+   "kind": "almost done",
+   "situation": {
+    "things": [
+     {
+      "name": "potato",
+      "x": 5.879,
+      "y": -2.888,
+      "height_above_floor": 1.381,
+      "radius": 0.051,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 1 from the top",
+       "fridge, freezer shelf 2 from the top"
+      ],
+      "gap_to": {
+       "peach": 0.358,
+       "chili pepper": 0.3,
+       "lemon wedge": 0.276,
+       "fridge": 0.0,
+       "counter": 0.485
+      },
+      "centre_distance_to": {
+       "peach": 0.313,
+       "chili pepper": 0.012,
+       "lemon wedge": 0.109
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "peach",
+      "x": 6.191,
+      "y": -2.866,
+      "height_above_floor": 1.054,
+      "radius": 0.043,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "potato": 0.358,
+       "chili pepper": 0.238,
+       "lemon wedge": 0.18,
+       "fridge": 0.0,
+       "counter": 0.191
+      },
+      "centre_distance_to": {
+       "potato": 0.313,
+       "chili pepper": 0.313,
+       "lemon wedge": 0.268
+      },
+      "moved": 0.43
+     },
+     {
+      "name": "chili pepper",
+      "x": 5.88,
+      "y": -2.899,
+      "height_above_floor": 1.054,
+      "radius": 0.053,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "potato": 0.3,
+       "peach": 0.238,
+       "lemon wedge": 0.013,
+       "fridge": 0.0,
+       "counter": 0.213
+      },
+      "centre_distance_to": {
+       "potato": 0.012,
+       "peach": 0.313,
+       "lemon wedge": 0.099
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "lemon wedge",
+      "x": 5.946,
+      "y": -2.974,
+      "height_above_floor": 1.054,
+      "radius": 0.051,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "potato": 0.276,
+       "peach": 0.18,
+       "chili pepper": 0.013,
+       "fridge": 0.0,
+       "counter": 0.281
+      },
+      "centre_distance_to": {
+       "potato": 0.109,
+       "peach": 0.268,
+       "chili pepper": 0.099
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "fridge",
+      "openings": {
+       "freezer door joint": -0.0,
+       "freezer drawer0 joint": 0.0,
+       "fridge door joint": 0.0,
+       "fridge drawer0 joint": 0.0,
+       "fridge drawer1 joint": 0.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": true,
+   "simulator_positions": [
+    -4.74046,
+    -13.23054,
+    0.0,
+    0.0,
+    -0.03323,
+    -1.0407,
+    -0.04343,
+    -2.2748,
+    0.01648,
+    1.49371,
+    0.72404,
+    0.02007,
+    -0.01999,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -1e-05,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.00015,
+    -0.00025,
+    -0.00644,
+    -0.0,
+    -0.00066,
+    -0.00355,
+    -0.0,
+    -0.00066,
+    5.87922,
+    -2.88758,
+    1.41185,
+    0.80491,
+    0.00055,
+    0.00056,
+    -0.59339,
+    6.19097,
+    -2.86577,
+    1.0852,
+    0.62792,
+    -0.00047,
+    -0.00066,
+    -0.77827,
+    5.88011,
+    -2.89946,
+    1.06674,
+    0.46074,
+    0.00793,
+    -0.00901,
+    -0.88745,
+    5.94595,
+    -2.97361,
+    1.07796,
+    0.83275,
+    0.08062,
+    -0.04402,
+    -0.54597
+   ]
+  },
+  {
+   "name": "item1 upside down",
+   "kind": "done in a way nobody wanted",
+   "situation": {
+    "things": [
+     {
+      "name": "potato",
+      "x": 6.029,
+      "y": -2.859,
+      "height_above_floor": 1.054,
+      "radius": 0.051,
+      "tilt": 180.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "peach": 0.182,
+       "chili pepper": 0.07,
+       "lemon wedge": 0.053,
+       "fridge": 0.0,
+       "counter": 0.183
+      },
+      "centre_distance_to": {
+       "peach": 0.258,
+       "chili pepper": 0.155,
+       "lemon wedge": 0.142
+      },
+      "moved": 0.361
+     },
+     {
+      "name": "peach",
+      "x": 6.282,
+      "y": -2.908,
+      "height_above_floor": 1.054,
+      "radius": 0.043,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "potato": 0.182,
+       "chili pepper": 0.33,
+       "lemon wedge": 0.264,
+       "fridge": 0.0,
+       "counter": 0.222
+      },
+      "centre_distance_to": {
+       "potato": 0.258,
+       "chili pepper": 0.402,
+       "lemon wedge": 0.343
+      },
+      "moved": 0.481
+     },
+     {
+      "name": "chili pepper",
+      "x": 5.88,
+      "y": -2.899,
+      "height_above_floor": 1.054,
+      "radius": 0.053,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "potato": 0.07,
+       "peach": 0.33,
+       "lemon wedge": 0.013,
+       "fridge": 0.0,
+       "counter": 0.213
+      },
+      "centre_distance_to": {
+       "potato": 0.155,
+       "peach": 0.402,
+       "lemon wedge": 0.099
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "lemon wedge",
+      "x": 5.946,
+      "y": -2.974,
+      "height_above_floor": 1.054,
+      "radius": 0.051,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "potato": 0.053,
+       "peach": 0.264,
+       "chili pepper": 0.013,
+       "fridge": 0.0,
+       "counter": 0.281
+      },
+      "centre_distance_to": {
+       "potato": 0.142,
+       "peach": 0.343,
+       "chili pepper": 0.099
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "fridge",
+      "openings": {
+       "freezer door joint": -0.0,
+       "freezer drawer0 joint": 0.0,
+       "fridge door joint": 0.0,
+       "fridge drawer0 joint": 0.0,
+       "fridge drawer1 joint": 0.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": true,
+   "simulator_positions": [
+    -4.74046,
+    -13.23054,
+    0.0,
+    0.0,
+    -0.03323,
+    -1.0407,
+    -0.04343,
+    -2.2748,
+    0.01648,
+    1.49371,
+    0.72404,
+    0.02006,
+    -0.01998,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -1e-05,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.00015,
+    -0.00025,
+    -0.00644,
+    -0.0,
+    -0.00066,
+    -0.00355,
+    -0.0,
+    -0.00066,
+    6.02942,
+    -2.8586,
+    1.08501,
+    0.00066,
+    0.80494,
+    0.59335,
+    -0.0002,
+    6.28249,
+    -2.90772,
+    1.08519,
+    0.62787,
+    -0.00051,
+    -0.00063,
+    -0.77832,
+    5.88011,
+    -2.89946,
+    1.06674,
+    0.46074,
+    0.00793,
+    -0.00901,
+    -0.88745,
+    5.94596,
+    -2.97361,
+    1.07797,
+    0.83281,
+    0.08059,
+    -0.04399,
+    -0.54589
+   ]
+  },
+  {
+   "name": "item1 dropped on the floor",
+   "kind": "done in a way nobody wanted",
+   "situation": {
+    "things": [
+     {
+      "name": "potato",
+      "x": 6.085,
+      "y": -4.003,
+      "height_above_floor": -0.0,
+      "radius": 0.051,
+      "tilt": 0.0,
+      "touching": [
+       "another floor (9)",
+       "floor"
+      ],
+      "inside": [],
+      "gap_to": {
+       "peach": 1.501,
+       "chili pepper": 1.44,
+       "lemon wedge": 1.388,
+       "fridge": 0.398,
+       "counter": 1.268
+      },
+      "centre_distance_to": {
+       "peach": 1.199,
+       "chili pepper": 1.123,
+       "lemon wedge": 1.039
+      },
+      "moved": 1.787
+     },
+     {
+      "name": "peach",
+      "x": 6.279,
+      "y": -2.82,
+      "height_above_floor": 1.054,
+      "radius": 0.043,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "potato": 1.501,
+       "chili pepper": 0.326,
+       "lemon wedge": 0.278,
+       "fridge": 0.0,
+       "counter": 0.161
+      },
+      "centre_distance_to": {
+       "potato": 1.199,
+       "chili pepper": 0.406,
+       "lemon wedge": 0.366
+      },
+      "moved": 0.5
+     },
+     {
+      "name": "chili pepper",
+      "x": 5.88,
+      "y": -2.899,
+      "height_above_floor": 1.054,
+      "radius": 0.053,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "potato": 1.44,
+       "peach": 0.326,
+       "lemon wedge": 0.013,
+       "fridge": 0.0,
+       "counter": 0.213
+      },
+      "centre_distance_to": {
+       "potato": 1.123,
+       "peach": 0.406,
+       "lemon wedge": 0.099
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "lemon wedge",
+      "x": 5.946,
+      "y": -2.974,
+      "height_above_floor": 1.054,
+      "radius": 0.051,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "potato": 1.388,
+       "peach": 0.278,
+       "chili pepper": 0.013,
+       "fridge": 0.0,
+       "counter": 0.281
+      },
+      "centre_distance_to": {
+       "potato": 1.039,
+       "peach": 0.366,
+       "chili pepper": 0.099
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "fridge",
+      "openings": {
+       "freezer door joint": -0.0,
+       "freezer drawer0 joint": 0.0,
+       "fridge door joint": 0.0,
+       "fridge drawer0 joint": 0.0,
+       "fridge drawer1 joint": 0.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": true,
+   "simulator_positions": [
+    -4.74046,
+    -13.23054,
+    0.0,
+    0.0,
+    -0.03323,
+    -1.0407,
+    -0.04343,
+    -2.2748,
+    0.01648,
+    1.49371,
+    0.72404,
+    0.02006,
+    -0.01998,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -1e-05,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.00015,
+    -0.00025,
+    -0.00644,
+    -0.0,
+    -0.00066,
+    -0.00355,
+    -0.0,
+    -0.00066,
+    6.08537,
+    -4.00314,
+    0.03107,
+    0.80489,
+    0.0004,
+    0.00059,
+    -0.59342,
+    6.27851,
+    -2.82014,
+    1.08519,
+    0.62786,
+    -0.0005,
+    -0.0006,
+    -0.77833,
+    5.88011,
+    -2.89946,
+    1.06674,
+    0.46074,
+    0.00793,
+    -0.00901,
+    -0.88745,
+    5.94596,
+    -2.97361,
+    1.07797,
+    0.83281,
+    0.08059,
+    -0.04399,
+    -0.54589
+   ]
+  },
+  {
+   "name": "all but moving item2",
+   "kind": "almost done",
+   "situation": {
+    "things": [
+     {
+      "name": "potato",
+      "x": 6.185,
+      "y": -2.945,
+      "height_above_floor": 1.054,
+      "radius": 0.051,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "peach": 0.319,
+       "chili pepper": 0.225,
+       "lemon wedge": 0.16,
+       "fridge": 0.0,
+       "counter": 0.25
+      },
+      "centre_distance_to": {
+       "peach": 0.252,
+       "chili pepper": 0.309,
+       "lemon wedge": 0.241
+      },
+      "moved": 0.451
+     },
+     {
+      "name": "peach",
+      "x": 5.936,
+      "y": -2.981,
+      "height_above_floor": 1.381,
+      "radius": 0.043,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 1 from the top",
+       "fridge, freezer shelf 2 from the top"
+      ],
+      "gap_to": {
+       "potato": 0.319,
+       "chili pepper": 0.301,
+       "lemon wedge": 0.275,
+       "fridge": 0.0,
+       "counter": 0.524
+      },
+      "centre_distance_to": {
+       "potato": 0.252,
+       "chili pepper": 0.099,
+       "lemon wedge": 0.012
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "chili pepper",
+      "x": 5.88,
+      "y": -2.899,
+      "height_above_floor": 1.054,
+      "radius": 0.053,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "potato": 0.225,
+       "peach": 0.301,
+       "lemon wedge": 0.013,
+       "fridge": 0.0,
+       "counter": 0.213
+      },
+      "centre_distance_to": {
+       "potato": 0.309,
+       "peach": 0.099,
+       "lemon wedge": 0.099
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "lemon wedge",
+      "x": 5.946,
+      "y": -2.974,
+      "height_above_floor": 1.054,
+      "radius": 0.051,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "potato": 0.16,
+       "peach": 0.275,
+       "chili pepper": 0.013,
+       "fridge": 0.0,
+       "counter": 0.281
+      },
+      "centre_distance_to": {
+       "potato": 0.241,
+       "peach": 0.012,
+       "chili pepper": 0.099
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "fridge",
+      "openings": {
+       "freezer door joint": -0.0,
+       "freezer drawer0 joint": 0.0,
+       "fridge door joint": 0.0,
+       "fridge drawer0 joint": 0.0,
+       "fridge drawer1 joint": 0.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": false,
+   "simulator_positions": [
+    -4.74046,
+    -13.23054,
+    0.0,
+    0.0,
+    -0.03323,
+    -1.0407,
+    -0.04343,
+    -2.2748,
+    0.01648,
+    1.49371,
+    0.72404,
+    0.02007,
+    -0.01999,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -1e-05,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.00015,
+    -0.00025,
+    -0.00644,
+    -0.0,
+    -0.00066,
+    -0.00355,
+    -0.0,
+    -0.00066,
+    6.18531,
+    -2.94517,
+    1.08537,
+    0.8049,
+    0.00049,
+    0.00064,
+    -0.59341,
+    5.93619,
+    -2.98052,
+    1.41167,
+    0.62796,
+    -0.0006,
+    -0.00052,
+    -0.77824,
+    5.88011,
+    -2.89946,
+    1.06674,
+    0.46074,
+    0.00793,
+    -0.00901,
+    -0.88745,
+    5.94595,
+    -2.97362,
+    1.07796,
+    0.8327,
+    0.08068,
+    -0.04407,
+    -0.54604
+   ]
+  },
+  {
+   "name": "item2 upside down",
+   "kind": "done in a way nobody wanted",
+   "situation": {
+    "things": [
+     {
+      "name": "potato",
+      "x": 6.253,
+      "y": -2.942,
+      "height_above_floor": 1.054,
+      "radius": 0.051,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "peach": 0.14,
+       "chili pepper": 0.293,
+       "lemon wedge": 0.228,
+       "fridge": 0.0,
+       "counter": 0.247
+      },
+      "centre_distance_to": {
+       "peach": 0.237,
+       "chili pepper": 0.375,
+       "lemon wedge": 0.309
+      },
+      "moved": 0.499
+     },
+     {
+      "name": "peach",
+      "x": 6.069,
+      "y": -2.794,
+      "height_above_floor": 1.054,
+      "radius": 0.043,
+      "tilt": 172.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "potato": 0.14,
+       "chili pepper": 0.123,
+       "lemon wedge": 0.132,
+       "fridge": 0.0,
+       "counter": 0.149
+      },
+      "centre_distance_to": {
+       "potato": 0.237,
+       "chili pepper": 0.216,
+       "lemon wedge": 0.217
+      },
+      "moved": 0.399
+     },
+     {
+      "name": "chili pepper",
+      "x": 5.88,
+      "y": -2.899,
+      "height_above_floor": 1.054,
+      "radius": 0.053,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "potato": 0.293,
+       "peach": 0.123,
+       "lemon wedge": 0.013,
+       "fridge": 0.0,
+       "counter": 0.213
+      },
+      "centre_distance_to": {
+       "potato": 0.375,
+       "peach": 0.216,
+       "lemon wedge": 0.099
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "lemon wedge",
+      "x": 5.946,
+      "y": -2.974,
+      "height_above_floor": 1.054,
+      "radius": 0.051,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "potato": 0.228,
+       "peach": 0.132,
+       "chili pepper": 0.013,
+       "fridge": 0.0,
+       "counter": 0.281
+      },
+      "centre_distance_to": {
+       "potato": 0.309,
+       "peach": 0.217,
+       "chili pepper": 0.099
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "fridge",
+      "openings": {
+       "freezer door joint": -0.0,
+       "freezer drawer0 joint": 0.0,
+       "fridge door joint": 0.0,
+       "fridge drawer0 joint": 0.0,
+       "fridge drawer1 joint": 0.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": true,
+   "simulator_positions": [
+    -4.74046,
+    -13.23054,
+    0.0,
+    0.0,
+    -0.03323,
+    -1.0407,
+    -0.04343,
+    -2.2748,
+    0.01648,
+    1.49371,
+    0.72404,
+    0.02006,
+    -0.01998,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -1e-05,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.00015,
+    -0.00025,
+    -0.00644,
+    -0.0,
+    -0.00066,
+    -0.00355,
+    -0.0,
+    -0.00066,
+    6.25313,
+    -2.94234,
+    1.08537,
+    0.80489,
+    0.00043,
+    0.00062,
+    -0.59342,
+    6.06868,
+    -2.79423,
+    1.08414,
+    -0.01122,
+    0.62607,
+    0.77686,
+    -0.06628,
+    5.88011,
+    -2.89946,
+    1.06674,
+    0.46074,
+    0.00793,
+    -0.00901,
+    -0.88745,
+    5.94596,
+    -2.97361,
+    1.07796,
+    0.83277,
+    0.08059,
+    -0.04401,
+    -0.54595
+   ]
+  },
+  {
+   "name": "item2 dropped on the floor",
+   "kind": "done in a way nobody wanted",
+   "situation": {
+    "things": [
+     {
+      "name": "potato",
+      "x": 6.222,
+      "y": -2.95,
+      "height_above_floor": 1.054,
+      "radius": 0.051,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "peach": 1.544,
+       "chili pepper": 0.262,
+       "lemon wedge": 0.197,
+       "fridge": 0.0,
+       "counter": 0.254
+      },
+      "centre_distance_to": {
+       "peach": 1.247,
+       "chili pepper": 0.346,
+       "lemon wedge": 0.277
+      },
+      "moved": 0.477
+     },
+     {
+      "name": "peach",
+      "x": 6.284,
+      "y": -4.196,
+      "height_above_floor": -0.0,
+      "radius": 0.043,
+      "tilt": 12.0,
+      "touching": [
+       "another floor (9)",
+       "floor"
+      ],
+      "inside": [],
+      "gap_to": {
+       "potato": 1.544,
+       "chili pepper": 1.618,
+       "lemon wedge": 1.555,
+       "fridge": 0.597,
+       "counter": 1.467
+      },
+      "centre_distance_to": {
+       "potato": 1.247,
+       "chili pepper": 1.358,
+       "lemon wedge": 1.268
+      },
+      "moved": 1.872
+     },
+     {
+      "name": "chili pepper",
+      "x": 5.88,
+      "y": -2.899,
+      "height_above_floor": 1.054,
+      "radius": 0.053,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "potato": 0.262,
+       "peach": 1.618,
+       "lemon wedge": 0.013,
+       "fridge": 0.0,
+       "counter": 0.213
+      },
+      "centre_distance_to": {
+       "potato": 0.346,
+       "peach": 1.358,
+       "lemon wedge": 0.099
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "lemon wedge",
+      "x": 5.946,
+      "y": -2.974,
+      "height_above_floor": 1.054,
+      "radius": 0.051,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "potato": 0.197,
+       "peach": 1.555,
+       "chili pepper": 0.013,
+       "fridge": 0.0,
+       "counter": 0.281
+      },
+      "centre_distance_to": {
+       "potato": 0.277,
+       "peach": 1.268,
+       "chili pepper": 0.099
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "fridge",
+      "openings": {
+       "freezer door joint": -0.0,
+       "freezer drawer0 joint": 0.0,
+       "fridge door joint": 0.0,
+       "fridge drawer0 joint": 0.0,
+       "fridge drawer1 joint": 0.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": false,
+   "simulator_positions": [
+    -4.74046,
+    -13.23054,
+    0.0,
+    0.0,
+    -0.03323,
+    -1.0407,
+    -0.04343,
+    -2.2748,
+    0.01648,
+    1.49371,
+    0.72404,
+    0.02006,
+    -0.01998,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -1e-05,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.00015,
+    -0.00025,
+    -0.00644,
+    -0.0,
+    -0.00066,
+    -0.00355,
+    -0.0,
+    -0.00066,
+    6.22194,
+    -2.94999,
+    1.08537,
+    0.80489,
+    0.00049,
+    0.00062,
+    -0.59342,
+    6.28363,
+    -4.19581,
+    0.03131,
+    0.70077,
+    0.07635,
+    -0.07686,
+    -0.70511,
+    5.88011,
+    -2.89946,
+    1.06674,
+    0.46074,
+    0.00793,
+    -0.00901,
+    -0.88745,
+    5.94595,
+    -2.97361,
+    1.07797,
+    0.83278,
+    0.08058,
+    -0.04405,
+    -0.54594
+   ]
+  },
+  {
+   "name": "fridge open by 3% instead of 0%",
+   "kind": "almost done",
+   "situation": {
+    "things": [
+     {
+      "name": "potato",
+      "x": 6.056,
+      "y": -3.004,
+      "height_above_floor": 1.054,
+      "radius": 0.051,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "peach": 0.053,
+       "chili pepper": 0.103,
+       "lemon wedge": 0.031,
+       "fridge": 0.0,
+       "counter": 0.3
+      },
+      "centre_distance_to": {
+       "peach": 0.147,
+       "chili pepper": 0.205,
+       "lemon wedge": 0.114
+      },
+      "moved": 0.389
+     },
+     {
+      "name": "peach",
+      "x": 6.174,
+      "y": -2.915,
+      "height_above_floor": 1.054,
+      "radius": 0.043,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "potato": 0.053,
+       "chili pepper": 0.221,
+       "lemon wedge": 0.156,
+       "fridge": 0.0,
+       "counter": 0.228
+      },
+      "centre_distance_to": {
+       "potato": 0.147,
+       "chili pepper": 0.294,
+       "lemon wedge": 0.235
+      },
+      "moved": 0.409
+     },
+     {
+      "name": "chili pepper",
+      "x": 5.88,
+      "y": -2.899,
+      "height_above_floor": 1.054,
+      "radius": 0.053,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "potato": 0.103,
+       "peach": 0.221,
+       "lemon wedge": 0.013,
+       "fridge": 0.0,
+       "counter": 0.213
+      },
+      "centre_distance_to": {
+       "potato": 0.205,
+       "peach": 0.294,
+       "lemon wedge": 0.099
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "lemon wedge",
+      "x": 5.946,
+      "y": -2.974,
+      "height_above_floor": 1.054,
+      "radius": 0.051,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "potato": 0.031,
+       "peach": 0.156,
+       "chili pepper": 0.013,
+       "fridge": 0.0,
+       "counter": 0.281
+      },
+      "centre_distance_to": {
+       "potato": 0.114,
+       "peach": 0.235,
+       "chili pepper": 0.099
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "fridge",
+      "openings": {
+       "freezer door joint": 0.03,
+       "freezer drawer0 joint": 0.0,
+       "fridge door joint": 0.0,
+       "fridge drawer0 joint": 0.0,
+       "fridge drawer1 joint": 0.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": false,
+   "simulator_positions": [
+    -4.74046,
+    -13.23054,
+    0.0,
+    0.0,
+    -0.03323,
+    -1.0407,
+    -0.04343,
+    -2.2748,
+    0.01648,
+    1.49371,
+    0.72404,
+    0.02006,
+    -0.01998,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -1e-05,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.04712,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.00015,
+    -0.00025,
+    -0.00644,
+    -0.0,
+    -0.00066,
+    -0.00355,
+    -0.0,
+    -0.00066,
+    6.05644,
+    -3.00357,
+    1.08537,
+    0.80489,
+    0.0005,
+    0.00063,
+    -0.59342,
+    6.17392,
+    -2.91466,
+    1.08519,
+    0.62794,
+    -0.00066,
+    -0.00042,
+    -0.77826,
+    5.88011,
+    -2.89946,
+    1.06674,
+    0.46074,
+    0.00793,
+    -0.00901,
+    -0.88745,
+    5.94595,
+    -2.97361,
+    1.07796,
+    0.83278,
+    0.08061,
+    -0.04401,
+    -0.54593
+   ]
+  },
+  {
+   "name": "fridge open by 40% instead of 0%",
+   "kind": "almost done",
+   "situation": {
+    "things": [
+     {
+      "name": "potato",
+      "x": 6.206,
+      "y": -2.817,
+      "height_above_floor": 1.054,
+      "radius": 0.051,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "peach": 0.079,
+       "chili pepper": 0.247,
+       "lemon wedge": 0.204,
+       "fridge": 0.0,
+       "counter": 0.157
+      },
+      "centre_distance_to": {
+       "peach": 0.145,
+       "chili pepper": 0.336,
+       "lemon wedge": 0.304
+      },
+      "moved": 0.467
+     },
+     {
+      "name": "peach",
+      "x": 6.19,
+      "y": -2.961,
+      "height_above_floor": 1.054,
+      "radius": 0.043,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "potato": 0.079,
+       "chili pepper": 0.237,
+       "lemon wedge": 0.172,
+       "fridge": 0.0,
+       "counter": 0.267
+      },
+      "centre_distance_to": {
+       "potato": 0.145,
+       "chili pepper": 0.316,
+       "lemon wedge": 0.245
+      },
+      "moved": 0.414
+     },
+     {
+      "name": "chili pepper",
+      "x": 5.88,
+      "y": -2.899,
+      "height_above_floor": 1.054,
+      "radius": 0.053,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "potato": 0.247,
+       "peach": 0.237,
+       "lemon wedge": 0.013,
+       "fridge": 0.0,
+       "counter": 0.213
+      },
+      "centre_distance_to": {
+       "potato": 0.336,
+       "peach": 0.316,
+       "lemon wedge": 0.099
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "lemon wedge",
+      "x": 5.946,
+      "y": -2.974,
+      "height_above_floor": 1.054,
+      "radius": 0.051,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "potato": 0.204,
+       "peach": 0.172,
+       "chili pepper": 0.013,
+       "fridge": 0.0,
+       "counter": 0.281
+      },
+      "centre_distance_to": {
+       "potato": 0.304,
+       "peach": 0.245,
+       "chili pepper": 0.099
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "fridge",
+      "openings": {
+       "freezer door joint": 0.26,
+       "freezer drawer0 joint": 0.0,
+       "fridge door joint": 0.0,
+       "fridge drawer0 joint": 0.0,
+       "fridge drawer1 joint": 0.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": false,
+   "simulator_positions": [
+    -4.74234,
+    -13.23237,
+    -0.00068,
+    0.0,
+    -0.03334,
+    -1.04043,
+    -0.04302,
+    -2.27457,
+    0.01672,
+    1.49364,
+    0.72422,
+    0.02006,
+    -0.01998,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -1e-05,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.4088,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.00015,
+    -0.00025,
+    -0.00644,
+    -0.0,
+    -0.00066,
+    -0.00355,
+    -0.0,
+    -0.00066,
+    6.20601,
+    -2.81683,
+    1.08537,
+    0.8049,
+    0.00063,
+    0.0005,
+    -0.5934,
+    6.19034,
+    -2.96118,
+    1.0852,
+    0.62788,
+    -0.00058,
+    -0.00052,
+    -0.77831,
+    5.88011,
+    -2.89946,
+    1.06674,
+    0.46074,
+    0.00793,
+    -0.00901,
+    -0.88745,
+    5.94596,
+    -2.97361,
+    1.07797,
+    0.83281,
+    0.08059,
+    -0.04399,
+    -0.54589
+   ]
+  },
+  {
+   "name": "fridge open by 80% instead of 0%",
+   "kind": "almost done",
+   "situation": {
+    "things": [
+     {
+      "name": "potato",
+      "x": 6.198,
+      "y": -2.829,
+      "height_above_floor": 1.054,
+      "radius": 0.051,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "peach": 0.114,
+       "chili pepper": 0.238,
+       "lemon wedge": 0.191,
+       "fridge": 0.0,
+       "counter": 0.164
+      },
+      "centre_distance_to": {
+       "peach": 0.181,
+       "chili pepper": 0.325,
+       "lemon wedge": 0.29
+      },
+      "moved": 0.46
+     },
+     {
+      "name": "peach",
+      "x": 6.226,
+      "y": -3.008,
+      "height_above_floor": 1.054,
+      "radius": 0.043,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "potato": 0.114,
+       "chili pepper": 0.277,
+       "lemon wedge": 0.208,
+       "fridge": 0.0,
+       "counter": 0.308
+      },
+      "centre_distance_to": {
+       "potato": 0.181,
+       "chili pepper": 0.363,
+       "lemon wedge": 0.282
+      },
+      "moved": 0.437
+     },
+     {
+      "name": "chili pepper",
+      "x": 5.88,
+      "y": -2.899,
+      "height_above_floor": 1.054,
+      "radius": 0.053,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "potato": 0.238,
+       "peach": 0.277,
+       "lemon wedge": 0.013,
+       "fridge": 0.0,
+       "counter": 0.213
+      },
+      "centre_distance_to": {
+       "potato": 0.325,
+       "peach": 0.363,
+       "lemon wedge": 0.099
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "lemon wedge",
+      "x": 5.946,
+      "y": -2.974,
+      "height_above_floor": 1.054,
+      "radius": 0.051,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "potato": 0.191,
+       "peach": 0.208,
+       "chili pepper": 0.013,
+       "fridge": 0.0,
+       "counter": 0.281
+      },
+      "centre_distance_to": {
+       "potato": 0.29,
+       "peach": 0.282,
+       "chili pepper": 0.099
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "fridge",
+      "openings": {
+       "freezer door joint": 0.8,
+       "freezer drawer0 joint": 0.0,
+       "fridge door joint": 0.0,
+       "fridge drawer0 joint": 0.0,
+       "fridge drawer1 joint": 0.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": false,
+   "simulator_positions": [
+    -4.74046,
+    -13.23054,
+    0.0,
+    0.0,
+    -0.03312,
+    -1.03994,
+    -0.04262,
+    -2.27487,
+    0.01716,
+    1.4947,
+    0.72415,
+    0.02006,
+    -0.01998,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -1e-05,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.25652,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.00015,
+    -0.00025,
+    -0.00644,
+    -0.0,
+    -0.00066,
+    -0.00355,
+    -0.0,
+    -0.00066,
+    6.19768,
+    -2.82862,
+    1.08537,
+    0.8049,
+    0.00059,
+    0.00047,
+    -0.5934,
+    6.22612,
+    -3.00758,
+    1.0852,
+    0.62801,
+    -0.00053,
+    -0.00062,
+    -0.7782,
+    5.88011,
+    -2.89946,
+    1.06674,
+    0.46074,
+    0.00793,
+    -0.00901,
+    -0.88745,
+    5.94595,
+    -2.97361,
+    1.07797,
+    0.83275,
+    0.08061,
+    -0.04406,
+    -0.54598
+   ]
+  },
+  {
+   "name": "all steps, but item3 fell on the floor",
+   "kind": "done in a way nobody wanted",
+   "situation": {
+    "things": [
+     {
+      "name": "potato",
+      "x": 6.158,
+      "y": -2.951,
+      "height_above_floor": 1.054,
+      "radius": 0.051,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "peach": 0.053,
+       "chili pepper": 2.194,
+       "lemon wedge": 0.133,
+       "fridge": 0.0,
+       "counter": 0.255
+      },
+      "centre_distance_to": {
+       "peach": 0.123,
+       "chili pepper": 2.023,
+       "lemon wedge": 0.213
+      },
+      "moved": 0.434
+     },
+     {
+      "name": "peach",
+      "x": 6.119,
+      "y": -2.835,
+      "height_above_floor": 1.054,
+      "radius": 0.043,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "potato": 0.053,
+       "chili pepper": 2.172,
+       "lemon wedge": 0.13,
+       "fridge": 0.0,
+       "counter": 0.17
+      },
+      "centre_distance_to": {
+       "potato": 0.123,
+       "chili pepper": 1.994,
+       "lemon wedge": 0.222
+      },
+      "moved": 0.402
+     },
+     {
+      "name": "chili pepper",
+      "x": 4.139,
+      "y": -3.071,
+      "height_above_floor": -0.0,
+      "radius": 0.053,
+      "tilt": 0.0,
+      "touching": [
+       "another floor (9)",
+       "floor"
+      ],
+      "inside": [],
+      "gap_to": {
+       "potato": 2.194,
+       "peach": 2.172,
+       "lemon wedge": 2.003,
+       "fridge": 1.399,
+       "counter": 1.654
+      },
+      "centre_distance_to": {
+       "potato": 2.023,
+       "peach": 1.994,
+       "lemon wedge": 1.81
+      },
+      "moved": 2.043
+     },
+     {
+      "name": "lemon wedge",
+      "x": 5.946,
+      "y": -2.974,
+      "height_above_floor": 1.054,
+      "radius": 0.051,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "potato": 0.133,
+       "peach": 0.13,
+       "chili pepper": 2.003,
+       "fridge": 0.0,
+       "counter": 0.281
+      },
+      "centre_distance_to": {
+       "potato": 0.213,
+       "peach": 0.222,
+       "chili pepper": 1.81
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "fridge",
+      "openings": {
+       "freezer door joint": -0.0,
+       "freezer drawer0 joint": 0.0,
+       "fridge door joint": 0.0,
+       "fridge drawer0 joint": 0.0,
+       "fridge drawer1 joint": 0.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": false,
+   "simulator_positions": [
+    -4.74046,
+    -13.23054,
+    0.0,
+    0.0,
+    -0.03323,
+    -1.0407,
+    -0.04343,
+    -2.2748,
+    0.01648,
+    1.49371,
+    0.72404,
+    0.02005,
+    -0.01998,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -1e-05,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.00015,
+    -0.00025,
+    -0.00644,
+    -0.0,
+    -0.00066,
+    -0.00355,
+    -0.0,
+    -0.00066,
+    6.15793,
+    -2.95117,
+    1.08537,
+    0.80488,
+    0.00048,
+    0.00063,
+    -0.59343,
+    6.11902,
+    -2.83489,
+    1.0852,
+    0.62749,
+    -0.00052,
+    -0.00064,
+    -0.77862,
+    4.13856,
+    -3.07061,
+    0.01246,
+    0.48644,
+    0.00801,
+    -0.00905,
+    -0.87363,
+    5.94595,
+    -2.97361,
+    1.07796,
+    0.83284,
+    0.08062,
+    -0.04405,
+    -0.54584
+   ]
+  }
+ ],
+ "names": {
+  "item1": "potato",
+  "item2": "peach",
+  "item3": "chili pepper",
+  "item4": "lemon wedge",
+  "fridge": "fridge",
+  "counter": "counter"
+ },
+ "check": "def _check_success(self):\n    if self.move_direction == 'up':\n        target_rack = -1\n    else:\n        target_rack = -2\n    item1_on_target_rack = self.fridge.check_rack_contact(self, 'item1', compartment='freezer', rack_index=target_rack)\n    item2_on_target_rack = self.fridge.check_rack_contact(self, 'item2', compartment='freezer', rack_index=target_rack)\n    item3_still_on_target_rack = self.fridge.check_rack_contact(self, 'item3', compartment='freezer', rack_index=target_rack)\n    item4_still_on_target_rack = self.fridge.check_rack_contact(self, 'item4', compartment='freezer', rack_index=target_rack)\n    freezer_closed = self.fridge.is_closed(env=self, compartment='freezer')\n    return True and item2_on_target_rack and item3_still_on_target_rack and item4_still_on_target_rack and freezer_closed",
+ "failures": []
+}

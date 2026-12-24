@@ -22,7 +22,7 @@ from robosuite.controllers import load_composite_controller_config
 from scipy.spatial.transform import Rotation
 
 from recipes import Put, SetOpening, Step, Support
-from situation import Place, Situation, Thing
+from situation import Place, Situation, TaskStates, Thing
 
 # %% exceptions
 
@@ -43,6 +43,24 @@ class NoRoom(Exception):
         :return: What could not be placed.
         """
         return f"no free spot for {self.step.thing} on {self.step.onto}"
+
+
+@dataclass(kw_only=True)
+class OtherKitchen(Exception):
+    """
+    Raised when the benchmark does not draw the recorded kitchen again.
+    """
+
+    task: str
+    """
+    The benchmark's class.
+    """
+
+    def __str__(self) -> str:
+        """
+        :return: Which kitchen was not found again.
+        """
+        return f"the recorded kitchen of {self.task} was not drawn again"
 
 
 # %% the kitchen
@@ -748,3 +766,22 @@ class Kitchen:
         :return: Whether the benchmark's own check calls the task done now.
         """
         return bool(self.environment._check_success())
+
+
+# %% opening a recorded kitchen
+
+
+def reopen(*, states: TaskStates, tries: int = 10) -> Kitchen:
+    """
+    :param states: A task with its end states.
+    :param tries: How often to open it; the benchmark now and then draws other objects
+        from the same seed.
+    :return: The same kitchen.
+    :raises OtherKitchen: If it was not drawn again.
+    """
+    for _ in range(tries):
+        kitchen = Kitchen(task=states.task, seed=states.seed)
+        if kitchen.situation().is_close_to(states.start):
+            return kitchen
+        kitchen.environment.close()
+    raise OtherKitchen(task=states.task)

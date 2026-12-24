@@ -14,6 +14,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parents[1]))
 
 from checks import PythonCheck
+from hidden_changes import AddedDemand, ChangeKind, every_change
 from recipes import Kind, Put, SetOpening, Support, all_recipes
 from score import Rate, score_condition
 from situation import Place, Situation, TaskStates, Thing
@@ -179,3 +180,62 @@ def test_mishaps_are_kept_apart():
     assert row.wrongly_accepted.value == 1.0
     assert row.wrongly_rejected.value == 0.0
     assert row.accepted_mishaps.value == 1.0
+
+
+# %% changed checks
+
+
+CHECK = """\
+    def _check_success(self):
+        close = self.distance("cup") < 0.4
+        shut = self.door[0:1].is_shut(rack=-1)
+        gripper_far = self.gripper_far("cup")
+        return close and shut and gripper_far
+"""
+
+
+def test_a_change_halves_or_doubles_only_real_limits():
+    numbers = [change for change in every_change(CHECK) if change.kind is ChangeKind.NUMBER]
+    assert [change.words for change in numbers] == [
+        "line 2: 0.2 instead of 0.4",
+        "line 2: 0.8 instead of 0.4",
+    ]
+
+
+def test_every_part_but_the_gripper_can_be_dropped():
+    dropped = [change for change in every_change(CHECK) if change.kind is ChangeKind.DROPPED]
+    assert [change.words for change in dropped] == ["does not matter: close", "does not matter: shut"]
+
+
+def test_an_added_demand_is_part_of_the_changed_check():
+    [change] = [change for change in every_change(CHECK) if change.added is AddedDemand.ALL_SHUT]
+    assert AddedDemand.ALL_SHUT in change.describe()
+    assert change.added.is_met(situation=make_situation(), moved=frozenset())
+
+
+def test_another_kitchen_is_told_from_the_recorded_one():
+    situation = make_situation(make_thing(name="cup"))
+    other = make_situation(make_thing(name="cup"))
+    assert situation.is_close_to(other)
+    other.things[0].x = 0.1
+    assert not situation.is_close_to(other)
+    assert not situation.is_close_to(make_situation(make_thing(name="mug")))
+
+
+# %% the smallest planner
+
+
+def test_a_plan_reaches_its_goal_by_allowed_steps():
+    pytest.importorskip("krrood.planning")
+    from krrood.entity_query_language.factories import literal
+
+    from smallest_planner import BreadthFirstPlanner, Cabinet, CloseDoor, Hand, Item, OpenDoor
+    from smallest_planner import PickUp, PutDown, Spot
+
+    hand = Hand(name="hand")
+    table, cabinet = Spot(name="table"), Cabinet(name="cabinet", reachable=False)
+    cup = Item(name="cup", spot=table)
+    planner = BreadthFirstPlanner(actions=[PickUp, PutDown, OpenDoor, CloseDoor])
+    plan = planner.find_plan(goal=literal(cup).spot == cabinet)
+    assert [type(step) for step in plan] == [OpenDoor, PickUp, PutDown]
+    assert hand is not None

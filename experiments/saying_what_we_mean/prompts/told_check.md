@@ -1,4 +1,4 @@
-This is the program by which the person decides, written for the robot's simulator. The names in it are the simulator's: {names}. `gripper_obj_far` is always true here. `check_obj_in_receptacle` means: the two touch, and the horizontal distance of their centres is less than 0.7 times the receptacle's radius. `obj_inside_of` means: inside, as listed above. `check_obj_fixture_contact` means: touching.
+This is the program by which the person decides, written for the robot's simulator. It is exactly what the person wants. Where it asks for less, for more or for something else than the order, the program is right and the order is not: write a function that decides as the program does, and add nothing of your own. The names in it are the simulator's: {names}. `gripper_obj_far` is always true here. `check_obj_in_receptacle` means: the two touch, and the horizontal distance of their centres is less than 0.7 times the receptacle's radius. `obj_inside_of` means: inside, as listed above. `check_obj_fixture_contact` means: touching.
 
 ```python
 {check}

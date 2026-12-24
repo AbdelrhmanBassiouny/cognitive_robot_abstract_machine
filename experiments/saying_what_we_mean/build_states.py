@@ -38,10 +38,7 @@ def build(*, recipe: Recipe, seed: int) -> TaskStates:
                 kind=variation.kind,
                 situation=kitchen.situation(),
                 accepted=kitchen.is_accepted(),
-                simulator_positions=[
-                    round(float(value), 5)
-                    for value in kitchen.environment.sim.data.qpos
-                ],
+                simulator_positions=kitchen.environment.sim.data.qpos.tolist(),
             )
         )
         state = end_states[-1]

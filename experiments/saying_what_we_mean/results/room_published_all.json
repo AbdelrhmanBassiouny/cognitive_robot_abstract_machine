@@ -1,0 +1,362 @@
+{
+ "judge, the benchmark's instruction": {
+  "condition": {
+   "form": "no goal, the model judges each end state",
+   "wording": "the benchmark's instruction",
+   "warned": false,
+   "asked": false
+  },
+  "wrongly_accepted": {
+   "value": 0.055119047619047616,
+   "low": 0.0125,
+   "high": 0.10166666666666667,
+   "tasks": 10
+  },
+  "wrongly_rejected": {
+   "value": 0.09166666666666666,
+   "low": 0,
+   "high": 0.18333333333333332,
+   "tasks": 10
+  },
+  "accepted_mishaps": {
+   "value": 0.2755102040816326,
+   "low": 0.061224489795918366,
+   "high": 0.5612244897959183,
+   "tasks": 7
+  },
+  "faultless": 0.5,
+  "unusable": 0,
+  "error_by_task": {
+   "ArrangeBreadBowl": 0,
+   "CandleCleanup": 0.1875,
+   "ClearSinkArea": 0.26666666666666666,
+   "DistributeChicken": 0,
+   "HotDogSetup": 0.041666666666666664,
+   "MaximizeFreezerSpace": 0,
+   "OpenFridgeDrawer": 0.16666666666666666,
+   "PlaceDishesBySink": 0.07142857142857142,
+   "SetBowlsForSoup": 0,
+   "StackBowlsInSink": 0
+  }
+ },
+ "judge, the benchmark's instruction, said unsure": {
+  "condition": {
+   "form": "no goal, the model judges each end state",
+   "wording": "the benchmark's instruction",
+   "warned": true,
+   "asked": false
+  },
+  "wrongly_accepted": {
+   "value": 0.055119047619047616,
+   "low": 0.0125,
+   "high": 0.10166666666666667,
+   "tasks": 10
+  },
+  "wrongly_rejected": {
+   "value": 0.15,
+   "low": 0,
+   "high": 0.3,
+   "tasks": 10
+  },
+  "accepted_mishaps": {
+   "value": 0.061224489795918366,
+   "low": 0,
+   "high": 0.18367346938775508,
+   "tasks": 7
+  },
+  "faultless": 0.5,
+  "unusable": 0,
+  "error_by_task": {
+   "ArrangeBreadBowl": 0,
+   "CandleCleanup": 0.3125,
+   "ClearSinkArea": 0.26666666666666666,
+   "DistributeChicken": 0,
+   "HotDogSetup": 0.041666666666666664,
+   "MaximizeFreezerSpace": 0,
+   "OpenFridgeDrawer": 0.3333333333333333,
+   "PlaceDishesBySink": 0.07142857142857142,
+   "SetBowlsForSoup": 0,
+   "StackBowlsInSink": 0
+  }
+ },
+ "judge, the task's title": {
+  "condition": {
+   "form": "no goal, the model judges each end state",
+   "wording": "only the task's title",
+   "warned": false,
+   "asked": false
+  },
+  "wrongly_accepted": {
+   "value": 0.11496031746031746,
+   "low": 0.0375,
+   "high": 0.19996031746031745,
+   "tasks": 10
+  },
+  "wrongly_rejected": {
+   "value": 0.2,
+   "low": 0,
+   "high": 0.5,
+   "tasks": 10
+  },
+  "accepted_mishaps": {
+   "value": 0.21428571428571427,
+   "low": 0,
+   "high": 0.5,
+   "tasks": 7
+  },
+  "faultless": 0.4,
+  "unusable": 0,
+  "error_by_task": {
+   "ArrangeBreadBowl": 0.05,
+   "CandleCleanup": 0.6875,
+   "ClearSinkArea": 0.5,
+   "DistributeChicken": 0,
+   "HotDogSetup": 0.08333333333333333,
+   "MaximizeFreezerSpace": 0.1111111111111111,
+   "OpenFridgeDrawer": 0,
+   "PlaceDishesBySink": 0.14285714285714285,
+   "SetBowlsForSoup": 0,
+   "StackBowlsInSink": 0
+  }
+ },
+ "judge, the task's title, said unsure": {
+  "condition": {
+   "form": "no goal, the model judges each end state",
+   "wording": "only the task's title",
+   "warned": true,
+   "asked": false
+  },
+  "wrongly_accepted": {
+   "value": 0.11496031746031746,
+   "low": 0.04444444444444444,
+   "high": 0.19404761904761905,
+   "tasks": 10
+  },
+  "wrongly_rejected": {
+   "value": 0.175,
+   "low": 0,
+   "high": 0.4,
+   "tasks": 10
+  },
+  "accepted_mishaps": {
+   "value": 0.07142857142857142,
+   "low": 0,
+   "high": 0.21428571428571427,
+   "tasks": 7
+  },
+  "faultless": 0.3,
+  "unusable": 0,
+  "error_by_task": {
+   "ArrangeBreadBowl": 0.05,
+   "CandleCleanup": 0.4375,
+   "ClearSinkArea": 0.5,
+   "DistributeChicken": 0,
+   "HotDogSetup": 0.08333333333333333,
+   "MaximizeFreezerSpace": 0.18055555555555555,
+   "OpenFridgeDrawer": 0,
+   "PlaceDishesBySink": 0.14285714285714285,
+   "SetBowlsForSoup": 0.05555555555555555,
+   "StackBowlsInSink": 0
+  }
+ },
+ "Python, the benchmark's instruction": {
+  "condition": {
+   "form": "a Python check",
+   "wording": "the benchmark's instruction",
+   "warned": false,
+   "asked": false
+  },
+  "wrongly_accepted": {
+   "value": 0.04998015873015873,
+   "low": 0.018333333333333333,
+   "high": 0.08341269841269841,
+   "tasks": 10
+  },
+  "wrongly_rejected": {
+   "value": 0.14166666666666666,
+   "low": 0,
+   "high": 0.2916666666666667,
+   "tasks": 10
+  },
+  "accepted_mishaps": {
+   "value": 0.047619047619047616,
+   "low": 0,
+   "high": 0.14285714285714285,
+   "tasks": 7
+  },
+  "faultless": 0.4,
+  "unusable": 0,
+  "error_by_task": {
+   "ArrangeBreadBowl": 0,
+   "CandleCleanup": 0.40625,
+   "ClearSinkArea": 0.21666666666666667,
+   "DistributeChicken": 0,
+   "HotDogSetup": 0.041666666666666664,
+   "MaximizeFreezerSpace": 0.05555555555555555,
+   "OpenFridgeDrawer": 0.16666666666666666,
+   "PlaceDishesBySink": 0.07142857142857142,
+   "SetBowlsForSoup": 0,
+   "StackBowlsInSink": 0
+  }
+ },
+ "Python, the benchmark's instruction, said unsure": {
+  "condition": {
+   "form": "a Python check",
+   "wording": "the benchmark's instruction",
+   "warned": true,
+   "asked": false
+  },
+  "wrongly_accepted": {
+   "value": 0.04998015873015873,
+   "low": 0.018333333333333333,
+   "high": 0.08341269841269841,
+   "tasks": 10
+  },
+  "wrongly_rejected": {
+   "value": 0.14166666666666666,
+   "low": 0,
+   "high": 0.2916666666666667,
+   "tasks": 10
+  },
+  "accepted_mishaps": {
+   "value": 0.05442176870748299,
+   "low": 0,
+   "high": 0.12244897959183673,
+   "tasks": 7
+  },
+  "faultless": 0.4,
+  "unusable": 0,
+  "error_by_task": {
+   "ArrangeBreadBowl": 0,
+   "CandleCleanup": 0.40625,
+   "ClearSinkArea": 0.21666666666666667,
+   "DistributeChicken": 0,
+   "HotDogSetup": 0.041666666666666664,
+   "MaximizeFreezerSpace": 0.05555555555555555,
+   "OpenFridgeDrawer": 0.16666666666666666,
+   "PlaceDishesBySink": 0.07142857142857142,
+   "SetBowlsForSoup": 0,
+   "StackBowlsInSink": 0
+  }
+ },
+ "Python, the task's title": {
+  "condition": {
+   "form": "a Python check",
+   "wording": "only the task's title",
+   "warned": false,
+   "asked": false
+  },
+  "wrongly_accepted": {
+   "value": 0.09234126984126984,
+   "low": 0.026666666666666665,
+   "high": 0.1740079365079365,
+   "tasks": 10
+  },
+  "wrongly_rejected": {
+   "value": 0.375,
+   "low": 0.1,
+   "high": 0.65,
+   "tasks": 10
+  },
+  "accepted_mishaps": {
+   "value": 0.047619047619047616,
+   "low": 0,
+   "high": 0.14285714285714285,
+   "tasks": 7
+  },
+  "faultless": 0.2,
+  "unusable": 0,
+  "error_by_task": {
+   "ArrangeBreadBowl": 0.05,
+   "CandleCleanup": 0.4375,
+   "ClearSinkArea": 0.5,
+   "DistributeChicken": 0,
+   "HotDogSetup": 0.16666666666666666,
+   "MaximizeFreezerSpace": 0.5,
+   "OpenFridgeDrawer": 0.5,
+   "PlaceDishesBySink": 0.07142857142857142,
+   "SetBowlsForSoup": 0.1111111111111111,
+   "StackBowlsInSink": 0
+  }
+ },
+ "Python, the task's title, said unsure": {
+  "condition": {
+   "form": "a Python check",
+   "wording": "only the task's title",
+   "warned": true,
+   "asked": false
+  },
+  "wrongly_accepted": {
+   "value": 0.06859126984126984,
+   "low": 0.021666666666666667,
+   "high": 0.12232142857142857,
+   "tasks": 10
+  },
+  "wrongly_rejected": {
+   "value": 0.3375,
+   "low": 0.075,
+   "high": 0.6125,
+   "tasks": 10
+  },
+  "accepted_mishaps": {
+   "value": 0.047619047619047616,
+   "low": 0,
+   "high": 0.14285714285714285,
+   "tasks": 7
+  },
+  "faultless": 0.35,
+  "unusable": 0,
+  "error_by_task": {
+   "ArrangeBreadBowl": 0.025,
+   "CandleCleanup": 0.46875,
+   "ClearSinkArea": 0.5,
+   "DistributeChicken": 0,
+   "HotDogSetup": 0.3541666666666667,
+   "MaximizeFreezerSpace": 0.5,
+   "OpenFridgeDrawer": 0,
+   "PlaceDishesBySink": 0.07142857142857142,
+   "SetBowlsForSoup": 0.1111111111111111,
+   "StackBowlsInSink": 0
+  }
+ },
+ "Python, instruction and the hidden check itself": {
+  "condition": {
+   "form": "a Python check",
+   "wording": "instruction and the hidden check itself",
+   "warned": false,
+   "asked": false
+  },
+  "wrongly_accepted": {
+   "value": 0.03333333333333333,
+   "low": 0,
+   "high": 0.09999999999999999,
+   "tasks": 10
+  },
+  "wrongly_rejected": {
+   "value": 0.05,
+   "low": 0,
+   "high": 0.15,
+   "tasks": 10
+  },
+  "accepted_mishaps": {
+   "value": 1,
+   "low": 1,
+   "high": 1,
+   "tasks": 7
+  },
+  "faultless": 0.9,
+  "unusable": 8,
+  "error_by_task": {
+   "ArrangeBreadBowl": 0,
+   "CandleCleanup": 0,
+   "ClearSinkArea": 0,
+   "DistributeChicken": 0,
+   "HotDogSetup": 0.16666666666666666,
+   "MaximizeFreezerSpace": 0.25,
+   "OpenFridgeDrawer": 0,
+   "PlaceDishesBySink": 0,
+   "SetBowlsForSoup": 0,
+   "StackBowlsInSink": 0
+  }
+ }
+}

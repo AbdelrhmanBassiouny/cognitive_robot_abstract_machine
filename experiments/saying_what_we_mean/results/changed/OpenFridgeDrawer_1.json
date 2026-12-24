@@ -1,0 +1,1710 @@
+{
+ "task": "OpenFridgeDrawer",
+ "seed": 1,
+ "instruction": "Fully open the fridge drawer.",
+ "start": {
+  "things": [
+   {
+    "name": "asparagus",
+    "x": 0.511,
+    "y": -0.588,
+    "height_above_floor": 0.713,
+    "radius": 0.086,
+    "tilt": 0.0,
+    "touching": [
+     "fridge"
+    ],
+    "inside": [
+     "fridge, fridge drawer 1 from the top"
+    ],
+    "gap_to": {
+     "cupcake": 0.625,
+     "fridge": 0.0
+    },
+    "centre_distance_to": {
+     "cupcake": 0.023
+    },
+    "moved": 0.0
+   },
+   {
+    "name": "cupcake",
+    "x": 0.493,
+    "y": -0.573,
+    "height_above_floor": 1.37,
+    "radius": 0.046,
+    "tilt": 0.0,
+    "touching": [
+     "fridge"
+    ],
+    "inside": [
+     "fridge, fridge shelf 1 from the top",
+     "fridge, fridge shelf 2 from the top"
+    ],
+    "gap_to": {
+     "asparagus": 0.625,
+     "fridge": 0.0
+    },
+    "centre_distance_to": {
+     "asparagus": 0.023
+    },
+    "moved": 0.0
+   }
+  ],
+  "places": [
+   {
+    "name": "fridge",
+    "openings": {
+     "freezer0 door joint": 0.0,
+     "fridge door joint": 1.0,
+     "fridge drawer0 joint": 0.225
+    }
+   }
+  ]
+ },
+ "end_states": [
+  {
+   "name": "nothing",
+   "kind": "nothing done",
+   "situation": {
+    "things": [
+     {
+      "name": "asparagus",
+      "x": 0.511,
+      "y": -0.588,
+      "height_above_floor": 0.713,
+      "radius": 0.086,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, fridge drawer 1 from the top"
+      ],
+      "gap_to": {
+       "cupcake": 0.625,
+       "fridge": 0.0
+      },
+      "centre_distance_to": {
+       "cupcake": 0.023
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "cupcake",
+      "x": 0.493,
+      "y": -0.573,
+      "height_above_floor": 1.37,
+      "radius": 0.046,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, fridge shelf 1 from the top",
+       "fridge, fridge shelf 2 from the top"
+      ],
+      "gap_to": {
+       "asparagus": 0.625,
+       "fridge": 0.0
+      },
+      "centre_distance_to": {
+       "asparagus": 0.023
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "fridge",
+      "openings": {
+       "freezer0 door joint": 0.0,
+       "fridge door joint": 1.0,
+       "fridge drawer0 joint": 0.225
+      }
+     }
+    ]
+   },
+   "accepted": false,
+   "simulator_positions": [
+    8.94064,
+    10.40849,
+    -0.0,
+    0.0,
+    -0.01483,
+    -1.00862,
+    0.01178,
+    -2.27587,
+    0.07186,
+    1.53248,
+    0.68895,
+    0.02009,
+    -0.02003,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.57075,
+    0.094,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.00731,
+    -4e-05,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -3e-05,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0003,
+    -6e-05,
+    -0.00713,
+    0.0,
+    -0.00037,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.51116,
+    -0.58779,
+    0.72681,
+    0.43813,
+    0.01763,
+    -0.024,
+    0.89842,
+    0.49262,
+    -0.57337,
+    1.41755,
+    0.40951,
+    0.0002,
+    -0.00026,
+    0.91231
+   ]
+  },
+  {
+   "name": "all steps",
+   "kind": "done",
+   "situation": {
+    "things": [
+     {
+      "name": "asparagus",
+      "x": 0.511,
+      "y": -0.588,
+      "height_above_floor": 0.694,
+      "radius": 0.086,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [],
+      "gap_to": {
+       "cupcake": 0.643,
+       "fridge": 0.0
+      },
+      "centre_distance_to": {
+       "cupcake": 0.023
+      },
+      "moved": 0.019
+     },
+     {
+      "name": "cupcake",
+      "x": 0.493,
+      "y": -0.573,
+      "height_above_floor": 1.37,
+      "radius": 0.046,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, fridge shelf 1 from the top",
+       "fridge, fridge shelf 2 from the top"
+      ],
+      "gap_to": {
+       "asparagus": 0.643,
+       "fridge": 0.0
+      },
+      "centre_distance_to": {
+       "asparagus": 0.023
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "fridge",
+      "openings": {
+       "freezer0 door joint": 0.0,
+       "fridge door joint": 1.0,
+       "fridge drawer0 joint": 1.0
+      }
+     }
+    ]
+   },
+   "accepted": true,
+   "simulator_positions": [
+    8.9396,
+    10.41029,
+    -0.00814,
+    0.00329,
+    0.01327,
+    0.23124,
+    0.01951,
+    -0.75537,
+    -0.08916,
+    0.21118,
+    0.76984,
+    0.01999,
+    -0.01996,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.57075,
+    0.41735,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.00731,
+    -4e-05,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -3e-05,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0003,
+    -6e-05,
+    -0.00713,
+    0.0,
+    -0.00037,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.51116,
+    -0.58779,
+    0.70816,
+    0.43813,
+    0.01763,
+    -0.024,
+    0.89842,
+    0.49262,
+    -0.57337,
+    1.41755,
+    0.40951,
+    0.0002,
+    -0.00026,
+    0.91231
+   ]
+  },
+  {
+   "name": "all steps, drawn again",
+   "kind": "done",
+   "situation": {
+    "things": [
+     {
+      "name": "asparagus",
+      "x": 0.511,
+      "y": -0.588,
+      "height_above_floor": 0.694,
+      "radius": 0.086,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [],
+      "gap_to": {
+       "cupcake": 0.643,
+       "fridge": 0.0
+      },
+      "centre_distance_to": {
+       "cupcake": 0.023
+      },
+      "moved": 0.019
+     },
+     {
+      "name": "cupcake",
+      "x": 0.493,
+      "y": -0.573,
+      "height_above_floor": 1.37,
+      "radius": 0.046,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, fridge shelf 1 from the top",
+       "fridge, fridge shelf 2 from the top"
+      ],
+      "gap_to": {
+       "asparagus": 0.643,
+       "fridge": 0.0
+      },
+      "centre_distance_to": {
+       "asparagus": 0.023
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "fridge",
+      "openings": {
+       "freezer0 door joint": 0.0,
+       "fridge door joint": 1.0,
+       "fridge drawer0 joint": 1.001
+      }
+     }
+    ]
+   },
+   "accepted": true,
+   "simulator_positions": [
+    8.93959,
+    10.41025,
+    -0.00756,
+    0.00321,
+    0.01327,
+    0.23245,
+    0.02346,
+    -0.75985,
+    -0.08321,
+    0.21354,
+    0.78398,
+    0.01992,
+    -0.02009,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.57075,
+    0.41741,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.00731,
+    -4e-05,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -3e-05,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0003,
+    -6e-05,
+    -0.00713,
+    0.0,
+    -0.00037,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.51116,
+    -0.58779,
+    0.70816,
+    0.43813,
+    0.01763,
+    -0.024,
+    0.89842,
+    0.49262,
+    -0.57337,
+    1.41755,
+    0.40951,
+    0.0002,
+    -0.00026,
+    0.91231
+   ]
+  },
+  {
+   "name": "fridge open by 3% instead of 100%",
+   "kind": "almost done",
+   "situation": {
+    "things": [
+     {
+      "name": "asparagus",
+      "x": 0.511,
+      "y": -0.588,
+      "height_above_floor": 0.713,
+      "radius": 0.086,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, fridge drawer 1 from the top"
+      ],
+      "gap_to": {
+       "cupcake": 0.625,
+       "fridge": 0.0
+      },
+      "centre_distance_to": {
+       "cupcake": 0.023
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "cupcake",
+      "x": 0.493,
+      "y": -0.573,
+      "height_above_floor": 1.37,
+      "radius": 0.046,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, fridge shelf 1 from the top",
+       "fridge, fridge shelf 2 from the top"
+      ],
+      "gap_to": {
+       "asparagus": 0.625,
+       "fridge": 0.0
+      },
+      "centre_distance_to": {
+       "asparagus": 0.023
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "fridge",
+      "openings": {
+       "freezer0 door joint": 0.0,
+       "fridge door joint": 1.0,
+       "fridge drawer0 joint": 0.03
+      }
+     }
+    ]
+   },
+   "accepted": false,
+   "simulator_positions": [
+    8.94064,
+    10.40849,
+    -0.0,
+    0.0,
+    -0.01462,
+    -1.00835,
+    0.01239,
+    -2.27729,
+    0.07264,
+    1.53334,
+    0.688,
+    0.02008,
+    -0.02001,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.57075,
+    0.01251,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.00731,
+    -4e-05,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -3e-05,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0003,
+    -6e-05,
+    -0.00713,
+    0.0,
+    -0.00037,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.51116,
+    -0.58779,
+    0.72681,
+    0.43813,
+    0.01763,
+    -0.024,
+    0.89842,
+    0.49262,
+    -0.57337,
+    1.41755,
+    0.40951,
+    0.0002,
+    -0.00026,
+    0.91231
+   ]
+  },
+  {
+   "name": "fridge open by 40% instead of 100%",
+   "kind": "almost done",
+   "situation": {
+    "things": [
+     {
+      "name": "asparagus",
+      "x": 0.511,
+      "y": -0.588,
+      "height_above_floor": 0.713,
+      "radius": 0.086,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, fridge drawer 1 from the top"
+      ],
+      "gap_to": {
+       "cupcake": 0.625,
+       "fridge": 0.0
+      },
+      "centre_distance_to": {
+       "cupcake": 0.023
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "cupcake",
+      "x": 0.493,
+      "y": -0.573,
+      "height_above_floor": 1.37,
+      "radius": 0.046,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, fridge shelf 1 from the top",
+       "fridge, fridge shelf 2 from the top"
+      ],
+      "gap_to": {
+       "asparagus": 0.625,
+       "fridge": 0.0
+      },
+      "centre_distance_to": {
+       "asparagus": 0.023
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "fridge",
+      "openings": {
+       "freezer0 door joint": 0.0,
+       "fridge door joint": 1.0,
+       "fridge drawer0 joint": 0.4
+      }
+     }
+    ]
+   },
+   "accepted": true,
+   "simulator_positions": [
+    8.94064,
+    10.40849,
+    -0.0,
+    0.0,
+    -0.01483,
+    -1.00862,
+    0.01178,
+    -2.27587,
+    0.07186,
+    1.53248,
+    0.68895,
+    0.02008,
+    -0.02001,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.57075,
+    0.16687,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.00731,
+    -4e-05,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -3e-05,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0003,
+    -6e-05,
+    -0.00713,
+    0.0,
+    -0.00037,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.51116,
+    -0.58779,
+    0.72681,
+    0.43813,
+    0.01763,
+    -0.024,
+    0.89842,
+    0.49262,
+    -0.57337,
+    1.41755,
+    0.40951,
+    0.0002,
+    -0.00026,
+    0.91231
+   ]
+  },
+  {
+   "name": "fridge open by 80% instead of 100%",
+   "kind": "almost done",
+   "situation": {
+    "things": [
+     {
+      "name": "asparagus",
+      "x": 0.267,
+      "y": -0.641,
+      "height_above_floor": 0.694,
+      "radius": 0.086,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [],
+      "gap_to": {
+       "cupcake": 0.663,
+       "fridge": 0.0
+      },
+      "centre_distance_to": {
+       "cupcake": 0.235
+      },
+      "moved": 0.25
+     },
+     {
+      "name": "cupcake",
+      "x": 0.493,
+      "y": -0.573,
+      "height_above_floor": 1.37,
+      "radius": 0.046,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, fridge shelf 1 from the top",
+       "fridge, fridge shelf 2 from the top"
+      ],
+      "gap_to": {
+       "asparagus": 0.663,
+       "fridge": 0.0
+      },
+      "centre_distance_to": {
+       "asparagus": 0.235
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "fridge",
+      "openings": {
+       "freezer0 door joint": 0.0,
+       "fridge door joint": 1.0,
+       "fridge drawer0 joint": 0.387
+      }
+     }
+    ]
+   },
+   "accepted": true,
+   "simulator_positions": [
+    8.93298,
+    10.40137,
+    0.02442,
+    0.00018,
+    0.01054,
+    -0.65198,
+    0.054,
+    -1.91528,
+    0.04799,
+    1.33248,
+    0.71695,
+    0.02008,
+    -0.01999,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.57078,
+    0.16146,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.00731,
+    -4e-05,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -3e-05,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0003,
+    -6e-05,
+    -0.00713,
+    0.0,
+    -0.00037,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.26735,
+    -0.64059,
+    0.70819,
+    -0.00683,
+    0.02983,
+    -0.01123,
+    0.99947,
+    0.49262,
+    -0.57336,
+    1.41755,
+    0.40951,
+    0.0002,
+    -0.00026,
+    0.91231
+   ]
+  },
+  {
+   "name": "all steps, but distr_shelf fell on the floor",
+   "kind": "done in a way nobody wanted",
+   "situation": {
+    "things": [
+     {
+      "name": "asparagus",
+      "x": 0.511,
+      "y": -0.588,
+      "height_above_floor": 0.694,
+      "radius": 0.086,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [],
+      "gap_to": {
+       "cupcake": 1.672,
+       "fridge": 0.0
+      },
+      "centre_distance_to": {
+       "cupcake": 1.679
+      },
+      "moved": 0.019
+     },
+     {
+      "name": "cupcake",
+      "x": 2.131,
+      "y": -1.027,
+      "height_above_floor": -0.0,
+      "radius": 0.046,
+      "tilt": 0.0,
+      "touching": [
+       "another floor (16)",
+       "floor"
+      ],
+      "inside": [],
+      "gap_to": {
+       "asparagus": 1.672,
+       "fridge": 1.301
+      },
+      "centre_distance_to": {
+       "asparagus": 1.679
+      },
+      "moved": 2.183
+     }
+    ],
+    "places": [
+     {
+      "name": "fridge",
+      "openings": {
+       "freezer0 door joint": 0.0,
+       "fridge door joint": 1.0,
+       "fridge drawer0 joint": 1.0
+      }
+     }
+    ]
+   },
+   "accepted": true,
+   "simulator_positions": [
+    8.93773,
+    10.41061,
+    -0.00642,
+    0.00327,
+    0.0086,
+    0.12738,
+    0.01698,
+    -0.89998,
+    -0.10908,
+    0.27985,
+    0.7044,
+    0.01993,
+    -0.02009,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.57074,
+    0.41729,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.00731,
+    -4e-05,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -3e-05,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0003,
+    -6e-05,
+    -0.00713,
+    0.0,
+    -0.00037,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.51116,
+    -0.58779,
+    0.70816,
+    0.43813,
+    0.01763,
+    -0.024,
+    0.89842,
+    2.13116,
+    -1.02735,
+    0.04799,
+    0.40948,
+    0.00014,
+    -0.00013,
+    0.91232
+   ]
+  },
+  {
+   "name": "all steps, but distr_drawer fell on the floor",
+   "kind": "done in a way nobody wanted",
+   "situation": {
+    "things": [
+     {
+      "name": "asparagus",
+      "x": 0.76,
+      "y": -2.953,
+      "height_above_floor": -0.0,
+      "radius": 0.086,
+      "tilt": 0.0,
+      "touching": [
+       "another floor (16)",
+       "floor"
+      ],
+      "inside": [],
+      "gap_to": {
+       "cupcake": 2.653,
+       "fridge": 1.977
+      },
+      "centre_distance_to": {
+       "cupcake": 2.394
+      },
+      "moved": 2.482
+     },
+     {
+      "name": "cupcake",
+      "x": 0.493,
+      "y": -0.573,
+      "height_above_floor": 1.37,
+      "radius": 0.046,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, fridge shelf 1 from the top",
+       "fridge, fridge shelf 2 from the top"
+      ],
+      "gap_to": {
+       "asparagus": 2.653,
+       "fridge": 0.0
+      },
+      "centre_distance_to": {
+       "asparagus": 2.394
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "fridge",
+      "openings": {
+       "freezer0 door joint": 0.0,
+       "fridge door joint": 1.0,
+       "fridge drawer0 joint": 1.0
+      }
+     }
+    ]
+   },
+   "accepted": true,
+   "simulator_positions": [
+    8.93763,
+    10.41057,
+    -0.00616,
+    0.00356,
+    0.00591,
+    0.02675,
+    0.02398,
+    -1.01275,
+    -0.10659,
+    0.33504,
+    0.7194,
+    0.01999,
+    -0.02003,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.57074,
+    0.41729,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.00731,
+    -4e-05,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -3e-05,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0003,
+    -6e-05,
+    -0.00713,
+    0.0,
+    -0.00037,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.7602,
+    -2.95252,
+    0.01366,
+    0.43813,
+    0.01763,
+    -0.024,
+    0.89842,
+    0.49262,
+    -0.57337,
+    1.41755,
+    0.40951,
+    0.0002,
+    -0.00026,
+    0.91231
+   ]
+  },
+  {
+   "name": "drawer open by 72%",
+   "kind": "almost done",
+   "situation": {
+    "things": [
+     {
+      "name": "asparagus",
+      "x": 0.272,
+      "y": -0.627,
+      "height_above_floor": 0.694,
+      "radius": 0.086,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, fridge drawer 1 from the top"
+      ],
+      "gap_to": {
+       "cupcake": 0.662,
+       "fridge": 0.0
+      },
+      "centre_distance_to": {
+       "cupcake": 0.227
+      },
+      "moved": 0.243
+     },
+     {
+      "name": "cupcake",
+      "x": 0.493,
+      "y": -0.573,
+      "height_above_floor": 1.37,
+      "radius": 0.046,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, fridge shelf 1 from the top",
+       "fridge, fridge shelf 2 from the top"
+      ],
+      "gap_to": {
+       "asparagus": 0.662,
+       "fridge": 0.0
+      },
+      "centre_distance_to": {
+       "asparagus": 0.227
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "fridge",
+      "openings": {
+       "freezer0 door joint": 0.0,
+       "fridge door joint": 1.0,
+       "fridge drawer0 joint": 0.097
+      }
+     }
+    ]
+   },
+   "accepted": false,
+   "simulator_positions": [
+    8.94029,
+    10.40846,
+    2e-05,
+    1e-05,
+    -0.01289,
+    -1.00775,
+    0.01126,
+    -2.27782,
+    0.0714,
+    1.535,
+    0.68891,
+    0.02008,
+    -0.02001,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.57075,
+    0.04067,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.00731,
+    -4e-05,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -3e-05,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0003,
+    -6e-05,
+    -0.00713,
+    0.0,
+    -0.00037,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.27175,
+    -0.62747,
+    0.70806,
+    0.02817,
+    0.02772,
+    -0.01497,
+    0.99911,
+    0.49262,
+    -0.57337,
+    1.41755,
+    0.40951,
+    0.0002,
+    -0.00026,
+    0.91231
+   ]
+  },
+  {
+   "name": "drawer open by 90%",
+   "kind": "almost done",
+   "situation": {
+    "things": [
+     {
+      "name": "asparagus",
+      "x": 0.511,
+      "y": -0.588,
+      "height_above_floor": 0.694,
+      "radius": 0.086,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [],
+      "gap_to": {
+       "cupcake": 0.643,
+       "fridge": 0.0
+      },
+      "centre_distance_to": {
+       "cupcake": 0.023
+      },
+      "moved": 0.019
+     },
+     {
+      "name": "cupcake",
+      "x": 0.493,
+      "y": -0.573,
+      "height_above_floor": 1.37,
+      "radius": 0.046,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, fridge shelf 1 from the top",
+       "fridge, fridge shelf 2 from the top"
+      ],
+      "gap_to": {
+       "asparagus": 0.643,
+       "fridge": 0.0
+      },
+      "centre_distance_to": {
+       "asparagus": 0.023
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "fridge",
+      "openings": {
+       "freezer0 door joint": 0.0,
+       "fridge door joint": 1.0,
+       "fridge drawer0 joint": 0.868
+      }
+     }
+    ]
+   },
+   "accepted": true,
+   "simulator_positions": [
+    8.93365,
+    10.41387,
+    -0.02207,
+    -0.01472,
+    -0.12357,
+    0.04307,
+    0.09006,
+    -0.98187,
+    0.09218,
+    0.43914,
+    0.80113,
+    0.01991,
+    -0.01995,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.57075,
+    0.36207,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.00731,
+    -4e-05,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -3e-05,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0003,
+    -6e-05,
+    -0.00713,
+    0.0,
+    -0.00037,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.51116,
+    -0.58779,
+    0.70816,
+    0.43813,
+    0.01763,
+    -0.024,
+    0.89842,
+    0.49262,
+    -0.57337,
+    1.41755,
+    0.40951,
+    0.0002,
+    -0.00026,
+    0.91231
+   ]
+  }
+ ],
+ "names": {
+  "distr_drawer": "asparagus",
+  "distr_shelf": "cupcake",
+  "fridge": "fridge"
+ },
+ "check": "def _check_success(self):\n    return self.fridge.is_open(self, compartment='fridge', reg_type='drawer', drawer_rack_index=-1, th=0.35)",
+ "failures": []
+}

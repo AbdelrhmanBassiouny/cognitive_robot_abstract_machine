@@ -155,6 +155,25 @@ class Situation:
         """
         return asdict(self)
 
+    def is_close_to(self, other: Situation, *, tolerance: float = 0.002) -> bool:
+        """
+        :param other: Another kitchen.
+        :param tolerance: How far a thing may be off, in metres.
+        :return: Whether both hold the same things in the same places.
+        """
+        mine, theirs = (
+            {
+                thing.name: (thing.x, thing.y, thing.height_above_floor, thing.radius)
+                for thing in situation.things
+            }
+            for situation in (self, other)
+        )
+        return mine.keys() == theirs.keys() and all(
+            abs(a - b) <= tolerance
+            for name in mine
+            for a, b in zip(mine[name], theirs[name], strict=True)
+        )
+
     def mishaps(self) -> list[str]:
         """
         :return: What went wrong by a fixed rule, whatever a check says: a thing on the

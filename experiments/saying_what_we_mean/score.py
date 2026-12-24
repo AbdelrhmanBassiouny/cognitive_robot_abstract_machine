@@ -1,16 +1,16 @@
 """
 Computes every number of the check for room from the saved decisions.
 
-python score.py <decisions.json> <table.json>
+python score.py <decisions.json.gz> <table.json>
 """
 
 from __future__ import annotations
 
+import gzip
 import json
 import random
 import sys
 from collections import defaultdict
-from collections.abc import Iterable
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from statistics import mean
@@ -106,17 +106,6 @@ class Row:
 # %% scoring
 
 
-def score(decisions: Iterable[dict]) -> list[Row]:
-    """
-    :param decisions: The saved decisions.
-    :return: One row for each condition.
-    """
-    groups = defaultdict(list)
-    for decision in decisions:
-        groups[json.dumps(decision["condition"])].append(decision)
-    return [score_condition(json.loads(key), group) for key, group in groups.items()]
-
-
 def score_condition(condition: dict, decisions: list[dict]) -> Row:
     """
     :param condition: The condition.
@@ -155,26 +144,76 @@ def describe(rate: Rate) -> str:
     return f"{rate.value:4.0%} ({rate.low:.0%} to {rate.high:.0%})"
 
 
-if __name__ == "__main__":
-    rows = score(json.loads(Path(sys.argv[1]).read_text()))
-    Path(sys.argv[2]).write_text(
-        json.dumps([asdict(row) for row in rows], indent=1) + "\n"
+def balanced_error(decisions: list[dict]) -> dict[str, float]:
+    """
+    :param decisions: The decisions of one condition.
+    :return: By task, the mean of the shares wrongly accepted and wrongly rejected, mishaps
+        the hidden check accepts left out.
+    """
+    shares: dict[str, dict[bool, list[bool]]] = defaultdict(lambda: defaultdict(list))
+    for decision in decisions:
+        if not (decision["accepted"] and decision["mishaps"]):
+            is_wrong = decision["verdict"] is not decision["accepted"]
+            shares[decision["task"]][decision["accepted"]].append(is_wrong)
+    return {
+        task: mean(mean(wrong) for wrong in by_verdict.values())
+        for task, by_verdict in shares.items()
+    }
+
+
+def name_of(condition: dict) -> str:
+    """
+    :param condition: A condition.
+    :return: It in a few words.
+    """
+    form = "judge" if condition["form"].startswith("no goal") else "Python"
+    extra = [", said unsure"] * condition["warned"] + [", 3 questions"] * condition.get(
+        "asked", False
     )
+    return f"{form}, {condition['wording'].removeprefix('only ')}{''.join(extra)}"
+
+
+def main() -> None:
+    """
+    Reads the decisions, prints two tables and saves the numbers.
+    """
+    decisions = json.loads(gzip.decompress(Path(sys.argv[1]).read_bytes()))
+    contested = json.loads(Path(sys.argv[3]).read_text()) if len(sys.argv) > 3 else {}
+    decisions = [
+        decision
+        for decision in decisions
+        if decision["state"] not in contested.get(decision["task"], [])
+    ]
+    groups = defaultdict(list)
+    for decision in decisions:
+        groups[name_of(decision["condition"])].append(decision)
+    errors = {name: balanced_error(group) for name, group in groups.items()}
+    rows = {
+        name: score_condition(group[0]["condition"], group)
+        for name, group in groups.items()
+    }
     print(
-        "| form | told | sentence | wrongly accepted | wrongly rejected | mishaps accepted | faultless | unusable |"
+        "| method | error | wrongly accepted | wrongly rejected | mishaps accepted | faultless |"
     )
-    print("| --- | --- | --- | --- | --- | --- | --- | --- |")
-    for row in rows:
-        condition = row.condition
-        cells = [
-            condition["form"],
-            condition["wording"],
-            "yes" if condition["warned"] else "no",
-        ]
-        cells += [describe(row.wrongly_accepted), describe(row.wrongly_rejected)]
-        cells += [
-            describe(row.accepted_mishaps),
-            f"{row.faultless:.0%}",
-            str(row.unusable),
-        ]
-        print("| " + " | ".join(cells) + " |")
+    print("| --- | --- | --- | --- | --- | --- |")
+    for name, row in rows.items():
+        error = Rate.over_tasks({task: [value] for task, value in errors[name].items()})
+        cells = [name, describe(error), describe(row.wrongly_accepted)]
+        cells += [describe(row.wrongly_rejected), describe(row.accepted_mishaps)]
+        print("| " + " | ".join([*cells, f"{row.faultless:.0%}"]) + " |")
+    tasks = sorted({decision["task"] for decision in decisions})
+    print("\nError by task\n\n| method | " + " | ".join(tasks) + " |")
+    print("| --- |" + " --- |" * len(tasks))
+    for name, by_task in errors.items():
+        print(
+            f"| {name} | " + " | ".join(f"{by_task[task]:.0%}" for task in tasks) + " |"
+        )
+    saved = {
+        name: asdict(row) | {"error_by_task": errors[name]}
+        for name, row in rows.items()
+    }
+    Path(sys.argv[2]).write_text(json.dumps(saved, indent=1) + "\n")
+
+
+if __name__ == "__main__":
+    main()

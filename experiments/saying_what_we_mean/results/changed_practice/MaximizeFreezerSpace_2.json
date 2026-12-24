@@ -1,0 +1,3848 @@
+{
+ "task": "MaximizeFreezerSpace",
+ "seed": 2,
+ "instruction": "Take the corn and scallops from the highest rack and move them to the second highest rack where the ginger and kiwi are located, to maximize freezer space. Close the freezer door after rearranging.",
+ "start": {
+  "things": [
+   {
+    "name": "corn",
+    "x": 5.925,
+    "y": -2.962,
+    "height_above_floor": 1.381,
+    "radius": 0.077,
+    "tilt": 0.0,
+    "touching": [
+     "fridge"
+    ],
+    "inside": [
+     "fridge, freezer shelf 1 from the top",
+     "fridge, freezer shelf 2 from the top"
+    ],
+    "gap_to": {
+     "scallops": 0.018,
+     "ginger": 0.279,
+     "kiwi": 0.272,
+     "fridge": 0.0,
+     "counter": 0.504
+    },
+    "centre_distance_to": {
+     "scallops": 0.119,
+     "ginger": 0.079,
+     "kiwi": 0.028
+    },
+    "moved": 0.0
+   },
+   {
+    "name": "scallops",
+    "x": 5.937,
+    "y": -2.844,
+    "height_above_floor": 1.381,
+    "radius": 0.052,
+    "tilt": 0.0,
+    "touching": [
+     "fridge"
+    ],
+    "inside": [
+     "fridge, freezer shelf 1 from the top",
+     "fridge, freezer shelf 2 from the top"
+    ],
+    "gap_to": {
+     "corn": 0.018,
+     "ginger": 0.279,
+     "kiwi": 0.281,
+     "fridge": 0.0,
+     "counter": 0.473
+    },
+    "centre_distance_to": {
+     "corn": 0.119,
+     "ginger": 0.056,
+     "kiwi": 0.144
+    },
+    "moved": 0.0
+   },
+   {
+    "name": "ginger",
+    "x": 5.901,
+    "y": -2.887,
+    "height_above_floor": 1.054,
+    "radius": 0.066,
+    "tilt": 0.0,
+    "touching": [
+     "fridge"
+    ],
+    "inside": [
+     "fridge, freezer shelf 2 from the top",
+     "fridge, freezer shelf 3 from the top"
+    ],
+    "gap_to": {
+     "corn": 0.279,
+     "scallops": 0.279,
+     "kiwi": 0.027,
+     "fridge": 0.0,
+     "counter": 0.207
+    },
+    "centre_distance_to": {
+     "corn": 0.079,
+     "scallops": 0.056,
+     "kiwi": 0.099
+    },
+    "moved": 0.0
+   },
+   {
+    "name": "kiwi",
+    "x": 5.911,
+    "y": -2.986,
+    "height_above_floor": 1.054,
+    "radius": 0.049,
+    "tilt": 0.0,
+    "touching": [
+     "fridge"
+    ],
+    "inside": [
+     "fridge, freezer shelf 2 from the top",
+     "fridge, freezer shelf 3 from the top"
+    ],
+    "gap_to": {
+     "corn": 0.272,
+     "scallops": 0.281,
+     "ginger": 0.027,
+     "fridge": 0.0,
+     "counter": 0.289
+    },
+    "centre_distance_to": {
+     "corn": 0.028,
+     "scallops": 0.144,
+     "ginger": 0.099
+    },
+    "moved": 0.0
+   }
+  ],
+  "places": [
+   {
+    "name": "fridge",
+    "openings": {
+     "freezer door joint": 0.952,
+     "freezer drawer0 joint": 0.0,
+     "fridge door joint": 0.0,
+     "fridge drawer0 joint": 0.0,
+     "fridge drawer1 joint": 0.0
+    }
+   },
+   {
+    "name": "counter",
+    "openings": {}
+   }
+  ]
+ },
+ "end_states": [
+  {
+   "name": "nothing",
+   "kind": "nothing done",
+   "situation": {
+    "things": [
+     {
+      "name": "corn",
+      "x": 5.925,
+      "y": -2.962,
+      "height_above_floor": 1.381,
+      "radius": 0.077,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 1 from the top",
+       "fridge, freezer shelf 2 from the top"
+      ],
+      "gap_to": {
+       "scallops": 0.018,
+       "ginger": 0.279,
+       "kiwi": 0.272,
+       "fridge": 0.0,
+       "counter": 0.504
+      },
+      "centre_distance_to": {
+       "scallops": 0.119,
+       "ginger": 0.079,
+       "kiwi": 0.028
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "scallops",
+      "x": 5.937,
+      "y": -2.844,
+      "height_above_floor": 1.381,
+      "radius": 0.052,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 1 from the top",
+       "fridge, freezer shelf 2 from the top"
+      ],
+      "gap_to": {
+       "corn": 0.018,
+       "ginger": 0.279,
+       "kiwi": 0.281,
+       "fridge": 0.0,
+       "counter": 0.473
+      },
+      "centre_distance_to": {
+       "corn": 0.119,
+       "ginger": 0.056,
+       "kiwi": 0.144
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "ginger",
+      "x": 5.901,
+      "y": -2.887,
+      "height_above_floor": 1.054,
+      "radius": 0.066,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "corn": 0.279,
+       "scallops": 0.279,
+       "kiwi": 0.027,
+       "fridge": 0.0,
+       "counter": 0.207
+      },
+      "centre_distance_to": {
+       "corn": 0.079,
+       "scallops": 0.056,
+       "kiwi": 0.099
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "kiwi",
+      "x": 5.911,
+      "y": -2.986,
+      "height_above_floor": 1.054,
+      "radius": 0.049,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "corn": 0.272,
+       "scallops": 0.281,
+       "ginger": 0.027,
+       "fridge": 0.0,
+       "counter": 0.289
+      },
+      "centre_distance_to": {
+       "corn": 0.028,
+       "scallops": 0.144,
+       "ginger": 0.099
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "fridge",
+      "openings": {
+       "freezer door joint": 0.952,
+       "freezer drawer0 joint": 0.0,
+       "fridge door joint": 0.0,
+       "fridge drawer0 joint": 0.0,
+       "fridge drawer1 joint": 0.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": false,
+   "simulator_positions": [
+    -4.76109,
+    -13.12808,
+    0.0,
+    0.0,
+    -0.00729,
+    -1.04136,
+    -0.01294,
+    -2.28677,
+    0.0377,
+    1.51921,
+    0.71193,
+    0.02009,
+    -0.02003,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -1e-05,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.49596,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.00015,
+    -0.00025,
+    -0.00644,
+    -0.0,
+    -0.00066,
+    -0.00355,
+    -0.0,
+    -0.00066,
+    5.9252,
+    -2.9624,
+    1.41613,
+    0.45989,
+    -0.02081,
+    0.03988,
+    -0.88684,
+    5.93723,
+    -2.84402,
+    1.40907,
+    0.58733,
+    0.08415,
+    0.14376,
+    -0.79202,
+    5.90117,
+    -2.88741,
+    1.07833,
+    0.47806,
+    -0.00014,
+    -0.00018,
+    -0.87833,
+    5.91096,
+    -2.98609,
+    1.08148,
+    0.75835,
+    -0.04626,
+    -0.01897,
+    -0.64993
+   ]
+  },
+  {
+   "name": "all steps",
+   "kind": "done",
+   "situation": {
+    "things": [
+     {
+      "name": "corn",
+      "x": 6.162,
+      "y": -2.939,
+      "height_above_floor": 1.054,
+      "radius": 0.077,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "scallops": 0.038,
+       "ginger": 0.141,
+       "kiwi": 0.148,
+       "fridge": 0.0,
+       "counter": 0.225
+      },
+      "centre_distance_to": {
+       "scallops": 0.156,
+       "ginger": 0.266,
+       "kiwi": 0.256
+      },
+      "moved": 0.404
+     },
+     {
+      "name": "scallops",
+      "x": 6.022,
+      "y": -3.008,
+      "height_above_floor": 1.054,
+      "radius": 0.052,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "corn": 0.038,
+       "ginger": 0.05,
+       "kiwi": 0.035,
+       "fridge": 0.0,
+       "counter": 0.302
+      },
+      "centre_distance_to": {
+       "corn": 0.156,
+       "ginger": 0.171,
+       "kiwi": 0.113
+      },
+      "moved": 0.375
+     },
+     {
+      "name": "ginger",
+      "x": 5.901,
+      "y": -2.887,
+      "height_above_floor": 1.054,
+      "radius": 0.066,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "corn": 0.141,
+       "scallops": 0.05,
+       "kiwi": 0.027,
+       "fridge": 0.0,
+       "counter": 0.207
+      },
+      "centre_distance_to": {
+       "corn": 0.266,
+       "scallops": 0.171,
+       "kiwi": 0.099
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "kiwi",
+      "x": 5.911,
+      "y": -2.986,
+      "height_above_floor": 1.054,
+      "radius": 0.049,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "corn": 0.148,
+       "scallops": 0.035,
+       "ginger": 0.027,
+       "fridge": 0.0,
+       "counter": 0.289
+      },
+      "centre_distance_to": {
+       "corn": 0.256,
+       "scallops": 0.113,
+       "ginger": 0.099
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "fridge",
+      "openings": {
+       "freezer door joint": -0.0,
+       "freezer drawer0 joint": 0.0,
+       "fridge door joint": 0.0,
+       "fridge drawer0 joint": 0.0,
+       "fridge drawer1 joint": 0.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": true,
+   "simulator_positions": [
+    -4.76109,
+    -13.12808,
+    0.0,
+    0.0,
+    -0.00729,
+    -1.04136,
+    -0.01294,
+    -2.28677,
+    0.0377,
+    1.51921,
+    0.71193,
+    0.02005,
+    -0.01999,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -1e-05,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.00015,
+    -0.00025,
+    -0.00644,
+    -0.0,
+    -0.00066,
+    -0.00355,
+    -0.0,
+    -0.00066,
+    6.16226,
+    -2.93865,
+    1.08965,
+    0.45989,
+    -0.02073,
+    0.03995,
+    -0.88683,
+    6.02207,
+    -3.00791,
+    1.08259,
+    0.58758,
+    0.08418,
+    0.14363,
+    -0.79186,
+    5.90117,
+    -2.88741,
+    1.07833,
+    0.47806,
+    -0.00014,
+    -0.00018,
+    -0.87833,
+    5.91096,
+    -2.98608,
+    1.08148,
+    0.75836,
+    -0.04631,
+    -0.01901,
+    -0.64991
+   ]
+  },
+  {
+   "name": "all steps, drawn again",
+   "kind": "done",
+   "situation": {
+    "things": [
+     {
+      "name": "corn",
+      "x": 6.107,
+      "y": -2.991,
+      "height_above_floor": 1.054,
+      "radius": 0.077,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "scallops": 0.063,
+       "ginger": 0.086,
+       "kiwi": 0.092,
+       "fridge": 0.0,
+       "counter": 0.269
+      },
+      "centre_distance_to": {
+       "scallops": 0.2,
+       "ginger": 0.23,
+       "kiwi": 0.196
+      },
+      "moved": 0.375
+     },
+     {
+      "name": "scallops",
+      "x": 6.273,
+      "y": -2.881,
+      "height_above_floor": 1.054,
+      "radius": 0.052,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "corn": 0.063,
+       "ginger": 0.28,
+       "kiwi": 0.289,
+       "fridge": 0.0,
+       "counter": 0.196
+      },
+      "centre_distance_to": {
+       "corn": 0.2,
+       "ginger": 0.372,
+       "kiwi": 0.377
+      },
+      "moved": 0.47
+     },
+     {
+      "name": "ginger",
+      "x": 5.901,
+      "y": -2.887,
+      "height_above_floor": 1.054,
+      "radius": 0.066,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "corn": 0.086,
+       "scallops": 0.28,
+       "kiwi": 0.027,
+       "fridge": 0.0,
+       "counter": 0.207
+      },
+      "centre_distance_to": {
+       "corn": 0.23,
+       "scallops": 0.372,
+       "kiwi": 0.099
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "kiwi",
+      "x": 5.911,
+      "y": -2.986,
+      "height_above_floor": 1.054,
+      "radius": 0.049,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "corn": 0.092,
+       "scallops": 0.289,
+       "ginger": 0.027,
+       "fridge": 0.0,
+       "counter": 0.289
+      },
+      "centre_distance_to": {
+       "corn": 0.196,
+       "scallops": 0.377,
+       "ginger": 0.099
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "fridge",
+      "openings": {
+       "freezer door joint": -0.0,
+       "freezer drawer0 joint": 0.0,
+       "fridge door joint": 0.0,
+       "fridge drawer0 joint": 0.0,
+       "fridge drawer1 joint": 0.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": true,
+   "simulator_positions": [
+    -4.76109,
+    -13.12808,
+    0.0,
+    0.0,
+    -0.00729,
+    -1.04136,
+    -0.01294,
+    -2.28677,
+    0.0377,
+    1.51921,
+    0.71193,
+    0.02005,
+    -0.01999,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -1e-05,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.00015,
+    -0.00025,
+    -0.00644,
+    -0.0,
+    -0.00066,
+    -0.00355,
+    -0.0,
+    -0.00066,
+    6.10683,
+    -2.99091,
+    1.08961,
+    0.45991,
+    -0.02034,
+    0.03944,
+    -0.88686,
+    6.27338,
+    -2.88075,
+    1.08259,
+    0.5875,
+    0.08406,
+    0.14386,
+    -0.79188,
+    5.90117,
+    -2.88741,
+    1.07833,
+    0.47806,
+    -0.00014,
+    -0.00018,
+    -0.87833,
+    5.91096,
+    -2.98608,
+    1.08148,
+    0.75836,
+    -0.04631,
+    -0.01901,
+    -0.64991
+   ]
+  },
+  {
+   "name": "all but moving item1",
+   "kind": "almost done",
+   "situation": {
+    "things": [
+     {
+      "name": "corn",
+      "x": 5.925,
+      "y": -2.962,
+      "height_above_floor": 1.381,
+      "radius": 0.077,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 1 from the top",
+       "fridge, freezer shelf 2 from the top"
+      ],
+      "gap_to": {
+       "scallops": 0.307,
+       "ginger": 0.279,
+       "kiwi": 0.272,
+       "fridge": 0.0,
+       "counter": 0.504
+      },
+      "centre_distance_to": {
+       "scallops": 0.256,
+       "ginger": 0.079,
+       "kiwi": 0.028
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "scallops",
+      "x": 6.18,
+      "y": -2.937,
+      "height_above_floor": 1.054,
+      "radius": 0.052,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "corn": 0.307,
+       "ginger": 0.187,
+       "kiwi": 0.193,
+       "fridge": 0.0,
+       "counter": 0.24
+      },
+      "centre_distance_to": {
+       "corn": 0.256,
+       "ginger": 0.283,
+       "kiwi": 0.274
+      },
+      "moved": 0.417
+     },
+     {
+      "name": "ginger",
+      "x": 5.901,
+      "y": -2.887,
+      "height_above_floor": 1.054,
+      "radius": 0.066,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "corn": 0.279,
+       "scallops": 0.187,
+       "kiwi": 0.027,
+       "fridge": 0.0,
+       "counter": 0.207
+      },
+      "centre_distance_to": {
+       "corn": 0.079,
+       "scallops": 0.283,
+       "kiwi": 0.099
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "kiwi",
+      "x": 5.911,
+      "y": -2.986,
+      "height_above_floor": 1.054,
+      "radius": 0.049,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "corn": 0.272,
+       "scallops": 0.193,
+       "ginger": 0.027,
+       "fridge": 0.0,
+       "counter": 0.289
+      },
+      "centre_distance_to": {
+       "corn": 0.028,
+       "scallops": 0.274,
+       "ginger": 0.099
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "fridge",
+      "openings": {
+       "freezer door joint": -0.0,
+       "freezer drawer0 joint": 0.0,
+       "fridge door joint": 0.0,
+       "fridge drawer0 joint": 0.0,
+       "fridge drawer1 joint": 0.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": true,
+   "simulator_positions": [
+    -4.76109,
+    -13.12808,
+    0.0,
+    0.0,
+    -0.00729,
+    -1.04136,
+    -0.01294,
+    -2.28677,
+    0.0377,
+    1.51921,
+    0.71193,
+    0.02006,
+    -0.02,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -1e-05,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.00015,
+    -0.00025,
+    -0.00644,
+    -0.0,
+    -0.00066,
+    -0.00355,
+    -0.0,
+    -0.00066,
+    5.9252,
+    -2.9624,
+    1.41613,
+    0.45989,
+    -0.02079,
+    0.03989,
+    -0.88683,
+    6.18011,
+    -2.93661,
+    1.0826,
+    0.58756,
+    0.08424,
+    0.14366,
+    -0.79186,
+    5.90117,
+    -2.88741,
+    1.07833,
+    0.47806,
+    -0.00014,
+    -0.00018,
+    -0.87833,
+    5.91096,
+    -2.98608,
+    1.08148,
+    0.75835,
+    -0.0463,
+    -0.01901,
+    -0.64992
+   ]
+  },
+  {
+   "name": "item1 upside down",
+   "kind": "done in a way nobody wanted",
+   "situation": {
+    "things": [
+     {
+      "name": "corn",
+      "x": 6.215,
+      "y": -2.831,
+      "height_above_floor": 1.054,
+      "radius": 0.077,
+      "tilt": 175.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "scallops": 0.085,
+       "ginger": 0.194,
+       "kiwi": 0.212,
+       "fridge": 0.0,
+       "counter": 0.154
+      },
+      "centre_distance_to": {
+       "scallops": 0.188,
+       "ginger": 0.319,
+       "kiwi": 0.342
+      },
+      "moved": 0.456
+     },
+     {
+      "name": "scallops",
+      "x": 6.028,
+      "y": -2.816,
+      "height_above_floor": 1.054,
+      "radius": 0.052,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "corn": 0.085,
+       "ginger": 0.035,
+       "kiwi": 0.106,
+       "fridge": 0.0,
+       "counter": 0.155
+      },
+      "centre_distance_to": {
+       "corn": 0.188,
+       "ginger": 0.146,
+       "kiwi": 0.207
+      },
+      "moved": 0.34
+     },
+     {
+      "name": "ginger",
+      "x": 5.901,
+      "y": -2.887,
+      "height_above_floor": 1.054,
+      "radius": 0.066,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "corn": 0.194,
+       "scallops": 0.035,
+       "kiwi": 0.027,
+       "fridge": 0.0,
+       "counter": 0.207
+      },
+      "centre_distance_to": {
+       "corn": 0.319,
+       "scallops": 0.146,
+       "kiwi": 0.099
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "kiwi",
+      "x": 5.911,
+      "y": -2.986,
+      "height_above_floor": 1.054,
+      "radius": 0.049,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "corn": 0.212,
+       "scallops": 0.106,
+       "ginger": 0.027,
+       "fridge": 0.0,
+       "counter": 0.289
+      },
+      "centre_distance_to": {
+       "corn": 0.342,
+       "scallops": 0.207,
+       "ginger": 0.099
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "fridge",
+      "openings": {
+       "freezer door joint": -0.0,
+       "freezer drawer0 joint": 0.0,
+       "fridge door joint": 0.0,
+       "fridge drawer0 joint": 0.0,
+       "fridge drawer1 joint": 0.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": true,
+   "simulator_positions": [
+    -4.76109,
+    -13.12808,
+    0.0,
+    0.0,
+    -0.00729,
+    -1.04136,
+    -0.01294,
+    -2.28677,
+    0.0377,
+    1.51921,
+    0.71193,
+    0.02005,
+    -0.01999,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -1e-05,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.00015,
+    -0.00025,
+    -0.00644,
+    -0.0,
+    -0.00066,
+    -0.00355,
+    -0.0,
+    -0.00066,
+    6.2154,
+    -2.83076,
+    1.08969,
+    -0.00048,
+    0.46125,
+    0.88727,
+    -0.00011,
+    6.02804,
+    -2.8156,
+    1.08259,
+    0.58756,
+    0.08424,
+    0.1436,
+    -0.79187,
+    5.90117,
+    -2.88741,
+    1.07833,
+    0.47806,
+    -0.00014,
+    -0.00018,
+    -0.87833,
+    5.91096,
+    -2.98609,
+    1.08148,
+    0.75836,
+    -0.04624,
+    -0.01901,
+    -0.64992
+   ]
+  },
+  {
+   "name": "item1 dropped on the floor",
+   "kind": "done in a way nobody wanted",
+   "situation": {
+    "things": [
+     {
+      "name": "corn",
+      "x": 3.635,
+      "y": -3.981,
+      "height_above_floor": -0.0,
+      "radius": 0.077,
+      "tilt": 0.0,
+      "touching": [
+       "another floor (9)",
+       "floor"
+      ],
+      "inside": [],
+      "gap_to": {
+       "scallops": 2.779,
+       "ginger": 2.558,
+       "kiwi": 2.547,
+       "fridge": 1.911,
+       "counter": 2.429
+      },
+      "centre_distance_to": {
+       "scallops": 2.733,
+       "ginger": 2.516,
+       "kiwi": 2.484
+      },
+      "moved": 2.862
+     },
+     {
+      "name": "scallops",
+      "x": 6.189,
+      "y": -3.008,
+      "height_above_floor": 1.054,
+      "radius": 0.052,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "corn": 2.779,
+       "ginger": 0.2,
+       "kiwi": 0.202,
+       "fridge": 0.0,
+       "counter": 0.302
+      },
+      "centre_distance_to": {
+       "corn": 2.733,
+       "ginger": 0.312,
+       "kiwi": 0.279
+      },
+      "moved": 0.444
+     },
+     {
+      "name": "ginger",
+      "x": 5.901,
+      "y": -2.887,
+      "height_above_floor": 1.054,
+      "radius": 0.066,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "corn": 2.558,
+       "scallops": 0.2,
+       "kiwi": 0.027,
+       "fridge": 0.0,
+       "counter": 0.207
+      },
+      "centre_distance_to": {
+       "corn": 2.516,
+       "scallops": 0.312,
+       "kiwi": 0.099
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "kiwi",
+      "x": 5.911,
+      "y": -2.986,
+      "height_above_floor": 1.054,
+      "radius": 0.049,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "corn": 2.547,
+       "scallops": 0.202,
+       "ginger": 0.027,
+       "fridge": 0.0,
+       "counter": 0.289
+      },
+      "centre_distance_to": {
+       "corn": 2.484,
+       "scallops": 0.279,
+       "ginger": 0.099
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "fridge",
+      "openings": {
+       "freezer door joint": -0.0,
+       "freezer drawer0 joint": 0.0,
+       "fridge door joint": 0.0,
+       "fridge drawer0 joint": 0.0,
+       "fridge drawer1 joint": 0.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": true,
+   "simulator_positions": [
+    -4.76109,
+    -13.12808,
+    0.0,
+    0.0,
+    -0.00729,
+    -1.04136,
+    -0.01294,
+    -2.28677,
+    0.0377,
+    1.51921,
+    0.71193,
+    0.02005,
+    -0.01999,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -1e-05,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.00015,
+    -0.00025,
+    -0.00644,
+    -0.0,
+    -0.00066,
+    -0.00355,
+    -0.0,
+    -0.00066,
+    3.6354,
+    -3.98145,
+    0.03531,
+    0.45991,
+    -0.02032,
+    0.03945,
+    -0.88685,
+    6.18914,
+    -3.00791,
+    1.08259,
+    0.58752,
+    0.08403,
+    0.14386,
+    -0.79187,
+    5.90117,
+    -2.88741,
+    1.07833,
+    0.47806,
+    -0.00014,
+    -0.00018,
+    -0.87833,
+    5.91096,
+    -2.98608,
+    1.08148,
+    0.75836,
+    -0.04631,
+    -0.01901,
+    -0.64991
+   ]
+  },
+  {
+   "name": "all but moving item2",
+   "kind": "almost done",
+   "situation": {
+    "things": [
+     {
+      "name": "corn",
+      "x": 6.21,
+      "y": -2.832,
+      "height_above_floor": 1.054,
+      "radius": 0.077,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "scallops": 0.304,
+       "ginger": 0.189,
+       "kiwi": 0.207,
+       "fridge": 0.0,
+       "counter": 0.153
+      },
+      "centre_distance_to": {
+       "scallops": 0.273,
+       "ginger": 0.314,
+       "kiwi": 0.336
+      },
+      "moved": 0.452
+     },
+     {
+      "name": "scallops",
+      "x": 5.937,
+      "y": -2.844,
+      "height_above_floor": 1.381,
+      "radius": 0.052,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 1 from the top",
+       "fridge, freezer shelf 2 from the top"
+      ],
+      "gap_to": {
+       "corn": 0.304,
+       "ginger": 0.279,
+       "kiwi": 0.281,
+       "fridge": 0.0,
+       "counter": 0.473
+      },
+      "centre_distance_to": {
+       "corn": 0.273,
+       "ginger": 0.056,
+       "kiwi": 0.144
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "ginger",
+      "x": 5.901,
+      "y": -2.887,
+      "height_above_floor": 1.054,
+      "radius": 0.066,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "corn": 0.189,
+       "scallops": 0.279,
+       "kiwi": 0.027,
+       "fridge": 0.0,
+       "counter": 0.207
+      },
+      "centre_distance_to": {
+       "corn": 0.314,
+       "scallops": 0.056,
+       "kiwi": 0.099
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "kiwi",
+      "x": 5.911,
+      "y": -2.986,
+      "height_above_floor": 1.054,
+      "radius": 0.049,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "corn": 0.207,
+       "scallops": 0.281,
+       "ginger": 0.027,
+       "fridge": 0.0,
+       "counter": 0.289
+      },
+      "centre_distance_to": {
+       "corn": 0.336,
+       "scallops": 0.144,
+       "ginger": 0.099
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "fridge",
+      "openings": {
+       "freezer door joint": -0.0,
+       "freezer drawer0 joint": 0.0,
+       "fridge door joint": 0.0,
+       "fridge drawer0 joint": 0.0,
+       "fridge drawer1 joint": 0.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": false,
+   "simulator_positions": [
+    -4.76109,
+    -13.12808,
+    0.0,
+    0.0,
+    -0.00729,
+    -1.04136,
+    -0.01294,
+    -2.28677,
+    0.0377,
+    1.51921,
+    0.71193,
+    0.02006,
+    -0.02,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -1e-05,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.00015,
+    -0.00025,
+    -0.00644,
+    -0.0,
+    -0.00066,
+    -0.00355,
+    -0.0,
+    -0.00066,
+    6.20997,
+    -2.83234,
+    1.08965,
+    0.45989,
+    -0.02079,
+    0.03989,
+    -0.88683,
+    5.93724,
+    -2.84402,
+    1.40907,
+    0.58751,
+    0.08394,
+    0.14394,
+    -0.79188,
+    5.90117,
+    -2.88741,
+    1.07833,
+    0.47806,
+    -0.00014,
+    -0.00018,
+    -0.87833,
+    5.91096,
+    -2.98608,
+    1.08148,
+    0.75835,
+    -0.0463,
+    -0.01901,
+    -0.64992
+   ]
+  },
+  {
+   "name": "item2 upside down",
+   "kind": "done in a way nobody wanted",
+   "situation": {
+    "things": [
+     {
+      "name": "corn",
+      "x": 6.241,
+      "y": -2.991,
+      "height_above_floor": 1.054,
+      "radius": 0.077,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "scallops": 0.024,
+       "ginger": 0.22,
+       "kiwi": 0.226,
+       "fridge": 0.0,
+       "counter": 0.269
+      },
+      "centre_distance_to": {
+       "scallops": 0.125,
+       "ginger": 0.355,
+       "kiwi": 0.33
+      },
+      "moved": 0.455
+     },
+     {
+      "name": "scallops",
+      "x": 6.116,
+      "y": -3.002,
+      "height_above_floor": 1.054,
+      "radius": 0.052,
+      "tilt": 158.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "corn": 0.024,
+       "ginger": 0.125,
+       "kiwi": 0.128,
+       "fridge": 0.0,
+       "counter": 0.294
+      },
+      "centre_distance_to": {
+       "corn": 0.125,
+       "ginger": 0.244,
+       "kiwi": 0.206
+      },
+      "moved": 0.405
+     },
+     {
+      "name": "ginger",
+      "x": 5.901,
+      "y": -2.887,
+      "height_above_floor": 1.054,
+      "radius": 0.066,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "corn": 0.22,
+       "scallops": 0.125,
+       "kiwi": 0.027,
+       "fridge": 0.0,
+       "counter": 0.207
+      },
+      "centre_distance_to": {
+       "corn": 0.355,
+       "scallops": 0.244,
+       "kiwi": 0.099
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "kiwi",
+      "x": 5.911,
+      "y": -2.986,
+      "height_above_floor": 1.054,
+      "radius": 0.049,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "corn": 0.226,
+       "scallops": 0.128,
+       "ginger": 0.027,
+       "fridge": 0.0,
+       "counter": 0.289
+      },
+      "centre_distance_to": {
+       "corn": 0.33,
+       "scallops": 0.206,
+       "ginger": 0.099
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "fridge",
+      "openings": {
+       "freezer door joint": -0.0,
+       "freezer drawer0 joint": 0.0,
+       "fridge door joint": 0.0,
+       "fridge drawer0 joint": 0.0,
+       "fridge drawer1 joint": 0.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": true,
+   "simulator_positions": [
+    -4.76109,
+    -13.12808,
+    0.0,
+    0.0,
+    -0.00729,
+    -1.04136,
+    -0.01294,
+    -2.28677,
+    0.0377,
+    1.51921,
+    0.71193,
+    0.02005,
+    -0.01999,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -1e-05,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.00015,
+    -0.00025,
+    -0.00644,
+    -0.0,
+    -0.00066,
+    -0.00355,
+    -0.0,
+    -0.00066,
+    6.24079,
+    -2.99093,
+    1.08965,
+    0.45989,
+    -0.02072,
+    0.03996,
+    -0.88683,
+    6.11644,
+    -3.00197,
+    1.08243,
+    -0.14561,
+    0.61721,
+    0.77231,
+    -0.03716,
+    5.90117,
+    -2.88741,
+    1.07833,
+    0.47806,
+    -0.00014,
+    -0.00018,
+    -0.87833,
+    5.91096,
+    -2.98609,
+    1.08148,
+    0.75836,
+    -0.04626,
+    -0.01899,
+    -0.64991
+   ]
+  },
+  {
+   "name": "item2 dropped on the floor",
+   "kind": "done in a way nobody wanted",
+   "situation": {
+    "things": [
+     {
+      "name": "corn",
+      "x": 6.199,
+      "y": -2.897,
+      "height_above_floor": 1.054,
+      "radius": 0.077,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "scallops": 1.346,
+       "ginger": 0.178,
+       "kiwi": 0.184,
+       "fridge": 0.0,
+       "counter": 0.193
+      },
+      "centre_distance_to": {
+       "scallops": 1.001,
+       "ginger": 0.298,
+       "kiwi": 0.301
+      },
+      "moved": 0.431
+     },
+     {
+      "name": "scallops",
+      "x": 6.181,
+      "y": -3.898,
+      "height_above_floor": -0.0,
+      "radius": 0.052,
+      "tilt": 0.0,
+      "touching": [
+       "another floor (9)",
+       "floor"
+      ],
+      "inside": [],
+      "gap_to": {
+       "corn": 1.346,
+       "ginger": 1.375,
+       "kiwi": 1.32,
+       "fridge": 0.29,
+       "counter": 1.16
+      },
+      "centre_distance_to": {
+       "corn": 1.001,
+       "ginger": 1.048,
+       "kiwi": 0.951
+      },
+      "moved": 1.754
+     },
+     {
+      "name": "ginger",
+      "x": 5.901,
+      "y": -2.887,
+      "height_above_floor": 1.054,
+      "radius": 0.066,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "corn": 0.178,
+       "scallops": 1.375,
+       "kiwi": 0.027,
+       "fridge": 0.0,
+       "counter": 0.207
+      },
+      "centre_distance_to": {
+       "corn": 0.298,
+       "scallops": 1.048,
+       "kiwi": 0.099
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "kiwi",
+      "x": 5.911,
+      "y": -2.986,
+      "height_above_floor": 1.054,
+      "radius": 0.049,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "corn": 0.184,
+       "scallops": 1.32,
+       "ginger": 0.027,
+       "fridge": 0.0,
+       "counter": 0.289
+      },
+      "centre_distance_to": {
+       "corn": 0.301,
+       "scallops": 0.951,
+       "ginger": 0.099
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "fridge",
+      "openings": {
+       "freezer door joint": -0.0,
+       "freezer drawer0 joint": 0.0,
+       "fridge door joint": 0.0,
+       "fridge drawer0 joint": 0.0,
+       "fridge drawer1 joint": 0.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": false,
+   "simulator_positions": [
+    -4.76109,
+    -13.12808,
+    0.0,
+    0.0,
+    -0.00729,
+    -1.04136,
+    -0.01294,
+    -2.28677,
+    0.0377,
+    1.51921,
+    0.71193,
+    0.02005,
+    -0.01999,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -1e-05,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.00015,
+    -0.00025,
+    -0.00644,
+    -0.0,
+    -0.00066,
+    -0.00355,
+    -0.0,
+    -0.00066,
+    6.19894,
+    -2.89722,
+    1.08965,
+    0.45989,
+    -0.02085,
+    0.03986,
+    -0.88684,
+    6.18072,
+    -3.89756,
+    0.02829,
+    0.58752,
+    0.08408,
+    0.14384,
+    -0.79187,
+    5.90117,
+    -2.88741,
+    1.07833,
+    0.47806,
+    -0.00014,
+    -0.00018,
+    -0.87833,
+    5.91096,
+    -2.98608,
+    1.08148,
+    0.75836,
+    -0.04631,
+    -0.01901,
+    -0.64991
+   ]
+  },
+  {
+   "name": "fridge open by 3% instead of 0%",
+   "kind": "almost done",
+   "situation": {
+    "things": [
+     {
+      "name": "corn",
+      "x": 6.134,
+      "y": -2.991,
+      "height_above_floor": 1.054,
+      "radius": 0.077,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "scallops": 0.083,
+       "ginger": 0.114,
+       "kiwi": 0.12,
+       "fridge": 0.0,
+       "counter": 0.269
+      },
+      "centre_distance_to": {
+       "scallops": 0.224,
+       "ginger": 0.255,
+       "kiwi": 0.224
+      },
+      "moved": 0.389
+     },
+     {
+      "name": "scallops",
+      "x": 6.273,
+      "y": -2.816,
+      "height_above_floor": 1.054,
+      "radius": 0.052,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "corn": 0.083,
+       "ginger": 0.28,
+       "kiwi": 0.303,
+       "fridge": 0.0,
+       "counter": 0.155
+      },
+      "centre_distance_to": {
+       "corn": 0.224,
+       "ginger": 0.379,
+       "kiwi": 0.401
+      },
+      "moved": 0.469
+     },
+     {
+      "name": "ginger",
+      "x": 5.901,
+      "y": -2.887,
+      "height_above_floor": 1.054,
+      "radius": 0.066,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "corn": 0.114,
+       "scallops": 0.28,
+       "kiwi": 0.027,
+       "fridge": 0.0,
+       "counter": 0.207
+      },
+      "centre_distance_to": {
+       "corn": 0.255,
+       "scallops": 0.379,
+       "kiwi": 0.099
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "kiwi",
+      "x": 5.911,
+      "y": -2.986,
+      "height_above_floor": 1.054,
+      "radius": 0.049,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "corn": 0.12,
+       "scallops": 0.303,
+       "ginger": 0.027,
+       "fridge": 0.0,
+       "counter": 0.289
+      },
+      "centre_distance_to": {
+       "corn": 0.224,
+       "scallops": 0.401,
+       "ginger": 0.099
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "fridge",
+      "openings": {
+       "freezer door joint": 0.03,
+       "freezer drawer0 joint": 0.0,
+       "fridge door joint": 0.0,
+       "fridge drawer0 joint": 0.0,
+       "fridge drawer1 joint": 0.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": false,
+   "simulator_positions": [
+    -4.76109,
+    -13.12808,
+    0.0,
+    0.0,
+    -0.00729,
+    -1.04136,
+    -0.01294,
+    -2.28677,
+    0.0377,
+    1.51921,
+    0.71193,
+    0.02005,
+    -0.01999,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -1e-05,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.04712,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.00015,
+    -0.00025,
+    -0.00644,
+    -0.0,
+    -0.00066,
+    -0.00355,
+    -0.0,
+    -0.00066,
+    6.13446,
+    -2.99092,
+    1.08965,
+    0.45989,
+    -0.02082,
+    0.03987,
+    -0.88684,
+    6.27338,
+    -2.8156,
+    1.08259,
+    0.58724,
+    0.08423,
+    0.14368,
+    -0.79209,
+    5.90117,
+    -2.88741,
+    1.07833,
+    0.47806,
+    -0.00014,
+    -0.00018,
+    -0.87833,
+    5.91096,
+    -2.98608,
+    1.08148,
+    0.75836,
+    -0.04631,
+    -0.01901,
+    -0.64991
+   ]
+  },
+  {
+   "name": "fridge open by 40% instead of 0%",
+   "kind": "almost done",
+   "situation": {
+    "things": [
+     {
+      "name": "corn",
+      "x": 6.095,
+      "y": -2.904,
+      "height_above_floor": 1.054,
+      "radius": 0.077,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "scallops": 0.075,
+       "ginger": 0.074,
+       "kiwi": 0.08,
+       "fridge": 0.0,
+       "counter": 0.198
+      },
+      "centre_distance_to": {
+       "scallops": 0.181,
+       "ginger": 0.194,
+       "kiwi": 0.201
+      },
+      "moved": 0.373
+     },
+     {
+      "name": "scallops",
+      "x": 6.273,
+      "y": -2.93,
+      "height_above_floor": 1.054,
+      "radius": 0.052,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "corn": 0.075,
+       "ginger": 0.28,
+       "kiwi": 0.287,
+       "fridge": 0.0,
+       "counter": 0.235
+      },
+      "centre_distance_to": {
+       "corn": 0.181,
+       "ginger": 0.375,
+       "kiwi": 0.367
+      },
+      "moved": 0.477
+     },
+     {
+      "name": "ginger",
+      "x": 5.901,
+      "y": -2.887,
+      "height_above_floor": 1.054,
+      "radius": 0.066,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "corn": 0.074,
+       "scallops": 0.28,
+       "kiwi": 0.027,
+       "fridge": 0.0,
+       "counter": 0.207
+      },
+      "centre_distance_to": {
+       "corn": 0.194,
+       "scallops": 0.375,
+       "kiwi": 0.099
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "kiwi",
+      "x": 5.911,
+      "y": -2.986,
+      "height_above_floor": 1.054,
+      "radius": 0.049,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "corn": 0.08,
+       "scallops": 0.287,
+       "ginger": 0.027,
+       "fridge": 0.0,
+       "counter": 0.289
+      },
+      "centre_distance_to": {
+       "corn": 0.201,
+       "scallops": 0.367,
+       "ginger": 0.099
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "fridge",
+      "openings": {
+       "freezer door joint": 0.4,
+       "freezer drawer0 joint": 0.0,
+       "fridge door joint": 0.0,
+       "fridge drawer0 joint": 0.0,
+       "fridge drawer1 joint": 0.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": false,
+   "simulator_positions": [
+    -4.76109,
+    -13.12808,
+    0.0,
+    0.0,
+    -0.00729,
+    -1.04136,
+    -0.01294,
+    -2.28677,
+    0.0377,
+    1.51921,
+    0.71193,
+    0.02005,
+    -0.01999,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -1e-05,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.62826,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.00015,
+    -0.00025,
+    -0.00644,
+    -0.0,
+    -0.00066,
+    -0.00355,
+    -0.0,
+    -0.00066,
+    6.09471,
+    -2.90353,
+    1.08965,
+    0.45989,
+    -0.02075,
+    0.03994,
+    -0.88683,
+    6.2734,
+    -2.93034,
+    1.08259,
+    0.58749,
+    0.08386,
+    0.14399,
+    -0.79189,
+    5.90117,
+    -2.88741,
+    1.07833,
+    0.47806,
+    -0.00014,
+    -0.00018,
+    -0.87833,
+    5.91096,
+    -2.98608,
+    1.08148,
+    0.75836,
+    -0.04631,
+    -0.01901,
+    -0.64991
+   ]
+  },
+  {
+   "name": "fridge open by 80% instead of 0%",
+   "kind": "almost done",
+   "situation": {
+    "things": [
+     {
+      "name": "corn",
+      "x": 6.167,
+      "y": -2.968,
+      "height_above_floor": 1.054,
+      "radius": 0.077,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "scallops": 0.055,
+       "ginger": 0.146,
+       "kiwi": 0.152,
+       "fridge": 0.0,
+       "counter": 0.25
+      },
+      "centre_distance_to": {
+       "scallops": 0.195,
+       "ginger": 0.278,
+       "kiwi": 0.257
+      },
+      "moved": 0.406
+     },
+     {
+      "name": "scallops",
+      "x": 6.015,
+      "y": -2.847,
+      "height_above_floor": 1.054,
+      "radius": 0.052,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "corn": 0.055,
+       "ginger": 0.021,
+       "kiwi": 0.072,
+       "fridge": 0.0,
+       "counter": 0.173
+      },
+      "centre_distance_to": {
+       "corn": 0.195,
+       "ginger": 0.12,
+       "kiwi": 0.174
+      },
+      "moved": 0.336
+     },
+     {
+      "name": "ginger",
+      "x": 5.901,
+      "y": -2.887,
+      "height_above_floor": 1.054,
+      "radius": 0.066,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "corn": 0.146,
+       "scallops": 0.021,
+       "kiwi": 0.027,
+       "fridge": 0.0,
+       "counter": 0.207
+      },
+      "centre_distance_to": {
+       "corn": 0.278,
+       "scallops": 0.12,
+       "kiwi": 0.099
+      },
+      "moved": 0.0
+     },
+     {
+      "name": "kiwi",
+      "x": 5.911,
+      "y": -2.986,
+      "height_above_floor": 1.054,
+      "radius": 0.049,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "corn": 0.152,
+       "scallops": 0.072,
+       "ginger": 0.027,
+       "fridge": 0.0,
+       "counter": 0.289
+      },
+      "centre_distance_to": {
+       "corn": 0.257,
+       "scallops": 0.174,
+       "ginger": 0.099
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "fridge",
+      "openings": {
+       "freezer door joint": 0.8,
+       "freezer drawer0 joint": 0.0,
+       "fridge door joint": 0.0,
+       "fridge drawer0 joint": 0.0,
+       "fridge drawer1 joint": 0.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": false,
+   "simulator_positions": [
+    -4.76109,
+    -13.12808,
+    0.0,
+    0.0,
+    -0.00729,
+    -1.04136,
+    -0.01294,
+    -2.28677,
+    0.0377,
+    1.51921,
+    0.71193,
+    0.02005,
+    -0.01999,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -1e-05,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.25652,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.00015,
+    -0.00025,
+    -0.00644,
+    -0.0,
+    -0.00066,
+    -0.00355,
+    -0.0,
+    -0.00066,
+    6.16703,
+    -2.96844,
+    1.08965,
+    0.45989,
+    -0.02078,
+    0.03991,
+    -0.88683,
+    6.01453,
+    -2.84685,
+    1.08259,
+    0.58752,
+    0.08411,
+    0.14382,
+    -0.79187,
+    5.90117,
+    -2.88741,
+    1.07833,
+    0.47806,
+    -0.00014,
+    -0.00018,
+    -0.87833,
+    5.91096,
+    -2.98608,
+    1.08148,
+    0.75836,
+    -0.04631,
+    -0.01901,
+    -0.64991
+   ]
+  },
+  {
+   "name": "all steps, but item3 fell on the floor",
+   "kind": "done in a way nobody wanted",
+   "situation": {
+    "things": [
+     {
+      "name": "corn",
+      "x": 6.125,
+      "y": -2.856,
+      "height_above_floor": 1.054,
+      "radius": 0.077,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "scallops": 0.023,
+       "ginger": 2.71,
+       "kiwi": 0.118,
+       "fridge": 0.0,
+       "counter": 0.166
+      },
+      "centre_distance_to": {
+       "scallops": 0.137,
+       "ginger": 2.664,
+       "kiwi": 0.25
+      },
+      "moved": 0.397
+     },
+     {
+      "name": "scallops",
+      "x": 6.251,
+      "y": -2.91,
+      "height_above_floor": 1.054,
+      "radius": 0.052,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "corn": 0.023,
+       "ginger": 2.808,
+       "kiwi": 0.265,
+       "fridge": 0.0,
+       "counter": 0.218
+      },
+      "centre_distance_to": {
+       "corn": 0.137,
+       "ginger": 2.738,
+       "kiwi": 0.349
+      },
+      "moved": 0.458
+     },
+     {
+      "name": "ginger",
+      "x": 3.96,
+      "y": -4.408,
+      "height_above_floor": -0.0,
+      "radius": 0.066,
+      "tilt": 0.0,
+      "touching": [
+       "another floor (9)",
+       "floor"
+      ],
+      "inside": [],
+      "gap_to": {
+       "corn": 2.71,
+       "scallops": 2.808,
+       "kiwi": 2.513,
+       "fridge": 1.762,
+       "counter": 2.45
+      },
+      "centre_distance_to": {
+       "corn": 2.664,
+       "scallops": 2.738,
+       "kiwi": 2.414
+      },
+      "moved": 2.682
+     },
+     {
+      "name": "kiwi",
+      "x": 5.911,
+      "y": -2.986,
+      "height_above_floor": 1.054,
+      "radius": 0.049,
+      "tilt": 0.0,
+      "touching": [
+       "fridge"
+      ],
+      "inside": [
+       "fridge, freezer shelf 2 from the top",
+       "fridge, freezer shelf 3 from the top"
+      ],
+      "gap_to": {
+       "corn": 0.118,
+       "scallops": 0.265,
+       "ginger": 2.513,
+       "fridge": 0.0,
+       "counter": 0.289
+      },
+      "centre_distance_to": {
+       "corn": 0.25,
+       "scallops": 0.349,
+       "ginger": 2.414
+      },
+      "moved": 0.0
+     }
+    ],
+    "places": [
+     {
+      "name": "fridge",
+      "openings": {
+       "freezer door joint": -0.0,
+       "freezer drawer0 joint": 0.0,
+       "fridge door joint": 0.0,
+       "fridge drawer0 joint": 0.0,
+       "fridge drawer1 joint": 0.0
+      }
+     },
+     {
+      "name": "counter",
+      "openings": {}
+     }
+    ]
+   },
+   "accepted": false,
+   "simulator_positions": [
+    -4.76109,
+    -13.12808,
+    0.0,
+    0.0,
+    -0.00729,
+    -1.04136,
+    -0.01294,
+    -2.28677,
+    0.0377,
+    1.51921,
+    0.71193,
+    0.02004,
+    -0.01999,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    0.0,
+    1e-05,
+    0.0,
+    0.0,
+    0.0,
+    -0.00752,
+    -0.00752,
+    -1e-05,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -1e-05,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    -0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0,
+    -0.00015,
+    -0.00025,
+    -0.00644,
+    -0.0,
+    -0.00066,
+    -0.00355,
+    -0.0,
+    -0.00066,
+    6.12491,
+    -2.85642,
+    1.08965,
+    0.45989,
+    -0.0208,
+    0.03988,
+    -0.88684,
+    6.25143,
+    -2.90992,
+    1.08259,
+    0.58766,
+    0.08413,
+    0.14377,
+    -0.79178,
+    3.96013,
+    -4.40838,
+    0.02404,
+    0.47806,
+    -0.00016,
+    -0.00019,
+    -0.87833,
+    5.91096,
+    -2.98608,
+    1.08148,
+    0.75836,
+    -0.0463,
+    -0.01901,
+    -0.64991
+   ]
+  }
+ ],
+ "names": {
+  "item1": "corn",
+  "item2": "scallops",
+  "item3": "ginger",
+  "item4": "kiwi",
+  "fridge": "fridge",
+  "counter": "counter"
+ },
+ "check": "def _check_success(self):\n    if self.move_direction == 'up':\n        target_rack = -1\n    else:\n        target_rack = -2\n    item1_on_target_rack = self.fridge.check_rack_contact(self, 'item1', compartment='freezer', rack_index=target_rack)\n    item2_on_target_rack = self.fridge.check_rack_contact(self, 'item2', compartment='freezer', rack_index=target_rack)\n    item3_still_on_target_rack = self.fridge.check_rack_contact(self, 'item3', compartment='freezer', rack_index=target_rack)\n    item4_still_on_target_rack = self.fridge.check_rack_contact(self, 'item4', compartment='freezer', rack_index=target_rack)\n    freezer_closed = self.fridge.is_closed(env=self, compartment='freezer')\n    return True and item2_on_target_rack and item3_still_on_target_rack and item4_still_on_target_rack and freezer_closed",
+ "failures": []
+}
