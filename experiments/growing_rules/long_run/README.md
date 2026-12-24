@@ -193,13 +193,13 @@ Plan, counting program, runs and result: [../check_for_room](../check_for_room).
 | question | required | found | met |
 |---|---|---|---|
 | Is there room? Best possible above notes | 10 | 15.8 | yes |
-| Is it room for a memory? Told the facts above notes | 5 | 2.9 | **no** |
+| Is it room for a memory? Told the facts above notes | 5 | 2.9 | **no**, but the control was told something false |
 | Is there anything to remember? Notes above no memory | range above 0 | 40.4 (30.5 to 50.2) | yes |
 
-What follows for question A: with this workshop a better memory of facts can hardly show itself as long as the *model* decides. Rules, programs and
-trees decide themselves, so there is room for them, but it is room for better decisions and not for better remembering. Before the long run
-either the workshop is made harder to remember (more colours, more changes, facts that are seldom seen) and checked again, or question A
-is asked with this in mind.
+What follows for question A: there is room above the notes, but it is open whether a better *memory* would fill it. The page of facts for the
+control gave false signs for slippery cups and for the wobbling stand, so the second row proves nothing. The plan says that after a missed requirement the
+workshop is made harder and a new plan is written. That rule rests on the faulty control. The user decides whether to follow it, or to correct the
+control and ask the second question again first.
 
 The three scenes of a video about the check, drawn by the rule above among 200 cases: `workshop_4_exam_255` (both solved), `workshop_3_exam_254` (neither),
 `workshop_4_exam_201` (they differ; the notes called a person and the model without memory solved it).
@@ -210,15 +210,16 @@ A pilot in workshops 1 and 2 ran before the plan was checked by somebody else. I
 
 **Size.** In the check, the difference between two solutions with a language model at one failure had a standard deviation of 0.53 points.
 How much the true lead differs from workshop to workshop is hardly known: two workshops gave 5.0 and 0.8. With a deviation of 5
-between workshops, a test at the level of 5 percent finds these leads in 80 percent of repetitions:
+between workshops, a t-test over the workshops at the level of 5 percent finds these leads in 80 percent of repetitions
+(`SizeOfTest` in `room.py` uses the normal distribution and gives smaller numbers, 7.2 instead of 8.4; too small for so few workshops):
 
 | workshops | 4 | 6 | 8 | 12 | 16 |
 |---|---|---|---|---|---|
-| smallest lead, in points per 100 failures | 10.2 | 8.3 | **7.2** | 5.9 | 5.1 |
-| if workshops differ by 10 | 15.8 | 12.9 | 11.2 | 9.1 | 7.9 |
+| smallest lead, in points per 100 failures | 15.5 | 10.5 | **8.4** | 6.5 | 5.5 |
+| if workshops differ by 10 | 24.1 | 16.2 | 13.1 | 10.1 | 8.5 |
 
 **Proposed: 8 new workshops, each solution once in each.** A second run in the same workshop would help less than another workshop. The test then
-shows a lead of about 7 points and nothing smaller; equal points do not prove that two solutions are equal. The spread between workshops
+shows a lead of about 8 points and nothing smaller; equal points do not prove that two solutions are equal. The spread between workshops
 is worked out again after the first four, and the number is only changed by a rule written into the plan beforehand.
 
 **Cost** at list prices. Measured: notes 20 dollars, 280000 to 350000 written tokens and 25 minutes per workshop; no memory 1.1 dollars per 100 decisions; trees nothing.
@@ -243,7 +244,7 @@ Everything else is an estimate from the number of calls, and can be wrong by hal
 |---|---|---|
 | trying the six instructions with four solutions on two practice workshops, 100 failures each | 300 | 8 hours |
 | 8 workshops, all solutions | 1500 | 6 hours of simulation, 10 hours of runs with four at a time |
-| only notes, program, EQL rules (6), trees and no memory, with question B, 8 workshops | 650 | 6 and 5 hours |
+| only notes, program, EQL rules (6), trees and no memory, 8 workshops | 500, and up to 740 with question B | 6 and 5 hours |
 
 The writing of solutions 3 to 8, of the guard and of question B comes before that and is not in these numbers.
 
@@ -254,14 +255,19 @@ All prices are estimates.
 
 ### Proposal 1: does the model decide badly, or does it know too little?
 
-The model that is told all true facts stays 12.9 points below the best possible. Perhaps it knows enough and does not use it. Then it should do better
+The model that was told the facts stayed 12.9 points below the best possible, and still about 10 if its mistakes from the two false signs are taken out
+for slippery cups. Perhaps it knows enough and does not use it. Then it should do better
 when it writes down *once* what follows from the facts, and the written thing decides without the model.
 
-**Workshops:** 4 new ones (seeds 21 to 24), only the 100 failures of the last exam each. The world, the points and the page of facts stay as they are.
+**First the page of facts is corrected**, and a program checks every sign and every advice in it against the simulated failures of the old workshops. A page
+with a false sign would test nothing. The notes run too, so that the open question of the check is answered at the same time.
+
+**Workshops:** 4 new ones (seeds 21 to 24), only the 100 failures of the last exam each; the notes also need the 300 failures before. World and points stay as they are.
 
 | who decides | what it gets | role |
 |---|---|---|
-| the model, told the facts | the page of facts | control, as now |
+| the model, told the facts | the corrected page of facts | control |
+| notes | as now | is it room for a memory? |
 | EQL rules, written once | the page of facts, the meaning of the measurements; may correct what the interface refuses, but sees no failure | **main comparison** with the control |
 | Python program, written once | the same, and may correct what does not run | the fair rival |
 | the model, with those same EQL rules in view | the same rules | tells whether *writing* helps, or only that the model no longer decides |
@@ -276,8 +282,9 @@ If the same rules in the hands of the model do as well as the rules alone, then 
 written stays 10 or more below the best possible, writing down does not fill the room either, and the room is one of evidence or
 of physical understanding. If the program does as well as the rules, that is no lead for rules in acting.
 
-**Size.** With 400 failures a lead of 7 to 10 points would be found in 80 percent of repetitions, so 5 can be missed. **Cost:** about 65 dollars
-(control 4, twelve texts of each of four kinds at about 1 dollar, the model with the rules in view 13), 2 to 3 hours of machine time, most of it simulation.
+**Size.** For these 4 workshops only, a lead of 7 to 8 points would be found in 80 percent of repetitions; for workshops in general only one of about 15. So a lead of 5
+can be missed. **Cost:** about 145 dollars (notes 80, control 4, twelve texts of each of four kinds at about 1 dollar, the model with the rules in view 13);
+without the notes 65. 3 to 4 hours of machine time, most of it simulation.
 To be written before: the writing of rules and programs at once, and the program without network and files.
 
 ### Proposal 2: a small trial of question B on the notes that exist

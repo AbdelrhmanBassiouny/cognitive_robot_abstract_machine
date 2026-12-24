@@ -1,4 +1,5 @@
-changes: []
+changes:
+  - {about: judge_report.md, what: The report of the judge was added., reason: It was written after the runs.}
 left_out: []
 results:
   - id: best-over-notes
@@ -10,10 +11,17 @@ results:
   - id: notes-over-nothing
     text: The notes are 40.4 points above the model without memory (30.5 to 50.2).
     experiment: growing-rules-check-for-room
+  - id: control-told-wrong
+    text: >-
+      The page of facts for the control gave false signs for slippery cups and for the wobbling stand; found by a judge after the
+      runs. With the right decision for the 22 cups that were only slippery its lead over the notes would be 5.5 (-1.8 to 12.5). This is an
+      estimate and not a run.
+    experiment: growing-rules-check-for-room
 evidence:
   - {id: there-is-room, result: best-over-notes, hypothesis: room, verdict: supports}
   - {id: facts-hardly-help, result: facts-over-notes, hypothesis: room-for-memory, verdict: refutes}
   - {id: memory-helps, result: notes-over-nothing, hypothesis: something-to-remember, verdict: supports}
+  - {id: faulty-control-proves-nothing, result: control-told-wrong, hypothesis: room-for-memory, verdict: unclear}
 forecasts:
   - id: notes-again
     text: In the next counted workshops of this kind the notes have between 22 and 42 points per 100 failures after 300 failures, averaged over the workshops.
@@ -39,4 +47,9 @@ forecasts:
     text: In the next counted workshops of this kind the best possible has between 40 and 55 points per 100 failures after 300 failures.
     solution: best_possible
     chance: 0.8
+    check_on: 2027-03-01
+  - id: facts-corrected
+    text: With a page of facts whose signs were checked against the simulated failures, the model that is told the facts is at least 5 points above the notes after 300 failures, averaged over the next counted workshops.
+    solution: facts_given
+    chance: 0.55
     check_on: 2027-03-01
