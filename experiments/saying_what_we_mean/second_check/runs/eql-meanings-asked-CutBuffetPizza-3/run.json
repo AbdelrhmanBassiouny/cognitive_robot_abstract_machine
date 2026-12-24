@@ -1,0 +1,38 @@
+{
+ "code_commit": "2d76cd711579ac8daffde055ca9549730efebfeb",
+ "solution": "eql-meanings-asked",
+ "case": "CutBuffetPizza",
+ "seed": 3,
+ "cost": 0.008825,
+ "outcome": {
+  "main_variant": "check changed",
+  "kinds": {
+   "as published": "as published",
+   "check changed": "one thing more is wanted"
+  },
+  "possible_wishes": {
+   "as published": 1,
+   "check changed": 1
+  },
+  "tokens_written": 1426,
+  "seconds": 35.8
+ },
+ "files": {
+  "states": {
+   "path": "states.json",
+   "sha256": "9e544420a1cdac0fe9af89a84c7d05effbe2697b3fdb3bf79e5e5aa4fca6c9f7"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "3910b1c7d0a80d883f9048a6c8e9bb9cc3c5587fd2ccf15b770f439b8ad12147"
+  },
+  "prompt": {
+   "path": "prompt.json.gz",
+   "sha256": "901ace5bdf1dd18fac684d1499ad5d639bbf178b1e3b5ded0abb72675db3cf81"
+  },
+  "raw_answers": {
+   "path": "raw_answers.json.gz",
+   "sha256": "2766262a316fc6e130320f116cc01f4349d788eff18c730bd7759095fd5b1e0b"
+  }
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "code_commit": "2d76cd711579ac8daffde055ca9549730efebfeb",
+ "solution": "judge-asked",
+ "case": "FillKettle",
+ "seed": 1,
+ "cost": 0.181396,
+ "outcome": {
+  "main_variant": "check changed",
+  "kinds": {
+   "as published": "as published",
+   "check changed": "one thing more is wanted",
+   "choice settled": "a free choice is settled"
+  },
+  "possible_wishes": {
+   "as published": 1,
+   "check changed": 4,
+   "choice settled": 4
+  },
+  "tokens_written": 15956,
+  "seconds": 203.6
+ },
+ "files": {
+  "states": {
+   "path": "states.json",
+   "sha256": "9c90e3637b45e6be2605b7287256819d3bf918dc4fd16eca3f16c31b1fce6b36"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "4183177c1894cbcbb6e550089f309dad6edeb3b2d38ce83ddfeb772bd3d6840b"
+  },
+  "prompt": {
+   "path": "prompt.json.gz",
+   "sha256": "3c1691ea6c455852f5d096267244b71be7dc2199c08b544257bcd9f7d5c9ab53"
+  },
+  "raw_answers": {
+   "path": "raw_answers.json.gz",
+   "sha256": "210d1a8115f4260da897d53ebd489e582372535ed2e9fca5b7f8f82915a3ba45"
+  }
+ }
+}

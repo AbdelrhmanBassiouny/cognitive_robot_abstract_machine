@@ -1,0 +1,38 @@
+{
+ "code_commit": "2d76cd711579ac8daffde055ca9549730efebfeb",
+ "solution": "python-told",
+ "case": "CutBuffetPizza",
+ "seed": 1,
+ "cost": 0.010805,
+ "outcome": {
+  "main_variant": "check changed",
+  "kinds": {
+   "as published": "as published",
+   "check changed": "one thing more is wanted"
+  },
+  "possible_wishes": {
+   "as published": 1,
+   "check changed": 1
+  },
+  "tokens_written": 995,
+  "seconds": 9.5
+ },
+ "files": {
+  "states": {
+   "path": "states.json",
+   "sha256": "9e544420a1cdac0fe9af89a84c7d05effbe2697b3fdb3bf79e5e5aa4fca6c9f7"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "389e554437e2132569c77edc5b6fd9bea73034e72530521b52f33e92b6636271"
+  },
+  "prompt": {
+   "path": "prompt.json.gz",
+   "sha256": "d3e8f8f48aae006addf8cb3af1e1e7f32520d2e993481411e94a1e37c92c66ea"
+  },
+  "raw_answers": {
+   "path": "raw_answers.json.gz",
+   "sha256": "884682e1965eba21920d9c5e29753e94149820b72307a5afaba37442292fb19b"
+  }
+ }
+}

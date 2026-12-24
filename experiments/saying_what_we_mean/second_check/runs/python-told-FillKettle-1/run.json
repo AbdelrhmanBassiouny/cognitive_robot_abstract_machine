@@ -1,0 +1,40 @@
+{
+ "code_commit": "2d76cd711579ac8daffde055ca9549730efebfeb",
+ "solution": "python-told",
+ "case": "FillKettle",
+ "seed": 1,
+ "cost": 0.009697,
+ "outcome": {
+  "main_variant": "check changed",
+  "kinds": {
+   "as published": "as published",
+   "check changed": "one thing more is wanted",
+   "choice settled": "a free choice is settled"
+  },
+  "possible_wishes": {
+   "as published": 1,
+   "check changed": 4,
+   "choice settled": 4
+  },
+  "tokens_written": 1105,
+  "seconds": 11.9
+ },
+ "files": {
+  "states": {
+   "path": "states.json",
+   "sha256": "9c90e3637b45e6be2605b7287256819d3bf918dc4fd16eca3f16c31b1fce6b36"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "ccdf8eaab5874610fcc865050fd85f31207efc589d44cc5afc2eec05287712a2"
+  },
+  "prompt": {
+   "path": "prompt.json.gz",
+   "sha256": "54781d1cca9b3b6456ebec18c155d2de365ecd1917d17dacd707bd1389c7e455"
+  },
+  "raw_answers": {
+   "path": "raw_answers.json.gz",
+   "sha256": "4a0b84228e302ba26ce9a65ef2da973d1151989712f44a25410408f842880c21"
+  }
+ }
+}

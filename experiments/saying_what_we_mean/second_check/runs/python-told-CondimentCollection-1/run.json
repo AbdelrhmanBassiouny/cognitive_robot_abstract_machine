@@ -1,0 +1,40 @@
+{
+ "code_commit": "2d76cd711579ac8daffde055ca9549730efebfeb",
+ "solution": "python-told",
+ "case": "CondimentCollection",
+ "seed": 1,
+ "cost": 0.011723,
+ "outcome": {
+  "main_variant": "choice settled",
+  "kinds": {
+   "as published": "as published",
+   "check changed": "one thing more is wanted",
+   "choice settled": "a free choice is settled"
+  },
+  "possible_wishes": {
+   "as published": 1,
+   "check changed": 13,
+   "choice settled": 13
+  },
+  "tokens_written": 1284,
+  "seconds": 12.1
+ },
+ "files": {
+  "states": {
+   "path": "states.json",
+   "sha256": "24683b59c750fb95bc76803420fa8b8df213147eae06711af6f8a4ba341c421f"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "f1f72ae94c3be9d231c00f2154fb9c1ebd9c7774b41b25dda08c2665a5ef941d"
+  },
+  "prompt": {
+   "path": "prompt.json.gz",
+   "sha256": "84f4957dc24734370d318a9343964250cb31ed7b4f9c4d8157fd5b1e0e008686"
+  },
+  "raw_answers": {
+   "path": "raw_answers.json.gz",
+   "sha256": "dd9a2711a5b776e3946dc5fa427e33c7213c6634ba197fc9e7e4ce01e9d3a955"
+  }
+ }
+}

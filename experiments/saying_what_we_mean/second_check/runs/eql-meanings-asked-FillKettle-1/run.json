@@ -1,0 +1,40 @@
+{
+ "code_commit": "2d76cd711579ac8daffde055ca9549730efebfeb",
+ "solution": "eql-meanings-asked",
+ "case": "FillKettle",
+ "seed": 1,
+ "cost": 0.003274,
+ "outcome": {
+  "main_variant": "check changed",
+  "kinds": {
+   "as published": "as published",
+   "check changed": "one thing more is wanted",
+   "choice settled": "a free choice is settled"
+  },
+  "possible_wishes": {
+   "as published": 1,
+   "check changed": 4,
+   "choice settled": 4
+  },
+  "tokens_written": 1094,
+  "seconds": 36.4
+ },
+ "files": {
+  "states": {
+   "path": "states.json",
+   "sha256": "9c90e3637b45e6be2605b7287256819d3bf918dc4fd16eca3f16c31b1fce6b36"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "7e502cd987d61dda9ad1271bdf4d8204f25c3d67119536a8824dc8ae6bd8d818"
+  },
+  "prompt": {
+   "path": "prompt.json.gz",
+   "sha256": "40bc96b8ab7be3eda95f16b7483aefbd0f3feeb5a9868599755bc3482d684027"
+  },
+  "raw_answers": {
+   "path": "raw_answers.json.gz",
+   "sha256": "b16ce511e36c3c8fb63bc47e68ea797f392d81810a323f4a017407e0d599d2d3"
+  }
+ }
+}
