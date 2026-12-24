@@ -61,7 +61,29 @@ message. They were typed again by a program, not asked again. Their words and th
 are counted as handed in at the first try, which favours the shell. They are marked `typed_again` in the
 results.
 
-## Results
+## Protocol of the second run: written after the judge's report and before the run
+
+A fresh judge attacked stage 1; `judge_report.md` holds the report as it came. Two of the faults it found touch
+the comparison, so the three main ways are asked again.
+
+- **The shell got less help.** Only the instructions of the interface said how to write a condition. The shell's
+  instructions now say the same, and what the shell does with Python's own `and` and with missing values.
+- **The meanings of the measurements were cut** after the first line, for every way and for the reader. They are
+  whole now.
+
+Everything else stays: the same 30 questions, the same language model, the same replies, tries and look-ups, the
+same measures and the same rule for what counts as holding. Every way is asked once, and every answer counts.
+The answers of the first run are not mixed with the new ones. The second run is the one to go by.
+
+Known weak points of the measures, which stay as they are so that the two runs can be compared:
+
+- *Fits* is no fair race. The interface checks an answer by the same rules it is scored on and lets the language
+  model try again. The shell does not. The column shows what each way lets into the rules, not who thinks better.
+  *Fits at the first try* is the fairer number.
+- *Means what it says* notices large differences only. The judge changed accepted conditions on purpose, and
+  eight cases missed 164 of 234 moved limits and 130 of 211 dropped parts.
+
+## Results of the first run
 
 180 answers, 30 for each way. The range in brackets holds with 95 percent (Wilson).
 
