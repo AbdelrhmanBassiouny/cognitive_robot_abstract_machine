@@ -136,20 +136,23 @@ if __name__ == "__main__":
             gzip.decompress((results / "practice_cases.json.gz").read_bytes())
         )
     ]
-    answers = [
-        json.loads(line)
-        for line in gzip.decompress((results / "question_step.json.gz").read_bytes())
-        .decode()
-        .splitlines()
-    ]
-    accepted = [
-        answer for answer in answers if "dialogue" in answer and answer["holds_for"]
-    ]
-    different = 0
-    for answer in accepted:
-        reply = answer["raw_replies"][-1]
-        said = json.loads(reply[reply.index("{") : reply.rindex("}") + 1])
-        condition = ast.parse(said["condition"], mode="eval").body
-        holds_for = [PlainReader(values=case).holds(node=condition) for case in cases]
-        different += holds_for != answer["holds_for"]
-    print(f"{len(accepted)} accepted conditions, {different} counted differently")
+    for path in sorted(results.glob("question_step*.json.gz")):
+        lines = gzip.decompress(path.read_bytes()).decode().splitlines()
+        accepted = [
+            answer
+            for answer in map(json.loads, lines)
+            if "dialogue" in answer and answer["holds_for"]
+        ]
+        different = 0
+        for answer in accepted:
+            reply = answer["raw_replies"][-1]
+            said = json.loads(reply[reply.index("{") : reply.rindex("}") + 1])
+            condition = ast.parse(said["condition"], mode="eval").body
+            holds_for = [
+                PlainReader(values=case).holds(node=condition) for case in cases
+            ]
+            different += holds_for != answer["holds_for"]
+        print(
+            f"{path.name}: {len(accepted)} accepted conditions, "
+            f"{different} counted differently"
+        )

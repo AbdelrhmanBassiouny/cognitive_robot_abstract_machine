@@ -3,6 +3,11 @@
 A robot that fails can ask a language model for one new rule and keep it. Before a long experiment on that,
 this folder tests the single step: one question, one rule.
 
+**In short.** Yes, when the language model can look things up before it answers: 29 of 30 rules fitted, in each of two
+runs, and no rule that failed a check was accepted. The interactive shell, with fair instructions, got
+25 of 30. That difference is too small for 30 questions to prove. The one at the first try, 29 against 22, is not. One
+new rule alone helps little.
+
 ## Protocol: written before the counted run
 
 **Cases** (`practice_cases.py`). 102 failed grasps of a simulated arm, from the tuning cases of
@@ -83,7 +88,36 @@ Known weak points of the measures, which stay as they are so that the two runs c
 - *Means what it says* notices large differences only. The judge changed accepted conditions on purpose, and
   eight cases missed 164 of 234 moved limits and 130 of 211 dropped parts.
 
+## Results of the second run
+
+90 answers, 30 for each way, none lost. The range in brackets holds with 95 percent (Wilson).
+
+| way | fits at the first try | fits in the end | reader agrees about all 8 cases | dollars per answer |
+|---|---|---|---|---|
+| shell | 22 | 25 (66-93%) | 29 of 29 | 0.07 |
+| interface | 23 | 26 (70-95%) | 26 of 26 | 0.03 |
+| look-ups | **29** | **29 (83-99%)** | 29 of 29 | 0.15 |
+
+- **The judge was right about the instructions.** Told how to write a condition, the shell no longer lost parts of
+  conditions to Python's `and`: 13 answers in the first run, none now. Its words and conditions now agree on every fresh case
+  (232 of 232, before 180 of 217), and it lets 5 rules in that do not fit instead of 8.
+- **With look-ups the step holds**: 29 of 30. **Without them it does not**: 26 of 30 is 87 percent, and 90 were asked for.
+  Both as in the first run.
+- **Look-ups make the first try better**: better than the shell on 7 questions and worse on none (exact p 0.016), better than the
+  interface without them on 6 and worse on none (p 0.031). In the end look-ups lead the shell 4 to 0, which can be chance (p 0.13).
+- **Without look-ups the interface is no better than the shell** (3 questions against 2). What it changes is what happens to a bad answer:
+  the shell put 5 rules that change a recorded case into the rules, the interface none. It ended 4 times without an answer: three times "I do
+  not know", once with all tries used up.
+- One rule moved the cases that were never recorded from 47 percent right to 49, in every way.
+- As a control the reader also read the words that EQL makes from the condition: 29 of 29 answers and 232 of 232
+  cases, in both runs. So the model's own words are no better here than those of a program.
+
+`recount.py`, which shares no code with the rule engine, gives the same result for the 55 accepted conditions of the
+interface on all 102 cases.
+
 ## Results of the first run
+
+Kept as they were written; only the points marked *(added)* are new. The shell had less help in this run, so its row is no fair comparison.
 
 180 answers, 30 for each way. The range in brackets holds with 95 percent (Wilson).
 
@@ -113,6 +147,10 @@ Known weak points of the measures, which stay as they are so that the two runs c
   wrote and read the words, so this shows that they fit together, not that a person would read them the same.
 - Showing the rules in EQL, in words or in both made no difference that 30 questions can show. Saying the rule in words
   first did not help either.
+- *(added)* As a control the reader also read the words that EQL makes from the condition: 29 of 29 answers, 232 of 232 cases.
+- *(added)* 2 of the 22 fitting answers of the shell stop with an error on 12 of the 102 cases. None of these was recorded, so
+  they count as fitting, which favours the shell.
+- *(added)* One answer of "words first" took 11 replies, although the protocol allows ten: the extra one says the rule in words.
 - **One new rule helps little here.** Cases that were never recorded went from 47 percent right to 49, whichever
   way was used. The step works; whether many such rules add up is the question of the long run.
 
@@ -128,7 +166,8 @@ therefore gets a process of its own.
 
 ## Doing it again
 
-`python question_step_report.py results/question_step.json.gz` prints every number above from the stored answers.
+`python question_step_report.py results/question_step_second.json.gz` prints the numbers of the second run from the
+stored answers, and `results/question_step.json.gz` those of the first.
 `python question_step.py --help` shows how to ask again; it needs the command line program of the language
 model, and a copy of the `D-ui` branch for the shell. Every answer is stored with all replies, what the program
 said to them, for which cases it holds, and its price.
