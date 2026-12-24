@@ -12,7 +12,7 @@ Three parts. Nothing here has been run except the small check for room (`README.
 - **Same model, same effort, same budget.** At most the same number of questions, repair rounds and written tokens for each task. The manual a language needs is not taken off its budget, but reported as its price (about 4 000 tokens read for EQL). What a
   method does not use is reported, not given to another. Questions, practice kitchens, examples and repairs are part of the budget, so every method that can use them gets them.
 - **Tuning.** Every form gets the same number of tuning rounds on the 20 tuning tasks, by the same written procedure, and its prompt is
-  then frozen by a commit before the counted tasks are touched. The ten tasks of the check for room are tuning tasks and never counted.
+  then frozen by a commit before the counted tasks are touched. The 20 tuning tasks are drawn by lot from the tasks not used so far. The ten tasks of the first check for room, picked by hand, only serve to build the programs. None of these 30 is ever counted.
 - **Repeats.** Three for every goal and plan a language model writes. Judging a single end state is done once, because its chance errors average out over 14 states; on 20 tasks it is done three times to show the spread. Rates are first averaged within a task, then over tasks. Ranges come from
   redrawing tasks, 10 000 times.
 - **What is saved.** Code version, the whole model of the kitchen, seed (the seed alone is not enough: the benchmark now and then draws other objects from the same seed, so a reopened kitchen is compared with the record first), prompt, raw answer, tokens, seconds; for every end state the joint positions, the facts, the
@@ -43,7 +43,7 @@ Each task appears at every step, so steps are compared on the same tasks.
    For this, six different ways of doing each task right are made, and a rule about places and gaps is drawn that some of the six meet and others do not.
    One change for each task, drawn by lot from those that turn at least two verdicts, shared out evenly.
    The kinds are always shown apart, because they differ in how lifelike they are: "one part does not matter" often makes a person who is content with half of the order, and "nothing on the floor" is something a model expects anyway.
-   The main result leaves the first of these out. The fourth kind is new and **has not been tried**; it gets its own check for room on the ten tuning tasks before anything is counted. The order does not mention it: only asking can reveal it.
+   The main result leaves the first of these out. The fourth kind is new and **has not been tried**; it gets its own check for room on the 20 tuning tasks before anything is counted. The order does not mention it: only asking can reveal it.
 4. **Very hard: two such changes at once.** Three questions can then not settle everything.
 
 Steps 3 and 4 are also what guards against tasks a model has seen in training: the changed check is nowhere on the internet. For each task the model is asked beforehand to write the
@@ -198,6 +198,8 @@ rejected. Refuted if a plain review by the model does as well. The nearest work 
 3. Recipes for about 120 more tasks, and about 28 ways of making end states for each, twice as many as now. For the ten so far, two needed a second or third attempt.
 
 ## Cost
+
+The four methods that work with many possible meanings were added later and are **not in this table**; their cost is computed from the check for room on the 20 tuning tasks, before the plan is frozen.
 
 Computed from what the check for room really used: judging one end state read 3 400 tokens and wrote 430, and read 6 800 once answers were part of the text; writing one Python check read 2 800 and wrote 1 080, and read 5 900 with answers; picking one question read 12 000 and wrote 670. About half of the calls carry answers or practice kitchens. EQL needs its manual in the prompt, taken here as 4 000 tokens more for the EQL ways. "Hours" are for eight questions or three simulators at once.
 
