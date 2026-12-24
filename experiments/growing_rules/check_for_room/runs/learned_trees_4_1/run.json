@@ -1,0 +1,65 @@
+{
+ "code_commit": "e0a828bf34fd84ed4f806ba9e32d6c290a58f344",
+ "solution": "learned_trees",
+ "case": "workshop_4",
+ "seed": 1,
+ "cost": 0.0,
+ "outcome": {
+  "points_after_300": 11.75
+ },
+ "starts": [
+  {
+   "entry": "start",
+   "when": "2026-12-24T20:06:39+00:00",
+   "code_commit": "e0a828bf34fd84ed4f806ba9e32d6c290a58f344",
+   "versions": {
+    "mujoco": "3.11.0",
+    "numpy": "2.5.5",
+    "scikit-learn": "1.10.0"
+   },
+   "hashes": {
+    "earlier_failures.py": "3e7b1cd74e3a5b09e61aa564cb61fa1e17cf9d73ec0ceff4ba8b3e7c20476c80",
+    "episodes.py": "5f603146ba84b7f82d4243401c8925e4774dc3b3a887c2c6a8e1ba48a64dfb1d",
+    "exceptions.py": "704a474e3b4e71e9bcd12453944b5bab07d5eb9a6a97efb2e8b1ed377844c5a0",
+    "failures.py": "f5b5d16e495b92a304cc221cff8a2b3a6effd5ec92d132643326a1ae9c701ca2",
+    "films.py": "4b5ac1d02370b42b403ac4a706f5ea5c882d74dfe0e6549defc54e0c9c4ec263",
+    "long_run.py": "cfa0f162f92950dcb9eb90e076f99471339dd955b5a316b37542aa407ff8a8e3",
+    "prompts/decide.md": "5ffa05ea6534f349092c9c3d3408e31f7dd523e42578b6207e4493ee1cfb66b8",
+    "prompts/earlier_failures.md": "2ce11ddabc5d2d7921eaba4eb0bb37e355e7e4960ee6c21f07d2169c75715777",
+    "prompts/facts.md": "c3f0705b50b9fe1147f0301f56874f752c9b0ede272b75301754f016ed9d76d5",
+    "prompts/last_period.md": "60ad9fb2a810f2a7be18f3c027713c1b93b144f22bccdbe6661ce05a62780a1a",
+    "prompts/notes_decide.md": "9259fc7288f0568dfd183389eae91c59a42b5023dacdff344f411a76e574968d",
+    "prompts/notes_learn.md": "b92dc2bfe55855d0bd9fa2a7b78253dd8f52dca647b964775f70c14fe8167db5",
+    "prompts/plans.md": "bc9118438cbdd4d14a9c7bdc406b854ee85520930c23f76accbc0c9088a8f3e4",
+    "prompts/tries_in_exam.md": "6f2ea874fa4e42062aa3b3a220e6a637815e5075f631ea464915243f63520302",
+    "prompts/tries_in_stream.md": "7520bf74b47b9d2763d693cc079325da3d2737f5bd4154aef41087c10ce32fac",
+    "room.py": "55e3a3b1411ed21bc3d257a9323b9e1fd3579927d95d6229a66ba2b630c8ddea",
+    "run_folders.py": "177cba11278992b9bb93568cc5958a2353d25f76c2f700d6ad01a8f5a116263c",
+    "solutions.py": "27ed6d4598a6ee0ea2040b8d3deb2f35450fb8555a8b5a1da29aedc3ffc43cd2",
+    "stored_workshop.py": "be3f25df35096aec0ceaa0044768c52485055dac90bee745574ae949dbe138fa",
+    "test_long_run.py": "6a26d7093578f2d208ba7de1246bfd9b3d559434e4ed9b3e292091f60eb64196",
+    "workshop.py": "5b1fe718aea4fa0d45ba894fe7e2ca9e361ed901003750291439aa51d37fde42",
+    "workshop_facts.py": "b23efd7e1be7eb7cfead78b3a4b8396a84b3ed7159a7af83fd41ae612d5d51c0",
+    "workshop_runs.py": "0a6bbb60f2b640dcff61442d6543baab86d9421f217bf7ddc99c2f2a1d224d81"
+   }
+  }
+ ],
+ "files": {
+  "states": {
+   "path": "states.npz",
+   "sha256": "19f76c4c201de45f42f7c6f4412b82e9fdd4379a2dd79e55f0f1c6aaff0c0341"
+  },
+  "sensor_values": {
+   "path": "sensor_values.jsonl.gz",
+   "sha256": "ee2f160ca35803877fe730146a56bba54ca415b4b5d2877286407b9357b1fae3"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "22033f05049a1e56c6ee8b63d421bd673d47c1208369e0d59c6decdd6e102f65"
+  },
+  "memories": {
+   "path": "memories.jsonl.gz",
+   "sha256": "544486c4d135f4e854bea5322219128758b342f32d3f9cacbb367c4c625909a5"
+  }
+ }
+}
