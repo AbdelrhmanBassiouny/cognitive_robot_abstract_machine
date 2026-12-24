@@ -187,12 +187,14 @@ if __name__ == "__main__":
     parser.add_argument("--worlds", type=Path, required=True)
     parser.add_argument("--films", type=Path, required=True)
     parser.add_argument("--workers", type=int, default=4)
+    parser.add_argument("--only", nargs="*", help="names of the failures to film")
     arguments = parser.parse_args()
     arguments.films.mkdir(exist_ok=True)
     with ProcessPoolExecutor(arguments.workers) as pool:
         for finished in [
             pool.submit(filmed.store, folder=arguments.films)
             for filmed in find_carried_out(logs=arguments.logs, worlds=arguments.worlds)
+            if arguments.only is None or filmed.name in arguments.only
             if not (arguments.films / f"{filmed.name}.npz").exists()
         ]:
             finished.result()
