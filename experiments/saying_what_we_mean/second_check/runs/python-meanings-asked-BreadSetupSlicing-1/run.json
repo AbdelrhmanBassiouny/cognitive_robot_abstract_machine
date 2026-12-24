@@ -1,0 +1,38 @@
+{
+ "code_commit": "2d76cd711579ac8daffde055ca9549730efebfeb",
+ "solution": "python-meanings-asked",
+ "case": "BreadSetupSlicing",
+ "seed": 1,
+ "cost": 0.00711,
+ "outcome": {
+  "main_variant": "choice settled",
+  "kinds": {
+   "as published": "as published",
+   "choice settled": "a free choice is settled"
+  },
+  "possible_wishes": {
+   "as published": 1,
+   "choice settled": 5
+  },
+  "tokens_written": 910,
+  "seconds": 30.7
+ },
+ "files": {
+  "states": {
+   "path": "states.json",
+   "sha256": "a636a51997b34acdb6e842302a3062857ee9e54e86ea3fe5f17aa70b23dbf7f0"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "55eb1d111227f6f01a9911dc1da6db2a81e3ce0f0c34e14437b1f898222993d7"
+  },
+  "prompt": {
+   "path": "prompt.json.gz",
+   "sha256": "50974a29c18d4717f7cda67d169d8724e6925ec7d0e36171073f7461eb5e58d8"
+  },
+  "raw_answers": {
+   "path": "raw_answers.json.gz",
+   "sha256": "40576c3684c4ba1f3f3959278f15ea950493c4ea018d44f3d6018bba1ae76a9b"
+  }
+ }
+}

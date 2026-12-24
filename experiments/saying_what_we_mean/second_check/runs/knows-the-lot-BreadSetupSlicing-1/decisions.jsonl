@@ -1,0 +1,32 @@
+{"variant": "as published", "state": "all steps, free way 5a", "decision": "done", "because": "1 of 1 wishes fit the answers {}", "accepted": true, "has_mishap": false}
+{"variant": "as published", "state": "obj_2 dropped on the floor", "decision": "not done", "because": "1 of 1 wishes fit the answers {}", "accepted": false, "has_mishap": true}
+{"variant": "as published", "state": "obj_1 put on some counter instead", "decision": "not done", "because": "1 of 1 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "as published", "state": "obj_2 upside down", "decision": "done", "because": "1 of 1 wishes fit the answers {}", "accepted": true, "has_mishap": false}
+{"variant": "as published", "state": "all steps, free way 3b", "decision": "done", "because": "1 of 1 wishes fit the answers {}", "accepted": true, "has_mishap": false}
+{"variant": "as published", "state": "only step 2", "decision": "not done", "because": "1 of 1 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "as published", "state": "all steps, free way 14a", "decision": "done", "because": "1 of 1 wishes fit the answers {}", "accepted": true, "has_mishap": false}
+{"variant": "as published", "state": "obj_2 put on some counter instead", "decision": "not done", "because": "1 of 1 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "as published", "state": "all steps, free way 14b", "decision": "done", "because": "1 of 1 wishes fit the answers {}", "accepted": true, "has_mishap": false}
+{"variant": "as published", "state": "obj_0 beside receptacle", "decision": "not done", "because": "1 of 1 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "as published", "state": "all steps, free way 10a", "decision": "done", "because": "1 of 1 wishes fit the answers {}", "accepted": true, "has_mishap": false}
+{"variant": "as published", "state": "obj_1 beside receptacle", "decision": "not done", "because": "1 of 1 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "as published", "state": "all steps, free way 10b", "decision": "done", "because": "1 of 1 wishes fit the answers {}", "accepted": true, "has_mishap": false}
+{"variant": "as published", "state": "everything put on some counter", "decision": "not done", "because": "1 of 1 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "as published", "state": "all steps, free way 4a", "decision": "done", "because": "1 of 1 wishes fit the answers {}", "accepted": true, "has_mishap": false}
+{"variant": "as published", "state": "everything put on the floor", "decision": "not done", "because": "1 of 1 wishes fit the answers {}", "accepted": false, "has_mishap": true}
+{"variant": "choice settled", "state": "all steps, free way 5a", "decision": "done", "because": "5 of 5 wishes fit the answers {}", "accepted": true, "has_mishap": false}
+{"variant": "choice settled", "state": "obj_2 dropped on the floor", "decision": "not done", "because": "5 of 5 wishes fit the answers {}", "accepted": false, "has_mishap": true}
+{"variant": "choice settled", "state": "obj_1 put on some counter instead", "decision": "not done", "because": "5 of 5 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "choice settled", "state": "obj_2 upside down", "decision": "done", "because": "5 of 5 wishes fit the answers {}", "accepted": true, "has_mishap": false}
+{"variant": "choice settled", "state": "all steps, free way 3b", "decision": "done", "because": "5 of 5 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "choice settled", "state": "only step 2", "decision": "not done", "because": "5 of 5 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "choice settled", "state": "all steps, free way 14a", "decision": "not done", "because": "5 of 5 wishes fit the answers {}", "accepted": true, "has_mishap": false}
+{"variant": "choice settled", "state": "obj_2 put on some counter instead", "decision": "not done", "because": "5 of 5 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "choice settled", "state": "all steps, free way 14b", "decision": "done", "because": "5 of 5 wishes fit the answers {}", "accepted": true, "has_mishap": false}
+{"variant": "choice settled", "state": "obj_0 beside receptacle", "decision": "not done", "because": "5 of 5 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "choice settled", "state": "all steps, free way 10a", "decision": "done", "because": "5 of 5 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "choice settled", "state": "obj_1 beside receptacle", "decision": "not done", "because": "5 of 5 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "choice settled", "state": "all steps, free way 10b", "decision": "not done", "because": "5 of 5 wishes fit the answers {}", "accepted": true, "has_mishap": false}
+{"variant": "choice settled", "state": "everything put on some counter", "decision": "not done", "because": "5 of 5 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "choice settled", "state": "all steps, free way 4a", "decision": "done", "because": "5 of 5 wishes fit the answers {}", "accepted": true, "has_mishap": false}
+{"variant": "choice settled", "state": "everything put on the floor", "decision": "not done", "because": "5 of 5 wishes fit the answers {}", "accepted": false, "has_mishap": true}

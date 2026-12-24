@@ -1,0 +1,40 @@
+{
+ "code_commit": "2d76cd711579ac8daffde055ca9549730efebfeb",
+ "solution": "judge-asked",
+ "case": "ClusterItemsForClearing",
+ "seed": 1,
+ "cost": 0.273602,
+ "outcome": {
+  "main_variant": "check changed",
+  "kinds": {
+   "as published": "as published",
+   "check changed": "another number",
+   "choice settled": "a free choice is settled"
+  },
+  "possible_wishes": {
+   "as published": 1,
+   "check changed": 5,
+   "choice settled": 5
+  },
+  "tokens_written": 16949,
+  "seconds": 239.7
+ },
+ "files": {
+  "states": {
+   "path": "states.json",
+   "sha256": "c63ee4a2e478ed1fcf2602bb109382bf76ccfcc7de1861a8b9a3297fc14efd42"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "f306c945d4bc6ae77a51bad5a0b3f844c3ab74dfb3903cbe1e28f8186f1cc948"
+  },
+  "prompt": {
+   "path": "prompt.json.gz",
+   "sha256": "3372586a1eca3cc1451f5b74997aa61de7d4c168814fc0f4de5004fa21039297"
+  },
+  "raw_answers": {
+   "path": "raw_answers.json.gz",
+   "sha256": "8296be2cc74b5edd71ae522666535a518bf9feab7e817151a7e3231e64f94d53"
+  }
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "code_commit": "2d76cd711579ac8daffde055ca9549730efebfeb",
+ "solution": "python-meanings-choose",
+ "case": "ClusterItemsForClearing",
+ "seed": 2,
+ "cost": 0.001516,
+ "outcome": {
+  "main_variant": "check changed",
+  "kinds": {
+   "as published": "as published",
+   "check changed": "another number",
+   "choice settled": "a free choice is settled"
+  },
+  "possible_wishes": {
+   "as published": 1,
+   "check changed": 5,
+   "choice settled": 5
+  },
+  "tokens_written": 1166,
+  "seconds": 14.1
+ },
+ "files": {
+  "states": {
+   "path": "states.json",
+   "sha256": "c63ee4a2e478ed1fcf2602bb109382bf76ccfcc7de1861a8b9a3297fc14efd42"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "2d74ecc3d3aea38d3162a957fd610af7a4112ec8a20b61a487cf9e473136a55a"
+  },
+  "prompt": {
+   "path": "prompt.json.gz",
+   "sha256": "10f1a13793b766184a6cfc387dbcf745ea917e8b393a2a2e529f8db80c99edcb"
+  },
+  "raw_answers": {
+   "path": "raw_answers.json.gz",
+   "sha256": "ffce7fd9982b70200aa577e7e4c6b687e18105e9a59d18379f2272e2af42289f"
+  }
+ }
+}

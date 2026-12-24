@@ -1,0 +1,38 @@
+{
+ "code_commit": "2d76cd711579ac8daffde055ca9549730efebfeb",
+ "solution": "eql-meanings-choose",
+ "case": "BreadSetupSlicing",
+ "seed": 3,
+ "cost": 0.002219,
+ "outcome": {
+  "main_variant": "choice settled",
+  "kinds": {
+   "as published": "as published",
+   "choice settled": "a free choice is settled"
+  },
+  "possible_wishes": {
+   "as published": 1,
+   "choice settled": 5
+  },
+  "tokens_written": 1255,
+  "seconds": 14.4
+ },
+ "files": {
+  "states": {
+   "path": "states.json",
+   "sha256": "a636a51997b34acdb6e842302a3062857ee9e54e86ea3fe5f17aa70b23dbf7f0"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "ae055734b565b555f3d2664ddd1c6f07260df8daa1e7b4d65a5281e78fbb6d3a"
+  },
+  "prompt": {
+   "path": "prompt.json.gz",
+   "sha256": "11104072879f040e1e31752d24352e14a41e66ff1a4a8db7b10d01cb4be40789"
+  },
+  "raw_answers": {
+   "path": "raw_answers.json.gz",
+   "sha256": "81df21abed9767ecf998e81bba2d703236adcd2773822359a8ea4f0d7e402177"
+  }
+ }
+}

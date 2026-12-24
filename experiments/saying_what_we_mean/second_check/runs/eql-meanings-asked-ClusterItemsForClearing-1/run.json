@@ -1,0 +1,40 @@
+{
+ "code_commit": "2d76cd711579ac8daffde055ca9549730efebfeb",
+ "solution": "eql-meanings-asked",
+ "case": "ClusterItemsForClearing",
+ "seed": 1,
+ "cost": 0.004841,
+ "outcome": {
+  "main_variant": "check changed",
+  "kinds": {
+   "as published": "as published",
+   "check changed": "another number",
+   "choice settled": "a free choice is settled"
+  },
+  "possible_wishes": {
+   "as published": 1,
+   "check changed": 5,
+   "choice settled": 5
+  },
+  "tokens_written": 1648,
+  "seconds": 57.6
+ },
+ "files": {
+  "states": {
+   "path": "states.json",
+   "sha256": "c63ee4a2e478ed1fcf2602bb109382bf76ccfcc7de1861a8b9a3297fc14efd42"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "8f270604693528e287a1cb3d2597f65483bbaf186120bf06260b93dde388437b"
+  },
+  "prompt": {
+   "path": "prompt.json.gz",
+   "sha256": "1549d4129e7447ef44bbb9fcae53a0c15f253831fbb474a0cb069b43b022df0b"
+  },
+  "raw_answers": {
+   "path": "raw_answers.json.gz",
+   "sha256": "6383835569c9c69222144f3ce5b300db46484e870485bf497522bdd8b8e41944"
+  }
+ }
+}
