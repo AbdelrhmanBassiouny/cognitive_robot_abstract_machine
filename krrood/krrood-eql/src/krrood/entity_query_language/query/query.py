@@ -267,6 +267,15 @@ class Query(
     Re-entrancy guard set while :meth:`build` wires the compiled product, so that parenting the query
     to its product does not recursively trigger another build.
     """
+
+    @property
+    def _is_own_scope_(self) -> bool:
+        """
+        Whether the variables in this query, when it is nested in another one, range
+        independently of that query.
+        """
+        return True
+
     _is_compiled_product_: bool = field(default=False, init=False)
     """
     Whether this instance is a compiled product (wired as the cartesian-product node) rather than a
@@ -1240,6 +1249,14 @@ class MatchedEntity(Entity[T]):
     own on, so a variable that occurs both inside and outside of it takes one value per
     row.
     """
+
+    @property
+    def _is_own_scope_(self) -> bool:
+        """
+        Overrides :attr:`Query._is_own_scope_`: the variables are those of the query
+        around this one.
+        """
+        return False
 
     def _evaluate_as_nested_subquery_(
         self, *, sources: OperationResult, evaluation_context: EvaluationContext

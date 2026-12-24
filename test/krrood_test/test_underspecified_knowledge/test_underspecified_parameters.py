@@ -4,6 +4,7 @@ from typing_extensions import Any
 import pytest
 
 from krrood.parametrization.exceptions import (
+    AmbiguousVariableName,
     AttributeNotParameterized,
     InvalidEllipsis,
     ModelVariableNotBound,
@@ -21,9 +22,11 @@ from krrood.entity_query_language.factories import (
 from krrood.entity_query_language.core.variable import Variable as KRROODVariable
 from krrood.entity_query_language.query.match import Match
 from krrood.parametrization.parameterizer import UnderspecifiedParameters
+from krrood.parametrization.probabilistic_backend import ProbabilisticBackend
 from krrood.random_events.interval import singleton, reals
 
 from ..dataset.example_classes import (
+    DoubleKRROODPositionAggregator,
     KRROODOrientation,
     KRROODPose,
     KRROODPosition,
@@ -33,6 +36,7 @@ from ..dataset.example_classes import (
     ActionWithMissingAggregationsMixin,
 )
 from ..dataset.semantic_world_like_classes import Cabinet, Container, Body, Handle
+from ..dataset.set_patterns import Light, LightColour, LightRack, LightShelf
 
 
 def test_enum_domain():
@@ -60,6 +64,41 @@ def test_an_unstated_field_that_cannot_be_drawn_raises():
     )
     with pytest.raises(UnstatedFieldCannotBeGenerated):
         parameters = UnderspecifiedParameters(statement=query)
+
+
+def test_patterns_of_elements_of_two_collections_are_named_by_their_paths():
+    """
+    The variables of a pattern stated for some element of a collection are named after
+    the field holding the collection, so those of two such fields stay apart.
+    """
+    query = a(DoubleKRROODPositionAggregator)(
+        positions1=a(KRROODPosition)(x=..., y=0.0, z=0.0),
+        positions2=a(KRROODPosition)(x=..., y=0.0, z=0.0),
+    )
+    names = {
+        f"DoubleKRROODPositionAggregator.{field_name}.{coordinate}"
+        for field_name in ("positions1", "positions2")
+        for coordinate in ("x", "y", "z")
+    }
+    assert set(UnderspecifiedParameters(statement=query).variables) == names
+
+
+def test_a_set_of_one_pattern_is_sampled():
+    query = a(LightRack)(lights={a(Light)(colour=...)})
+    [rack] = ProbabilisticBackend(number_of_samples=1).evaluate(expression=query)
+    [light] = rack.lights
+    assert light.colour in LightColour
+
+
+def test_a_set_of_two_patterns_of_one_field_is_not_sampled():
+    query = a(LightRack)(lights={a(Light)(colour=...), a(Light)(colour=...)})
+    with pytest.raises(AmbiguousVariableName):
+        list(ProbabilisticBackend(number_of_samples=1).evaluate(expression=query))
+
+
+def test_an_ellipsis_for_a_collection_is_not_an_element_of_it():
+    with pytest.raises(InvalidEllipsis):
+        UnderspecifiedParameters(statement=a(LightShelf)(lights=...))
 
 
 def test_assignments_for_conditioning():

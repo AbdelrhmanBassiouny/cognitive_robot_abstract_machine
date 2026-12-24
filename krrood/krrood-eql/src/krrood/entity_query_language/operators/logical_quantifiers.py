@@ -101,9 +101,9 @@ class ExpressionOccurrence:
     def child_occurrences(self) -> list[ExpressionOccurrence]:
         """
         :return: The occurrences of the children of the expression, in order. A nested
-            query is a scope of its own, so it has none.
+            query that is a scope of its own has none.
         """
-        if isinstance(self.expression, Query):
+        if isinstance(self.expression, Query) and self.expression._is_own_scope_:
             return []
         return [
             self.occurrence_of(
@@ -253,9 +253,10 @@ class QuantifiedConditional(LogicalBinaryOperator, ABC):
 
     def _enclosing_query_(self) -> Query | None:
         """
-        :return: The innermost query containing this quantifier within the query being
-            evaluated, or within this quantifier's tree outside an evaluation. None when
-            this quantifier is not inside a query.
+        :return: The innermost query that contains this quantifier and is a scope of its
+            own, or the outermost one, within the query being evaluated, or within this
+            quantifier's tree outside an evaluation. None when this quantifier is not
+            inside a query.
         """
         root = self._evaluation_root_query_
         visited_ids = set()
@@ -267,7 +268,9 @@ class QuantifiedConditional(LogicalBinaryOperator, ABC):
             if expression._id_ in visited_ids:
                 continue
             visited_ids.add(expression._id_)
-            if isinstance(expression, Query):
+            if isinstance(expression, Query) and (
+                scope is None or expression._is_own_scope_
+            ):
                 scope = expression
             stack.extend((child, scope) for child in reversed(expression._children_))
         return None

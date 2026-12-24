@@ -47,7 +47,12 @@ from krrood.entity_query_language.core.mapped_variable import (
     HasSymbolicOperations,
     IndexByValue,
 )
-from krrood.entity_query_language.core.variable import Literal, DomainType, Variable
+from krrood.entity_query_language.core.variable import (
+    DomainType,
+    ElementVariable,
+    Literal,
+    Variable,
+)
 from krrood.entity_query_language.evaluable import Evaluable
 from krrood.entity_query_language.exceptions import (
     CalledMatchAfterResolution,
@@ -1088,7 +1093,7 @@ class AttributeMatch(AbstractMatchExpression[T]):
         if self.index_access is not None:
             attr = attr[self.index_access]
         if self.ranges_over_elements:
-            attr = Variable(_domain_=attr)
+            attr = ElementVariable(_domain_=attr)
         self._variable_ = attr
         return attr
 
@@ -1196,12 +1201,12 @@ class AttributeMatch(AbstractMatchExpression[T]):
         return self._parent_
 
     @property
-    def name_from_variable_access_path(self):
+    def name_from_variable_access_path(self) -> str:
         """
-        :return: The last name from the variables access path. This is similar to `self._name_` but without `Match`
-        specific wrappings.
+        The name of the variable, which is similar to :attr:`_name_` but without the
+        wrappings specific to :class:`Match`.
         """
-        return self._variable_._access_path_[-1]._name_
+        return self._variable_._name_
 
     @property
     def _type_(self) -> type[T] | None:
