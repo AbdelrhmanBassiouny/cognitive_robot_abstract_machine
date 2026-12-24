@@ -1,0 +1,40 @@
+{
+ "code_commit": "2d76cd711579ac8daffde055ca9549730efebfeb",
+ "solution": "eql-meanings-choose",
+ "case": "AlcoholServingPrep",
+ "seed": 2,
+ "cost": 0.001939,
+ "outcome": {
+  "main_variant": "choice settled",
+  "kinds": {
+   "as published": "as published",
+   "check changed": "one thing more is wanted",
+   "choice settled": "a free choice is settled"
+  },
+  "possible_wishes": {
+   "as published": 1,
+   "check changed": 14,
+   "choice settled": 14
+  },
+  "tokens_written": 1073,
+  "seconds": 13.5
+ },
+ "files": {
+  "states": {
+   "path": "states.json",
+   "sha256": "c0085c0faae9d2cc8033708b1d88c13e83deb1f2e224c969826b17c142e8f35e"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "f1b5ebfd54c251761f431f344b8c80f85cbe5f65717bbe68bff263f56c676f00"
+  },
+  "prompt": {
+   "path": "prompt.json.gz",
+   "sha256": "d96ce98df6e0432de2fa7cf135d03ab21d76fe27459faa31cc23cfa386b2ec14"
+  },
+  "raw_answers": {
+   "path": "raw_answers.json.gz",
+   "sha256": "862c477a45d83690826b867eae9c963f208a7044a57a34f4dd424078dfa28138"
+  }
+ }
+}

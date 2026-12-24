@@ -1,0 +1,40 @@
+{
+ "code_commit": "2d76cd711579ac8daffde055ca9549730efebfeb",
+ "solution": "python-meanings-asked",
+ "case": "BreadAndCheese",
+ "seed": 2,
+ "cost": 0.003163,
+ "outcome": {
+  "main_variant": "choice settled",
+  "kinds": {
+   "as published": "as published",
+   "check changed": "one thing more is wanted",
+   "choice settled": "a free choice is settled"
+  },
+  "possible_wishes": {
+   "as published": 1,
+   "check changed": 3,
+   "choice settled": 3
+  },
+  "tokens_written": 1077,
+  "seconds": 30.7
+ },
+ "files": {
+  "states": {
+   "path": "states.json",
+   "sha256": "76ba0081e5b11131f5f81d97d0a9069eb69ba7fe03fc91964822dce539f31966"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "a261d680c2ffeda41540f6fa50f0135b8117ab0949d28ef1fbaa8a0fde51d759"
+  },
+  "prompt": {
+   "path": "prompt.json.gz",
+   "sha256": "83d454d56b3cba1e74cbd870b33f81219cbe0fedfe32178e9b9116c99ab0251b"
+  },
+  "raw_answers": {
+   "path": "raw_answers.json.gz",
+   "sha256": "5f8566a10ad5bf0cff0502690df17d910465c3722d5534b02c9061b3a427e571"
+  }
+ }
+}

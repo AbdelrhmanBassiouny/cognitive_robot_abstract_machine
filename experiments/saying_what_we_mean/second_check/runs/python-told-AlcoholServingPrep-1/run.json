@@ -1,0 +1,40 @@
+{
+ "code_commit": "2d76cd711579ac8daffde055ca9549730efebfeb",
+ "solution": "python-told",
+ "case": "AlcoholServingPrep",
+ "seed": 1,
+ "cost": 0.012772,
+ "outcome": {
+  "main_variant": "choice settled",
+  "kinds": {
+   "as published": "as published",
+   "check changed": "one thing more is wanted",
+   "choice settled": "a free choice is settled"
+  },
+  "possible_wishes": {
+   "as published": 1,
+   "check changed": 14,
+   "choice settled": 14
+  },
+  "tokens_written": 1296,
+  "seconds": 13.0
+ },
+ "files": {
+  "states": {
+   "path": "states.json",
+   "sha256": "c0085c0faae9d2cc8033708b1d88c13e83deb1f2e224c969826b17c142e8f35e"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "f0d58b9f65650449aa0aabd0894034c7dfdfae8b965a80dd1cfb131a65090642"
+  },
+  "prompt": {
+   "path": "prompt.json.gz",
+   "sha256": "b31d588ced1bede3cc7829721948a9adbd63c66c33a939f6f0c5190aa5b46335"
+  },
+  "raw_answers": {
+   "path": "raw_answers.json.gz",
+   "sha256": "131f579da1bf3d9e4744e6359f981bf91b66e93d828885307f9866dbcb64689e"
+  }
+ }
+}

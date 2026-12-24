@@ -1,0 +1,40 @@
+{
+ "code_commit": "2d76cd711579ac8daffde055ca9549730efebfeb",
+ "solution": "python-meanings-choose",
+ "case": "BreadAndCheese",
+ "seed": 3,
+ "cost": 0.001513,
+ "outcome": {
+  "main_variant": "choice settled",
+  "kinds": {
+   "as published": "as published",
+   "check changed": "one thing more is wanted",
+   "choice settled": "a free choice is settled"
+  },
+  "possible_wishes": {
+   "as published": 1,
+   "check changed": 3,
+   "choice settled": 3
+  },
+  "tokens_written": 1012,
+  "seconds": 13.2
+ },
+ "files": {
+  "states": {
+   "path": "states.json",
+   "sha256": "76ba0081e5b11131f5f81d97d0a9069eb69ba7fe03fc91964822dce539f31966"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "867d39933d4825806340757d84ae21ce2c5aba2d7ad2aa64e504cc91937250b8"
+  },
+  "prompt": {
+   "path": "prompt.json.gz",
+   "sha256": "d6c331f32479c734df340bb0c0753d3e26a428ba29a86501c7af5a3a71da6dcb"
+  },
+  "raw_answers": {
+   "path": "raw_answers.json.gz",
+   "sha256": "9721d570bdbcb25e92ea055035b380b2f6768aa63902e72f6e0b44607225d76c"
+  }
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "code_commit": "2d76cd711579ac8daffde055ca9549730efebfeb",
+ "solution": "python-meanings-choose",
+ "case": "AlcoholServingPrep",
+ "seed": 1,
+ "cost": 0.001874,
+ "outcome": {
+  "main_variant": "choice settled",
+  "kinds": {
+   "as published": "as published",
+   "check changed": "one thing more is wanted",
+   "choice settled": "a free choice is settled"
+  },
+  "possible_wishes": {
+   "as published": 1,
+   "check changed": 14,
+   "choice settled": 14
+  },
+  "tokens_written": 835,
+  "seconds": 10.4
+ },
+ "files": {
+  "states": {
+   "path": "states.json",
+   "sha256": "c0085c0faae9d2cc8033708b1d88c13e83deb1f2e224c969826b17c142e8f35e"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "60907cf439b91552a46c2debde04a0b673752b49ca4cdeb946b71668e004b740"
+  },
+  "prompt": {
+   "path": "prompt.json.gz",
+   "sha256": "5ec561d74f874e447c0b8cbfb296fa19b8e4d51f4ac19f0e6b2c94d34a4e7eda"
+  },
+  "raw_answers": {
+   "path": "raw_answers.json.gz",
+   "sha256": "226f84d0a1ed6d381ebcc15ba9bb7015f437a3833bdc94215f142b34327a86c9"
+  }
+ }
+}

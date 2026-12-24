@@ -1,0 +1,40 @@
+{
+ "code_commit": "2d76cd711579ac8daffde055ca9549730efebfeb",
+ "solution": "judge-asked",
+ "case": "BreadAndCheese",
+ "seed": 1,
+ "cost": 0.242572,
+ "outcome": {
+  "main_variant": "choice settled",
+  "kinds": {
+   "as published": "as published",
+   "check changed": "one thing more is wanted",
+   "choice settled": "a free choice is settled"
+  },
+  "possible_wishes": {
+   "as published": 1,
+   "check changed": 3,
+   "choice settled": 3
+  },
+  "tokens_written": 13629,
+  "seconds": 176.7
+ },
+ "files": {
+  "states": {
+   "path": "states.json",
+   "sha256": "76ba0081e5b11131f5f81d97d0a9069eb69ba7fe03fc91964822dce539f31966"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "ba29e73a5ec4ac2eaa238f1bbcb2b82a55d096aaa775c97639409ab97a54b147"
+  },
+  "prompt": {
+   "path": "prompt.json.gz",
+   "sha256": "efcec4acc5943ca28d8e2453c8fdcef07551137e45845be6b0c3fc4814b874b3"
+  },
+  "raw_answers": {
+   "path": "raw_answers.json.gz",
+   "sha256": "49a7375da4f00b36b9295b840fb11b5600c535369294a1b8c8413ac4f3da866a"
+  }
+ }
+}
