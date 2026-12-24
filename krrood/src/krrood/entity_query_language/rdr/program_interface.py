@@ -35,7 +35,6 @@ from krrood.entity_query_language.rdr.dialogue import (
     DialogueLog,
     DialogueOutcome,
     DoesNotKnowReply,
-    Exchange,
     LookUpReply,
     MatchingCase,
     MatchingCasesLookUp,
@@ -72,7 +71,7 @@ from krrood.entity_query_language.verbalization.fragments.source_reference impor
 )
 from krrood.entity_query_language.verbalization.pipeline import VerbalizationPipeline
 from krrood.entity_query_language.verbalization.rendering.source_documentation import (
-    docstring_for_source_ref,
+    attribute_documentation,
 )
 from krrood.exceptions import DataclassException
 
@@ -161,8 +160,8 @@ class CaseContextDescriber:
             conclusion_attribute=self.describe_attribute(
                 attribute_name=self.context.conclusion_attribute_name,
                 domain=self.context.conclusion_domain,
-                meaning=docstring_for_source_ref(
-                    SourceReference(
+                meaning=attribute_documentation(
+                    source_reference=SourceReference(
                         owner_type=self.context.case_variable._type_,
                         attribute=self.context.conclusion_attribute_name,
                     )
@@ -395,6 +394,8 @@ class DialogueSession:
         :return: Whether it is accepted, and why not.
         """
         error = self.request.validate(answer)
+        if error is None and self.request.name is AnswerName.CONDITIONS:
+            error = self.context.find_own_case_objection(condition=answer)
         if error is not None:
             return self.describer.describe_problem(error=error)
         self.accepted_answer = answer
@@ -554,14 +555,13 @@ class ProgramInterface(ExpertInterface, ABC):
         try:
             while dialogue.tries_left > 0:
                 reply = self.reply_to(dialogue=dialogue)
+                dialogue.unanswered_reply = reply
                 if isinstance(reply, DoesNotKnowReply):
-                    dialogue.exchanges.append(
-                        Exchange(reply=reply, response=Accepted())
-                    )
+                    dialogue.answer_reply(response=Accepted())
                     dialogue.outcome = DialogueOutcome.DOES_NOT_KNOW
                     raise DoesNotKnow(missing=[request.name], reason=reply.reason)
                 response = session.respond(reply=reply)
-                dialogue.exchanges.append(Exchange(reply=reply, response=response))
+                dialogue.answer_reply(response=response)
                 if isinstance(response, Accepted):
                     dialogue.outcome = DialogueOutcome.ACCEPTED
                     return session.accepted_answer

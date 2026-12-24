@@ -96,7 +96,8 @@ class GraspReport:
 
     load: float | None = None
     """
-    The weight felt after lifting in newtons, missing when nothing was lifted.
+    The weight felt after lifting in newtons,
+    missing when nothing was lifted.
     """
 
     warned: bool | None = None

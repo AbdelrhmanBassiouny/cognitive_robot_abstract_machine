@@ -466,6 +466,20 @@ class Dialogue:
     How it ended.
     """
 
+    unanswered_reply: Reply | None = None
+    """
+    A reply that was not answered, because the program broke while judging it.
+    """
+
+    def answer_reply(self, *, response: Response) -> None:
+        """
+        Add :attr:`unanswered_reply` to :attr:`exchanges`.
+
+        :param response: What is said to it.
+        """
+        self.exchanges.append(Exchange(reply=self.unanswered_reply, response=response))
+        self.unanswered_reply = None
+
     @property
     def number_of_look_ups_asked(self) -> int:
         """

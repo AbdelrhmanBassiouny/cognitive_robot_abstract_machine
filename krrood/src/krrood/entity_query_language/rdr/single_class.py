@@ -154,7 +154,8 @@ class EQLSingleClassRDR:
     """
     Every fitted case with its conclusion, which no later rule may change.
 
-    ``None`` records nothing and accepts every rule that can be inserted.
+    ``None`` records nothing, so that a rule is only checked where the expert's interface
+    does so by itself, as :class:`~krrood.entity_query_language.rdr.program_interface.ProgramInterface` does.
     """
 
     model_saver: ModelSaver = field(default_factory=TemporaryModelSaver)
@@ -244,6 +245,12 @@ class EQLSingleClassRDR:
             rule_conditions,
             module_attributes.get(RippleDownRulesModuleAttribute.CORNER_CASES, {}),
         )
+        recorded = module_attributes.get(RippleDownRulesModuleAttribute.RECORDED_CASES)
+        if recorded is not None:
+            rdr.recorded_cases = RecordedCases.from_pairs(pairs=recorded)
+            rdr.corner_cases.share_cases(
+                cases=[entry.case for entry in rdr.recorded_cases.entries]
+            )
         return rdr
 
     def classify(self, case: Any) -> Any:
@@ -324,7 +331,18 @@ class EQLSingleClassRDR:
             yield
         finally:
             if self.query is not None:
-                self.model_saver.save(self)
+                self._save_model()
+
+    def _save_model(self) -> None:
+        """
+        Persist the RDR, along with the recorded cases when it keeps any.
+        """
+        if self.recorded_cases is None:
+            self.model_saver.save(self)
+            return
+        self.model_saver.save_with_recorded_cases(
+            rdr=self, recorded_cases=self.recorded_cases
+        )
 
     def fit_case(
         self, case: Any, target: Any = ..., expert: Optional[Expert] = None

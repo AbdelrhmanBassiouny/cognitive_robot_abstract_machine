@@ -548,7 +548,7 @@ class ConditionNotReadable(ConditionLanguageError):
 @dataclass(kw_only=True)
 class ConditionTooLong(ConditionLanguageError):
     """
-    Raised when a condition has more characters or comparisons than allowed.
+    Raised when a condition has more of something than allowed, such as characters.
     """
 
     measured: str
@@ -597,6 +597,37 @@ class ConstructNotAllowed(ConditionLanguageError):
 
 
 @dataclass(kw_only=True)
+class NumberTooLarge(ConstructNotAllowed):
+    """
+    Raised when a condition holds a number beyond the greatest allowed one.
+    """
+
+    limit: float
+    """
+    The greatest number, leaving the sign out.
+    """
+
+    def error_message(self) -> str:
+        return f"A number in the condition is larger than {self.limit:.0f}, the greatest one allowed."
+
+    def suggest_correction(self) -> str:
+        return "Compare with a number an attribute of the case can have."
+
+
+@dataclass(kw_only=True)
+class CalculationWithoutAttribute(ConstructNotAllowed):
+    """
+    Raised when a calculation reads no attribute, so that its result never changes.
+    """
+
+    def error_message(self) -> str:
+        return f"The calculation `{self.construct}` reads no attribute of the case."
+
+    def suggest_correction(self) -> str:
+        return "Write its result instead."
+
+
+@dataclass(kw_only=True)
 class UnknownAttribute(ConditionLanguageError):
     """
     Raised when a condition reads an attribute it may not read or that does not exist.
@@ -617,6 +648,30 @@ class UnknownAttribute(ConditionLanguageError):
 
     def suggest_correction(self) -> str:
         return f"Read one of: {', '.join(self.known_names)}."
+
+
+@dataclass(kw_only=True)
+class UnknownWithheldAttribute(DataclassException):
+    """
+    Raised when an attribute that should stay hidden does not exist, so that the one
+    that was meant would be shown.
+    """
+
+    attribute_name: str
+    """
+    The name that should stay hidden.
+    """
+
+    known_names: list[str]
+    """
+    The attributes the case type has.
+    """
+
+    def error_message(self) -> str:
+        return f"The case type has no attribute `{self.attribute_name}` to withhold."
+
+    def suggest_correction(self) -> str:
+        return f"Withhold one of: {', '.join(self.known_names)}."
 
 
 @dataclass(kw_only=True)

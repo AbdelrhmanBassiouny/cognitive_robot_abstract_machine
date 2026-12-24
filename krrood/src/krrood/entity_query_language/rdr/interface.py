@@ -26,7 +26,12 @@ from dataclasses import dataclass, field
 from typing_extensions import TYPE_CHECKING, Any, Callable, Dict, List, Optional
 
 from krrood.entity_query_language.core.mapped_variable import CanBehaveLikeAVariable
-from krrood.entity_query_language.rdr.exceptions import ExpertAbort
+from krrood.entity_query_language.rdr.exceptions import (
+    ExpertAbort,
+    HoldsForCornerCase,
+    MissesNewCase,
+    RuleObjection,
+)
 from krrood.entity_query_language.rdr.answer_vocabulary import AnswerName, NamespaceName
 from krrood.entity_query_language.rdr.guard_condition import GuardCondition
 from krrood.entity_query_language.scope import get_definition_scope
@@ -128,6 +133,24 @@ class CaseContext:
         return GuardCondition(original_expression=condition).holds_for(
             shared_variable=self.case_variable, case=case
         )
+
+    def find_own_case_objection(
+        self, *, condition: SymbolicExpression
+    ) -> Optional[RuleObjection]:
+        """
+        :param condition: The condition a rule for this case would fire on.
+        :return: The reason not to accept the rule that this case or the corner case
+            gives, or ``None``.
+        """
+        if not self.holds_for(condition=condition, case=self.case_instance):
+            return MissesNewCase(example=self.case_instance)
+        if (
+            self.corner_case is not None
+            and self.corner_case is not self.case_instance
+            and self.holds_for(condition=condition, case=self.corner_case)
+        ):
+            return HoldsForCornerCase(example=self.corner_case)
+        return None
 
     def find_objection(
         self, *, condition: SymbolicExpression

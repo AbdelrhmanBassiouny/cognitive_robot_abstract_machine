@@ -10,13 +10,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from typing_extensions import TYPE_CHECKING, Any
+from typing_extensions import TYPE_CHECKING, Any, Self
 
 from krrood.entity_query_language.core.base_expressions import SymbolicExpression
 from krrood.entity_query_language.rdr.exceptions import (
     ChangesRecordedConclusion,
-    HoldsForCornerCase,
-    MissesNewCase,
     RuleObjection,
     UnknownCaseNumber,
 )
@@ -65,6 +63,17 @@ class RecordedCases:
     """
     The number the next new case gets.
     """
+
+    @classmethod
+    def from_pairs(cls, *, pairs: list[tuple[Any, Any]]) -> Self:
+        """
+        :param pairs: Cases, each with its conclusion.
+        :return: The cases, numbered in their order.
+        """
+        recorded = cls()
+        for case, conclusion in pairs:
+            recorded.record(case=case, conclusion=conclusion)
+        return recorded
 
     def record(self, *, case: Any, conclusion: Any) -> RecordedCase:
         """
@@ -143,14 +152,9 @@ class RuleAcceptance:
         :param condition: The condition the rule would fire on.
         :return: The first reason not to accept the rule, or ``None``.
         """
-        if not context.holds_for(condition=condition, case=context.case_instance):
-            return MissesNewCase(example=context.case_instance)
-        if (
-            context.corner_case is not None
-            and context.corner_case is not context.case_instance
-            and context.holds_for(condition=condition, case=context.corner_case)
-        ):
-            return HoldsForCornerCase(example=context.corner_case)
+        objection = context.find_own_case_objection(condition=condition)
+        if objection is not None:
+            return objection
         for entry in self.recorded_cases.entries:
             if self.changes_conclusion(
                 context=context, condition=condition, entry=entry

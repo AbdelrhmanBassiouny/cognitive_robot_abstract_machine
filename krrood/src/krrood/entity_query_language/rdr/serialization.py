@@ -35,6 +35,7 @@ from krrood.code_generation.generator import CodeGenerator
 from krrood.code_generation.imports import get_imports_from_types
 from krrood.code_generation.naming import camel_case_to_lower_camel_case
 from krrood.code_generation.object_to_source import render_dict_literal
+from krrood.code_generation.source_emission import ValueSourceEmitter
 from krrood.entity_query_language.core.base_expressions import SymbolicExpression
 from krrood.entity_query_language import factories
 from krrood.entity_query_language.factories import add
@@ -53,6 +54,7 @@ from krrood.entity_query_language.source_emission import (
 from krrood.patterns.classproperty import classproperty
 
 if TYPE_CHECKING:
+    from krrood.entity_query_language.rdr.rule_acceptance import RecordedCases
     from krrood.entity_query_language.rdr.single_class import EQLSingleClassRDR
 
 
@@ -77,6 +79,9 @@ class RippleDownRulesModuleAttribute(StrEnum):
 
     CORNER_CASES = "RDR_CORNER_CASES"
     """The corner cases, keyed by the position of their rule in pre-order."""
+
+    RECORDED_CASES = "RDR_RECORDED_CASES"
+    """Every recorded case with its conclusion, left out when none are kept."""
 
 
 # %% rule tree -> AST
@@ -156,6 +161,10 @@ class RippleDownRulesSerializer:
 
     rdr: EQLSingleClassRDR
     """The RDR to write; it needs at least one rule."""
+
+    recorded_cases: RecordedCases | None = None
+    """The recorded cases to write along with the rules, ``None`` to leave them
+    out."""
 
     @classproperty
     def rule_authoring_functions(cls) -> list[Callable[..., Any]]:
@@ -243,6 +252,7 @@ class RippleDownRulesSerializer:
         corner_cases = self._render_corner_cases(
             rule_tree=rule_tree, referenced_types=context.referenced_types
         )
+        recorded_cases = self._render_recorded_cases(context=context)
         type_imports = self._render_type_imports(
             referenced_types=context.referenced_types,
             case_type_is_local=case_type_is_local,
@@ -260,6 +270,7 @@ class RippleDownRulesSerializer:
                 body=body,
                 conclusion_attribute_name=self.rdr.conclusion_attribute_name,
                 corner_cases_dict_src=corner_cases,
+                recorded_cases_list_source=recorded_cases,
                 module_attributes=RippleDownRulesModuleAttribute,
                 local_names=RippleDownRulesModuleLocalName,
             )
@@ -287,6 +298,30 @@ class RippleDownRulesSerializer:
             (repr(index), case_source.source)
             for index, case_source in sorted(corner_case_sources.items())
         )
+
+    def _render_recorded_cases(
+        self, *, context: ConditionEmissionContext
+    ) -> str | None:
+        """Render the ``[(constructor, conclusion), ...]`` list literal of the
+        recorded cases.
+
+        :param context: Extended in place with the types the cases and
+            conclusions need.
+        :return: The list literal source, ``None`` when no cases are kept.
+        """
+        if self.recorded_cases is None:
+            return None
+        lines = []
+        for entry in self.recorded_cases.entries:
+            case_source = self.rdr.corner_cases.serializer.to_source(entry.case)
+            context.referenced_types.update(case_source.referenced_types)
+            conclusion = ast_unparse_expression(
+                ValueSourceEmitter.emit_source(
+                    subject=entry.conclusion, context=context
+                )
+            )
+            lines.append(f"    ({case_source.source}, {conclusion}),\n")
+        return f"[\n{''.join(lines)}]"
 
     def _render_type_imports(
         self, *, referenced_types: set[type], case_type_is_local: bool
@@ -359,6 +394,43 @@ class ModelSaver(ABC):
         :param rdr: The RDR to persist.
         """
 
+    def save_with_recorded_cases(
+        self, *, rdr: EQLSingleClassRDR, recorded_cases: RecordedCases
+    ) -> None:
+        """
+        Persist ``rdr``'s current state along with its recorded cases, which a saver
+        that has no place for them leaves out.
+
+        :param rdr: The RDR to persist.
+        :param recorded_cases: Its recorded cases.
+        """
+        self.save(rdr)
+
+
+class ModuleModelSaver(ModelSaver, ABC):
+    """
+    Persists a fitted RDR as a Python module via :meth:`RippleDownRulesSerializer.save_with_case`.
+    """
+
+    @abstractmethod
+    def choose_path(self, *, rdr: EQLSingleClassRDR) -> str:
+        """
+        :param rdr: The RDR to persist.
+        :return: The file to write, which is overwritten.
+        """
+
+    def save(self, rdr: EQLSingleClassRDR) -> None:
+        RippleDownRulesSerializer(rdr=rdr).save_with_case(
+            path=self.choose_path(rdr=rdr)
+        )
+
+    def save_with_recorded_cases(
+        self, *, rdr: EQLSingleClassRDR, recorded_cases: RecordedCases
+    ) -> None:
+        RippleDownRulesSerializer(
+            rdr=rdr, recorded_cases=recorded_cases
+        ).save_with_case(path=self.choose_path(rdr=rdr))
+
 
 @dataclass
 class NullModelSaver(ModelSaver):
@@ -374,20 +446,20 @@ class NullModelSaver(ModelSaver):
 
 
 @dataclass
-class FileModelSaver(ModelSaver):
+class FileModelSaver(ModuleModelSaver):
     """
-    Persists a fitted RDR as a Python module via :meth:`RippleDownRulesSerializer.save_with_case`.
+    Persists a fitted RDR to a named file.
     """
 
     path: str
     """Destination ``.py`` file path, overwritten on every save."""
 
-    def save(self, rdr: EQLSingleClassRDR) -> None:
-        RippleDownRulesSerializer(rdr=rdr).save_with_case(path=self.path)
+    def choose_path(self, *, rdr: EQLSingleClassRDR) -> str:
+        return self.path
 
 
 @dataclass
-class TemporaryModelSaver(ModelSaver):
+class TemporaryModelSaver(ModuleModelSaver):
     """
     Persists a fitted RDR to a file in the platform's temporary directory.
 
@@ -402,10 +474,10 @@ class TemporaryModelSaver(ModelSaver):
     path: str | None = field(default=None, init=False)
     """Where the model was written, or ``None`` until the first save."""
 
-    def save(self, rdr: EQLSingleClassRDR) -> None:
+    def choose_path(self, *, rdr: EQLSingleClassRDR) -> str:
         if self.path is None:
             handle, self.path = tempfile.mkstemp(
                 prefix=f"{self.prefix}{rdr.case_type.__name__}_", suffix=".py"
             )
             os.close(handle)
-        RippleDownRulesSerializer(rdr=rdr).save_with_case(path=self.path)
+        return self.path

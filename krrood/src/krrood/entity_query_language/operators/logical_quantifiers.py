@@ -278,13 +278,8 @@ class Exists(QuantifiedConditional):
         *,
         sources: OperationResult,
     ) -> Iterable[OperationResult]:
-        for variable_result in self._evaluate_child_as_condition_(
-            child=self.variable, sources=sources
-        ):
-            if (
-                variable_result.is_false
-                or self.variable._id_ not in variable_result.bindings
-            ):
+        for variable_result in self.variable._evaluate_(sources=sources):
+            if self.variable._id_ not in variable_result.bindings:
                 continue
             variable_result = variable_result.update(other=sources.bindings)
             if not self._condition_holds_for_(variable_result=variable_result):

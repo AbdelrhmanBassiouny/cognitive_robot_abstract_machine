@@ -11,7 +11,15 @@ from dataclasses import dataclass
 
 import pytest
 
-from krrood.entity_query_language.factories import and_, entity, exists, not_, variable
+from krrood.entity_query_language.factories import (
+    and_,
+    entity,
+    exists,
+    variable_from,
+    for_all,
+    not_,
+    variable,
+)
 
 
 @dataclass(kw_only=True)
@@ -86,3 +94,40 @@ def test_two_quantifiers_over_one_variable_drop_a_match(shelves, boxes):
     )
     # The shelf with both boxes matches the condition and is missing.
     assert entity(shelf).where(condition).tolist() == []
+
+
+# %% witnesses that count as false
+
+
+@dataclass(kw_only=True)
+class Tray:
+    """
+    Something with numbers on it.
+    """
+
+    numbers: list[int]
+    """
+    The numbers.
+    """
+
+
+@pytest.mark.parametrize("witness", [0, "", False, 0.0, ()])
+def test_a_value_that_counts_as_false_is_a_witness(witness):
+    shelf = Shelf(label="only")
+    found = variable(type(witness), domain=[witness])
+    query = entity(variable(Shelf, domain=[shelf]))
+    assert query.where(exists(found, found == witness)).tolist() == [shelf]
+
+
+def test_a_witness_that_counts_as_false_is_seen_under_a_negation():
+    zero, one, empty = Tray(numbers=[0]), Tray(numbers=[1]), Tray(numbers=[])
+    tray = variable(Tray, domain=[zero, one, empty])
+    number = variable_from(tray.numbers)
+    assert entity(tray).where(not_(exists(number, number >= 0))).tolist() == [empty]
+
+
+def test_for_all_is_the_negation_of_exists_for_values_that_count_as_false():
+    zero, one = Tray(numbers=[0]), Tray(numbers=[1])
+    tray = variable(Tray, domain=[zero, one])
+    number = variable_from(tray.numbers)
+    assert entity(tray).where(not_(for_all(number, number >= 1))).tolist() == [zero]

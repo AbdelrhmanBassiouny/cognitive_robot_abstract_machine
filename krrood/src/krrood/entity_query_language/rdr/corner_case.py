@@ -83,6 +83,18 @@ class CornerCaseStore:
                 result[index] = self.serializer.to_source(case)
         return result
 
+    def share_cases(self, *, cases: list[Any]) -> None:
+        """
+        Replace every corner case by the first equal one of the given cases, so that
+        both are the same object.
+
+        :param cases: Other cases.
+        """
+        for node_id, corner_case in self.cases.items():
+            self.cases[node_id] = next(
+                (case for case in cases if case == corner_case), corner_case
+            )
+
     @classmethod
     def from_ordered_cases(
         cls,

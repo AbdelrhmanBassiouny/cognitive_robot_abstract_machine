@@ -12,7 +12,6 @@ import ast
 import operator
 from dataclasses import dataclass
 from enum import Enum, StrEnum
-from math import isfinite
 from numbers import Real
 from types import NoneType
 
@@ -34,11 +33,14 @@ from krrood.entity_query_language.rdr.conclusion_domain import (
     resolve_conclusion_domain,
 )
 from krrood.entity_query_language.rdr.exceptions import (
+    CalculationWithoutAttribute,
     ConditionNotReadable,
     ConditionTooLong,
     ConstructNotAllowed,
+    NumberTooLarge,
     UnknownAttribute,
     UnknownValue,
+    UnknownWithheldAttribute,
     ValuesNotComparable,
 )
 from krrood.entity_query_language.source_emission import (
@@ -49,7 +51,7 @@ from krrood.entity_query_language.verbalization.fragments.source_reference impor
     SourceReference,
 )
 from krrood.entity_query_language.verbalization.rendering.source_documentation import (
-    docstring_for_source_ref,
+    attribute_documentation,
 )
 
 # %% what a condition may read
@@ -114,18 +116,26 @@ class CaseVocabulary:
         :param withheld_attribute_names: The attributes a condition may not read, the
             one the rules conclude on among them.
         :return: The vocabulary.
+        :raises UnknownWithheldAttribute: When a withheld attribute does not exist.
         """
         withheld = set(withheld_attribute_names)
+        known_names = list(get_type_hints_of_object(case_type))
+        for attribute_name in withheld.difference(known_names):
+            raise UnknownWithheldAttribute(
+                attribute_name=attribute_name, known_names=known_names
+            )
         return cls(
             attributes=tuple(
                 CaseAttribute(
                     attribute_name=attribute_name,
                     domain=domain,
-                    meaning=docstring_for_source_ref(
-                        SourceReference(owner_type=case_type, attribute=attribute_name)
+                    meaning=attribute_documentation(
+                        source_reference=SourceReference(
+                            owner_type=case_type, attribute=attribute_name
+                        )
                     ),
                 )
-                for attribute_name in get_type_hints_of_object(case_type)
+                for attribute_name in known_names
                 if attribute_name not in withheld
                 for domain in [resolve_conclusion_domain(case_type, attribute_name)]
                 if cls._can_be_compared(domain=domain)
@@ -337,6 +347,11 @@ class ConditionParser:
     The size a number in the text may have, leaving its sign out.
     """
 
+    greatest_depth: int = 100
+    """
+    How deep the parts of a text may be nested.
+    """
+
     @property
     def equalities(self) -> dict[type[ast.cmpop], Callable[[Any, Any], Any]]:
         """
@@ -375,8 +390,9 @@ class ConditionParser:
             )
         try:
             tree = ast.parse(text.strip(), mode="eval")
-        except (SyntaxError, ValueError) as error:
+        except (SyntaxError, ValueError, RecursionError, MemoryError) as error:
             raise ConditionNotReadable(problem=str(error)) from error
+        self._check_depth(tree=tree)
         comparison_count = sum(isinstance(node, ast.Compare) for node in ast.walk(tree))
         if comparison_count > self.greatest_comparison_count:
             raise ConditionTooLong(
@@ -385,6 +401,22 @@ class ConditionParser:
                 limit=self.greatest_comparison_count,
             )
         return self._read_condition(node=tree.body)
+
+    def _check_depth(self, *, tree: ast.AST) -> None:
+        """
+        :param tree: A text that was taken apart.
+        :raises ConditionTooLong: When its parts are nested too deeply to be read.
+        """
+        level, depth = [tree], 0
+        while level:
+            depth += 1
+            if depth > self.greatest_depth:
+                raise ConditionTooLong(
+                    measured="parts inside one another",
+                    count=depth,
+                    limit=self.greatest_depth,
+                )
+            level = [child for node in level for child in ast.iter_child_nodes(node)]
 
     # %% conditions
 
@@ -467,7 +499,11 @@ class ConditionParser:
         if not needs_no_order:
             return False
         if NoneType in (left.value_type, right.value_type):
-            return len(attributes) == 1 and attributes[0].may_be_missing
+            return (
+                len(attributes) == 1
+                and attributes[0].may_be_missing
+                and left.calculation_count == right.calculation_count == 0
+            )
         return left.value_type is right.value_type
 
     def _compare(
@@ -538,8 +574,10 @@ class ConditionParser:
         :param value: The number.
         :return: The number as a value.
         """
-        if not isfinite(value) or abs(value) > self.greatest_number:
-            raise ConstructNotAllowed(construct=ast.unparse(node))
+        if abs(value) > self.greatest_number:
+            raise NumberTooLarge(
+                construct=ast.unparse(node), limit=self.greatest_number
+            )
         return Operand(expression=value, value_type=type(value))
 
     def _read_enum_member(self, *, enum_name: str, member_name: str) -> Operand:
@@ -565,12 +603,16 @@ class ConditionParser:
         right = self._read_operand(node=node.right)
         calculation_count = left.calculation_count + right.calculation_count + 1
         attributes = left.attributes + right.attributes
-        if (
-            not (left.is_number and right.is_number)
-            or not attributes
-            or calculation_count > self.greatest_calculation_count
-        ):
+        if not (left.is_number and right.is_number):
             raise ConstructNotAllowed(construct=ast.unparse(node))
+        if not attributes:
+            raise CalculationWithoutAttribute(construct=ast.unparse(node))
+        if calculation_count > self.greatest_calculation_count:
+            raise ConditionTooLong(
+                measured="calculations on one side of a comparison",
+                count=calculation_count,
+                limit=self.greatest_calculation_count,
+            )
         calculate = self.calculations[type(node.op)]
         return Operand(
             expression=calculate(left.expression, right.expression),

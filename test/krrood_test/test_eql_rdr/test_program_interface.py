@@ -10,6 +10,11 @@ from dataclasses import dataclass, field
 import pytest
 
 from krrood.entity_query_language.rdr.answer_vocabulary import AnswerName
+from krrood.entity_query_language.rdr.condition_resolver import (
+    ConditionResolver,
+    ResolutionMode,
+    ResolvedCondition,
+)
 from krrood.entity_query_language.rdr.dialogue import (
     Accepted,
     CaseLookUp,
@@ -43,8 +48,13 @@ from krrood.entity_query_language.rdr.exceptions import (
     UnknownConclusion,
 )
 from krrood.entity_query_language.rdr.expert import Expert
-from krrood.entity_query_language.rdr.program_interface import ProgramInterface
+from krrood.entity_query_language.rdr.interface import AnswerRequest, CaseContext
+from krrood.entity_query_language.rdr.program_interface import (
+    DialogueSession,
+    ProgramInterface,
+)
 from krrood.entity_query_language.rdr.rule_acceptance import RecordedCases
+from krrood.entity_query_language.rdr.serialization import FileModelSaver
 from krrood.entity_query_language.rdr.single_class import EQLSingleClassRDR
 
 from .grasp_report import Ending, GraspReport, Remedy
@@ -313,6 +323,17 @@ def test_a_recorded_case_and_the_rules_can_be_shown(rdr, slipped_open):
     )
 
 
+def test_a_draft_shows_whether_it_holds_for_the_corner_case(rdr, slipped_open):
+    program = ScriptedProgram(
+        replies=[
+            MatchingCasesLookUp(condition="case_variable.opening > 2"),
+            condition("case_variable.opening > 5"),
+        ]
+    )
+    dialogue = ask(rdr=rdr, case=slipped_open, program=program)
+    assert dialogue.exchanges[0].response.holds_for_corner_case is True
+
+
 # %% the end of a dialogue
 
 
@@ -408,3 +429,149 @@ def test_the_conclusion_of_a_recorded_case_can_be_corrected(rdr, slipped_in_the_
     ask(rdr=rdr, case=slipped_in_the_dark, program=program)
     assert rdr.classify(slipped_in_the_dark) is Remedy.LOOK_AGAIN
     assert rdr.recorded_cases.find(number=2).conclusion is Remedy.LOOK_AGAIN
+
+
+# %% nothing is accepted unchecked and nothing said is lost
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "case_variable.load + 1 == None",
+        "case_variable.tries > 1" + "0" * 400,
+        "not " * 490 + "case_variable.was_dark",
+    ],
+    ids=["missing calculation", "huge number", "deep nesting"],
+)
+def test_a_hostile_condition_is_rejected_and_stored(rdr, slipped_open, text):
+    program = ScriptedProgram(
+        replies=[
+            MatchingCasesLookUp(condition=text),
+            condition(text),
+            condition("case_variable.opening > 5"),
+        ]
+    )
+    dialogue = ask(rdr=rdr, case=slipped_open, program=program)
+    assert [type(exchange.response) for exchange in dialogue.exchanges] == [
+        Rejected,
+        Rejected,
+        Accepted,
+    ]
+
+
+@dataclass(kw_only=True)
+class BreakingInterface(ScriptedProgram):
+    """
+    Has an error of its own while it judges a reply.
+    """
+
+    def _open_session(self, *, request: AnswerRequest) -> DialogueSession:
+        session = super()._open_session(request=request)
+        session.request = AnswerRequest(
+            name=request.name, validate=lambda answer: 1 / 0, example=""
+        )
+        return session
+
+
+def test_the_last_reply_is_stored_when_the_program_breaks(rdr, slipped_open, tmp_path):
+    reply = condition("case_variable.opening > 5")
+    program = BreakingInterface(
+        log=DialogueLog(path=tmp_path / "dialogues.jsonl"), replies=[reply]
+    )
+    with pytest.raises(ZeroDivisionError):
+        rdr.fit_case(slipped_open, Remedy.LOOK_AGAIN, Expert(interface=program))
+    [dialogue] = program.log.read()
+    assert (dialogue.outcome, dialogue.unanswered_reply) == (
+        DialogueOutcome.UNFINISHED,
+        reply,
+    )
+
+
+@pytest.mark.parametrize(
+    "text, error_type",
+    [
+        ("case_variable.opening < 5", MissesNewCase),
+        ("case_variable.ending == Ending.SLIPPED", HoldsForCornerCase),
+    ],
+)
+def test_new_case_and_corner_case_are_checked_without_recorded_cases(
+    slipped, slipped_open, text, error_type
+):
+    rdr = EQLSingleClassRDR(GraspReport, "remedy")
+    first = ScriptedProgram(
+        replies=[
+            condition("case_variable.tries == 99"),
+            condition("case_variable.ending == Ending.SLIPPED"),
+        ]
+    )
+    rdr.fit_case(slipped, Remedy.SQUEEZE, Expert(interface=first))
+    assert (
+        first.dialogues[0].exchanges[0].response.reason
+        == MissesNewCase(example=slipped).error_message()
+    )
+    second = ScriptedProgram(
+        replies=[condition(text), condition("case_variable.opening > 5")]
+    )
+    dialogue = ask(rdr=rdr, case=slipped_open, program=second)
+    assert (
+        dialogue.exchanges[0].response.reason
+        == error_type(example=slipped_open).error_message()
+    )
+
+
+def test_saved_rules_keep_their_recorded_cases(
+    rdr, slipped, slipped_in_the_dark, slipped_open, tmp_path
+):
+    path = str(tmp_path / "rules.py")
+    rdr.model_saver = FileModelSaver(path=path)
+    rdr.fit_case(slipped, rdr.classify(slipped))
+    loaded = EQLSingleClassRDR.load(path=path)
+    assert loaded.recorded_cases == rdr.recorded_cases
+    program = ScriptedProgram(
+        replies=[
+            condition("case_variable.was_dark"),
+            condition("case_variable.opening > 5"),
+        ]
+    )
+    dialogue = ask(rdr=loaded, case=slipped_open, program=program)
+    assert dialogue.question.fired_rule.corner_case.number == 1
+    assert (
+        dialogue.exchanges[0].response.reason
+        == ChangesRecordedConclusion(
+            example=slipped_in_the_dark, case_number=2
+        ).error_message()
+    )
+
+
+def test_rules_without_recorded_cases_are_loaded_without_them(slipped, tmp_path):
+    rdr = EQLSingleClassRDR(GraspReport, "remedy")
+    program = ScriptedProgram(
+        replies=[condition("case_variable.ending == Ending.SLIPPED")]
+    )
+    rdr.fit_case(slipped, Remedy.SQUEEZE, Expert(interface=program))
+    path = str(tmp_path / "rules.py")
+    FileModelSaver(path=path).save(rdr)
+    assert EQLSingleClassRDR.load(path=path).recorded_cases is None
+
+
+@dataclass(kw_only=True)
+class CarelessResolver(ConditionResolver):
+    """
+    Always finds a condition that also holds for the corner case.
+    """
+
+    def _resolve_against_corner_case(
+        self, rdr: EQLSingleClassRDR, context: CaseContext
+    ) -> ResolvedCondition | None:
+        return ResolvedCondition(
+            expression=rdr.case_variable.opening > 1, resolver_type=type(self)
+        )
+
+
+def test_a_harmful_rule_found_by_a_program_is_left_to_the_expert(rdr, slipped_open):
+    rdr.condition_resolver = CarelessResolver()
+    rdr.resolution_mode = ResolutionMode.AUTOMATIC
+    program = ScriptedProgram(replies=[condition("case_variable.opening > 5")])
+    ask(rdr=rdr, case=slipped_open, program=program)
+    assert rdr.recorded_cases.find_changed(rdr=rdr) == []
+    assert rdr.classify(slipped_open) is Remedy.LOOK_AGAIN

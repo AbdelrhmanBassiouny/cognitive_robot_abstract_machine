@@ -12,11 +12,14 @@ from krrood.entity_query_language.rdr.condition_language import (
     ConditionParser,
 )
 from krrood.entity_query_language.rdr.exceptions import (
+    CalculationWithoutAttribute,
     ConditionNotReadable,
     ConditionTooLong,
     ConstructNotAllowed,
+    NumberTooLarge,
     UnknownAttribute,
     UnknownValue,
+    UnknownWithheldAttribute,
     ValuesNotComparable,
 )
 from krrood.entity_query_language.rdr.guard_condition import GuardCondition
@@ -242,3 +245,72 @@ def test_nesting_deeper_than_python_reads_is_rejected(parser):
     depth = 300
     with pytest.raises(ConditionNotReadable):
         parser.parse(text="not_(" * depth + "case_variable.was_dark" + ")" * depth)
+
+
+# %% the limits, each with its own reason
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "case_variable.load + 1 == None",
+        "None != 2 * case_variable.load",
+        "case_variable.load - case_variable.load == None",
+    ],
+)
+def test_a_calculation_is_not_asked_whether_it_is_missing(parser, text):
+    with pytest.raises(ValuesNotComparable):
+        parser.parse(text=text)
+
+
+@pytest.mark.parametrize("number", ["1000000000001", "1" + "0" * 400, "1e999"])
+def test_a_number_beyond_the_limit_is_rejected_with_the_limit(parser, number):
+    for sign in ("", "-"):
+        with pytest.raises(NumberTooLarge) as raised:
+            parser.parse(text=f"case_variable.tries > {sign}{number}")
+        assert raised.value.limit == parser.greatest_number
+
+
+def test_the_greatest_number_is_allowed(parser, report):
+    text = f"case_variable.tries < {int(parser.greatest_number)}"
+    assert holds(parser=parser, text=text, case=report) is True
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "not " * 490 + "case_variable.was_dark",
+        "case_variable" + ".was_dark" * 200,
+        "case_variable.tries > " + "-" * 1900 + "1",
+        "case_variable.tries" + " + 1" * 400 + " > 1",
+    ],
+)
+def test_a_text_that_is_nested_too_deeply_is_rejected(parser, text):
+    with pytest.raises((ConditionTooLong, ConditionNotReadable)):
+        parser.parse(text=text)
+
+
+def test_too_many_calculations_are_rejected_with_their_limit(parser, report):
+    limit = parser.greatest_calculation_count
+    allowed = "case_variable.tries" + " + 1" * limit
+    assert holds(parser=parser, text=f"{allowed} > {limit}", case=report) is True
+    with pytest.raises(ConditionTooLong) as raised:
+        parser.parse(text=f"{allowed} + 1 > 0")
+    assert (raised.value.count, raised.value.limit) == (limit + 1, limit)
+
+
+def test_a_calculation_without_an_attribute_is_named(parser):
+    with pytest.raises(CalculationWithoutAttribute) as raised:
+        parser.parse(text="case_variable.tries > 1 + 1")
+    assert raised.value.construct == "1 + 1"
+
+
+# %% what the vocabulary says
+
+
+def test_a_withheld_name_that_does_not_exist_is_an_error():
+    with pytest.raises(UnknownWithheldAttribute) as raised:
+        CaseVocabulary.from_case_type(
+            case_type=GraspReport, withheld_attribute_names=["remedy", "true_cuase"]
+        )
+    assert raised.value.attribute_name == "true_cuase"

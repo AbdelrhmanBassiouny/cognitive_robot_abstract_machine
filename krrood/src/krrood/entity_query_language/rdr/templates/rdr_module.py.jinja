@@ -18,3 +18,6 @@ with {{ local_names.QUERY }}:
 {{ module_attributes.CASE_VARIABLE }} = {{ variable_name }}
 {{ module_attributes.QUERY }} = {{ local_names.QUERY }}
 {{ module_attributes.CORNER_CASES }} = {{ corner_cases_dict_src }}
+{% if recorded_cases_list_source is not none %}
+{{ module_attributes.RECORDED_CASES }} = {{ recorded_cases_list_source }}
+{% endif %}
