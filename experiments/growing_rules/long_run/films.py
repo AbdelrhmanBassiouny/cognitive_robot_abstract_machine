@@ -8,12 +8,13 @@ from __future__ import annotations
 import argparse
 import json
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 
 import numpy as np
+from typing_extensions import Any
 
-from actions import Action, Probe
+from actions import Action, Probe, Report
 from exceptions import RedrawnEndingDiffersError
 from failures import Outcome, Plan
 from long_run import Entry
@@ -22,6 +23,37 @@ from workshop import Workshop, WorkshopCase
 from workshop_runs import SimulatedFailure
 
 # %% one failure
+
+
+@dataclass(kw_only=True)
+class Film:
+    """
+    A stretch of a run.
+    """
+
+    frames: np.ndarray
+    """
+    The positions of all joints, one moment per row.
+    """
+
+    reports: list[Report]
+    """
+    What the robot perceived of each of its actions meanwhile.
+    """
+
+    def reports_to_json(self) -> list[dict[str, Any]]:
+        """
+        :return: The reports as plain values.
+        """
+        return [
+            asdict(report)
+            | {
+                "measurements": {
+                    name: float(value) for name, value in report.measurements.items()
+                }
+            }
+            for report in self.reports
+        ]
 
 
 @dataclass(kw_only=True)
@@ -68,17 +100,19 @@ class FilmedFailure:
                 return drawn
             attempt += 1
 
-    def film(self) -> dict[str, np.ndarray]:
+    def film(self) -> dict[str, Film]:
         """
         :return: The first try with the tests under ``first_try``, and every plan under
             its name.
         """
         circumstances = self.find_circumstances()
         run = SimulatedFailure.start(circumstances=circumstances)
-        run.perform(action=Action(repairs=frozenset()))
-        for probe in Probe.available(task=circumstances.case.task):
-            run.perform(action=Action(test=probe))
-        films = {"first_try": run.cut_film()}
+        actions = [Action(repairs=frozenset())] + [
+            Action(test=probe)
+            for probe in Probe.available(task=circumstances.case.task)
+        ]
+        reports = [run.perform(action=action) for action in actions]
+        films = {"first_try": Film(frames=run.cut_film(), reports=reports)}
         moment = run.save()
         for plan in self.plans:
             run.return_to(checkpoint=moment)
@@ -92,14 +126,24 @@ class FilmedFailure:
                     counted=self.stored.outcomes[plan],
                     found=found,
                 )
-            films[plan.name] = run.cut_film()
+            films[plan.name] = Film(frames=run.cut_film(), reports=[report])
         return films
 
     def store(self, *, folder: Path) -> None:
         """
-        :param folder: Gets one compressed file with all films of the failure.
+        :param folder: Gets one file with the frames of all films of the failure and one
+            with the reports and the truth.
         """
-        np.savez_compressed(folder / f"{self.name}.npz", **self.film())
+        films = self.film()
+        content = {
+            "truth": self.stored.truth,
+            "reports": {name: film.reports_to_json() for name, film in films.items()},
+        }
+        (folder / f"{self.name}.json").write_text(json.dumps(content))
+        np.savez_compressed(
+            folder / f"{self.name}.npz",
+            **{name: film.frames for name, film in films.items()},
+        )
 
 
 # %% everything a folder of logs carried out
@@ -116,7 +160,9 @@ def find_carried_out(*, logs: Path, worlds: Path) -> list[FilmedFailure]:
         seed = int(path.stem.rsplit("_", 2)[1])
         for line in path.read_text().splitlines():
             entry = json.loads(line)
-            if entry["entry"] == Entry.MEMORY or entry["plan"] == "CALL_A_PERSON":
+            if entry["entry"] not in (Entry.DECISION, Entry.EXAM):
+                continue
+            if Plan[entry["plan"]] is Plan.CALL_A_PERSON:
                 continue
             key = (seed, entry["entry"] == Entry.EXAM, entry["number"])
             wanted.setdefault(key, set()).add(Plan[entry["plan"]])

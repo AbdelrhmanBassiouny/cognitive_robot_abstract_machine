@@ -9,7 +9,10 @@ import argparse
 import json
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from enum import StrEnum
+from hashlib import sha256
+from importlib.metadata import version
 from pathlib import Path
 
 from typing_extensions import Any
@@ -36,6 +39,11 @@ from workshop_facts import WorkshopFacts
 class Entry(StrEnum):
     """
     What a line of the log is about.
+    """
+
+    START = "start"
+    """
+    A start of the program, with the versions of what it uses.
     """
 
     DECISION = "decision"
@@ -162,12 +170,31 @@ class LongRun:
         :param content: What it says.
         """
         with self.log.open("a") as file:
-            file.write(json.dumps({"entry": entry.value, **content}) + "\n")
+            when = datetime.now(UTC).isoformat(timespec="seconds")
+            line = {"entry": entry.value, "when": when, **content}
+            file.write(json.dumps(line) + "\n")
+
+    def write_start(self) -> None:
+        """
+        Store the versions of the programs and the hashes of the code and the prompts.
+        """
+        here = Path(__file__).parent
+        self.write(
+            entry=Entry.START,
+            versions={
+                name: version(name) for name in ("mujoco", "numpy", "scikit-learn")
+            },
+            hashes={
+                path.relative_to(here).as_posix(): sha256(path.read_bytes()).hexdigest()
+                for path in sorted([*here.glob("*.py"), *here.glob("prompts/*.md")])
+            },
+        )
 
     def run(self) -> None:
         """
         Go on from where the log ends until the last exam.
         """
+        self.write_start()
         if self.is_only_last_exam:
             self.hold_exam(after=self.number_of_failures)
             return

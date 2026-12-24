@@ -117,10 +117,16 @@ is the same in the world of the third period.
 **The bet loses if** notes or the Python program do as well after 300 failures at the same cost. The margins stand under
 "Size and cost", which is written after the check, before the long run.
 
-**Everything is stored** (`long_run.py`): every plan with its reason, the note, rule or case behind it, every version of
-the memory, all raw replies and prices. The simulation repeats exactly, so the states behind each plan that was
-really carried out can be redrawn from the seed with ten frames a second, for the videos. A test shows that simulating
-twice gives equal results; the storing of the frames is still to be written.
+**Everything is stored** (`long_run.py`): every plan with its time, its reason, the note, rule or case behind it, every version of
+the memory (after each block of five), all raw replies and prices, the versions of the programs and the hashes of
+code and prompts. The simulation repeats exactly from the seed, so `films.py` simulates every plan that was really carried out once
+more and stores the positions of all joints 25 times a second, with every measured value, the ending and the time.
+It refuses a film that ends differently than it was counted.
+
+**Which cases a video shows** is drawn by the rule of `scene_choice.py` on the branch `experiment/experiment-videos`, not picked
+by hand: one case that both solved, one that neither solved, one that only one solved. Cases: the last exam in all
+workshops, named `workshop_<seed>_exam_<number>`. Favoured: the EQL rules (6). Rival: the better of notes and
+Python program. Seed of the lot: 3002. For the check for room the same rule is used with the notes and the model without memory.
 
 ## The check for room: written before it was run
 

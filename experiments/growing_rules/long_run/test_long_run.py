@@ -198,10 +198,25 @@ def test_film_shows_the_first_try_and_the_carried_out_plan(
     assert list(films) == ["first_try", plan.name]
     run = SimulatedFailure.start(circumstances=filmed_failure.find_circumstances())
     seconds = filmed_failure.stored.seconds[plan]
-    assert films[plan.name].shape[1] == run.model.nq
-    assert len(films[plan.name]) == pytest.approx(
+    assert films[plan.name].frames.shape[1] == run.model.nq
+    assert len(films[plan.name].frames) == pytest.approx(
         seconds / run.seconds_per_frame, rel=0.05
     )
+
+
+def test_stored_film_keeps_every_measurement_behind_the_failure(
+    filmed_failure: FilmedFailure, tmp_path: Path
+):
+    filmed_failure.store(folder=tmp_path)
+    content = json.loads((tmp_path / f"{filmed_failure.name}.json").read_text())
+    measured = {
+        name: round(value, 1)
+        for report in content["reports"]["first_try"]
+        for name, value in report["measurements"].items()
+    }
+    known = filmed_failure.stored.failure.known
+    assert measured["cameras_apart_mm"] == known["cameras_apart"]
+    assert measured["fingers_off_mm"] == known["fingers_off"]
 
 
 def test_film_that_ends_differently_is_refused(filmed_failure: FilmedFailure):
@@ -311,6 +326,7 @@ def test_interrupted_run_goes_on_where_it_stopped(tmp_path: Path):
         json.loads(line) for line in (tmp_path / "log.jsonl").read_text().splitlines()
     ]
     kinds = [entry["entry"] for entry in entries]
+    assert kinds.count(Entry.START) == 2
     assert kinds.count(Entry.DECISION) == 20
     assert kinds.count(Entry.MEMORY) == 2
     assert [entry["after"] for entry in entries if entry["entry"] == Entry.EXAM] == [
@@ -389,7 +405,9 @@ def test_run_of_the_last_exam_alone_leaves_the_stream_out(tmp_path: Path):
         json.loads(line) for line in (tmp_path / "log.jsonl").read_text().splitlines()
     ]
     assert sorted(
-        (entry["entry"], entry["after"], entry["number"]) for entry in entries
+        (entry["entry"], entry["after"], entry["number"])
+        for entry in entries
+        if entry["entry"] != Entry.START
     ) == [(Entry.EXAM, 300, 203), (Entry.EXAM, 300, 204)]
 
 

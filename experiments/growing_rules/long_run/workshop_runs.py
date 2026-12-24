@@ -35,10 +35,10 @@ class WorkshopRun(TaskRun, ABC):
 
     frames: list[np.ndarray] = field(init=False, default_factory=list)
     """
-    The positions of all joints, ten times a second, for drawing a film.
+    The positions of all joints, 25 times a second, for drawing a film.
     """
 
-    seconds_per_frame: float = 0.1
+    seconds_per_frame: float = 0.04
     """
     The time between two frames.
     """
@@ -61,7 +61,7 @@ class WorkshopRun(TaskRun, ABC):
         super().step()
         if self.data.time >= self.next_frame_at:
             self.frames.append(self.data.qpos.astype(np.float32))
-            self.next_frame_at = self.data.time + self.seconds_per_frame
+            self.next_frame_at += self.seconds_per_frame
 
     def cut_film(self) -> np.ndarray:
         """
