@@ -50,6 +50,11 @@ class InformedLearner:
     How many trees guess together.
     """
 
+    share_learned: float = 1.0
+    """
+    The share of the other failures it learns from, to see whether more would help.
+    """
+
     @staticmethod
     def describe(*, seed: int, stored: StoredFailure, plan: Plan) -> list[float]:
         """
@@ -89,13 +94,18 @@ class InformedLearner:
                 counts.append(outcome.value)
                 owners.append(position)
         rows, counts, owners = map(np.array, (rows, counts, owners))
-        parts = np.random.default_rng(0).permutation(len(self.failures))
-        parts = (parts % self.number_of_parts)[owners]
+        generator = np.random.default_rng(0)
+        parts = generator.permutation(len(self.failures)) % self.number_of_parts
+        parts = parts[owners]
+        is_learned = generator.uniform(size=len(self.failures)) < self.share_learned
+        is_learned = is_learned[owners]
         guesses = np.zeros(len(rows))
         for part in range(self.number_of_parts):
             trees = ExtraTreesRegressor(
                 self.number_of_trees, min_samples_leaf=3, random_state=0, n_jobs=2
-            ).fit(rows[parts != part], counts[parts != part])
+            )
+            others = is_learned & (parts != part)
+            trees.fit(rows[others], counts[others])
             guesses[parts == part] = trees.predict(rows[parts == part])
         chosen = []
         for position, (_, stored) in enumerate(self.failures):
@@ -290,6 +300,10 @@ if __name__ == "__main__":
         ],
         logs=arguments.logs,
     )
+    for share in (0.25, 0.5, 0.75):
+        fewer = InformedLearner(failures=check.failures, share_learned=share).choose()
+        points = check.find_ceiling(after=300, chosen=fewer, seeds=arguments.seeds)
+        print(f"best possible from {share:.0%} of the failures: {points.mean:.1f}")
     chosen = InformedLearner(failures=check.failures).choose()
     results = check.read_logs()
     ceilings = {

@@ -17,7 +17,13 @@ from failures import Colour, Ending, Failure, ObjectKind, Outcome, Plan
 from films import FilmedFailure
 from language_model import LanguageModel, Usage
 from long_run import Entry, LongRun, SolutionName
-from room import CheckForRoom, Comparison, ExamPoints, ExamQuestion
+from room import (
+    CheckForRoom,
+    Comparison,
+    ExamPoints,
+    ExamQuestion,
+    InformedLearner,
+)
 from solutions import (
     Decision,
     Episode,
@@ -437,6 +443,17 @@ def test_logs_of_several_workshops_and_repeats_are_brought_together(tmp_path: Pa
             },
         )
     ]
+
+
+@pytest.mark.parametrize("share_learned", [0.5, 1.0])
+def test_best_possible_finds_the_plan_that_works(share_learned: float):
+    failures = []
+    for number in range(40):
+        stored = make_failure(number=number)
+        stored.truth |= {"period": 0, "strength": Strength.STRONG.name}
+        failures.append((1, stored))
+    learner = InformedLearner(failures=failures, share_learned=share_learned)
+    assert learner.choose() == [Plan.SQUEEZE] * 40
 
 
 def test_differences_are_taken_failure_by_failure():
