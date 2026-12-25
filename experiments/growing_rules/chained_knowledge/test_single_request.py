@@ -6,11 +6,13 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
 
 import pytest
+from typing_extensions import Any
 
 from asking import AskingStep, Interviewer, Task
 from chained_exceptions import NoReplyError
@@ -84,6 +86,29 @@ def test_one_call_makes_one_request(
     assert answer["usage"]["output_tokens"] == service.requests[0]["max_tokens"]
     assert answer["usage"]["input_tokens"] == 1000
     assert answer["total_cost_usd"] > 0
+
+
+def list_what_the_model_reads(*, request: dict[str, Any]) -> str:
+    """
+    :param request: What was asked.
+    :return: Everything that reaches the language model or steers it; left out are the
+        name of the empty folder, who asked, and how thoughts are shown.
+    """
+    kept = {name: value for name, value in request.items() if name != "metadata"}
+    kept["thinking"] = kept["thinking"]["type"]
+    return re.sub(r"directory: \S+", "directory", json.dumps(kept, sort_keys=True))
+
+
+@needs_program
+def test_model_is_not_told_that_its_replies_are_limited(
+    clean_environment: None, monkeypatch: pytest.MonkeyPatch
+):
+    read = []
+    for program in (LanguageModel, SingleRequestProgram):
+        service = MadeUpService(end=ReplyEnd.FINISHED)
+        call(program=program, service=service, patch=monkeypatch)
+        read.append(list_what_the_model_reads(request=service.requests[0]))
+    assert read[0] == read[1]
 
 
 @needs_program

@@ -1,0 +1,201 @@
+{
+ "best": {
+  "parts": 2,
+  "readings": 2
+ },
+ "tries": [
+  {
+   "changes": {},
+   "settings": {
+    "parts": 1,
+    "readings": 1
+   },
+   "dollars": 0.1292,
+   "outcome": {
+    "main_measure": 40.0,
+    "faults_found": 8,
+    "false_alarms": 0,
+    "found_by_depth": {
+     "1": 8,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "planted_by_depth": {
+     "1": 8,
+     "2": 8,
+     "3": 8,
+     "4": 8
+    }
+   },
+   "without_answer": 0,
+   "usage": {
+    "bring the entries into the form": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "dollars": 0,
+     "seconds": 0
+    },
+    "look for faults": {
+     "calls": 1,
+     "input_tokens": 30849,
+     "output_tokens": 578,
+     "dollars": 0.129172,
+     "seconds": 4.723
+    },
+    "fill the table of the guard": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "dollars": 0,
+     "seconds": 0
+    },
+    "decide the failures": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "dollars": 0,
+     "seconds": 0
+    },
+    "examine the new entries": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "dollars": 0,
+     "seconds": 0
+    }
+   }
+  },
+  {
+   "changes": {
+    "readings": 2
+   },
+   "settings": {
+    "parts": 1,
+    "readings": 2
+   },
+   "dollars": 0.1237,
+   "outcome": {
+    "main_measure": 40.0,
+    "faults_found": 8,
+    "false_alarms": 0,
+    "found_by_depth": {
+     "1": 8,
+     "2": 0,
+     "3": 0,
+     "4": 0
+    },
+    "planted_by_depth": {
+     "1": 8,
+     "2": 8,
+     "3": 8,
+     "4": 8
+    }
+   },
+   "without_answer": 0,
+   "usage": {
+    "bring the entries into the form": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "dollars": 0,
+     "seconds": 0
+    },
+    "look for faults": {
+     "calls": 2,
+     "input_tokens": 61843,
+     "output_tokens": 802,
+     "dollars": 0.1237356,
+     "seconds": 6.7509999999999994
+    },
+    "fill the table of the guard": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "dollars": 0,
+     "seconds": 0
+    },
+    "decide the failures": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "dollars": 0,
+     "seconds": 0
+    },
+    "examine the new entries": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "dollars": 0,
+     "seconds": 0
+    }
+   }
+  },
+  {
+   "changes": {
+    "parts": 2
+   },
+   "settings": {
+    "parts": 2,
+    "readings": 2
+   },
+   "dollars": 0.2928,
+   "outcome": {
+    "main_measure": 43.9,
+    "faults_found": 9,
+    "false_alarms": 0,
+    "found_by_depth": {
+     "1": 8,
+     "2": 1,
+     "3": 0,
+     "4": 0
+    },
+    "planted_by_depth": {
+     "1": 8,
+     "2": 8,
+     "3": 8,
+     "4": 8
+    }
+   },
+   "without_answer": 0,
+   "usage": {
+    "bring the entries into the form": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "dollars": 0,
+     "seconds": 0
+    },
+    "look for faults": {
+     "calls": 4,
+     "input_tokens": 71657,
+     "output_tokens": 3465,
+     "dollars": 0.292753,
+     "seconds": 27.798000000000002
+    },
+    "fill the table of the guard": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "dollars": 0,
+     "seconds": 0
+    },
+    "decide the failures": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "dollars": 0,
+     "seconds": 0
+    },
+    "examine the new entries": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "dollars": 0,
+     "seconds": 0
+    }
+   }
+  }
+ ]
+}

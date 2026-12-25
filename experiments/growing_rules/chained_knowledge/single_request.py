@@ -172,6 +172,16 @@ class SingleRequestProgram(LanguageModel):
             str(self.most_dollars_before_second_request),
         ]
 
+    def list_switches(self) -> dict[str, str]:
+        """
+        As :meth:`LanguageModel.list_switches`; without the first one the language model
+        would be told how little money is left, and hurry.
+        """
+        return super().list_switches() | {
+            "CLAUDE_CODE_DISABLE_ATTACHMENTS": "1",
+            "CLAUDE_CODE_THINKING_DISPLAY_UPDATES": "0",
+        }
+
     def run_program(
         self, *, instructions: str, question: str
     ) -> subprocess.CompletedProcess[str]:

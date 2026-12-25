@@ -127,7 +127,18 @@ changes:
       tokens; those of the others stay at 32000. What it tries stays the same.
     reason: >-
       The call was lost by a fault of our program, not by the model, and equal money for each solution is what makes the comparison fair. Only this solution reads all entries at once: in the experiment on growing knowledge the longest reply to 600 entries had 49825 tokens, so 32000 are too few for it. The spoiled search is kept in the folder
-      gate/spoiled.
+      gate/spoiled/lost_call.
+  - about: the second search for the settings of the model that reads everything, which is spoiled too
+    what: >-
+      On 25 December 2026 this search was finished with seven calls for 0.55 dollars: 8, 8 and 9 of 32 faults found, no false alarm, none of the faults that need three or four entries. It is not used and kept in gate/spoiled/told_about_the_limit. The search is done once more, openly, with what is left of the same 3.75 dollars, which is 3.20.
+    reason: >-
+      The repair before it ended each call by a limit of one cent, and the command line program told the language model so: "USD budget: $0/$0.01; $0.01 remaining". The model then answered the same question with 578 tokens for which it had needed more than 32000 before. The program no longer says so. A test compares the whole request with one
+      without a limit (test_single_request.py); that comparison was missing. Whoever limits money with this program should know that the model reads the limit.
+  - about: a note that the model reads and that is not ours
+    what: >-
+      Before each question the command line program puts a short note on how to sign commits, and the date. This stays as it is, here and in all earlier experiments.
+    reason: >-
+      It is the same for every solution and has nothing to do with the task. It was seen only now, with the made-up service.
 left_out: []
 results: []
 evidence: []

@@ -177,6 +177,15 @@ class LanguageModel:
         """
         return ["--output-format", "json"]
 
+    def list_switches(self) -> dict[str, str]:
+        """
+        :return: What the command line program finds in its environment besides what is
+            there already.
+        """
+        if self.most_output_tokens is None:
+            return {}
+        return {"CLAUDE_CODE_MAX_OUTPUT_TOKENS": str(self.most_output_tokens)}
+
     def run_program(
         self, *, instructions: str, question: str
     ) -> subprocess.CompletedProcess[str]:
@@ -203,11 +212,6 @@ class LanguageModel:
             "--system-prompt",
             instructions,
         ]
-        limits = (
-            {}
-            if self.most_output_tokens is None
-            else {"CLAUDE_CODE_MAX_OUTPUT_TOKENS": str(self.most_output_tokens)}
-        )
         with tempfile.TemporaryDirectory() as folder:
             return subprocess.run(
                 command,
@@ -215,7 +219,7 @@ class LanguageModel:
                 capture_output=True,
                 text=True,
                 cwd=folder,
-                env=os.environ | limits,
+                env=os.environ | self.list_switches(),
             )
 
 
