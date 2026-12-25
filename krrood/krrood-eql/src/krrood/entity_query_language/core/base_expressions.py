@@ -908,6 +908,14 @@ class SymbolicExpression(
             self._parent__ = value
 
     @property
+    def _condition_of_first_rule_(self) -> SymbolicExpression:
+        """
+        :return: The condition of the first rule of the rule tree this expression is
+            the root of, which is this expression itself when it is one rule.
+        """
+        return self
+
+    @property
     def _has_own_conditions_scope_(self) -> bool:
         """
         :return: Whether what gates this expression is its own, whatever gates the
