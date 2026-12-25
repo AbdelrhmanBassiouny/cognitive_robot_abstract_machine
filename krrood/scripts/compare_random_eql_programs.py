@@ -21,7 +21,7 @@ from itertools import islice, product
 from random import Random
 from types import TracebackType
 
-from typing_extensions import Any, Callable, Self
+from typing_extensions import Any, Callable, Iterator, NamedTuple, Self
 
 from krrood.entity_query_language.factories import (
     add,
@@ -555,35 +555,153 @@ class RuleTreeOfChangedQuery(RuleTree):
 
 
 @dataclass(kw_only=True)
-class RuleTreeWithLateCondition(RuleTree):
+class RuleTreeWithLateConditions(RuleTree):
     """
-    A rule tree whose query gets a second condition after its rules, which means the
-    same as stating both before them.
+    A rule tree whose query gets its conditions at any time, before, between or after
+    the rules, which means the same as stating all of them before the rules.
     """
 
-    early_numbers: list[int] = field(init=False)
+    conditions: list[list[int]] = field(init=False)
     """
-    The numbers the first condition holds for.
+    The numbers each condition holds for, in the order the conditions are stated.
     """
-    late_numbers: list[int] = field(init=False)
+    stated: list[str] = field(default_factory=list, init=False)
     """
-    The numbers the second condition holds for.
+    What was done so far that is not a rule.
     """
 
     def __post_init__(self) -> None:
         super().__post_init__()
-        self.late_numbers = self.random.sample(self.numbers, 3)
-        self.early_numbers = self.first_rule.numbers
+        self.conditions = [
+            self.random.sample(self.numbers, 4)
+            for _ in range(self.random.choice([1, 2, 3]))
+        ]
+        self.conditions.append(self.first_rule.numbers)
+        self.random.shuffle(self.conditions)
         self.first_rule.numbers = [
-            number for number in self.early_numbers if number in self.late_numbers
+            number
+            for number in self.numbers
+            if all(number in condition for condition in self.conditions)
         ]
 
     def state_condition(self, *, query: Query) -> None:
-        query.where(in_(self.number, self.early_numbers))
+        self.finish_statement(query=query)
 
     def write_rules(self, *, query: Query) -> None:
         super().write_rules(query=query)
-        query.where(in_(self.number, self.late_numbers))
+        while self.conditions:
+            self.state_next_condition(query=query)
+
+    def state_next_condition(self, *, query: Query) -> None:
+        """
+        :param query: The query to give its next condition.
+        """
+        numbers = self.conditions.pop(0)
+        self.stated.append(f"where {numbers}")
+        query.where(in_(self.number, numbers))
+
+    def finish_statement(self, *, query: Query) -> None:
+        if self.conditions and self.random.random() < 0.3:
+            self.state_next_condition(query=query)
+        if self.random.random() < 0.2:
+            self.stated.append("read")
+            query.tolist()
+
+    def __str__(self) -> str:
+        """
+        :return: The rules, and what was stated between them.
+        """
+        return f"{super().__str__()} stated {', '.join(self.stated)}"
+
+
+class Reading(NamedTuple):
+    """
+    An evaluation that was started and stopped after some answers.
+    """
+
+    complete: list[Any]
+    """
+    The rows an evaluation read at once when this one was started.
+    """
+    rows: list[Any]
+    """
+    The rows read so far.
+    """
+    remaining: Iterator[Any]
+    """
+    The rows still to read.
+    """
+
+
+@dataclass(kw_only=True)
+class RuleTreeChangedWhileRead(RuleTreeWithLateConditions):
+    """
+    A rule tree of which several evaluations are under way while its rules and
+    conditions are still being written. Each has to end with the answers the program had
+    when it was started.
+    """
+
+    readings: list[Reading] = field(default_factory=list, init=False)
+    """
+    The evaluations started so far.
+    """
+    reads_through_variable: bool = field(init=False)
+    """
+    Whether the readings are of a query around the one that holds the rules.
+    """
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        self.reads_through_variable = (
+            not self.selects_number and self.random.random() < 0.5
+        )
+
+    def finish_statement(self, *, query: Query) -> None:
+        if self.conditions and self.random.random() < 0.3:
+            self.state_next_condition(query=query)
+        for reading in self.readings:
+            reading.rows.extend(islice(reading.remaining, self.random.choice([0, 1])))
+        if self.random.random() < 0.5:
+            self.start_reading(query=query)
+
+    def start_reading(self, *, query: Query) -> None:
+        """
+        Start an evaluation and read its first answers.
+
+        :param query: The query that holds the rules.
+        """
+        read_query = query
+        if self.reads_through_variable:
+            earlier = variable(int, domain=[1, 2])
+            read_query = set_of(earlier, variable_from(query))
+        remaining = iter(read_query.evaluate())
+        number = self.random.choice([0, 1, 2])
+        self.stated.append(f"start reading {number}")
+        reading = Reading(
+            complete=read_query.tolist(),
+            rows=list(islice(remaining, number)),
+            remaining=remaining,
+        )
+        self.readings.append(reading)
+
+    def expected_answers(self) -> Answers:
+        return Answers()
+
+    def read_answers(self, *, query: Query) -> Answers:
+        self.start_reading(query=query)
+        answers = Answers()
+        for index, reading in enumerate(self.readings):
+            reading.rows.extend(reading.remaining)
+            complete, read = (
+                Counter(
+                    str(row if isinstance(row, LabelledNumber) else tuple(row.values()))
+                    for row in rows
+                )
+                for rows in (reading.complete, reading.rows)
+            )
+            for row, count_ in ((read - complete) + (complete - read)).items():
+                answers[(index, row)] = count_
+        return answers
 
 
 @dataclass(kw_only=True)
