@@ -3,6 +3,7 @@
 #include "set.h"
 #include "sigma_algebra.h"
 #include <set>
+#include <vector>
 #include <memory>
 #include <iostream>
 
@@ -273,4 +274,23 @@ TEST(Interval, StringOfAnIntervalHoldingAnEmptySimpleIntervalIsStable) {
     auto first = interval->to_string();
     EXPECT_EQ(interval->to_string(), first);
     EXPECT_EQ(first, "[0.000000, 1.000000] u " + EMPTY_SET_SYMBOL);
+}
+
+TEST(SimpleInterval, OrderTellsIntervalsWithDifferentBordersApart) {
+    // The four intervals from 0 to 1, in the order of where they start and then of where they end.
+    const std::vector<AbstractSimpleSetPtr_t> ordered = {
+        SimpleInterval::make_shared(0, 1, BorderType::CLOSED, BorderType::OPEN),
+        SimpleInterval::make_shared(0, 1, BorderType::CLOSED, BorderType::CLOSED),
+        SimpleInterval::make_shared(0, 1, BorderType::OPEN, BorderType::OPEN),
+        SimpleInterval::make_shared(0, 1, BorderType::OPEN, BorderType::CLOSED),
+    };
+    for (std::size_t first = 0; first < ordered.size(); ++first) {
+        for (std::size_t second = 0; second < ordered.size(); ++second) {
+            EXPECT_EQ(*ordered[first] < *ordered[second], first < second);
+        }
+    }
+}
+
+TEST(IntervalUnion, IntervalsThatDifferInTheirBorders) {
+    EXPECT_TRUE(*open(0, 1)->union_with(closed(0, 1)) == *closed(0, 1));
 }
