@@ -230,8 +230,8 @@ def test_price_without_rereading_counts_every_token_that_is_read():
 
 
 def test_result_gives_the_mark_over_all_sizes_and_the_names_of_the_runs(tmp_path):
-    names = ["rules__lot_1_size_600__1", "rules__lot_1_size_48__1"]
-    for name, found in zip(names, (3, 1)):
+    names = ["rules__lot_1_size_48__1", "rules__lot_1_size_600__1"]
+    for name, found in zip(names, (1, 3)):
         folder = tmp_path / name
         folder.mkdir()
         lines = make_faults(found=found, missed=2) + [
