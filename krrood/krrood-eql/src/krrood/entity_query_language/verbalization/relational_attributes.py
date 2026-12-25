@@ -92,7 +92,7 @@ def relational_verb(attribute_name: str) -> RelationVerb | None:
         relation as *past-participle + preposition* (*assigned_to* → *"assigned"* + *"to"*); else
         ``None`` for a plain noun attribute.
 
-    The participle check (:func:`morphology.is_past_participle`) is what distinguishes a relation
+    The participle check (:func:`is_past_participle`) is what distinguishes a relation
     from a noun that merely ends in a preposition: *color_in* / *price_at* / *name_to* are rejected
     because *color* / *price* / *name* are not participles.
 
