@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from typing_extensions import Iterator
 
 from krrood.entity_query_language.query.query import Query
+from krrood.symbol_graph.symbol_graph import Symbol
 
 # %% classified case
 
@@ -49,6 +50,18 @@ class NarrowOpeningKind(OpeningKind):
 class WideOpeningKind(OpeningKind):
     """
     The kind concluded for an opening wider than the rule tree's threshold.
+    """
+
+
+@dataclass(kw_only=True, eq=False)
+class RecordedOpeningKind(Symbol):
+    """
+    A kind that carries the explanation of how it was concluded.
+    """
+
+    opening: Opening
+    """
+    The opening this kind was concluded for.
     """
 
 

@@ -7,8 +7,8 @@ Add) during query evaluation.
 
 from __future__ import annotations
 
-import itertools
 from abc import ABC
+from collections import deque
 from dataclasses import dataclass
 from functools import cached_property
 from uuid import UUID
@@ -24,6 +24,7 @@ from krrood.entity_query_language.core.base_expressions import (
 )
 from krrood.entity_query_language.core.helpers import unwrap_if_literal
 from krrood.entity_query_language.core.variable import Literal, Variable
+from krrood.entity_query_language.query.query import Query
 
 
 @dataclass(kw_only=True, eq=False)
@@ -71,15 +72,26 @@ class Conclusion(BinaryExpression, ABC):
         return self.right
 
     @cached_property
-    def variables_in_concluded_value(self) -> tuple[Variable, ...]:
+    def variables_in_concluded_value(self) -> tuple[Selectable, ...]:
         """
-        The variables with a domain of their own that the concluded value is built from,
-        such as the child a label is inferred for.
+        What the concluded value is built from that ranges over a domain of its own: the
+        variables, such as the child a label is inferred for, and the queries, whose own
+        variables are not among them.
         """
-        variables: dict[UUID, Variable] = {}
-        for expression in itertools.chain([self.right], self.right._descendants_):
+        variables: dict[UUID, Selectable] = {}
+        visited_ids: set[UUID] = set()
+        to_visit: deque[SymbolicExpression] = deque([self.right])
+        while to_visit:
+            expression = to_visit.popleft()
+            if expression._id_ in visited_ids:
+                continue
+            visited_ids.add(expression._id_)
+            if isinstance(expression, Query):
+                variables[expression._id_] = expression
+                continue
             if isinstance(expression, Variable) and not isinstance(expression, Literal):
-                variables.setdefault(expression._id_, expression)
+                variables[expression._id_] = expression
+            to_visit.extend(expression._children_)
         return tuple(variables.values())
 
     @property
