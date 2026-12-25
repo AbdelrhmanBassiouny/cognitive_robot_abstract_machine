@@ -36,6 +36,7 @@ from typing_extensions import (
 
 from krrood.class_diagrams.collection_kind import CollectionKind
 from krrood.entity_query_language.evaluation_context import (
+    EvaluatedExpressionIdsSnapshot,
     EvaluationContext,
     get_evaluation_context,
 )
@@ -586,10 +587,13 @@ class SymbolicExpression(
 
         :param children: The children expressions to cache IDs for.
         """
-        for child in children:
-            if child._id_ not in self._expression_id_cache_:
-                self._expression_id_cache_[child._id_] = child
-                self._ensure_children_ids_are_cached_(*child._children_)
+        unvisited = list(children)
+        while unvisited:
+            expression = unvisited.pop()
+            if expression._id_ in self._expression_id_cache_:
+                continue
+            self._expression_id_cache_[expression._id_] = expression
+            unvisited.extend(expression._children_)
 
     def _process_result_(self, *, result: OperationResult) -> Any:
         """
@@ -1244,7 +1248,17 @@ class SymbolicExpression(
         provided by :class:`~krrood.entity_query_language.query.query.Query`'s own
         ``_descendants_`` override).
         """
-        yield from self._iter_descendants_(visited_ids=set())
+        visited_ids = set()
+        unexpanded = [self]
+        while unexpanded:
+            fresh_children = [
+                child
+                for child in unexpanded.pop()._children_being_read_
+                if child._id_ not in visited_ids
+            ]
+            visited_ids.update(child._id_ for child in fresh_children)
+            yield from fresh_children
+            unexpanded.extend(reversed(fresh_children))
 
     def _subtree_expressions_with_ids_(
         self, *, ids: Collection[uuid.UUID]
@@ -1258,27 +1272,6 @@ class SymbolicExpression(
             for expression in itertools.chain([self], self._descendants_)
             if expression._id_ in ids
         }
-
-    def _iter_descendants_(
-        self, *, visited_ids: set[uuid.UUID]
-    ) -> Iterator[SymbolicExpression]:
-        """
-        Yield descendants once each, tracking already-seen ``_id_`` values across the
-        recursion.
-
-        :param visited_ids: The identifiers of nodes already yielded, shared across the
-            whole walk.
-        """
-        fresh_children = [
-            child
-            for child in self._children_being_read_
-            if child._id_ not in visited_ids
-        ]
-        for child in fresh_children:
-            visited_ids.add(child._id_)
-        yield from fresh_children
-        for child in fresh_children:
-            yield from child._iter_descendants_(visited_ids=visited_ids)
 
     def _subtree_contains_(self, *, expression_type: type[SymbolicExpression]) -> bool:
         """
@@ -1858,7 +1851,7 @@ class OperationResult:
     Only set when the overall condition result is True.
     """
 
-    evaluated_expression_ids: OrderedSet[UUID] | None = None
+    evaluated_expression_ids: EvaluatedExpressionIdsSnapshot | None = None
     """
     A snapshot of the cumulative set of expression IDs evaluated so far during this
     evaluation pass, populated by the

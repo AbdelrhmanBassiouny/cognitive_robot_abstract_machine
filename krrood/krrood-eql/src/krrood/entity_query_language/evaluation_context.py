@@ -11,6 +11,7 @@ from __future__ import annotations
 import uuid
 import weakref
 from abc import ABC
+from collections.abc import Set
 from contextlib import AbstractContextManager, contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
@@ -179,6 +180,35 @@ class TruthValueOperatorChildren:
         return expression_id in self._ids
 
 
+@dataclass(kw_only=True, eq=False)
+class EvaluatedExpressionIdsSnapshot(Set[uuid.UUID]):
+    """
+    The expression ids that were recorded up to some moment, in the order of recording.
+    """
+
+    recorded_ids: OrderedSet
+    """
+    The ids recorded by now, which only ever grow at the end.
+    """
+
+    number_of_ids: int
+    """
+    How many of :attr:`recorded_ids` belong to this snapshot.
+    """
+
+    def __contains__(self, expression_id: object) -> bool:
+        return (
+            expression_id in self.recorded_ids
+            and self.recorded_ids.index(expression_id) < self.number_of_ids
+        )
+
+    def __iter__(self) -> Iterator[uuid.UUID]:
+        return (self.recorded_ids[index] for index in range(self.number_of_ids))
+
+    def __len__(self) -> int:
+        return self.number_of_ids
+
+
 @dataclass(kw_only=True)
 class EvaluatedExpressionIds:
     """
@@ -193,12 +223,11 @@ class EvaluatedExpressionIds:
     The expression ids recorded as evaluated so far this pass.
     """
 
-    _snapshot: tuple[int, OrderedSet] | None = field(default=None, init=False)
+    _latest_snapshot: EvaluatedExpressionIdsSnapshot | None = field(
+        default=None, init=False
+    )
     """
-    Cached ``(length, snapshot)`` pair.
-
-    The id set is append-only, so its length is a valid version key: a snapshot taken
-    while the set has a given length is reused instead of copying the whole set again.
+    The snapshot taken last, which is current until another id is recorded.
     """
 
     def record(self, *, expression_id: uuid.UUID) -> None:
@@ -207,23 +236,31 @@ class EvaluatedExpressionIds:
         """
         self._ids.add(expression_id)
 
-    def merge(self, *, other: OrderedSet) -> None:
+    def merge(self, *, other: Set[uuid.UUID]) -> None:
         """
         Merge *other* into the recorded ids (for example, ids evaluated by an earlier
         stage of the same result chain).
         """
-        self._ids.update(other)
+        is_own_snapshot = (
+            isinstance(other, EvaluatedExpressionIdsSnapshot)
+            and other.recorded_ids is self._ids
+        )
+        if not is_own_snapshot:
+            self._ids.update(other)
 
     def __iter__(self) -> Iterator[uuid.UUID]:
         return iter(self._ids)
 
-    def snapshot(self) -> OrderedSet:
-        """:return: An immutable snapshot of the ids recorded so far, reusing the cached one
-        when the set has not grown since it was last taken."""
-        current_length = len(self._ids)
-        if self._snapshot is None or self._snapshot[0] != current_length:
-            self._snapshot = (current_length, OrderedSet(self._ids))
-        return self._snapshot[1]
+    def snapshot(self) -> EvaluatedExpressionIdsSnapshot:
+        """
+        :return: The ids recorded so far, the same object until another one is recorded.
+        """
+        number_of_ids = len(self._ids)
+        if self._latest_snapshot is None or len(self._latest_snapshot) != number_of_ids:
+            self._latest_snapshot = EvaluatedExpressionIdsSnapshot(
+                recorded_ids=self._ids, number_of_ids=number_of_ids
+            )
+        return self._latest_snapshot
 
 
 @dataclass(kw_only=True)
