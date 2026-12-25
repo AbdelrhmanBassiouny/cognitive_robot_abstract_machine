@@ -9,7 +9,6 @@ import copy
 import itertools
 import uuid
 from dataclasses import dataclass, field
-from enum import EnumType
 from functools import cached_property
 from types import EllipsisType
 
@@ -810,7 +809,7 @@ class UnderspecifiedParameters(ModelQueryParameters):
         random_events_variable = variable_from_name_and_type(name=name, type_=type_)
         result = {random_events_variable.name: random_events_variable}
 
-        if isinstance(type_, EnumType):
+        if not random_events_variable.is_numeric:
             simple_events = [
                 SimpleEvent.from_data(
                     {random_events_variable: Set.from_iterable(iterable=domain_objects)}
@@ -1115,11 +1114,12 @@ class UnderspecifiedParameters(ModelQueryParameters):
                     assigned_value=attribute_match.assigned_value
                 )
             }
-            return {
-                index: domain_objects_by_hash[element]
-                for element, index in variable_.domain.element_indices.items()
-                if element in domain_objects_by_hash
-            }
+            if SampledVariable(variable=variable_).domain_holds_hashes:
+                return {
+                    index: domain_objects_by_hash[element]
+                    for element, index in variable_.domain.element_indices.items()
+                    if element in domain_objects_by_hash
+                }
         if not variable_.is_numeric:
             return dict(enumerate(variable_.domain.all_elements))
         return None
