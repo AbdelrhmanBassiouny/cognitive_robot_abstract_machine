@@ -250,7 +250,7 @@ def prepare(
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--workshops", type=int, nargs="+", default=[1, 3, 4])
-    parser.add_argument("--dozens", type=int, nargs="+", default=[1, 3, 3])
+    parser.add_argument("--dozens", type=int, nargs="+", default=[3, 3])
     parser.add_argument("--trial-workshop", type=int, default=1)
     parser.add_argument("--trial-dozens", type=int, nargs="+", default=[1, 3])
     arguments = parser.parse_args()

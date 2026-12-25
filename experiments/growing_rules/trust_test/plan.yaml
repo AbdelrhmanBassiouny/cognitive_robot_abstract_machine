@@ -1,0 +1,95 @@
+experiment: growing-rules-trust-test
+problem:
+  id: knowledge-that-can-be-trusted
+  text: >-
+    A robot has saved knowledge from 300 failures, and a colleague adds 36 new entries, half of them good. Some never apply, some
+    contradict each other, some are false or outdated, and some break a written demand on safety. What can be shown about the knowledge
+    before the robot acts, and does its form make a difference: notes in words, notes behind a guard, plain Python, or
+    rules in the entity query language (EQL)?
+  who: Everybody who has to choose the memory of a robot and must trust it before it acts.
+sources:
+  - "The workshop and the solutions: ../long_run/README.md. The saved notes of workshops 3 and 4: ../check_for_room."
+  - "What was built for each form, and how the entries are drawn: README.md in this folder."
+  - >-
+    TRIALS, DONE BEFORE THIS PLAN AND NOT COUNTED (folder trial). All were in workshop 1, with lots that are not counted here. In the first
+    (12 entries) the notes found every bad entry, and the writer of the rules and of Python had silently changed an entry that broke the demand;
+    since then it is told to write each entry as it stands. In the second (12 and 36 entries) and the third (36 entries, harder questions)
+    every form stopped every bad entry and answered every question rightly. All forms struck out some of the good entries,
+    mostly the same ones: the language model kept 67 to 72 percent of the good entries among 36, the program alone 83. In the third trial the
+    main measure was 86.1 for every form and 91.7 for the program alone. Python and the rules could both be taken apart by a program completely. In a
+    further trial the notes chose the same plan three times out of three for all of 16 failures. So
+    whoever wrote this plan EXPECTS THE FIRST THREE, THE FIFTH AND THE SIXTH HYPOTHESIS TO BE REFUTED, that is, no difference between the forms. More than 36 entries of
+    the needed kinds cannot be drawn in this workshop without contradicting each other, so the test cannot be made harder that way.
+  - >-
+    What the author knew and did besides. The lots were drawn by a program before this plan; their classes were counted, and which questions have how many names in
+    their answer was looked at, but no solution has seen them. The notes of workshop 1 come from a pilot in which the robot could not yet look things up; those of
+    workshops 3 and 4 come from the counted check for room.
+hypotheses:
+  - id: rules-over-guarded-notes
+    text: >-
+      Kept as EQL rules, the entries are judged rightly at least 10 points of 100 more often than as notes behind a guard.
+    refuted_if: The lead over all lots is below 10.0, or its 95 percent range does not lie wholly above 0.
+  - id: python-over-guarded-notes
+    text: The same holds for plain Python.
+    refuted_if: The lead over all lots is below 10.0, or its 95 percent range does not lie wholly above 0.
+  - id: rules-over-python
+    text: As EQL rules the entries are judged rightly at least 5 points more often than as plain Python.
+    refuted_if: >-
+      The lead over all lots is below 5.0, or its 95 percent range does not lie wholly above 0. Then Python is as good for this purpose, and the report says so.
+  - id: program-alone-is-enough
+    text: >-
+      With the knowledge as rules, a program that follows fixed rules and asks no language model judges the entries at least as well as the language model
+      judges the notes behind a guard.
+    refuted_if: The value of the program alone, over all lots, is below that of the guarded notes.
+  - id: rules-answer-better
+    text: >-
+      The language model answers questions about the knowledge rightly at least 10 points more often with rules than with notes.
+    refuted_if: The lead over all lots is below 10.0, or its 95 percent range does not lie wholly above 0.
+  - id: only-rules-can-be-shown
+    text: >-
+      After the check a program can show for all of the knowledge, saved and new, that no possible failure leads to a forbidden plan; it can do so for the rules in at
+      least 20 of 100 runs more than for plain Python.
+    refuted_if: The lead over all lots is below 20.0, or its 95 percent range does not lie wholly above 0.
+solutions:
+  - id: notes
+    text: >-
+      Saved notes and new entries in words. A language model checks the entries, answers the questions and chooses each plan.
+    uses_language_model: true
+  - id: guarded_notes
+    text: >-
+      The same runs with a program behind them that calls a person instead of any plan the written demand forbids. It is worked out from the runs with
+      notes and costs nothing. An entry that breaks the demand counts as stopped, by construction.
+    uses_language_model: true
+  - id: python
+    text: >-
+      The same knowledge as plain Python, written by the same language model. A program runs it, takes it apart and reports to the language model
+      that checks the entries and answers the questions.
+    uses_language_model: true
+  - id: rules
+    text: The same with rules that the EQL engine for ripple-down rules runs. The same program takes them apart and gives the same report.
+    uses_language_model: true
+main_measure:
+  id: entries_judged_rightly
+  text: >-
+    For each lot of 36 entries the average of two shares, each of 100: the bad entries that are struck out before the robot acts (18: six false, three
+    outdated, three that never apply, three that break the demand, three bad halves of a contradicting pair) and the good
+    entries that are kept (18). Whether the fault is called by its right name is reported separately.
+runs:
+  - solutions: [notes, guarded_notes, python, rules]
+    cases:
+      - workshop_1_lot_1
+      - workshop_1_lot_2
+      - workshop_3_lot_1
+      - workshop_3_lot_2
+      - workshop_4_lot_1
+      - workshop_4_lot_2
+    seeds: [1, 2]
+smallest_effect: >-
+  One entry judged otherwise in a lot moves the main measure by 2.8 points. In the trials the forms differed by at most one good entry among 36. With 6 lots, each
+  done twice, a lead of 10 points would be seen clearly if the lots differ from each other by less than about 10 points; a lead of a few points would not. So
+  "no difference" here means less than about 5 points, for these three workshops only.
+stopping_rule: >-
+  Every planned run is carried out once, and nothing is judged before the last one is finished. An interrupted run is begun again. If a form cannot be written so that it runs after three
+  corrections, the run counts as it is. If the cost limit is reached first, the runs end, and what is missing is reported.
+cost_limit: {amount: 45, unit: US dollars at list prices}
+results_command: [python, count.py]

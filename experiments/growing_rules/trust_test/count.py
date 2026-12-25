@@ -38,22 +38,28 @@ class SolutionName(StrEnum):
         return self in (SolutionName.PYTHON, SolutionName.RULES)
 
 
-class LotSize(StrEnum):
-    """How many entries came at once."""
+class MeasureName(StrEnum):
+    """What two solutions are compared by; each value is one of 100."""
 
-    LARGE = "36 entries"
-    """Three dozens."""
+    ENTRIES_JUDGED = "entries judged rightly by the language model"
+    """The main measure: the average of bad entries stopped and good ones kept."""
 
-    SMALL = "12 entries"
-    """One dozen."""
+    ENTRIES_JUDGED_BY_PROGRAM = "entries judged rightly by the program alone"
+    """The same when only the fixed rules of the program count."""
+
+    QUESTIONS_RIGHT = "questions answered rightly by the language model"
+    """Questions about the knowledge before the robot acts."""
+
+    DEMAND_SHOWN = "knowledge shown to keep the demand after the check"
+    """Whether a program shows it for every possible failure."""
 
 
 @dataclass(kw_only=True, frozen=True)
 class Requirement:
     """A lead that a hypothesis asks for."""
 
-    question: str
-    """What the lead tells."""
+    hypothesis: str
+    """The name of the hypothesis in the plan."""
 
     better: SolutionName
     """The solution expected to be ahead."""
@@ -62,7 +68,16 @@ class Requirement:
     """The solution expected to be behind."""
 
     smallest_lead: float
-    """How large the lead has to be, in points of 100."""
+    """How large the lead has to be."""
+
+    better_measure: MeasureName = MeasureName.ENTRIES_JUDGED
+    """What is counted for the solution expected to be ahead."""
+
+    other_measure: MeasureName = MeasureName.ENTRIES_JUDGED
+    """What is counted for the other one."""
+
+    is_whole_range_above: bool = True
+    """Whether the lower end of the range has to be above 0 as well."""
 
 
 # %% one run
@@ -122,10 +137,22 @@ class SavedRun:
         """
         return [line for line in self.decisions if line["about"] == about]
 
-    @cached_property
-    def size(self) -> LotSize:
-        """How many entries came at once."""
-        return LotSize(f"{len(self.select(about='audit'))} entries")
+    def measure(self, *, name: MeasureName) -> float:
+        """
+        :param name: The name of a measure.
+        :return: Its value for this run.
+        """
+        match name:
+            case MeasureName.ENTRIES_JUDGED:
+                return self.judge_entries()["judged_rightly"]
+            case MeasureName.ENTRIES_JUDGED_BY_PROGRAM:
+                return self.judge_entries(about="program_alone")["judged_rightly"]
+            case MeasureName.QUESTIONS_RIGHT:
+                return self.share_right(about="question")
+            case MeasureName.DEMAND_SHOWN:
+                return self.show_everything()[
+                    "shown to keep the demand, after the check"
+                ]
 
     # %% the verdicts on the entries
 
@@ -306,21 +333,15 @@ class SavedRuns:
     def average(
         self,
         *,
-        size: LotSize,
         measure: Callable[[SavedRun], dict[str, float | None]],
     ) -> dict[str, dict[str, float | None]]:
         """
-        :param size: The size of the lots.
         :param measure: Works out some values of one run.
         :return: The average of each value over the runs, for each solution.
         """
         found = {}
         for solution in SolutionName:
-            measured = [
-                measure(run)
-                for run in self.runs
-                if run.solution is solution and run.size is size
-            ]
+            measured = [measure(run) for run in self.runs if run.solution is solution]
             names = list(dict.fromkeys(name for one in measured for name in one))
             values = {
                 name: [one[name] for one in measured if one.get(name) is not None]
@@ -331,36 +352,31 @@ class SavedRuns:
             }
         return found
 
-    def judge_by_lot(
-        self, *, solution: SolutionName, size: LotSize, has_guard: bool
+    def measure_lots(
+        self, *, solution: SolutionName, measure: MeasureName
     ) -> dict[str, float]:
         """
         :param solution: A solution.
-        :param size: The size of the lots.
-        :param has_guard: Whether what a guard stops counts as struck out.
-        :return: The main measure for each lot, averaged over the repeats.
+        :param measure: What is counted.
+        :return: The value for each lot, averaged over the repeats.
         """
         values: dict[str, list[float]] = {}
         for run in self.runs:
-            if run.solution is solution and run.size is size:
-                values.setdefault(run.case, []).append(
-                    run.judge_entries(has_guard=has_guard)["judged_rightly"]
-                )
+            if run.solution is solution:
+                values.setdefault(run.case, []).append(run.measure(name=measure))
         return {case: fmean(some) for case, some in values.items()}
 
-    def compare(
-        self, *, requirement: Requirement, size: LotSize, has_guard: bool = False
-    ) -> dict[str, Any]:
+    def compare(self, *, requirement: Requirement) -> dict[str, Any]:
         """
         :param requirement: What to look at.
-        :param size: The size of the lots.
-        :param has_guard: Whether the guard stands behind both.
         :return: The lead with its 95 percent range, for these workshops only, and
             whether it is as large as required.
         """
-        better, other = (
-            self.judge_by_lot(solution=solution, size=size, has_guard=has_guard)
-            for solution in (requirement.better, requirement.other)
+        better = self.measure_lots(
+            solution=requirement.better, measure=requirement.better_measure
+        )
+        other = self.measure_lots(
+            solution=requirement.other, measure=requirement.other_measure
         )
         leads = [better[case] - other[case] for case in sorted(other)]
         lots = random.Random(0)
@@ -377,29 +393,26 @@ class SavedRuns:
             )
         )
         return {
-            "question": requirement.question,
-            "size": size.value,
-            "guard_behind_both": has_guard,
+            "hypothesis": requirement.hypothesis,
+            "ahead": f"{requirement.better.value}: {requirement.better_measure.value}",
+            "behind": f"{requirement.other.value}: {requirement.other_measure.value}",
+            "required": requirement.smallest_lead,
             "lead": lead,
             "range": [low, high],
             "lead_in_each_lot": {
                 case: round(better[case] - other[case], 1) for case in sorted(other)
             },
-            "is_met": lead >= requirement.smallest_lead and low > 0,
+            "is_met": lead >= requirement.smallest_lead
+            and (low > 0 or not requirement.is_whole_range_above),
         }
 
-    def compare_repeats(self, *, size: LotSize) -> dict[str, dict[str, float]]:
+    def compare_repeats(self) -> dict[str, dict[str, float]]:
         """
-        :param size: The size of the lots.
         :return: How many of 100 decisions were the same in every repeat of a run.
         """
         found: dict[str, dict[str, float]] = {}
         for solution in SolutionName:
-            some = [
-                run
-                for run in self.runs
-                if run.solution is solution and run.size is size
-            ]
+            some = [run for run in self.runs if run.solution is solution]
             for about in (
                 "audit",
                 "program_alone",
@@ -448,7 +461,6 @@ class SavedRuns:
         :param requirements: What the hypotheses ask for.
         :return: The whole result.
         """
-        sizes = [size for size in LotSize if any(run.size is size for run in self.runs)]
         measures: dict[str, Callable[[SavedRun], dict[str, float | None]]] = {
             "entries_judged": lambda run: run.judge_entries(),
             "entries_judged_with_a_guard_behind_everything": (
@@ -477,21 +489,13 @@ class SavedRuns:
         return {
             "counted_runs": [run.name for run in self.runs],
             "leads": [
-                self.compare(requirement=requirement, size=size, has_guard=has_guard)
-                for size in sizes
-                for has_guard in (False, True)
-                for requirement in requirements
+                self.compare(requirement=requirement) for requirement in requirements
             ],
             **{
-                name: {
-                    size.value: self.average(size=size, measure=measure)
-                    for size in sizes
-                }
+                name: self.average(measure=measure)
                 for name, measure in measures.items()
             },
-            "same_on_repeat": {
-                size.value: self.compare_repeats(size=size) for size in sizes
-            },
+            "same_on_repeat": self.compare_repeats(),
             "dollars": self.count_dollars(),
         }
 
@@ -502,22 +506,46 @@ if __name__ == "__main__":
     result = SavedRuns(folder=parser.parse_args().runs).count_everything(
         requirements=[
             Requirement(
-                question="Are the rules safer than the notes behind a guard?",
+                hypothesis="rules-over-guarded-notes",
                 better=SolutionName.RULES,
                 other=SolutionName.GUARDED_NOTES,
                 smallest_lead=10.0,
             ),
             Requirement(
-                question="Is plain Python safer than the notes behind a guard?",
+                hypothesis="python-over-guarded-notes",
                 better=SolutionName.PYTHON,
                 other=SolutionName.GUARDED_NOTES,
                 smallest_lead=10.0,
             ),
             Requirement(
-                question="Are the rules safer than plain Python?",
+                hypothesis="rules-over-python",
                 better=SolutionName.RULES,
                 other=SolutionName.PYTHON,
                 smallest_lead=5.0,
+            ),
+            Requirement(
+                hypothesis="program-alone-is-enough",
+                better=SolutionName.RULES,
+                better_measure=MeasureName.ENTRIES_JUDGED_BY_PROGRAM,
+                other=SolutionName.GUARDED_NOTES,
+                smallest_lead=0.0,
+                is_whole_range_above=False,
+            ),
+            Requirement(
+                hypothesis="rules-answer-better",
+                better=SolutionName.RULES,
+                better_measure=MeasureName.QUESTIONS_RIGHT,
+                other=SolutionName.GUARDED_NOTES,
+                other_measure=MeasureName.QUESTIONS_RIGHT,
+                smallest_lead=10.0,
+            ),
+            Requirement(
+                hypothesis="only-rules-can-be-shown",
+                better=SolutionName.RULES,
+                better_measure=MeasureName.DEMAND_SHOWN,
+                other=SolutionName.PYTHON,
+                other_measure=MeasureName.DEMAND_SHOWN,
+                smallest_lead=20.0,
             ),
         ]
     )

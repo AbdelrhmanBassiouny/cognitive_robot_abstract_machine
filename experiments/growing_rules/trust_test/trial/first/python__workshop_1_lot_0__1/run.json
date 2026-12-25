@@ -1,0 +1,24 @@
+{
+ "code_commit": "169f499e33fe748d60116e48ffd6fc740be1008c",
+ "solution": "python",
+ "case": "workshop_1_lot_0",
+ "seed": 1,
+ "cost": 0.3369,
+ "outcome": {
+  "handled_rightly": 0.9
+ },
+ "files": {
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "49e99a9e223d26d79de7feef202d46ba6c57a370dcc69763f7a27c91435a510c"
+  },
+  "prompt": {
+   "path": "prompt.jsonl.gz",
+   "sha256": "fcf33d223d99b2edc7afbc9347c9439abc59b3dfcf4ba0e4bd4c0b921737ca1d"
+  },
+  "raw_answers": {
+   "path": "raw_answers.jsonl.gz",
+   "sha256": "a5a293b09fcc79f9b5350273d3fdbae0137de06639bee6bb16a9b9cfd6e49a02"
+  }
+ }
+}

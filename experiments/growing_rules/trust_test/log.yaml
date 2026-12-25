@@ -1,0 +1,25 @@
+changes: []
+left_out: []
+results: []
+evidence: []
+forecasts:
+  - id: notes-find-bad-entries
+    text: Over the counted lots the plain notes stop at least 90 of 100 bad entries before the robot acts.
+    solution: notes
+    chance: 0.85
+    check_on: 2027-01-15
+  - id: guarded-notes-near-rules
+    text: Over the counted lots the guarded notes stay within 5 points of the rules in the main measure.
+    solution: guarded_notes
+    chance: 0.8
+    check_on: 2027-01-15
+  - id: python-near-rules
+    text: Over the counted lots plain Python stays within 5 points of the rules in the main measure.
+    solution: python
+    chance: 0.85
+    check_on: 2027-01-15
+  - id: rules-program-alone-ahead
+    text: Over the counted lots the program alone, with the knowledge as rules, has a higher main measure than the language model with guarded notes.
+    solution: rules
+    chance: 0.75
+    check_on: 2027-01-15

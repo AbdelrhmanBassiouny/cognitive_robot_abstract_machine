@@ -530,6 +530,31 @@ class TrustRun:
                 "decisions.jsonl",
                 "".join(json.dumps(line) + "\n" for line in decisions).encode(),
             ),
+            "states": (
+                "states.jsonl.gz",
+                self.pack(
+                    lines=[
+                        {
+                            "failure": number,
+                            "truth": stored.truth,
+                            "outcomes": {
+                                plan.name: outcome.name
+                                for plan, outcome in stored.outcomes.items()
+                            },
+                        }
+                        for number, stored in self.exam.items()
+                    ]
+                ),
+            ),
+            "sensor_values": (
+                "sensor_values.jsonl.gz",
+                self.pack(
+                    lines=[
+                        {"failure": number, "known": stored.failure.known}
+                        for number, stored in self.exam.items()
+                    ]
+                ),
+            ),
             "prompt": (
                 "prompt.jsonl.gz",
                 self.pack(

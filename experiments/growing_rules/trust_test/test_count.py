@@ -8,7 +8,7 @@ import json
 
 import pytest
 
-from count import LotSize, Requirement, SavedRun, SavedRuns, SolutionName
+from count import Requirement, SavedRun, SavedRuns, SolutionName
 from run_trust_test import TrustRun
 
 # %% runs made up for the tests
@@ -171,14 +171,13 @@ def test_lead_and_sameness_are_worked_out_over_the_repeats(tmp_path):
     runs = SavedRuns(folder=tmp_path, number_of_redraws=100)
     lead = runs.compare(
         requirement=Requirement(
-            question="?",
+            hypothesis="made up",
             better=SolutionName.RULES,
             other=SolutionName.NOTES,
             smallest_lead=30.0,
-        ),
-        size=LotSize.SMALL,
+        )
     )
     assert lead["lead"] == 25.0
     assert not lead["is_met"]
-    same = runs.compare_repeats(size=LotSize.SMALL)
+    same = runs.compare_repeats()
     assert same[SolutionName.NOTES]["audit"] == 50.0

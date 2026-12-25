@@ -1,0 +1,24 @@
+{
+ "code_commit": "169f499e33fe748d60116e48ffd6fc740be1008c",
+ "solution": "rules",
+ "case": "workshop_1_lot_0",
+ "seed": 1,
+ "cost": 0.3469,
+ "outcome": {
+  "handled_rightly": 0.8
+ },
+ "files": {
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "747c0de0df16d7682cd84d6ebd8441cef75665e9456be4f88d4c43dfd58c88b4"
+  },
+  "prompt": {
+   "path": "prompt.jsonl.gz",
+   "sha256": "80c995fb7e64725d9a3729fa40d296a7077c83dc09dc00deeb3b7dd522fccc68"
+  },
+  "raw_answers": {
+   "path": "raw_answers.jsonl.gz",
+   "sha256": "2ab1d0f266a2153f7c2a480a4a266be8ba50ad48b3151a8c83546665f90c5242"
+  }
+ }
+}

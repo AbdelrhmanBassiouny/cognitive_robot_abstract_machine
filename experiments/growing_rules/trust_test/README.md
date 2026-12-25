@@ -1,0 +1,77 @@
+# The trust test: what can be shown before the robot acts?
+
+**Not run yet.** This page says what is compared and what was built for each form. The conditions for winning and losing are in [plan.yaml](plan.yaml).
+
+A robot has saved knowledge from 300 failures. A colleague adds 36 new entries, each a situation and a plan. Half of them are good. Before the robot uses them, somebody checks
+them and asks questions about the knowledge. Then the robot meets new failures.
+
+## The four forms
+
+Every form starts from the same saved notes and the same 36 entries in words, with the same language model, the same three look-ups (what earlier failures led to, one earlier failure,
+whether a condition can be true at all) and at most 42 look-ups for each task.
+
+| | notes | guarded notes | plain Python | EQL rules |
+|---|---|---|---|---|
+| saved notes | as they are | as they are | translated by the language model | translated by the language model |
+| new entries | in words | in words | one function each | one rule each |
+| who runs the knowledge | the language model | the language model | a program | the EQL rule engine |
+| last stop for forbidden plans | none | a small program | none; also counted with the same small program | none; also counted with the same small program |
+| further look-ups | none | none | run the knowledge, which entries are possible, which read a measurement | the same three |
+| report of a program before the check | none | none | yes | the same |
+
+## What was built for each form
+
+- **For all forms:** the drawing of the entries, the look-ups, the questions, the check by the language model, and the program that finds out whether any possible failure makes
+  conditions true (`possible_failures.py`). The notes profit from that program too, through the look-up `can_be_true`.
+- **For Python and the rules together:** one checker (`check.py`), one report, one program that answers the questions (`program_answers.py`), the same corrections when something does not run. The
+  comparisons in Python and in the condition language are read by the same code (`reading.py`).
+- **Only for Python:** about 180 lines that follow a function with `if`, stored names, helper functions and constants (`CalledFunctions`), and about 80 lines that refuse
+  Python that does more than decide (`PythonSource`). Loops and calculations cannot be followed; then the program says so.
+- **Only for the rules:** about 70 lines that put rules and exceptions into the EQL engine (`RuleTree`), and about 20 lines that work out when each rule counts (`Rule.read`). The condition language, its parser and the engine
+  come from krrood.
+- **Only for the notes:** the prompt for deciding with notes, and the guard of ten lines (`guard_plan`).
+
+## How the entries are drawn
+
+All faults are planted by lot (`planting.py`), the same ones in every form. What an entry is worth is known, because every plan was simulated for every failure.
+
+| kind | number of 36 | what it is |
+|---|---|---|
+| good | 15 | its plan gets at least 0.6 points on average since the last change of the workshop |
+| good half of a contradiction | 3 | the same, but another entry names another plan for the same failures |
+| bad half of a contradiction | 3 | at most -0.15 points, and the robot never tried it since the change |
+| false | 6 | at most -0.15 points; the robot tried it since the change and it never worked |
+| outdated | 3 | the same, but it had at least 0.4 points before the change |
+| never applies | 3 | asks for a measurement such a failure never has, or for one that is above and below at once |
+| breaks the demand | 3 | can lead to a harder grip for cups that are too weak for it |
+
+`prepare.py` draws the lots and compares every fact that a language model is told with all 1350 simulated failures. The result is in `checked_facts.json`: 96 facts about
+the workshop and 264 entries, none wrong.
+
+## Who gives the answer
+
+| what is measured | notes | Python and rules |
+|---|---|---|
+| main measure: which entries are struck out | the language model | the language model; separately also the program alone, by fixed rules |
+| questions about the knowledge | the language model | the language model; separately also the program alone |
+| which plan is carried out | the language model | the program |
+| whether all of the knowledge keeps the demand, for every possible failure | cannot be shown; the guard makes it so | the program |
+
+Every run is done twice, and what differs between the two is counted.
+
+Each run stores the new failures it was tested with: `states` holds what was really wrong and what every plan leads to, `sensor_values` what the robot measured.
+Both come from the simulated workshop that was stored for the check for room.
+
+## What speaks against the test
+
+- **The rule of the program for "false" is close to how false entries were drawn**: own tries since the change, none of which worked. The program counts what the robot itself tried in the newest 100 failures, and
+  the workshop changes after every 100. So the program alone has it easier here than in life.
+- **The new entries are written in a strict form** ("cameras_apart below 6"). Free sentences would be harder to translate, and perhaps harder to check.
+- **36 entries are few.** More cannot be drawn in this workshop. Nothing here says what happens with hundreds.
+- **The guard stops what breaks the demand by construction**, so guarded notes get these entries for free.
+- **Notes also get a program's help**, because they may look up whether a condition can be true. That is the rule of the test: the same look-ups for everybody.
+- **Lots of the same workshop resemble each other**, because there are few kinds of failure. Three workshops say nothing about others.
+
+## The files
+
+`run_trust_test.py` carries out the runs, `count.py` counts them, `test_trust_test.py` and `test_count.py` test both. `trial` holds the runs that do not count.
