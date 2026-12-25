@@ -62,6 +62,11 @@ changes:
   - about: written_forms/rules_workshop_4_1.json
     what: Moved here from runs/written, byte for byte the same (sha256 46032011fabdc061c094770ece687271bfdf4f9646e06a6e5c1055301ab9f5d4).
     reason: The runs rules__workshop_4_lot_1__1 used it, but their run.json does not name it, and a run.json is never changed.
+  - about: runs/written
+    what: >-
+      This folder of eight files was moved, unchanged, to written_forms. Nothing was taken out: the entries above give the sha256 of each file. The check of the experiment says that something under runs is gone, and that stays so.
+    reason: >-
+      No run.json names these files, because all runs of a workshop share them, and the check takes every folder under runs for a run. Moving them was advised by the one who runs the check. They are not moved back.
 left_out: []
 results:
   - id: rules-and-notes

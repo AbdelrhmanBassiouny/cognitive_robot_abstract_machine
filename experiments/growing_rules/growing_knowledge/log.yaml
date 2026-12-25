@@ -86,6 +86,10 @@ evidence:
   - {id: notes-cost-more-than-rules-for-one-new-entry-holds, result: new-entry-is-dearer-with-notes, hypothesis: notes-cost-more-than-rules-for-one-new-entry, verdict: supports}
   - {id: notes-cost-more-than-python-for-all-questions-holds, result: questions-are-dearer-with-notes, hypothesis: notes-cost-more-than-python-for-all-questions, verdict: supports}
   - {id: notes-cost-more-than-rules-for-all-questions-holds, result: questions-are-dearer-with-notes, hypothesis: notes-cost-more-than-rules-for-all-questions, verdict: supports}
+  - {id: notes-cost-more-than-python-for-one-new-entry-holds-as-corrected, result: new-entry-is-dearer-with-notes-corrected, hypothesis: notes-cost-more-than-python-for-one-new-entry, verdict: supports}
+  - {id: notes-cost-more-than-rules-for-one-new-entry-holds-as-corrected, result: new-entry-is-dearer-with-notes-corrected, hypothesis: notes-cost-more-than-rules-for-one-new-entry, verdict: supports}
+  - {id: notes-cost-more-than-python-for-all-questions-holds-as-corrected, result: questions-are-dearer-with-notes-corrected, hypothesis: notes-cost-more-than-python-for-all-questions, verdict: supports}
+  - {id: notes-cost-more-than-rules-for-all-questions-holds-as-corrected, result: questions-are-dearer-with-notes-corrected, hypothesis: notes-cost-more-than-rules-for-all-questions, verdict: supports}
 forecasts:
   - id: notes-find-faults-in-600
     text: Over the counted lots the plain notes have a main measure of at least 95 with 600 entries.
