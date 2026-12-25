@@ -1,0 +1,46 @@
+<mujoco>
+  <compiler angle="radian"/>
+  <option gravity="0 0 0"/>
+  <default>
+    <joint damping="5"/>
+    <geom mass="1" contype="0" conaffinity="0"/>
+    <position kp="100"/>
+  </default>
+  <worldbody>
+    <body name="leader_listed_first">
+      <joint name="leader_listed_first_joint" type="slide" axis="1 0 0" range="-2 3"/>
+      <geom type="box" size="0.1 0.1 0.1"/>
+    </body>
+    <body name="servoed_after_its_leader">
+      <joint name="servoed_after_its_leader_joint" type="slide" axis="1 0 0"/>
+      <geom type="box" size="0.1 0.1 0.1"/>
+    </body>
+    <body name="servoed_before_its_leader">
+      <joint name="servoed_before_its_leader_joint" type="slide" axis="1 0 0" range="-1 9"/>
+      <geom type="box" size="0.1 0.1 0.1"/>
+    </body>
+    <body name="leader_listed_last">
+      <joint name="leader_listed_last_joint" type="slide" axis="1 0 0" range="-2 3"/>
+      <geom type="box" size="0.1 0.1 0.1"/>
+    </body>
+    <body name="servoed_leader">
+      <joint name="servoed_leader_joint" type="slide" axis="1 0 0"/>
+      <geom type="box" size="0.1 0.1 0.1"/>
+    </body>
+    <body name="servoed_with_its_leader">
+      <joint name="servoed_with_its_leader_joint" type="slide" axis="1 0 0"/>
+      <geom type="box" size="0.1 0.1 0.1"/>
+    </body>
+  </worldbody>
+  <equality>
+    <joint joint1="servoed_after_its_leader_joint" joint2="leader_listed_first_joint" polycoef="0.1 -1 0 0 0"/>
+    <joint joint1="servoed_before_its_leader_joint" joint2="leader_listed_last_joint" polycoef="0.2 2 0 0 0"/>
+    <joint joint1="servoed_with_its_leader_joint" joint2="servoed_leader_joint" polycoef="0 2 0 0 0"/>
+  </equality>
+  <actuator>
+    <position name="servo_after_leader" joint="servoed_after_its_leader_joint"/>
+    <position name="servo_before_leader" joint="servoed_before_its_leader_joint"/>
+    <position name="servo_of_leader" joint="servoed_leader_joint"/>
+    <position name="servo_with_leader" joint="servoed_with_its_leader_joint"/>
+  </actuator>
+</mujoco>

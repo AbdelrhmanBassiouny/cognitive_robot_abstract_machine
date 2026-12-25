@@ -1,0 +1,32 @@
+<mujoco>
+  <default>
+    <geom mass="1" contype="0" conaffinity="0"/>
+  </default>
+  <worldbody>
+    <body name="idle_leader">
+      <joint name="idle_leader_joint" type="slide" axis="1 0 0"/>
+      <geom type="box" size="0.1 0.1 0.1"/>
+    </body>
+    <body name="servoed_follower">
+      <joint name="servoed_follower_joint" type="slide" axis="1 0 0"/>
+      <geom type="box" size="0.1 0.1 0.1"/>
+    </body>
+    <body name="servoed_leader">
+      <joint name="servoed_leader_joint" type="slide" axis="1 0 0"/>
+      <geom type="box" size="0.1 0.1 0.1"/>
+    </body>
+    <body name="follower_of_servoed_leader">
+      <joint name="follower_of_servoed_leader_joint" type="slide" axis="1 0 0"/>
+      <geom type="box" size="0.1 0.1 0.1"/>
+    </body>
+  </worldbody>
+  <equality>
+    <joint joint1="servoed_follower_joint" joint2="idle_leader_joint"/>
+    <joint joint1="follower_of_servoed_leader_joint" joint2="servoed_leader_joint"/>
+  </equality>
+  <actuator>
+    <position name="servo_of_follower" joint="servoed_follower_joint"/>
+    <position name="servo_of_leader" joint="servoed_leader_joint"/>
+    <position name="second_servo" joint="follower_of_servoed_leader_joint"/>
+  </actuator>
+</mujoco>
