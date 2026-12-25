@@ -118,7 +118,7 @@ items:
     to every nested Query. Fails now: entity(body).where(HasType(entity(body), Handle)) gives
     both rows; set_of(world, entity(c).where(contains(world.connections, c))) gives 4, not
     2. Cache results keyed on shared values. Rewrite aggregators.md mode example with a fresh
-    variable. api-break. BLOCKED BY: #541 landing.'
+    variable. api-break.'
 - id: disjunction-range-restriction
   size: M
   kind: bug
