@@ -84,6 +84,14 @@ class EvaluationObserver(ABC):
         Called for each OperationResult yielded from _evaluate_.
         """
 
+    def on_conditions_evaluated(
+        self, *, expression: SymbolicExpression, result: OperationResult
+    ) -> None:
+        """
+        Called for each result of the active conditions root, before its conclusions are
+        evaluated.
+        """
+
     def on_conclusions_processed(
         self, *, expression: SymbolicExpression, result: OperationResult
     ) -> None:
@@ -570,6 +578,21 @@ class EvaluationContext:
         """
         for observer in self.observers:
             observer.on_result_yielded(expression=expression, result=result)
+
+    def on_conditions_evaluated(
+        self,
+        *,
+        expression: SymbolicExpression,
+        result: OperationResult,
+    ) -> None:
+        """
+        Notify all observers that the conditions of a row have been evaluated.
+
+        :param expression: The active conditions root.
+        :param result: Its result, which holds no conclusion yet.
+        """
+        for observer in self.observers:
+            observer.on_conditions_evaluated(expression=expression, result=result)
 
     def on_conclusions_processed(
         self,

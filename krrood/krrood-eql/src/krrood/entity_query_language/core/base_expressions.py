@@ -783,8 +783,13 @@ class SymbolicExpression(
             is_active_root = self._conditions_root_ is self
         if not is_active_root:
             return current_result
+        if evaluation_context is not None:
+            evaluation_context.on_conditions_evaluated(
+                expression=self,
+                result=current_result,
+            )
         # Truth is only consulted where it decides something, since reading it can be
-        # expensive (a bound predicate evaluates itself). The observers below apply the
+        # expensive (a bound predicate evaluates itself). The observers apply the
         # same rule to their own work.
         if self._conclusions_ and current_result.is_true:
             for conclusion in self._conclusions_:
