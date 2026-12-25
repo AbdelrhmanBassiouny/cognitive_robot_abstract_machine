@@ -9,10 +9,11 @@ from __future__ import annotations
 
 import itertools
 from abc import ABC, abstractmethod
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 
 from ordered_set import OrderedSet
-from typing_extensions import Any, Iterable, TYPE_CHECKING, Self
+from typing_extensions import Any, Generic, TYPE_CHECKING, Self, TypeVar
 
 from krrood.entity_query_language.exceptions import SelfReferentialInsertionError
 from krrood.entity_query_language.core.variable import Variable
@@ -94,6 +95,24 @@ class ConclusionSelector(TruthValueOperator, ABC):
             new_child=first_branch._replace_first_condition_(condition=condition),
         )
         return self
+
+    def _evaluate__(self, *, sources: OperationResult) -> Iterator[OperationResult]:
+        selection = self._start_selection_(sources=sources)
+        for result in self._evaluate_child_as_condition_(
+            child=self._children_[0], sources=sources
+        ):
+            for selected_result in selection.select_for_result(result=result):
+                yield self._result_from_branch_(branch_result=selected_result)
+        for selected_result in selection.select_after_last_result():
+            yield self._result_from_branch_(branch_result=selected_result)
+
+    @abstractmethod
+    def _start_selection_(self, *, sources: OperationResult) -> BranchSelection:
+        """
+        :param sources: The result that the evaluation starts from.
+        :return: What selects among the branches in one evaluation.
+        """
+        ...
 
     def _conclusions_drawn_from_(
         self, *, result: OperationResult
@@ -275,35 +294,8 @@ class Refinement(LogicalBinaryOperator, ConclusionSelector):
         """
         return True
 
-    def _evaluate__(
-        self,
-        *,
-        sources: OperationResult | None = None,
-    ) -> Iterable[OperationResult]:
-        """
-        Evaluate the ExceptIf condition and yield the results.
-        """
-        for left_value in self._evaluate_child_as_condition_(
-            child=self.left, sources=sources
-        ):
-            if left_value.is_false:
-                yield self._result_from_branch_(branch_result=left_value)
-                continue
-            for refined_value in left_value.bind_variables(
-                variables=self._unbound_variables_deciding_refinement_(
-                    refined_result=left_value
-                )
-            ):
-                is_refined = False
-                for right_value in self._evaluate_child_as_condition_(
-                    child=self.right, sources=refined_value
-                ):
-                    if right_value.is_false:
-                        continue
-                    is_refined = True
-                    yield self._result_from_branch_(branch_result=right_value)
-                if not is_refined:
-                    yield self._result_from_branch_(branch_result=refined_value)
+    def _start_selection_(self, *, sources: OperationResult) -> RefinementSelection:
+        return RefinementSelection(selector=self, sources=sources)
 
     def _unbound_variables_deciding_refinement_(
         self, *, refined_result: OperationResult
@@ -438,49 +430,28 @@ class ConcludedValueCombinations:
 
 
 @dataclass(kw_only=True, eq=False)
-class Alternative(OR, ConclusionSelector):
+class Alternative(ConclusionSelector, OR):
     """
     A conditional branch that behaves like an "else if" clause where the left branch is
     selected if it is true, otherwise the right branch is selected if it is true else
     none of the branches are selected.
     """
 
-    def _evaluate__(
-        self,
-        *,
-        sources: OperationResult,
-    ) -> Iterable[OperationResult]:
+    def _start_selection_(
+        self, *, sources: OperationResult
+    ) -> AlternativeForEachResult | AlternativeForEachCombination:
         """
-        Overrides :meth:`OR._evaluate__`: the right branch concludes only for the values
-        of :attr:`_variables_shared_by_conclusions_` that the left branch holds for none
-        of, whatever else either branch binds.
-
-        When the conclusions of the branches share no variable, the right branch is
-        tried for every result of the left branch that fails, as in an :class:`OR`.
+        Unlike :meth:`ConclusionSelector._start_selection_`, how it selects depends on
+        whether the conclusions share a variable.
         """
         shared_variables = self._variables_shared_by_conclusions_
         if not shared_variables:
-            yield from super()._evaluate__(sources=sources)
-            return
-        concluded = ConcludedValueCombinations(variables=shared_variables)
-        for left_value in self._evaluate_child_as_condition_(
-            child=self.left, sources=sources
-        ):
-            if left_value.is_false:
-                continue
-            for combination in left_value.bind_variables(variables=shared_variables):
-                concluded.add(bindings=combination.bindings)
-                yield self._result_from_branch_(branch_result=combination)
-        for right_value in self._evaluate_child_as_condition_(
-            child=self.right, sources=sources
-        ):
-            if right_value.is_false:
-                yield self._result_from_branch_(branch_result=right_value)
-                continue
-            for combination in right_value.bind_variables(variables=shared_variables):
-                if concluded.contains(bindings=combination.bindings):
-                    continue
-                yield self._result_from_branch_(branch_result=combination)
+            return AlternativeForEachResult(selector=self, sources=sources)
+        return AlternativeForEachCombination(
+            selector=self,
+            sources=sources,
+            concluded=ConcludedValueCombinations(variables=shared_variables),
+        )
 
     @property
     def _variables_shared_by_conclusions_(self) -> tuple[Variable, ...]:
@@ -544,22 +515,14 @@ class Alternative(OR, ConclusionSelector):
 
 
 @dataclass(kw_only=True, eq=False)
-class Next(EQLUnion, ConclusionSelector):
+class Next(ConclusionSelector, EQLUnion):
     """
     A Union conclusion selector that always evaluates all its operands and combines
     their results.
     """
 
-    def _evaluate__(
-        self,
-        *,
-        sources: OperationResult,
-    ) -> Iterable[OperationResult]:
-        for child in self._operation_children_:
-            for child_result in self._evaluate_child_as_condition_(
-                child=child, sources=sources
-            ):
-                yield self._result_from_branch_(branch_result=child_result)
+    def _start_selection_(self, *, sources: OperationResult) -> NextSelection:
+        return NextSelection(selector=self, sources=sources)
 
     @classmethod
     def _get_current_context_condition(
@@ -584,3 +547,166 @@ class Next(EQLUnion, ConclusionSelector):
                     _operation_children_=(current_condition, new_condition)
                 )
         return new_conditions_root
+
+
+# %% one evaluation
+
+
+SelectorType = TypeVar("SelectorType", bound=ConclusionSelector)
+
+
+@dataclass(kw_only=True)
+class BranchSelection(Generic[SelectorType], ABC):
+    """
+    How one selector selects among its branches in one evaluation.
+    """
+
+    selector: SelectorType
+    """
+    The selector whose branches are selected.
+    """
+
+    sources: OperationResult
+    """
+    The result that the evaluation starts from.
+    """
+
+    @abstractmethod
+    def select_for_result(
+        self, *, result: OperationResult
+    ) -> Iterator[OperationResult]:
+        """
+        :param result: The next result of the first branch.
+        :return: The results of the branches that are selected for it.
+        """
+        ...
+
+    def select_after_last_result(self) -> Iterator[OperationResult]:
+        """
+        :return: The results of the branches that are selected once the first branch has
+            no further result.
+        """
+        yield from ()
+
+
+@dataclass(kw_only=True)
+class RefinementSelection(BranchSelection[Refinement]):
+    """
+    Selects the refinement wherever it holds, and what it refines elsewhere.
+    """
+
+    def select_for_result(
+        self, *, result: OperationResult
+    ) -> Iterator[OperationResult]:
+        if result.is_false:
+            yield result
+            return
+        for refined_result in result.bind_variables(
+            variables=self.selector._unbound_variables_deciding_refinement_(
+                refined_result=result
+            )
+        ):
+            is_refined = False
+            for refinement_result in self.selector._evaluate_child_as_condition_(
+                child=self.selector.right, sources=refined_result
+            ):
+                if refinement_result.is_true:
+                    is_refined = True
+                    yield refinement_result
+            if not is_refined:
+                yield refined_result
+
+
+@dataclass(kw_only=True)
+class AlternativeForEachResult(BranchSelection[Alternative]):
+    """
+    Tries the second branch for every result of the first one that does not hold, as an
+    :class:`OR` does.
+    """
+
+    has_first_branch_result: bool = field(init=False, default=False)
+    """
+    Whether the first branch gave any result.
+    """
+
+    def select_for_result(
+        self, *, result: OperationResult
+    ) -> Iterator[OperationResult]:
+        self.has_first_branch_result = True
+        if result.is_true:
+            yield result
+            return
+        yield from self.selector._evaluate_child_as_condition_(
+            child=self.selector.right, sources=result
+        )
+
+    def select_after_last_result(self) -> Iterator[OperationResult]:
+        """
+        Unlike :meth:`BranchSelection.select_after_last_result`, the result that nothing
+        holds, if the first branch gave no result at all.
+        """
+        if not self.has_first_branch_result:
+            yield from self.selector._results_without_left_results_(
+                sources=self.sources
+            )
+
+
+@dataclass(kw_only=True)
+class AlternativeForEachCombination(BranchSelection[Alternative]):
+    """
+    Selects the second branch for the values of the variables shared by all conclusions
+    that the first branch holds for none of, whatever else either branch binds.
+    """
+
+    concluded: ConcludedValueCombinations
+    """
+    The values that the first branch held for.
+    """
+
+    def select_for_result(
+        self, *, result: OperationResult
+    ) -> Iterator[OperationResult]:
+        if result.is_false:
+            return
+        for combination in result.bind_variables(variables=self.concluded.variables):
+            self.concluded.add(bindings=combination.bindings)
+            yield combination
+
+    def select_after_last_result(self) -> Iterator[OperationResult]:
+        """
+        Unlike :meth:`BranchSelection.select_after_last_result`, the results of the
+        second branch for the values that the first one did not conclude for.
+        """
+        for result in self.selector._evaluate_child_as_condition_(
+            child=self.selector.right, sources=self.sources
+        ):
+            if result.is_false:
+                yield result
+                continue
+            for combination in result.bind_variables(
+                variables=self.concluded.variables
+            ):
+                if not self.concluded.contains(bindings=combination.bindings):
+                    yield combination
+
+
+@dataclass(kw_only=True)
+class NextSelection(BranchSelection[Next]):
+    """
+    Selects every branch.
+    """
+
+    def select_for_result(
+        self, *, result: OperationResult
+    ) -> Iterator[OperationResult]:
+        yield result
+
+    def select_after_last_result(self) -> Iterator[OperationResult]:
+        """
+        Unlike :meth:`BranchSelection.select_after_last_result`, the results of every
+        branch but the first.
+        """
+        for branch in self.selector._operation_children_[1:]:
+            yield from self.selector._evaluate_child_as_condition_(
+                child=branch, sources=self.sources
+            )
