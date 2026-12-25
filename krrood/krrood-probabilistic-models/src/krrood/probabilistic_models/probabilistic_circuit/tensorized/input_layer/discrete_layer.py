@@ -39,6 +39,7 @@ from krrood.probabilistic_models.probabilistic_circuit.tensorized.array_types im
     SampleNodeValues,
     StateMask,
     States,
+    TableEntryValues,
     VariableValues,
 )
 from krrood.probabilistic_models.probabilistic_circuit.tensorized.exceptions import (
@@ -57,7 +58,6 @@ from krrood.probabilistic_models.probabilistic_circuit.tensorized.input_layer.ba
 from krrood.probabilistic_models.probabilistic_circuit.tensorized.input_layer.probability_table import (
     DenseProbabilityTable,
     ProbabilityTable,
-    SparseProbabilityTable,
 )
 from krrood.probabilistic_models.probabilistic_circuit.tensorized.query_cache import (
     QueryCache,
@@ -646,30 +646,32 @@ class IntegerLayer(DiscreteLayer):
 
         :param factors: The factor of every node.
         :param offsets: The offset of every node.
-        :raises NonIntegerStatesError: If one of the new states is no integer.
+        :raises NonIntegerStatesError: If one of the new states is no integer of 64
+            bits.
         """
+        if np.all(factors == 1) and np.all(offsets == 0):
+            return
         host_table = self.table.copy_with_parameters(
             parameters=[
                 self.host_copy(array=parameter) for parameter in self.parameters
             ]
         )
-        rows, columns, probabilities = host_table.entries()
-        new_states = self.states[columns] * factors[rows] + offsets[rows]
-        if np.any(new_states != np.rint(new_states)):
-            raise NonIntegerStatesError(states=np.unique(new_states))
+        rows, columns, log_probabilities = host_table.log_entries()
         states, new_columns = np.unique(
-            new_states.astype(np.int64), return_inverse=True
+            self.transformed_states(
+                states=self.states[columns],
+                factors=factors[rows],
+                offsets=offsets[rows],
+            ),
+            return_inverse=True,
         )
-        # a sparse table adds up the probabilities of states that became the same one
-        table = type(self.table).from_table(
-            table=SparseProbabilityTable.from_entries(
-                rows=rows,
-                columns=new_columns,
-                probabilities=probabilities,
-                shape=MatrixShape2D(
-                    number_of_rows=self.number_of_nodes, number_of_columns=len(states)
-                ),
-            )
+        table = type(self.table).from_log_entries(
+            rows=rows,
+            columns=new_columns,
+            log_probabilities=log_probabilities,
+            shape=MatrixShape2D(
+                number_of_rows=self.number_of_nodes, number_of_columns=len(states)
+            ),
         )
         self.states = states
         self.table = table.copy_with_parameters(
@@ -680,3 +682,31 @@ class IntegerLayer(DiscreteLayer):
                 for parameter in table.parameters
             ]
         )
+
+    @staticmethod
+    def transformed_states(
+        *,
+        states: States,
+        factors: TableEntryValues,
+        offsets: TableEntryValues,
+        rounding_steps: int = 4,
+    ) -> States:
+        """
+        :param states: States of the variable.
+        :param factors: What to multiply every state by.
+        :param offsets: What to add to every product.
+        :param rounding_steps: How many neighboring floats a result may be away from an
+            integer to count as that integer.
+        :return: The new states.
+        :raises NonIntegerStatesError: If a new state is no integer of 64 bits.
+        """
+        with np.errstate(invalid="ignore"):
+            products = states * factors
+            results = products + offsets
+            integers = np.rint(results)
+            tolerances = rounding_steps * np.spacing(np.abs(products) + np.abs(offsets))
+            are_integers = np.abs(results - integers) <= tolerances
+        are_integers &= np.abs(integers) < float(np.iinfo(np.int64).max)
+        if not np.all(are_integers):
+            raise NonIntegerStatesError(states=np.unique(results[~are_integers]))
+        return integers.astype(np.int64)

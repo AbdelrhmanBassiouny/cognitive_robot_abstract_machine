@@ -103,6 +103,9 @@ from krrood.probabilistic_models.probabilistic_circuit.tensorized.input_layer.un
 from krrood.probabilistic_models.probabilistic_circuit.tensorized.layered_probabilistic_circuit import (
     LayeredProbabilisticCircuit,
 )
+from krrood.probabilistic_models.probabilistic_circuit.tensorized.matrix_shape import (
+    MatrixShape2D,
+)
 from krrood.probabilistic_models.query_results import Truncation
 from krrood.probabilistic_models.probabilistic_model import EventsOverVariables
 from krrood.probabilistic_models.utils import MissingDict
@@ -1569,17 +1572,75 @@ def test_a_translated_integer_circuit_answers_events(
 
 
 @pytest.mark.parametrize(
+    "data_type, log_probability", [(np.float32, -120.0), (np.float64, -800.0)]
+)
+@pytest.mark.parametrize("translation", [0.0, 5.0], ids=["not_moved", "moved"])
+def test_a_translation_keeps_log_probabilities_too_small_for_a_probability(
+    table_type,
+    translation: float,
+    data_type: type[np.floating],
+    log_probability: float,
+):
+    """
+    An integer keeps a log-probability whose probability is zero as a float, whether its
+    variable is moved or only another one is.
+    """
+    states = np.array([1, 3])
+    log_probabilities = np.array([0.0, log_probability], dtype=data_type)
+    layer = IntegerLayer(
+        node_variables=np.array([0]),
+        states=states,
+        table=table_type.from_log_entries(
+            rows=np.array([0, 0]),
+            columns=np.array([0, 1]),
+            log_probabilities=log_probabilities,
+            shape=MatrixShape2D(number_of_rows=1, number_of_columns=len(states)),
+        ),
+    )
+    layer.apply_translation_own(translation=np.array([translation, 2.0]))
+    assert np.array_equal(layer.states, states + translation)
+    [parameter] = layer.parameters
+    assert np.array_equal(np.ravel(parameter), log_probabilities)
+    assert parameter.dtype == data_type
+
+
+def test_scaling_back_restores_the_integers(
+    layered_integer_mixture, integer_mixture, amount, count, letter
+):
+    """
+    Integers that rounding leaves next to an integer are that integer, so a scaling can
+    be undone.
+    """
+    factor = 49
+    assert factor * (1 / factor) != 1
+    for scaling in (factor, 1 / factor):
+        layered_integer_mixture.apply_scaling(
+            scaling={amount: scaling, count: scaling, letter: 1}
+        )
+    assert_same_probabilities_of_integers(layered_integer_mixture, integer_mixture, np)
+
+
+@pytest.mark.parametrize(
     "transform",
     [
         lambda circuit, count: circuit.apply_translation(translation={count: 0.5}),
+        lambda circuit, count: circuit.apply_translation(translation={count: math.inf}),
+        lambda circuit, count: circuit.apply_translation(translation={count: 1e19}),
         lambda circuit, count: circuit.apply_scaling(scaling={count: 0.5}),
+        lambda circuit, count: circuit.apply_scaling(scaling={count: math.nan}),
     ],
-    ids=["translation", "scaling"],
+    ids=[
+        "translation_by_a_half",
+        "translation_by_infinity",
+        "translation_past_64_bits",
+        "scaling_by_a_half",
+        "scaling_by_nan",
+    ],
 )
-def test_integers_are_not_moved_between_integers(integer_mixture, count, transform):
+def test_integers_only_move_to_integers(integer_mixture, count, transform):
     """
     A layered circuit refuses a transformation after which an integer variable would
-    take a value that is no integer.
+    take a value that it cannot store as an integer.
     """
     layered = RustworkxCircuitToLayeredCircuitConverter.convert(data=integer_mixture)
     with pytest.raises(NonIntegerStatesError):

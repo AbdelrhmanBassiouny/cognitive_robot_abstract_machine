@@ -67,19 +67,20 @@ class UndefinedScalingError(ProbabilisticModelException, TypeError):
 @dataclass(kw_only=True)
 class NonIntegerStatesError(ProbabilisticModelException, ValueError):
     """
-    Exception raised when an integer variable is given states that are no integers.
+    Exception raised when an integer variable is given states that are no integers of 64
+    bits.
     """
 
     states: npt.NDArray[np.number]
     """
-    The states given.
+    The states that are no integers of 64 bits.
     """
 
     def error_message(self) -> str:
-        return f"The states {self.states.tolist()} are not all integers."
+        return f"The states {self.states.tolist()} are no integers of 64 bits."
 
     def suggest_correction(self) -> str:
-        return "Translate and scale integer variables by integers."
+        return "Translate and scale integer variables by integers that keep them small."
 
 
 @dataclass(kw_only=True)
