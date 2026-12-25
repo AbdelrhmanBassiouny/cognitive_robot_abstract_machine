@@ -44,10 +44,7 @@ items:
   depends_on: []
   status: not_started
   recommended_model: opus
-  notes: 'bug-labeled PR. Phase C: stop caching a per-query value on a shared Exists/ForAll
-    node (_ids_of_variables_to_add_to_sources_, a @cached_property over _root_query_ at logical_quantifiers.py:147);
-    resolve the owning query from context (reuse #92''s OutermostQueryClaim) and key any cache
-    by owning-query id on EvaluationContext. Watch-item (accepted 2026-08-01): evaluation_context.py
+  notes: 'bug-labeled PR. Phase C: since #495 the value is no longer cached on the shared Exists/ForAll node but per evaluation on EvaluationContext, keyed by the quantifier alone. Test one quantifier shared by two queries in one evaluation; only if it fails, key that cache by owning-query id. Then the shared-node audit. Watch-item (accepted 2026-08-01): evaluation_context.py
     already carries five parallel record classes; if Phase C adds per-owning-query caching,
     fold the records into a single ownership collaborator on EvaluationContext instead of
     growing a sixth parallel class.'
