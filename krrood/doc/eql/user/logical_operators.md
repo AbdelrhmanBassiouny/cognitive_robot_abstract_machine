@@ -46,8 +46,8 @@ Use the `or_()` operator to specify that at least one of the conditions must be 
 query = entity(r).where(or_(r.name == "R2D2", r.battery < 10))
 ```
 
-Each side counts on its own. A variable that only one side uses, and that the query does not select, means "there is
-one": a side whose variable has no value does not hold, and the other side still decides.
+Each side counts on its own. A variable that the query does not ask for belongs to each side that uses it, on its own,
+and means "there is one": a side whose variable has no value does not hold, and the other side still decides.
 
 ```python
 number = variable(int, domain=[-1, 1, 2])
@@ -56,8 +56,8 @@ missing = variable(int, domain=[])
 entity(number).where(or_(missing == number, number > 0)).tolist()  # [1, 2]
 ```
 
-A variable that both sides use, or that is used outside the `or_()`, has one value for all its uses. A variable that the
-query selects needs a value in every row, so selecting `missing` here gives no rows.
+A variable that is also used outside the `or_()` has one value for all its uses. A variable that the query selects needs
+a value in every row, so selecting `missing` here gives no rows.
 
 ## The Negation (NOT)
 
