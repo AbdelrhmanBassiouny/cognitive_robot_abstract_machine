@@ -152,10 +152,18 @@ class ContinuousDistribution(UnivariateDistribution):
 
     def probability_of_simple_event(self, *, event: SimpleEvent) -> float:
         interval: Interval = event[self.variable]
-        points = interval_as_array(interval)
-        upper_bound_cdf = self.cumulative_distribution_function(events=points[:, (1,)])
-        lower_bound_cdf = self.cumulative_distribution_function(events=points[:, (0,)])
-        return (upper_bound_cdf - lower_bound_cdf).sum()
+        return self.probabilities_between(bounds=interval_as_array(interval)).sum()
+
+    def probabilities_between(self, *, bounds: npt.NDArray) -> npt.NDArray:
+        """
+        :param bounds: The lower and the upper bound of every interval, one interval per
+            row.
+        :return: The probability of every interval.
+        """
+        cumulative = self.cumulative_distribution_function(
+            events=bounds.reshape(-1, 1)
+        ).reshape(-1, 2)
+        return cumulative[:, 1] - cumulative[:, 0]
 
     def log_truncated(
         self, *, event: Event, singleton_allowed: bool = False

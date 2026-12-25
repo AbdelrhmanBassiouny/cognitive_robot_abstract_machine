@@ -152,3 +152,50 @@ def test_jax_cumulative_distribution_is_that_of_scipy(
     np.testing.assert_allclose(
         np.asarray(result), norm.cdf(values, loc=location, scale=scale)
     )
+
+
+# %% every backend, far from the mean
+
+
+def test_cumulative_distribution_is_precise_far_below_the_mean(array_backend):
+    """
+    Every backend tells small probabilities apart from zero.
+    """
+    values = np.array([-30.0, -9.0, -6.0])
+    result = NormalDistributionFunctions.from_arrays(
+        array_backend.asarray(values)
+    ).standard_cumulative_distribution(values=array_backend.asarray(values))
+    np.testing.assert_allclose(np.asarray(result), norm.cdf(values), rtol=1e-11)
+
+
+def test_probability_between_is_precise_on_both_sides_of_the_mean(array_backend):
+    """
+    Every backend gives an interval far above the mean the probability of its mirror
+    image below the mean.
+    """
+    lower, upper = np.array([-10.0, 9.0, -1.0]), np.array([-9.0, 10.0, 2.0])
+    mean, standard_deviation = array_backend.asarray(0.0), array_backend.asarray(1.0)
+    result = NormalDistributionFunctions.from_arrays(mean).probability_between(
+        lower=array_backend.asarray(lower),
+        upper=array_backend.asarray(upper),
+        location=mean,
+        scale=standard_deviation,
+    )
+    tail = norm.cdf(-9.0) - norm.cdf(-10.0)
+    np.testing.assert_allclose(
+        np.asarray(result), [tail, tail, norm.cdf(2.0) - norm.cdf(-1.0)], rtol=1e-11
+    )
+
+
+def test_probability_between_keeps_the_floating_point_type(array_backend):
+    """
+    Single precision bounds and parameters give a single precision probability.
+    """
+    lower, upper, location, scale = (
+        array_backend.asarray([value], dtype=array_backend.float32)
+        for value in (1.0, 2.0, 0.0, 1.0)
+    )
+    result = NormalDistributionFunctions.from_arrays(location).probability_between(
+        lower=lower, upper=upper, location=location, scale=scale
+    )
+    assert result.dtype == array_backend.float32
