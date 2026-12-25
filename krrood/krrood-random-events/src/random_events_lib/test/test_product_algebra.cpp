@@ -291,3 +291,25 @@ TEST(SimpleEvent, EqualSimpleEventsHashAlike) {
     second_map->insert({variable, closed(0, 1)});
     EXPECT_EQ(SimpleEvent(first_map).hash(), SimpleEvent(second_map).hash());
 }
+
+
+TEST(ProductAlgebra, PartsThatCoverEachOtherAreMadeDisjoint) {
+    const auto x = make_shared_continuous("x");
+    const auto y = make_shared_continuous("y");
+    const auto part = [&](const IntervalPtr_t &x_values, const IntervalPtr_t &y_values) {
+        auto variable_map = std::make_shared<VariableMap>();
+        variable_map->insert({x, x_values});
+        variable_map->insert({y, y_values});
+        return make_shared_simple_event(variable_map);
+    };
+    const auto parts = make_shared_simple_set_set();
+    parts->insert(part(closed(0, 1), closed(0, 1)));
+    parts->insert(part(closed(0, 1), closed(2, 3)));
+    parts->insert(part(closed(0, 1), closed(0, 3)));
+    parts->insert(part(closed(0, 2), closed(2, 3)));
+    parts->insert(part(closed(0, 1), closed(1, 2)));
+
+    const auto event = make_shared_event(parts);
+    EXPECT_FALSE(event->is_disjoint());
+    EXPECT_TRUE(event->make_disjoint()->is_disjoint());
+}

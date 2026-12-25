@@ -450,3 +450,18 @@ def test_a_union_keeps_the_closed_end_of_a_nested_simple_interval():
         *closed_open(0, 4), *closed_open(2, 4), *closed(2, 4)
     )
     assert nested | closed(0, 2) == closed(0, 4)
+
+
+# %% overlapping simple intervals
+
+
+def test_the_union_of_overlapping_intervals_keeps_every_value():
+    first = Interval.from_simple_sets(*closed(0, 1), *closed(0, 4))
+    second = Interval.from_simple_sets(*closed(1, 4), *closed(2, 3))
+    assert first | second == closed(0, 4)
+
+
+def test_a_union_keeps_a_value_where_another_part_ends():
+    first = Interval.from_simple_sets(*open(0, 2), *open_closed(1, 4))
+    second = Interval.from_simple_sets(*open_closed(1, 2), *singleton(2))
+    assert first | second == open_closed(0, 4)

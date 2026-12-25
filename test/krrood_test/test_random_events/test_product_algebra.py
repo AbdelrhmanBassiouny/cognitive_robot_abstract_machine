@@ -4,6 +4,7 @@ Tests of :mod:`krrood.random_events.product_algebra`.
 
 from __future__ import annotations
 
+import itertools
 import unittest
 
 import pytest
@@ -581,6 +582,58 @@ def test_a_marginal_keeps_simple_events_that_differ_only_in_their_borders(
         event.marginal(variables=[x])
         == SimpleEvent.from_data({x: closed(0, 1)}).as_composite_set()
     )
+
+
+# %% overlapping simple events that cover each other
+
+
+@pytest.fixture
+def event_with_covered_parts(symbol: Symbolic) -> Event:
+    """
+    :param symbol: The variable beside ``x``.
+    :return: An event in which two parts cover the third, and the fourth overlaps all of
+        them.
+    """
+    x = Continuous(name="x")
+    return Event.from_simple_sets(
+        SimpleEvent.from_data({x: closed(0, 1), symbol: ("a",)}),
+        SimpleEvent.from_data({x: closed(0, 1), symbol: ("b",)}),
+        SimpleEvent.from_data({x: closed(0, 1), symbol: ("a", "b")}),
+        SimpleEvent.from_data({x: closed(0, 2), symbol: ("b",)}),
+    )
+
+
+def test_parts_that_cover_each_other_are_made_disjoint(
+    event_with_covered_parts: Event, symbol: Symbolic
+):
+    x = Continuous(name="x")
+    disjoint = event_with_covered_parts.make_disjoint()
+    assert disjoint.is_disjoint()
+    assert disjoint == Event.from_simple_sets(
+        SimpleEvent.from_data({x: closed(0, 1), symbol: ("a", "b")}),
+        SimpleEvent.from_data({x: open_closed(1, 2), symbol: ("b",)}),
+    )
+
+
+def test_size_counts_parts_that_cover_each_other_once(event_with_covered_parts: Event):
+    assert event_with_covered_parts.size == 3
+
+
+def test_every_event_of_four_simple_events_is_made_disjoint(symbol: Symbolic):
+    x = Continuous(name="x")
+    assignments = [
+        (interval, elements)
+        for interval in (closed(0, 1), closed(1, 2), closed(0, 2))
+        for elements in (("a",), ("b",), ("a", "b"))
+    ]
+    for chosen in itertools.combinations(assignments, 4):
+        event = Event.from_simple_sets(
+            *(
+                SimpleEvent.from_data({x: interval, symbol: elements})
+                for interval, elements in chosen
+            )
+        )
+        assert event.make_disjoint().is_disjoint(), event
 
 
 if __name__ == "__main__":
