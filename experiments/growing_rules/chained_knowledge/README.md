@@ -1,6 +1,6 @@
 # The deciding test: does the form of knowledge matter when entries build on each other?
 
-**This is a plan. No run has counted yet.** The programs are built, and step 1 of the gate [has been done](#what-is-built-and-what-step-1-of-the-gate-showed). No language model was asked and nothing was paid. The conditions for winning and losing are in [plan.yaml](plan.yaml). This page says what the entries are, who decides what is true, what has to be shown before
+**This is a plan. No run has counted yet.** The programs are built and step 1 of the gate [is passed](#what-is-built-and-what-step-1-of-the-gate-showed). **[Step 2 ended "not decided"](#what-step-2-showed-not-decided): the notes used up their money before their first try was finished, so nothing further may begin.** 14.55 of the 35 dollars of the gate are spent. The conditions for winning and losing are in [plan.yaml](plan.yaml). This page says what the entries are, who decides what is true, what has to be shown before
 anything counts, and what it costs. Total: at most 140 of the 145 dollars that were approved.
 
 The [two tests before](../trust_report.md) ended in a tie. Each fault lay within one or two entries of the same kind, so sorting made the task small. **We look further because of a tie.** We expect that depth separates notes from the two formal
@@ -154,10 +154,32 @@ One folder for each run, as the check of the experiment wants it: all prompts an
 - **One language model, one world, three lots, each done once.** A stronger model may read longer chains, and whether the same answers come again is not measured.
 - **Asking for "not certain" suits programs,** which can work out all values within the noise. The share of right decisions without these 16 failures is reported beside it.
 
+## What step 2 showed: not decided
+
+On 25 December 2026 each solution tried its settings with the 500 practice entries of lot 101, which hold 32 planted faults. **This is not a comparison that counts:** it is one practice lot at the size that does not test depth.
+
+| solution | tries | best settings | faults found | false alarms | dollars for the best try | dollars in all |
+|---|---|---|---|---|---|---|
+| model that reads everything | 3 | all at once, read once | 31 of 32 | 0 | 0.47 | 4.23: 1.73 lost, 0.55 spoiled, 1.95 used |
+| notes | 1, not finished | none | 30 of 32, and nothing else, on 19 of 21 pages | 0 | more than 3.45 | 3.45 |
+| Python | 4 | 80 entries at once, short guide | 32 of 32 | 0 | 0.68 | 3.43 |
+| rules | 4, the last not finished | 20 entries at once, guide with examples | 32 of 32 | 0 | 0.92 | 3.45 |
+
+- **Why it is not decided.** The first try of the notes had cost 3.45 dollars, and the next call could have cost more than what was left. Without settings for the notes there is no yardstick for step 4. This was no fault of the program: each page needs two or three calls, and a page cost about 16 cents where the plan had guessed 2 to 8.
+- **Step 4 could not have begun either.** At this price the 101 pages of 2500 entries cost about 16 dollars and the sorting about 2, together 18, and the limit is 9. This is worked out by hand from the ledger, since `cost_forecast.py` needs the best settings of all four. One lot that counts would cost at least 40 dollars, 29 of them for the notes at both sizes; three lots at least 121,
+  and the limit is 100.
+- **Everybody is near the top.** The two faults that the notes missed stand on station 45, whose reader was not finished. Reading everything once missed one contradiction of depth 4 and nothing else. So 500 entries cannot tell the solutions apart, as the plan expected. **Nobody knows yet whether 2500 can.**
+- **Our picture of the model that reads everything was wrong.** We expected it to lose what lies deep. With room to think (46061 tokens for one answer) it found 23 of 24 faults that need two, three or four entries, for less money than any other solution. In two halves it found only 12 of 32, because the entries of a fault lie apart. A second reading found nothing new.
+- **Nothing was written wrongly.** All 3900 entries that were written as Python or rules mean exactly what their sentences say; a program compared them.
+- **The rule trees stay short.** The longest at any station of the five lots has 33 rules, with 2500 entries; the engine fails at about 160.
+- **Two flaws of this step.** The last try of the rules, 80 entries at once, was cut off by the limit after 400 entries; Python was cheapest with 80, so rules may have been cheaper as well. And the 0.47 dollars of the first try are a little too low, because the service still remembered the question from the spoiled calls.
+
+`saved_answers.py` works out from the saved answers what the notes had found, whether the written entries are right and how long the trees are; it costs nothing.
+
 ## What is built, and what step 1 of the gate showed
 
 Built and tested: the drawing of stations, entries, faults and failures, the simulation's measurements with noise, two truth programs, both written forms, the checker, the deciding in Python and in the rule engine, the notes with their look-ups, the judging of
-alarms, `count.py`, and the program for step 1 of the gate (`gate_programs.py`, results in the folder [gate](gate)). Also built: [the prompts](prompts), the program that calls the language model (`run_chained.py`), and its money limits. **They were tested only with made-up answers;** no language model was asked, so how one really answers is not known.
+alarms, `count.py`, and the program for step 1 of the gate (`gate_programs.py`, results in the folder [gate](gate)). Also built: [the prompts](prompts), the program that calls the language model (`run_chained.py`), and its money limits. Before step 2 they were tested only with made-up answers.
 
 **Step 1 is passed, on the two practice lots and also on the three lots that will count.** No language model was called, so this says nothing yet about any solution.
 

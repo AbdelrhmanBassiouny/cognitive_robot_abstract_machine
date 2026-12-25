@@ -139,6 +139,17 @@ changes:
       Before each question the command line program puts a short note on how to sign commits, and the date. This stays as it is, here and in all earlier experiments.
     reason: >-
       It is the same for every solution and has nothing to do with the task. It was seen only now, with the made-up service.
+  - about: step 2 of the gate, which ended not decided
+    what: >-
+      On 25 December 2026 the first try of the notes used up their 3.75 dollars before the last two of 21 pages were read. So the notes have no best settings, and by the plan nothing further may begin. The model that reads everything, Python and rules have theirs. Step 3, the forecast, step 4 and step 5 were not begun. 14.55 of 35 dollars are spent, 2.28 of
+      them for spoiled calls.
+    reason: >-
+      Reading one page with its look-ups cost about 16 cents, and the plan had guessed 2 to 8. Worked out by hand, step 4 would cost about 18 dollars and may cost 9, and three counted lots at least 121 and may cost 100. The numbers stand in README.md under "What step 2 showed". No money limit was changed and no step was repeated.
+  - about: a program that looks at the saved answers again
+    what: >-
+      saved_answers.py was written after step 2 had ended. It judges the finished pages of the notes, compares every written entry with what was drawn and counts the rules of the longest tree. It asks no language model and changes no result.
+    reason: >-
+      The step itself writes down nothing about a try that was not finished.
 left_out: []
 results: []
 evidence: []
