@@ -44,7 +44,7 @@ items:
     a recording nothing has been done to anything until the recording is replayed. Segmind
     already has the extension point - `EpisodePlayer` -> `DataPlayer` -> `FilePlayer` - so
     a player reading a rosbag's transform tree and joint states is the same kind of member
-    over a different file, and `EpisodeSegmenterExecutor` produces support/pick-up/placing/
+    over a different file, and `EpisodeSegmentation` produces support/pick-up/placing/
     insertion events over it unchanged. Touches only segmind, so it started immediately, off
     `main`.
 - id: expectations-from-events
