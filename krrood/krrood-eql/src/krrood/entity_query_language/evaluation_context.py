@@ -125,6 +125,13 @@ class ActiveConditionsRoot:
     fallback to the evaluation's own starting expression.
     """
 
+    @property
+    def is_set(self) -> bool:
+        """
+        :return: Whether this pass has an active root already.
+        """
+        return self._root_id is not None
+
     def set_active_root_if_not_set(
         self, *, root: SymbolicExpression, has_condition: bool
     ) -> None:

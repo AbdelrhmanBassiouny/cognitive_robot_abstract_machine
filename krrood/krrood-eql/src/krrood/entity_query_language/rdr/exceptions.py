@@ -8,8 +8,8 @@ from dataclasses import dataclass
 
 from typing_extensions import Any
 
+from krrood.entity_query_language.core.base_expressions import SymbolicExpression
 from krrood.exceptions import DataclassException
-
 
 # %% branch-semantics dispatch
 
@@ -45,6 +45,85 @@ class AmbiguousBranchSemanticsError(DataclassException):
 
 
 # %% underspecified inference targets
+
+
+@dataclass(kw_only=True)
+class ExpertAbort(DataclassException):
+    """
+    Raised by
+    :meth:`~krrood.entity_query_language.rdr.interface.ExpertInterface.interact` when
+    the expert cancels the session.
+    """
+
+    missing: list[str]
+    """
+    The names of the still-missing required answers, so the calling
+    :class:`~krrood.entity_query_language.rdr.expert.Expert` can raise its own specific
+    exception.
+    """
+
+    def error_message(self) -> str:
+        return f"Expert cancelled without supplying: {', '.join(self.missing) or '(nothing)'}"
+
+    def suggest_correction(self) -> str:
+        return ""
+
+
+@dataclass(kw_only=True)
+class ConclusionSelectorAsConditionError(DataclassException):
+    """Raised when a
+    :class:`~krrood.entity_query_language.rules.conclusion_selector.ConclusionSelector` is
+    used as a rule condition."""
+
+    condition: SymbolicExpression
+    """
+    The offending node that was passed as a condition.
+    """
+
+    def error_message(self) -> str:
+        return f"A ConclusionSelector cannot be used as a rule condition: {self.condition!r}"
+
+    def suggest_correction(self) -> str:
+        return ""
+
+
+@dataclass(kw_only=True)
+class NoInferenceTarget(DataclassException):
+    """
+    Raised when an underspecified ``Match`` has no ``...`` attribute to infer.
+    """
+
+    case_type: type
+    """
+    The type whose instances were queried.
+    """
+
+    def error_message(self) -> str:
+        return f"{self.case_type.__name__} has no underspecified (`...`) attribute to infer."
+
+    def suggest_correction(self) -> str:
+        return "Mark the attribute to infer with `...`, e.g. an(Animal)(species=...)."
+
+
+@dataclass(kw_only=True)
+class MultipleInferenceTargets(DataclassException):
+    """
+    Raised when a single-class RDR is handed more than one ``...`` attribute.
+    """
+
+    attribute_names: list[str]
+    """
+    The names of the attributes that were all marked with ``...``.
+    """
+
+    def error_message(self) -> str:
+        return (
+            "Single-class RDR infers one attribute, but several were underspecified: "
+            f"{self.attribute_names}."
+        )
+
+    def suggest_correction(self) -> str:
+        return "Use a separate RDR per attribute (or a future MultiClassRDR)."
 
 
 @dataclass(kw_only=True)

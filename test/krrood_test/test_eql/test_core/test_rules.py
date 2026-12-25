@@ -35,6 +35,12 @@ from krrood.entity_query_language.core.base_expressions import (
     Selectable,
     SymbolicExpression,
 )
+from krrood.entity_query_language.evaluation import create_default_evaluation_context
+from krrood.entity_query_language.evaluation_context import (
+    _evaluation_context_var,
+    get_evaluation_context,
+    set_evaluation_context,
+)
 from krrood.entity_query_language.exceptions import (
     LiteralConditionError,
 )
@@ -1989,3 +1995,57 @@ def test_boolean_attribute_as_the_condition_of_two_rules_keeps_their_conclusions
         (clear_block, "clear"),
         (clear_top_block, "clear top"),
     ]
+
+
+def test_conclusions_fire_with_a_pre_installed_evaluation_context(
+    handles_and_containers_world,
+):
+    """
+    A conclusion fires when an ``EvaluationContext`` is already active before the
+    evaluation starts, as RDR's ``classify_case`` installs one.
+    """
+    world = handles_and_containers_world
+    container = variable(Container, domain=world.bodies)
+    handle = variable(Handle, domain=world.bodies)
+    fixed_connection = variable(FixedConnection, domain=world.connections)
+    drawers = variable(Drawer, domain=[])
+    condition = and_(
+        container == fixed_connection.parent,
+        handle == fixed_connection.child,
+    )
+
+    with condition:
+        Add(left=drawers, right=inference(Drawer)(handle=handle, container=container))
+
+    pre_installed_context = create_default_evaluation_context()
+    token = set_evaluation_context(pre_installed_context)
+    try:
+        assert get_evaluation_context() is pre_installed_context
+        results = list(condition._evaluate_(sources=OperationResult(bindings={})))
+    finally:
+        _evaluation_context_var.reset(token)
+
+    fired = [result for result in results if drawers._id_ in result.bindings]
+    assert len(fired) >= 1
+    assert all(isinstance(result.bindings[drawers._id_], Drawer) for result in fired)
+
+
+def test_conclusions_respect_a_bare_attribute_conditions_root_truthiness():
+    """
+    A conclusion gated on a bare-attribute conditions root fires only for the cases
+    where that attribute is true.
+    """
+    milk_true = Body(name="milk_true")
+    milk_false = Body(name="milk_false")
+    body = variable(Body, domain=[milk_true, milk_false])
+    condition = body.name == "milk_true"
+
+    conclusion = variable(Body, domain=[])
+    with condition:
+        Add(left=conclusion, right=inference(Body)(name="conclusion_fired"))
+
+    results = list(condition._evaluate_(sources=OperationResult(bindings={})))
+
+    fired = [result for result in results if conclusion._id_ in result.bindings]
+    assert len(fired) == 1
+    assert fired[0].bindings[conclusion._id_] == Body(name="conclusion_fired")
