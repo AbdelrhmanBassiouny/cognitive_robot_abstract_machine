@@ -7,6 +7,8 @@ Plain Python and the condition language of the EQL rules are read by the same co
 from __future__ import annotations
 
 import ast
+from collections.abc import Iterator
+from copy import deepcopy
 from dataclasses import dataclass, field, replace
 from enum import Enum
 
@@ -48,9 +50,9 @@ class ConditionReader:
     What the failure is called in the text.
     """
 
-    known_names: dict[str, ast.expr] = field(default_factory=dict)
+    called: CalledFunctions | None = None
     """
-    What was stored under a name before, for Python functions.
+    The functions a condition may call, for Python.
     """
 
     missing_differs: bool = True
@@ -68,8 +70,6 @@ class ConditionReader:
         match node:
             case ast.Constant(value=bool() as value):
                 return AllOf() if value else AnyOf()
-            case ast.Name(id=name) if name in self.known_names:
-                return self.read(node=self.known_names[name])
             case ast.BoolOp(op=ast.And(), values=parts):
                 return AllOf(parts=tuple(self.read(node=part) for part in parts))
             case ast.BoolOp(op=ast.Or(), values=parts):
@@ -82,6 +82,24 @@ class ConditionReader:
                 return AnyOf(parts=tuple(self.read(node=part) for part in parts))
             case ast.Call(func=ast.Name(id=Connective.NOT.value), args=[part]):
                 return self.read(node=part).negated
+            case ast.IfExp(test=test, body=body, orelse=orelse):
+                condition = self.read(node=test)
+                return AnyOf(
+                    parts=(
+                        AllOf(parts=(condition, self.read(node=body))),
+                        AllOf(parts=(condition.negated, self.read(node=orelse))),
+                    )
+                )
+            case ast.Call(func=ast.Name(id=name)) if self.called and (
+                name in self.called.functions
+            ):
+                return AnyOf(
+                    parts=tuple(
+                        AllOf(parts=(*path.conditions, self.read(node=path.returned)))
+                        for path in self.called.follow_call(call=node)
+                        if path.returned is not None
+                    )
+                )
             case ast.Compare(left=left, ops=operators, comparators=rights):
                 lefts = [left, *rights[:-1]]
                 return AllOf(
@@ -102,7 +120,6 @@ class ConditionReader:
         :return: When the comparison is true.
         """
         mirrored = {ast.Lt: ast.Gt, ast.Gt: ast.Lt, ast.LtE: ast.GtE, ast.GtE: ast.LtE}
-        left, right = self.resolve(node=left), self.resolve(node=right)
         name = self.find_attribute(node=left)
         if name is None:
             name, right = self.find_attribute(node=right), left
@@ -169,15 +186,6 @@ class ConditionReader:
                 interval = singleton(number)
         return AllowedNumbers(interval=interval, may_be_missing=False)
 
-    def resolve(self, *, node: ast.expr) -> ast.expr:
-        """
-        :param node: An expression.
-        :return: What was stored under it, or the expression itself.
-        """
-        while isinstance(node, ast.Name) and node.id in self.known_names:
-            node = self.known_names[node.id]
-        return node
-
     def find_attribute(self, *, node: ast.expr) -> str | None:
         """
         :param node: One side of a comparison.
@@ -208,7 +216,29 @@ class ConditionReader:
         raise NotReadableError(text=ast.unparse(node))
 
 
-# %% a small Python function
+# %% Python functions
+
+
+@dataclass(kw_only=True)
+class NameReplacer(ast.NodeTransformer):
+    """
+    Puts what is stored under a name in the place of the name.
+    """
+
+    values: dict[str, ast.expr]
+    """
+    What is stored under each name.
+    """
+
+    def visit_Name(self, node: ast.Name) -> ast.expr:
+        return self.values.get(node.id, node)
+
+    def replace(self, *, node: ast.expr) -> ast.expr:
+        """
+        :param node: An expression.
+        :return: The same without the names; the expression itself stays as it is.
+        """
+        return self.visit(deepcopy(node))
 
 
 @dataclass(kw_only=True, frozen=True)
@@ -222,120 +252,151 @@ class FunctionPath:
     What is true of a failure that goes this way.
     """
 
-    known_names: dict[str, ast.expr] = field(default_factory=dict)
+    values: dict[str, ast.expr] = field(default_factory=dict)
     """
     What is stored under each name on the way.
     """
 
-    def follow(self, *, condition: Condition) -> Self:
+    returned: ast.expr | None = None
+    """
+    What is returned at the end, ``None`` for nothing.
+    """
+
+    def replace_names(self, *, node: ast.expr) -> ast.expr:
         """
-        :param condition: What else has to be true.
-        :return: The way on from here.
+        :param node: An expression.
+        :return: The same without the names that are known here.
         """
-        return replace(self, conditions=(*self.conditions, condition))
+        return NameReplacer(values=self.values).replace(node=node)
 
 
 @dataclass(kw_only=True)
-class FunctionReader:
+class CalledFunctions:
     """
-    Reads when a Python function without loops returns which plan.
+    Follows functions without loops and everything they call.
     """
 
-    function: ast.FunctionDef
+    failure_name: str
     """
-    The function; its only parameter is the failure.
+    What the failure is called in what is returned.
+    """
+
+    functions: dict[str, ast.FunctionDef]
+    """
+    The functions by name.
+    """
+
+    constants: dict[str, ast.expr] = field(default_factory=dict)
+    """
+    What is stored under names outside the functions.
     """
 
     @property
-    def failure_name(self) -> str:
+    def reader(self) -> ConditionReader:
         """
-        What the function calls the failure.
+        What reads the conditions on the way.
         """
-        return self.function.args.args[0].arg
+        return ConditionReader(failure_name=self.failure_name, called=self)
 
-    def read(self) -> dict[Plan, Condition]:
+    def read_plans(self, *, name: str) -> dict[Plan, Condition]:
         """
-        :return: For every plan it can return, when it does.
+        :param name: The name of a function whose only parameter is the failure.
+        :return: For every plan it can return, alone or before a reason, when it does.
         :raises NotReadableError: When that cannot be told.
         """
+        failure = ast.Name(id=self.failure_name)
+        call = ast.Call(func=ast.Name(id=name), args=[failure], keywords=[])
         found: dict[Plan, list[Condition]] = {}
-        self.walk(statements=self.function.body, path=FunctionPath(), found=found)
+        for path in self.follow_call(call=call):
+            self.end(path=path, found=found)
         return {plan: AnyOf(parts=tuple(ways)) for plan, ways in found.items()}
 
+    def follow_call(self, *, call: ast.Call) -> Iterator[FunctionPath]:
+        """
+        :param call: A call of one of the functions.
+        :return: Every way through it.
+        :raises NotReadableError: When it cannot be followed.
+        """
+        function = self.functions[call.func.id]
+        parameters = [parameter.arg for parameter in function.args.args]
+        defaults = function.args.defaults
+        values = (
+            dict(zip(parameters[len(parameters) - len(defaults) :], defaults))
+            | dict(zip(parameters, call.args))
+            | {keyword.arg: keyword.value for keyword in call.keywords}
+        )
+        if set(values) != set(parameters):
+            raise NotReadableError(text=ast.unparse(call))
+        yield from self.walk(
+            statements=function.body,
+            path=FunctionPath(values=self.constants | values),
+        )
+
     def walk(
-        self,
-        *,
-        statements: list[ast.stmt],
-        path: FunctionPath,
-        found: dict[Plan, list[Condition]],
-    ) -> None:
+        self, *, statements: list[ast.stmt], path: FunctionPath
+    ) -> Iterator[FunctionPath]:
         """
         :param statements: What is still to be done.
         :param path: How the function came here.
-        :param found: Gets every way to a plan.
+        :return: Every way from here to an end.
         """
         if not statements:
+            yield path
             return
         first, *others = statements
-        reader = ConditionReader(
-            failure_name=self.failure_name, known_names=path.known_names
-        )
         match first:
             case ast.Expr(value=ast.Constant()) | ast.Pass():
-                self.walk(statements=others, path=path, found=found)
+                yield from self.walk(statements=others, path=path)
             case ast.Assign(targets=[ast.Name(id=name)], value=value):
-                known_names = path.known_names | {name: reader.resolve(node=value)}
-                self.walk(
-                    statements=others,
-                    path=replace(path, known_names=known_names),
-                    found=found,
+                values = path.values | {name: path.replace_names(node=value)}
+                yield from self.walk(
+                    statements=others, path=replace(path, values=values)
                 )
             case ast.If(test=test, body=body, orelse=orelse):
-                condition = reader.read(node=test)
+                condition = self.reader.read(node=path.replace_names(node=test))
                 for part, chosen in (
                     (condition, body),
                     (condition.negated, orelse),
                 ):
-                    self.walk(
+                    yield from self.walk(
                         statements=[*chosen, *others],
-                        path=path.follow(condition=part),
-                        found=found,
+                        path=replace(path, conditions=(*path.conditions, part)),
                     )
             case ast.Return(value=value):
-                self.end(value=value, path=path, reader=reader, found=found)
+                returned = path.replace_names(node=value) if value else None
+                yield replace(path, returned=returned)
             case _:
                 raise NotReadableError(text=ast.unparse(first))
 
-    def end(
-        self,
-        *,
-        value: ast.expr | None,
-        path: FunctionPath,
-        reader: ConditionReader,
-        found: dict[Plan, list[Condition]],
-    ) -> None:
+    def end(self, *, path: FunctionPath, found: dict[Plan, list[Condition]]) -> None:
         """
-        :param value: What is returned.
-        :param path: How the function came here.
-        :param reader: Reads conditions at this place.
+        :param path: A way to the end of a function.
         :param found: Gets the way when a plan is returned.
         """
-        match reader.resolve(node=value) if value else None:
+        match path.returned:
             case None | ast.Constant(value=None):
                 return
             case ast.Constant(value=str(name)) if name in Plan.__members__:
                 found.setdefault(Plan[name], []).append(AllOf(parts=path.conditions))
+            case ast.Tuple(elts=[plan, _]):
+                self.end(path=replace(path, returned=plan), found=found)
             case ast.IfExp(test=test, body=body, orelse=orelse):
-                condition = reader.read(node=test)
+                condition = self.reader.read(node=test)
                 for part, chosen in (
                     (condition, body),
                     (condition.negated, orelse),
                 ):
                     self.end(
-                        value=chosen,
-                        path=path.follow(condition=part),
-                        reader=reader,
+                        path=replace(
+                            path,
+                            conditions=(*path.conditions, part),
+                            returned=chosen,
+                        ),
                         found=found,
                     )
+            case ast.Call(func=ast.Name(id=name)) as call if name in self.functions:
+                for way in self.follow_call(call=call):
+                    conditions = (*path.conditions, *way.conditions)
+                    self.end(path=replace(way, conditions=conditions), found=found)
             case other:
                 raise NotReadableError(text=ast.unparse(other))

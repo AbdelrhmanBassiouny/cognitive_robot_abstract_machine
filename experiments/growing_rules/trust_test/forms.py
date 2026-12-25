@@ -23,7 +23,7 @@ from krrood.entity_query_language.rdr.rule_tree import (
 )
 from krrood.entity_query_language.rdr.single_class import EQLSingleClassRDR
 from possible_failures import AllOf, AnyOf, Condition, read_vocabulary
-from reading import ConditionReader, FunctionReader
+from reading import CalledFunctions, ConditionReader
 
 # %% what every form can do
 
@@ -111,6 +111,27 @@ class ExecutableKnowledge(Knowledge, ABC):
         """
 
     @abstractmethod
+    def read_saved(self) -> dict[Plan, Condition]:
+        """
+        :return: For every plan the saved knowledge can lead to, when it does; a failure
+            for which it names none gets a person called.
+        :raises NotReadableError: When a program cannot tell.
+        """
+
+    def read_everything(self, *, struck: frozenset[str]) -> dict[Plan, Condition]:
+        """
+        :param struck: The names of the entries that are left out.
+        :return: For every plan :meth:`decide` can lead to, when it does.
+        :raises NotReadableError: When a program cannot tell.
+        """
+        parts = [
+            self.read_entry(name=entry.name)
+            for entry in self.lot.entries
+            if entry.name not in struck
+        ]
+        return read_in_order(parts=[*parts, self.read_saved()])
+
+    @abstractmethod
     def ask_saved(self, *, failure: Failure) -> Advised:
         """
         :param failure: A failure.
@@ -141,6 +162,20 @@ class ExecutableKnowledge(Knowledge, ABC):
             if plan is not None:
                 return Advised(plan=plan, source=entry.name)
         return self.ask_saved(failure=failure)
+
+
+def read_in_order(*, parts: list[dict[Plan, Condition]]) -> dict[Plan, Condition]:
+    """
+    :param parts: For each part of some knowledge when it leads to which plan.
+    :return: The same for all parts together, where the first that leads to a plan counts.
+    """
+    found: dict[Plan, list[Condition]] = {}
+    earlier: tuple[Condition, ...] = ()
+    for plans in parts:
+        for plan, condition in plans.items():
+            found.setdefault(plan, []).append(AllOf(parts=(condition, *earlier)))
+        earlier += tuple(condition.negated for condition in plans.values())
+    return {plan: AnyOf(parts=tuple(ways)) for plan, ways in found.items()}
 
 
 # %% plain Python
@@ -201,6 +236,26 @@ class PythonSource:
         exec(compile(self.tree, "knowledge", "exec"), names)
         return names
 
+    def read_plans(self, *, name: str) -> dict[Plan, Condition]:
+        """
+        :param name: The name of one of its functions.
+        :return: For every plan it can return, when it does.
+        :raises NotReadableError: When a program cannot tell.
+        :raises UnusableKnowledgeError: When it is missing.
+        """
+        if name not in self.functions:
+            raise UnusableKnowledgeError(fault=f"there is no function {name}")
+        constants = {
+            target.id: node.value
+            for node in self.tree.body
+            if isinstance(node, ast.Assign)
+            for target in node.targets
+            if isinstance(target, ast.Name)
+        }
+        return CalledFunctions(
+            failure_name="failure", functions=self.functions, constants=constants
+        ).read_plans(name=name)
+
     def call(self, *, name: str, failure: Failure) -> Any:
         """
         :param name: The name of one of its functions.
@@ -256,9 +311,10 @@ class PythonKnowledge(ExecutableKnowledge):
         return Plan[found]
 
     def read_entry(self, *, name: str) -> dict[Plan, Condition]:
-        if name not in self.entry_source.functions:
-            raise UnusableKnowledgeError(fault=f"there is no function {name}")
-        return FunctionReader(function=self.entry_source.functions[name]).read()
+        return self.entry_source.read_plans(name=name)
+
+    def read_saved(self) -> dict[Plan, Condition]:
+        return self.saved_source.read_plans(name="decide")
 
     def ask_saved(self, *, failure: Failure) -> Advised:
         match self.saved_source.call(name="decide", failure=failure):
@@ -434,6 +490,8 @@ class RuleTree:
         :param failure: A failure.
         :return: What the rules say, ``None`` when none applies.
         """
+        if not self.rules:
+            return None
         trace = self.engine.trace_classification(case=failure)
         if trace.conclusion is ...:
             return None
@@ -479,6 +537,9 @@ class RuleKnowledge(ExecutableKnowledge):
         if name not in self.entry_trees:
             raise UnusableKnowledgeError(fault=f"there is no rule {name}")
         return self.entry_trees[name].rules[0].read()
+
+    def read_saved(self) -> dict[Plan, Condition]:
+        return read_in_order(parts=[rule.read() for rule in self.saved_rules])
 
     def ask_saved(self, *, failure: Failure) -> Advised:
         return self.saved_tree.ask(failure=failure) or Advised(

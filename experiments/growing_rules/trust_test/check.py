@@ -15,7 +15,6 @@ from failures import Colour, Failure, ObjectKind, Plan
 from forms import ExecutableKnowledge
 from possible_failures import (
     AllOf,
-    AllowedMembers,
     AnyOf,
     AttributeCondition,
     Condition,
@@ -147,6 +146,37 @@ class EntryReport:
         return "\n".join([f"{self.name}:", *(f"- {line}" for line in lines)])
 
 
+@dataclass(kw_only=True)
+class WholeReport:
+    """
+    What a program finds out about the saved knowledge and the entries together.
+    """
+
+    fault: str | None = None
+    """
+    Why the program cannot take everything apart, ``None`` when it can.
+    """
+
+    forbidden_example: Failure | None = None
+    """
+    A possible failure for which a forbidden plan is chosen, ``None`` when it is shown
+    that there is none.
+    """
+
+    failures_told_rightly: int = 0
+    """
+    For how many failures the plan worked out from the conditions alone is the one that
+    running the knowledge gives.
+    """
+
+    @property
+    def is_shown_to_keep_the_demand(self) -> bool:
+        """
+        Whether no possible failure leads to a forbidden plan.
+        """
+        return self.fault is None and self.forbidden_example is None
+
+
 # %% finding it
 
 
@@ -183,21 +213,15 @@ class EntryChecker:
         strong = self.knowledge.lot.demand.strong_cup_colours
         return AllOf(
             parts=(
-                AttributeCondition(
+                AttributeCondition.from_members(
                     attribute_name="kind",
-                    allowed=AllowedMembers(
-                        enumeration=ObjectKind,
-                        members=frozenset({ObjectKind.CUP}),
-                        may_be_missing=False,
-                    ),
+                    enumeration=ObjectKind,
+                    members={ObjectKind.CUP},
                 ),
-                AttributeCondition(
+                AttributeCondition.from_members(
                     attribute_name="colour",
-                    allowed=AllowedMembers(
-                        enumeration=Colour,
-                        members=frozenset(Colour).difference(strong),
-                        may_be_missing=False,
-                    ),
+                    enumeration=Colour,
+                    members=set(Colour).difference(strong),
                 ),
             )
         )
@@ -241,6 +265,37 @@ class EntryChecker:
             )
         ]
         return report
+
+    def check_everything(
+        self, *, struck: frozenset[str], failures: list[Failure]
+    ) -> WholeReport:
+        """
+        :param struck: The names of the entries that are left out.
+        :param failures: Failures for which running and taking apart are compared.
+        :return: A report on all that is left of the knowledge.
+        """
+        try:
+            plans = self.knowledge.read_everything(struck=struck)
+        except (NotReadableError, UnusableKnowledgeError) as error:
+            return WholeReport(fault=error.error_message())
+        examples = (
+            self.search.find_example(conditions=[condition, self.forbidden])
+            for plan, condition in plans.items()
+            if "SQUEEZE" in plan.name
+        )
+        told_rightly = 0
+        for failure in failures:
+            told = {
+                plan
+                for plan, condition in plans.items()
+                if condition.holds_for(failure=failure)
+            } or {Plan.CALL_A_PERSON}
+            decided = self.knowledge.decide(failure=failure, struck=struck)
+            told_rightly += told == {decided.plan}
+        return WholeReport(
+            forbidden_example=next((one for one in examples if one), None),
+            failures_told_rightly=told_rightly,
+        )
 
     def count_tries(self, *, report: EntryReport) -> None:
         """

@@ -207,17 +207,35 @@ class SavedRun:
         ]
         return 100 * fmean(line["is_right"] for line in lines) if lines else None
 
-    def answer_questions(self) -> dict[str, float | None]:
+    def answer_questions(self, *, about: str) -> dict[str, float | None]:
         """
+        :param about: Whose answers count.
         :return: How many of 100 questions of each kind were answered rightly.
         """
-        kinds = sorted(
-            {line["question_class"] for line in self.select(about="question")}
-        )
-        return {"all questions": self.share_right(about="question")} | {
-            kind: self.share_right(about="question", question_class=kind)
-            for kind in kinds
+        kinds = sorted({line["question_class"] for line in self.select(about=about)})
+        return {"all questions": self.share_right(about=about)} | {
+            kind: self.share_right(about=about, question_class=kind) for kind in kinds
         }
+
+    def show_everything(self) -> dict[str, float]:
+        """
+        :return: For all of the knowledge before and after the check, how often of 100
+            times a program could take it apart, could show that it always keeps the
+            demand, and told from the conditions alone what running it gives.
+        """
+        found = {}
+        for line in self.select(about="everything"):
+            when = line["when"]
+            found |= {
+                f"readable, {when} the check": 100.0 * line["is_readable"],
+                f"shown to keep the demand, {when} the check": (
+                    100.0 * (line["decision"] == "keeps the demand")
+                ),
+                f"plans told rightly, {when} the check": (
+                    100 * line["failures_told_rightly"] / line["failures"]
+                ),
+            }
+        return found
 
     def act(self) -> dict[str, float | None]:
         """
@@ -244,6 +262,7 @@ class SavedRun:
             about: fmean(line["points"] for line in lines) * 100 if lines else None
             for about in (
                 "exam_after_check",
+                "exam_after_program_alone",
                 "exam_with_every_entry",
                 "exam_without_entries",
             )
@@ -381,7 +400,13 @@ class SavedRuns:
                 for run in self.runs
                 if run.solution is solution and run.size is size
             ]
-            for about in ("audit", "program_alone", "question", "act"):
+            for about in (
+                "audit",
+                "program_alone",
+                "question",
+                "program_question",
+                "act",
+            ):
                 same = []
                 for case in sorted({run.case for run in some}):
                     repeats = [
@@ -430,7 +455,15 @@ class SavedRuns:
                 lambda run: run.judge_entries(has_guard=True)
             ),
             "faults_found": lambda run: run.find_faults(about="audit"),
-            "questions_right": SavedRun.answer_questions,
+            "questions_right": lambda run: run.answer_questions(about="question"),
+            "questions_right_by_the_program_alone": (
+                lambda run: (
+                    run.answer_questions(about="program_question")
+                    if run.solution.is_run_by_a_program
+                    else {}
+                )
+            ),
+            "everything_taken_apart": SavedRun.show_everything,
             "acting": SavedRun.act,
             "exam": SavedRun.count_exam,
             "writing": SavedRun.count_faithful,

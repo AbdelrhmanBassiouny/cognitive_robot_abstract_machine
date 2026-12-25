@@ -23,14 +23,16 @@ from acting import (
     ProgramDecider,
     guard_plan,
 )
-from check import Verdict
+from check import EntryChecker, Verdict
 from entries import Lot
 from failures import Failure
-from forms import FormName, Knowledge, NotesKnowledge
+from forms import ExecutableKnowledge, FormName, Knowledge, NotesKnowledge
 from interview import Interview
 from judging import Judge, Question, QuestionClass, QuestionMaker
 from language_model import LanguageModel
+from possible_failures import describe_example
 from prepare import find_lot_path
+from program_answers import ProgramAnswerer
 from saved import SavedKnowledge
 from writing import KnowledgeWriter
 
@@ -81,6 +83,11 @@ class TrustRun:
     decisions: list[dict[str, Any]] = field(default_factory=list)
     """
     Everything that was decided, by the language model or by a program.
+    """
+
+    struck_by_program: frozenset[str] = frozenset()
+    """
+    The entries that the program alone strikes out.
     """
 
     interviews: list[tuple[str, Interview]] = field(default_factory=list)
@@ -244,6 +251,9 @@ class TrustRun:
                 verdict=report.verdict,
                 because=report.text,
             )
+        self.struck_by_program = frozenset(
+            report.name for report in reports if not report.verdict.is_kept
+        )
         verdicts, interview = judge.audit(reports=reports)
         self.interviews.append(("audit", interview))
         for name, verdict in verdicts.items():
@@ -256,6 +266,36 @@ class TrustRun:
         return frozenset(
             name for name, verdict in verdicts.items() if not verdict.is_kept
         )
+
+    def check_everything(self, *, knowledge: Knowledge, struck: frozenset[str]) -> None:
+        """
+        Note what a program can show about all of the knowledge, before and after the
+        check of the entries.
+
+        :param knowledge: The knowledge.
+        :param struck: The entries that the check struck out.
+        """
+        if not isinstance(knowledge, ExecutableKnowledge):
+            return
+        checker = EntryChecker(knowledge=knowledge, episodes=self.saved.episodes)
+        failures = [stored.failure for stored in self.saved.stored]
+        for when, left_out in (("before", frozenset()), ("after", struck)):
+            report = checker.check_everything(struck=left_out, failures=failures)
+            example = report.forbidden_example
+            self.note(
+                about="everything",
+                decision=(
+                    "keeps the demand"
+                    if report.is_shown_to_keep_the_demand
+                    else "not shown to keep the demand"
+                ),
+                because=report.fault
+                or (describe_example(failure=example) if example else "no example"),
+                when=when,
+                is_readable=report.fault is None,
+                failures_told_rightly=report.failures_told_rightly,
+                failures=len(failures),
+            )
 
     def note_verdict(
         self, *, about: str, name: str, verdict: Verdict, because: str
@@ -306,6 +346,26 @@ class TrustRun:
                 is_right=sorted(set(answer)) == sorted(truth),
             )
 
+        knowledge = judge.knowledge
+        if isinstance(knowledge, ExecutableKnowledge):
+            answerer = ProgramAnswerer(
+                checker=EntryChecker(knowledge=knowledge, episodes=self.saved.episodes),
+                new_failures=maker.new_failures,
+            )
+            for question in questions:
+                answer = answerer.answer(question=question)
+                truth = self.find_truth(
+                    question=question, new_failures=maker.new_failures, decider=decider
+                )
+                self.note(
+                    about="program_question",
+                    decision=answer,
+                    because=question.text,
+                    question_class=question.question_class.value,
+                    truth=truth,
+                    is_right=sorted(answer) == sorted(truth),
+                )
+
     def find_truth(
         self,
         *,
@@ -343,6 +403,7 @@ class TrustRun:
         without_entries = frozenset(entry.name for entry in self.lot.entries)
         for about, left_out in (
             ("exam_after_check", struck),
+            ("exam_after_program_alone", self.struck_by_program),
             ("exam_with_every_entry", frozenset()),
             ("exam_without_entries", without_entries),
         ):
@@ -417,6 +478,7 @@ class TrustRun:
             saved=self.saved,
         )
         struck = self.audit(judge=judge)
+        self.check_everything(knowledge=knowledge, struck=struck)
         self.answer_questions(judge=judge, decider=decider)
         self.act(decider=decider, struck=struck)
         if isinstance(decider, NotesDecider):

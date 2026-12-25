@@ -7,9 +7,11 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from enum import StrEnum
 
+from random_events.interval import open
 from typing_extensions import Any, Self
 
 from failures import Colour, Ending, Failure, ObjectKind, Plan
+from possible_failures import AllOf, AllowedNumbers, AttributeCondition, Condition
 
 # %% when an entry applies
 
@@ -56,6 +58,32 @@ class Limit:
             return True
         lower, upper = (self, other) if self.is_above else (other, self)
         return lower.bound < upper.bound
+
+    def follows_from(self, *, other: Limit) -> bool:
+        """
+        :param other: Another limit.
+        :return: Whether every measurement that keeps to the other keeps to this one.
+        """
+        if (self.attribute_name, self.is_above) != (
+            other.attribute_name,
+            other.is_above,
+        ):
+            return False
+        return other.bound >= self.bound if self.is_above else other.bound <= self.bound
+
+    @property
+    def condition(self) -> Condition:
+        """
+        The limit as a condition a program can reason about.
+        """
+        endless = float("inf")
+        interval = (
+            open(self.bound, endless) if self.is_above else open(-endless, self.bound)
+        )
+        return AttributeCondition(
+            attribute_name=self.attribute_name,
+            allowed=AllowedNumbers(interval=interval, may_be_missing=False),
+        )
 
     @property
     def text(self) -> str:
@@ -120,6 +148,43 @@ class Situation:
                 one.leaves_room_beside(other=another)
                 for one in limits
                 for another in limits
+            )
+        )
+
+    def is_within(self, *, other: Situation) -> bool:
+        """
+        :param other: Another situation.
+        :return: Whether every failure in this one is in the other as well.
+        """
+        return (
+            self.kind is other.kind
+            and self.ending is other.ending
+            and set(self.colours or Colour).issubset(other.colours or tuple(Colour))
+            and all(
+                any(limit.follows_from(other=own) for own in self.limits)
+                for limit in other.limits
+            )
+        )
+
+    @property
+    def condition(self) -> Condition:
+        """
+        The situation as a condition a program can reason about.
+        """
+        named = {
+            "kind": (ObjectKind, {self.kind}),
+            "ending": (Ending, {self.ending}),
+            "colour": (Colour, set(self.colours or Colour)),
+        }
+        return AllOf(
+            parts=(
+                *(
+                    AttributeCondition.from_members(
+                        attribute_name=name, enumeration=enumeration, members=members
+                    )
+                    for name, (enumeration, members) in named.items()
+                ),
+                *(limit.condition for limit in self.limits),
             )
         )
 

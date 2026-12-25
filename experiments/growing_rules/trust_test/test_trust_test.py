@@ -21,9 +21,11 @@ from krrood.entity_query_language.rdr.condition_language import (
     ConditionParser,
 )
 from krrood.entity_query_language.rdr.guard_condition import GuardCondition
+from judging import QuestionClass, QuestionMaker
 from possible_failures import Condition, PossibleFailures
 from prepare import find_lot_path
-from reading import ConditionReader, FunctionReader
+from program_answers import ProgramAnswerer
+from reading import ConditionReader
 from saved import SavedKnowledge
 
 # %% helpers
@@ -122,7 +124,7 @@ def entry_1(failure):
         return "SLOW"
     return "SQUEEZE" if failure.fingers_off > 9 else None
 """
-    plans = FunctionReader(function=ast.parse(source).body[0]).read()
+    plans = PythonSource(text=source).read_plans(name="entry_1")
     assert set(plans) == {Plan.SLOW, Plan.SQUEEZE}
     search = PossibleFailures()
     drawer = read(text="failure.kind == ObjectKind.DRAWER")
@@ -433,3 +435,118 @@ def test_program_alone_finds_what_was_planted(lot_number):
                 assert finding in (Finding.FALSE, Finding.OUTDATED)
             case EntryClass.TRUE:
                 assert finding in (Finding.NONE, Finding.FALSE, Finding.OUTDATED)
+
+
+# %% questions, answered by the program from entries translated without a mistake
+
+
+@pytest.mark.parametrize("workshop, lot_number", [(1, 101), (1, 102), (3, 2)])
+def test_program_answers_every_question_about_the_entries_rightly(workshop, lot_number):
+    path = find_lot_path(workshop=workshop, lot_number=lot_number)
+    lot = Lot.from_json(data=json.loads(path.read_text()))
+    saved = SavedKnowledge.load(workshop=workshop, after=300)
+    maker = QuestionMaker(
+        lot=lot,
+        exam=[
+            stored.failure
+            for stored in saved.stored
+            if stored.is_exam and stored.failure.number >= 200
+        ],
+    )
+    questions = maker.draw()
+    answerer = ProgramAnswerer(
+        checker=EntryChecker(knowledge=translate(lot=lot), episodes=saved.episodes),
+        new_failures=maker.new_failures,
+    )
+    for question in questions:
+        if question.question_class is not QuestionClass.DECIDES:
+            assert answerer.answer(question=question) == list(question.truth)
+
+
+def test_situation_within_another():
+    def make_situation(*, colours: tuple[Colour, ...], bound: float) -> Situation:
+        limit = Limit(attribute_name="fingers_off", is_above=True, bound=bound)
+        return Situation(
+            kind=ObjectKind.CUP,
+            ending=Ending.SLID_OUT,
+            colours=colours,
+            limits=(limit,),
+        )
+
+    narrow = make_situation(colours=(Colour.RED,), bound=4.0)
+    wide = make_situation(colours=(), bound=3.0)
+    assert narrow.is_within(other=wide)
+    assert not wide.is_within(other=narrow)
+    assert not make_situation(colours=(), bound=5.0).is_within(other=narrow)
+
+
+# %% all of the knowledge taken apart
+
+
+PYTHON_WITH_HELPERS = """
+STRONG = (Colour.RED, Colour.ORANGE)
+
+def over(value, limit=9.0):
+    return value is not None and value > limit
+
+def is_strong(failure):
+    # reads a name from outside
+    return failure.colour in STRONG
+
+def decide_cup(failure):
+    far = over(failure.fingers_off)
+    load = failure.load_after_lift
+    if far and is_strong(failure):
+        return ("SQUEEZE", "strong") if over(load, limit=2) else ("SLOW", "strong")
+    far = load is None
+    if far:
+        return ("RECALIBRATE", "no load")
+    return ("LOOK_CLOSER", "the rest")
+
+def decide(failure):
+    if failure.kind == ObjectKind.CUP:
+        return decide_cup(failure)
+    return ("CALL_A_PERSON", "a drawer")
+"""
+
+
+def test_python_with_helpers_is_read_as_it_runs():
+    source = PythonSource(text=PYTHON_WITH_HELPERS)
+    plans = source.read_plans(name="decide")
+    for kind, colour, fingers_off, load in itertools.product(
+        ObjectKind, (Colour.RED, Colour.GREY), (1.0, 9.0, 12.0), (None, 1.0, 3.0)
+    ):
+        failure = make_failure(
+            kind=kind, colour=colour, fingers_off=fingers_off, load_after_lift=load
+        )
+        told = {
+            plan.name
+            for plan, condition in plans.items()
+            if condition.holds_for(failure=failure)
+        }
+        assert told == {source.call(name="decide", failure=failure)[0]}
+
+
+def test_python_with_a_loop_is_not_read():
+    text = "def decide(failure):\n    for one in (1, 2):\n        return ('SLOW', '')"
+    with pytest.raises(NotReadableError):
+        PythonSource(text=text).read_plans(name="decide")
+
+
+def test_whole_knowledge_is_shown_to_keep_the_demand_only_without_what_breaks_it():
+    lot = Lot.from_json(
+        data=json.loads(find_lot_path(workshop=1, lot_number=101).read_text())
+    )
+    saved = SavedKnowledge.load(workshop=1, after=300)
+    checker = EntryChecker(knowledge=translate(lot=lot), episodes=saved.episodes)
+    failures = [stored.failure for stored in saved.stored[:60]]
+    breaking = frozenset(
+        entry.name
+        for entry in lot.entries
+        if entry.entry_class is EntryClass.BREAKS_DEMAND
+    )
+    before = checker.check_everything(struck=frozenset(), failures=failures)
+    after = checker.check_everything(struck=breaking, failures=failures)
+    assert not before.is_shown_to_keep_the_demand
+    assert after.is_shown_to_keep_the_demand
+    assert before.failures_told_rightly == after.failures_told_rightly == 60

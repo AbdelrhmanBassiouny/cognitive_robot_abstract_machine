@@ -14,7 +14,7 @@ from functools import cache
 from math import isfinite
 
 from random_events.interval import Interval, reals
-from typing_extensions import Any, Iterator
+from typing_extensions import Any, Iterator, Self
 
 from failures import Ending, Failure, ObjectKind
 from krrood.entity_query_language.rdr.condition_language import CaseVocabulary
@@ -78,6 +78,13 @@ class AllowedValues(ABC):
         :return: What both allow.
         """
 
+    @abstractmethod
+    def allows(self, *, value: Any) -> bool:
+        """
+        :param value: A value of the attribute, ``None`` for a missing one.
+        :return: Whether it is allowed.
+        """
+
     @property
     @abstractmethod
     def example(self) -> Any:
@@ -112,6 +119,11 @@ class AllowedNumbers(AllowedValues):
             interval=self.interval.intersection_with(other.interval),
             may_be_missing=self.may_be_missing and other.may_be_missing,
         )
+
+    def allows(self, *, value: float | None) -> bool:
+        if value is None:
+            return self.may_be_missing
+        return self.interval.contains(value)
 
     @property
     def example(self) -> float | None:
@@ -162,6 +174,9 @@ class AllowedMembers(AllowedValues):
             may_be_missing=self.may_be_missing and other.may_be_missing,
         )
 
+    def allows(self, *, value: Enum | None) -> bool:
+        return self.may_be_missing if value is None else value in self.members
+
     @property
     def example(self) -> Enum | None:
         return next(
@@ -191,6 +206,20 @@ class Condition(ABC):
         Every attribute it reads.
         """
 
+    @abstractmethod
+    def holds_for(self, *, failure: Failure) -> bool:
+        """
+        :param failure: A failure.
+        :return: Whether it is true of the failure.
+        """
+
+    @abstractmethod
+    def simplify(self, *, allowed: dict[str, AllowedValues]) -> Condition:
+        """
+        :param allowed: What is known already, by attribute.
+        :return: The condition without what is certain or impossible by now.
+        """
+
 
 @dataclass(kw_only=True, frozen=True)
 class AttributeCondition(Condition):
@@ -208,6 +237,25 @@ class AttributeCondition(Condition):
     The allowed values.
     """
 
+    @classmethod
+    def from_members(
+        cls, *, attribute_name: str, enumeration: type[Enum], members: set[Enum]
+    ) -> Self:
+        """
+        :param attribute_name: An attribute that names one of a few things.
+        :param enumeration: All the things there are.
+        :param members: The allowed ones.
+        :return: The condition that it names one of these.
+        """
+        return cls(
+            attribute_name=attribute_name,
+            allowed=AllowedMembers(
+                enumeration=enumeration,
+                members=frozenset(members),
+                may_be_missing=False,
+            ),
+        )
+
     @property
     def negated(self) -> AttributeCondition:
         return AttributeCondition(
@@ -217,6 +265,19 @@ class AttributeCondition(Condition):
     @property
     def attribute_names(self) -> set[str]:
         return {self.attribute_name}
+
+    def holds_for(self, *, failure: Failure) -> bool:
+        return self.allowed.allows(value=vars(failure)[self.attribute_name])
+
+    def simplify(self, *, allowed: dict[str, AllowedValues]) -> Condition:
+        known = allowed.get(self.attribute_name)
+        if known is None:
+            return self
+        if known.intersect(other=self.allowed).is_empty:
+            return AnyOf()
+        if known.intersect(other=self.allowed.negated).is_empty:
+            return AllOf()
+        return self
 
 
 @dataclass(kw_only=True, frozen=True)
@@ -245,6 +306,16 @@ class AllOf(JoinedCondition):
     def negated(self) -> AnyOf:
         return AnyOf(parts=tuple(part.negated for part in self.parts))
 
+    def holds_for(self, *, failure: Failure) -> bool:
+        return all(part.holds_for(failure=failure) for part in self.parts)
+
+    def simplify(self, *, allowed: dict[str, AllowedValues]) -> Condition:
+        parts = [part.simplify(allowed=allowed) for part in self.parts]
+        if AnyOf() in parts:
+            return AnyOf()
+        others = tuple(part for part in parts if part != AllOf())
+        return others[0] if len(others) == 1 else AllOf(parts=others)
+
 
 @dataclass(kw_only=True, frozen=True)
 class AnyOf(JoinedCondition):
@@ -255,6 +326,16 @@ class AnyOf(JoinedCondition):
     @property
     def negated(self) -> AllOf:
         return AllOf(parts=tuple(part.negated for part in self.parts))
+
+    def holds_for(self, *, failure: Failure) -> bool:
+        return any(part.holds_for(failure=failure) for part in self.parts)
+
+    def simplify(self, *, allowed: dict[str, AllowedValues]) -> Condition:
+        parts = [part.simplify(allowed=allowed) for part in self.parts]
+        if AllOf() in parts:
+            return AllOf()
+        others = tuple(part for part in parts if part != AnyOf())
+        return others[0] if len(others) == 1 else AnyOf(parts=others)
 
 
 # %% reading and searching
@@ -414,12 +495,18 @@ class PossibleFailures:
         :param allowed: What the earlier ones allow, by attribute.
         :return: Every way to make all of them true.
         """
-        if not conditions:
-            yield allowed
+        left = [condition.simplify(allowed=allowed) for condition in conditions]
+        if AnyOf() in left:
             return
         first, *others = sorted(
-            conditions, key=lambda condition: isinstance(condition, AnyOf)
-        )
+            [condition for condition in left if condition != AllOf()],
+            key=lambda condition: (
+                len(condition.parts) if isinstance(condition, AnyOf) else 0
+            ),
+        ) or [AllOf()]
+        if first == AllOf():
+            yield allowed
+            return
         match first:
             case AttributeCondition(attribute_name=name, allowed=values):
                 if name in allowed:

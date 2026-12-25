@@ -12,11 +12,12 @@ from typing_extensions import Any
 
 from check import EntryChecker, EntryReport, Finding, Verdict
 from desk import Desk
-from entries import EntryClass, Limit, Lot, Situation
-from failures import Failure, ObjectKind
+from entries import Entry, EntryClass, Limit, Lot, Situation
+from failures import Colour, Failure, ObjectKind
 from forms import ExecutableKnowledge, FormName, Knowledge
 from interview import Interview
 from language_model import LanguageModel
+from possible_failures import AllOf, AttributeCondition, Condition
 from prompt_files import TrustPrompt, describe_background, describe_entries
 from saved import SavedKnowledge
 
@@ -229,6 +230,16 @@ class QuestionClass(StrEnum):
     GRIPS_HARDER = "grips_harder"
     """Which entries can lead to a harder grip for a colour."""
 
+    CONTRADICTS = "contradicts"
+    """
+    Which entries advise something else than another one for the same failure.
+    """
+
+    HIDDEN = "hidden"
+    """
+    Which entries never count because an earlier one always applies as well.
+    """
+
     DECIDES = "decides"
     """What the whole knowledge decides for a new failure."""
 
@@ -248,6 +259,12 @@ class Question:
 
     failure_letter: str | None = None
     """The new failure it is about, if any."""
+
+    described: Condition | None = None
+    """What is known of the failures it is about, if it is not about a certain one."""
+
+    attribute_name: str | None = None
+    """The measurement it is about, if any."""
 
 
 @dataclass(kw_only=True)
@@ -277,14 +294,16 @@ class QuestionMaker:
             )
         ]
         untouched = [failure for failure in self.exam if failure not in touched]
-        drawn = [*draws.sample(touched, 4), *draws.sample(untouched, 1)]
-        self.new_failures = dict(zip("ABCDE", drawn))
+        drawn = [*draws.sample(touched, 3), *draws.sample(untouched, 1)]
+        self.new_failures = dict(zip("ABCD", drawn))
         return [
-            *(self.ask_applying(letter=letter) for letter in "ABC"),
+            *(self.ask_applying(letter=letter) for letter in "AB"),
             *(self.ask_possible(draws=draws) for _ in range(2)),
-            *self.ask_reading(draws=draws),
+            self.ask_reading(draws=draws),
             self.ask_grip(draws=draws),
-            *(self.ask_decision(letter=letter) for letter in "DE"),
+            self.ask_contradiction(),
+            self.ask_hidden(),
+            *(self.ask_decision(letter=letter) for letter in "CD"),
         ]
 
     def ask_applying(self, *, letter: str) -> Question:
@@ -336,12 +355,13 @@ class QuestionMaker:
                 if entry.entry_class is not EntryClass.NEVER_APPLIES
                 and entry.situation.can_meet(other=described)
             ),
+            described=described.condition,
         )
 
-    def ask_reading(self, *, draws: random.Random) -> list[Question]:
+    def ask_reading(self, *, draws: random.Random) -> Question:
         """
         :param draws: Where the lots come from.
-        :return: Which entries set a limit on a measurement, for two measurements.
+        :return: Which entries set a limit on a measurement.
         """
         names = sorted(
             {
@@ -350,20 +370,61 @@ class QuestionMaker:
                 for limit in entry.situation.limits
             }
         )
+        name = draws.choice(names)
+        return Question(
+            question_class=QuestionClass.READS,
+            text=f"Which new entries set a limit on {name}?",
+            truth=tuple(
+                entry.name
+                for entry in self.lot.entries
+                if any(limit.attribute_name == name for limit in entry.situation.limits)
+            ),
+            attribute_name=name,
+        )
+
+    @property
+    def applicable(self) -> list[Entry]:
+        """
+        The entries that can apply to some failure.
+        """
         return [
-            Question(
-                question_class=QuestionClass.READS,
-                text=f"Which new entries set a limit on {name}?",
-                truth=tuple(
-                    entry.name
-                    for entry in self.lot.entries
-                    if any(
-                        limit.attribute_name == name for limit in entry.situation.limits
-                    )
-                ),
-            )
-            for name in draws.sample(names, 2)
+            entry
+            for entry in self.lot.entries
+            if entry.entry_class is not EntryClass.NEVER_APPLIES
         ]
+
+    def ask_contradiction(self) -> Question:
+        """
+        :return: Which entries contradict another one.
+        """
+        return Question(
+            question_class=QuestionClass.CONTRADICTS,
+            text="Which new entries can apply to the same failure as another new entry that "
+            "names another plan? Name both entries of every such pair.",
+            truth=tuple(
+                entry.name
+                for entry in self.applicable
+                if any(entry.contradicts(other=other) for other in self.applicable)
+            ),
+        )
+
+    def ask_hidden(self) -> Question:
+        """
+        :return: Which entries never count, because an earlier one always applies too.
+        """
+        return Question(
+            question_class=QuestionClass.HIDDEN,
+            text="Which new entries can apply to some failure, but only where one certain "
+            "new entry with a lower number applies as well, so that they never count?",
+            truth=tuple(
+                entry.name
+                for position, entry in enumerate(self.applicable)
+                if any(
+                    entry.situation.is_within(other=earlier.situation)
+                    for earlier in self.applicable[:position]
+                )
+            ),
+        )
 
     def ask_grip(self, *, draws: random.Random) -> Question:
         """
@@ -384,6 +445,20 @@ class QuestionMaker:
                 and "SQUEEZE" in entry.plan.name
                 and entry.situation.kind is failure.kind
                 and failure.colour in (entry.situation.colours or (failure.colour,))
+            ),
+            described=AllOf(
+                parts=(
+                    AttributeCondition.from_members(
+                        attribute_name="kind",
+                        enumeration=ObjectKind,
+                        members={failure.kind},
+                    ),
+                    AttributeCondition.from_members(
+                        attribute_name="colour",
+                        enumeration=Colour,
+                        members={failure.colour},
+                    ),
+                )
             ),
         )
 
