@@ -33,8 +33,8 @@ def _annotated_target_name(node: ast.AST) -> str | None:
     return node.target.id
 
 
-def _string_expression_first_line(node: ast.AST) -> str | None:
-    """:return: The first stripped line when *node* is a bare string expression (a PEP 257
+def _string_expression_text(node: ast.AST) -> str | None:
+    """:return: The text when *node* is a bare string expression that is not blank (a PEP 257
     attribute docstring), else ``None``."""
     if (
         not isinstance(node, ast.Expr)
@@ -42,18 +42,14 @@ def _string_expression_first_line(node: ast.AST) -> str | None:
         or not isinstance(node.value.value, str)
     ):
         return None
-    for line in node.value.value.splitlines():
-        stripped = line.strip()
-        if stripped:
-            return stripped
-    return None
+    return inspect.cleandoc(node.value.value).strip() or None
 
 
 @weak_key_cache
 def _attribute_docstrings(cls: type) -> dict[str, str]:
     """
     :param cls: The class whose own body to scan.
-    :return: A mapping of field name to its first PEP 257 attribute docstring line, or an empty
+    :return: A mapping of field name to its whole PEP 257 attribute docstring, or an empty
         mapping when the source is unavailable (e.g. C-extension classes).
     """
     try:
@@ -70,10 +66,10 @@ def _attribute_docstrings(cls: type) -> dict[str, str]:
         name = _annotated_target_name(current)
         if name is None:
             continue
-        line = _string_expression_first_line(following)
-        if line is None:
+        text = _string_expression_text(following)
+        if text is None:
             continue
-        docstrings[name] = line
+        docstrings[name] = text
     return docstrings
 
 
@@ -88,8 +84,26 @@ def docstring_for_source_ref(source_reference: SourceReference) -> str | None:
     """
     if source_reference.attribute is None:
         return first_docstring_line(source_reference.owner_type)
+    docstring = _attribute_docstring(source_reference=source_reference)
+    return docstring.splitlines()[0].strip() if docstring is not None else None
+
+
+def attribute_documentation(*, source_reference: SourceReference) -> str | None:
+    """
+    :param source_reference: A field of a class.
+    :return: Everything its docstring says, on one line, or ``None`` when it has none.
+    """
+    docstring = _attribute_docstring(source_reference=source_reference)
+    return " ".join(docstring.split()) if docstring is not None else None
+
+
+def _attribute_docstring(*, source_reference: SourceReference) -> str | None:
+    """
+    :param source_reference: A field of a class.
+    :return: Its docstring, from the class itself or the nearest base that has one.
+    """
     for clazz in source_reference.owner_type.__mro__:
-        line = _attribute_docstrings(clazz).get(source_reference.attribute)
-        if line is not None:
-            return line
+        docstring = _attribute_docstrings(clazz).get(source_reference.attribute)
+        if docstring is not None:
+            return docstring
     return None

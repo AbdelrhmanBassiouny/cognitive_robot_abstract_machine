@@ -9,11 +9,13 @@ from __future__ import annotations
 
 import ast
 from dataclasses import dataclass, field, make_dataclass
+from pathlib import Path
 from enum import Enum
 
 import pytest
 from typing_extensions import Any, Optional
 
+from krrood.code_generation.function_case import FunctionCaseGenerator
 from krrood.entity_query_language import factories
 from krrood.entity_query_language.factories import (
     add,
@@ -27,9 +29,13 @@ from krrood.entity_query_language.rdr.backward_inference import (
 )
 from krrood.entity_query_language.rdr.corner_case import CornerCaseStore
 from krrood.entity_query_language.rdr.exceptions import EmptyRuleTreeError
+from krrood.entity_query_language.rdr.function_case import FunctionCase
 from krrood.entity_query_language.rdr.serialization import (
+    FileModelSaver,
+    NullModelSaver,
     RippleDownRulesModuleAttribute,
     RippleDownRulesSerializer,
+    TemporaryModelSaver,
 )
 from krrood.entity_query_language.rules.decomposition import DecomposedRuleTree
 
@@ -413,3 +419,143 @@ def test_recorded_corner_case_with_an_enum_field_round_trips_through_the_generat
     assert (
         corner_case in namespace[RippleDownRulesModuleAttribute.CORNER_CASES].values()
     )
+
+
+# %% ModelSaver strategies
+
+
+def test_null_saver_writes_nothing_for_a_fitted_tree(tmp_path):
+    NullModelSaver().save(_flat_tree_rdr())
+
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_file_saver_writes_the_generated_source_to_its_path(tmp_path):
+    """The file saver writes exactly the generated module to its path."""
+    rdr = _flat_tree_rdr()
+    destination = tmp_path / "zoo_rules.py"
+
+    FileModelSaver(str(destination)).save(rdr)
+
+    assert destination.read_text() == RippleDownRulesSerializer(rdr=rdr).to_source()
+
+
+def test_file_saver_rewrites_the_file_on_every_save(tmp_path):
+    """A save replaces whatever the file held before."""
+    rdr = _flat_tree_rdr()
+    destination = tmp_path / "zoo_rules.py"
+    destination.write_text("stale contents")
+
+    FileModelSaver(str(destination)).save(rdr)
+
+    assert destination.read_text() == RippleDownRulesSerializer(rdr=rdr).to_source()
+
+
+def test_temporary_saver_writes_the_generated_source_to_a_file_it_names():
+    """The temporary saver writes the generated module to the path it reports."""
+    rdr = _flat_tree_rdr()
+    saver = TemporaryModelSaver()
+
+    saver.save(rdr)
+
+    assert (
+        Path(saver.path).read_text() == RippleDownRulesSerializer(rdr=rdr).to_source()
+    )
+    Path(saver.path).unlink()
+
+
+def test_temporary_saver_reuses_the_same_file_on_every_save():
+    """A second save goes to the file the first one chose."""
+    rdr = _flat_tree_rdr()
+    saver = TemporaryModelSaver()
+    saver.save(rdr)
+    first_path = saver.path
+
+    saver.save(rdr)
+
+    assert saver.path == first_path
+    assert (
+        Path(saver.path).read_text() == RippleDownRulesSerializer(rdr=rdr).to_source()
+    )
+    Path(saver.path).unlink()
+
+
+def test_temporary_saver_names_the_file_after_the_case_type():
+    saver = TemporaryModelSaver()
+
+    saver.save(_flat_tree_rdr())
+
+    assert Path(saver.path).name.startswith(f"eql_rdr_{Animal.__name__}_")
+    Path(saver.path).unlink()
+
+
+def test_temporary_saver_has_no_path_before_it_saves():
+    assert TemporaryModelSaver().path is None
+
+
+# %% RippleDownRulesSerializer.save_with_case
+
+
+def bird_risk(name: str) -> float:
+    """A function whose calls a function-case RDR classifies."""
+    return 0.0
+
+
+@dataclass(kw_only=True)
+class BirdRiskCase(FunctionCase):
+    """The case type of an RDR over calls of :func:`bird_risk`."""
+
+    name: str
+    """The ``name`` argument of the call."""
+
+    _output: Optional[float] = None
+    """The value the call returns."""
+
+
+BirdRiskCase.function = bird_risk
+
+
+def _function_case_rdr():
+    """An RDR over :class:`BirdRiskCase` with one rule."""
+    case = variable(BirdRiskCase, domain=[])
+    query = entity(case).where(case.name == "sparrow")
+    with query:
+        add(case._output, 1.0)
+    query.build()
+    return _SerializableRuleTree(
+        query=query,
+        case_type=BirdRiskCase,
+        case_variable=case,
+        conclusion_attribute_name="_output",
+    )
+
+
+def test_save_with_case_writes_the_case_class_before_the_rules(tmp_path):
+    """A function-case RDR's file defines its case class, then the rule tree
+    that uses the class without importing it."""
+    rdr = _function_case_rdr()
+    path = tmp_path / "bird_risk_rdr.py"
+
+    source = RippleDownRulesSerializer(rdr=rdr).save_with_case(path=str(path))
+
+    serializer = RippleDownRulesSerializer(rdr=rdr)
+    assert source == (
+        FunctionCaseGenerator().generate(
+            function=bird_risk, class_name=BirdRiskCase.__name__
+        )
+        + RippleDownRulesSerializer.case_class_and_rules_separator
+        + serializer.to_source(case_type_is_local=True)
+    )
+    assert path.read_text() == source
+
+
+def test_save_with_case_writes_the_plain_module_for_another_case_type(tmp_path):
+    """An RDR whose case type is no function case is saved as by
+    :meth:`RippleDownRulesSerializer.save`."""
+    rdr = _flat_tree_rdr()
+    path = tmp_path / "animal_rdr.py"
+
+    source = RippleDownRulesSerializer(rdr=rdr).save_with_case(path=str(path))
+
+    assert source == RippleDownRulesSerializer(rdr=rdr).to_source()
+    assert path.read_text() == source

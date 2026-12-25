@@ -110,6 +110,49 @@ def ast_comparison_operator_class(
             return None
 
 
+def ast_calculation(
+    *, left: ast.expr, operator_class: type[ast.operator], right: ast.expr
+) -> ast.BinOp:
+    """
+    Build a calculation with two operands, such as ``left + right``.
+
+    :param left: The left-hand operand.
+    :param operator_class: The class of the operator, such as :class:`ast.Add`.
+    :param right: The right-hand operand.
+    :return: The calculation.
+    """
+    return ast.BinOp(left=left, op=operator_class(), right=right)
+
+
+def ast_calculation_operator_class(
+    *, operation: Callable[..., Any]
+) -> type[ast.operator] | None:
+    """
+    Return the operator class that renders a calculation with two operands.
+
+    :param operation: A function from :mod:`operator`, such as :func:`operator.add`.
+    :return: The matching class, such as :class:`ast.Add`, or ``None`` for any other
+        function.
+    """
+    match operation:
+        case operator.add:
+            return ast.Add
+        case operator.sub:
+            return ast.Sub
+        case operator.mul:
+            return ast.Mult
+        case operator.truediv:
+            return ast.Div
+        case operator.floordiv:
+            return ast.FloorDiv
+        case operator.mod:
+            return ast.Mod
+        case operator.pow:
+            return ast.Pow
+        case _:
+            return None
+
+
 def ast_with_block(context: ast.expr, body: list[ast.stmt]) -> ast.With:
     """
     Build a ``with context:`` statement wrapping *body*.

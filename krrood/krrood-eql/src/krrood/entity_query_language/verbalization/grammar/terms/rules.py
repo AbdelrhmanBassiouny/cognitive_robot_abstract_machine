@@ -17,12 +17,14 @@ from krrood.entity_query_language.core.variable import (
     Literal,
     Variable,
 )
+from krrood.entity_query_language.operators.arithmetic import ArithmeticOperation
 from krrood.entity_query_language.verbalization.fragments.base import (
     VerbalizationFragment,
     NounPhrase,
     oxford_comma,
     PhraseFragment,
     RoleFragment,
+    WordFragment,
 )
 from krrood.entity_query_language.verbalization.grammar_metadata import GrammarMetadata
 from krrood.entity_query_language.verbalization.fragments.features import (
@@ -45,6 +47,7 @@ from krrood.entity_query_language.verbalization.vocabulary.english import (
     Conjunctions,
     FallbackNouns,
     Prepositions,
+    Punctuation,
     Specificity,
 )
 
@@ -278,6 +281,36 @@ class LiteralRule(PhraseRule):
             is not None
             and grammar.is_identifying_field
         ]
+
+
+class CalculationRule(PhraseRule):
+    """
+    A calculation with two values in parentheses, *"(<left> <sign> <right>)"*.
+
+    >>> robot = variable(Robot, [])
+    >>> verbalize_expression(robot.battery - 2 * robot.battery > 50)
+    '(the battery of a Robot - (2 * the battery of the Robot)) is greater than 50'
+    """
+
+    construct = ArithmeticOperation
+
+    def build(
+        self, *, node: ArithmeticOperation, context: RuleContext
+    ) -> VerbalizationFragment:
+        """:return: Both operands with the sign of the calculation between them.
+
+        >>> verbalize_expression(variable(Robot, []).battery + 1)
+        '(the battery of a Robot + 1)'
+        """
+        return PhraseFragment(
+            parts=[
+                Punctuation.OPEN_PAREN.as_fragment(),
+                context.child(node=node.left),
+                WordFragment(text=node.math_operator.symbol),
+                context.child(node=node.right),
+                Punctuation.CLOSE_PAREN.as_fragment(),
+            ]
+        )
 
 
 class ExternalVariableRule(PhraseRule):

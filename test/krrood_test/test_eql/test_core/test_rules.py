@@ -35,6 +35,12 @@ from krrood.entity_query_language.exceptions import (
     FilterChangedAfterRules,
     LiteralConditionError,
 )
+from krrood.entity_query_language.evaluation_context import (
+    _evaluation_context_var,
+    get_evaluation_context,
+    set_evaluation_context,
+)
+from krrood.entity_query_language.evaluation import create_default_evaluation_context
 from krrood.entity_query_language.predicate import HasType
 from krrood.entity_query_language.query.query import Query
 from krrood.entity_query_language.rules.conclusion import Add
@@ -1709,3 +1715,67 @@ def test_refused_condition_does_not_lose_the_rules(
         "special",
         "general",
     ]
+
+
+def test_conclusions_fire_with_a_pre_installed_evaluation_context(
+    handles_and_containers_world,
+):
+    """
+    A conclusion must still fire when an ``EvaluationContext`` is already active.
+
+    Callers like RDR's ``classify_case``/``trace_case`` install an ``EvaluationContext``
+    before evaluating, so no node of the pass starts a context of its own. The active
+    conditions root must still be set in that case; otherwise no node is the active root
+    and no conclusion fires.
+    """
+    world = handles_and_containers_world
+    container = variable(Container, domain=world.bodies)
+    handle = variable(Handle, domain=world.bodies)
+    fixed_connection = variable(FixedConnection, domain=world.connections)
+    drawers = variable(Drawer, domain=[])
+    condition = and_(
+        container == fixed_connection.parent,
+        handle == fixed_connection.child,
+    )
+
+    with condition:
+        Add(left=drawers, right=inference(Drawer)(handle=handle, container=container))
+
+    pre_installed_context = create_default_evaluation_context()
+    token = set_evaluation_context(pre_installed_context)
+    try:
+        assert get_evaluation_context() is pre_installed_context
+        results = list(condition._evaluate_(sources=OperationResult(bindings={})))
+    finally:
+        _evaluation_context_var.reset(token)
+
+    fired = [result for result in results if drawers._id_ in result.bindings]
+    assert len(fired) >= 1
+    assert all(isinstance(result.bindings[drawers._id_], Drawer) for result in fired)
+
+
+def test_conclusions_respect_a_bare_attribute_conditions_root_truthiness():
+    """
+    A conclusion gated on a bare-attribute conditions root must respect that root's own
+    truth value.
+
+    When the conditions root is itself a bare attribute Comparator acting as a Filter
+    condition (rather than a logical combinator like ``AND``/``OR``/``NOT``), the gate
+    in ``_evaluate_conclusions_and_update_bindings_`` must reflect the comparator's own
+    truth value for the case being evaluated, rather than staying constant regardless of
+    the attribute's actual value.
+    """
+    milk_true = Body(name="milk_true")
+    milk_false = Body(name="milk_false")
+    body = variable(Body, domain=[milk_true, milk_false])
+    condition = body.name == "milk_true"
+
+    conclusion = variable(Body, domain=[])
+    with condition:
+        Add(left=conclusion, right=inference(Body)(name="conclusion_fired"))
+
+    results = list(condition._evaluate_(sources=OperationResult(bindings={})))
+
+    fired = [result for result in results if conclusion._id_ in result.bindings]
+    assert len(fired) == 1
+    assert fired[0].bindings[conclusion._id_] == Body(name="conclusion_fired")
