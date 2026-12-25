@@ -18,6 +18,7 @@ from krrood.entity_query_language.utils import (
     cartesian_product_while_passing_the_bindings_around,
 )
 from krrood.patterns.classproperty import classproperty
+from krrood.entity_query_language.query.query import Query
 from krrood.entity_query_language.rules.conclusion import Conclusion
 from krrood.entity_query_language.operators.set_operations import Union as EQLUnion
 from krrood.entity_query_language.operators.core_logical_operators import (
@@ -30,6 +31,7 @@ from krrood.entity_query_language.operators.core_logical_operators import (
 from krrood.entity_query_language.core.base_expressions import (
     Bindings,
     OperationResult,
+    Selectable,
     SymbolicExpression,
     TruthValueOperator,
 )
@@ -245,30 +247,65 @@ class Refinement(LogicalBinaryOperator, ConclusionSelector):
                     result=left_value
                 )
                 continue
-            yield from self.evaluate_right(sources=left_value)
-            if not self.right_yielded:
-                # If the right branch didn't yield any True values, propagate the left branch's conclusions.
-                yield from self.get_operation_result_and_clear_conclusion(
-                    result=left_value
+            for refined_value in left_value.bind_variables(
+                variables=self._unbound_variables_deciding_refinement_(
+                    refined_result=left_value
                 )
+            ):
+                yield from self.evaluate_right(sources=refined_value)
+                if not self.right_yielded:
+                    # If the right branch didn't yield any True values, propagate the left branch's conclusions.
+                    yield from self.get_operation_result_and_clear_conclusion(
+                        result=refined_value
+                    )
+
+    def _unbound_variables_deciding_refinement_(
+        self, *, refined_result: OperationResult
+    ) -> list[Selectable]:
+        """
+        :param refined_result: A result of the refined branch that holds.
+        :return: The variables that result leaves unbound, that decide whether the
+            refinement holds, and that the refined conclusions or the rows of the query
+            depend on, so that each of their values is refined on its own.
+        """
+        unbound_variables = [
+            variable
+            for variable in self.right._free_variables_
+            if variable._id_ not in refined_result.bindings
+        ]
+        if not unbound_variables:
+            return []
+        query = self._conditions_scope_
+        dependent_expressions = (
+            *refined_result.operand._conclusions_,
+            *(query._row_determining_expressions_ if isinstance(query, Query) else ()),
+        )
+        ids_of_refined_variables = {
+            variable._id_
+            for expression in dependent_expressions
+            for variable in expression._free_variables_
+        }
+        return [
+            variable
+            for variable in unbound_variables
+            if variable._id_ in ids_of_refined_variables
+        ]
 
     def evaluate_right(self, *, sources: OperationResult) -> Iterable[OperationResult]:
         """
-        Evaluate the right branch of the ExceptIf condition and yield the results.
+        Evaluate the right branch and record in :attr:`right_yielded` whether it holds.
 
-        In addition, update the right_yielded flag and the conclusion if the right
-        branch is True.
-
-        :param left_value: The OperationResult from the left evaluation to evaluate the
-            right branch with.
-        :return: The results of evaluating the right branch.
+        :param sources: A result of the left branch to evaluate the right branch with.
+        :return: The results of the right branch that hold, since the refined rule
+            stands in for the others.
         """
         self.right_yielded = False
         for right_value in self._evaluate_child_as_condition_(
             child=self.right, sources=sources
         ):
-            if right_value.is_true:
-                self.right_yielded = True
+            if right_value.is_false:
+                continue
+            self.right_yielded = True
             yield from self.get_operation_result_and_clear_conclusion(
                 result=right_value
             )
@@ -276,10 +313,14 @@ class Refinement(LogicalBinaryOperator, ConclusionSelector):
     def get_operation_result_and_clear_conclusion(
         self, *, result: OperationResult
     ) -> Iterable[OperationResult]:
-        left_branch_failed = result.operand is self.left and result.is_false
+        """
+        :param result: A result of one of the two branches.
+        :return: This refinement's result for it, which holds if that one does and then
+            carries its conclusions.
+        """
         self._take_conclusions_of_(branch_result=result)
         yield self._build_operation_result_with_truth_(
-            truth=not left_branch_failed, bindings=result.bindings, child_result=result
+            truth=result.is_true, bindings=result.bindings, child_result=result
         )
         self._conclusions_.clear()
 

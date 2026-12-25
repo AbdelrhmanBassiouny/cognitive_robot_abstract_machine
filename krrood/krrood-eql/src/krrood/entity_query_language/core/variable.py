@@ -289,6 +289,13 @@ class Variable(CanHaveDomainSource[T]):
     The source of the domain for Variable is always EXPLICIT.
     """
 
+    @property
+    def _has_own_domain_(self) -> bool:
+        """
+        :return: ``True``, since a variable is what ranges over a domain.
+        """
+        return True
+
     def __post_init__(self):
         super().__post_init__()
 
@@ -399,6 +406,13 @@ class Literal(Variable[T]):
     """
     The name to use for the variable.
     """
+
+    @property
+    def _has_own_domain_(self) -> bool:
+        """
+        :return: ``False``, since a literal has one value.
+        """
+        return False
 
     def __post_init__(
         self,

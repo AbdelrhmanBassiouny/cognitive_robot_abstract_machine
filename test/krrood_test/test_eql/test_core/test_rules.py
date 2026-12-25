@@ -22,6 +22,7 @@ from krrood.entity_query_language.factories import (
     next_rule,
     deduced_variable,
     add,
+    set_of,
 )
 from krrood.entity_query_language.core.variable import Literal
 from krrood.entity_query_language.core.base_expressions import OperationResult
@@ -1111,3 +1112,157 @@ def test_base_conclusion_can_be_added_after_the_other_rules(
     assert ExampleFixedView(connection=3) in expected
     assert written_in_two_blocks.tolist() == expected
     assert written_in_two_blocks.tolist() == expected
+
+
+# %% several refinements of one rule
+
+
+def test_rule_with_two_refinements_concludes_once_for_each_object():
+    """
+    An object gets one conclusion, whichever of the refinements of a rule hold for it.
+    """
+    numbers = variable(int, domain=[1, 2, 3])
+    view = deduced_variable(ExampleView)
+    rule_tree = entity(view).where(numbers > 0)
+    with rule_tree:
+        add(view, inference(ExampleView)(connection=numbers))
+        with refinement(numbers == 2):
+            add(view, inference(ExampleFixedView)(connection=numbers))
+        with refinement(numbers == 3):
+            add(view, inference(ExampleRevoluteView)(connection=numbers))
+
+    assert rule_tree.tolist() == [
+        ExampleView(connection=1),
+        ExampleFixedView(connection=2),
+        ExampleRevoluteView(connection=3),
+    ]
+
+
+def test_rule_with_a_refinement_gives_each_selected_object_once():
+    """
+    An object the refinement does not hold for is selected once, with what the refined
+    rule concludes for it.
+    """
+    connections = [
+        ExampleConnection(type_code=type_code, name=f"c{type_code}")
+        for type_code in range(1, 4)
+    ]
+    connection = variable(ExampleConnection, domain=connections)
+    rule_tree = set_of(connection, connection.name).where(connection.type_code > 0)
+    with rule_tree:
+        add(connection.name, "general")
+        with refinement(connection.type_code == 2):
+            add(connection.name, "special")
+
+    assert [
+        (row[connection].type_code, row[connection.name]) for row in rule_tree.tolist()
+    ] == [(1, "general"), (2, "special"), (3, "general")]
+
+
+def test_alternative_to_a_refined_rule_concludes_only_where_the_rule_does_not_hold():
+    """
+    A refinement that does not hold for an object leaves the refined rule in place, so
+    an alternative to that rule does not apply to the object, also when the conclusions
+    do not name it.
+    """
+    numbers = variable(int, domain=[1, 2, 3])
+    concluded = deduced_variable(str)
+    rule_tree = set_of(numbers, concluded).where(numbers > 1)
+    with rule_tree:
+        add(concluded, "general")
+        with refinement(numbers == 2):
+            add(concluded, "special")
+        with alternative(numbers <= 3):
+            add(concluded, "other")
+
+    assert sorted((row[numbers], row[concluded]) for row in rule_tree.tolist()) == [
+        (1, "other"),
+        (2, "special"),
+        (3, "general"),
+    ]
+
+
+# %% refinement of a variable the refined rule's condition does not mention
+
+
+def test_refinement_keeps_the_objects_it_does_not_hold_for():
+    """
+    A refinement replaces the refined conclusion only for the objects it holds for, also
+    when the refined rule's own condition does not mention them.
+    """
+    numbers = variable(int, domain=[1, 2, 3])
+    switch = variable(bool, domain=[True])
+    view = deduced_variable(ExampleView)
+    rule_tree = entity(view).where(switch == True)
+    with rule_tree:
+        add(view, inference(ExampleView)(connection=numbers))
+        with refinement(numbers > 1):
+            add(view, inference(ExampleFixedView)(connection=numbers))
+
+    assert rule_tree.tolist() == [
+        ExampleView(connection=1),
+        ExampleFixedView(connection=2),
+        ExampleFixedView(connection=3),
+    ]
+
+
+def test_refinement_by_an_unrelated_variable_concludes_once_for_each_of_its_values():
+    """
+    A refinement whose condition and conclusion do not mention the object the refined
+    rule concludes for is not repeated for each of those objects.
+    """
+    numbers = variable(int, domain=[1, 2, 3])
+    other_numbers = variable(int, domain=[7, 8])
+    switch = variable(bool, domain=[True])
+    view = deduced_variable(ExampleView)
+    rule_tree = entity(view).where(switch == True)
+    with rule_tree:
+        add(view, inference(ExampleView)(connection=numbers))
+        with refinement(other_numbers > 1):
+            add(view, inference(ExampleFixedView)(connection=other_numbers))
+
+    assert rule_tree.tolist() == [
+        ExampleFixedView(connection=7),
+        ExampleFixedView(connection=8),
+    ]
+
+
+@pytest.mark.parametrize("target", ["attribute", "deduced_variable"])
+def test_refinement_keeps_the_selected_objects_no_conclusion_value_names(target: str):
+    """
+    A selected object keeps the refined conclusion where the refinement does not hold
+    for it, also when the concluded value is the same for all objects.
+    """
+    connections = [
+        ExampleConnection(type_code=type_code, name="unnamed")
+        for type_code in range(1, 4)
+    ]
+    connection = variable(ExampleConnection, domain=connections)
+    switch = variable(bool, domain=[True])
+    concluded = connection.name if target == "attribute" else deduced_variable(str)
+    rule_tree = set_of(connection, concluded).where(switch == True)
+    with rule_tree:
+        add(concluded, "general")
+        with refinement(connection.type_code == 2):
+            add(concluded, "special")
+
+    assert [
+        (row[connection].type_code, row[concluded]) for row in rule_tree.tolist()
+    ] == [(1, "general"), (2, "special"), (3, "general")]
+
+
+def test_refinement_keeps_the_objects_a_query_only_groups_by():
+    """
+    An object the query groups by without selecting it keeps the refined conclusion
+    where the refinement does not hold for it.
+    """
+    numbers = variable(int, domain=[1, 2, 3])
+    switch = variable(bool, domain=[True])
+    concluded = deduced_variable(str)
+    rule_tree = entity(concluded).where(switch == True).grouped_by(numbers)
+    with rule_tree:
+        add(concluded, "general")
+        with refinement(numbers == 2):
+            add(concluded, "special")
+
+    assert rule_tree.tolist() == [["general"], ["special"], ["general"]]
