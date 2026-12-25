@@ -1,3 +1,4 @@
+import itertools
 import math
 import unittest
 import pytest
@@ -347,3 +348,43 @@ def test_a_closed_interval_of_one_value_is_a_singleton():
 )
 def test_an_interval_of_more_or_no_values_is_not_a_singleton(simple_interval):
     assert not simple_interval.is_singleton()
+
+
+# %% simplifying simple intervals that lie inside another
+
+
+@pytest.mark.parametrize(
+    "outer, inner",
+    [
+        (closed_open(0, 4), singleton(2)),
+        (closed(0, 4), open(1, 3)),
+        (reals(), closed(0, 1)),
+        (closed(0, 2), closed_open(1, 2)),
+    ],
+)
+def test_simplifying_drops_a_simple_interval_inside_another(
+    outer: Interval, inner: Interval
+):
+    assert Interval.from_simple_sets(*outer, *inner).simplify() == outer
+
+
+def test_simplifying_overlapping_simple_intervals_ends_at_the_later_end():
+    assert Interval.from_simple_sets(
+        *closed_open(0, 2), *closed(1, 2)
+    ).simplify() == closed(0, 2)
+
+
+def test_simplifying_three_simple_intervals_keeps_every_value():
+    simple_intervals = [
+        simple_interval
+        for lower, upper in itertools.combinations(range(5), 2)
+        for simple_interval in closed(lower, upper)
+    ]
+    values = [half_steps / 2 for half_steps in range(9)]
+    for chosen in itertools.combinations(simple_intervals, 3):
+        interval = Interval.from_simple_sets(*chosen)
+        simplified = interval.simplify()
+        assert [value in simplified for value in values] == [
+            value in interval for value in values
+        ], interval
+        assert simplified.is_disjoint(), interval
