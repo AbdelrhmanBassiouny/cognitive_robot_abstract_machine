@@ -8,6 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 from typing_extensions import Callable, Any, Iterable
 import operator
+import uuid
 
 import sqlalchemy.inspection
 from sqlalchemy import (
@@ -656,6 +657,18 @@ class EQLTranslator:
     ordering_column: ColumnElement | None = None
     """
     The column the translated query orders by, without its direction.
+    """
+
+    correlated_variable_ids: frozenset[uuid.UUID] = frozenset()
+    """
+    The identifiers of the variables that a subquery in the ``exists`` being translated
+    can refer to, since an enclosing query reads them.
+    """
+
+    tables_of_compared_variables: dict[uuid.UUID, Any] = field(default_factory=dict)
+    """
+    The aliases that attributes are read from instead of the table of their variable, by
+    the identifier of the variable, where a comparison is a subquery of its own.
     """
 
     @property
@@ -1485,6 +1498,11 @@ class EQLTranslator:
         :return: SQLAlchemy column expression
         """
         attribute_names = self._collect_attribute_chain(query=query)
+        if query._chain_root_._id_ in self.tables_of_compared_variables:
+            return self._walk_attribute_chain(
+                current_dao=self.tables_of_compared_variables[query._chain_root_._id_],
+                names=attribute_names,
+            )
         base_class = self._extract_base_class(query=query)
 
         if base_class is None:
@@ -1726,17 +1744,33 @@ class EQLTranslator:
         """
         existential_variable = exists_node.variable
         condition = exists_node.condition
+        enclosing_variable_ids = self.correlated_variable_ids
+        self.correlated_variable_ids = (
+            enclosing_variable_ids
+            or frozenset(
+                variable._id_ for variable in exists_node._outer_visible_variables_()
+            )
+        ) | {existential_variable._id_}
         dao_class = self._require_dao_class(domain_type=existential_variable._type_)
         sub_where = self._translate_exists_condition(condition=condition)
         sub_query = select(literal(1)).select_from(dao_class)
         if sub_where is not None:
-            # Every other table the condition reads belongs to an enclosing query, which
-            # SQLAlchemy assumes by itself for the innermost enclosing one only.
-            own_tables = sub_query.get_final_froms()
-            sub_query = sub_query.where(sub_where).correlate_except(*own_tables)
+            sub_query = self._correlated(sub_query=sub_query, condition=sub_where)
+        self.correlated_variable_ids = enclosing_variable_ids
         return sqlalchemy_exists(sub_query)
 
-    def _translate_exists_condition(self, *, condition: Any) -> Any | None:
+    @staticmethod
+    def _correlated(*, sub_query: Select, condition: ColumnElement) -> Select:
+        """
+        :param sub_query: A query used in a condition of another one.
+        :param condition: A condition for it.
+        :return: The query with the condition. Every table it reads for the condition
+            only belongs to an enclosing query, however far out.
+        """
+        own_tables = sub_query.get_final_froms()
+        return sub_query.where(condition).correlate_except(*own_tables)
+
+    def _translate_exists_condition(self, *, condition: Any) -> ColumnElement:
         """
         Translate a condition expression for use inside an EXISTS subquery.
 
@@ -1744,40 +1778,89 @@ class EQLTranslator:
         query refers to that query's table instead of joining it.
 
         :param condition: The EQL condition expression.
-        :return: SQLAlchemy predicate or None.
+        :return: The SQLAlchemy predicate.
         :raises UnsupportedQueryTypeError: When the condition, or a part of it, has no
             translation inside an EXISTS subquery.
         """
         if isinstance(condition, Comparator):
+            sub_query = self._translate_comparison_with_joins(comparison=condition)
+            if sub_query is not None:
+                return sub_query
             left = self._translate_comparator_operand(operand=condition.left)
             right = self._translate_comparator_operand(operand=condition.right)
             return OperatorMapper().map_comparison_operator(
                 operation=condition.operation, left=left, right=right
             )
-        if isinstance(condition, AND):
-            children = self._extract_logical_children(node=condition)
+        if isinstance(condition, (AND, OR)):
             parts = [
-                self._translate_exists_condition(condition=child) for child in children
+                self._translate_exists_condition(condition=child)
+                for child in self._extract_logical_children(node=condition)
             ]
-            return self._combine_logical_parts(
-                parts=[part for part in parts if part is not None], combiner=and_
-            )
-        if isinstance(condition, OR):
-            children = self._extract_logical_children(node=condition)
-            parts = [
-                self._translate_exists_condition(condition=child) for child in children
-            ]
-            return self._combine_logical_parts(
-                parts=[part for part in parts if part is not None], combiner=or_
-            )
+            combine = and_ if isinstance(condition, AND) else or_
+            return combine(*parts)
         if isinstance(condition, Not):
-            inner = self._translate_exists_condition(condition=condition._child_)
-            return sa_not(inner) if inner is not None else None
+            return sa_not(self._translate_exists_condition(condition=condition._child_))
         if isinstance(condition, EQLExists):
             return self._translate_exists(exists_node=condition)
         if isinstance(condition, Literal):
             return literal(bool(condition._value_))
         raise UnsupportedQueryTypeError(query=condition)
+
+    def _translate_comparison_with_joins(
+        self, *, comparison: Comparator
+    ) -> ColumnElement | None:
+        """
+        Translate a comparison inside an ``exists`` that follows a relationship.
+
+        :param comparison: The comparison.
+        :return: A subquery with the joins, which the enclosing queries must not
+            contain, and ``NULL`` as its result where an object has no related object.
+            ``None`` if the comparison takes no join.
+        :raises UnsupportedQueryTypeError: When no enclosing query reads a variable the
+            comparison follows a relationship of.
+        """
+        variables = {
+            expression._chain_root_._id_: expression._chain_root_
+            for expression in comparison._descendants_
+            if isinstance(expression, Attribute)
+            and isinstance(expression._chain_root_, Variable)
+        }
+        if self.tables_of_compared_variables or not variables:
+            return None
+        tables = {
+            identifier: aliased(
+                self._require_dao_class(domain_type=variable._type_), flat=True
+            )
+            for identifier, variable in variables.items()
+        }
+        first_table, *other_tables = tables.values()
+        rows = select(literal(1)).select_from(first_table)
+        for table in other_tables:
+            rows = rows.join(table, onclause=literal(True))
+        translator = EQLTranslator(
+            eql_query=self.eql_query,
+            session=self.session,
+            sql_query=rows,
+            join_manager=self.join_manager,
+            tables_of_compared_variables=tables,
+        )
+        translated = translator._translate_exists_condition(condition=comparison)
+        if translator.sql_query is rows:
+            return None
+        if not self.correlated_variable_ids.issuperset(variables):
+            raise UnsupportedQueryTypeError(query=comparison)
+        return self._correlated(
+            sub_query=translator.sql_query.with_only_columns(
+                translated, maintain_column_froms=True
+            ),
+            condition=and_(
+                *(
+                    tables[identifier].database_id
+                    == self._translate_comparator_operand(operand=variable)
+                    for identifier, variable in variables.items()
+                )
+            ),
+        ).scalar_subquery()
 
     def _extract_logical_children(self, *, node: Any) -> list[Any]:
         """
