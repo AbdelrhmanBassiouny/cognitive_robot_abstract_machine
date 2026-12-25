@@ -1,0 +1,40 @@
+{
+ "code_commit": "942ab44c9b7e2761e57daa7113ecbd119c9a6f6f",
+ "solution": "judge-asked",
+ "case": "PortionInTupperware",
+ "seed": 1,
+ "cost": 0.703789,
+ "outcome": {
+  "main_variant": "check changed",
+  "kinds": {
+   "as published": "as published",
+   "check changed": "one thing more is wanted",
+   "choice settled": "a free choice is settled"
+  },
+  "possible_wishes": {
+   "as published": 1,
+   "check changed": 91,
+   "choice settled": 91
+  },
+  "tokens_written": 18841,
+  "seconds": 230.7
+ },
+ "files": {
+  "states": {
+   "path": "states.json",
+   "sha256": "2df57aea5e017d7a0c4c2b9b2eed1eb982145b7ca9bdd648530259fe4c5d3034"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "f2dbe5a05d8bb22c731f857301ddf87d05abb12d60d2b0279f2f7659b6885867"
+  },
+  "prompt": {
+   "path": "prompt.json.gz",
+   "sha256": "eb856e8b6cb01aa2762286b8826030b0a484252a48a5d48deda8d8ac8893f678"
+  },
+  "raw_answers": {
+   "path": "raw_answers.json.gz",
+   "sha256": "67faa7080fd7fc77c789e2eb3ab6e032a8734c470898c887912eeee851cc45f6"
+  }
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "code_commit": "942ab44c9b7e2761e57daa7113ecbd119c9a6f6f",
+ "solution": "python-told",
+ "case": "PlaceBreakfastItemsAway",
+ "seed": 1,
+ "cost": 0.010856,
+ "outcome": {
+  "main_variant": "choice settled",
+  "kinds": {
+   "as published": "as published",
+   "check changed": "one thing more is wanted",
+   "choice settled": "a free choice is settled"
+  },
+  "possible_wishes": {
+   "as published": 1,
+   "check changed": 11,
+   "choice settled": 11
+  },
+  "tokens_written": 937,
+  "seconds": 10.2
+ },
+ "files": {
+  "states": {
+   "path": "states.json",
+   "sha256": "970556071e67f4bf6540075f7dccef1942028a6f739aa83bdfd72776528c2cac"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "aef953470e99975122de6b3b178452f853207cf97901b5246d4d2dd60e421d21"
+  },
+  "prompt": {
+   "path": "prompt.json.gz",
+   "sha256": "1db88efc693ab80c33360012f1dc4c991a12809cb69d1d00aa79cac1385fb54f"
+  },
+  "raw_answers": {
+   "path": "raw_answers.json.gz",
+   "sha256": "a8826a8815a6bfc67a6797edbc96c25154db16cf044623376d55cdf50eda247b"
+  }
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "code_commit": "942ab44c9b7e2761e57daa7113ecbd119c9a6f6f",
+ "solution": "python-meanings-asked",
+ "case": "PortionInTupperware",
+ "seed": 1,
+ "cost": 0.00921,
+ "outcome": {
+  "main_variant": "check changed",
+  "kinds": {
+   "as published": "as published",
+   "check changed": "one thing more is wanted",
+   "choice settled": "a free choice is settled"
+  },
+  "possible_wishes": {
+   "as published": 1,
+   "check changed": 91,
+   "choice settled": 91
+  },
+  "tokens_written": 1612,
+  "seconds": 55.1
+ },
+ "files": {
+  "states": {
+   "path": "states.json",
+   "sha256": "2df57aea5e017d7a0c4c2b9b2eed1eb982145b7ca9bdd648530259fe4c5d3034"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "912c32c030cd4de909336e3ef4f944b25269cd6ac22f675073486fd78114c385"
+  },
+  "prompt": {
+   "path": "prompt.json.gz",
+   "sha256": "a4a0e6f15397bc8b8d796f4bad1b667cbdb6bb69d8a27e006a39e0a797cd776f"
+  },
+  "raw_answers": {
+   "path": "raw_answers.json.gz",
+   "sha256": "18f6b9956de581044b416750c5e8bec051c3568a47f3c92b1908745c0f081786"
+  }
+ }
+}
