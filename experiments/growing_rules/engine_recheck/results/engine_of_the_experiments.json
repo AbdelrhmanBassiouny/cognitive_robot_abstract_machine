@@ -1,0 +1,157 @@
+{
+ "engine": "krrood as on this branch, unchanged since commit 182c19b4eb",
+ "comparisons": [
+  {
+   "about": "growing knowledge: entries, each by itself",
+   "most_examples": 5,
+   "asked": 71280,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "about": "growing knowledge: entries named during the runs",
+   "most_examples": 5,
+   "asked": 24,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "about": "chained test: answers of single trees",
+   "most_examples": 5,
+   "asked": 58730,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "about": "chained test: decisions, against the truth program",
+   "most_examples": 5,
+   "asked": 480,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "about": "trust test: new entries, each by itself",
+   "most_examples": 5,
+   "asked": 43200,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "about": "trust test: the saved knowledge",
+   "most_examples": 5,
+   "asked": 1200,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "about": "trust test: plans chosen during the runs",
+   "most_examples": 5,
+   "asked": 1720,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "about": "trust test: rules found to differ from their words",
+   "most_examples": 5,
+   "asked": 144,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "about": "conclusions of the saved rules",
+   "most_examples": 5,
+   "asked": 3060,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "about": "the rule that decides",
+   "most_examples": 5,
+   "asked": 3060,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "about": "conclusions drawn for one case, against one",
+   "most_examples": 5,
+   "asked": 3060,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "about": "rows given for one case, against one",
+   "most_examples": 5,
+   "asked": 3060,
+   "different": 2295,
+   "examples": [
+    {
+     "question": "order_0_after_6, case 3",
+     "engine": "2",
+     "plain": "1"
+    },
+    {
+     "question": "order_0_after_6, case 5",
+     "engine": "2",
+     "plain": "1"
+    },
+    {
+     "question": "order_0_after_6, case 6",
+     "engine": "2",
+     "plain": "1"
+    },
+    {
+     "question": "order_0_after_6, case 10",
+     "engine": "2",
+     "plain": "1"
+    },
+    {
+     "question": "order_0_after_6, case 11",
+     "engine": "2",
+     "plain": "1"
+    }
+   ]
+  },
+  {
+   "about": "cases a condition holds for",
+   "most_examples": 5,
+   "asked": 23562,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "about": "conclusions of the saved rules, with one more rule",
+   "most_examples": 5,
+   "asked": 16728,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "about": "the rule that decides, with one more rule",
+   "most_examples": 5,
+   "asked": 16728,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "about": "what the language model was shown during the runs",
+   "most_examples": 5,
+   "asked": 600,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "about": "whether a condition was accepted during the runs",
+   "most_examples": 5,
+   "asked": 231,
+   "different": 0,
+   "examples": []
+  },
+  {
+   "about": "the saved verdicts and counts behind the published table",
+   "most_examples": 5,
+   "asked": 810,
+   "different": 0,
+   "examples": []
+  }
+ ]
+}

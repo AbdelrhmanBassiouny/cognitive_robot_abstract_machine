@@ -164,6 +164,8 @@ line per reply and no way to see earlier cases, since it has none.
 keeps the tree it is building in one place for all threads, and all conclusions came out wrong. Every question
 therefore gets a process of its own.
 
+*(added on 25 December 2026)* The rule engine was found to answer wrongly for many objects at once. [A check of everything that rests on it](engine_recheck/README.md) found no answer and no number that changes.
+
 ## Doing it again
 
 `python question_step_report.py results/question_step_second.json.gz` prints the numbers of the second run from the
