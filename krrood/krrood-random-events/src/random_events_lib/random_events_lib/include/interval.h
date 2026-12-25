@@ -293,8 +293,13 @@ public:
             if (last->upper > cur->lower ||
                 (last->upper == cur->lower &&
                  !(last->right == BorderType::OPEN && cur->left == BorderType::OPEN))) {
-                last->upper = cur->upper;
-                last->right = cur->right;
+                // cur may end before last does, so the merged interval ends where the later of the two ends
+                if (last->upper < cur->upper) {
+                    last->upper = cur->upper;
+                    last->right = cur->right;
+                } else if (last->upper == cur->upper && cur->right == BorderType::CLOSED) {
+                    last->right = BorderType::CLOSED;
+                }
             } else {
                 acc.push_back(std::make_shared<SimpleInterval>(*cur));
             }

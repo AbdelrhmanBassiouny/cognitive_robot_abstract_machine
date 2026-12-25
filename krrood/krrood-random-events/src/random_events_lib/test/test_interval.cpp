@@ -294,3 +294,10 @@ TEST(SimpleInterval, OrderTellsIntervalsWithDifferentBordersApart) {
 TEST(IntervalUnion, IntervalsThatDifferInTheirBorders) {
     EXPECT_TRUE(*open(0, 1)->union_with(closed(0, 1)) == *closed(0, 1));
 }
+
+TEST(Interval, SimplifyKeepsTheEndOfAnIntervalAroundAnother) {
+    auto simple_intervals = make_shared_simple_set_set();
+    simple_intervals->insert(SimpleInterval::make_shared(0, 4, BorderType::CLOSED, BorderType::OPEN));
+    simple_intervals->insert(SimpleInterval::make_shared(2, 2, BorderType::CLOSED, BorderType::CLOSED));
+    EXPECT_TRUE(*Interval::make_shared(simple_intervals)->simplify() == *closed_open(0, 4));
+}

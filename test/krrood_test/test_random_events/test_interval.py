@@ -394,3 +394,59 @@ def test_operations_on_two_simple_intervals_hold_the_values_they_stand_for():
             assert (value in left | right) == (in_left or in_right), (left, right)
             assert (value in left & right) == (in_left and in_right), (left, right)
             assert (value in left - right) == (in_left and not in_right), (left, right)
+
+
+# %% simplifying simple intervals that lie inside another
+
+
+@pytest.mark.parametrize(
+    "outer, inner",
+    [
+        (closed_open(0, 4), singleton(2)),
+        (closed(0, 4), open(1, 3)),
+        (reals(), closed(0, 1)),
+        (closed(0, 2), closed_open(1, 2)),
+    ],
+)
+def test_simplifying_drops_a_simple_interval_inside_another(
+    outer: Interval, inner: Interval
+):
+    assert Interval.from_simple_sets(*outer, *inner).simplify() == outer
+
+
+def test_simplifying_overlapping_simple_intervals_ends_at_the_later_end():
+    assert Interval.from_simple_sets(
+        *closed_open(0, 2), *closed(1, 2)
+    ).simplify() == closed(0, 2)
+
+
+def test_simplifying_three_simple_intervals_keeps_every_value():
+    simple_intervals = [
+        simple_interval
+        for lower, upper in itertools.combinations(range(5), 2)
+        for simple_interval in closed(lower, upper)
+    ]
+    values = [half_steps / 2 for half_steps in range(9)]
+    for chosen in itertools.combinations(simple_intervals, 3):
+        interval = Interval.from_simple_sets(*chosen)
+        simplified = interval.simplify()
+        assert [value in simplified for value in values] == [
+            value in interval for value in values
+        ], interval
+        assert simplified.is_disjoint(), interval
+
+
+# %% closed ends of nested simple intervals
+
+
+def test_simplifying_keeps_a_closed_end_beside_an_open_one():
+    assert Interval.from_simple_sets(*closed(0, 1), *open(0, 1)).simplify() == closed(
+        0, 1
+    )
+
+
+def test_a_union_keeps_the_closed_end_of_a_nested_simple_interval():
+    nested = Interval.from_simple_sets(
+        *closed_open(0, 4), *closed_open(2, 4), *closed(2, 4)
+    )
+    assert nested | closed(0, 2) == closed(0, 4)
