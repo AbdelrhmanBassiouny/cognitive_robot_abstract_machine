@@ -21,3 +21,6 @@ evidence:
   - {id: e2, result: meanings-do-worse, hypothesis: program-strikes-out-better, verdict: refutes}
   - {id: e3, result: eql-equals-python, hypothesis: eql-beats-python, verdict: refutes}
   - {id: e4, result: question-choice-open, hypothesis: better-questions-help, verdict: unclear}
+forecasts:
+  - {id: long-run-equal, text: "In the long run eql-asked and python-asked end as equal in errors (the whole range within 5 points of 0).", solution: eql-asked, chance: 0.8, check_on: "2027-03-31"}
+  - {id: meanings-rewritten, text: "The method with many meanings errs less than list-asked if the model may write new meanings after the answers.", solution: python-meanings-asked, chance: 0.3, check_on: "2027-03-31"}
