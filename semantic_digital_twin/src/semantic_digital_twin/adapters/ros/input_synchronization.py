@@ -203,9 +203,9 @@ class OdometrySynchronizer(TopicInputSynchronizer[Odometry]):
     """
     The drive connection whose origin follows the odometry.
 
-    The odometry reports the base relative to the frame of this connection, which sits
-    at :attr:`~Connection.parent_T_connection_expression` from its parent; moving the
-    base under another parent, such as an elevator cabin, places that frame there.
+    The odometry reports the frame this connection moves relative to the frame at
+    :attr:`~Connection.parent_T_connection_expression` from its parent. The base sits at
+    :attr:`~Connection.connection_T_child_expression` from the frame that is moved.
     """
 
     def apply_message(self, *, message: Odometry) -> None:
@@ -221,6 +221,7 @@ class OdometrySynchronizer(TopicInputSynchronizer[Odometry]):
                 quat_y=pose.orientation.y,
                 quat_z=pose.orientation.z,
             )
+            @ self.connection.connection_T_child_expression
         )
 
 
