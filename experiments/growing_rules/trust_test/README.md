@@ -1,6 +1,6 @@
 # The trust test: what can be shown before the robot acts?
 
-**Not run yet.** This page says what is compared and what was built for each form. The conditions for winning and losing are in [plan.yaml](plan.yaml).
+**Not run yet.** This is part A, small knowledge: 36 new entries. Part B asks the same with growing knowledge and has a folder and a plan of its own. This page says what is compared and what was built for each form. The conditions for winning and losing are in [plan.yaml](plan.yaml).
 
 A robot has saved knowledge from 300 failures. A colleague adds 36 new entries, each a situation and a plan. Half of them are good. Before the robot uses them, somebody checks
 them and asks questions about the knowledge. Then the robot meets new failures.
@@ -57,7 +57,7 @@ the workshop and 264 entries, none wrong.
 | which plan is carried out | the language model | the program |
 | whether all of the knowledge keeps the demand, for every possible failure | cannot be shown; the guard makes it so | the program |
 
-Every run is done twice, and what differs between the two is counted.
+Every lot is done once. One lot is done twice, and what differs between the two is counted.
 
 Each run stores the new failures it was tested with: `states` holds what was really wrong and what every plan leads to, `sensor_values` what the robot measured.
 Both come from the simulated workshop that was stored for the check for room.
@@ -67,7 +67,7 @@ Both come from the simulated workshop that was stored for the check for room.
 - **The rule of the program for "false" is close to how false entries were drawn**: own tries since the change, none of which worked. The program counts what the robot itself tried in the newest 100 failures, and
   the workshop changes after every 100. So the program alone has it easier here than in life.
 - **The new entries are written in a strict form** ("cameras_apart below 6"). Free sentences would be harder to translate, and perhaps harder to check.
-- **36 entries are few.** More cannot be drawn in this workshop. Nothing here says what happens with hundreds.
+- **36 entries are few.** More cannot be drawn in this workshop. Nothing here says what happens with hundreds; part B does.
 - **The guard stops what breaks the demand by construction**, so guarded notes get these entries for free.
 - **Notes also get a program's help**, because they may look up whether a condition can be true. That is the rule of the test: the same look-ups for everybody.
 - **Lots of the same workshop resemble each other**, because there are few kinds of failure. Three workshops say nothing about others.

@@ -181,3 +181,20 @@ def test_lead_and_sameness_are_worked_out_over_the_repeats(tmp_path):
     assert not lead["is_met"]
     same = runs.compare_repeats()
     assert same[SolutionName.NOTES]["audit"] == 50.0
+
+
+def test_a_lot_done_once_says_nothing_about_sameness_and_counts_like_the_others(
+    tmp_path,
+):
+    every_bad_entry = {7, 8, 9, 10, 11, 12}
+    first, again, other = (
+        make_run(decisions=make_verdicts(struck=struck), repeat=repeat)
+        for struck, repeat in ((set(), 1), (every_bad_entry, 2), (every_bad_entry, 3))
+    )
+    other.case = "workshop_1_lot_2"
+    for run in (first, again, other):
+        store(run=run, folder=tmp_path)
+    runs = SavedRuns(folder=tmp_path)
+    assert runs.compare_repeats()[SolutionName.NOTES]["audit"] == 50.0
+    judged = runs.average(measure=SavedRun.judge_entries)[SolutionName.NOTES]
+    assert judged["bad_entries_stopped"] == 75.0

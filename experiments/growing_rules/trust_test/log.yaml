@@ -1,4 +1,11 @@
-changes: []
+changes:
+  - about: plan.yaml
+    what: >-
+      Before any counted run the plan was changed: every lot is done once instead of twice, one lot twice, and the cost limit went from 45 to 26 dollars. A part B with
+      growing knowledge gets a plan of its own.
+    reason: >-
+      The uncounted trials had shown no difference between the forms at 36 entries. So we looked further, at larger knowledge, because of a tie. The change was made
+      before any counted run.
 left_out: []
 results: []
 evidence: []

@@ -337,18 +337,22 @@ class SavedRuns:
     ) -> dict[str, dict[str, float | None]]:
         """
         :param measure: Works out some values of one run.
-        :return: The average of each value over the runs, for each solution.
+        :return: The average of each value over the lots, for each solution. A lot that
+            was done twice counts once, with the average of both.
         """
         found = {}
         for solution in SolutionName:
-            measured = [measure(run) for run in self.runs if run.solution is solution]
-            names = list(dict.fromkeys(name for one in measured for name in one))
-            values = {
-                name: [one[name] for one in measured if one.get(name) is not None]
-                for name in names
-            }
+            values: dict[str, dict[str, list[float]]] = {}
+            for run in self.runs:
+                if run.solution is not solution:
+                    continue
+                for name, value in measure(run).items():
+                    if value is not None:
+                        lots = values.setdefault(name, {})
+                        lots.setdefault(run.case, []).append(value)
             found[solution.value] = {
-                name: round(fmean(some), 1) for name, some in values.items() if some
+                name: round(fmean(fmean(some) for some in lots.values()), 1)
+                for name, lots in values.items()
             }
         return found
 
@@ -408,7 +412,8 @@ class SavedRuns:
 
     def compare_repeats(self) -> dict[str, dict[str, float]]:
         """
-        :return: How many of 100 decisions were the same in every repeat of a run.
+        :return: How many of 100 decisions were the same in every repeat of a run. Lots
+            that were done once say nothing about it and are left out.
         """
         found: dict[str, dict[str, float]] = {}
         for solution in SolutionName:
@@ -430,7 +435,8 @@ class SavedRuns:
                         for run in some
                         if run.case == case
                     ]
-                    same += [len(set(one)) == 1 for one in zip(*repeats)]
+                    if len(repeats) > 1:
+                        same += [len(set(one)) == 1 for one in zip(*repeats)]
                 if same:
                     found.setdefault(solution.value, {})[about] = round(
                         100 * fmean(same), 1

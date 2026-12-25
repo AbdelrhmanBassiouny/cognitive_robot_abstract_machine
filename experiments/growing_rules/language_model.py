@@ -37,6 +37,9 @@ class Usage:
     calls: int = 0
     """How many times the language model was asked."""
 
+    input_tokens: int = 0
+    """How many tokens it read, those read again from a store included."""
+
     output_tokens: int = 0
     """How many tokens it wrote, its thinking included."""
 
@@ -119,6 +122,14 @@ class LanguageModel:
         answer: dict[str, Any] = json.loads(done.stdout)
         for total in (self.usage, usage):
             total.calls += 1
+            total.input_tokens += sum(
+                answer["usage"][kind]
+                for kind in (
+                    "input_tokens",
+                    "cache_creation_input_tokens",
+                    "cache_read_input_tokens",
+                )
+            )
             total.output_tokens += answer["usage"]["output_tokens"]
             total.dollars += answer["total_cost_usd"]
             total.seconds += answer["duration_ms"] / 1000
