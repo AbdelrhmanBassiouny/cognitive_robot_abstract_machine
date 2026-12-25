@@ -19,7 +19,9 @@ regenerate_orm_interfaces(ObjectRelationalMappingPackage.PROBABILISTIC_MODELS)
 
 import logging
 import os
+import sys
 import traceback
+from collections.abc import Iterator
 from pathlib import Path
 from dataclasses import is_dataclass
 
@@ -241,6 +243,17 @@ def doors_and_drawers_world() -> World:
     world = DoorsAndDrawersWorld().create()
     SymbolGraph()
     return world
+
+
+@pytest.fixture
+def frequent_thread_switches() -> Iterator[None]:
+    """
+    Let the interpreter switch between threads far more often than it usually does.
+    """
+    usual_interval = sys.getswitchinterval()
+    sys.setswitchinterval(1e-6)
+    yield
+    sys.setswitchinterval(usual_interval)
 
 
 @pytest.fixture(autouse=True)

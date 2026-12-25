@@ -30,6 +30,7 @@ if TYPE_CHECKING:
     from krrood.entity_query_language.core.base_expressions import (
         SymbolicExpression,
         Selectable,
+        UnificationDict,
     )
     from krrood.entity_query_language.core.mapped_variable import (
         Attribute,
@@ -1704,6 +1705,52 @@ class NoLearnedCausalStructure(DataclassException):
         return (
             "Learn the structure of the class and give it to the ProbabilisticBackend "
             "in causal_structures."
+        )
+
+
+@dataclass(kw_only=True)
+class ConflictingConclusions(UsageError):
+    """
+    Raised when one branch of a rule tree gives one variable two different values for the
+    same case, so the branch does not say which of them is the answer.
+    """
+
+    case: UnificationDict
+    """
+    The row the branch concluded for, which is indexed by the expressions it binds.
+    """
+
+    branch: SymbolicExpression
+    """
+    The condition whose conclusions disagree, where a refinement can decide for one.
+    """
+
+    variable: Selectable
+    """
+    The variable the conclusions give a value.
+    """
+
+    first_value: Any
+    """
+    The value of the conclusion that was written first.
+    """
+
+    second_value: Any
+    """
+    The value of the conclusion that disagrees with it.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"The branch '{self.branch}' concludes both {self.first_value!r} and "
+            f"{self.second_value!r} for '{self.variable}' in the case {self.case}."
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "conclude one value per variable in a branch, tell the cases apart with "
+            "refinement(...) or alternative(...), or use next_rule(...) when several "
+            "answers are meant."
         )
 
 

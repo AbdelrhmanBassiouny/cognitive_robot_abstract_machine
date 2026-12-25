@@ -13,7 +13,7 @@ import operator
 import uuid
 import weakref
 from abc import ABC, abstractmethod
-from collections import UserDict
+from collections import UserDict, deque
 from contextlib import AbstractContextManager
 from copy import copy
 from dataclasses import dataclass, field, replace
@@ -36,10 +36,15 @@ from typing_extensions import (
 
 from krrood.class_diagrams.collection_kind import CollectionKind
 from krrood.entity_query_language.evaluation_context import (
+    EvaluatedExpressionIdsSnapshot,
     EvaluationContext,
     get_evaluation_context,
 )
-from krrood.entity_query_language.exceptions import NoExpressionFoundForGivenID
+from krrood.entity_query_language.exceptions import (
+    ConflictingConclusions,
+    NoExpressionFoundForGivenID,
+)
+from krrood.entity_query_language.program_version import ProgramReading, ProgramVersion
 from krrood.entity_query_language.utils import (
     T,
     cartesian_product_while_passing_the_bindings_around,
@@ -174,10 +179,12 @@ class SymbolicExpression(
     Unique identifier of this node.
     """
 
-    _conclusions_: set[Conclusion] = field(init=False, default_factory=set)
+    _conclusions_: OrderedSet[Conclusion] = field(
+        init=False, default_factory=OrderedSet
+    )
     """
-    Set of conclusion expressions attached to this node, these are evaluated when the
-    truth value of this node is true during evaluation.
+    The conclusions attached to this node, in the order they were written, which are
+    drawn when this node is true during evaluation.
     """
 
     _symbolic_expression_stack_: ClassVar[list[RuleTreeContext]] = []
@@ -286,8 +293,41 @@ class SymbolicExpression(
         clone._parents_ = []
         clone._parent__ = None
         clone._expression_ = clone
-        clone._conclusions_ = set()
+        clone._conclusions_ = OrderedSet()
         return clone
+
+    def _copy_of_rule_tree_(self) -> SymbolicExpression:
+        """
+        :return: A copy of the rule tree this expression is the root of, which later
+            changes of the rules do not reach. It has the same identities, and shares
+            the conclusions and what the conditions are written over.
+        """
+        duplicate = copy(self)
+        duplicate._children_ = list(self._children_)
+        duplicate._parents_ = []
+        duplicate._parent__ = None
+        duplicate._expression_ = duplicate
+        duplicate._conclusions_ = self._conclusions_.copy()
+        return duplicate
+
+    def _replace_first_condition_(
+        self, *, condition: SymbolicExpression
+    ) -> SymbolicExpression:
+        """
+        Let the first rule of the rule tree this expression is the root of hold where
+        another condition does.
+
+        :param condition: The new condition of the first rule.
+        :return: The root of the rule tree afterwards.
+        """
+        if condition is self:
+            return self
+        for conclusion in tuple(self._conclusions_):
+            conclusion._remove_parent_(parent=self)
+            conclusion._parent_ = condition
+            condition._conclusions_.add(conclusion)
+        self._conclusions_.clear()
+        return condition
 
     def _get_expression_by_id_(self, *, id_: uuid.UUID) -> SymbolicExpression:
         """
@@ -374,20 +414,31 @@ class SymbolicExpression(
             calls and predicates from; their live values when omitted.
         """
         return EvaluationContext.iterate_reading_from(
-            term_reader=state, results=self._processed_results_()
+            term_reader=state,
+            results=self._processed_results_(program_reading=ProgramReading()),
         )
 
-    def _processed_results_(self) -> Iterator[T | dict[T | SymbolicExpression, T]]:
+    def _processed_results_(
+        self, *, program_reading: ProgramReading
+    ) -> Iterator[T | dict[T | SymbolicExpression, T]]:
         """
+        :param program_reading: The rules that the evaluation reads.
         :return: The results of a new evaluation, mapped to the output data structure
             and limited to :attr:`_limit_`.
         """
         SymbolGraph().remove_dead_instances()
-        results = (self._process_result_(result=res) for res in self._true_results_())
+        results = (
+            self._process_result_(result=result)
+            for result in self._true_results_(program_reading=program_reading)
+        )
         yield from itertools.islice(results, self._limit_)
 
-    def _true_results_(self) -> Iterator[OperationResult]:
+    def _true_results_(
+        self, *, program_reading: ProgramReading | None = None
+    ) -> Iterator[OperationResult]:
         """
+        :param program_reading: The rules that the evaluation reads, or ``None`` for the
+            present ones.
         :return: The raw ``OperationResult`` instances of a new evaluation of this
             expression whose truth value is true, before :meth:`_process_result_` maps
             them to output values. The evaluation runs in the current evaluation
@@ -397,10 +448,14 @@ class SymbolicExpression(
             selectable value rather than a truth, so its results pass through
             unfiltered regardless of that value's truthiness.
         """
+        program_reading = program_reading or ProgramReading()
         evaluation_context = get_evaluation_context()
         if evaluation_context is None or evaluation_context.has_running_evaluation:
-            results = self._create_new_context_and_evaluate_()
+            results = self._create_new_context_and_evaluate_(
+                program_reading=program_reading
+            )
         else:
+            evaluation_context.program_reading = program_reading
             results = evaluation_context.iterate_as_current(
                 results=self._evaluate_within_(evaluation_context=evaluation_context)
             )
@@ -466,6 +521,14 @@ class SymbolicExpression(
         if parent is self._parent__:
             self._parent__ = self._parents_[-1] if self._parents_ else None
 
+    def _forget_parents_(self) -> None:
+        """
+        Let the next parent of this expression become its primary one. The parents so
+        far keep it as their child.
+        """
+        self._parents_.clear()
+        self._parent__ = None
+
     def _update_children_(
         self, *children: SymbolicExpression
     ) -> tuple[SymbolicExpression, ...]:
@@ -524,10 +587,13 @@ class SymbolicExpression(
 
         :param children: The children expressions to cache IDs for.
         """
-        for child in children:
-            if child._id_ not in self._expression_id_cache_:
-                self._expression_id_cache_[child._id_] = child
-                self._ensure_children_ids_are_cached_(*child._children_)
+        unvisited = list(children)
+        while unvisited:
+            expression = unvisited.pop()
+            if expression._id_ in self._expression_id_cache_:
+                continue
+            self._expression_id_cache_[expression._id_] = expression
+            unvisited.extend(expression._children_)
 
     def _process_result_(self, *, result: OperationResult) -> Any:
         """
@@ -604,7 +670,7 @@ class SymbolicExpression(
         self,
         *,
         sources: OperationResult | None = None,
-    ):
+    ) -> Iterator[OperationResult]:
         """
         Wrapper for ``SymbolicExpression._evaluate__`` that manages evaluation context
         lifecycle.
@@ -614,17 +680,18 @@ class SymbolicExpression(
         :return: An iterator of OperationResult instances.
         """
         evaluation_context = get_evaluation_context()
-        if evaluation_context is not None:
-            yield from self._evaluate_within_(
-                evaluation_context=evaluation_context, sources=sources
+        if evaluation_context is None:
+            return self._create_new_context_and_evaluate_(
+                program_reading=ProgramReading(), sources=sources
             )
-            return
-
-        yield from self._create_new_context_and_evaluate_(sources=sources)
+        return self._evaluate_within_(
+            evaluation_context=evaluation_context, sources=sources
+        )
 
     def _create_new_context_and_evaluate_(
         self,
         *,
+        program_reading: ProgramReading,
         sources: OperationResult | None = None,
     ) -> Iterator[OperationResult]:
         """
@@ -633,6 +700,7 @@ class SymbolicExpression(
 
         The evaluation already running is current again whenever control returns to it.
 
+        :param program_reading: The rules that the evaluation reads.
         :param sources: The current OperationResult carrying bindings of variables, or
             None.
         :return: An iterator of OperationResult instances.
@@ -641,8 +709,10 @@ class SymbolicExpression(
             create_default_evaluation_context,
         )
 
+        evaluation_context = create_default_evaluation_context()
+        evaluation_context.program_reading = program_reading
         yield from self._evaluate_in_new_context_(
-            evaluation_context=create_default_evaluation_context(), sources=sources
+            evaluation_context=evaluation_context, sources=sources
         )
 
     def _evaluate_in_new_context_(
@@ -660,7 +730,10 @@ class SymbolicExpression(
         :return: An iterator of OperationResult instances.
         """
         evaluation_context.active_conditions_root.set_active_root_if_not_set(
-            root=self._conditions_root_, has_condition=self._has_condition_
+            root=evaluation_context.program_reading.find_conditions_root(
+                expression=self
+            ),
+            has_condition=self._has_condition_,
         )
         yield from evaluation_context.iterate_as_current(
             results=self._evaluate_within_(
@@ -735,26 +808,20 @@ class SymbolicExpression(
             expression's conclusions that it leaves unbound, so that a conclusion is
             reached for each of them.
         """
-        unbound_variables = {
-            variable._id_: variable
-            for conclusion in self._conclusions_
-            for variable in conclusion.variables_in_concluded_value
-            if variable._id_ not in current_result.bindings
-        }
-        if (
-            not unbound_variables
-            or not evaluation_context.active_conditions_root.is_active_root(node=self)
-            or current_result.is_false
-        ):
+        if not evaluation_context.active_conditions_root.is_active_root(node=self):
             yield current_result
             return
-        for completed in cartesian_product_while_passing_the_bindings_around(
-            tuple(unbound_variables.values()), current_result
-        ):
-            result = replace(current_result, bindings=completed.bindings)
-            # replace() leaves out the truth value, which is no init field.
-            result._is_false_ = current_result._is_false_
-            yield result
+        conclusions = self._conclusions_drawn_from_(result=current_result)
+        if not conclusions or current_result.is_false:
+            yield current_result
+            return
+        yield from current_result.bind_variables(
+            variables=[
+                variable
+                for conclusion in conclusions
+                for variable in conclusion.variables_in_concluded_value
+            ]
+        )
 
     def _evaluate_conclusions_and_update_bindings_(
         self, *, current_result: OperationResult
@@ -783,14 +850,17 @@ class SymbolicExpression(
             is_active_root = self._conditions_root_ is self
         if not is_active_root:
             return current_result
+        if evaluation_context is not None:
+            evaluation_context.on_conditions_evaluated(
+                expression=self,
+                result=current_result,
+            )
         # Truth is only consulted where it decides something, since reading it can be
-        # expensive (a bound predicate evaluates itself). The observers below apply the
+        # expensive (a bound predicate evaluates itself). The observers apply the
         # same rule to their own work.
-        if self._conclusions_ and current_result.is_true:
-            for conclusion in self._conclusions_:
-                current_result.bindings = next(
-                    conclusion._evaluate_(sources=current_result)
-                ).bindings
+        conclusions = self._conclusions_drawn_from_(result=current_result)
+        if conclusions and current_result.is_true:
+            self._draw_conclusions_(conclusions=conclusions, result=current_result)
 
         if evaluation_context is not None:
             evaluation_context.on_conclusions_processed(
@@ -798,6 +868,49 @@ class SymbolicExpression(
                 result=current_result,
             )
         return current_result
+
+    def _draw_conclusions_(
+        self, *, conclusions: OrderedSet[Conclusion], result: OperationResult
+    ) -> None:
+        """
+        Bind the variable of each conclusion to its value in a result, in the order in
+        which the conclusions were written.
+
+        :param conclusions: The conclusions that follow from the result.
+        :param result: The result to update the bindings of.
+        :raises ConflictingConclusions: When two of them give one variable different
+            values.
+        """
+        case = result.bindings
+        concluded_values = {}
+        for conclusion in conclusions:
+            result.bindings = next(conclusion._evaluate_(sources=result)).bindings
+            variable = conclusion.variable
+            value = result.bindings[variable._id_]
+            earlier_value = concluded_values.setdefault(variable._id_, value)
+            if earlier_value is value:
+                continue
+            # Comparing expressions builds a comparison instead of an answer.
+            holds_expression = isinstance(earlier_value, Operand) or isinstance(
+                value, Operand
+            )
+            if holds_expression or earlier_value != value:
+                raise ConflictingConclusions(
+                    case=self._unification_of_(result=replace(result, bindings=case)),
+                    branch=conclusion._parent_,
+                    variable=variable,
+                    first_value=earlier_value,
+                    second_value=value,
+                )
+
+    def _conclusions_drawn_from_(
+        self, *, result: OperationResult
+    ) -> OrderedSet[Conclusion]:
+        """
+        :param result: A result of this expression.
+        :return: The conclusions that follow from that result if it holds.
+        """
+        return self._conclusions_
 
     def conclusions_of_type(
         self, *, conclusion_type: type[ConclusionType]
@@ -908,29 +1021,130 @@ class SymbolicExpression(
             self._parent__ = value
 
     @property
+    def _condition_of_first_rule_(self) -> SymbolicExpression:
+        """
+        :return: The condition of the first rule of the rule tree this expression is
+            the root of, which is this expression itself when it is one rule.
+        """
+        return self
+
+    @property
+    def _parents_that_can_hold_rules_(self) -> list[SymbolicExpression]:
+        """
+        :return: The parents under which this expression is the condition of a rule, or
+            becomes one once something is concluded there.
+        """
+        return [parent for parent in self._parents_ if parent._can_hold_rules_of_child_]
+
+    @property
+    def _can_hold_rules_of_child_(self) -> bool:
+        """
+        :return: Whether a child of this expression can be the condition of a rule.
+        """
+        return False
+
+    @property
+    def _has_own_conditions_scope_(self) -> bool:
+        """
+        :return: Whether what gates this expression is its own, whatever gates the
+            expressions around it.
+        """
+        return False
+
+    @property
+    def _has_own_domain_(self) -> bool:
+        """
+        :return: Whether this expression takes each value of a domain of its own, rather
+            than a value that follows from its children.
+        """
+        return False
+
+    @property
+    def _free_variables_(self) -> tuple[Selectable, ...]:
+        """
+        :return: What the value of this expression depends on that has a domain of its
+            own: variables, and queries, whose own variables are not among them.
+        """
+        variables: dict[UUID, Selectable] = {}
+        visited_ids: set[UUID] = set()
+        to_visit: deque[SymbolicExpression] = deque([self])
+        while to_visit:
+            expression = to_visit.popleft()
+            if expression._id_ in visited_ids:
+                continue
+            visited_ids.add(expression._id_)
+            if expression._has_own_domain_:
+                variables[expression._id_] = expression
+            if not expression._has_own_conditions_scope_:
+                to_visit.extend(expression._children_)
+        return tuple(variables.values())
+
+    @property
+    def _conditions_scope_(self) -> SymbolicExpression:
+        """
+        :return: The nearest expression with a conditions scope of its own that this
+            expression is part of or is itself, or the root of its graph when it is part
+            of none.
+        """
+        expression = self
+        while (
+            not expression._has_own_conditions_scope_
+            and expression._parent_ is not None
+        ):
+            expression = expression._parent_
+        return expression
+
+    @property
+    def _filter_(self) -> Filter | None:
+        """
+        :return: The ``Filter`` of the query this expression is part of, or ``None``
+            when none gates it.
+        """
+        scope = self._conditions_scope_
+        if not scope._has_own_conditions_scope_:
+            return None
+        return scope._filter_
+
+    @property
     def _filter_condition_(self) -> SymbolicExpression | None:
         """
-        :return: The condition of the first ``Filter`` in this expression's graph, or
-            ``None`` when no ``Filter`` gates it.
+        :return: The condition of :attr:`_filter_`, or ``None`` when there is none.
         """
-        return next(
-            (
-                expression.condition
-                for expression in self._all_expressions_
-                if isinstance(expression, Filter)
-            ),
-            None,
-        )
+        filter_expression = self._filter_
+        return None if filter_expression is None else filter_expression.condition
+
+    @property
+    def _filters_of_rule_(self) -> list[Filter]:
+        """
+        :return: The filters that hold the rule this expression is the condition of.
+        """
+        filters = []
+        to_visit = [self]
+        while to_visit:
+            for parent in to_visit.pop()._parents_that_can_hold_rules_:
+                if isinstance(parent, Filter):
+                    filters.append(parent)
+                else:
+                    to_visit.append(parent)
+        return filters
+
+    @property
+    def _children_being_read_(self) -> list[SymbolicExpression]:
+        """
+        :return: The children of this expression with the rules that the current
+            evaluation reads, or with the present ones outside of an evaluation.
+        """
+        return self._children_
 
     @property
     def _conditions_root_(self) -> SymbolicExpression:
         """
-        :return: The condition gating this expression, or the root of its graph when no
+        :return: The condition gating this expression, or its conditions scope when no
             ``Filter`` gates it.
         """
         filter_condition = self._filter_condition_
         if filter_condition is None:
-            return self._root_
+            return self._conditions_scope_
         return filter_condition
 
     @property
@@ -1032,7 +1246,17 @@ class SymbolicExpression(
         provided by :class:`~krrood.entity_query_language.query.query.Query`'s own
         ``_descendants_`` override).
         """
-        yield from self._iter_descendants_(visited_ids=set())
+        visited_ids = set()
+        unexpanded = [self]
+        while unexpanded:
+            fresh_children = [
+                child
+                for child in unexpanded.pop()._children_being_read_
+                if child._id_ not in visited_ids
+            ]
+            visited_ids.update(child._id_ for child in fresh_children)
+            yield from fresh_children
+            unexpanded.extend(reversed(fresh_children))
 
     def _subtree_expressions_with_ids_(
         self, *, ids: Collection[uuid.UUID]
@@ -1046,25 +1270,6 @@ class SymbolicExpression(
             for expression in itertools.chain([self], self._descendants_)
             if expression._id_ in ids
         }
-
-    def _iter_descendants_(
-        self, *, visited_ids: set[uuid.UUID]
-    ) -> Iterator[SymbolicExpression]:
-        """
-        Yield descendants once each, tracking already-seen ``_id_`` values across the
-        recursion.
-
-        :param visited_ids: The identifiers of nodes already yielded, shared across the
-            whole walk.
-        """
-        fresh_children = [
-            child for child in self._children_ if child._id_ not in visited_ids
-        ]
-        for child in fresh_children:
-            visited_ids.add(child._id_)
-        yield from fresh_children
-        for child in fresh_children:
-            yield from child._iter_descendants_(visited_ids=visited_ids)
 
     def _subtree_contains_(self, *, expression_type: type[SymbolicExpression]) -> bool:
         """
@@ -1136,6 +1341,19 @@ class SymbolicExpression(
             ),
             None,
         )
+
+    def _move_rule_tree_contexts_(self, *, new_expression: SymbolicExpression) -> None:
+        """
+        Let the enclosing ``with`` statements that refer to this expression refer to the
+        one that takes its place in the rule tree.
+
+        :param new_expression: The expression that takes its place.
+        """
+        for context in self._symbolic_expression_stack_:
+            if context.condition is self:
+                context.condition = new_expression
+            if context.owning_parent is self:
+                context.owning_parent = new_expression
 
     def _rule_tree_context_(self) -> RuleTreeContext:
         """
@@ -1474,6 +1692,39 @@ class Filter(DerivedExpression, TruthValueOperator, ABC):
     condition.
     """
 
+    _unchanging_rule_tree_: SymbolicExpression | None = field(
+        init=False, repr=False, default=None
+    )
+    """
+    A copy of the present rule tree, or ``None`` until it is needed after a change.
+    """
+
+    _replaced_rule_trees_: weakref.WeakKeyDictionary[
+        ProgramVersion, SymbolicExpression
+    ] = field(init=False, repr=False, default_factory=weakref.WeakKeyDictionary)
+    """
+    The rule trees that changes replaced, by the versions that still read them.
+    """
+
+    def __getstate__(self) -> dict[str, Any]:
+        """
+        :return: The attributes that a copy of this filter takes over, which are all but
+            what it keeps for its evaluations.
+        """
+        return {
+            **self.__dict__,
+            "_unchanging_rule_tree_": None,
+            "_replaced_rule_trees_": weakref.WeakKeyDictionary(),
+        }
+
+    @property
+    def _can_hold_rules_of_child_(self) -> bool:
+        """
+        Unlike :attr:`SymbolicExpression._can_hold_rules_of_child_`, true, since the
+        first rule of a query belongs to its condition.
+        """
+        return True
+
     @property
     def _original_expression_(self) -> SymbolicExpression:
         return self.condition
@@ -1490,6 +1741,84 @@ class Filter(DerivedExpression, TruthValueOperator, ABC):
     @property
     def _name_(self):
         return self.__class__.__name__
+
+    def _rule_tree_in_(self, *, version: ProgramVersion) -> SymbolicExpression:
+        """
+        :param version: The version to read.
+        :return: The rule tree this filter holds in that version, which no change
+            reaches.
+        """
+        with ProgramVersion.rules_lock:
+            replaced_rule_tree = self._replaced_rule_trees_.get(version)
+            if replaced_rule_tree is not None:
+                return replaced_rule_tree
+            if self._unchanging_rule_tree_ is None:
+                self._unchanging_rule_tree_ = self.condition._copy_of_rule_tree_()
+                self._unchanging_rule_tree_._parent_ = self
+            return self._unchanging_rule_tree_
+
+    def _keep_rule_tree_for_(self, *, versions: Collection[ProgramVersion]) -> None:
+        """
+        Keep the present rule tree, which is about to change, for those versions.
+
+        :param versions: The versions that evaluations read.
+        """
+        for version in versions:
+            self._replaced_rule_trees_[version] = self._rule_tree_in_(version=version)
+        self._unchanging_rule_tree_ = None
+
+    @property
+    def _rule_tree_being_read_(self) -> SymbolicExpression:
+        """
+        :return: The rule tree this filter holds as the current evaluation reads it, or
+            as it is outside of an evaluation.
+        """
+        evaluation_context = get_evaluation_context()
+        if evaluation_context is None:
+            return self.condition
+        return evaluation_context.program_reading.find_rule_tree(filter_expression=self)
+
+    @property
+    def _children_being_read_(self) -> list[SymbolicExpression]:
+        """
+        Like :attr:`SymbolicExpression._children_being_read_`, which differ in the rule
+        tree.
+        """
+        condition = self.condition
+        return [
+            self._rule_tree_being_read_ if child is condition else child
+            for child in self._children_
+        ]
+
+    def _release_rule_tree_(self) -> SymbolicExpression:
+        """
+        Give up the rule tree this filter holds and keep a copy of it, so that this
+        filter still answers the same.
+
+        :return: The rule tree, whose rules can be changed without reaching this filter.
+        """
+        rule_tree = self.condition
+        duplicate = rule_tree._copy_of_rule_tree_()
+        rule_tree._remove_parent_(parent=self)
+        duplicate._parent_ = self
+        self._replace_child_field_(old_child=rule_tree, new_child=duplicate)
+        return rule_tree
+
+    def _take_rule_tree_(self, *, rule_tree: SymbolicExpression) -> None:
+        """
+        Hold a rule tree whose first rule holds wherever the condition of this filter
+        does.
+
+        :param rule_tree: A rule tree that no other filter holds.
+        """
+        condition = self.condition
+        rule_tree._condition_of_first_rule_._move_rule_tree_contexts_(
+            new_expression=condition
+        )
+        self._replace_child_(
+            old_child=condition,
+            new_child=rule_tree._replace_first_condition_(condition=condition),
+        )
 
 
 @dataclass(kw_only=True)
@@ -1520,7 +1849,7 @@ class OperationResult:
     Only set when the overall condition result is True.
     """
 
-    evaluated_expression_ids: OrderedSet[UUID] | None = None
+    evaluated_expression_ids: EvaluatedExpressionIdsSnapshot | None = None
     """
     A snapshot of the cumulative set of expression IDs evaluated so far during this
     evaluation pass, populated by the
@@ -1563,6 +1892,30 @@ class OperationResult:
     @property
     def has_value(self) -> bool:
         return self.operand is not None and self.operand._id_ in self.bindings
+
+    def bind_variables(
+        self, *, variables: Iterable[Selectable]
+    ) -> Iterator[OperationResult]:
+        """
+        :param variables: The variables to bind, of which those already bound keep their
+            value.
+        :return: This result once for each combination of values of the others.
+        """
+        unbound_variables = {
+            variable._id_: variable
+            for variable in variables
+            if variable._id_ not in self.bindings
+        }
+        if not unbound_variables:
+            yield self
+            return
+        for completed in cartesian_product_while_passing_the_bindings_around(
+            tuple(unbound_variables.values()), self
+        ):
+            result = replace(self, bindings=completed.bindings)
+            # replace() leaves out the truth value, which is no init field.
+            result._is_false_ = self._is_false_
+            yield result
 
     def _as_fresh_observation_(self) -> OperationResult:
         """

@@ -9,7 +9,7 @@ from __future__ import annotations
 from abc import ABC
 from dataclasses import dataclass
 
-from typing_extensions import Iterable, Optional, TYPE_CHECKING
+from typing_extensions import Iterable, Optional, Self, TYPE_CHECKING
 
 from krrood.entity_query_language.core.base_expressions import (
     TruthValuedExpression,
@@ -104,6 +104,15 @@ class AND(LogicalBinaryOperator):
     A symbolic AND operation that can be used to combine multiple symbolic expressions.
     """
 
+    @classmethod
+    def from_single_condition(cls, *, condition: SymbolicExpression) -> Self:
+        """
+        :param condition: A condition that is used elsewhere too.
+        :return: A new condition that holds exactly where *condition* does, so that a
+            rule written under it does not belong to the other uses.
+        """
+        return cls(left=condition, right=condition)
+
     def _evaluate__(
         self,
         *,
@@ -171,10 +180,19 @@ class OR(LogicalBinaryOperator):
                     truth=True, bindings=left_value.bindings, child_result=left_value
                 )
         if not yielded:
-            # Negation as failure: no variable value satisfied the condition. So the whole condition is False.
-            yield self._build_operation_result_with_truth_(
-                truth=False, bindings=sources.bindings, child_result=sources
-            )
+            yield from self._results_without_left_results_(sources=sources)
+
+    def _results_without_left_results_(
+        self, *, sources: OperationResult
+    ) -> Iterable[OperationResult]:
+        """
+        :param sources: The result the operands are evaluated from.
+        :return: The results when the left operand gives none at all, not even that it
+            does not hold, since one of its variables has no value.
+        """
+        yield self._build_operation_result_with_truth_(
+            truth=False, bindings=sources.bindings, child_result=sources
+        )
 
 
 @dataclass(kw_only=True, eq=False, repr=False)

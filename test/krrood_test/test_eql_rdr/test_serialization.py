@@ -113,6 +113,24 @@ def _alternative_chain_rdr():
     )
 
 
+def _tree_without_a_condition_rdr() -> _SerializableRuleTree:
+    """
+    A rule tree whose first rule holds for every animal, with a refinement of it.
+    """
+    animal = variable(Animal, domain=[])
+    query = entity(animal)
+    with query:
+        add(animal.species, Species.MAMMAL)
+        with refinement(animal.can_fly == True):
+            add(animal.species, Species.BIRD)
+    return _SerializableRuleTree(
+        query=query,
+        case_type=Animal,
+        case_variable=animal,
+        conclusion_attribute_name="species",
+    )
+
+
 def _factory_named_case_type_rdr():
     """
     A one-rule tree over :data:`CaseTypeNamedLikeAFactory`, whose case variable's natural
@@ -219,7 +237,10 @@ def _species_concluded_for(root, case_variable, case) -> set[Species]:
     return concluded
 
 
-@pytest.mark.parametrize("rdr_factory", [_flat_tree_rdr, _alternative_chain_rdr])
+@pytest.mark.parametrize(
+    "rdr_factory",
+    [_flat_tree_rdr, _alternative_chain_rdr, _tree_without_a_condition_rdr],
+)
 @pytest.mark.parametrize("has_fur", [False, True])
 @pytest.mark.parametrize("can_fly", [False, True])
 def test_generated_tree_concludes_the_same_as_the_original_for_every_case(

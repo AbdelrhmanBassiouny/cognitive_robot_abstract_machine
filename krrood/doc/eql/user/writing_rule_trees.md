@@ -39,6 +39,9 @@ with query:
         add(views, specialized_conclusion)
 ```
 
+The same query can be opened again to add more rules. There, `add` still belongs to the first rule, while `refinement`,
+`alternative` and `next_rule` apply to the whole rule tree written so far.
+
 ```{warning}
 Rule trees are for **inference** (adding data). For simple filtering, stick to `.where()` and standard queries.
 ```
@@ -56,6 +59,13 @@ body = variable(ExampleBody, domain=None)
 fixed = variable(ExampleFixedConnection, domain=None)
 query = an(entity(views).where(fixed.parent == body, fixed.child == handle))
 ````
+
+Without a `where()` clause, the default conclusion applies to every combination of the values it is built from.
+
+The query can still be changed once its rules are written. A `where()` or `having()` condition added then counts as if it
+had been stated at the start: it belongs to the first rule and does not filter what the other rules conclude, see
+[Conditions Added Later](#conditions-added-later). Only the rules of a query with a `having()` condition are all affected
+by a `where()` condition, since it limits the rows that are grouped.
 
 ### 1. Default Conclusion
 The default conclusion is the one that is applied if none of the other branches match. So in the example bellow, we
@@ -100,6 +110,19 @@ with query:
 
 ```{hint}
 Use `refinement` for specialization (exceptions) and `alternative` for mutually exclusive cases.
+```
+
+## One Value per Branch
+
+A branch gives each variable one value per case. Two conclusions of one branch that give a variable different values
+raise `ConflictingConclusions`, which holds the case, the branch and both values. Equal values agree. When a case has
+several answers, write them with `next_rule`, which gives a row for each:
+
+```python
+with query:
+    add(label, "large")
+    with next_rule(number > 1):
+        add(label, "more than one")
 ```
 
 ## Full Example: Categorizing Connections
@@ -154,9 +177,73 @@ print(f"Inferred {len(results)} views from {len(connections)} connections.")
 print("\n".join([str(v) for v in results]))
 ```
 
+## Conditions Added Later
+
+A condition added after the rules joins the condition of the **first** rule, exactly as if all conditions had been stated
+before opening the rule tree. An `alternative()` still concludes wherever the first rule does not hold, so also for what
+the new condition excludes from the first rule:
+
+```{code-cell} ipython3
+from krrood.entity_query_language.factories import variable_from
+
+view = deduced_variable(ExampleView)
+query = entity(view).where(connection.type_code > 1)
+with query:
+    add(view, inference(ExampleView)(connection=connection))
+    with alternative(connection.type_code != 2):
+        add(view, inference(ExampleFixedView)(connection=connection))
+
+query.where(connection.type_code < 4)
+print("\n".join([str(v) for v in query.tolist()]))
+```
+
+The connection with type code 4 is an `ExampleFixedView` now. A query that already used this one keeps the conditions and
+rules it had until then, and does not get the rules that are written after the new condition.
+
+To filter everything the rules conclude, write a second query around the first:
+
+```{code-cell} ipython3
+inferred = variable_from(query)
+filtered = entity(inferred).where(inferred.connection.type_code < 4)
+print("\n".join([str(v) for v in filtered.tolist()]))
+```
+
+## Changing Rules While Reading Answers
+
+A program can change its own rules while its answers are being read. The answers of one evaluation all come from the
+rules, conditions, order and limit the program had when `evaluate()` was called. The next evaluation sees the change.
+
+```{code-cell} ipython3
+from krrood.entity_query_language.factories import refinement, set_of
+
+number = variable(int, domain=[1, 2, 3, 4])
+label = deduced_variable(str)
+labels = set_of(number, label).where(number > 0)
+with labels:
+    add(label, "general")
+
+for answer in labels.evaluate():
+    print(answer[number], answer[label])
+    if answer[number] == 2:
+        with labels:
+            with refinement(number % 2 == 0):
+                add(label, "even")
+
+print([(answer[number], answer[label]) for answer in labels.evaluate()])
+```
+
+The loop prints `general` four times. The evaluation after it gives `even` for 2 and 4.
+
+This also holds for the rules of the queries nested in the one that is read, and when several evaluations or threads
+read one program. A condition, order or limit that a nested query gets later does not reach an outer query that was
+evaluated before. What does change under an evaluation is the data: values are read when they are needed.
+
+---
+
 ## API Reference
 - {py:func}`~krrood.entity_query_language.factories.deduced_variable`
 - {py:func}`~krrood.entity_query_language.factories.inference`
 - {py:func}`~krrood.entity_query_language.factories.add`
 - {py:func}`~krrood.entity_query_language.factories.refinement`
 - {py:func}`~krrood.entity_query_language.factories.alternative`
+- {py:func}`~krrood.entity_query_language.factories.next_rule`

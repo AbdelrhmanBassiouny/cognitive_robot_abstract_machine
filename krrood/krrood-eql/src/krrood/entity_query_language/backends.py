@@ -129,7 +129,7 @@ class SelectiveBackend(QueryBackend, ABC):
 
     def evaluate(self, *, expression: Evaluable) -> Iterable[T]:
         self._warn_or_raise_on_unresolved_cause_(expression=expression)
-        yield from self._evaluate(expression=expression)
+        return self._evaluate(expression=expression)
 
     def state_fields_to_generate(self, *, expression: HasExpression) -> None:
         return None
@@ -182,7 +182,7 @@ class EntityQueryLanguageBackend(SelectiveBackend):
         return True
 
     def _evaluate(self, *, expression: Evaluable) -> Iterable:
-        yield from expression._evaluate_natively_()
+        return expression._evaluate_natively_()
 
 
 @dataclass(kw_only=True)

@@ -11,7 +11,8 @@ from __future__ import annotations
 import uuid
 import weakref
 from abc import ABC
-from contextlib import contextmanager
+from collections.abc import Set
+from contextlib import AbstractContextManager, contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
 
@@ -26,11 +27,14 @@ from krrood.entity_query_language.ground_term import (
     TermValue,
 )
 
+from krrood.entity_query_language.program_version import ProgramReading
+
 if TYPE_CHECKING:
     from krrood.entity_query_language.core.base_expressions import (
         OperationResult,
         SymbolicExpression,
     )
+    from krrood.entity_query_language.query.query import Query
 
 _evaluation_context_var: ContextVar[EvaluationContext | None] = ContextVar(
     "_evaluation_context", default=None
@@ -81,6 +85,14 @@ class EvaluationObserver(ABC):
     ) -> None:
         """
         Called for each OperationResult yielded from _evaluate_.
+        """
+
+    def on_conditions_evaluated(
+        self, *, expression: SymbolicExpression, result: OperationResult
+    ) -> None:
+        """
+        Called for each result of the active conditions root, before its conclusions are
+        evaluated.
         """
 
     def on_conclusions_processed(
@@ -168,6 +180,35 @@ class TruthValueOperatorChildren:
         return expression_id in self._ids
 
 
+@dataclass(kw_only=True, eq=False)
+class EvaluatedExpressionIdsSnapshot(Set[uuid.UUID]):
+    """
+    The expression ids that were recorded up to some moment, in the order of recording.
+    """
+
+    recorded_ids: OrderedSet
+    """
+    The ids recorded by now, which only ever grow at the end.
+    """
+
+    number_of_ids: int
+    """
+    How many of :attr:`recorded_ids` belong to this snapshot.
+    """
+
+    def __contains__(self, expression_id: object) -> bool:
+        return (
+            expression_id in self.recorded_ids
+            and self.recorded_ids.index(expression_id) < self.number_of_ids
+        )
+
+    def __iter__(self) -> Iterator[uuid.UUID]:
+        return (self.recorded_ids[index] for index in range(self.number_of_ids))
+
+    def __len__(self) -> int:
+        return self.number_of_ids
+
+
 @dataclass(kw_only=True)
 class EvaluatedExpressionIds:
     """
@@ -182,12 +223,11 @@ class EvaluatedExpressionIds:
     The expression ids recorded as evaluated so far this pass.
     """
 
-    _snapshot: tuple[int, OrderedSet] | None = field(default=None, init=False)
+    _latest_snapshot: EvaluatedExpressionIdsSnapshot | None = field(
+        default=None, init=False
+    )
     """
-    Cached ``(length, snapshot)`` pair.
-
-    The id set is append-only, so its length is a valid version key: a snapshot taken
-    while the set has a given length is reused instead of copying the whole set again.
+    The snapshot taken last, which is current until another id is recorded.
     """
 
     def record(self, *, expression_id: uuid.UUID) -> None:
@@ -196,23 +236,31 @@ class EvaluatedExpressionIds:
         """
         self._ids.add(expression_id)
 
-    def merge(self, *, other: OrderedSet) -> None:
+    def merge(self, *, other: Set[uuid.UUID]) -> None:
         """
         Merge *other* into the recorded ids (for example, ids evaluated by an earlier
         stage of the same result chain).
         """
-        self._ids.update(other)
+        is_own_snapshot = (
+            isinstance(other, EvaluatedExpressionIdsSnapshot)
+            and other.recorded_ids is self._ids
+        )
+        if not is_own_snapshot:
+            self._ids.update(other)
 
     def __iter__(self) -> Iterator[uuid.UUID]:
         return iter(self._ids)
 
-    def snapshot(self) -> OrderedSet:
-        """:return: An immutable snapshot of the ids recorded so far, reusing the cached one
-        when the set has not grown since it was last taken."""
-        current_length = len(self._ids)
-        if self._snapshot is None or self._snapshot[0] != current_length:
-            self._snapshot = (current_length, OrderedSet(self._ids))
-        return self._snapshot[1]
+    def snapshot(self) -> EvaluatedExpressionIdsSnapshot:
+        """
+        :return: The ids recorded so far, the same object until another one is recorded.
+        """
+        number_of_ids = len(self._ids)
+        if self._latest_snapshot is None or len(self._latest_snapshot) != number_of_ids:
+            self._latest_snapshot = EvaluatedExpressionIdsSnapshot(
+                recorded_ids=self._ids, number_of_ids=number_of_ids
+            )
+        return self._latest_snapshot
 
 
 @dataclass(kw_only=True)
@@ -359,6 +407,11 @@ class EvaluationContext:
     the evaluation reaches, reusing the result of a call made earlier in the evaluation.
     """
 
+    program_reading: ProgramReading = field(default_factory=ProgramReading)
+    """
+    The rules that the evaluation reads.
+    """
+
     has_running_evaluation: bool = field(default=False, init=False)
     """
     Whether an evaluation is running in this context, from its first result until it is
@@ -451,19 +504,86 @@ class EvaluationContext:
         :param results: The results of an evaluation this context belongs to.
         :return: The same results.
         """
-        results_exhausted = object()
         self.has_running_evaluation = True
         try:
+            yield from self._iterate_inside(block=self.as_current, results=results)
+        finally:
+            self.has_running_evaluation = False
+            self.program_reading.version = None
+
+    def iterate_rows_of_query(
+        self, *, query: Query, rows: Iterator[OperationResult]
+    ) -> Iterator[OperationResult]:
+        """
+        Iterate the rows of a query with its own conditions root as the active one, so
+        that its conclusions are reached however deep it is within another query.
+
+        A query that infers nothing leaves the conditions around it active.
+
+        :param query: The compiled query the rows belong to.
+        :param rows: The rows of *query*, before they are mapped to its results.
+        :return: The same rows.
+        """
+        if self.active_conditions_root.has_condition and not query._has_inferences_:
+            return rows
+        conditions_root = ActiveConditionsRoot()
+        conditions_root.set_active_root_if_not_set(
+            root=self.program_reading.find_conditions_root(expression=query),
+            has_condition=query._has_condition_,
+        )
+        return self._iterate_inside(
+            block=lambda: self._activate_conditions_root(
+                conditions_root=conditions_root
+            ),
+            results=rows,
+        )
+
+    @contextmanager
+    def _activate_conditions_root(
+        self, *, conditions_root: ActiveConditionsRoot
+    ) -> Iterator[None]:
+        """
+        Make *conditions_root* the active one for the duration of the block.
+
+        If another one was active, it is restored afterwards, together with the
+        conditions satisfied under it.
+        """
+        previous_root = self.active_conditions_root
+        if previous_root == conditions_root:
+            yield
+            return
+        previous_satisfied_condition_ids = self.satisfied_condition_ids
+        self.active_conditions_root = conditions_root
+        try:
+            yield
+        finally:
+            self.active_conditions_root = previous_root
+            if previous_root.has_condition:
+                self.satisfied_condition_ids = previous_satisfied_condition_ids
+
+    @staticmethod
+    def _iterate_inside(
+        *,
+        block: Callable[[], AbstractContextManager[None]],
+        results: Iterator[ResultType],
+    ) -> Iterator[ResultType]:
+        """
+        :param block: Enters the context that the results are produced and closed in.
+        :param results: The results of an evaluation that has not started yet.
+        :return: The same results, each produced inside a *block* that is left before
+            the caller receives it.
+        """
+        results_exhausted = object()
+        try:
             while True:
-                with self.as_current():
+                with block():
                     result = next(results, results_exhausted)
                 if result is results_exhausted:
                     return
                 yield result
         finally:
-            with self.as_current():
+            with block():
                 results.close()
-            self.has_running_evaluation = False
 
     def on_evaluate_enter(
         self,
@@ -504,6 +624,21 @@ class EvaluationContext:
         """
         for observer in self.observers:
             observer.on_result_yielded(expression=expression, result=result)
+
+    def on_conditions_evaluated(
+        self,
+        *,
+        expression: SymbolicExpression,
+        result: OperationResult,
+    ) -> None:
+        """
+        Notify all observers that the conditions of a row have been evaluated.
+
+        :param expression: The active conditions root.
+        :param result: Its result, which holds no conclusion yet.
+        """
+        for observer in self.observers:
+            observer.on_conditions_evaluated(expression=expression, result=result)
 
     def on_conclusions_processed(
         self,

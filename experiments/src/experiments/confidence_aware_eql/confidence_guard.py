@@ -83,7 +83,7 @@ class ConfidenceGuardObserver(EvaluationObserver):
         :param result: The result carrying the bindings the conclusions just updated.
         :raises UnfamiliarInstanceError: If a conclusion's bound instance is unfamiliar.
         """
-        for conclusion in expression._conclusions_:
+        for conclusion in expression._conclusions_drawn_from_(result=result):
             instance = result.bindings.get(conclusion.variable._id_)
             if instance is None:
                 continue

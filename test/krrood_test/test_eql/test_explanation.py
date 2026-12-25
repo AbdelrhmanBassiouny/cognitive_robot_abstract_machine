@@ -31,6 +31,9 @@ from krrood.entity_query_language.factories import (
     a,
     an,
     exists,
+    add,
+    deduced_variable,
+    refinement,
 )
 from krrood.entity_query_language.operators.comparator import Comparator
 from krrood.entity_query_language.operators.core_logical_operators import (
@@ -535,6 +538,51 @@ def test_satisfied_conditions_no_where():
     assert len(true_results) == 2
     for result in true_results:
         assert result.satisfied_condition_ids is None
+
+
+def test_concluded_instance_is_explained_by_the_conditions_of_its_own_row():
+    """
+    The conditions that explain an instance a rule concluded are those that held for the
+    row it was concluded for.
+    """
+    value = variable(int, domain=[1, 2, 3])
+    item = deduced_variable(Item)
+    comparisons = [value == number for number in (1, 2, 3)]
+    rule_tree = entity(item).where(or_(*comparisons))
+    with rule_tree:
+        add(item, inference(Item)(value=value))
+
+    explanations = [explain_inference(concluded) for concluded in rule_tree.tolist()]
+
+    assert [
+        [
+            condition.condition._id_
+            for condition in explanation.get_satisfied_conditions_and_their_bindings()
+        ]
+        for explanation in explanations
+    ] == [[comparison._id_] for comparison in comparisons]
+
+
+def test_rule_of_a_query_without_a_condition_has_no_satisfied_condition():
+    """
+    An instance concluded by the first rule of a query without a condition is explained
+    by none, and one concluded by a refinement only by that of the refinement.
+    """
+    value = variable(int, domain=[1, 2])
+    item = deduced_variable(Item)
+    rule_tree = entity(item)
+    with rule_tree:
+        add(item, inference(Item)(value=value))
+        with refinement(value > 1):
+            add(item, inference(Item)(value=value))
+
+    first, refined = rule_tree.tolist()
+
+    assert explain_inference(first).get_satisfied_conditions_and_their_bindings() == []
+    (condition,) = explain_inference(
+        refined
+    ).get_satisfied_conditions_and_their_bindings()
+    assert isinstance(condition.condition, Comparator)
 
 
 def test_satisfied_conditions_for_bare_condition_shared_with_an_unrelated_query():

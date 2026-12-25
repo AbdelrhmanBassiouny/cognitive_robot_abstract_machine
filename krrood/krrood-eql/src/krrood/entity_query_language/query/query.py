@@ -8,6 +8,7 @@ quantification over symbolic expressions.
 
 from __future__ import annotations
 
+import itertools
 import uuid
 from abc import ABC
 from copy import copy
@@ -33,7 +34,9 @@ from krrood.entity_query_language.core.mapped_variable import (
 )
 from krrood.entity_query_language.core.expression_structure import chain_root
 from krrood.entity_query_language.query.builders import (
+    FilterBuilder,
     WhereBuilder,
+    UnconditionalRulesBuilder,
     HavingBuilder,
     GroupedByBuilder,
     QuantifierBuilder,
@@ -55,6 +58,7 @@ from krrood.entity_query_language.query.result_transformers import (
     ResultTransformer,
 )
 from krrood.entity_query_language.core.base_expressions import (
+    Filter,
     OperationResult,
     SymbolicExpression,
     UnaryExpression,
@@ -80,9 +84,11 @@ from krrood.entity_query_language.exceptions import (
     NonPositiveLimitValue,
 )
 from krrood.entity_query_language.operators.aggregators import Aggregator
+from krrood.entity_query_language.operators.core_logical_operators import AND
 from krrood.entity_query_language.operators.set_operations import (
     MultiArityExpressionThatPerformsACartesianProduct,
 )
+from krrood.entity_query_language.program_version import ProgramVersion
 from krrood.entity_query_language._monitoring import (
     monitored,
 )
@@ -226,14 +232,17 @@ class Query(
     results.
     """
 
-    _seen_results: SeenSet | None = field(init=False, default=None)
-    """
-    A set of seen results, used when distinct is called in the query.
-    """
-
     _where_builder_: WhereBuilder | None = field(init=False, default=None)
     """
     The builder for the `Where` expression of the query.
+    """
+
+    _unconditional_rules_builder_: UnconditionalRulesBuilder | None = field(
+        init=False, default=None
+    )
+    """
+    The builder for the filter that holds the rules of this compiled product if the
+    query states no condition.
     """
 
     _grouped_by_builder_: GroupedByBuilder | None = field(init=False, default=None)
@@ -255,6 +264,19 @@ class Query(
     """
     The quantification specification applied as a pipeline stage. Defaults to `An`, which accepts all
     results.
+    """
+    _filter_changed_: bool = field(default=True, init=False)
+    """
+    Whether the next product needs a filter of its own instead of the one of the product
+    compiled last, which holds the rules written so far.
+    """
+    _rule_tree_opened_: bool = field(default=False, init=False)
+    """
+    Whether the rule tree of this query was opened since its filter changed.
+    """
+    _number_of_open_blocks_: int = field(default=0, init=False)
+    """
+    How many ``with`` blocks of the rule tree of this query are open.
     """
     _dirty_: bool = field(default=True, init=False)
     """
@@ -457,10 +479,10 @@ class Query(
         :return: This query.
         """
         conditions = self._reroot_conditions_(*conditions)
-        if self._where_builder_ is None:
-            self._where_builder_ = WhereBuilder(conditions=conditions, query=self)
-        else:
-            self._where_builder_.conditions += conditions
+        if self._where_builder_ is not None:
+            conditions = (*self._where_builder_.conditions, *conditions)
+        self._where_builder_ = WhereBuilder(conditions=conditions, query=self)
+        self._filter_changed_ = True
         return self
 
     @modifies_query_structure
@@ -474,10 +496,10 @@ class Query(
         :return: This query.
         """
         conditions = self._reroot_conditions_(*conditions)
-        if self._having_builder_ is None:
-            self._having_builder_ = HavingBuilder(conditions=conditions, query=self)
-        else:
-            self._having_builder_.conditions += conditions
+        if self._having_builder_ is not None:
+            conditions = (*self._having_builder_.conditions, *conditions)
+        self._having_builder_ = HavingBuilder(conditions=conditions, query=self)
+        self._filter_changed_ = True
         return self
 
     @modifies_query_structure
@@ -515,7 +537,6 @@ class Query(
         :return: This query.
         """
         self._distinct_on = on if on else self._selected_variables_
-        self._seen_results = SeenSet(keys=tuple(v._id_ for v in self._distinct_on))
         self._results_mapping.append(
             lambda results_gen: self._get_distinct_results_(results_gen=results_gen)
         )
@@ -533,6 +554,8 @@ class Query(
         self._grouped_by_builder_ = GroupedByBuilder(
             query=self, variables_to_group_by=variables_to_group_by
         )
+        if self._having_builder_ is not None:
+            self._filter_changed_ = True
         return self
 
     @modifies_query_structure
@@ -573,15 +596,56 @@ class Query(
 
     def __enter__(self):
         """
-        Make sure the query is built before entering the context manager for
-        rule trees.
+        Open the rule tree of this query, whose first rule holds wherever the conditions
+        of the query do, so for every row when it has none.
         """
         self.build()
+        if not self._has_condition_:
+            self._expression_._add_filter_for_unconditional_rules_()
+        elif not self._has_rules_:
+            self._expression_._separate_condition_from_other_rules_()
+        self._rule_tree_opened_ = True
+        self._number_of_open_blocks_ += 1
         expression = self._conditions_root_
         SymbolicExpression._symbolic_expression_stack_.append(
             expression._rule_tree_context_()
         )
         return expression
+
+    def __exit__(self, *args: Any) -> None:
+        """
+        Close the rule tree of this query, see :meth:`SymbolicExpression.__exit__`.
+        """
+        self._number_of_open_blocks_ -= 1
+        super().__exit__(*args)
+
+    @property
+    def _rules_are_in_last_filter_(self) -> bool:
+        """
+        :return: Whether rules were written into the filter of the product compiled last,
+            or still can be since the rule tree of this query is open.
+        """
+        return self._number_of_open_blocks_ > 0 or self._has_rules_
+
+    @property
+    def _has_rules_(self) -> bool:
+        """
+        :return: Whether the rule tree of this query was opened and something is
+            concluded in it or a branch was added to it.
+        """
+        if not self._rule_tree_opened_:
+            return False
+        to_visit = [self._expression_._filter_condition_]
+        while to_visit:
+            expression = to_visit.pop()
+            if (
+                expression._conclusions_
+                or expression._condition_of_first_rule_ is not expression
+            ):
+                return True
+            if not expression._has_own_conditions_scope_:
+                to_visit.extend(expression._children_)
+        return False
 
     def build(self) -> Self:
         """
@@ -592,14 +656,18 @@ class Query(
         a fresh product tree from the current specification via :meth:`_compile_` and stores it in
         :attr:`_expression_`; the specification is never frozen, so any modifier marks it dirty and the next
         build produces a new product. Because every build yields a new tree (rather than mutating the
-        previous one in place), a product already embedded elsewhere stays frozen against later edits.
+        previous one in place), a product already embedded elsewhere stays frozen against later
+        modifiers. Rules written later do reach it if both share a filter to write them into.
 
         :return: This query.
         """
         if not self._dirty_:
             return self
-        self._expression_ = self._compile_()
-        self._dirty_ = False
+        with ProgramVersion.rules_lock:
+            # Another thread may have built the query before the lock was given.
+            if self._dirty_:
+                self._expression_ = self._compile_()
+                self._dirty_ = False
         return self
 
     def _compile_(self) -> SymbolicExpression:
@@ -619,11 +687,13 @@ class Query(
         product = type(self)(_selected_variables_=self._selected_variables_)
         product._id_ = self._id_
         product._expression_id_cache_ = {}
-        if self._where_builder_ is not None:
+        if self._keeps_filter_of_last_product_:
+            product._share_filter_of_(product=self._expression_)
+        elif self._where_builder_ is not None:
             product.where(*self._where_builder_.conditions)
-        if self._grouped_by_builder_ is not None:
+        if self._grouped_by_builder_ is not None and product._having_builder_ is None:
             product.grouped_by(*self._grouped_by_builder_.variables_to_group_by)
-        if self._having_builder_ is not None:
+        if self._having_builder_ is not None and product._having_builder_ is None:
             product.having(*self._having_builder_.conditions)
         if self._ordered_by_builder_ is not None:
             ordering = self._ordered_by_builder_
@@ -642,7 +712,50 @@ class Query(
             quantification_constraint=quantifier.quantification_constraint,
         )
         product._wire_in_place_()
+        if self._filter_changed_:
+            self._rule_tree_opened_ = self._rules_are_in_last_filter_
+            if self._rule_tree_opened_:
+                product._take_over_rules_(product=self._expression_)
+            self._filter_changed_ = False
         return product
+
+    @property
+    def _keeps_filter_of_last_product_(self) -> bool:
+        """
+        :return: Whether the next product shares the filter of the one compiled last. A
+            ``having`` clause without rules is not shared, since its groups hold the
+            aggregates of the product they were built for.
+        """
+        return not self._filter_changed_ and (
+            self._having_builder_ is None or self._rules_are_in_last_filter_
+        )
+
+    def _share_filter_of_(self, *, product: Query) -> None:
+        """
+        Filter by the very expression an earlier product of the same query filters by,
+        so that a rule written into it applies to both.
+
+        :param product: The earlier product.
+        """
+        self._where_builder_ = product._where_builder_
+        self._unconditional_rules_builder_ = product._unconditional_rules_builder_
+        self._having_builder_ = product._having_builder_
+        if self._having_builder_ is not None:
+            self._grouped_by_builder_ = product._grouped_by_builder_
+        if self._filter_builder_ is not None:
+            self._filter_builder_.expression._forget_parents_()
+
+    @property
+    def _filter_builder_(self) -> FilterBuilder | None:
+        """
+        :return: The builder of the filter that the rules of this product belong to: its
+            ``having`` clause if there is one, else what filters its rows.
+        """
+        return (
+            self._having_builder_
+            or self._where_builder_
+            or self._unconditional_rules_builder_
+        )
 
     def _wire_in_place_(self) -> Self:
         """
@@ -673,6 +786,48 @@ class Query(
         )
         self.update_children(*children)
 
+    def _take_over_rules_(self, *, product: Query) -> None:
+        """
+        Move the rules of an earlier product of the same query here, where the first of
+        them holds wherever the conditions of this product do.
+
+        :param product: The earlier product, which still answers the same.
+        """
+        last_filter = product._filter_builder_.expression
+        rule_tree = last_filter._release_rule_tree_()
+        filter_expression = self._filter_builder_.expression
+        if filter_expression.condition is not rule_tree._condition_of_first_rule_:
+            self._separate_condition_from_other_rules_()
+        filter_expression._take_rule_tree_(rule_tree=rule_tree)
+        last_filter._move_rule_tree_contexts_(new_expression=filter_expression)
+
+    def _separate_condition_from_other_rules_(self) -> None:
+        """
+        Give this product a condition of its own if the one it has is also the condition
+        of another query or rule, whose conclusions are not those of this query.
+        """
+        filter_expression = self._filter_builder_.expression
+        condition = filter_expression.condition
+        if len(condition._parents_that_can_hold_rules_) > 1:
+            with ProgramVersion.start_next_version(changed_filters=[filter_expression]):
+                filter_expression._replace_child_(
+                    old_child=condition,
+                    new_child=AND.from_single_condition(condition=condition),
+                )
+
+    def _add_filter_for_unconditional_rules_(self) -> None:
+        """
+        Give this product, which has no condition, a filter that lets every row pass.
+
+        Changing the product itself lets the rules reach whatever refers to it already.
+        """
+        self._unconditional_rules_builder_ = UnconditionalRulesBuilder(query=self)
+        grouped_by = self._grouped_by_expression_
+        filtered = self if grouped_by is None else grouped_by
+        filtered.update_children(
+            self._row_filter_expression_, *filtered._operation_children_
+        )
+
     def _data_source_chain_head_(self) -> SymbolicExpression | None:
         """
         Build the head of the data-source chain that feeds the selected variables. At most one of
@@ -689,9 +844,7 @@ class Query(
             return self._having_builder_.expression
         if self._grouped_by_builder_ is not None:
             return self._grouped_by_builder_.expression
-        if self._where_builder_ is not None:
-            return self._where_builder_.expression
-        return None
+        return self._row_filter_expression_
 
     def _evaluate__(
         self,
@@ -763,18 +916,17 @@ class Query(
         :param sources: The current bindings.
         :return: An iterator over the query's result rows.
         """
+        rows = self._evaluate_product_(sources=sources)
+        evaluation_context = get_evaluation_context()
+        if evaluation_context is not None:
+            rows = evaluation_context.iterate_rows_of_query(query=self, rows=rows)
         results = (
             self._get_operation_result_(child_result=result)
-            for result in self._apply_results_mapping_(
-                results=self._evaluate_product_(sources=sources),
-            )
+            for result in self._apply_results_mapping_(results=rows)
         )
         for transformer in self._result_transformers_:
             results = transformer.transform(results=results)
         yield from results
-
-        if self._seen_results is not None:
-            self._seen_results.clear()
 
     @cached_property
     def _result_transformers_(self) -> list[ResultTransformer]:
@@ -839,11 +991,34 @@ class Query(
         )
 
     @property
+    def _row_determining_expressions_(self) -> tuple[Selectable, ...]:
+        """
+        What this query selects, groups by, orders by and makes its rows distinct by.
+        """
+        grouped_by, ordered_by = self._grouped_by_builder_, self._ordered_by_builder_
+        return (
+            *self._selected_variables_,
+            *(grouped_by.variables_to_group_by if grouped_by is not None else ()),
+            *((ordered_by.variable,) if ordered_by is not None else ()),
+            *self._distinct_on,
+        )
+
+    @property
     def _where_expression_(self) -> Where | None:
         """
         The built `Where` expression.
         """
         return self._where_builder_.expression if self._where_builder_ else None
+
+    @property
+    def _row_filter_expression_(self) -> Where | None:
+        """
+        The built `Where` expression, which exists without a stated condition if it holds
+        the rules of this query.
+        """
+        if self._where_builder_ is None and self._unconditional_rules_builder_:
+            return self._unconditional_rules_builder_.expression
+        return self._where_expression_
 
     @property
     def _having_expression_(self) -> Having | None:
@@ -877,12 +1052,13 @@ class Query(
         :param results_gen: Generator of results.
         :return: Generator of distinct results.
         """
+        seen_results = SeenSet(keys=self._distinct_on_ids_)
         for result in results_gen:
             bindings = copy(result.bindings)
             self._update_res_with_distinct_on_variables_(res=bindings)
-            if self._seen_results.check(assignment=bindings):
+            if seen_results.check(assignment=bindings):
                 continue
-            self._seen_results.add(assignment=bindings)
+            seen_results.add(assignment=bindings)
             yield result
 
     def _update_res_with_distinct_on_variables_(self, *, res: dict[int, Any]):
@@ -1030,6 +1206,44 @@ class Query(
         if not self._is_compiled_product_:
             return self._expression_._root_
         return SymbolicExpression._root_.fget(self)
+
+    @property
+    def _has_own_domain_(self) -> bool:
+        """
+        :return: ``True``, since a query ranges over its own rows.
+        """
+        return True
+
+    @property
+    def _has_own_conditions_scope_(self) -> bool:
+        """
+        :return: ``True``, since the conditions of a query gate its own parts only.
+        """
+        return True
+
+    @property
+    def _has_inferences_(self) -> bool:
+        """
+        :return: Whether anything is concluded or built within this query, which its own
+            conditions then explain.
+        """
+        return self._subtree_contains_(expression_type=InstantiatedVariable) or any(
+            expression._conclusions_
+            for expression in itertools.chain([self], self._descendants_)
+        )
+
+    @property
+    def _filter_(self) -> Filter | None:
+        """
+        :return: This query's ``having`` clause, else its ``where`` clause, else
+            ``None``.
+        """
+        self.build()
+        if not self._is_compiled_product_:
+            return self._expression_._filter_
+        if self._filter_builder_ is None:
+            return None
+        return self._filter_builder_.expression
 
     @property
     def _conditions_root_(self) -> SymbolicExpression:

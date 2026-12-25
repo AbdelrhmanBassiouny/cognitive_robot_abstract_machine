@@ -7,11 +7,9 @@ Add) during query evaluation.
 
 from __future__ import annotations
 
-import itertools
 from abc import ABC
 from dataclasses import dataclass
 from functools import cached_property
-from uuid import UUID
 
 from typing_extensions import Any, List, Iterable, TypeVar
 
@@ -24,6 +22,7 @@ from krrood.entity_query_language.core.base_expressions import (
 )
 from krrood.entity_query_language.core.helpers import unwrap_if_literal
 from krrood.entity_query_language.core.variable import Literal, Variable
+from krrood.entity_query_language.program_version import ProgramVersion
 
 
 @dataclass(kw_only=True, eq=False)
@@ -42,15 +41,22 @@ class Conclusion(BinaryExpression, ABC):
     The value added or set to the variable by the conclusion.
     """
 
-    def __post_init__(self):
-
+    def __post_init__(self) -> None:
+        """
+        Attach the conclusion to the rule of the enclosing ``with`` block, which is the
+        first rule for the block of a whole rule tree.
+        """
         super().__post_init__()
 
         current_parent = SymbolicExpression._current_parent_in_context_stack_()
         if current_parent is None:
             current_parent = self._conditions_root_
-        self._parent_ = current_parent
-        self._parent_._conclusions_.add(self)
+        condition = current_parent._condition_of_first_rule_
+        with ProgramVersion.start_next_version(
+            changed_filters=condition._filters_of_rule_
+        ):
+            self._parent_ = condition
+            condition._conclusions_.add(self)
 
     @property
     def variable(self) -> Selectable:
@@ -71,16 +77,11 @@ class Conclusion(BinaryExpression, ABC):
         return self.right
 
     @cached_property
-    def variables_in_concluded_value(self) -> tuple[Variable, ...]:
+    def variables_in_concluded_value(self) -> tuple[Selectable, ...]:
         """
-        The variables with a domain of their own that the concluded value is built from,
-        such as the child a label is inferred for.
+        What the concluded value depends on, such as the child a label is inferred for.
         """
-        variables: dict[UUID, Variable] = {}
-        for expression in itertools.chain([self.right], self.right._descendants_):
-            if isinstance(expression, Variable) and not isinstance(expression, Literal):
-                variables.setdefault(expression._id_, expression)
-        return tuple(variables.values())
+        return self.right._free_variables_
 
     @property
     def unwrapped_value(self) -> Any:

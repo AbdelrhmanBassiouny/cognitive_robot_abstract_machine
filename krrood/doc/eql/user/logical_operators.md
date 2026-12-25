@@ -59,6 +59,21 @@ query = entity(r).where(not_(r.name == "R2D2"))
 Negation can be particularly useful for "anti-joins" or excluding specific subsets from your results.
 ```
 
+A variable that occurs nowhere but in the negation is still a join: `not_(m == n)` holds for every `m` that differs from
+`n`, not where no `m` equals `n`. For the latter, use a quantifier:
+
+```python
+n = variable(int, domain=[1, 2])
+m = variable(int, domain=[1, 5])
+
+# Some m differs: gives 2, 1, 2, once for each m that differs. With no m at all, it gives nothing.
+query = entity(n).where(not_(m == n))
+
+# No m is equal: gives 2. With no m at all, it gives 1 and 2.
+query = entity(n).where(not_(exists(m, m == n)))
+query = entity(n).where(for_all(m, m != n))
+```
+
 ## The Implication (IMPLIES)
 
 `implies(a, b)` holds wherever `a` does not hold or `b` does. It is the same condition as

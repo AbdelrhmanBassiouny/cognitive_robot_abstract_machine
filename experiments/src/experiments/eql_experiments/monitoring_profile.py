@@ -13,7 +13,7 @@ EQL adds two independent monitoring layers around query construction and evaluat
 - **Layer 2 - evaluation observers** (:mod:`krrood.entity_query_language.evaluation`). The
   default evaluation context attaches ``EvaluationTracker``, ``SatisfiedConditionTracker`` and
   ``InferenceRecorder``, which are invoked for every ``on_evaluate_enter`` / ``on_result_yielded``
-  / ``on_conclusions_processed`` event dispatched from the hot wrapper
+  / ``on_conditions_evaluated`` event dispatched from the hot wrapper
   ``SymbolicExpression._evaluate_``.
 
 This module measures both layers two ways:
@@ -367,7 +367,7 @@ def monitoring_target_functions() -> list[Callable]:
         EvaluationTracker._snapshot_evaluated,
         SatisfiedConditionTracker.on_evaluate_enter,
         SatisfiedConditionTracker.on_result_yielded,
-        SatisfiedConditionTracker.on_conclusions_processed,
+        SatisfiedConditionTracker.on_conditions_evaluated,
         InferenceRecorder.on_result_yielded,
         is_condition_participant,
         SymbolicExpression._evaluate_,
