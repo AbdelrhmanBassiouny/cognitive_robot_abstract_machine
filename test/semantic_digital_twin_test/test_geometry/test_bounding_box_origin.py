@@ -99,6 +99,12 @@ def test_a_turned_box_contains_the_points_it_covers(
     )
 
 
+def test_a_box_shrunk_by_more_than_its_size_contains_nothing(volumetric_box):
+    shrunk_box = volumetric_box.bloat(y_amount=-3)
+
+    assert not shrunk_box.contains(point=shrunk_box.center)
+
+
 # %% center
 
 

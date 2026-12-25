@@ -1451,6 +1451,15 @@ class AxisAlignedBox(BoundsInterface[PointT], ABC):
         """
         raise NotImplementedError
 
+    @property
+    @abstractmethod
+    def _bounds_relative_to_origin(self) -> CoordinateBounds:
+        """
+        :return: This box's corners in the coordinates of its own origin, along each of
+            :meth:`axes`.
+        """
+        raise NotImplementedError
+
     @classmethod
     def dimensionality(cls) -> int:
         """
@@ -1495,7 +1504,10 @@ class AxisAlignedBox(BoundsInterface[PointT], ABC):
     @property
     def simple_event(self) -> SimpleEvent:
         """
-        :return: The bounding box as a random event.
+        :return: The bounding box as a random event, moved to the position of its origin.
+
+        .. warning::
+            The rotation of the origin is left out.
         """
         return SimpleEvent.from_data(
             {
@@ -1519,15 +1531,14 @@ class AxisAlignedBox(BoundsInterface[PointT], ABC):
         The bounding box as a random event over the coordinates of its own origin, so
         that neither the origin's position nor its rotation enters.
         """
-        corners = np.array(
-            [corner.to_np()[: self.dimensionality()] for corner in self.get_points()],
-            dtype=np.float64,
-        )
+        bounds = self._bounds_relative_to_origin
         return SimpleEvent.from_data(
             {
-                axis.value: closed(float(minimum), float(maximum))
+                axis.value: self._interval(
+                    minimum=minimum, maximum=maximum, origin_component=0.0
+                )
                 for axis, minimum, maximum in zip(
-                    self.axes(), corners.min(axis=0), corners.max(axis=0)
+                    self.axes(), bounds.lower, bounds.upper
                 )
             }
         )
@@ -1727,6 +1738,13 @@ class VolumetricBoundingBox(AxisAlignedBox[Point3Dimensional]):
         return (self.x_interval, self.y_interval, self.z_interval)
 
     @property
+    def _bounds_relative_to_origin(self) -> CoordinateBounds:
+        return CoordinateBounds(
+            lower=np.array([self.min_x, self.min_y, self.min_z], dtype=np.float64),
+            upper=np.array([self.max_x, self.max_y, self.max_z], dtype=np.float64),
+        )
+
+    @property
     def x_interval(self) -> SimpleInterval:
         """
         :return: The x interval of the bounding box.
@@ -1826,8 +1844,8 @@ class VolumetricBoundingBox(AxisAlignedBox[Point3Dimensional]):
         reference_P_point = point.reference_frame._world.transform(
             spatial_object=point, target_frame=self.origin.reference_frame
         )
-        origin_P_point = self._reference_T_origin.inverse() @ reference_P_point
-        x, y, z = origin_P_point.to_np()[:3].tolist()
+        origin_P_point = np.linalg.solve(self.origin.to_np(), reference_P_point.to_np())
+        x, y, z = origin_P_point[:3].tolist()
         return self.simple_event_relative_to_origin.contains(item=(x, y, z))
 
     @classmethod
@@ -2046,6 +2064,13 @@ class PlanarBoundingBox(AxisAlignedBox[Point2Dimensional]):
         return (self.x_interval, self.y_interval)
 
     @property
+    def _bounds_relative_to_origin(self) -> CoordinateBounds:
+        return CoordinateBounds(
+            lower=np.array([self.min_x, self.min_y], dtype=np.float64),
+            upper=np.array([self.max_x, self.max_y], dtype=np.float64),
+        )
+
+    @property
     def x_interval(self) -> SimpleInterval:
         """
         :return: The x interval of the bounding box.
@@ -2125,11 +2150,10 @@ class PlanarBoundingBox(AxisAlignedBox[Point2Dimensional]):
         reference_P_point = point.reference_frame._world.transform(
             spatial_object=point, target_frame=self.origin.reference_frame
         )
-        origin_P_point = (
-            self._reference_T_origin.inverse()
-            @ reference_P_point.to_point_3_dimensional()
+        origin_P_point = np.linalg.solve(
+            self.origin.to_np(), reference_P_point.to_point_3_dimensional().to_np()
         )
-        x, y = origin_P_point.to_np()[:2].tolist()
+        x, y = origin_P_point[:2].tolist()
         return self.simple_event_relative_to_origin.contains(item=(x, y))
 
     def extrude(self, *, half_height: float) -> VolumetricBoundingBox:
