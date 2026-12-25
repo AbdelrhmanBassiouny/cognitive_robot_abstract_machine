@@ -359,7 +359,10 @@ class SettingsSearch:
         first = SettingsToTry.make_first(solution=self.solution)
         start = first.change(changes=self.best["settings"]) if self.best else first
         settings = start.change(changes=changes)
-        model = self.models.make(purpose=self.purpose)
+        model = self.models.make(
+            purpose=self.purpose,
+            most_output_tokens=self.models.find_longest_reply(solution=self.solution),
+        )
         name = f"{GateStep.SETTINGS}_{self.solution}_{len(self.tries) + 1}"
         model.transcript = self.book.folders.start_transcript(name=name)
         run = ChainedRun(

@@ -253,14 +253,17 @@ class CostForecast:
             for step, usage in counted.usages.items()
         )
 
-    def find_most_for_a_call(self, *, counted: CountedQuestions) -> float:
+    def find_most_for_a_call(
+        self, *, name: SolutionName, counted: CountedQuestions
+    ) -> float:
         """
+        :param name: A solution.
         :param counted: What a solution asks.
         :return: What has to be put aside for its longest question.
         """
         return self.models.prices.find_most_dollars(
             characters=counted.most_characters,
-            output_tokens=self.models.most_output_tokens,
+            output_tokens=self.models.find_longest_reply(solution=name),
         )
 
     # %% the two parts
@@ -278,7 +281,7 @@ class CostForecast:
         )
         return (
             self.estimate(name=name, counted=counted),
-            self.find_most_for_a_call(counted=counted),
+            self.find_most_for_a_call(name=name, counted=counted),
         )
 
     @cached_property
@@ -302,7 +305,7 @@ class CostForecast:
             dollars[f"{run.name} with {int(run.size)}"] = self.estimate(
                 name=run.name, counted=counted
             )
-            most = max(most, self.find_most_for_a_call(counted=counted))
+            most = max(most, self.find_most_for_a_call(name=run.name, counted=counted))
         return dollars, most
 
     # %% the comparison

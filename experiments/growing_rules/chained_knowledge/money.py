@@ -10,7 +10,7 @@ import subprocess
 import time
 from collections.abc import Iterator
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import Enum, StrEnum
 from pathlib import Path
 from uuid import uuid4
@@ -18,6 +18,7 @@ from uuid import uuid4
 from typing_extensions import Any, TextIO
 
 from chained_exceptions import LedgerMissingError, MoneySpentError, NoReplyError
+from count import SolutionName
 from language_model import LanguageModel, Usage
 from single_request import SingleRequestProgram
 
@@ -46,7 +47,12 @@ class MoneyPurpose(MoneyLimit, Enum):
     Everything money is allowed for, as the plan says.
     """
 
-    SETTINGS_MODEL_ALONE = ("settings of model_alone", 3.75)
+    LOST = ("settings of model_alone", 1.74)
+    """
+    The first call of all, which brought nothing; see log.yaml.
+    """
+
+    SETTINGS_MODEL_ALONE = ("settings of model_alone, begun again", 3.75)
     """
     Step 2 of the gate for the model that reads everything as it came.
     """
@@ -76,9 +82,9 @@ class MoneyPurpose(MoneyLimit, Enum):
     Whether the task is neither too easy nor impossible for the notes.
     """
 
-    AFTER_CHANGE = ("step 5 of the gate", 9.0)
+    AFTER_CHANGE = ("step 5 of the gate", 7.26)
     """
-    Steps 3 and 4 once more after a change.
+    Steps 3 and 4 once more after a change, less what was lost.
     """
 
     COUNTED = ("counted runs", 100.0)
@@ -439,6 +445,18 @@ class PaidModelMaker:
     """
     How much one reply may write at most, its thinking included.
     """
+
+    longest_replies: dict[SolutionName, int] = field(default_factory=dict)
+    """
+    The same for each solution that needs more, because it reads more at once.
+    """
+
+    def find_longest_reply(self, *, solution: SolutionName) -> int:
+        """
+        :param solution: A solution.
+        :return: How much one of its replies may write at most.
+        """
+        return self.longest_replies.get(solution, self.most_output_tokens)
 
     def make(
         self, *, purpose: MoneyPurpose, most_output_tokens: int | None = None

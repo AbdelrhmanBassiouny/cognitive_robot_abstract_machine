@@ -51,7 +51,12 @@ class CountedRuns:
         for lot_number in self.lot_numbers:
             lot = ChainedLot.load(lot_number=lot_number)
             for planned in PlannedRun.list_all():
-                model = self.models.make(purpose=MoneyPurpose.COUNTED)
+                model = self.models.make(
+                    purpose=MoneyPurpose.COUNTED,
+                    most_output_tokens=self.models.find_longest_reply(
+                        solution=planned.name
+                    ),
+                )
                 run = ChainedRun(
                     maker=SolutionMaker(lot=lot, language_model=model),
                     name=planned.name,
@@ -83,6 +88,7 @@ if __name__ == "__main__":
             dollars_for_output=arguments.dollars_for_output,
         ),
         ledger=MoneyLedger(path=folders.costs / "ledger.jsonl"),
+        longest_replies={SolutionName.MODEL_ALONE: 128000},
     )
     if arguments.step == "counted":
         CountedRuns(models=models, book=GateBook(folders=folders)).carry_out()

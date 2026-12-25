@@ -14,7 +14,13 @@ import pytest
 
 from asking import AskingStep, Interviewer, Task
 from chained_exceptions import NoReplyError
+from chained_lots import ChainedLot
+from chained_runs import RunFolders
+from chained_settings import SettingsToTry
+from count import SolutionName
+from gate_model import GateBook, SettingsSearch
 from language_model import LanguageModel, Usage
+from made_up_model import MadeUpModelMaker
 from made_up_service import MadeUpService
 from money import MoneyPurpose
 from single_request import ReplyEnd, SingleRequestProgram, WrittenEvents
@@ -99,6 +105,26 @@ def test_program_that_ended_early_has_not_answered():
     assert not WrittenEvents(events=[failed]).is_answered
 
 
+# %% how long a reply may be
+
+
+def test_only_who_needs_longer_replies_gets_them(
+    models: MadeUpModelMaker, folders: RunFolders, practice_lot: ChainedLot
+):
+    longer = 2 * models.most_output_tokens
+    models.longest_replies = {SolutionName.MODEL_ALONE: longer}
+    for solution in (SolutionName.MODEL_ALONE, SolutionName.NOTES):
+        SettingsSearch(
+            solution=solution,
+            models=models,
+            book=GateBook(folders=folders),
+            lot=practice_lot,
+            to_try=SettingsToTry(changes={solution: [{}]}),
+        ).search()
+    lengths = [one.most_output_tokens for one in models.made]
+    assert lengths == [longer, models.most_output_tokens]
+
+
 # %% a reply that says nothing
 
 
@@ -118,7 +144,7 @@ class SilentModel(CostlyModel):
 
 
 @pytest.fixture
-def silent_model(models) -> SilentModel:
+def silent_model(models: MadeUpModelMaker) -> SilentModel:
     """
     :param models: Knows a ledger in which nothing is spent.
     :return: A language model that says nothing.

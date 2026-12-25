@@ -121,6 +121,13 @@ changes:
       Each call now makes exactly one request (single_request.py, tested with the real program and the made-up service). A reply that reaches its longest length counts as no answer, for every solution alike, and is not asked for again. Each try of step 2 now also says how many interviews ended without an answer.
     reason: >-
       Without this no money limit holds. Asking again for a reply that was too long costs the same again, and the plan allows corrections only for answers that were given.
+  - about: going on after the lost call
+    what: >-
+      On 25 December 2026, before the second paid call, the owner of the experiment decided to go on with 35 dollars in all. The lost 1.73 dollars are taken from step 5, which has 7.26 dollars left instead of 9. The model that reads everything as it came begins step 2 again with 3.75 dollars, like the three others. Its replies may have up to 128000
+      tokens; those of the others stay at 32000. What it tries stays the same.
+    reason: >-
+      The call was lost by a fault of our program, not by the model, and equal money for each solution is what makes the comparison fair. Only this solution reads all entries at once: in the experiment on growing knowledge the longest reply to 600 entries had 49825 tokens, so 32000 are too few for it. The spoiled search is kept in the folder
+      gate/spoiled.
 left_out: []
 results: []
 evidence: []
