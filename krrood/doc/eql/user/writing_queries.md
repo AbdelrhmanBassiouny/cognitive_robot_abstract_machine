@@ -59,6 +59,16 @@ weaker, stronger = variable(ExampleRobot, domain=charged), variable(ExampleRobot
 pairs = set_of(weaker, stronger).where(weaker.battery < stronger.battery)
 ```
 
+Over a `set_of(...)` query, which selects several values, the variable takes whole rows. Index it by what the query
+selects to read one value of the row:
+
+```python
+row = variable_from(set_of(r.type, c := count(r)).grouped_by(r.type))
+
+# The types that more than one robot has
+common = entity(row[r.type]).where(row[c] > 1)
+```
+
 A variable stands for one row wherever it is used, so use the same variable twice to state two conditions on one row.
 The query itself, used in a condition, likewise stands for one of its rows, independently of the variables over it. So
 write conditions, orderings, distinct keys and conclusions about a row in terms of the variable, not of the query.

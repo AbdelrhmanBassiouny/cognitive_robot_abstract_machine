@@ -8,6 +8,7 @@ symbolic expressions, including equality, ordering, and membership-style checks.
 from __future__ import annotations
 
 import operator
+from collections.abc import Mapping
 from copy import copy
 from dataclasses import dataclass
 
@@ -81,8 +82,8 @@ class Comparator(BinaryExpression, PerformsCartesianProduct):
         )
         if (
             self.operation in [operator.eq, operator.ne]
-            and is_iterable(left_value)
-            and is_iterable(right_value)
+            and self._is_compared_as_set_(value=left_value)
+            and self._is_compared_as_set_(value=right_value)
         ):
             left_value = make_set(left_value)
             right_value = make_set(right_value)
@@ -92,6 +93,15 @@ class Comparator(BinaryExpression, PerformsCartesianProduct):
         return OperationResult(
             bindings=bindings, operand=self, previous_operation_result=child_result
         )
+
+    @staticmethod
+    def _is_compared_as_set_(*, value: Any) -> bool:
+        """
+        :param value: The value of an operand.
+        :return: Whether only the elements of the value decide its equality. A mapping,
+            such as a row of a query, is equal by what its keys hold.
+        """
+        return is_iterable(value) and not isinstance(value, Mapping)
 
     def _optimize_operands_order_(
         self, *, sources: OperationResult | None
