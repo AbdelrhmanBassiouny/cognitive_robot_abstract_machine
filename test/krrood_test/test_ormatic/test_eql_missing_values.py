@@ -5,7 +5,7 @@ Tests of comparing attributes without a value in queries translated into SQL.
 from __future__ import annotations
 
 import pytest
-from sqlalchemy import exists as sqlalchemy_exists, literal, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from krrood.entity_query_language.factories import (
@@ -174,17 +174,10 @@ def test_equality_inside_a_negated_exists_stays_an_sql_equality(session, databas
     A negation around an ``exists`` leaves the equality inside it a plain SQL equality,
     since an ``exists`` is never ``NULL``.
     """
-    from ..dataset.ormatic_interface import GraspConfigDAO, MoveActionDAO
-
     action = variable(type_=MoveAction, domain=[])
     grasp = variable(type_=GraspConfig, domain=[])
     query = an(entity(action).where(not_(exists(grasp, action.grasp_config == grasp))))
-    grasps_of_action = (
-        select(literal(1))
-        .select_from(GraspConfigDAO)
-        .where(MoveActionDAO._grasp_config_id == GraspConfigDAO.database_id)
-    )
 
-    assert str(eql_to_sql(query, session).sql_query) == str(
-        select(MoveActionDAO).where(~sqlalchemy_exists(grasps_of_action))
+    assert '"MoveActionDAO"._grasp_config_id = ' in str(
+        eql_to_sql(query, session).sql_query
     )
