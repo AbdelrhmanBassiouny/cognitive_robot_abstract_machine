@@ -105,7 +105,7 @@ items:
   notes: 'Found and measured during the kickoff of aggregate-signature-reads-a-missing-attribute
     (roadmap section 21), which fixes the same root cause one line above it. QueryAssembler._expression_signature
     builds its path as (step._attribute_name_, step._owner_class_) for every step of the chain,
-    and both names belong to Attribute alone - so an Index, Call or FlatVariable step takes
+    and both names belong to Attribute alone - so an Index or Call step takes
     the same silent-symbolic read the aggregate one did, and the signature cannot tell two
     chains apart when only that step differs. Measured on main 2b44f1e5: order.lines[0].price
     and order.lines[1].price get equal signatures.'
