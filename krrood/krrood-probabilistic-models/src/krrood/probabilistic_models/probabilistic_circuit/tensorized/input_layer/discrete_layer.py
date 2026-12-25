@@ -39,8 +39,10 @@ from krrood.probabilistic_models.probabilistic_circuit.tensorized.array_types im
     SampleNodeValues,
     StateMask,
     States,
+    VariableValues,
 )
 from krrood.probabilistic_models.probabilistic_circuit.tensorized.exceptions import (
+    NonIntegerStatesError,
     UndefinedCumulativeDistributionError,
 )
 from krrood.probabilistic_models.probabilistic_circuit.tensorized.inner_layer.base import (
@@ -55,6 +57,7 @@ from krrood.probabilistic_models.probabilistic_circuit.tensorized.input_layer.ba
 from krrood.probabilistic_models.probabilistic_circuit.tensorized.input_layer.probability_table import (
     DenseProbabilityTable,
     ProbabilityTable,
+    SparseProbabilityTable,
 )
 from krrood.probabilistic_models.probabilistic_circuit.tensorized.query_cache import (
     QueryCache,
@@ -615,3 +618,65 @@ class IntegerLayer(DiscreteLayer):
         centered states under the table of every node.
         """
         return self.table.dot(values=(self.float_states - center) ** order)
+
+    # %% transformations
+
+    def apply_translation_own(self, *, translation: VariableValues) -> None:
+        """
+        Move the states of every node by the translation of its variable.
+        """
+        self.replace_states(
+            factors=np.ones(self.number_of_nodes),
+            offsets=self.node_variable_values(values=translation),
+        )
+
+    def apply_scaling_own(self, *, scaling: VariableValues) -> None:
+        """
+        Multiply the states of every node by the scaling of its variable.
+        """
+        self.replace_states(
+            factors=self.node_variable_values(values=scaling),
+            offsets=np.zeros(self.number_of_nodes),
+        )
+
+    def replace_states(self, *, factors: NodeValues, offsets: NodeValues) -> None:
+        """
+        Multiply the states that have a probability under a node by the factor of that
+        node and add its offset, in-place.
+
+        :param factors: The factor of every node.
+        :param offsets: The offset of every node.
+        :raises NonIntegerStatesError: If one of the new states is no integer.
+        """
+        host_table = self.table.copy_with_parameters(
+            parameters=[
+                self.host_copy(array=parameter) for parameter in self.parameters
+            ]
+        )
+        rows, columns, probabilities = host_table.entries()
+        new_states = self.states[columns] * factors[rows] + offsets[rows]
+        if np.any(new_states != np.rint(new_states)):
+            raise NonIntegerStatesError(states=np.unique(new_states))
+        states, new_columns = np.unique(
+            new_states.astype(np.int64), return_inverse=True
+        )
+        # a sparse table adds up the probabilities of states that became the same one
+        table = type(self.table).from_table(
+            table=SparseProbabilityTable.from_entries(
+                rows=rows,
+                columns=new_columns,
+                probabilities=probabilities,
+                shape=MatrixShape2D(
+                    number_of_rows=self.number_of_nodes, number_of_columns=len(states)
+                ),
+            )
+        )
+        self.states = states
+        self.table = table.copy_with_parameters(
+            parameters=[
+                self.namespace.asarray(
+                    parameter, dtype=self.floating_point_type, device=self.device
+                )
+                for parameter in table.parameters
+            ]
+        )

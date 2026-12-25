@@ -7,6 +7,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
+import numpy.typing as npt
 from typing_extensions import TYPE_CHECKING, Any
 
 from krrood.probabilistic_models.exceptions import ProbabilisticModelException
@@ -40,6 +41,45 @@ class UndefinedCumulativeDistributionError(ProbabilisticModelException, TypeErro
 
     def suggest_correction(self) -> str:
         return "Query the cumulative distribution only over ordered variables."
+
+
+@dataclass(kw_only=True)
+class UndefinedScalingError(ProbabilisticModelException, TypeError):
+    """
+    Exception raised when a layer is scaled whose scaled distributions it cannot hold.
+    """
+
+    layer_type: type
+    """
+    The type of the layer.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"{self.layer_type.__name__} cannot be scaled, since the scaled "
+            f"distributions are of another type."
+        )
+
+    def suggest_correction(self) -> str:
+        return "Scale only the other variables of the circuit."
+
+
+@dataclass(kw_only=True)
+class NonIntegerStatesError(ProbabilisticModelException, ValueError):
+    """
+    Exception raised when an integer variable is given states that are no integers.
+    """
+
+    states: npt.NDArray[np.number]
+    """
+    The states given.
+    """
+
+    def error_message(self) -> str:
+        return f"The states {self.states.tolist()} are not all integers."
+
+    def suggest_correction(self) -> str:
+        return "Translate and scale integer variables by integers."
 
 
 @dataclass(kw_only=True)
