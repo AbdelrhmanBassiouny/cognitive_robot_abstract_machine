@@ -3,6 +3,8 @@
 Tell a household robot "clear the sink area" and it may do something you did not mean. **Which way of writing down a goal catches such a misunderstanding before the
 robot acts?** A goal can stay unwritten, be a small Python check, or be a condition in EQL (this repository's query language) that is read back in plain words. And the robot may first ask a few questions, or not.
 
+EQL is not another language beside Python. It is built **on top of** Python, as SymPy is for formulas: a condition written in it is an object that a program can look into, and not only run. So the question here is never "EQL or Python", but what it costs to write a goal in that form, and what one gets for it. What one gets is looked at in [`../what_eql_does_today/`](../what_eql_does_today/).
+
 This folder holds the preparation of a long experiment on that question, and **no result of it**: is there usable material, what exactly will be run, and is there room for any method to be better than the simplest one? The long
 run starts only after the user has seen this.
 
@@ -10,8 +12,8 @@ run starts only after the user has seen this.
 | --- | --- |
 | Is the material usable? | Yes, with one warning, below |
 | The plan of the long experiment | `design.md` |
-| Is there room? | **Yes, for errors, on 20 tasks drawn by lot** ([`second_check/`](second_check/)): with three answers a language model still errs in 20 %, a program that knows which wishes are possible in 4 %. Fewer than half of these 16 points come from the hidden wish. EQL and Python err equally often there. The first check, on ten tasks picked by hand, is described below and had not shown room for the main question |
-| What can a program find out about written goals? | [`trust_test/`](trust_test/): what works today without a language model, and **the plan** of a small paid test. Not run yet |
+| Is there room? | **Yes, for errors, on 20 tasks drawn by lot** ([`second_check/`](second_check/)): with three answers a language model still errs in 20 %, a program that knows which wishes are possible in 4 %. Fewer than half of these 16 points come from the hidden wish. Writing the goal in the symbolic form, EQL, cost no more errors there than writing it in Python. The first check, on ten tasks picked by hand, is described below and had not shown room for the main question |
+| What can a program find out about written goals? | [`trust_test/`](trust_test/): what works today without a language model, and **the plan** of a small paid test. **Set aside**, not run |
 
 Words used below: the *instruction* is the benchmark's full sentence ("Pick the cup and bowl from the counter and place them on the counter next to the sink."); the *title* is only the name of the task ("Place dishes by sink."); the *order* is whichever of the two a method is given. An *end state* is a kitchen as it could be left at the end, done or not.
 
@@ -45,7 +47,7 @@ One language model read the 20 checks, and no person did. The judge, another one
 
 See [`design.md`](design.md). It was written before any counted run. In short:
 
-- **Part one, judging end states.** 80 tasks. No goal, a rule in plain words, a Python check, or EQL; each without questions and with up to three. The main question is whether EQL beats a Python check that gets the same questions and is read back in the same way. If the two are equal, asking is the finding and EQL has lost.
+- **Part one, judging end states.** 80 tasks. No goal, a rule in plain words, a Python check, or EQL; each without questions and with up to three. The main question is whether a goal in EQL is misunderstood less often than a Python check that gets the same questions and is read back in the same way. If the two are equal, asking is the finding, and the symbolic form has to earn its place by what else can be done with it.
 - **A side part, finding checks that are already wrong**: shown an instruction and its published check, which way of writing a goal notices that they do not fit?
 - **Part two, planning.** 80 tasks. Steps written by a model, with and without a checking program, against goals in EQL or in the usual planning language (PDDL) with a planner.
 - **Part three, code contracts**, is a sketch.
@@ -116,7 +118,7 @@ picks a kitchen from another house and asks "would this be right?", and the chan
 - **The answers hold much more than the model takes from them**: 2 % would be possible, 16 % and 19 % were reached. In part this is because the program knows how such changes are made, which no method can know.
 - **For the plan's main result the room is not shown.** The plan leaves out "one part does not matter", because it often makes an odd person who is content with half of the order. On the five tasks without it, both methods with questions err in 10 %, and all of that comes from a single task, "Clear sink area". Two of the five allowed only one change, so there was nothing to find out.
   Before anything is counted, the plan now requires a new check for room on its 20 tuning tasks, with EQL in it, and says what happens if it fails.
-- **Written goals did not beat judging directly**: a Python check with questions errs in 19 %, no goal with questions in 16 %.
+- **Writing the goal down did not lower the errors**: a Python check with questions errs in 19 %, no goal with questions in 16 %.
 - **Questions have a price.** They taught the methods to accept mishaps, because the changed check lets them pass: 7 % without questions, 31 % with them (no goal).
 - **EQL was not tried here.** Nothing on this page says how well it does.
 

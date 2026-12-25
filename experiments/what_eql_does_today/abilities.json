@@ -1,0 +1,1629 @@
+{
+ "engine": "main at 2907c671cf; unmerged engines are named in ran_on",
+ "verdicts": [
+  "works",
+  "works with limits",
+  "only possible in principle",
+  "not possible"
+ ],
+ "speed": "keys of speed.json",
+ "abilities": [
+  {
+   "id": "memory",
+   "group": "1 asking about things",
+   "ability": "Find things in the running program that fit conditions, also over relations, with and, or, not, for all, there is, counts and averages",
+   "engine": "EQL",
+   "verdict": "works with limits",
+   "ran_on": "main",
+   "programs": [
+    "asked_of_a_database.comparison",
+    "asked_of_a_database.average_for_each",
+    "asked_of_a_database.the_three_hottest"
+   ],
+   "limits": [
+    "slow-in-memory",
+    "chained-comparison",
+    "nested-ors",
+    "one-engine-many-threads"
+   ],
+   "extra_to_write": "",
+   "speed": "conditions_in_memory two_things_matched counted",
+   "note": ""
+  },
+  {
+   "id": "database",
+   "group": "1 asking about things",
+   "ability": "Ask the same question of an SQL database",
+   "engine": "EQL",
+   "verdict": "works with limits",
+   "ran_on": "main",
+   "programs": [
+    "asked_of_a_database.attribute_of_an_attribute",
+    "asked_of_a_database.there_is_none",
+    "asked_of_a_database.groups_with_a_condition"
+   ],
+   "limits": [
+    "database-percent",
+    "database-exists-in-exists",
+    "database-exists-same-kind",
+    "database-listed-things",
+    "database-for-all",
+    "database-arithmetic",
+    "database-two-of-a-kind",
+    "database-count-alone",
+    "database-distinct-attribute",
+    "database-python",
+    "database-conclusions"
+   ],
+   "extra_to_write": "The tables, which ORMatic generates from the classes",
+   "speed": "asked_of_the_database",
+   "note": ""
+  },
+  {
+   "id": "probability",
+   "group": "1 asking about things",
+   "ability": "Ask a probability model how likely a condition is, also when something else is known, and draw examples of it",
+   "engine": "EQL",
+   "verdict": "works with limits",
+   "ran_on": "main",
+   "programs": [
+    "asked_of_a_probability_model.probability_of_and_or",
+    "asked_of_a_probability_model.probability_when_something_is_known",
+    "asked_of_a_probability_model.draw_examples_of_a_condition"
+   ],
+   "limits": [
+    "probability-two-of-a-kind",
+    "probability-first-order",
+    "probability-arithmetic",
+    "probability-average-under-condition",
+    "probability-highest",
+    "probability-text-fields",
+    "probability-python",
+    "field-named-like-a-method"
+   ],
+   "extra_to_write": "The model",
+   "speed": "probability",
+   "note": ""
+  },
+  {
+   "id": "enumeration",
+   "group": "1 asking about things",
+   "ability": "Make every combination of listed values that fits a description",
+   "engine": "EQL",
+   "verdict": "works",
+   "ran_on": "main",
+   "programs": [
+    "asked_of_a_probability_model.all_combinations_of_listed_values"
+   ],
+   "limits": [],
+   "extra_to_write": "",
+   "speed": "",
+   "note": ""
+  },
+  {
+   "id": "perception",
+   "group": "1 asking about things",
+   "ability": "Answer a question by looking with a camera",
+   "engine": "EQL",
+   "verdict": "only possible in principle",
+   "ran_on": "not run; perception_eql_backend (#222), unmerged",
+   "programs": [],
+   "limits": [
+    "perception-unmerged"
+   ],
+   "extra_to_write": "",
+   "speed": "",
+   "note": "Read, not run: it needs a robot's camera pictures and an old state of the repository."
+  },
+  {
+   "id": "fill-by-rules",
+   "group": "1 asking about things",
+   "ability": "Send a question with an open field to learned rules, which fill it in",
+   "engine": "ripple-down rules, conditions in EQL",
+   "verdict": "works",
+   "ran_on": "experiment/growing-rules at 8782d2a270, which builds on the D-* branches (#210 and others), unmerged",
+   "programs": [
+    "learned_in_eql.fills_in_an_open_field_of_a_query"
+   ],
+   "limits": [
+    "rules-unmerged"
+   ],
+   "extra_to_write": "",
+   "speed": "",
+   "note": ""
+  },
+  {
+   "id": "why-concluded",
+   "group": "2 why, why not, and stepping in",
+   "ability": "Say which conditions, with which values, led to a conclusion that EQL drew",
+   "engine": "EQL",
+   "verdict": "works with limits",
+   "ran_on": "main",
+   "programs": [
+    "explained.why_a_conclusion_was_drawn",
+    "explained.conclusion_drawn_from_a_conclusion",
+    "explained.reason_of_an_or",
+    "explained.explanations_can_be_asked_about"
+   ],
+   "limits": [
+    "why-only-conclusions",
+    "why-wrong-in-rule-trees",
+    "why-out-of-date",
+    "why-python"
+   ],
+   "extra_to_write": "",
+   "speed": "conclusions_with_reasons",
+   "note": ""
+  },
+  {
+   "id": "rests-on",
+   "group": "2 why, why not, and stepping in",
+   "ability": "Find everything that was concluded from one fact",
+   "engine": "EQL",
+   "verdict": "works with limits",
+   "ran_on": "main",
+   "programs": [
+    "explained.all_that_rests_on_a_fact"
+   ],
+   "limits": [
+    "rests-on-by-hand",
+    "why-only-conclusions",
+    "why-wrong-in-rule-trees",
+    "why-out-of-date",
+    "why-python"
+   ],
+   "extra_to_write": "About ten lines that go through the kept explanations",
+   "speed": "",
+   "note": "Nothing is withdrawn when the fact changes."
+  },
+  {
+   "id": "why-true",
+   "group": "2 why, why not, and stepping in",
+   "ability": "List the statements that were true for an answer, with their values",
+   "engine": "EQL",
+   "verdict": "works",
+   "ran_on": "main",
+   "programs": [
+    "explained.what_was_true"
+   ],
+   "limits": [],
+   "extra_to_write": "",
+   "speed": "",
+   "note": ""
+  },
+  {
+   "id": "why-not",
+   "group": "2 why, why not, and stepping in",
+   "ability": "Name the statement that made a condition false",
+   "engine": "EQL",
+   "verdict": "works with limits",
+   "ran_on": "main",
+   "programs": [
+    "explained.why_not_from_a_query"
+   ],
+   "limits": [
+    "why-not-first-only",
+    "why-not-no-culprit",
+    "why-not-words"
+   ],
+   "extra_to_write": "",
+   "speed": "why_not",
+   "note": ""
+  },
+  {
+   "id": "watch",
+   "group": "2 why, why not, and stepping in",
+   "ability": "Watch an evaluation: every result, and every fact it reads",
+   "engine": "EQL",
+   "verdict": "works with limits",
+   "ran_on": "main",
+   "programs": [
+    "stepped_into.watch_every_comparison",
+    "stepped_into.which_facts_were_read",
+    "stepped_into.replace_how_a_value_is_read"
+   ],
+   "limits": [
+    "watch-private-name",
+    "watch-python"
+   ],
+   "extra_to_write": "A small class of your own",
+   "speed": "",
+   "note": ""
+  },
+  {
+   "id": "one-at-a-time",
+   "group": "2 why, why not, and stepping in",
+   "ability": "Take one answer at a time, and work out no more than needed; several evaluations of one query at once",
+   "engine": "EQL",
+   "verdict": "works",
+   "ran_on": "main",
+   "programs": [
+    "stepped_into.one_answer_at_a_time",
+    "stepped_into.two_evaluations_of_one_query_at_once"
+   ],
+   "limits": [],
+   "extra_to_write": "",
+   "speed": "",
+   "note": ""
+  },
+  {
+   "id": "what-if",
+   "group": "2 why, why not, and stepping in",
+   "ability": "Ask as if a fact were different, without changing it",
+   "engine": "EQL",
+   "verdict": "works with limits",
+   "ran_on": "main",
+   "programs": [
+    "stepped_into.what_if_a_fact_were_different"
+   ],
+   "limits": [
+    "what-if-python"
+   ],
+   "extra_to_write": "",
+   "speed": "what_if",
+   "note": ""
+  },
+  {
+   "id": "to-words",
+   "group": "3 words",
+   "ability": "Put a question, a condition or a rule into English",
+   "engine": "EQL",
+   "verdict": "works with limits",
+   "ran_on": "main",
+   "programs": [
+    "in_words.simple_question",
+    "in_words.rule",
+    "in_words.reach_of_not"
+   ],
+   "limits": [
+    "words-and-or",
+    "words-averages",
+    "words-rule-tree",
+    "words-python"
+   ],
+   "extra_to_write": "",
+   "speed": "in_words",
+   "note": ""
+  },
+  {
+   "id": "from-words",
+   "group": "3 words",
+   "ability": "Turn English into a question",
+   "engine": "EQL",
+   "verdict": "not possible",
+   "ran_on": "main",
+   "programs": [],
+   "limits": [
+    "words-no-reader"
+   ],
+   "extra_to_write": "",
+   "speed": "",
+   "note": "Nothing in the engine does it. A language model can write EQL, which the second check measured."
+  },
+  {
+   "id": "to-source",
+   "group": "3 words",
+   "ability": "Write a condition as Python source text and read it back",
+   "engine": "EQL",
+   "verdict": "works with limits",
+   "ran_on": "main",
+   "programs": [
+    "in_words.source_text_and_back"
+   ],
+   "limits": [
+    "source-exists-and-sums"
+   ],
+   "extra_to_write": "",
+   "speed": "",
+   "note": ""
+  },
+  {
+   "id": "read-safely",
+   "group": "3 words",
+   "ability": "Read a condition from text without ever running the text, and write it back",
+   "engine": "ripple-down rules, conditions in EQL",
+   "verdict": "works",
+   "ran_on": "experiment/growing-rules at 8782d2a270, which builds on the D-* branches (#210 and others), unmerged",
+   "programs": [
+    "learned_in_eql.a_condition_read_from_text"
+   ],
+   "limits": [
+    "rules-unmerged"
+   ],
+   "extra_to_write": "",
+   "speed": "",
+   "note": "Text that calls something is refused with an error, as it should be: learned_in_eql.a_condition_that_calls_something_is_refused."
+  },
+  {
+   "id": "compare",
+   "group": "4 comparing conditions, for all possible cases",
+   "ability": "Whether two conditions exclude each other, one follows from the other, or both say the same; and a shorter way to say one",
+   "engine": "EQL",
+   "verdict": "works with limits",
+   "ran_on": "main",
+   "programs": [
+    "compared.two_ranges_exclude_each_other",
+    "compared.one_follows_from_the_other",
+    "compared.two_ways_to_say_the_same",
+    "compared.simplified"
+   ],
+   "limits": [
+    "compare-no-function",
+    "compare-two-of-a-kind",
+    "compare-truth-value",
+    "compare-text",
+    "compare-lists",
+    "compare-two-attributes",
+    "compare-quantifiers",
+    "compare-python"
+   ],
+   "extra_to_write": "Two lines that use the translator made for probability models",
+   "speed": "compared",
+   "note": ""
+  },
+  {
+   "id": "rule-trees",
+   "group": "5 rules",
+   "ability": "Rules with exceptions, alternatives and several conclusions",
+   "engine": "rule trees written by hand in EQL",
+   "verdict": "works with limits",
+   "ran_on": "main",
+   "programs": [
+    "ruled.exception_and_alternative",
+    "ruled.several_conclusions_for_one_case",
+    "ruled.conclusion_with_a_condition_on_another_thing",
+    "ruled.two_hundred_alternatives"
+   ],
+   "limits": [
+    "rules-lost-by-limit",
+    "two-conclusions-by-chance",
+    "many-alternatives"
+   ],
+   "extra_to_write": "",
+   "speed": "many_alternatives",
+   "note": ""
+  },
+  {
+   "id": "rules-ask-rules",
+   "group": "5 rules",
+   "ability": "A rule that uses what another rule concluded, or its own earlier conclusions",
+   "engine": "rule trees written by hand in EQL",
+   "verdict": "works with limits",
+   "ran_on": "main",
+   "programs": [
+    "ruled.rule_over_the_listed_conclusions_of_another",
+    "ruled.rule_that_feeds_itself_asked_until_nothing_is_new"
+   ],
+   "limits": [
+    "rule-over-rule",
+    "rule-feeds-itself"
+   ],
+   "extra_to_write": "List the first conclusions before asking the second rule; a loop of your own until nothing is new",
+   "speed": "",
+   "note": ""
+  },
+  {
+   "id": "ways-to-conclusion",
+   "group": "5 rules",
+   "ability": "All sets of conditions that lead to a conclusion, without any case",
+   "engine": "rule trees written by hand in EQL",
+   "verdict": "works",
+   "ran_on": "main",
+   "programs": [
+    "ruled.what_leads_to_a_conclusion"
+   ],
+   "limits": [],
+   "extra_to_write": "",
+   "speed": "",
+   "note": ""
+  },
+  {
+   "id": "learn-python",
+   "group": "5 rules",
+   "ability": "Learn rules from cases that an expert or a program labels, and keep them in a file",
+   "engine": "ripple-down rules, conditions as Python text",
+   "verdict": "works with limits",
+   "ran_on": "main",
+   "programs": [
+    "learned_in_python.learns_from_cases_and_judges_new_ones",
+    "learned_in_python.a_rule_keeps_the_case_it_was_written_for",
+    "learned_in_python.which_rule_fired",
+    "learned_in_python.saved_and_read_back",
+    "learned_in_python.a_rule_uses_what_another_rule_concluded"
+   ],
+   "limits": [
+    "old-rules-break-cases",
+    "old-rules-label-sets"
+   ],
+   "extra_to_write": "Somebody who says why, for each wrong case",
+   "speed": "",
+   "note": ""
+  },
+  {
+   "id": "learn-eql",
+   "group": "5 rules",
+   "ability": "The same, with every rule an EQL condition, and with older cases protected",
+   "engine": "ripple-down rules, conditions in EQL",
+   "verdict": "works with limits",
+   "ran_on": "experiment/growing-rules at 8782d2a270, which builds on the D-* branches (#210 and others), unmerged",
+   "programs": [
+    "learned_in_eql.learns_from_cases_and_judges_new_ones",
+    "learned_in_eql.refuses_a_rule_that_breaks_an_older_case",
+    "learned_in_eql.saved_and_read_back",
+    "learned_in_eql.which_rule_fired"
+   ],
+   "limits": [
+    "rules-unmerged",
+    "saved-rules-of-symbols",
+    "one-conclusion-only"
+   ],
+   "extra_to_write": "Somebody who says why, for each wrong case",
+   "speed": "",
+   "note": ""
+  },
+  {
+   "id": "provable-eql",
+   "group": "6 provable, inspectable, queryable, interceptable, self-applied",
+   "ability": "Provable: shown for all possible cases and not only for stored ones",
+   "engine": "EQL",
+   "verdict": "works with limits",
+   "ran_on": "main",
+   "programs": [
+    "proved.no_case_is_left_without_an_answer",
+    "proved.no_case_gets_two_answers",
+    "proved.a_rule_that_can_never_be_used",
+    "proved.a_wrong_rule_found_without_a_stored_case"
+   ],
+   "limits": [
+    "proof-by-hand",
+    "proof-steps",
+    "compare-quantifiers",
+    "compare-two-attributes",
+    "compare-python"
+   ],
+   "extra_to_write": "About fifteen lines that join the conditions leading to each conclusion",
+   "speed": "",
+   "note": ""
+  },
+  {
+   "id": "provable-rules-eql",
+   "group": "6 provable, inspectable, queryable, interceptable, self-applied",
+   "ability": "Provable: the same for learned rules",
+   "engine": "ripple-down rules, conditions in EQL",
+   "verdict": "works with limits",
+   "ran_on": "experiment/growing-rules at 8782d2a270, which builds on the D-* branches (#210 and others), unmerged",
+   "programs": [
+    "learned_in_eql.no_case_is_left_without_an_answer",
+    "learned_in_eql.every_way_to_a_verdict"
+   ],
+   "limits": [
+    "rules-unmerged",
+    "proof-by-hand",
+    "compare-two-attributes",
+    "compare-python"
+   ],
+   "extra_to_write": "The same fifteen lines",
+   "speed": "",
+   "note": ""
+  },
+  {
+   "id": "provable-rules-python",
+   "group": "6 provable, inspectable, queryable, interceptable, self-applied",
+   "ability": "Provable: the same for rules whose conditions are Python text",
+   "engine": "ripple-down rules, conditions as Python text",
+   "verdict": "only possible in principle",
+   "ran_on": "main",
+   "programs": [],
+   "limits": [
+    "old-rules-are-text"
+   ],
+   "extra_to_write": "",
+   "speed": "",
+   "note": "Their conditions would have to be read into EQL first."
+  },
+  {
+   "id": "inspectable-eql",
+   "group": "6 provable, inspectable, queryable, interceptable, self-applied",
+   "ability": "Inspectable: a program can go through every part of a question or a rule tree",
+   "engine": "EQL",
+   "verdict": "works",
+   "ran_on": "main",
+   "programs": [
+    "changing_itself.ask_a_query_about_a_query"
+   ],
+   "limits": [],
+   "extra_to_write": "",
+   "speed": "",
+   "note": ""
+  },
+  {
+   "id": "inspectable-rules-eql",
+   "group": "6 provable, inspectable, queryable, interceptable, self-applied",
+   "ability": "Inspectable: the same for learned rules, with a trace of one judgement",
+   "engine": "ripple-down rules, conditions in EQL",
+   "verdict": "works",
+   "ran_on": "experiment/growing-rules at 8782d2a270, which builds on the D-* branches (#210 and others), unmerged",
+   "programs": [
+    "learned_in_eql.which_rule_fired",
+    "learned_in_eql.every_way_to_a_verdict"
+   ],
+   "limits": [
+    "rules-unmerged"
+   ],
+   "extra_to_write": "",
+   "speed": "",
+   "note": ""
+  },
+  {
+   "id": "inspectable-rules-python",
+   "group": "6 provable, inspectable, queryable, interceptable, self-applied",
+   "ability": "Inspectable: the rules, their cases and which fired; a condition only as text",
+   "engine": "ripple-down rules, conditions as Python text",
+   "verdict": "works with limits",
+   "ran_on": "main",
+   "programs": [
+    "learned_in_python.a_rule_keeps_the_case_it_was_written_for",
+    "learned_in_python.which_rule_fired"
+   ],
+   "limits": [
+    "old-rules-are-text"
+   ],
+   "extra_to_write": "",
+   "speed": "",
+   "note": ""
+  },
+  {
+   "id": "queryable-eql",
+   "group": "6 provable, inspectable, queryable, interceptable, self-applied",
+   "ability": "Queryable: an EQL question about EQL questions and rules themselves",
+   "engine": "EQL",
+   "verdict": "works with limits",
+   "ran_on": "main",
+   "programs": [
+    "changing_itself.ask_a_query_about_a_query",
+    "changing_itself.ask_a_query_which_rules_read_an_attribute"
+   ],
+   "limits": [
+    "query-about-queries-private"
+   ],
+   "extra_to_write": "A small function to read names that begin with an underscore",
+   "speed": "",
+   "note": ""
+  },
+  {
+   "id": "queryable-rules-eql",
+   "group": "6 provable, inspectable, queryable, interceptable, self-applied",
+   "ability": "Queryable: an EQL question about learned rules",
+   "engine": "ripple-down rules, conditions in EQL",
+   "verdict": "works with limits",
+   "ran_on": "experiment/growing-rules at 8782d2a270, which builds on the D-* branches (#210 and others), unmerged",
+   "programs": [
+    "learned_in_eql.ask_a_query_about_the_rules"
+   ],
+   "limits": [
+    "rules-unmerged",
+    "query-about-queries-private"
+   ],
+   "extra_to_write": "",
+   "speed": "",
+   "note": ""
+  },
+  {
+   "id": "queryable-rules-python",
+   "group": "6 provable, inspectable, queryable, interceptable, self-applied",
+   "ability": "Queryable: an EQL question about learned rules",
+   "engine": "ripple-down rules, conditions as Python text",
+   "verdict": "works with limits",
+   "ran_on": "main",
+   "programs": [
+    "learned_in_python.ask_a_query_about_the_rules"
+   ],
+   "limits": [
+    "old-rules-are-text"
+   ],
+   "extra_to_write": "",
+   "speed": "",
+   "note": "It can search the text of a condition, not its parts."
+  },
+  {
+   "id": "interceptable-eql",
+   "group": "6 provable, inspectable, queryable, interceptable, self-applied",
+   "ability": "Interceptable: change the question or the rules between two evaluations - add, replace or take out a condition, a rule or an exception",
+   "engine": "EQL",
+   "verdict": "works with limits",
+   "ran_on": "main",
+   "programs": [
+    "changing_itself.add_a_condition",
+    "changing_itself.change_a_number",
+    "changing_itself.remove_a_condition",
+    "changing_itself.add_an_exception_and_an_alternative_later",
+    "changing_itself.add_an_exception_at_a_chosen_rule",
+    "changing_itself.remove_a_rule"
+   ],
+   "limits": [
+    "change-condition-of-rule-tree",
+    "change-first-conclusion-late",
+    "change-while-running",
+    "change-no-undo",
+    "change-private-names"
+   ],
+   "extra_to_write": "Private functions for replacing and taking out",
+   "speed": "",
+   "note": ""
+  },
+  {
+   "id": "interceptable-rules-eql",
+   "group": "6 provable, inspectable, queryable, interceptable, self-applied",
+   "ability": "Interceptable: watch a judgement, and change a learned rule and change it back",
+   "engine": "ripple-down rules, conditions in EQL",
+   "verdict": "works with limits",
+   "ran_on": "experiment/growing-rules at 8782d2a270, which builds on the D-* branches (#210 and others), unmerged",
+   "programs": [
+    "learned_in_eql.watch_while_it_judges",
+    "learned_in_eql.change_a_number_in_a_learned_rule"
+   ],
+   "limits": [
+    "rules-unmerged",
+    "change-private-names",
+    "change-around-the-check"
+   ],
+   "extra_to_write": "",
+   "speed": "",
+   "note": ""
+  },
+  {
+   "id": "interceptable-rules-python",
+   "group": "6 provable, inspectable, queryable, interceptable, self-applied",
+   "ability": "Interceptable: replace a condition of a learned rule",
+   "engine": "ripple-down rules, conditions as Python text",
+   "verdict": "works with limits",
+   "ran_on": "main",
+   "programs": [
+    "learned_in_python.replace_a_condition"
+   ],
+   "limits": [
+    "old-rules-no-taking-out",
+    "old-rules-no-watching"
+   ],
+   "extra_to_write": "",
+   "speed": "",
+   "note": ""
+  },
+  {
+   "id": "self-applied-eql",
+   "group": "6 provable, inspectable, queryable, interceptable, self-applied",
+   "ability": "Self-applied: a running program adds a rule because of what its own rules concluded, and compares before and after for all cases",
+   "engine": "EQL",
+   "verdict": "works with limits",
+   "ran_on": "main",
+   "programs": [
+    "changing_itself.a_rule_that_adds_a_rule",
+    "proved.what_a_change_of_the_rules_changes"
+   ],
+   "limits": [
+    "older-cases-by-hand",
+    "proof-by-hand"
+   ],
+   "extra_to_write": "Checking the older cases has to be written",
+   "speed": "",
+   "note": ""
+  },
+  {
+   "id": "self-applied-rules-eql",
+   "group": "6 provable, inspectable, queryable, interceptable, self-applied",
+   "ability": "Self-applied: rules corrected while they are in use, with older cases checked by the engine",
+   "engine": "ripple-down rules, conditions in EQL",
+   "verdict": "works",
+   "ran_on": "experiment/growing-rules at 8782d2a270, which builds on the D-* branches (#210 and others), unmerged",
+   "programs": [
+    "learned_in_eql.learned_in_two_steps",
+    "learned_in_eql.refuses_a_rule_that_breaks_an_older_case"
+   ],
+   "limits": [
+    "rules-unmerged",
+    "change-around-the-check"
+   ],
+   "extra_to_write": "",
+   "speed": "",
+   "note": ""
+  },
+  {
+   "id": "self-applied-rules-python",
+   "group": "6 provable, inspectable, queryable, interceptable, self-applied",
+   "ability": "Self-applied: rules corrected while they are in use",
+   "engine": "ripple-down rules, conditions as Python text",
+   "verdict": "works with limits",
+   "ran_on": "main",
+   "programs": [
+    "learned_in_python.learned_in_two_steps"
+   ],
+   "limits": [
+    "old-rules-break-cases"
+   ],
+   "extra_to_write": "",
+   "speed": "",
+   "note": ""
+  },
+  {
+   "id": "self-applied-plan",
+   "group": "6 provable, inspectable, queryable, interceptable, self-applied",
+   "ability": "Self-applied: a plan tried without doing it, changed, checked again and undone",
+   "engine": "EQL",
+   "verdict": "works with limits",
+   "ran_on": "main",
+   "programs": [
+    "planned.tried_without_doing_it",
+    "planned.a_plan_changed_and_checked_again",
+    "planned.a_step_added_because_a_condition_failed",
+    "planned.effects_changed_while_the_program_runs"
+   ],
+   "limits": [
+    "plan-no-search",
+    "plan-is-a-list"
+   ],
+   "extra_to_write": "The search for a plan; ten lines do for small ones",
+   "speed": "",
+   "note": ""
+  },
+  {
+   "id": "actions",
+   "group": "7 plans",
+   "ability": "Say what an action needs and changes, ask what can be done now, and why something cannot",
+   "engine": "EQL",
+   "verdict": "works with limits",
+   "ran_on": "main",
+   "programs": [
+    "planned.what_can_be_done_now",
+    "planned.why_a_step_cannot_be_done",
+    "planned.tried_without_doing_it"
+   ],
+   "limits": [
+    "plan-no-search"
+   ],
+   "extra_to_write": "",
+   "speed": "",
+   "note": ""
+  },
+  {
+   "id": "python-function",
+   "group": "8 where a question calls plain Python",
+   "ability": "Use a plain Python function as a condition",
+   "engine": "EQL",
+   "verdict": "works with limits",
+   "ran_on": "main",
+   "programs": [
+    "written_symbolically.same_answers"
+   ],
+   "limits": [
+    "database-python",
+    "probability-python",
+    "compare-python",
+    "words-python",
+    "why-python",
+    "watch-python",
+    "what-if-python"
+   ],
+   "extra_to_write": "",
+   "speed": "",
+   "note": "Finding things in memory works. Every other use stops, or silently knows less."
+  },
+  {
+   "id": "symbolic-twin",
+   "group": "8 where a question calls plain Python",
+   "ability": "Bring everything back by writing the function so that it returns an EQL condition",
+   "engine": "EQL",
+   "verdict": "works",
+   "ran_on": "main",
+   "programs": [
+    "written_symbolically.in_a_database",
+    "written_symbolically.how_likely",
+    "written_symbolically.in_words",
+    "written_symbolically.why",
+    "written_symbolically.why_not",
+    "written_symbolically.what_if",
+    "written_symbolically.compared_with_another_condition"
+   ],
+   "limits": [
+    "twin-by-hand"
+   ],
+   "extra_to_write": "The function once more, in EQL; here one line",
+   "speed": "",
+   "note": ""
+  },
+  {
+   "id": "declared-conditions",
+   "group": "8 where a question calls plain Python",
+   "ability": "Say for a Python function what holds before and after it, and reason with that instead",
+   "engine": "EQL",
+   "verdict": "only possible in principle",
+   "ran_on": "main",
+   "programs": [],
+   "limits": [
+    "declared-actions-only"
+   ],
+   "extra_to_write": "",
+   "speed": "",
+   "note": "Actions declare this and it works for them. Predicates cannot."
+  }
+ ],
+ "limits": [
+  {
+   "id": "slow-in-memory",
+   "limit": "A search in memory takes about 1,500 times as long as a Python loop with the same conditions",
+   "kind": "slow",
+   "program": "asked_of_a_database.comparison",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "See speed.json.",
+   "also_shown_by": []
+  },
+  {
+   "id": "chained-comparison",
+   "limit": "`50 < part.temperature < 70`, which is good Python, silently means only the second half",
+   "kind": "silently wrong",
+   "program": "written_symbolically.two_limits_in_one_comparison",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "nested-ors",
+   "limit": "A condition of more than about 240 parts joined with `and_` or `or_` ends in Python's limit on nested calls",
+   "kind": "stops with an error",
+   "program": "",
+   "how_sure": "repeated, in the trust test",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "one-engine-many-threads",
+   "limit": "Loading the engine from two threads at once can hang",
+   "kind": "hangs",
+   "program": "",
+   "how_sure": "seen earlier, not shown by a program here",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "database-percent",
+   "limit": "A `%` in a searched text matches everything",
+   "kind": "silently wrong",
+   "program": "asked_of_a_database.text_with_a_percent_sign",
+   "how_sure": "repeated",
+   "repaired_by": "#712",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "database-exists-in-exists",
+   "limit": "A condition inside a second 'there is' is dropped",
+   "kind": "silently wrong",
+   "program": "asked_of_a_database.there_is_one_with_another_inside",
+   "how_sure": "repeated",
+   "repaired_by": "#714",
+   "note": "Not yet when both are about the same kind of thing: asked_of_a_database.there_is_one_inside_another.",
+   "also_shown_by": [
+    "asked_of_a_database.there_is_one_inside_another"
+   ]
+  },
+  {
+   "id": "database-exists-same-kind",
+   "limit": "'There is another part that ...' finds nothing",
+   "kind": "silently wrong",
+   "program": "asked_of_a_database.there_is_another_of_the_same_kind",
+   "how_sure": "repeated",
+   "repaired_by": "#662",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "database-listed-things",
+   "limit": "A question about three listed things answers with all things of the table",
+   "kind": "silently wrong",
+   "program": "asked_of_a_database.only_what_is_in_the_list",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "database-for-all",
+   "limit": "No 'for all'; 'there is none that does not' works instead",
+   "kind": "stops with an error",
+   "program": "asked_of_a_database.for_every_one",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "database-arithmetic",
+   "limit": "No sums inside a condition",
+   "kind": "stops with an error",
+   "program": "asked_of_a_database.sum_in_a_condition",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "database-two-of-a-kind",
+   "limit": "Two parts side by side in one question, as in 'the same machine made both'",
+   "kind": "stops with an error",
+   "program": "asked_of_a_database.two_things_of_one_kind",
+   "how_sure": "repeated",
+   "repaired_by": "#662",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "database-count-alone",
+   "limit": "Counting everything without groups",
+   "kind": "stops with an error",
+   "program": "asked_of_a_database.count_of_all",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "database-distinct-attribute",
+   "limit": "The different values of one attribute",
+   "kind": "stops with an error",
+   "program": "asked_of_a_database.each_only_once",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "database-python",
+   "limit": "A Python function or property inside the condition",
+   "kind": "stops with an error",
+   "program": "asked_of_a_database.python_function",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": [
+    "asked_of_a_database.python_property"
+   ]
+  },
+  {
+   "id": "database-conclusions",
+   "limit": "Conclusions drawn by a rule",
+   "kind": "stops with an error",
+   "program": "asked_of_a_database.conclusion",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "probability-two-of-a-kind",
+   "limit": "Two different parts are taken for the same part",
+   "kind": "silently wrong",
+   "program": "asked_of_a_probability_model.two_things_of_one_kind",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "probability-first-order",
+   "limit": "No 'there is' and no 'for all'",
+   "kind": "stops with an error",
+   "program": "asked_of_a_probability_model.there_is_one",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "probability-arithmetic",
+   "limit": "No sums, and no comparison of one attribute with another",
+   "kind": "stops with an error",
+   "program": "asked_of_a_probability_model.two_values_compared_with_each_other",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": [
+    "asked_of_a_probability_model.sum_in_a_condition"
+   ]
+  },
+  {
+   "id": "probability-average-under-condition",
+   "limit": "No average under a condition",
+   "kind": "stops with an error",
+   "program": "asked_of_a_probability_model.average_under_a_condition",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "probability-highest",
+   "limit": "No highest or lowest value",
+   "kind": "stops with an error",
+   "program": "asked_of_a_probability_model.highest_value",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "probability-text-fields",
+   "limit": "A thing with a text field cannot be drawn",
+   "kind": "stops with an error",
+   "program": "asked_of_a_probability_model.draw_examples_of_a_thing_with_a_name",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "probability-python",
+   "limit": "A Python function inside the condition; the message names another cause",
+   "kind": "stops with an error",
+   "program": "asked_of_a_probability_model.python_function",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "field-named-like-a-method",
+   "limit": "A field with the name of a query method, such as `limit`, cannot be read on `a(Machine)`",
+   "kind": "silently wrong",
+   "program": "asked_of_a_probability_model.field_named_like_a_method_of_the_query",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "perception-unmerged",
+   "limit": "The backend is on an old branch and was not run",
+   "kind": "unmerged",
+   "program": "",
+   "how_sure": "judged by reading",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "rules-unmerged",
+   "limit": "The engine that keeps learned rules in EQL is not merged",
+   "kind": "unmerged",
+   "program": "learned_in_eql.learns_from_cases_and_judges_new_ones",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "why-only-conclusions",
+   "limit": "Only conclusions keep their reasons; a thing that was merely found has none",
+   "kind": "missing",
+   "program": "explained.why_a_selected_thing_came_out",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "why-wrong-in-rule-trees",
+   "limit": "In a rule tree the reasons can be false or empty: they are those of the answer before",
+   "kind": "silently wrong",
+   "program": "explained.reasons_in_a_rule_tree",
+   "how_sure": "repeated",
+   "repaired_by": "#726",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "why-out-of-date",
+   "limit": "A reason still shows the old value after the fact changed, and nobody is told",
+   "kind": "silently wrong",
+   "program": "explained.explanation_after_a_fact_changed",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "why-python",
+   "limit": "A Python function is one opaque statement: no value and no fact is named",
+   "kind": "missing",
+   "program": "explained.why_with_a_python_function",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "rests-on-by-hand",
+   "limit": "There is no function that asks 'what rests on this fact'",
+   "kind": "missing",
+   "program": "explained.all_that_rests_on_a_fact",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "why-not-first-only",
+   "limit": "Only the first false statement is named",
+   "kind": "missing",
+   "program": "explained.what_was_false",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "why-not-no-culprit",
+   "limit": "For a failed 'for all' or 'there is' no thing is named",
+   "kind": "missing",
+   "program": "explained.which_one_breaks_a_for_all",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": [
+    "explained.why_there_is_none"
+   ]
+  },
+  {
+   "id": "why-not-words",
+   "limit": "The sentence for a false statement lacks the value that was found",
+   "kind": "missing",
+   "program": "in_words.why_not_in_words",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "watch-private-name",
+   "limit": "Watching needs a method with a private name",
+   "kind": "missing",
+   "program": "stepped_into.watch_every_comparison",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "watch-python",
+   "limit": "Facts that a Python function reads are not seen",
+   "kind": "silently wrong",
+   "program": "stepped_into.which_facts_a_python_function_read",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "what-if-python",
+   "limit": "A Python function or property still sees the real fact",
+   "kind": "silently wrong",
+   "program": "stepped_into.what_if_inside_a_python_function",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": [
+    "stepped_into.what_if_inside_a_property"
+   ]
+  },
+  {
+   "id": "words-and-or",
+   "limit": "'hot, or heavy and checked' and '(hot or heavy) and checked' get the same sentence",
+   "kind": "silently wrong",
+   "program": "in_words.and_before_or",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "words-averages",
+   "limit": "An average for each machine reads 'For each name'",
+   "kind": "silently wrong",
+   "program": "in_words.averages",
+   "how_sure": "judged by reading the sentence",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "words-rule-tree",
+   "limit": "A tree of rules is said as 'Find an Alarm'",
+   "kind": "missing",
+   "program": "in_words.rule_tree",
+   "how_sure": "judged by reading the sentence",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "words-python",
+   "limit": "A Python function is said as 'such that a bool, where the part of the bool is the Part'",
+   "kind": "missing",
+   "program": "in_words.python_function",
+   "how_sure": "judged by reading the sentence",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "words-no-reader",
+   "limit": "Nothing reads English",
+   "kind": "missing",
+   "program": "",
+   "how_sure": "judged by looking for it",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "source-exists-and-sums",
+   "limit": "'There is' and sums cannot be written as source text",
+   "kind": "stops with an error",
+   "program": "in_words.source_text_of_there_is_one",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": [
+    "in_words.source_text_of_a_sum"
+   ]
+  },
+  {
+   "id": "compare-no-function",
+   "limit": "There is no public function for it; the translator for probability models is used",
+   "kind": "missing",
+   "program": "compared.two_ranges_exclude_each_other",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "compare-two-of-a-kind",
+   "limit": "Two different parts are taken for the same part",
+   "kind": "silently wrong",
+   "program": "compared.two_things_of_one_kind",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "compare-truth-value",
+   "limit": "`part.checked` alone; `part.checked == True` works",
+   "kind": "stops with an error",
+   "program": "compared.truth_value_named_alone",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "compare-text",
+   "limit": "Texts",
+   "kind": "stops with an error",
+   "program": "compared.two_texts",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "compare-lists",
+   "limit": "'One of a list'",
+   "kind": "stops with an error",
+   "program": "compared.a_choice_of_a_list",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "compare-two-attributes",
+   "limit": "One attribute compared with another, and sums",
+   "kind": "stops with an error",
+   "program": "compared.two_attributes_compared",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "compare-quantifiers",
+   "limit": "'There is' and 'for all'",
+   "kind": "stops with an error",
+   "program": "compared.for_all_against_there_is_one",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "compare-python",
+   "limit": "Python functions",
+   "kind": "stops with an error",
+   "program": "compared.python_function",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "rules-lost-by-limit",
+   "limit": "`limit`, `a(...)` or `where` after the rules drops rules",
+   "kind": "silently wrong",
+   "program": "ruled.limit_after_the_rules",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": [
+    "ruled.quantified_after_the_rules"
+   ]
+  },
+  {
+   "id": "two-conclusions-by-chance",
+   "limit": "Of two conclusions of one rule only one comes out, which one is chance",
+   "kind": "silently wrong",
+   "program": "changing_itself.two_conclusions_written_at_once",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "next_rule gives both, see ruled.several_conclusions_for_one_case",
+   "also_shown_by": [
+    "changing_itself.add_a_second_conclusion_later"
+   ]
+  },
+  {
+   "id": "many-alternatives",
+   "limit": "A tree of 1,000 alternatives ends in Python's limit on nested calls; 200 work",
+   "kind": "stops with an error",
+   "program": "ruled.two_hundred_alternatives",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "See speed.json.",
+   "also_shown_by": []
+  },
+  {
+   "id": "rule-over-rule",
+   "limit": "A rule that asks another rule tree directly concludes nothing",
+   "kind": "silently wrong",
+   "program": "ruled.rule_over_the_conclusions_of_another",
+   "how_sure": "repeated",
+   "repaired_by": "#721",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "rule-feeds-itself",
+   "limit": "A rule over its own conclusions stops after one step",
+   "kind": "silently wrong",
+   "program": "ruled.rule_that_feeds_itself",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "old-rules-break-cases",
+   "limit": "A correction that breaks an older case is accepted without a word",
+   "kind": "silently wrong",
+   "program": "learned_in_python.refuses_a_rule_that_breaks_an_older_case",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "old-rules-label-sets",
+   "limit": "A rule for a new label concludes the older labels too",
+   "kind": "silently wrong",
+   "program": "learned_in_python.several_conclusions_for_one_case",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "old-rules-are-text",
+   "limit": "A condition is Python text, not parts a program can go through",
+   "kind": "missing",
+   "program": "learned_in_python.ask_a_query_about_the_rules",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "old-rules-no-taking-out",
+   "limit": "Taking a rule out silently does nothing",
+   "kind": "silently wrong",
+   "program": "learned_in_python.take_a_rule_out",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "old-rules-no-watching",
+   "limit": "No hook that sees a rule being judged",
+   "kind": "missing",
+   "program": "",
+   "how_sure": "judged by looking for it",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "saved-rules-of-symbols",
+   "limit": "Rules about a class the engine keeps track of (`Symbol`) cannot be read back from their file",
+   "kind": "stops with an error",
+   "program": "learned_in_eql.saved_and_read_back_when_the_engine_tracks_the_cases",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "one-conclusion-only",
+   "limit": "Rules in EQL give one conclusion for a case; several labels at once are missing",
+   "kind": "missing",
+   "program": "",
+   "how_sure": "judged by reading the code",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "proof-by-hand",
+   "limit": "There is no function for a proof; the pieces have to be joined by hand",
+   "kind": "missing",
+   "program": "proved.no_case_is_left_without_an_answer",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "proof-steps",
+   "limit": "Nothing over steps, loops or sums: 'every step ends in a safe state' stops",
+   "kind": "stops with an error",
+   "program": "proved.every_step_ends_in_a_safe_state",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "query-about-queries-private",
+   "limit": "The parts of a question have private names, which a question cannot read without a helper",
+   "kind": "missing",
+   "program": "changing_itself.ask_a_query_about_a_query",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "change-condition-of-rule-tree",
+   "limit": "A condition added to a finished rule tree leaves no answers",
+   "kind": "silently wrong",
+   "program": "changing_itself.add_a_condition_to_a_rule_tree",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "change-first-conclusion-late",
+   "limit": "The conclusion of the first rule, added after an exception, is lost, so there are too few answers",
+   "kind": "silently wrong",
+   "program": "changing_itself.add_the_first_conclusion_last",
+   "how_sure": "repeated",
+   "repaired_by": "#725",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "change-while-running",
+   "limit": "A change made while answers are being taken counts only from the next time on",
+   "kind": "timing",
+   "program": "changing_itself.add_a_condition_while_it_runs",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "The answers still to come follow the old question.",
+   "also_shown_by": [
+    "changing_itself.add_a_rule_while_it_runs"
+   ]
+  },
+  {
+   "id": "change-no-undo",
+   "limit": "A question cannot be copied, so there is no undo but the opposite change",
+   "kind": "stops with an error",
+   "program": "changing_itself.undo",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "change-private-names",
+   "limit": "Replacing and taking out need private methods",
+   "kind": "missing",
+   "program": "changing_itself.remove_a_rule",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "change-around-the-check",
+   "limit": "A program that edits a learned rule directly goes past the check of older cases",
+   "kind": "missing",
+   "program": "learned_in_eql.change_a_number_in_a_learned_rule",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "older-cases-by-hand",
+   "limit": "Rule trees written by hand keep no older cases",
+   "kind": "missing",
+   "program": "changing_itself.a_rule_that_adds_a_rule",
+   "how_sure": "judged by reading the code",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "plan-no-search",
+   "limit": "Nothing in the engine searches for a plan",
+   "kind": "missing",
+   "program": "planned.a_step_added_because_a_condition_failed",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "plan-is-a-list",
+   "limit": "A plan is a Python list, so EQL's own tools do not see it",
+   "kind": "missing",
+   "program": "planned.a_plan_changed_and_checked_again",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "twin-by-hand",
+   "limit": "Nothing checks that the twin and the function agree",
+   "kind": "missing",
+   "program": "written_symbolically.same_answers",
+   "how_sure": "repeated",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  },
+  {
+   "id": "declared-actions-only",
+   "limit": "Predicates cannot declare what holds before and after",
+   "kind": "missing",
+   "program": "",
+   "how_sure": "judged by looking for it",
+   "repaired_by": "",
+   "note": "",
+   "also_shown_by": []
+  }
+ ]
+}

@@ -27,7 +27,7 @@
 
 What the other comparisons say (range in brackets, by drawing the tasks again):
 
-- **EQL and Python err equally often**: 20.4 against 21.3 %, a difference of 0.9 points (-0.6 to 2.9). That EQL errs less is refuted. When both are shown the hidden wish they decide all 869 kitchens alike, so both languages can say what is needed.
+- **Writing in the symbolic form cost no more errors**: 20.4 % with EQL and 21.3 % with Python alone, a difference of 0.9 points (-0.6 to 2.9). That it lowers the errors is refuted. When both are shown the hidden wish they decide all 869 kitchens alike, so both languages can say what is needed.
 - **Writing one goal or judging each kitchen**: 1 point apart (-6 to 3). Undecided, no sign of a large difference.
 - **Many possible meanings with a program that strikes out did worse, not better**: 30 % against 19 % for the model that lists meanings in words and strikes them out itself; 11 points more (4 to 19). The hypothesis that it does better is refuted.
   What `look_at_meanings.py` shows: **the meanings are too strict as the model first writes them.** Of all the meanings listed, only 36 % accept a kitchen the person finds right. If all of them voted, the error would be 40 %. Striking out by the answers helps (30 %), and of those left 50 % accept a right kitchen, but that is still too few for a majority: in 24 of 60 runs *every* right kitchen was refused. In 18 of 60 runs no meaning fitted all three answers.

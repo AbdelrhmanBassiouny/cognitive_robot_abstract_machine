@@ -1,0 +1,1523 @@
+[
+ {
+  "program": "asked_of_a_database.comparison",
+  "outcome": "as expected",
+  "should_be": "['part 1', 'part 12', 'part 13', 'part 16', 'part 20', 'part 24', 'part 27', 'part 28', 'part 4', 'part 5', 'part 8', 'part 9']",
+  "came_out": "['part 1', 'part 12', 'part 13', 'part 16', 'part 20', 'part 24', 'part 27', 'part 28', 'part 4', 'part 5', 'part 8', 'part 9']",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.267
+ },
+ {
+  "program": "asked_of_a_database.attribute_of_an_attribute",
+  "outcome": "as expected",
+  "should_be": "['part 1', 'part 12', 'part 16', 'part 20', 'part 21', 'part 25', 'part 27', 'part 28', 'part 4', 'part 5', 'part 8']",
+  "came_out": "['part 1', 'part 12', 'part 16', 'part 20', 'part 21', 'part 25', 'part 27', 'part 28', 'part 4', 'part 5', 'part 8']",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.259
+ },
+ {
+  "program": "asked_of_a_database.and_or_not",
+  "outcome": "as expected",
+  "should_be": "['part 1', 'part 13', 'part 15', 'part 16', 'part 20', 'part 22', 'part 28', 'part 29', 'part 4', 'part 5', 'part 8']",
+  "came_out": "['part 1', 'part 13', 'part 15', 'part 16', 'part 20', 'part 22', 'part 28', 'part 29', 'part 4', 'part 5', 'part 8']",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.272
+ },
+ {
+  "program": "asked_of_a_database.implication_as_a_condition",
+  "outcome": "as expected",
+  "should_be": "['part 0', 'part 10', 'part 11', 'part 12', 'part 14', 'part 15', 'part 17', 'part 18', 'part 19', 'part 2', 'part 21', 'part 22', 'part 23', 'part 24', 'part 25', 'part 26', 'part 27', 'part 29', 'part 3', 'part 6', 'part 7', 'part 9']",
+  "came_out": "['part 0', 'part 10', 'part 11', 'part 12', 'part 14', 'part 15', 'part 17', 'part 18', 'part 19', 'part 2', 'part 21', 'part 22', 'part 23', 'part 24', 'part 25', 'part 26', 'part 27', 'part 29', 'part 3', 'part 6', 'part 7', 'part 9']",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.269
+ },
+ {
+  "program": "asked_of_a_database.sum_in_a_condition",
+  "outcome": "stopped",
+  "should_be": "",
+  "came_out": "sqlalchemy.exc.ArgumentError: SQL expression for WHERE/HAVING role expected, got >.",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": null
+ },
+ {
+  "program": "asked_of_a_database.equal_to_nothing",
+  "outcome": "as expected",
+  "should_be": "['part 1', 'part 10', 'part 11', 'part 13', 'part 14', 'part 15', 'part 17', 'part 18', 'part 19', 'part 2', 'part 21', 'part 22', 'part 23', 'part 25', 'part 26', 'part 27', 'part 29', 'part 3', 'part 5', 'part 6', 'part 7', 'part 9']",
+  "came_out": "['part 1', 'part 10', 'part 11', 'part 13', 'part 14', 'part 15', 'part 17', 'part 18', 'part 19', 'part 2', 'part 21', 'part 22', 'part 23', 'part 25', 'part 26', 'part 27', 'part 29', 'part 3', 'part 5', 'part 6', 'part 7', 'part 9']",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.209
+ },
+ {
+  "program": "asked_of_a_database.written_something",
+  "outcome": "as expected",
+  "should_be": "['part 0', 'part 12', 'part 16', 'part 20', 'part 24', 'part 28', 'part 4', 'part 8']",
+  "came_out": "['part 0', 'part 12', 'part 16', 'part 20', 'part 24', 'part 28', 'part 4', 'part 8']",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.189
+ },
+ {
+  "program": "asked_of_a_database.text_in_text",
+  "outcome": "as expected",
+  "should_be": "['part 12', 'part 2', 'part 20', 'part 21', 'part 22', 'part 23', 'part 24', 'part 25', 'part 26', 'part 27', 'part 28', 'part 29']",
+  "came_out": "['part 12', 'part 2', 'part 20', 'part 21', 'part 22', 'part 23', 'part 24', 'part 25', 'part 26', 'part 27', 'part 28', 'part 29']",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.229
+ },
+ {
+  "program": "asked_of_a_database.text_with_a_percent_sign",
+  "outcome": "different",
+  "should_be": "[]",
+  "came_out": "['part 0', 'part 1', 'part 10', 'part 11', 'part 12', 'part 13', 'part 14', 'part 15', 'part 16', 'part 17', 'part 18', 'part 19', 'part 2', 'part 20', 'part 21', 'part 22', 'part 23', 'part 24', 'part 25', 'part 26', 'part 27', 'part 28', 'part 29', 'part 3', 'part 4', 'part 5', 'part 6', 'part 7', 'part 8', 'part 9']",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.242
+ },
+ {
+  "program": "asked_of_a_database.one_of_a_list",
+  "outcome": "as expected",
+  "should_be": "['part 11', 'part 13', 'part 18', 'part 20', 'part 25', 'part 27', 'part 4', 'part 6']",
+  "came_out": "['part 11', 'part 13', 'part 18', 'part 20', 'part 25', 'part 27', 'part 4', 'part 6']",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.297
+ },
+ {
+  "program": "asked_of_a_database.two_things_side_by_side",
+  "outcome": "as expected",
+  "should_be": "['part 13 | machine 3', 'part 14 | machine 4', 'part 18 | machine 3', 'part 19 | machine 4', 'part 23 | machine 3', 'part 24 | machine 4', 'part 28 | machine 3', 'part 29 | machine 4', 'part 3 | machine 3', 'part 4 | machine 4', 'part 8 | machine 3', 'part 9 | machine 4']",
+  "came_out": "['part 13 | machine 3', 'part 14 | machine 4', 'part 18 | machine 3', 'part 19 | machine 4', 'part 23 | machine 3', 'part 24 | machine 4', 'part 28 | machine 3', 'part 29 | machine 4', 'part 3 | machine 3', 'part 4 | machine 4', 'part 8 | machine 3', 'part 9 | machine 4']",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.285
+ },
+ {
+  "program": "asked_of_a_database.two_things_of_one_kind",
+  "outcome": "stopped",
+  "should_be": "",
+  "came_out": "sqlalchemy.exc.InvalidRequestError: Don't know how to join to <Mapper; PartDAO>. Please use the .select_from() method to establish an explicit left side, as well as providing an explicit ON clause if not present already to help resolve the ambiguity.",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": null
+ },
+ {
+  "program": "asked_of_a_database.there_is_one",
+  "outcome": "as expected",
+  "should_be": "['machine 1', 'machine 2', 'machine 3', 'machine 4']",
+  "came_out": "['machine 1', 'machine 2', 'machine 3', 'machine 4']",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.234
+ },
+ {
+  "program": "asked_of_a_database.there_is_none",
+  "outcome": "as expected",
+  "should_be": "['machine 0']",
+  "came_out": "['machine 0']",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.227
+ },
+ {
+  "program": "asked_of_a_database.for_every_one",
+  "outcome": "stopped",
+  "should_be": "",
+  "came_out": "krrood.ormatic.eql_interface.UnsupportedQueryTypeError: Unsupported query type: <class 'krrood.entity_query_language.operators.logical_quantifiers.ForAll'> Suggestion: Express the query using supported constructs: entity() or set_of() combined with where(), and(), or(), not(), exists(), comparators or aggregators.",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": null
+ },
+ {
+  "program": "asked_of_a_database.there_is_another_of_the_same_kind",
+  "outcome": "different",
+  "should_be": "['part 0', 'part 1', 'part 10', 'part 11', 'part 12', 'part 13', 'part 14', 'part 15', 'part 17', 'part 18', 'part 19', 'part 2', 'part 21', 'part 22', 'part 23', 'part 24', 'part 25', 'part 26', 'part 28', 'part 29', 'part 3', 'part 5', 'part 6', 'part 7', 'part 9']",
+  "came_out": "[]",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.234
+ },
+ {
+  "program": "asked_of_a_database.there_is_one_with_another_inside",
+  "outcome": "different",
+  "should_be": "[]",
+  "came_out": "['machine 1', 'machine 2', 'machine 3', 'machine 4']",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.325
+ },
+ {
+  "program": "asked_of_a_database.there_is_one_inside_another",
+  "outcome": "different",
+  "should_be": "['machine 2']",
+  "came_out": "['machine 1', 'machine 2', 'machine 3', 'machine 4']",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.262
+ },
+ {
+  "program": "asked_of_a_database.count_of_all",
+  "outcome": "stopped",
+  "should_be": "",
+  "came_out": "TypeError: issubclass() arg 1 must be a class",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": null
+ },
+ {
+  "program": "asked_of_a_database.average_for_each",
+  "outcome": "as expected",
+  "should_be": "['machine 0 | 60.833333', 'machine 1 | 64.5', 'machine 2 | 68.166667', 'machine 3 | 63.5', 'machine 4 | 67.166667']",
+  "came_out": "['machine 0 | 60.833333', 'machine 1 | 64.5', 'machine 2 | 68.166667', 'machine 3 | 63.5', 'machine 4 | 67.166667']",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.385
+ },
+ {
+  "program": "asked_of_a_database.groups_with_a_condition",
+  "outcome": "as expected",
+  "should_be": "['machine 2 | 89.0', 'machine 3 | 86.0', 'machine 4 | 88.0']",
+  "came_out": "['machine 2 | 89.0', 'machine 3 | 86.0', 'machine 4 | 88.0']",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.195
+ },
+ {
+  "program": "asked_of_a_database.the_three_hottest",
+  "outcome": "as expected",
+  "should_be": "['part 27', 'part 4', 'part 8']",
+  "came_out": "['part 27', 'part 4', 'part 8']",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.214
+ },
+ {
+  "program": "asked_of_a_database.each_only_once",
+  "outcome": "stopped",
+  "should_be": "",
+  "came_out": "krrood.ormatic.eql_interface.MissingRelationshipError: No relationship 'weight' found on PartDAO. Suggestion: Traverse one of the relationships on PartDAO: made_by.",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": null
+ },
+ {
+  "program": "asked_of_a_database.a_query_inside_a_query",
+  "outcome": "as expected",
+  "should_be": "['machine 2', 'machine 3', 'machine 4']",
+  "came_out": "['machine 2', 'machine 3', 'machine 4']",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.287
+ },
+ {
+  "program": "asked_of_a_database.python_function",
+  "outcome": "stopped",
+  "should_be": "",
+  "came_out": "krrood.ormatic.eql_interface.UnsupportedQueryTypeError: Unsupported query type: <class 'krrood.entity_query_language.core.variable.InstantiatedVariable'> Suggestion: Express the query using supported constructs: entity() or set_of() combined with where(), and(), or(), not(), exists(), comparators or aggregators.",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": null
+ },
+ {
+  "program": "asked_of_a_database.python_property",
+  "outcome": "stopped",
+  "should_be": "",
+  "came_out": "krrood.ormatic.eql_interface.MissingColumnError: Column 'too_hot' not found on PartDAO. Suggestion: Use one of the columns on PartDAO: _made_by_id, checked, database_id, name, polymorphic_type, remark, temperature, weight.",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": null
+ },
+ {
+  "program": "asked_of_a_database.conclusion",
+  "outcome": "stopped",
+  "should_be": "",
+  "came_out": "AttributeError: relationships",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": null
+ },
+ {
+  "program": "asked_of_a_database.only_what_is_in_the_list",
+  "outcome": "different",
+  "should_be": "['part 0', 'part 1', 'part 2']",
+  "came_out": "['part 0', 'part 1', 'part 10', 'part 11', 'part 12', 'part 13', 'part 14', 'part 15', 'part 16', 'part 17', 'part 18', 'part 19', 'part 2', 'part 20', 'part 21', 'part 22', 'part 23', 'part 24', 'part 25', 'part 26', 'part 27', 'part 28', 'part 29', 'part 3', 'part 4', 'part 5', 'part 6', 'part 7', 'part 8', 'part 9']",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.273
+ },
+ {
+  "program": "asked_of_a_probability_model.probability_of_a_comparison",
+  "outcome": "as expected",
+  "should_be": "0.3",
+  "came_out": "0.3",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.097
+ },
+ {
+  "program": "asked_of_a_probability_model.probability_of_and_or",
+  "outcome": "as expected",
+  "should_be": "0.25",
+  "came_out": "0.25",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.145
+ },
+ {
+  "program": "asked_of_a_probability_model.probability_when_something_is_known",
+  "outcome": "as expected",
+  "should_be": "0.5",
+  "came_out": "0.5",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.169
+ },
+ {
+  "program": "asked_of_a_probability_model.average_under_the_model",
+  "outcome": "as expected",
+  "should_be": "50.0",
+  "came_out": "50.0",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.107
+ },
+ {
+  "program": "asked_of_a_probability_model.average_under_a_condition",
+  "outcome": "stopped",
+  "should_be": "",
+  "came_out": "krrood.entity_query_language.exceptions.GenerativeBackendQueryIsNotUnderspecifiedVariable: Query (Average) is not an underspecified variable inside a generative backend.",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": null
+ },
+ {
+  "program": "asked_of_a_probability_model.two_values_compared_with_each_other",
+  "outcome": "stopped",
+  "should_be": "",
+  "came_out": "krrood.parametrization.exceptions.JointQueryAcrossClassesNotSupported: The query referenced no class-bound attributes at all, so there is no model to resolve it against. Suggestion: Reference attributes reached from a single variable(...) root, or split into separate queries.",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": null
+ },
+ {
+  "program": "asked_of_a_probability_model.two_things_of_one_kind",
+  "outcome": "different",
+  "should_be": "0.09",
+  "came_out": "0.0",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.121
+ },
+ {
+  "program": "asked_of_a_probability_model.sum_in_a_condition",
+  "outcome": "stopped",
+  "should_be": "",
+  "came_out": "krrood.parametrization.exceptions.JointQueryAcrossClassesNotSupported: The query referenced no class-bound attributes at all, so there is no model to resolve it against. Suggestion: Reference attributes reached from a single variable(...) root, or split into separate queries.",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": null
+ },
+ {
+  "program": "asked_of_a_probability_model.there_is_one",
+  "outcome": "stopped",
+  "should_be": "",
+  "came_out": "krrood.parametrization.exceptions.WhereExpressionIsFirstOrder: The where expression Exists quantifies over a variable, which no fixed set of random event variables represents. Suggestion: State the condition over the attributes that are parameterized instead of quantifying, or evaluate the quantified condition on the query results.",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": null
+ },
+ {
+  "program": "asked_of_a_probability_model.highest_value",
+  "outcome": "stopped",
+  "should_be": "",
+  "came_out": "krrood.entity_query_language.exceptions.GenerativeBackendQueryIsNotUnderspecifiedVariable: Query (Max) is not an underspecified variable inside a generative backend.",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": null
+ },
+ {
+  "program": "asked_of_a_probability_model.python_function",
+  "outcome": "stopped",
+  "should_be": "",
+  "came_out": "krrood.parametrization.exceptions.JointQueryAcrossClassesNotSupported: The query referenced no class-bound attributes at all, so there is no model to resolve it against. Suggestion: Reference attributes reached from a single variable(...) root, or split into separate queries.",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": null
+ },
+ {
+  "program": "asked_of_a_probability_model.draw_examples_of_a_condition",
+  "outcome": "as expected",
+  "should_be": "(200, True, True)",
+  "came_out": "(200, True, True)",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.279
+ },
+ {
+  "program": "asked_of_a_probability_model.draw_examples_of_a_thing_with_a_name",
+  "outcome": "stopped",
+  "should_be": "",
+  "came_out": "krrood.ormatic.exceptions.NoDAOFoundForTypeError: No DAO found for type <class 'str'>. Suggestion: Check that the correct ormatic interface is imported, that the ormatic interfaces are up to date by running the script that generates the ormatic interface, and that the target class is actually mapped.",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": null
+ },
+ {
+  "program": "asked_of_a_probability_model.field_named_like_a_method_of_the_query",
+  "outcome": "different",
+  "should_be": "'both compare'",
+  "came_out": "'Attribute but method'",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.188
+ },
+ {
+  "program": "asked_of_a_probability_model.all_combinations_of_listed_values",
+  "outcome": "as expected",
+  "should_be": "[('left', 2), ('left', 3), ('right', 2), ('right', 3)]",
+  "came_out": "[('left', 2), ('left', 3), ('right', 2), ('right', 3)]",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.101
+ },
+ {
+  "program": "changing_itself.ask_a_query_about_a_query",
+  "outcome": "as expected",
+  "should_be": "['<', '>']",
+  "came_out": "['<', '>']",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.1
+ },
+ {
+  "program": "changing_itself.ask_a_query_which_rules_read_an_attribute",
+  "outcome": "as expected",
+  "should_be": "2",
+  "came_out": "2",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.168
+ },
+ {
+  "program": "changing_itself.add_a_condition",
+  "outcome": "as expected",
+  "should_be": "['part 12', 'part 13', 'part 20', 'part 27', 'part 28', 'part 5']",
+  "came_out": "['part 12', 'part 13', 'part 20', 'part 27', 'part 28', 'part 5']",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.178
+ },
+ {
+  "program": "changing_itself.change_a_number",
+  "outcome": "as expected",
+  "should_be": "['part 12', 'part 16', 'part 27', 'part 4', 'part 8']",
+  "came_out": "['part 12', 'part 16', 'part 27', 'part 4', 'part 8']",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.112
+ },
+ {
+  "program": "changing_itself.remove_a_condition",
+  "outcome": "as expected",
+  "should_be": "['part 1', 'part 12', 'part 13', 'part 16', 'part 20', 'part 24', 'part 27', 'part 28', 'part 4', 'part 5', 'part 8', 'part 9']",
+  "came_out": "['part 1', 'part 12', 'part 13', 'part 16', 'part 20', 'part 24', 'part 27', 'part 28', 'part 4', 'part 5', 'part 8', 'part 9']",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.254
+ },
+ {
+  "program": "changing_itself.add_an_exception_and_an_alternative_later",
+  "outcome": "as expected",
+  "should_be": "[('part 1', 'cool it'), ('part 12', 'leave it'), ('part 13', 'cool it'), ('part 16', 'cool it'), ('part 17', 'watch it'), ('part 2', 'watch it'), ('part 20', 'cool it'), ('part 21', 'watch it'), ('part 24', 'leave it'), ('part 25', 'watch it'), ('part 27', 'leave it'), ('part 28', 'cool it'), ('part 29', 'watch it'), ('part 4', 'cool it'), ('part 5', 'cool it'), ('part 6', 'watch it'), ('part 8', 'cool it'), ('part 9', 'leave it')]",
+  "came_out": "[('part 1', 'cool it'), ('part 12', 'leave it'), ('part 13', 'cool it'), ('part 16', 'cool it'), ('part 17', 'watch it'), ('part 2', 'watch it'), ('part 20', 'cool it'), ('part 21', 'watch it'), ('part 24', 'leave it'), ('part 25', 'watch it'), ('part 27', 'leave it'), ('part 28', 'cool it'), ('part 29', 'watch it'), ('part 4', 'cool it'), ('part 5', 'cool it'), ('part 6', 'watch it'), ('part 8', 'cool it'), ('part 9', 'leave it')]",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.165
+ },
+ {
+  "program": "changing_itself.add_them_one_at_a_time",
+  "outcome": "as expected",
+  "should_be": "[('part 1', 'cool it'), ('part 12', 'leave it'), ('part 13', 'cool it'), ('part 16', 'cool it'), ('part 17', 'watch it'), ('part 2', 'watch it'), ('part 20', 'cool it'), ('part 21', 'watch it'), ('part 24', 'leave it'), ('part 25', 'watch it'), ('part 27', 'leave it'), ('part 28', 'cool it'), ('part 29', 'watch it'), ('part 4', 'cool it'), ('part 5', 'cool it'), ('part 6', 'watch it'), ('part 8', 'cool it'), ('part 9', 'leave it')]",
+  "came_out": "[('part 1', 'cool it'), ('part 12', 'leave it'), ('part 13', 'cool it'), ('part 16', 'cool it'), ('part 17', 'watch it'), ('part 2', 'watch it'), ('part 20', 'cool it'), ('part 21', 'watch it'), ('part 24', 'leave it'), ('part 25', 'watch it'), ('part 27', 'leave it'), ('part 28', 'cool it'), ('part 29', 'watch it'), ('part 4', 'cool it'), ('part 5', 'cool it'), ('part 6', 'watch it'), ('part 8', 'cool it'), ('part 9', 'leave it')]",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.209
+ },
+ {
+  "program": "changing_itself.add_a_second_conclusion_later",
+  "outcome": "different",
+  "should_be": "[('part 1', 'cool it'), ('part 1', 'write it down'), ('part 12', 'cool it'), ('part 12', 'write it down'), ('part 13', 'cool it'), ('part 13', 'write it down'), ('part 16', 'cool it'), ('part 16', 'write it down'), ('part 20', 'cool it'), ('part 20', 'write it down'), ('part 24', 'cool it'), ('part 24', 'write it down'), ('part 27', 'cool it'), ('part 27', 'write it down'), ('part 28', 'cool it'), ('part 28', 'write it down'), ('part 4', 'cool it'), ('part 4', 'write it down'), ('part 5', 'cool it'), ('part 5', 'write it down'), ('part 8', 'cool it'), ('part 8', 'write it down'), ('part 9', 'cool it'), ('part 9', 'write it down')]",
+  "came_out": "[('part 1', 'cool it'), ('part 12', 'cool it'), ('part 13', 'cool it'), ('part 16', 'cool it'), ('part 20', 'cool it'), ('part 24', 'cool it'), ('part 27', 'cool it'), ('part 28', 'cool it'), ('part 4', 'cool it'), ('part 5', 'cool it'), ('part 8', 'cool it'), ('part 9', 'cool it')]",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.119
+ },
+ {
+  "program": "changing_itself.add_the_first_conclusion_last",
+  "outcome": "different",
+  "should_be": "[('part 1', 'scrap it'), ('part 12', 'cool it'), ('part 13', 'cool it'), ('part 16', 'scrap it'), ('part 20', 'cool it'), ('part 24', 'cool it'), ('part 27', 'cool it'), ('part 28', 'cool it'), ('part 4', 'cool it'), ('part 5', 'cool it'), ('part 8', 'scrap it'), ('part 9', 'scrap it')]",
+  "came_out": "[('part 1', 'scrap it'), ('part 16', 'scrap it'), ('part 8', 'scrap it'), ('part 9', 'scrap it')]",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.125
+ },
+ {
+  "program": "changing_itself.two_conclusions_written_at_once",
+  "outcome": "different",
+  "should_be": "[('part 1', 'cool it'), ('part 1', 'write it down'), ('part 12', 'cool it'), ('part 12', 'write it down'), ('part 13', 'cool it'), ('part 13', 'write it down'), ('part 16', 'cool it'), ('part 16', 'write it down'), ('part 20', 'cool it'), ('part 20', 'write it down'), ('part 24', 'cool it'), ('part 24', 'write it down'), ('part 27', 'cool it'), ('part 27', 'write it down'), ('part 28', 'cool it'), ('part 28', 'write it down'), ('part 4', 'cool it'), ('part 4', 'write it down'), ('part 5', 'cool it'), ('part 5', 'write it down'), ('part 8', 'cool it'), ('part 8', 'write it down'), ('part 9', 'cool it'), ('part 9', 'write it down')]",
+  "came_out": "[('part 1', 'write it down'), ('part 12', 'write it down'), ('part 13', 'write it down'), ('part 16', 'write it down'), ('part 20', 'write it down'), ('part 24', 'write it down'), ('part 27', 'write it down'), ('part 28', 'write it down'), ('part 4', 'write it down'), ('part 5', 'write it down'), ('part 8', 'write it down'), ('part 9', 'write it down')]",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.113
+ },
+ {
+  "program": "changing_itself.add_an_exception_at_a_chosen_rule",
+  "outcome": "as expected",
+  "should_be": "[('part 1', 'cool it'), ('part 12', 'leave it'), ('part 13', 'cool it'), ('part 16', 'cool it'), ('part 17', 'watch it'), ('part 2', 'watch it'), ('part 20', 'cool it'), ('part 21', 'watch it'), ('part 24', 'leave it'), ('part 25', 'watch it'), ('part 27', 'leave it'), ('part 28', 'cool it'), ('part 29', 'watch it'), ('part 4', 'cool it'), ('part 5', 'cool it'), ('part 6', 'watch it'), ('part 8', 'cool it'), ('part 9', 'leave it')]",
+  "came_out": "[('part 1', 'cool it'), ('part 12', 'leave it'), ('part 13', 'cool it'), ('part 16', 'cool it'), ('part 17', 'watch it'), ('part 2', 'watch it'), ('part 20', 'cool it'), ('part 21', 'watch it'), ('part 24', 'leave it'), ('part 25', 'watch it'), ('part 27', 'leave it'), ('part 28', 'cool it'), ('part 29', 'watch it'), ('part 4', 'cool it'), ('part 5', 'cool it'), ('part 6', 'watch it'), ('part 8', 'cool it'), ('part 9', 'leave it')]",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.184
+ },
+ {
+  "program": "changing_itself.add_a_condition_to_a_rule_tree",
+  "outcome": "different",
+  "should_be": "[('part 12', 'leave it'), ('part 13', 'cool it'), ('part 20', 'cool it'), ('part 21', 'watch it'), ('part 27', 'leave it'), ('part 28', 'cool it'), ('part 5', 'cool it'), ('part 6', 'watch it')]",
+  "came_out": "[]",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.118
+ },
+ {
+  "program": "changing_itself.remove_a_rule",
+  "outcome": "as expected",
+  "should_be": "[('part 1', 'cool it'), ('part 12', 'cool it'), ('part 13', 'cool it'), ('part 16', 'cool it'), ('part 17', 'watch it'), ('part 2', 'watch it'), ('part 20', 'cool it'), ('part 21', 'watch it'), ('part 24', 'cool it'), ('part 25', 'watch it'), ('part 27', 'cool it'), ('part 28', 'cool it'), ('part 29', 'watch it'), ('part 4', 'cool it'), ('part 5', 'cool it'), ('part 6', 'watch it'), ('part 8', 'cool it'), ('part 9', 'cool it')]",
+  "came_out": "[('part 1', 'cool it'), ('part 12', 'cool it'), ('part 13', 'cool it'), ('part 16', 'cool it'), ('part 17', 'watch it'), ('part 2', 'watch it'), ('part 20', 'cool it'), ('part 21', 'watch it'), ('part 24', 'cool it'), ('part 25', 'watch it'), ('part 27', 'cool it'), ('part 28', 'cool it'), ('part 29', 'watch it'), ('part 4', 'cool it'), ('part 5', 'cool it'), ('part 6', 'watch it'), ('part 8', 'cool it'), ('part 9', 'cool it')]",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.175
+ },
+ {
+  "program": "changing_itself.undo",
+  "outcome": "stopped",
+  "should_be": "",
+  "came_out": "RecursionError: maximum recursion depth exceeded",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": null
+ },
+ {
+  "program": "changing_itself.add_a_condition_while_it_runs",
+  "outcome": "different",
+  "should_be": "['part 5', 'part 12', 'part 13', 'part 20', 'part 27', 'part 28']",
+  "came_out": "['part 4', 'part 5', 'part 8', 'part 9', 'part 12', 'part 13', 'part 16', 'part 20', 'part 24', 'part 27', 'part 28']",
+  "detail": "['part 4', 'part 5', 'part 8', 'part 9', 'part 12', 'part 13', 'part 16', 'part 20', 'part 24', 'part 27', 'part 28']",
+  "judged_by_a_person": false,
+  "seconds": 0.192
+ },
+ {
+  "program": "changing_itself.add_a_rule_while_it_runs",
+  "outcome": "different",
+  "should_be": "[('part 4', 'cool it'), ('part 5', 'cool it'), ('part 8', 'cool it'), ('part 9', 'leave it'), ('part 12', 'leave it'), ('part 13', 'cool it'), ('part 16', 'cool it'), ('part 20', 'cool it'), ('part 24', 'leave it'), ('part 27', 'leave it'), ('part 28', 'cool it')]",
+  "came_out": "[('part 4', 'cool it'), ('part 5', 'cool it'), ('part 8', 'cool it'), ('part 9', 'cool it'), ('part 12', 'cool it'), ('part 13', 'cool it'), ('part 16', 'cool it'), ('part 20', 'cool it'), ('part 24', 'cool it'), ('part 27', 'cool it'), ('part 28', 'cool it')]",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.163
+ },
+ {
+  "program": "changing_itself.a_rule_that_adds_a_rule",
+  "outcome": "as expected",
+  "should_be": "[('part 1', 'cool it'), ('part 12', 'cool it'), ('part 13', 'cool it'), ('part 16', 'cool it'), ('part 17', 'watch it'), ('part 2', 'watch it'), ('part 20', 'cool it'), ('part 21', 'watch it'), ('part 24', 'cool it'), ('part 25', 'watch it'), ('part 27', 'cool it'), ('part 28', 'cool it'), ('part 29', 'watch it'), ('part 4', 'cool it'), ('part 5', 'cool it'), ('part 6', 'watch it'), ('part 8', 'cool it'), ('part 9', 'cool it')]",
+  "came_out": "[('part 1', 'cool it'), ('part 12', 'cool it'), ('part 13', 'cool it'), ('part 16', 'cool it'), ('part 17', 'watch it'), ('part 2', 'watch it'), ('part 20', 'cool it'), ('part 21', 'watch it'), ('part 24', 'cool it'), ('part 25', 'watch it'), ('part 27', 'cool it'), ('part 28', 'cool it'), ('part 29', 'watch it'), ('part 4', 'cool it'), ('part 5', 'cool it'), ('part 6', 'watch it'), ('part 8', 'cool it'), ('part 9', 'cool it')]",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.142
+ },
+ {
+  "program": "compared.two_ranges_exclude_each_other",
+  "outcome": "as expected",
+  "should_be": "(True, False)",
+  "came_out": "(True, False)",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.244
+ },
+ {
+  "program": "compared.one_follows_from_the_other",
+  "outcome": "as expected",
+  "should_be": "(True, False)",
+  "came_out": "(True, False)",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.216
+ },
+ {
+  "program": "compared.two_ways_to_say_the_same",
+  "outcome": "as expected",
+  "should_be": "(True, True)",
+  "came_out": "(True, True)",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.245
+ },
+ {
+  "program": "compared.simplified",
+  "outcome": "as expected",
+  "should_be": "['(80.0, 90.0]']",
+  "came_out": "['(80.0, 90.0]']",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.292
+ },
+ {
+  "program": "compared.truth_value_named_alone",
+  "outcome": "stopped",
+  "should_be": "",
+  "came_out": "krrood.parametrization.exceptions.WhereExpressionHasNoRandomEventRepresentation: The where expression Part.checked is neither a logical operator nor a comparison between a variable and a literal, so it constrains no random event variable. Suggestion: Compare a variable against a literal value, and combine such comparisons with and_, or_ and not_ only.",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": null
+ },
+ {
+  "program": "compared.two_texts",
+  "outcome": "stopped",
+  "should_be": "",
+  "came_out": "AssertionError: Expected code to be unreachable, but got: ('Part.name', <class 'str'>)",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": null
+ },
+ {
+  "program": "compared.a_choice_of_a_list",
+  "outcome": "stopped",
+  "should_be": "",
+  "came_out": "krrood.parametrization.exceptions.WhereExpressionHasNoRandomEventRepresentation: The where expression contains is neither a logical operator nor a comparison between a variable and a literal, so it constrains no random event variable. Suggestion: Compare a variable against a literal value, and combine such comparisons with and_, or_ and not_ only.",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": null
+ },
+ {
+  "program": "compared.two_attributes_compared",
+  "outcome": "stopped",
+  "should_be": "",
+  "came_out": "krrood.parametrization.exceptions.WhereExpressionHasNoRandomEventRepresentation: The where expression > is neither a logical operator nor a comparison between a variable and a literal, so it constrains no random event variable. Suggestion: Compare a variable against a literal value, and combine such comparisons with and_, or_ and not_ only.",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": null
+ },
+ {
+  "program": "compared.for_all_against_there_is_one",
+  "outcome": "stopped",
+  "should_be": "",
+  "came_out": "krrood.parametrization.exceptions.WhereExpressionIsFirstOrder: The where expression ForAll quantifies over a variable, which no fixed set of random event variables represents. Suggestion: State the condition over the attributes that are parameterized instead of quantifying, or evaluate the quantified condition on the query results.",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": null
+ },
+ {
+  "program": "compared.two_things_of_one_kind",
+  "outcome": "different",
+  "should_be": "True",
+  "came_out": "False",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.211
+ },
+ {
+  "program": "compared.python_function",
+  "outcome": "stopped",
+  "should_be": "",
+  "came_out": "krrood.parametrization.exceptions.WhereExpressionHasNoRandomEventRepresentation: The where expression is_hot is neither a logical operator nor a comparison between a variable and a literal, so it constrains no random event variable. Suggestion: Compare a variable against a literal value, and combine such comparisons with and_, or_ and not_ only.",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": null
+ },
+ {
+  "program": "explained.why_a_conclusion_was_drawn",
+  "outcome": "as expected",
+  "should_be": "True",
+  "came_out": "True",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 3.265
+ },
+ {
+  "program": "explained.why_a_selected_thing_came_out",
+  "outcome": "different",
+  "should_be": "'an explanation'",
+  "came_out": "'nothing'",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.162
+ },
+ {
+  "program": "explained.explanation_after_a_fact_changed",
+  "outcome": "different",
+  "should_be": "'the reason holds no more'",
+  "came_out": "'still says 90.0'",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 2.878
+ },
+ {
+  "program": "explained.all_that_rests_on_a_fact",
+  "outcome": "as expected",
+  "should_be": "['hot']",
+  "came_out": "['hot']",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.137
+ },
+ {
+  "program": "explained.conclusion_drawn_from_a_conclusion",
+  "outcome": "as expected",
+  "should_be": "'90.0 is in the first reason'",
+  "came_out": "'90.0 is in the first reason'",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 2.292
+ },
+ {
+  "program": "explained.explanations_can_be_asked_about",
+  "outcome": "as expected",
+  "should_be": "1",
+  "came_out": "1",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.104
+ },
+ {
+  "program": "explained.what_was_false",
+  "outcome": "different",
+  "should_be": "2",
+  "came_out": "1",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.122
+ },
+ {
+  "program": "explained.what_was_true",
+  "outcome": "as expected",
+  "should_be": "1",
+  "came_out": "1",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.155
+ },
+ {
+  "program": "explained.which_one_breaks_a_for_all",
+  "outcome": "different",
+  "should_be": "['part 27', 'part 4', 'part 8']",
+  "came_out": "['ForAll']",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.119
+ },
+ {
+  "program": "explained.why_there_is_none",
+  "outcome": "different",
+  "should_be": "['part 0', 'part 1', 'part 2']",
+  "came_out": "['Exists']",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.146
+ },
+ {
+  "program": "explained.why_not_from_a_query",
+  "outcome": "as expected",
+  "should_be": "1",
+  "came_out": "1",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.222
+ },
+ {
+  "program": "explained.why_with_a_python_function",
+  "outcome": "different",
+  "should_be": "'names the function and 90.0'",
+  "came_out": "'is_hot (Part)'",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.155
+ },
+ {
+  "program": "explained.reasons_in_a_rule_tree",
+  "outcome": "different",
+  "should_be": "[]",
+  "came_out": "['part 2']",
+  "detail": "{'part 2': '((Part.temperature = 64.0) > 70)', 'part 6': '((Part.temperature = 62.0) > 60)', 'part 17': '((Part.temperature = 69.0) > 60)', 'part 21': '((Part.temperature = 67.0) > 60)', 'part 25': '((Part.temperature = 65.0) > 60)', 'part 29': '((Part.temperature = 63.0) > 60)'}",
+  "judged_by_a_person": false,
+  "seconds": 0.158
+ },
+ {
+  "program": "explained.reason_of_an_or",
+  "outcome": "as expected",
+  "should_be": "[(True, False), (False, True)]",
+  "came_out": "[(True, False), (False, True)]",
+  "detail": "['((Part.temperature = 90.0) > 70)', '((Part.weight = 9.0) > 6)']",
+  "judged_by_a_person": false,
+  "seconds": 0.232
+ },
+ {
+  "program": "in_words.simple_question",
+  "outcome": "as expected",
+  "should_be": "'Find a Part whose temperature is greater than the limit of its machine'",
+  "came_out": "'Find a Part whose temperature is greater than the limit of the Machine who makes it'",
+  "detail": "",
+  "judged_by_a_person": true,
+  "seconds": 0.605
+ },
+ {
+  "program": "in_words.and_before_or",
+  "outcome": "different",
+  "should_be": "'two sentences'",
+  "came_out": "'one sentence'",
+  "detail": "('Find a Part such that its temperature is greater than 70, or its weight is greater than 5, and it is checked', 'Find a Part such that its temperature is greater than 70, or its weight is greater than 5, and it is checked')",
+  "judged_by_a_person": false,
+  "seconds": 0.779
+ },
+ {
+  "program": "in_words.reach_of_not",
+  "outcome": "as expected",
+  "should_be": "'two sentences'",
+  "came_out": "'two sentences'",
+  "detail": "('Find a Part such that not (its temperature is greater than 70, and its weight is greater than 5)', 'Find a Part whose weight is greater than 5, such that its temperature is not greater than 70')",
+  "judged_by_a_person": false,
+  "seconds": 0.133
+ },
+ {
+  "program": "in_words.order_of_all_and_one",
+  "outcome": "as expected",
+  "should_be": "'two sentences'",
+  "came_out": "'two sentences'",
+  "detail": "('for all Machines, there exists a Part such that its temperature is greater than the limit of the Machine', 'there exists a Part such that for all Machines, the temperature of the Part is greater than their limits')",
+  "judged_by_a_person": false,
+  "seconds": 0.126
+ },
+ {
+  "program": "in_words.two_things_of_one_kind",
+  "outcome": "as expected",
+  "should_be": "'two sentences'",
+  "came_out": "'two sentences'",
+  "detail": "('Find a Part such that there exists another Part such that the weight of the Part is greater than its weight', 'Find a Part such that there exists another Part such that its weight is greater than the weight of the Part')",
+  "judged_by_a_person": false,
+  "seconds": 0.201
+ },
+ {
+  "program": "in_words.averages",
+  "outcome": "different",
+  "should_be": "'For each machine, the average temperature of its parts'",
+  "came_out": "'For each name, report the average of temperatures of Parts'",
+  "detail": "",
+  "judged_by_a_person": true,
+  "seconds": 0.704
+ },
+ {
+  "program": "in_words.rule",
+  "outcome": "as expected",
+  "should_be": "\"If a Part's temperature is above 80 and it is not checked, there is an Alarm about it\"",
+  "came_out": "\"If the temperature of a Part is greater than 80, the Part is not checked, then there's an Alarm whose part is the Part\"",
+  "detail": "",
+  "judged_by_a_person": true,
+  "seconds": 0.912
+ },
+ {
+  "program": "in_words.rule_tree",
+  "outcome": "different",
+  "should_be": "'a sentence with the 70, the exception and both conclusions'",
+  "came_out": "'Find an Alarm'",
+  "detail": "",
+  "judged_by_a_person": true,
+  "seconds": 0.124
+ },
+ {
+  "program": "in_words.python_function",
+  "outcome": "different",
+  "should_be": "'a sentence with 70 in it'",
+  "came_out": "'Find a Part such that a bool, where the part of the bool is the Part'",
+  "detail": "",
+  "judged_by_a_person": true,
+  "seconds": 0.119
+ },
+ {
+  "program": "in_words.why_not_in_words",
+  "outcome": "different",
+  "should_be": "(True, True)",
+  "came_out": "(True, False)",
+  "detail": "\"the temperature of a specific Part with name 'part 0' is greater than the limit of the Machine who makes a specific Part with name 'part 0'\"",
+  "judged_by_a_person": false,
+  "seconds": 0.757
+ },
+ {
+  "program": "in_words.source_text_and_back",
+  "outcome": "as expected",
+  "should_be": "['part 1', 'part 12', 'part 13', 'part 16', 'part 20', 'part 21', 'part 25', 'part 27', 'part 28', 'part 4', 'part 5', 'part 8']",
+  "came_out": "['part 1', 'part 12', 'part 13', 'part 16', 'part 20', 'part 21', 'part 25', 'part 27', 'part 28', 'part 4', 'part 5', 'part 8']",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.296
+ },
+ {
+  "program": "in_words.source_text_of_there_is_one",
+  "outcome": "stopped",
+  "should_be": "",
+  "came_out": "krrood.code_generation.exceptions.NoApplicableSourceEmitterError: No ConditionSourceEmitter can emit the source of 'Exists' object Exists. Suggestion: Add a ConditionSourceEmitter that binds the subject's type to the family.",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": null
+ },
+ {
+  "program": "in_words.source_text_of_a_sum",
+  "outcome": "stopped",
+  "should_be": "",
+  "came_out": "krrood.code_generation.exceptions.NoApplicableSourceEmitterError: No ConditionSourceEmitter can emit the source of 'ArithmeticOperation' object (Part.temperature + Literal(int, ...)). Suggestion: Add a ConditionSourceEmitter that binds the subject's type to the family.",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": null
+ },
+ {
+  "program": "learned_in_eql.learns_from_cases_and_judges_new_ones",
+  "outcome": "stopped",
+  "should_be": "",
+  "came_out": "ModuleNotFoundError: No module named 'krrood.entity_query_language.rdr.answer_vocabulary'",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": null
+ },
+ {
+  "program": "learned_in_eql.refuses_a_rule_that_breaks_an_older_case",
+  "outcome": "stopped",
+  "should_be": "",
+  "came_out": "ModuleNotFoundError: No module named 'krrood.entity_query_language.rdr.answer_vocabulary'",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": null
+ },
+ {
+  "program": "learned_in_eql.which_rule_fired",
+  "outcome": "stopped",
+  "should_be": "",
+  "came_out": "ModuleNotFoundError: No module named 'krrood.entity_query_language.rdr.answer_vocabulary'",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": null
+ },
+ {
+  "program": "learned_in_eql.every_way_to_a_verdict",
+  "outcome": "stopped",
+  "should_be": "",
+  "came_out": "ModuleNotFoundError: No module named 'krrood.entity_query_language.rdr.answer_vocabulary'",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": null
+ },
+ {
+  "program": "learned_in_eql.saved_and_read_back",
+  "outcome": "stopped",
+  "should_be": "",
+  "came_out": "ModuleNotFoundError: No module named 'krrood.entity_query_language.rdr.answer_vocabulary'",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": null
+ },
+ {
+  "program": "learned_in_eql.saved_and_read_back_when_the_engine_tracks_the_cases",
+  "outcome": "stopped",
+  "should_be": "",
+  "came_out": "ModuleNotFoundError: No module named 'krrood.entity_query_language.rdr.answer_vocabulary'",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": null
+ },
+ {
+  "program": "learned_in_eql.a_condition_read_from_text",
+  "outcome": "stopped",
+  "should_be": "",
+  "came_out": "ModuleNotFoundError: No module named 'krrood.entity_query_language.rdr.answer_vocabulary'",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": null
+ },
+ {
+  "program": "learned_in_eql.a_condition_that_calls_something_is_refused",
+  "outcome": "stopped",
+  "should_be": "",
+  "came_out": "ModuleNotFoundError: No module named 'krrood.entity_query_language.rdr.answer_vocabulary'",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": null
+ },
+ {
+  "program": "learned_in_eql.no_case_is_left_without_an_answer",
+  "outcome": "stopped",
+  "should_be": "",
+  "came_out": "ModuleNotFoundError: No module named 'krrood.entity_query_language.rdr.answer_vocabulary'",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": null
+ },
+ {
+  "program": "learned_in_eql.ask_a_query_about_the_rules",
+  "outcome": "stopped",
+  "should_be": "",
+  "came_out": "ModuleNotFoundError: No module named 'krrood.entity_query_language.rdr.answer_vocabulary'",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": null
+ },
+ {
+  "program": "learned_in_eql.fills_in_an_open_field_of_a_query",
+  "outcome": "stopped",
+  "should_be": "",
+  "came_out": "ModuleNotFoundError: No module named 'krrood.entity_query_language.rdr.answer_vocabulary'",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": null
+ },
+ {
+  "program": "learned_in_eql.watch_while_it_judges",
+  "outcome": "stopped",
+  "should_be": "",
+  "came_out": "ModuleNotFoundError: No module named 'krrood.entity_query_language.rdr.answer_vocabulary'",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": null
+ },
+ {
+  "program": "learned_in_eql.learned_in_two_steps",
+  "outcome": "stopped",
+  "should_be": "",
+  "came_out": "ModuleNotFoundError: No module named 'krrood.entity_query_language.rdr.answer_vocabulary'",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": null
+ },
+ {
+  "program": "learned_in_eql.change_a_number_in_a_learned_rule",
+  "outcome": "stopped",
+  "should_be": "",
+  "came_out": "ModuleNotFoundError: No module named 'krrood.entity_query_language.rdr.answer_vocabulary'",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": null
+ },
+ {
+  "program": "learned_in_python.learns_from_cases_and_judges_new_ones",
+  "outcome": "as expected",
+  "should_be": "[<Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>]",
+  "came_out": "[<Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>]",
+  "detail": "[<Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.COOL: 'cool'>]",
+  "judged_by_a_person": false,
+  "seconds": 0.006
+ },
+ {
+  "program": "learned_in_python.a_rule_keeps_the_case_it_was_written_for",
+  "outcome": "as expected",
+  "should_be": "True",
+  "came_out": "True",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.005
+ },
+ {
+  "program": "learned_in_python.refuses_a_rule_that_breaks_an_older_case",
+  "outcome": "different",
+  "should_be": "<Verdict.COOL: 'cool'>",
+  "came_out": "<Verdict.SCRAP: 'scrap'>",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.001
+ },
+ {
+  "program": "learned_in_python.which_rule_fired",
+  "outcome": "as expected",
+  "should_be": "True",
+  "came_out": "True",
+  "detail": "['def _get_value(case):\\n    return case.temperature > 70 and case.weight > 5\\n    ']",
+  "judged_by_a_person": false,
+  "seconds": 0.006
+ },
+ {
+  "program": "learned_in_python.saved_and_read_back",
+  "outcome": "as expected",
+  "should_be": "[<Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KE",
+  "came_out": "[<Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KE",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.016
+ },
+ {
+  "program": "learned_in_python.several_conclusions_for_one_case",
+  "outcome": "different",
+  "should_be": "[['hot'], ['heavy', 'hot'], ['heavy']]",
+  "came_out": "[['hot'], ['heavy', 'hot'], ['heavy', 'hot']]",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.002
+ },
+ {
+  "program": "learned_in_python.a_rule_uses_what_another_rule_concluded",
+  "outcome": "as expected",
+  "should_be": "{'state': 'hot', 'action': 'cool it'}",
+  "came_out": "{'state': 'hot', 'action': 'cool it'}",
+  "detail": "{}",
+  "judged_by_a_person": false,
+  "seconds": 0.002
+ },
+ {
+  "program": "learned_in_python.ask_a_query_about_the_rules",
+  "outcome": "as expected",
+  "should_be": "[<Verdict.SCRAP: 'scrap'>]",
+  "came_out": "[<Verdict.SCRAP: 'scrap'>]",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.101
+ },
+ {
+  "program": "learned_in_python.learned_in_two_steps",
+  "outcome": "as expected",
+  "should_be": "[<Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KE",
+  "came_out": "[<Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KE",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.008
+ },
+ {
+  "program": "learned_in_python.replace_a_condition",
+  "outcome": "as expected",
+  "should_be": "(None, <Verdict.COOL: 'cool'>)",
+  "came_out": "(None, <Verdict.COOL: 'cool'>)",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.001
+ },
+ {
+  "program": "learned_in_python.take_a_rule_out",
+  "outcome": "different",
+  "should_be": "(<Verdict.COOL: 'cool'>, <Verdict.SCRAP: 'scrap'>, <Verdict.COOL: 'cool'>)",
+  "came_out": "(<Verdict.COOL: 'cool'>, <Verdict.SCRAP: 'scrap'>, <Verdict.SCRAP: 'scrap'>)",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.002
+ },
+ {
+  "program": "planned.tried_without_doing_it",
+  "outcome": "as expected",
+  "should_be": "(['hot'], False, 90.0)",
+  "came_out": "(['hot'], False, 90.0)",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.112
+ },
+ {
+  "program": "planned.what_can_be_done_now",
+  "outcome": "as expected",
+  "should_be": "([Part(name='hot', temperature=90.0, weight=1.0, checked=False, made_by=Machine(name='one', limit=60.0, age=1), remark=None)], [])",
+  "came_out": "([Part(name='hot', temperature=90.0, weight=1.0, checked=False, made_by=Machine(name='one', limit=60.0, age=1), remark=None)], [])",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.122
+ },
+ {
+  "program": "planned.why_a_step_cannot_be_done",
+  "outcome": "as expected",
+  "should_be": "70",
+  "came_out": "70",
+  "detail": "<=",
+  "judged_by_a_person": false,
+  "seconds": 0.095
+ },
+ {
+  "program": "planned.a_plan_changed_and_checked_again",
+  "outcome": "as expected",
+  "should_be": "['Check', None, 'Check']",
+  "came_out": "['Check', None, 'Check']",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.158
+ },
+ {
+  "program": "planned.a_step_added_because_a_condition_failed",
+  "outcome": "as expected",
+  "should_be": "['Cool', 'Check']",
+  "came_out": "['Cool', 'Check']",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.124
+ },
+ {
+  "program": "planned.effects_changed_while_the_program_runs",
+  "outcome": "as expected",
+  "should_be": "(0, 1)",
+  "came_out": "(0, 1)",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.101
+ },
+ {
+  "program": "proved.no_case_is_left_without_an_answer",
+  "outcome": "as expected",
+  "should_be": "(True, False)",
+  "came_out": "(True, False)",
+  "detail": "'{\\n    Part.temperature ∈ (60.0, 70.0],\\n    Part.weight ∈ (-inf, inf)\\n}'",
+  "judged_by_a_person": false,
+  "seconds": 0.091
+ },
+ {
+  "program": "proved.no_case_gets_two_answers",
+  "outcome": "as expected",
+  "should_be": "True",
+  "came_out": "True",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.166
+ },
+ {
+  "program": "proved.a_rule_that_can_never_be_used",
+  "outcome": "as expected",
+  "should_be": "True",
+  "came_out": "True",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.121
+ },
+ {
+  "program": "proved.what_a_change_of_the_rules_changes",
+  "outcome": "as expected",
+  "should_be": "['(60.0, 70.0]']",
+  "came_out": "['(60.0, 70.0]']",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.112
+ },
+ {
+  "program": "proved.every_step_ends_in_a_safe_state",
+  "outcome": "stopped",
+  "should_be": "",
+  "came_out": "krrood.parametrization.exceptions.WhereExpressionHasNoRandomEventRepresentation: The where expression > is neither a logical operator nor a comparison between a variable and a literal, so it constrains no random event variable. Suggestion: Compare a variable against a literal value, and combine such comparisons with and_, or_ and not_ only.",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": null
+ },
+ {
+  "program": "proved.a_wrong_rule_found_without_a_stored_case",
+  "outcome": "as expected",
+  "should_be": "('same on the stored parts', False)",
+  "came_out": "('same on the stored parts', False)",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.127
+ },
+ {
+  "program": "ruled.exception_and_alternative",
+  "outcome": "as expected",
+  "should_be": "[('part 1', 'cool it'), ('part 12', 'leave it'), ('part 13', 'cool it'), ('part 16', 'cool it'), ('part 17', 'watch it'), ('part 2', 'watch it'), ('part 20', 'cool it'), ('part 21', 'watch it'), ('part 24', 'leave it'), ('part 25', 'watch it'), ('part 27', 'leave it'), ('part 28', 'cool it'), ('part 29', 'watch it'), ('part 4', 'cool it'), ('part 5', 'cool it'), ('part 6', 'watch it'), ('part 8', 'cool it'), ('part 9', 'leave it')]",
+  "came_out": "[('part 1', 'cool it'), ('part 12', 'leave it'), ('part 13', 'cool it'), ('part 16', 'cool it'), ('part 17', 'watch it'), ('part 2', 'watch it'), ('part 20', 'cool it'), ('part 21', 'watch it'), ('part 24', 'leave it'), ('part 25', 'watch it'), ('part 27', 'leave it'), ('part 28', 'cool it'), ('part 29', 'watch it'), ('part 4', 'cool it'), ('part 5', 'cool it'), ('part 6', 'watch it'), ('part 8', 'cool it'), ('part 9', 'leave it')]",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.159
+ },
+ {
+  "program": "ruled.several_conclusions_for_one_case",
+  "outcome": "as expected",
+  "should_be": "[('part 1', 'heavy'), ('part 12', 'hot'), ('part 15', 'heavy'), ('part 16', 'hot'), ('part 22', 'heavy'), ('part 27', 'hot'), ('part 29', 'heavy'), ('part 4', 'hot'), ('part 8', 'heavy'), ('part 8', 'hot')]",
+  "came_out": "[('part 1', 'heavy'), ('part 12', 'hot'), ('part 15', 'heavy'), ('part 16', 'hot'), ('part 22', 'heavy'), ('part 27', 'hot'), ('part 29', 'heavy'), ('part 4', 'hot'), ('part 8', 'heavy'), ('part 8', 'hot')]",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.15
+ },
+ {
+  "program": "ruled.conclusion_with_a_condition_on_another_thing",
+  "outcome": "as expected",
+  "should_be": "[('part 12', 'machine 2'), ('part 16', 'machine 1'), ('part 27', 'machine 2'), ('part 4', 'machine 4'), ('part 8', 'machine 3')]",
+  "came_out": "[('part 12', 'machine 2'), ('part 16', 'machine 1'), ('part 27', 'machine 2'), ('part 4', 'machine 4'), ('part 8', 'machine 3')]",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.17
+ },
+ {
+  "program": "ruled.limit_after_the_rules",
+  "outcome": "different",
+  "should_be": "[('part 1', 'cool it'), ('part 12', 'leave it'), ('part 13', 'cool it'), ('part 16', 'cool it'), ('part 17', 'watch it'), ('part 2', 'watch it'), ('part 20', 'cool it'), ('part 21', 'watch it'), ('part 24', 'leave it'), ('part 25', 'watch it'), ('part 27', 'leave it'), ('part 28', 'cool it'), ('part 29', 'watch it'), ('part 4', 'cool it'), ('part 5', 'cool it'), ('part 6', 'watch it'), ('part 8', 'cool it'), ('part 9', 'leave it')]",
+  "came_out": "[('part 1', 'cool it'), ('part 12', 'cool it'), ('part 13', 'cool it'), ('part 16', 'cool it'), ('part 20', 'cool it'), ('part 24', 'cool it'), ('part 27', 'cool it'), ('part 28', 'cool it'), ('part 4', 'cool it'), ('part 5', 'cool it'), ('part 8', 'cool it'), ('part 9', 'cool it')]",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.202
+ },
+ {
+  "program": "ruled.quantified_after_the_rules",
+  "outcome": "different",
+  "should_be": "[('part 1', 'cool it'), ('part 12', 'leave it'), ('part 13', 'cool it'), ('part 16', 'cool it'), ('part 17', 'watch it'), ('part 2', 'watch it'), ('part 20', 'cool it'), ('part 21', 'watch it'), ('part 24', 'leave it'), ('part 25', 'watch it'), ('part 27', 'leave it'), ('part 28', 'cool it'), ('part 29', 'watch it'), ('part 4', 'cool it'), ('part 5', 'cool it'), ('part 6', 'watch it'), ('part 8', 'cool it'), ('part 9', 'leave it')]",
+  "came_out": "[('part 1', 'cool it'), ('part 12', 'cool it'), ('part 13', 'cool it'), ('part 16', 'cool it'), ('part 20', 'cool it'), ('part 24', 'cool it'), ('part 27', 'cool it'), ('part 28', 'cool it'), ('part 4', 'cool it'), ('part 5', 'cool it'), ('part 8', 'cool it'), ('part 9', 'cool it')]",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.16
+ },
+ {
+  "program": "ruled.rule_over_the_conclusions_of_another",
+  "outcome": "different",
+  "should_be": "[('part 17', 'watch it'), ('part 2', 'watch it'), ('part 21', 'watch it'), ('part 25', 'watch it'), ('part 29', 'watch it'), ('part 6', 'watch it')]",
+  "came_out": "[]",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.174
+ },
+ {
+  "program": "ruled.rule_over_the_listed_conclusions_of_another",
+  "outcome": "as expected",
+  "should_be": "[('part 17', 'watch it'), ('part 2', 'watch it'), ('part 21', 'watch it'), ('part 25', 'watch it'), ('part 29', 'watch it'), ('part 6', 'watch it')]",
+  "came_out": "[('part 17', 'watch it'), ('part 2', 'watch it'), ('part 21', 'watch it'), ('part 25', 'watch it'), ('part 29', 'watch it'), ('part 6', 'watch it')]",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.234
+ },
+ {
+  "program": "ruled.rule_that_feeds_itself_asked_until_nothing_is_new",
+  "outcome": "as expected",
+  "should_be": "['part 0', 'part 1', 'part 2', 'part 3', 'part 4']",
+  "came_out": "['part 0', 'part 1', 'part 2', 'part 3', 'part 4']",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.14
+ },
+ {
+  "program": "ruled.rule_that_feeds_itself",
+  "outcome": "different",
+  "should_be": "['part 0', 'part 1', 'part 2', 'part 3', 'part 4']",
+  "came_out": "['part 0', 'part 1']",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.146
+ },
+ {
+  "program": "ruled.what_leads_to_a_conclusion",
+  "outcome": "as expected",
+  "should_be": "['part 9', 'part 12', 'part 24', 'part 27']",
+  "came_out": "['part 9', 'part 12', 'part 24', 'part 27']",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.095
+ },
+ {
+  "program": "ruled.two_hundred_alternatives",
+  "outcome": "as expected",
+  "should_be": "['199']",
+  "came_out": "['199']",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.648
+ },
+ {
+  "program": "stepped_into.watch_every_comparison",
+  "outcome": "as expected",
+  "should_be": "10",
+  "came_out": "10",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.213
+ },
+ {
+  "program": "stepped_into.which_facts_were_read",
+  "outcome": "as expected",
+  "should_be": "['machine 0.limit', 'part 0.made_by', 'part 0.temperature']",
+  "came_out": "['machine 0.limit', 'part 0.made_by', 'part 0.temperature']",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.179
+ },
+ {
+  "program": "stepped_into.which_facts_a_python_function_read",
+  "outcome": "different",
+  "should_be": "['part 0.temperature']",
+  "came_out": "[]",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.135
+ },
+ {
+  "program": "stepped_into.one_answer_at_a_time",
+  "outcome": "as expected",
+  "should_be": "('part 1', 2)",
+  "came_out": "('part 1', 2)",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.315
+ },
+ {
+  "program": "stepped_into.what_if_a_fact_were_different",
+  "outcome": "as expected",
+  "should_be": "(['part 0', 'part 1'], ['part 1'], 40.0)",
+  "came_out": "(['part 0', 'part 1'], ['part 1'], 40.0)",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.145
+ },
+ {
+  "program": "stepped_into.what_if_inside_a_python_function",
+  "outcome": "different",
+  "should_be": "['part 0', 'part 1']",
+  "came_out": "['part 1']",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.156
+ },
+ {
+  "program": "stepped_into.what_if_inside_a_property",
+  "outcome": "different",
+  "should_be": "['part 0', 'part 1']",
+  "came_out": "['part 1']",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.167
+ },
+ {
+  "program": "stepped_into.replace_how_a_value_is_read",
+  "outcome": "as expected",
+  "should_be": "['part 1', 'part 12', 'part 16', 'part 20', 'part 24', 'part 27', 'part 28', 'part 4', 'part 5', 'part 8']",
+  "came_out": "['part 1', 'part 12', 'part 16', 'part 20', 'part 24', 'part 27', 'part 28', 'part 4', 'part 5', 'part 8']",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.136
+ },
+ {
+  "program": "stepped_into.two_evaluations_of_one_query_at_once",
+  "outcome": "as expected",
+  "should_be": "[('part 1', 'part 1'), ('part 2', 'part 2'), ('part 4', 'part 4'), ('part 5', 'part 5'), ('part 8', 'part 8'), ('part 9', 'part 9'), ('part 12', 'part 12'), ('part 16', 'part 16'), ('part 17', 'part 17'), ('part 24', 'part 24'), ('part 25', 'part 25'), ('part 29', 'part 29')]",
+  "came_out": "[('part 1', 'part 1'), ('part 2', 'part 2'), ('part 4', 'part 4'), ('part 5', 'part 5'), ('part 8', 'part 8'), ('part 9', 'part 9'), ('part 12', 'part 12'), ('part 16', 'part 16'), ('part 17', 'part 17'), ('part 24', 'part 24'), ('part 25', 'part 25'), ('part 29', 'part 29')]",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.166
+ },
+ {
+  "program": "without_eql.database_condition_on_objects",
+  "outcome": "as expected",
+  "should_be": "['part 1', 'part 16', 'part 24', 'part 4', 'part 8', 'part 9']",
+  "came_out": "['part 1', 'part 16', 'part 24', 'part 4', 'part 8', 'part 9']",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.237
+ },
+ {
+  "program": "without_eql.database_condition_over_a_relation_on_objects",
+  "outcome": "stopped",
+  "should_be": "",
+  "came_out": "sqlalchemy.orm.evaluator.UnevaluatableError: Cannot evaluate Select",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": null
+ },
+ {
+  "program": "without_eql.change_a_database_condition",
+  "outcome": "as expected",
+  "should_be": "['part 1', 'part 10', 'part 12', 'part 13', 'part 14', 'part 16', 'part 17', 'part 18', 'part 2', 'part 20', 'part 21', 'part 22', 'part 24', 'part 25', 'part 26', 'part 27', 'part 28', 'part 29', 'part 3', 'part 4', 'part 5', 'part 6', 'part 8', 'part 9']",
+  "came_out": "['part 1', 'part 10', 'part 12', 'part 13', 'part 14', 'part 16', 'part 17', 'part 18', 'part 2', 'part 20', 'part 21', 'part 22', 'part 24', 'part 25', 'part 26', 'part 27', 'part 28', 'part 29', 'part 3', 'part 4', 'part 5', 'part 6', 'part 8', 'part 9']",
+  "detail": "'\"PartDAO\".temperature > :temperature_1'",
+  "judged_by_a_person": false,
+  "seconds": 0.283
+ },
+ {
+  "program": "without_eql.change_a_python_condition",
+  "outcome": "as expected",
+  "should_be": "['part 1', 'part 10', 'part 16', 'part 17', 'part 18', 'part 2', 'part 22', 'part 24', 'part 25', 'part 29', 'part 3', 'part 4', 'part 8', 'part 9']",
+  "came_out": "['part 1', 'part 10', 'part 16', 'part 17', 'part 18', 'part 2', 'part 22', 'part 24', 'part 25', 'part 29', 'part 3', 'part 4', 'part 8', 'part 9']",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.13
+ },
+ {
+  "program": "without_eql.which_part_of_a_python_condition_is_false",
+  "outcome": "as expected",
+  "should_be": "['part.temperature > 70', 'part.weight > 3']",
+  "came_out": "['part.temperature > 70', 'part.weight > 3']",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.126
+ },
+ {
+  "program": "written_symbolically.same_answers",
+  "outcome": "as expected",
+  "should_be": "['part 1', 'part 12', 'part 13', 'part 16', 'part 20', 'part 24', 'part 27', 'part 28', 'part 4', 'part 5', 'part 8', 'part 9']",
+  "came_out": "['part 1', 'part 12', 'part 13', 'part 16', 'part 20', 'part 24', 'part 27', 'part 28', 'part 4', 'part 5', 'part 8', 'part 9']",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.056
+ },
+ {
+  "program": "written_symbolically.in_a_database",
+  "outcome": "as expected",
+  "should_be": "['part 1', 'part 12', 'part 13', 'part 16', 'part 20', 'part 24', 'part 27', 'part 28', 'part 4', 'part 5', 'part 8', 'part 9']",
+  "came_out": "['part 1', 'part 12', 'part 13', 'part 16', 'part 20', 'part 24', 'part 27', 'part 28', 'part 4', 'part 5', 'part 8', 'part 9']",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.13
+ },
+ {
+  "program": "written_symbolically.how_likely",
+  "outcome": "as expected",
+  "should_be": "0.3",
+  "came_out": "np.float64(0.3)",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.073
+ },
+ {
+  "program": "written_symbolically.in_words",
+  "outcome": "as expected",
+  "should_be": "True",
+  "came_out": "True",
+  "detail": "'Find a Part whose temperature is greater than 70'",
+  "judged_by_a_person": false,
+  "seconds": 0.053
+ },
+ {
+  "program": "written_symbolically.why",
+  "outcome": "as expected",
+  "should_be": "True",
+  "came_out": "True",
+  "detail": "'((Part.temperature = 77.0) > 70)'",
+  "judged_by_a_person": false,
+  "seconds": 0.053
+ },
+ {
+  "program": "written_symbolically.why_not",
+  "outcome": "as expected",
+  "should_be": "70",
+  "came_out": "70",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.055
+ },
+ {
+  "program": "written_symbolically.what_if",
+  "outcome": "as expected",
+  "should_be": "['part 0', 'part 1']",
+  "came_out": "['part 0', 'part 1']",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.07
+ },
+ {
+  "program": "written_symbolically.compared_with_another_condition",
+  "outcome": "as expected",
+  "should_be": "True",
+  "came_out": "True",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.076
+ },
+ {
+  "program": "written_symbolically.two_limits_in_one_comparison",
+  "outcome": "different",
+  "should_be": "['part 10', 'part 14', 'part 17', 'part 18', 'part 2', 'part 21', 'part 22', 'part 25', 'part 26', 'part 29', 'part 3', 'part 6']",
+  "came_out": "['part 0', 'part 10', 'part 11', 'part 14', 'part 15', 'part 17', 'part 18', 'part 19', 'part 2', 'part 21', 'part 22', 'part 23', 'part 25', 'part 26', 'part 29', 'part 3', 'part 6', 'part 7']",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.076
+ }
+]

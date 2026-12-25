@@ -1,0 +1,224 @@
+[
+ {
+  "branch": "fix/eql-silent-empty-answers",
+  "pull_request": 721,
+  "commit": "534cf0b9d1",
+  "programs_tried": 60,
+  "ends_differently": [
+   {
+    "program": "changing_itself.two_conclusions_written_at_once",
+    "on_main": "different",
+    "here": "different",
+    "came_out": "[('part 1', 'cool it'), ('part 12', 'cool it'), ('part 13', 'cool it'), ('part 16', 'cool it'), ('part 20', 'cool it'), ('part 24', 'cool it'), ('part 27', 'cool it'), ('part 28', 'cool it'), ('part 4', 'cool it'), ('part 5', 'cool it'), ('part 8', 'cool it'), ('part 9', 'cool it')]"
+   },
+   {
+    "program": "ruled.rule_over_the_conclusions_of_another",
+    "on_main": "different",
+    "here": "as expected",
+    "came_out": "[('part 17', 'watch it'), ('part 2', 'watch it'), ('part 21', 'watch it'), ('part 25', 'watch it'), ('part 29', 'watch it'), ('part 6', 'watch it')]"
+   }
+  ]
+ },
+ {
+  "branch": "fix/eql-evaluation-stopped-early",
+  "pull_request": 722,
+  "commit": "7d7af84211",
+  "programs_tried": 60,
+  "ends_differently": [
+   {
+    "program": "changing_itself.two_conclusions_written_at_once",
+    "on_main": "different",
+    "here": "different",
+    "came_out": "[('part 1', 'cool it'), ('part 12', 'cool it'), ('part 13', 'cool it'), ('part 16', 'cool it'), ('part 20', 'cool it'), ('part 24', 'cool it'), ('part 27', 'cool it'), ('part 28', 'cool it'), ('part 4', 'cool it'), ('part 5', 'cool it'), ('part 8', 'cool it'), ('part 9', 'cool it')]"
+   },
+   {
+    "program": "ruled.rule_over_the_conclusions_of_another",
+    "on_main": "different",
+    "here": "as expected",
+    "came_out": "[('part 17', 'watch it'), ('part 2', 'watch it'), ('part 21', 'watch it'), ('part 25', 'watch it'), ('part 29', 'watch it'), ('part 6', 'watch it')]"
+   }
+  ]
+ },
+ {
+  "branch": "fix/eql-variables-over-one-query",
+  "pull_request": 724,
+  "commit": "31c87e3d8e",
+  "programs_tried": 60,
+  "ends_differently": [
+   {
+    "program": "changing_itself.add_a_second_conclusion_later",
+    "on_main": "different",
+    "here": "different",
+    "came_out": "[('part 1', 'write it down'), ('part 12', 'write it down'), ('part 13', 'write it down'), ('part 16', 'write it down'), ('part 20', 'write it down'), ('part 24', 'write it down'), ('part 27', 'write it down'), ('part 28', 'write it down'), ('part 4', 'write it down'), ('part 5', 'write it down'), ('"
+   },
+   {
+    "program": "changing_itself.two_conclusions_written_at_once",
+    "on_main": "different",
+    "here": "different",
+    "came_out": "[('part 1', 'cool it'), ('part 12', 'cool it'), ('part 13', 'cool it'), ('part 16', 'cool it'), ('part 20', 'cool it'), ('part 24', 'cool it'), ('part 27', 'cool it'), ('part 28', 'cool it'), ('part 4', 'cool it'), ('part 5', 'cool it'), ('part 8', 'cool it'), ('part 9', 'cool it')]"
+   },
+   {
+    "program": "ruled.rule_over_the_conclusions_of_another",
+    "on_main": "different",
+    "here": "as expected",
+    "came_out": "[('part 17', 'watch it'), ('part 2', 'watch it'), ('part 21', 'watch it'), ('part 25', 'watch it'), ('part 29', 'watch it'), ('part 6', 'watch it')]"
+   }
+  ]
+ },
+ {
+  "branch": "fix/eql-base-conclusion-added-later",
+  "pull_request": 725,
+  "commit": "6c237b5edd",
+  "programs_tried": 60,
+  "ends_differently": [
+   {
+    "program": "changing_itself.add_the_first_conclusion_last",
+    "on_main": "different",
+    "here": "as expected",
+    "came_out": "[('part 1', 'scrap it'), ('part 12', 'cool it'), ('part 13', 'cool it'), ('part 16', 'scrap it'), ('part 20', 'cool it'), ('part 24', 'cool it'), ('part 27', 'cool it'), ('part 28', 'cool it'), ('part 4', 'cool it'), ('part 5', 'cool it'), ('part 8', 'scrap it'), ('part 9', 'scrap it')]"
+   },
+   {
+    "program": "ruled.rule_over_the_conclusions_of_another",
+    "on_main": "different",
+    "here": "as expected",
+    "came_out": "[('part 17', 'watch it'), ('part 2', 'watch it'), ('part 21', 'watch it'), ('part 25', 'watch it'), ('part 29', 'watch it'), ('part 6', 'watch it')]"
+   }
+  ]
+ },
+ {
+  "branch": "fix/eql-explanation-of-previous-row",
+  "pull_request": 726,
+  "commit": "d341563ad0",
+  "programs_tried": 60,
+  "ends_differently": [
+   {
+    "program": "changing_itself.add_the_first_conclusion_last",
+    "on_main": "different",
+    "here": "as expected",
+    "came_out": "[('part 1', 'scrap it'), ('part 12', 'cool it'), ('part 13', 'cool it'), ('part 16', 'scrap it'), ('part 20', 'cool it'), ('part 24', 'cool it'), ('part 27', 'cool it'), ('part 28', 'cool it'), ('part 4', 'cool it'), ('part 5', 'cool it'), ('part 8', 'scrap it'), ('part 9', 'scrap it')]"
+   },
+   {
+    "program": "explained.reasons_in_a_rule_tree",
+    "on_main": "different",
+    "here": "as expected",
+    "came_out": "[]"
+   },
+   {
+    "program": "ruled.rule_over_the_conclusions_of_another",
+    "on_main": "different",
+    "here": "as expected",
+    "came_out": "[('part 17', 'watch it'), ('part 2', 'watch it'), ('part 21', 'watch it'), ('part 25', 'watch it'), ('part 29', 'watch it'), ('part 6', 'watch it')]"
+   }
+  ]
+ },
+ {
+  "branch": "fix/literal-text-in-contains-queries",
+  "pull_request": 712,
+  "commit": "96a30c7a4b",
+  "programs_tried": 13,
+  "ends_differently": [
+   {
+    "program": "asked_of_a_database.text_with_a_percent_sign",
+    "on_main": "different",
+    "here": "as expected",
+    "came_out": "[]"
+   }
+  ]
+ },
+ {
+  "branch": "fix/comparisons-with-none-in-a-database-query",
+  "pull_request": 713,
+  "commit": "e699cf4205",
+  "programs_tried": 13,
+  "ends_differently": []
+ },
+ {
+  "branch": "fix/exists-inside-an-exists-in-a-database-query",
+  "pull_request": 714,
+  "commit": "1e111a10db",
+  "programs_tried": 13,
+  "ends_differently": [
+   {
+    "program": "asked_of_a_database.there_is_one_with_another_inside",
+    "on_main": "different",
+    "here": "as expected",
+    "came_out": "[]"
+   },
+   {
+    "program": "asked_of_a_database.there_is_one_inside_another",
+    "on_main": "different",
+    "here": "different",
+    "came_out": "[]"
+   }
+  ]
+ },
+ {
+  "branch": "fix/aggregation-options-in-a-database-query",
+  "pull_request": 653,
+  "commit": "53853ff19e",
+  "programs_tried": 13,
+  "ends_differently": []
+ },
+ {
+  "branch": "fix/distinct-attributes-in-a-database-query",
+  "pull_request": 655,
+  "commit": "f3656271d6",
+  "programs_tried": 13,
+  "ends_differently": []
+ },
+ {
+  "branch": "fix/dropped-relationship-comparison",
+  "pull_request": 662,
+  "commit": "a3328e73db",
+  "programs_tried": 13,
+  "ends_differently": [
+   {
+    "program": "asked_of_a_database.two_things_of_one_kind",
+    "on_main": "stopped",
+    "here": "as expected",
+    "came_out": "['part 1 | part 11', 'part 1 | part 21', 'part 1 | part 26', 'part 1 | part 6', 'part 10 | part 0', 'part 12 | part 7', 'part 15 | part 0', 'part 16 | part 11', 'part 16 | part 21', 'part 16 | part 26', 'part 16 | part 6', 'part 17 | part 7', 'part 2 | part 7', 'part 20 | part 0', 'part 22 | part 7'"
+   },
+   {
+    "program": "asked_of_a_database.there_is_another_of_the_same_kind",
+    "on_main": "different",
+    "here": "as expected",
+    "came_out": "['part 0', 'part 1', 'part 10', 'part 11', 'part 12', 'part 13', 'part 14', 'part 15', 'part 17', 'part 18', 'part 19', 'part 2', 'part 21', 'part 22', 'part 23', 'part 24', 'part 25', 'part 26', 'part 28', 'part 29', 'part 3', 'part 5', 'part 6', 'part 7', 'part 9']"
+   }
+  ]
+ },
+ {
+  "branch": "fix/combined-events-keep-their-variables",
+  "pull_request": 670,
+  "commit": "5f46d2f81a",
+  "programs_tried": 9,
+  "ends_differently": []
+ },
+ {
+  "branch": "fix/sentence-names-the-selected-attribute",
+  "pull_request": 695,
+  "commit": "039e6d8ce5",
+  "programs_tried": 4,
+  "ends_differently": []
+ },
+ {
+  "branch": "fix/sentence-says-the-limit-of-a-nested-query",
+  "pull_request": 698,
+  "commit": "984946f4ef",
+  "programs_tried": 4,
+  "ends_differently": []
+ },
+ {
+  "branch": "fix/objects-in-a-list-have-a-name",
+  "pull_request": 673,
+  "commit": "a992d95e1c",
+  "programs_tried": 4,
+  "ends_differently": []
+ },
+ {
+  "branch": "fix/aggregations-inside-larger-expressions",
+  "pull_request": 697,
+  "commit": "a6ab04fac1",
+  "programs_tried": 22,
+  "ends_differently": []
+ }
+]

@@ -1,12 +1,14 @@
 # The trust test: what can a program find out about goals that are already written?
 
-**This is a plan. No language model has been asked anything yet.** What is reported here was found with free programs only.
+**Set aside.** The paid part was not run and is not planned any more. The counts below stand. The work goes on in [`../../what_eql_does_today/`](../../what_eql_does_today/), with a better question: not EQL *or* Python, since EQL is built on top of Python, but what a goal can be used for once it is written in a form that programs can look into.
+
+**This is a plan. No language model has been asked anything.** What is reported here was found with free programs only.
 
 The [second check](../second_check/) found that goals in Python and in EQL (this repository's query language) contain equally many mistakes. That leaves out what a goal that is *data* offers: one can ask it which parts were true and which were false, step in while it is worked out, change it, prove things about it, and put it into words. This test is about that. It takes the 2,564 different goals from the second check as they are.
 
 ## What we know already, for free
 
-**Being able to look into a goal matters. Whether it is EQL or Python matters much less, as long as both use the same small set of relations.**
+**Being able to look into a goal matters.** EQL brings that along. Python can be given it afterwards, by a program that reads its syntax tree, as long as the goal keeps to a small set of relations.
 
 | | EQL | Python, same relations | Python, written freely |
 | --- | --- | --- | --- |
@@ -15,7 +17,7 @@ The [second check](../second_check/) found that goals in Python and in EQL (this
 | read wrongly | 0 | 0 | 0 |
 | length of our reader | 246 lines | 560 lines | 335 lines more |
 
-The third column is the first check, where a model wrote Python over the raw facts without any relations. So the gain comes mostly from the *fixed set of relations*. EQL brings its structure along, Python needs a reader of double the size, and it still loses 3 of 100 goals, mostly those that calculate with coordinates.
+The third column is the first check, where a model wrote Python over the raw facts without any relations. So the gain comes mostly from the *fixed set of relations*. An EQL goal is already a structure. A Python goal has to be turned into one, which took a reader of double the size and leaves out 3 more of 100 goals, mostly those that calculate with coordinates.
 
 A solver (a program that finds out whether conditions can hold together) then took half a minute or less for all goals of one language. It found an example kitchen for every goal but one, and each goal, when run, accepted its example. The one exception can never hold: it wants a drawer to stand open, but in that kitchen no opening is recorded for the drawer, so it always counts as shut. We had not noticed it before.
 
@@ -23,11 +25,13 @@ A solver (a program that finds out whether conditions can hold together) then to
 
 | question | EQL engine today | what is missing in the engine | Python with the best tools | decided by construction? |
 | --- | --- | --- | --- | --- |
-| 1. Do goals exclude each other, or can one never hold? | **no** | any check for contradictions, and a way to hand conditions to a solver | reader and solver: yes | Yes between the two languages: same solver, same answers |
-| 2. Does a goal allow what a safety rule forbids? | **no** | the same | reader and solver: yes | the same |
+| 1. Do goals exclude each other, or can one never hold? | **not for these goals** (corrected, see below the table) | a check for contradictions that understands relations and `for_all`, and a way to hand conditions to a solver | reader and solver: yes | Yes between the two languages: same solver, same answers |
+| 2. Does a goal allow what a safety rule forbids? | **not for these goals** | the same | reader and solver: yes | the same |
 | 3. Which facts are to blame when a goal fails? | **partly.** One call names only the first failed requirement: exactly right in 116 of 122 cases with one fact to blame, in none of 241 with two or three. Asked for each requirement on its own: exactly right in 328 of 363, and in the other 35 it named all of them and more | going on after the first failure; naming the object that failed a `for_all` | reader, then each requirement on its own | No |
 | 4. Stop, replace or change one condition while it is worked out | **yes**, 2,408 of 2,408 tries came out right, though replacing uses a method with a private name | a public way to replace a condition | rewriting the code: yes, 2,490 of 2,490 tries. A goal whose last line is not a plain `and` (34 of 189) can only have its facts replaced | Yes, both can. We count it as an ability, not as evidence |
 | 5. Say the goal in words | **yes**, all 1,257 goals that can be read. No two goals that decide differently got the same sentence. Half have over 94 words, the longest has 6,193 | short sentences; "and" and "or" in one list can be read two ways; words for sums (we had added those) | none of its own. A model can write words, or the goal can be turned into EQL first | No. This is what question 5 of the paid part measures |
+
+**Correction.** An earlier version said that the engine has no check for contradictions at all. That was too much. The part that translates conditions for probability models can be used for it, with two lines of your own: it finds contradictions between conditions that compare one field with one value. It stops at relations, `for_all` and sums, and all our goals have those. If every relation is first replaced by a plain field, it works for them too; this is counted in [`../../what_eql_does_today/`](../../what_eql_does_today/).
 
 Small prints:
 

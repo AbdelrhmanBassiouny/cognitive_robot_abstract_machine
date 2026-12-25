@@ -1,0 +1,153 @@
+{
+ "conditions_in_memory": {
+  "100": {
+   "EQL": 0.00808,
+   "plain Python": 3.74e-06
+  },
+  "10000": {
+   "EQL": 0.745,
+   "plain Python": 0.000406
+  },
+  "100000": {
+   "EQL": 9.07,
+   "plain Python": 0.00661
+  }
+ },
+ "two_things_matched": {
+  "100": {
+   "EQL": 0.0306,
+   "plain Python": 2.5e-05
+  },
+  "1000": {
+   "EQL": 0.316,
+   "plain Python": 0.000268
+  },
+  "10000": {
+   "EQL": 2.94,
+   "plain Python": 0.0032
+  }
+ },
+ "counted": {
+  "100": {
+   "EQL": 0.00313,
+   "plain Python": 4.29e-06
+  },
+  "10000": {
+   "EQL": 0.245,
+   "plain Python": 0.00106
+  },
+  "100000": {
+   "EQL": 2.59,
+   "plain Python": 0.00635
+  }
+ },
+ "asked_of_the_database": {
+  "100": {
+   "EQL": 0.00344,
+   "plain Python": 5.14e-06
+  },
+  "10000": {
+   "EQL": 0.0157,
+   "plain Python": 0.000411
+  },
+  "50000": {
+   "EQL": 0.124,
+   "plain Python": 0.00308
+  }
+ },
+ "probability": {
+  "1": {
+   "EQL": 0.00167,
+   "plain Python": null
+  },
+  "10": {
+   "EQL": 0.00999,
+   "plain Python": null
+  },
+  "40": {
+   "EQL": 0.04,
+   "plain Python": null
+  }
+ },
+ "compared": {
+  "1": {
+   "EQL": 0.000827,
+   "plain Python": null
+  },
+  "10": {
+   "EQL": 0.00538,
+   "plain Python": null
+  },
+  "40": {
+   "EQL": 0.0389,
+   "plain Python": null
+  }
+ },
+ "why_not": {
+  "3": {
+   "EQL": 0.000948,
+   "plain Python": 6.66e-07
+  },
+  "30": {
+   "EQL": 0.0122,
+   "plain Python": 2.35e-06
+  },
+  "200": {
+   "EQL": 0.157,
+   "plain Python": 6.77e-06
+  }
+ },
+ "in_words": {
+  "3": {
+   "EQL": 0.0021,
+   "plain Python": null
+  },
+  "30": {
+   "EQL": 0.0128,
+   "plain Python": null
+  },
+  "200": {
+   "EQL": 0.114,
+   "plain Python": null
+  }
+ },
+ "conclusions_with_reasons": {
+  "100": {
+   "EQL": 0.00599,
+   "plain Python": 8.43e-05
+  },
+  "1000": {
+   "EQL": 0.086,
+   "plain Python": 0.00127
+  },
+  "10000": {
+   "EQL": 0.881,
+   "plain Python": 0.0238
+  }
+ },
+ "many_alternatives": {
+  "10": {
+   "EQL": 0.00669,
+   "plain Python": 6.7e-06
+  },
+  "200": {
+   "EQL": 0.477,
+   "plain Python": 9.62e-06
+  },
+  "1000": "RecursionError: maximum recursion depth exceeded"
+ },
+ "what_if": {
+  "100": {
+   "EQL": 0.00552,
+   "plain Python": 4.37e-06
+  },
+  "10000": {
+   "EQL": 0.692,
+   "plain Python": 0.0012
+  },
+  "100000": {
+   "EQL": 4.88,
+   "plain Python": 0.00964
+  }
+ }
+}

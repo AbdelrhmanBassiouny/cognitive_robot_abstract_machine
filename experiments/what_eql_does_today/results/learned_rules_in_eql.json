@@ -1,0 +1,128 @@
+[
+ {
+  "program": "learned_in_eql.learns_from_cases_and_judges_new_ones",
+  "outcome": "as expected",
+  "should_be": "[<Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>]",
+  "came_out": "[<Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>]",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.168
+ },
+ {
+  "program": "learned_in_eql.refuses_a_rule_that_breaks_an_older_case",
+  "outcome": "as expected",
+  "should_be": "('refused', <Verdict.COOL: 'cool'>)",
+  "came_out": "('refused', <Verdict.COOL: 'cool'>)",
+  "detail": "HoldsForCornerCase(print_stack_trace=True, raised_from=None, raised_while_handling=None, answer_name=<AnswerName.CONDITIONS: 'conditions'>, example=Report(number=0, temperature=80.0, weight=1.0, verdict=None))",
+  "judged_by_a_person": false,
+  "seconds": 0.23
+ },
+ {
+  "program": "learned_in_eql.which_rule_fired",
+  "outcome": "as expected",
+  "should_be": "True",
+  "came_out": "True",
+  "detail": "ClassificationTrace(rule_tree_root=Alternative(_conclusions_=set(), left=Alternative(_conclusions_=set(), left=<=, right=AND), right=>), satisfied_condition_ids=OrderedSet([UUID('d52f3bdd-fe7c-4eab-b68f-99e70fb06449'), UUID('71d073f8-c6a3-4978-8d26-a5a33b8570d7'), UUID('b11ec702-cacf-45c5-9d8c-e978293477e5'), UUID('dabac358-63eb-4094-beb4-acaf8e90908d'), UUID('589579f6-d84c-4a21-b139-044eed63544c')]), evaluated_expression_ids=OrderedSet([UUID('6cb5ca86-ef30-4be5-a9eb-380de315a9bc'), UUID('db7aec23-9822-4cf3-8263-622e608ca2b8'), UUID('d52f3bdd-fe7c-4eab-b68f-99e70fb06449'), UUID('71d073f8-c6a3-4978-8d26-a5a33b8570d7'), UUID('eb4f4c7e-e08f-4e9d-927a-9d64601a2a55'), UUID('89c37183-8646-4035-9a11-2926fd22afa4'), UUID('31d7af87-347a-4d4b-99ba-56c7f8921eb7'), UUID('e20e1dd4-d426-4a46-b0fd-4a4d794b1fca'), UUID('b11ec702-cacf-45c5-9d8c-e978293477e5'), UUID('dabac358-63eb-4094-beb4-acaf8e90908d'), UUID('0fc31be3-035e-4a06-bc3b-aa11bbc81a3c'), UUID('589579f6-d84c-4a21-b139-044eed63544c'), UUID('beaff93e-5cdd-4886-9117-76b596602fe9'), UUID('9eaf094b-bda0-4534-9f15-804e744e1291'), UUID('72551470-c57b-478d-a80d-2bbafb64ae59'), UUID('6cef746c-5c02-4cf5-87e1-87f4607f51db')]), firing_anchor=AND, c",
+  "judged_by_a_person": false,
+  "seconds": 0.219
+ },
+ {
+  "program": "learned_in_eql.every_way_to_a_verdict",
+  "outcome": "as expected",
+  "should_be": "[False, False, False, False, True, True, False, False, False, False, False, False, True, True, False, False, False, False, False, False, True, False, False, False, True, False, False, True, True, False, False, True, True, False, False, True, False, False, False, True, False, False, False, False, False, False, False, True, False, False]",
+  "came_out": "[False, False, False, False, True, True, False, False, False, False, False, False, True, True, False, False, False, False, False, False, True, False, False, False, True, False, False, True, True, False, False, True, True, False, False, True, False, False, False, True, False, False, False, False, False, False, False, True, False, False]",
+  "detail": "ConclusionSufficientConditionSets(conclusion_value=<Verdict.COOL: 'cool'>, sufficient_condition_sets=(SufficientConditionSet(conditions=(GuardCondition(original_expression=<=, negated=True), GuardCondition(original_expression=AND, negated=True), GuardCondition(original_expression=>, negated=False))),))",
+  "judged_by_a_person": false,
+  "seconds": 0.254
+ },
+ {
+  "program": "learned_in_eql.saved_and_read_back",
+  "outcome": "as expected",
+  "should_be": "[<Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KE",
+  "came_out": "[<Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KE",
+  "detail": "'\"\"\"Auto-generated EQL-RDR rule tree.\\n\\nEdit only to keep the existing rules working: a changed API or domain model is a\\nreason to edit a rule. Do not change the tree\\'s structure, and do not add rules.\\n\"\"\"\\nfrom krrood.entity_query_language.factories import add, alternative, and_, entity, variable\\nfrom reports import Report, Verdict\\n\\nreport = variable(Report, domain=[])\\nquery = entity(report).where(report.temperature <= 70)\\nwith query:\\n    add(report.verdict, Verdict.KEEP)\\n    with alternative(and_(report.temperature > 70, report.weight > 5)):\\n        add(report.verdict, Verdict.SCRAP)\\n    with alternative(report.temperature > 70):\\n        add(report.verdict, Verdict.COOL)\\nquery.build()\\n\\n# Stable handles for loading.\\nRDR_CASE_TYPE = Report\\nRDR_CONCLUSION_ATTRIBUTE = \"verdict\"\\nRDR_CASE_VARIABLE = report\\nRDR_QUERY = query\\nRDR_CORNER_CASES = {0: Report(number=0, temperature=40.0, weight=1.0, verdict=None), 1: Report(number=1, temperature=77.0, weight=7.0, verdict=None), 2: Report(number=4, temperature=88.0, weight=4.0, verdict=None)}\\n'",
+  "judged_by_a_person": false,
+  "seconds": 0.252
+ },
+ {
+  "program": "learned_in_eql.saved_and_read_back_when_the_engine_tracks_the_cases",
+  "outcome": "stopped",
+  "should_be": "",
+  "came_out": "TypeError: KnownReport.__init__() got an unexpected keyword argument '_inference_explanation_'",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": null
+ },
+ {
+  "program": "learned_in_eql.a_condition_read_from_text",
+  "outcome": "as expected",
+  "should_be": "'and_(case_variable.temperature > 70, not_(case_variable.weight > 5))'",
+  "came_out": "'and_(case_variable.temperature > 70, not_(case_variable.weight > 5))'",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.027
+ },
+ {
+  "program": "learned_in_eql.a_condition_that_calls_something_is_refused",
+  "outcome": "stopped",
+  "should_be": "",
+  "came_out": "krrood.entity_query_language.rdr.exceptions.ConstructNotAllowed: `print(case_variable.temperature)` is not allowed at this place of a condition. Suggestion: Use only one comparison at a time (==, !=, <, <=, >, >=) of attributes of `case_variable`, numbers, texts, True, False, None and enum members, sums, differences and products of numbers, and and_(...), or_(...) with two or more conditions and not_(...) with one. The Python words `and`, `or`, `not`, `in` and `is`, chained comparisons and other calls are not EQL.",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": null
+ },
+ {
+  "program": "learned_in_eql.no_case_is_left_without_an_answer",
+  "outcome": "as expected",
+  "should_be": "True",
+  "came_out": "True",
+  "detail": "'∅'",
+  "judged_by_a_person": false,
+  "seconds": 0.258
+ },
+ {
+  "program": "learned_in_eql.ask_a_query_about_the_rules",
+  "outcome": "as expected",
+  "should_be": "[5]",
+  "came_out": "[5]",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.217
+ },
+ {
+  "program": "learned_in_eql.fills_in_an_open_field_of_a_query",
+  "outcome": "as expected",
+  "should_be": "[<Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.SCRAP: 'scrap'>]",
+  "came_out": "[<Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.SCRAP: 'scrap'>]",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.271
+ },
+ {
+  "program": "learned_in_eql.watch_while_it_judges",
+  "outcome": "as expected",
+  "should_be": "True",
+  "came_out": "True",
+  "detail": "3",
+  "judged_by_a_person": false,
+  "seconds": 0.211
+ },
+ {
+  "program": "learned_in_eql.learned_in_two_steps",
+  "outcome": "as expected",
+  "should_be": "[<Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KE",
+  "came_out": "[<Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KE",
+  "detail": "",
+  "judged_by_a_person": false,
+  "seconds": 0.443
+ },
+ {
+  "program": "learned_in_eql.change_a_number_in_a_learned_rule",
+  "outcome": "as expected",
+  "should_be": "([<Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Ver",
+  "came_out": "([<Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.SCRAP: 'scrap'>, <Verdict.SCRAP: 'scrap'>, <Verdict.KEEP: 'keep'>, <Verdict.KEEP: 'keep'>, <Verdict.COOL: 'cool'>, <Verdict.COOL: 'cool'>, <Ver",
+  "detail": "3",
+  "judged_by_a_person": false,
+  "seconds": 0.244
+ }
+]

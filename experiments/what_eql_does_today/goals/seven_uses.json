@@ -1,0 +1,150 @@
+{
+ "counts": {
+  "as written, 1 run on objects in memory": {
+   "right": 1256,
+   "runs, nothing to compare it with": 9,
+   "stops: NameError": 9,
+   "stops: TypeError": 1,
+   "took more than 10 seconds": 1
+  },
+  "as written, 2 asked of a database": {
+   "stops: UnsupportedQueryTypeError": 898,
+   "stops: ArgumentError": 368,
+   "stops: NameError": 9,
+   "stops: TypeError": 1
+  },
+  "as written, 3 asked of a probability model": {
+   "stops: JointQueryAcrossClassesNotSupported": 1266,
+   "stops: NameError": 9,
+   "stops: TypeError": 1
+  },
+  "as written, 4 explained when false": {
+   "names one, does not name every false requirement": 1109,
+   "names what is false": 145,
+   "stops: CannotBeRead": 9,
+   "stops: NameError": 9,
+   "took more than 10 seconds": 2,
+   "stops: TypeError": 1,
+   "never false in a recorded kitchen": 1
+  },
+  "as written, 5 put into words": {
+   "gives a text": 1266,
+   "stops: NameError": 9,
+   "stops: TypeError": 1
+  },
+  "as written, 6 checked against another goal": {
+   "stops: WhereExpressionHasNoRandomEventRepresentation": 1262,
+   "stops: NameError": 9,
+   "stops: WhereExpressionIsFirstOrder": 4,
+   "stops: TypeError": 1
+  },
+  "as written, 7 changed by a program": {
+   "right": 1029,
+   "has no number to change": 225,
+   "stops: CannotBeRead": 9,
+   "stops: NameError": 9,
+   "took more than 10 seconds": 3,
+   "stops: TypeError": 1
+  },
+  "pairs of goals": {
+   "called possible, and its example fulfils both": 647,
+   "stops: WhereExpressionHasNoRandomEventRepresentation": 461,
+   "called impossible, and no possible kitchen fulfils both": 55,
+   "called impossible, too many kitchens to try them all": 33,
+   "took more than 10 seconds": 4
+  },
+  "relations spelled out, 1 run on objects in memory": {
+   "right": 1256
+  },
+  "relations spelled out, 2 asked of a database": {
+   "right": 901,
+   "stops: StatementError": 355
+  },
+  "relations spelled out, 3 asked of a probability model": {
+   "gives a number too small to check by drawing": 490,
+   "right": 408,
+   "stops: WhereExpressionHasNoRandomEventRepresentation": 355,
+   "took more than 10 seconds": 3
+  },
+  "relations spelled out, 4 explained when false": {
+   "names something": 1256
+  },
+  "relations spelled out, 5 put into words": {
+   "gives a text": 1256
+  },
+  "relations spelled out, 6 checked against another goal": {
+   "called possible": 898,
+   "stops: WhereExpressionHasNoRandomEventRepresentation": 355,
+   "took more than 10 seconds": 3
+  }
+ },
+ "two uses of one goal": {
+  "kitchens decided in memory and by the database": 14591,
+  "kitchens they decide differently": 0,
+  "goals that are always the same": 1
+ },
+ "seconds in all": {
+  "as written, 1 run on objects in memory": 418.3,
+  "as written, 2 asked of a database": 22.6,
+  "as written, 3 asked of a probability model": 19.2,
+  "as written, 4 explained when false": 476.2,
+  "as written, 5 put into words": 46.0,
+  "as written, 6 checked against another goal": 19.7,
+  "as written, 7 changed by a program": 535.4,
+  "relations spelled out, 1 run on objects in memory": 57.6,
+  "relations spelled out, 2 asked of a database": 38.1,
+  "relations spelled out, 3 asked of a probability model": 387.5,
+  "relations spelled out, 4 explained when false": 29.5,
+  "relations spelled out, 5 put into words": 56.5,
+  "relations spelled out, 6 checked against another goal": 1040.5
+ },
+ "first example of each outcome": {
+  "as written, 1 run on objects in memory: right": "AlcoholServingPrep asked is_done",
+  "as written, 1 run on objects in memory: runs, nothing to compare it with": "OrganizeBakingIngredients meanings-asked meaning_10",
+  "as written, 1 run on objects in memory: stops: NameError": "OrganizeMetallicUtensils meanings-asked meaning_4",
+  "as written, 1 run on objects in memory: stops: TypeError": "PlaceBreakfastItemsAway asked is_done",
+  "as written, 1 run on objects in memory: took more than 10 seconds": "PortionInTupperware meanings-asked meaning_3",
+  "as written, 2 asked of a database: stops: ArgumentError": "AlcoholServingPrep meanings-asked meaning_12",
+  "as written, 2 asked of a database: stops: NameError": "OrganizeMetallicUtensils meanings-asked meaning_4",
+  "as written, 2 asked of a database: stops: TypeError": "PlaceBreakfastItemsAway asked is_done",
+  "as written, 2 asked of a database: stops: UnsupportedQueryTypeError": "AlcoholServingPrep asked is_done",
+  "as written, 3 asked of a probability model: stops: JointQueryAcrossClassesNotSupported": "AlcoholServingPrep asked is_done",
+  "as written, 3 asked of a probability model: stops: NameError": "OrganizeMetallicUtensils meanings-asked meaning_4",
+  "as written, 3 asked of a probability model: stops: TypeError": "PlaceBreakfastItemsAway asked is_done",
+  "as written, 4 explained when false: names one, does not name every false requirement": "AlcoholServingPrep asked is_done",
+  "as written, 4 explained when false: names what is false": "AlcoholServingPrep meanings-asked meaning_5",
+  "as written, 4 explained when false: never false in a recorded kitchen": "PlaceBreakfastItemsAway meanings-asked meaning_11",
+  "as written, 4 explained when false: stops: CannotBeRead": "OrganizeBakingIngredients meanings-asked meaning_10",
+  "as written, 4 explained when false: stops: NameError": "OrganizeMetallicUtensils meanings-asked meaning_4",
+  "as written, 4 explained when false: stops: TypeError": "PlaceBreakfastItemsAway asked is_done",
+  "as written, 4 explained when false: took more than 10 seconds": "PortionInTupperware meanings-asked meaning_14",
+  "as written, 5 put into words: gives a text": "AlcoholServingPrep asked is_done",
+  "as written, 5 put into words: stops: NameError": "OrganizeMetallicUtensils meanings-asked meaning_4",
+  "as written, 5 put into words: stops: TypeError": "PlaceBreakfastItemsAway asked is_done",
+  "as written, 6 checked against another goal: stops: NameError": "OrganizeMetallicUtensils meanings-asked meaning_4",
+  "as written, 6 checked against another goal: stops: TypeError": "PlaceBreakfastItemsAway asked is_done",
+  "as written, 6 checked against another goal: stops: WhereExpressionHasNoRandomEventRepresentation": "AlcoholServingPrep asked is_done",
+  "as written, 6 checked against another goal: stops: WhereExpressionIsFirstOrder": "ClearFreezer meanings-asked meaning_14",
+  "as written, 7 changed by a program: has no number to change": "AlcoholServingPrep told is_done",
+  "as written, 7 changed by a program: right": "AlcoholServingPrep asked is_done",
+  "as written, 7 changed by a program: stops: CannotBeRead": "OrganizeBakingIngredients meanings-asked meaning_10",
+  "as written, 7 changed by a program: stops: NameError": "OrganizeMetallicUtensils meanings-asked meaning_4",
+  "as written, 7 changed by a program: stops: TypeError": "PlaceBreakfastItemsAway asked is_done",
+  "as written, 7 changed by a program: took more than 10 seconds": "PortionInTupperware meanings-asked meaning_3",
+  "relations spelled out, 1 run on objects in memory: right": "AlcoholServingPrep asked is_done",
+  "relations spelled out, 2 asked of a database: right": "AlcoholServingPrep asked is_done",
+  "relations spelled out, 2 asked of a database: stops: StatementError": "BreadAndCheese asked is_done",
+  "relations spelled out, 3 asked of a probability model: gives a number too small to check by drawing": "AlcoholServingPrep asked is_done",
+  "relations spelled out, 3 asked of a probability model: right": "AlcoholServingPrep meanings-asked meaning_5",
+  "relations spelled out, 3 asked of a probability model: stops: WhereExpressionHasNoRandomEventRepresentation": "BreadAndCheese asked is_done",
+  "relations spelled out, 3 asked of a probability model: took more than 10 seconds": "SanitizePrepCuttingBoard told is_done",
+  "relations spelled out, 4 explained when false: names something": "AlcoholServingPrep asked is_done",
+  "relations spelled out, 5 put into words: gives a text": "AlcoholServingPrep asked is_done",
+  "relations spelled out, 6 checked against another goal: called impossible, and no possible kitchen fulfils both": "BreadAndCheese meanings-asked meaning_11",
+  "relations spelled out, 6 checked against another goal: called impossible, too many kitchens to try them all": "AlcoholServingPrep meanings-asked meaning_12",
+  "relations spelled out, 6 checked against another goal: called possible": "AlcoholServingPrep asked is_done",
+  "relations spelled out, 6 checked against another goal: called possible, and its example fulfils both": "AlcoholServingPrep meanings-asked meaning_12",
+  "relations spelled out, 6 checked against another goal: stops: WhereExpressionHasNoRandomEventRepresentation": "BreadAndCheese asked is_done",
+  "relations spelled out, 6 checked against another goal: took more than 10 seconds": "SanitizePrepCuttingBoard told is_done"
+ }
+}

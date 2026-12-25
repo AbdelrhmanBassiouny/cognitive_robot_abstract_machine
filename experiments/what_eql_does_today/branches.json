@@ -1,0 +1,18 @@
+[
+ {"branch": "fix/eql-silent-empty-answers", "pull_request": 721, "programs": ""},
+ {"branch": "fix/eql-evaluation-stopped-early", "pull_request": 722, "programs": ""},
+ {"branch": "fix/eql-variables-over-one-query", "pull_request": 724, "programs": ""},
+ {"branch": "fix/eql-base-conclusion-added-later", "pull_request": 725, "programs": ""},
+ {"branch": "fix/eql-explanation-of-previous-row", "pull_request": 726, "programs": ""},
+ {"branch": "fix/literal-text-in-contains-queries", "pull_request": 712, "programs": "asked_of_a_database"},
+ {"branch": "fix/comparisons-with-none-in-a-database-query", "pull_request": 713, "programs": "asked_of_a_database"},
+ {"branch": "fix/exists-inside-an-exists-in-a-database-query", "pull_request": 714, "programs": "asked_of_a_database"},
+ {"branch": "fix/aggregation-options-in-a-database-query", "pull_request": 653, "programs": "asked_of_a_database"},
+ {"branch": "fix/distinct-attributes-in-a-database-query", "pull_request": 655, "programs": "asked_of_a_database"},
+ {"branch": "fix/dropped-relationship-comparison", "pull_request": 662, "programs": "asked_of_a_database"},
+ {"branch": "fix/combined-events-keep-their-variables", "pull_request": 670, "programs": "asked_of_a_probability_model"},
+ {"branch": "fix/sentence-names-the-selected-attribute", "pull_request": 695, "programs": "in_words"},
+ {"branch": "fix/sentence-says-the-limit-of-a-nested-query", "pull_request": 698, "programs": "in_words"},
+ {"branch": "fix/objects-in-a-list-have-a-name", "pull_request": 673, "programs": "in_words"},
+ {"branch": "fix/aggregations-inside-larger-expressions", "pull_request": 697, "programs": "asked_of"}
+]
