@@ -9,7 +9,7 @@ from __future__ import annotations
 from abc import ABC
 from dataclasses import dataclass
 
-from typing_extensions import Iterable, Optional, Self, TYPE_CHECKING
+from typing_extensions import Iterable, Iterator, Optional, Self, TYPE_CHECKING
 
 from krrood.entity_query_language.core.base_expressions import (
     TruthValuedExpression,
@@ -83,18 +83,36 @@ class LogicalBinaryOperator(LogicalOperator, BinaryExpression, ABC):
 
     def evaluate_right(self, *, sources: OperationResult) -> Iterable[OperationResult]:
         """
-        Evaluate the right operand.
+        Evaluate the right operand, which does not hold if one of its variables has no
+        value.
 
         :param sources: The current OperationResult to use during evaluation.
         :return: The new bindings after evaluating the right operand.
         """
-        for right_value in self._evaluate_child_as_condition_(
-            child=self.right, sources=sources
-        ):
+        for right_value in self._results_of_right_operand_(sources=sources):
             yield self._build_operation_result_with_truth_(
                 truth=right_value.is_true,
                 bindings=right_value.bindings,
                 child_result=right_value,
+            )
+
+    def _results_of_right_operand_(
+        self, *, sources: OperationResult
+    ) -> Iterator[OperationResult]:
+        """
+        :param sources: The result the right operand is evaluated from.
+        :return: The results of the right operand, or one that does not hold if one of
+            its variables has no value.
+        """
+        yielded: bool = False
+        for right_value in self._evaluate_child_as_condition_(
+            child=self.right, sources=sources
+        ):
+            yielded = True
+            yield right_value
+        if not yielded:
+            yield self._build_operation_result_with_truth_(
+                truth=False, bindings=sources.bindings, child_result=sources
             )
 
 
@@ -140,10 +158,10 @@ class AND(LogicalBinaryOperator):
 @dataclass(kw_only=True, eq=False, repr=False)
 class OR(LogicalBinaryOperator):
     """
-    A logical OR operator that evaluates the right operand only when the left operand is
-    False.
+    A logical OR operator that holds where the left operand does, and where the right
+    one does for what the left one does not hold for.
 
-    It is like an 'ElseIf`.
+    A variable that only one operand uses has to have a value only for that operand.
     """
 
     def _state_fields_to_generate_(
@@ -162,7 +180,8 @@ class OR(LogicalBinaryOperator):
         sources: OperationResult,
     ) -> Iterable[OperationResult]:
         """
-        Evaluate the left operand, if it is False, then evaluate the right operand.
+        Evaluate the left operand, if it is False or one of its variables has no value,
+        then evaluate the right operand.
 
         :param sources: The current OperationResult to use for evaluation.
         :return: The new bindings after evaluating the left operand (and possibly right
@@ -180,19 +199,7 @@ class OR(LogicalBinaryOperator):
                     truth=True, bindings=left_value.bindings, child_result=left_value
                 )
         if not yielded:
-            yield from self._results_without_left_results_(sources=sources)
-
-    def _results_without_left_results_(
-        self, *, sources: OperationResult
-    ) -> Iterable[OperationResult]:
-        """
-        :param sources: The result the operands are evaluated from.
-        :return: The results when the left operand gives none at all, not even that it
-            does not hold, since one of its variables has no value.
-        """
-        yield self._build_operation_result_with_truth_(
-            truth=False, bindings=sources.bindings, child_result=sources
-        )
+            yield from self.evaluate_right(sources=sources)
 
 
 @dataclass(kw_only=True, eq=False, repr=False)

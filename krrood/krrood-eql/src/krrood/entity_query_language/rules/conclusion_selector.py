@@ -655,17 +655,17 @@ class AlternativeForEachResult(BranchSelection[Alternative]):
             for expression_id, value in result.bindings.items()
             if expression_id not in ids_left_out
         }
-        yield from self.selector._evaluate_child_as_condition_(
-            child=self.selector.right, sources=replace(result, bindings=bindings)
+        yield from self.selector._results_of_right_operand_(
+            sources=replace(result, bindings=bindings)
         )
 
     def select_after_last_result(self) -> Iterator[OperationResult]:
         """
-        Unlike :meth:`BranchSelection.select_after_last_result`, the result that nothing
-        holds, if the first branch gave no result at all.
+        Unlike :meth:`BranchSelection.select_after_last_result`, the results of the
+        second branch, if the first one gave no result at all.
         """
         if not self.has_first_branch_result:
-            yield from self.selector._results_without_left_results_(
+            yield from self.selector._results_of_right_operand_(
                 sources=self.chain.sources
             )
 
