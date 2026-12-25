@@ -527,6 +527,38 @@ def test_fill_missing_variables_updates_simple_sets_read_before():
     assert event.simple_sets[0][y] == y.domain
 
 
+# %% many simple events that overlap
+
+
+def test_many_overlapping_simple_events_are_made_disjoint():
+    """
+    Forty slabs, each bounded in one of four variables, all overlap each other and are
+    made disjoint without losing or adding a point.
+    """
+    variables = [Continuous(name=name) for name in "abcd"]
+    event = Event.from_simple_sets(
+        *[
+            SimpleEvent.from_data(
+                {
+                    variable: (
+                        closed(7 * index % 11, 7 * index % 11 + 5)
+                        if index % len(variables) == position
+                        else closed(0, 20)
+                    )
+                    for position, variable in enumerate(variables)
+                }
+            )
+            for index in range(40)
+        ]
+    )
+    disjoint = event.make_disjoint()
+
+    assert disjoint.is_disjoint()
+    values = [-1, 0, 0.5, 3, 10, 15, 15.5, 20]
+    for point in itertools.product(values, repeat=len(variables)):
+        assert (point in disjoint) == (point in event), point
+
+
 # %% hashes of equal events
 
 
