@@ -272,10 +272,13 @@ def test_a_name_no_import_binds_costs_no_recomputed_scope(monkeypatch):
     without it.
     """
     recomputed_sources = []
+
+    def recompute_scope(source_path: str, generation: int) -> dict[str, type]:
+        recomputed_sources.append(source_path)
+        return {}
+
     monkeypatch.setattr(
-        class_diagram_utils,
-        "_fallback_scope_for_import_generation",
-        lambda source_path, generation: recomputed_sources.append(source_path),
+        class_diagram_utils, "_fallback_scope_for_import_generation", recompute_scope
     )
 
     with pytest.raises(CouldNotResolveType):

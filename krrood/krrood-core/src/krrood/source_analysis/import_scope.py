@@ -131,8 +131,8 @@ def bind_imports(
 
     for node in module_level_imports(parsed_tree):
         if deferred_scope is not None:
-            deferred_scope.names_in_import_statements |= names_in_import_statement(
-                node=node
+            deferred_scope.names_bound_by_import_statements |= (
+                names_bound_by_import_statement(node=node)
             )
         if deferred_scope is not None and node in imports_that_never_run:
             deferred_scope.deferred_imports.append(
@@ -182,7 +182,9 @@ class DeferredImport:
         """
         :return: Whether the statement binds *name*; a star import may bind any.
         """
-        return not names_in_import_statement(node=self.node).isdisjoint({name, "*"})
+        return not names_bound_by_import_statement(node=self.node).isdisjoint(
+            {name, "*"}
+        )
 
 
 @dataclass(kw_only=True)
@@ -202,7 +204,7 @@ class DeferredImportScope(Mapping[str, Any]):
     The statements that have not run yet.
     """
 
-    names_in_import_statements: set[str] = field(default_factory=set)
+    names_bound_by_import_statements: set[str] = field(default_factory=set)
     """
     The names in every import statement of the source, run or not, whether or not its
     module could be imported; ``*`` for a star import.
@@ -213,7 +215,7 @@ class DeferredImportScope(Mapping[str, Any]):
         :return: Whether an import statement of the source binds *name* once its module
             can be imported; a star import may bind any.
         """
-        return not self.names_in_import_statements.isdisjoint({name, "*"})
+        return not self.names_bound_by_import_statements.isdisjoint({name, "*"})
 
     def run_deferred_imports_binding(self, *, name: str) -> None:
         """
@@ -250,7 +252,7 @@ class DeferredImportScope(Mapping[str, Any]):
             for deferred in other.deferred_imports
             if deferred not in self.deferred_imports
         )
-        self.names_in_import_statements |= other.names_in_import_statements
+        self.names_bound_by_import_statements |= other.names_bound_by_import_statements
 
     def __getitem__(self, name: str) -> Any:
         """
@@ -304,7 +306,7 @@ def module_level_imports(node: ast.AST) -> Iterator[ast.Import | ast.ImportFrom]
             yield from module_level_imports(child)
 
 
-def names_in_import_statement(*, node: ast.Import | ast.ImportFrom) -> set[str]:
+def names_bound_by_import_statement(*, node: ast.Import | ast.ImportFrom) -> set[str]:
     """
     :param node: The import statement.
     :return: The names the statement binds in a scope; ``*`` for a star import, which
