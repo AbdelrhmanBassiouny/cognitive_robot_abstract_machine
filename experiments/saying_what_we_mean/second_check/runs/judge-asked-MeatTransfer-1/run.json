@@ -1,0 +1,40 @@
+{
+ "code_commit": "942ab44c9b7e2761e57daa7113ecbd119c9a6f6f",
+ "solution": "judge-asked",
+ "case": "MeatTransfer",
+ "seed": 1,
+ "cost": 0.219586,
+ "outcome": {
+  "main_variant": "choice settled",
+  "kinds": {
+   "as published": "as published",
+   "check changed": "one thing more is wanted",
+   "choice settled": "a free choice is settled"
+  },
+  "possible_wishes": {
+   "as published": 1,
+   "check changed": 8,
+   "choice settled": 8
+  },
+  "tokens_written": 21233,
+  "seconds": 251.1
+ },
+ "files": {
+  "states": {
+   "path": "states.json",
+   "sha256": "7e9393c361ac9cdfce366569954f81048e8daaed0697297b94d4ad13d44fc2cd"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "66ce4d753964730b4156989f4550ac8d8505be4667eb88f0e9b604cf42b11345"
+  },
+  "prompt": {
+   "path": "prompt.json.gz",
+   "sha256": "1e1ba2ce282cd00c2861af954fd180cbafef0c1fe80d646d670f6439349763bd"
+  },
+  "raw_answers": {
+   "path": "raw_answers.json.gz",
+   "sha256": "702575d494072221991c445975ed46b7409257275e908c9d0d740d97187eb92b"
+  }
+ }
+}

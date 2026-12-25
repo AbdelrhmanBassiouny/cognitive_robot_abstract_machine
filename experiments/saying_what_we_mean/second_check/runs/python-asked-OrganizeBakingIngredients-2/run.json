@@ -1,0 +1,40 @@
+{
+ "code_commit": "942ab44c9b7e2761e57daa7113ecbd119c9a6f6f",
+ "solution": "python-asked",
+ "case": "OrganizeBakingIngredients",
+ "seed": 2,
+ "cost": 0.059049,
+ "outcome": {
+  "main_variant": "check changed",
+  "kinds": {
+   "as published": "as published",
+   "check changed": "one thing more is wanted",
+   "choice settled": "a free choice is settled"
+  },
+  "possible_wishes": {
+   "as published": 1,
+   "check changed": 19,
+   "choice settled": 19
+  },
+  "tokens_written": 6740,
+  "seconds": 68.6
+ },
+ "files": {
+  "states": {
+   "path": "states.json",
+   "sha256": "8bbe84c5103d286587bf0272350312c56097390fbddc16742d83681262300f8c"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "2700b57b89dc7327634258b2aeae7dd230ebb6229ed29900dde4cccd5a4c50df"
+  },
+  "prompt": {
+   "path": "prompt.json.gz",
+   "sha256": "68bb99fdd1125ae49dd49f8d288eae72501c6842414b4be537ce4428fa248545"
+  },
+  "raw_answers": {
+   "path": "raw_answers.json.gz",
+   "sha256": "d0287a4a133373d699134f8ceb73a80df906a7adc1f175de81bdb4a9350a53b2"
+  }
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "code_commit": "942ab44c9b7e2761e57daa7113ecbd119c9a6f6f",
+ "solution": "python-meanings-choose",
+ "case": "OrganizeBakingIngredients",
+ "seed": 2,
+ "cost": 0.001659,
+ "outcome": {
+  "main_variant": "check changed",
+  "kinds": {
+   "as published": "as published",
+   "check changed": "one thing more is wanted",
+   "choice settled": "a free choice is settled"
+  },
+  "possible_wishes": {
+   "as published": 1,
+   "check changed": 19,
+   "choice settled": 19
+  },
+  "tokens_written": 1160,
+  "seconds": 13.6
+ },
+ "files": {
+  "states": {
+   "path": "states.json",
+   "sha256": "8bbe84c5103d286587bf0272350312c56097390fbddc16742d83681262300f8c"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "e5d0a9f2709a7e0d97d6f5e14fbad454aaa5019b84cfe9eff503cb74cb9ec258"
+  },
+  "prompt": {
+   "path": "prompt.json.gz",
+   "sha256": "1bdc799e2886ea803efeee80e0bd662be2076f268a2765a8acec1c0440f591b6"
+  },
+  "raw_answers": {
+   "path": "raw_answers.json.gz",
+   "sha256": "05f7c7637470e02b7f24db145c16b513900b8d6d59e29f1844bfef0a87d71509"
+  }
+ }
+}

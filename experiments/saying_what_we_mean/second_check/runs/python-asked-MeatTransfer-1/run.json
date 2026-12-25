@@ -1,0 +1,40 @@
+{
+ "code_commit": "942ab44c9b7e2761e57daa7113ecbd119c9a6f6f",
+ "solution": "python-asked",
+ "case": "MeatTransfer",
+ "seed": 1,
+ "cost": 0.041372,
+ "outcome": {
+  "main_variant": "choice settled",
+  "kinds": {
+   "as published": "as published",
+   "check changed": "one thing more is wanted",
+   "choice settled": "a free choice is settled"
+  },
+  "possible_wishes": {
+   "as published": 1,
+   "check changed": 8,
+   "choice settled": 8
+  },
+  "tokens_written": 7140,
+  "seconds": 90.9
+ },
+ "files": {
+  "states": {
+   "path": "states.json",
+   "sha256": "7e9393c361ac9cdfce366569954f81048e8daaed0697297b94d4ad13d44fc2cd"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "609f7dc559c6301d7de3c9d6fa25256a8f96f0c7c0c100f4c0f27f928eb9a195"
+  },
+  "prompt": {
+   "path": "prompt.json.gz",
+   "sha256": "006b045cd08d3f511c2eb01c2c7700fb9edbfb9ce48ec51c797b31a8526f0220"
+  },
+  "raw_answers": {
+   "path": "raw_answers.json.gz",
+   "sha256": "545e9ca0efafac2ab53c33ffab4e19b7d49553ebdc8b6259512233d3fb0e5db0"
+  }
+ }
+}

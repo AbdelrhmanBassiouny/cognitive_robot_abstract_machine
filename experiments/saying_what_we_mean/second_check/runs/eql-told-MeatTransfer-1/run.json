@@ -1,0 +1,40 @@
+{
+ "code_commit": "942ab44c9b7e2761e57daa7113ecbd119c9a6f6f",
+ "solution": "eql-told",
+ "case": "MeatTransfer",
+ "seed": 1,
+ "cost": 0.010154,
+ "outcome": {
+  "main_variant": "choice settled",
+  "kinds": {
+   "as published": "as published",
+   "check changed": "one thing more is wanted",
+   "choice settled": "a free choice is settled"
+  },
+  "possible_wishes": {
+   "as published": 1,
+   "check changed": 8,
+   "choice settled": 8
+  },
+  "tokens_written": 1581,
+  "seconds": 13.3
+ },
+ "files": {
+  "states": {
+   "path": "states.json",
+   "sha256": "7e9393c361ac9cdfce366569954f81048e8daaed0697297b94d4ad13d44fc2cd"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "57e2d2f9ea7a2931fdb63b031f4973e14392385156f40d998d12a8efdc217de9"
+  },
+  "prompt": {
+   "path": "prompt.json.gz",
+   "sha256": "3c534e69e014e24f08b9a9db5124d42d784d338e9c322d2142bbe5dbb68ceff9"
+  },
+  "raw_answers": {
+   "path": "raw_answers.json.gz",
+   "sha256": "0a0bb75ad7916f23edfc5a350cb43cc0b5f01a3f0ef9a4e94f72b6e300432e61"
+  }
+ }
+}
