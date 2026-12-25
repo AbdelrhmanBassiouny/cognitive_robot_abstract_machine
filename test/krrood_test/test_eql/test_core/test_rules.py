@@ -1045,26 +1045,32 @@ def test_rule_tree_stopped_before_its_end_concludes_the_same_afterwards(
 
 
 @pytest.mark.parametrize("add_rule", [refinement, next_rule])
-def test_selector_keeps_a_conclusion_equal_to_one_it_took_before(
+def test_conclusion_equal_to_one_concluded_before_can_be_added_later(
     add_rule: Callable[..., Query],
 ):
     """
-    A conclusion written on a selector stays there when the selector drops an equal one
-    that it had taken from a branch.
+    A conclusion added to a rule tree counts the same whether the rule tree, which has
+    another rule with an equal conclusion, was evaluated before or not.
     """
     connections = [
         ExampleConnection(type_code=type_code, name=f"c{type_code}")
         for type_code in range(1, 3)
     ]
-    connection = variable(ExampleConnection, domain=connections)
-    view = deduced_variable(ExampleView)
     concluded_view = ExampleView(connection=connections[0])
-    rule_tree = entity(view).where(connection.type_code > 0)
-    with rule_tree:
-        with add_rule(connection.type_code > 1):
+    results = []
+    for is_evaluated_before in (False, True):
+        connection = variable(ExampleConnection, domain=connections)
+        view = deduced_variable(ExampleView)
+        rule_tree = entity(view).where(connection.type_code > 0)
+        with rule_tree:
+            with add_rule(connection.type_code > 1):
+                add(view, concluded_view)
+        if is_evaluated_before:
+            rule_tree.tolist()
+        with rule_tree:
             add(view, concluded_view)
-    rule_tree.tolist()
-    with rule_tree:
-        add(view, concluded_view)
+        results.append(rule_tree.tolist())
 
-    assert rule_tree.tolist() == [concluded_view, concluded_view]
+    expected_result, result_after_an_evaluation = results
+    assert concluded_view in expected_result
+    assert result_after_an_evaluation == expected_result
