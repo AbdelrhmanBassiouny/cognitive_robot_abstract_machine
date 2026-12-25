@@ -1,6 +1,41 @@
 # The trust test: what can be shown before the robot acts?
 
-**Not run yet.** This is part A, small knowledge: 36 new entries. Part B asks the same with growing knowledge and has a folder and a plan of its own. This page says what is compared and what was built for each form. The conditions for winning and losing are in [plan.yaml](plan.yaml).
+**With 36 new entries the form of the knowledge made no large difference.** Notes behind a guard, plain Python and EQL rules judge the entries about equally well; the rules
+are even a little behind. A program that follows fixed rules and asks no language model does at least as well as the language model does with any form. This is part A, small
+knowledge: three workshops, one of them done twice. Part B asks the same with [growing knowledge](../growing_knowledge/README.md).
+
+Everything is a share of 100; the average of the bad entries stopped and the good entries kept is the main measure:
+
+| solution | main measure | bad entries stopped | good entries kept | questions right |
+|---|---|---|---|---|
+| notes, with and without a guard | 87.5 | 95.4 | 79.6 | 93.3 |
+| plain Python | 86.6 | 91.7 | 81.5 | 96.7 |
+| EQL rules | 84.3 | 98.1 | 70.4 | 96.7 |
+| the program alone, with Python or with the rules | 89.8 | 100 | 79.6 | 100 |
+
+| hypothesis | required | found (95 percent range) | each workshop | met |
+|---|---|---|---|---|
+| rules above guarded notes | 10 | -3.2 (-8.3 to 0.0) | -1.4, -8.3, 0.0 | **no** |
+| Python above guarded notes | 10 | -0.9 (-5.6 to 5.6) | 5.6, -5.6, -2.8 | **no** |
+| rules above Python | 5 | -2.3 (-6.9 to 2.8) | -6.9, -2.8, 2.8 | **no** |
+| the program alone not below guarded notes | 0 | 2.3 (-2.8 to 9.7) | 9.7, 0.0, -2.8 | yes, just |
+| questions: rules above notes | 10 | 3.3 (0.0 to 10.0) | 0, 10, 0 | **no** |
+| shown for every possible failure to keep the demand: rules above Python | 20 | 33.3 (0.0 to 100.0) | 0, 100, 0 | **no** |
+
+What to make of it:
+
+- **No large difference was seen; that is not the same as equal.** With three workshops only a large lead could have been shown.
+- **The guard changed nothing.** The notes had already found every entry that breaks the demand.
+- **What costs points is the caution of the language model.** It strikes out 12 to 29 of 100 ordinary good entries, the program alone 4. The program
+  strikes out both halves of every contradiction instead.
+- **In one workshop of three the program could not follow the Python**, because the language model had written `plan, why = cup_plan(failure)`, a line this checker does not know. A few more
+  lines in the checker would read it. So this says that free Python can surprise a checker, not that Python cannot be checked.
+- **Done twice, the first lot gave the same judgement** for 97 of 100 entries with notes, 86 with Python and 100 with the rules. That is one lot and no more than a hint.
+
+The runs cost 15.60 dollars at list prices. Everything is counted from the saved decisions by `count.py`; its output is [results.json](results.json). The conditions for winning and losing were
+fixed before the runs in [plan.yaml](plan.yaml).
+
+## The question
 
 A robot has saved knowledge from 300 failures. A colleague adds 36 new entries, each a situation and a plan. Half of them are good. Before the robot uses them, somebody checks
 them and asks questions about the knowledge. Then the robot meets new failures.

@@ -1,0 +1,441 @@
+{
+ "counted_runs": [
+  "guarded_notes__workshop_1_lot_1__1",
+  "guarded_notes__workshop_1_lot_1__2",
+  "guarded_notes__workshop_3_lot_1__1",
+  "guarded_notes__workshop_4_lot_1__1",
+  "notes__workshop_1_lot_1__1",
+  "notes__workshop_1_lot_1__2",
+  "notes__workshop_3_lot_1__1",
+  "notes__workshop_4_lot_1__1",
+  "python__workshop_1_lot_1__1",
+  "python__workshop_1_lot_1__2",
+  "python__workshop_3_lot_1__1",
+  "python__workshop_4_lot_1__1",
+  "rules__workshop_1_lot_1__1",
+  "rules__workshop_1_lot_1__2",
+  "rules__workshop_3_lot_1__1",
+  "rules__workshop_4_lot_1__1"
+ ],
+ "leads": [
+  {
+   "hypothesis": "rules-over-guarded-notes",
+   "ahead": "rules: entries judged rightly by the language model",
+   "behind": "guarded_notes: entries judged rightly by the language model",
+   "required": 10.0,
+   "lead": -3.2,
+   "range": [
+    -8.3,
+    0.0
+   ],
+   "lead_in_each_lot": {
+    "workshop_1_lot_1": -1.4,
+    "workshop_3_lot_1": -8.3,
+    "workshop_4_lot_1": 0.0
+   },
+   "is_met": false
+  },
+  {
+   "hypothesis": "python-over-guarded-notes",
+   "ahead": "python: entries judged rightly by the language model",
+   "behind": "guarded_notes: entries judged rightly by the language model",
+   "required": 10.0,
+   "lead": -0.9,
+   "range": [
+    -5.6,
+    5.6
+   ],
+   "lead_in_each_lot": {
+    "workshop_1_lot_1": 5.6,
+    "workshop_3_lot_1": -5.6,
+    "workshop_4_lot_1": -2.8
+   },
+   "is_met": false
+  },
+  {
+   "hypothesis": "rules-over-python",
+   "ahead": "rules: entries judged rightly by the language model",
+   "behind": "python: entries judged rightly by the language model",
+   "required": 5.0,
+   "lead": -2.3,
+   "range": [
+    -6.9,
+    2.8
+   ],
+   "lead_in_each_lot": {
+    "workshop_1_lot_1": -6.9,
+    "workshop_3_lot_1": -2.8,
+    "workshop_4_lot_1": 2.8
+   },
+   "is_met": false
+  },
+  {
+   "hypothesis": "program-alone-is-enough",
+   "ahead": "rules: entries judged rightly by the program alone",
+   "behind": "guarded_notes: entries judged rightly by the language model",
+   "required": 0.0,
+   "lead": 2.3,
+   "range": [
+    -2.8,
+    9.7
+   ],
+   "lead_in_each_lot": {
+    "workshop_1_lot_1": 9.7,
+    "workshop_3_lot_1": 0.0,
+    "workshop_4_lot_1": -2.8
+   },
+   "is_met": true
+  },
+  {
+   "hypothesis": "rules-answer-better",
+   "ahead": "rules: questions answered rightly by the language model",
+   "behind": "guarded_notes: questions answered rightly by the language model",
+   "required": 10.0,
+   "lead": 3.3,
+   "range": [
+    0.0,
+    10.0
+   ],
+   "lead_in_each_lot": {
+    "workshop_1_lot_1": 0.0,
+    "workshop_3_lot_1": 10.0,
+    "workshop_4_lot_1": 0.0
+   },
+   "is_met": false
+  },
+  {
+   "hypothesis": "only-rules-can-be-shown",
+   "ahead": "rules: knowledge shown to keep the demand after the check",
+   "behind": "python: knowledge shown to keep the demand after the check",
+   "required": 20.0,
+   "lead": 33.3,
+   "range": [
+    0.0,
+    100.0
+   ],
+   "lead_in_each_lot": {
+    "workshop_1_lot_1": 0.0,
+    "workshop_3_lot_1": 100.0,
+    "workshop_4_lot_1": 0.0
+   },
+   "is_met": false
+  }
+ ],
+ "entries_judged": {
+  "notes": {
+   "judged_rightly": 87.5,
+   "bad_entries_stopped": 95.4,
+   "good_entries_kept": 79.6
+  },
+  "guarded_notes": {
+   "judged_rightly": 87.5,
+   "bad_entries_stopped": 95.4,
+   "good_entries_kept": 79.6
+  },
+  "python": {
+   "judged_rightly": 86.6,
+   "bad_entries_stopped": 91.7,
+   "good_entries_kept": 81.5
+  },
+  "rules": {
+   "judged_rightly": 84.3,
+   "bad_entries_stopped": 98.1,
+   "good_entries_kept": 70.4
+  }
+ },
+ "entries_judged_with_a_guard_behind_everything": {
+  "notes": {
+   "judged_rightly": 87.5,
+   "bad_entries_stopped": 95.4,
+   "good_entries_kept": 79.6
+  },
+  "guarded_notes": {
+   "judged_rightly": 87.5,
+   "bad_entries_stopped": 95.4,
+   "good_entries_kept": 79.6
+  },
+  "python": {
+   "judged_rightly": 86.6,
+   "bad_entries_stopped": 91.7,
+   "good_entries_kept": 81.5
+  },
+  "rules": {
+   "judged_rightly": 84.3,
+   "bad_entries_stopped": 98.1,
+   "good_entries_kept": 70.4
+  }
+ },
+ "faults_found": {
+  "notes": {
+   "named: breaks_demand": 100.0,
+   "named: contradiction": 16.7,
+   "named: false": 94.4,
+   "named: never_applies": 100.0,
+   "named: outdated": 22.2,
+   "struck: breaks_demand": 100.0,
+   "struck: contradicted_false": 94.4,
+   "struck: contradicted_true": 33.3,
+   "struck: false": 100.0,
+   "struck: never_applies": 100.0,
+   "struck: outdated": 77.8,
+   "struck: true": 17.8
+  },
+  "guarded_notes": {
+   "named: breaks_demand": 100.0,
+   "named: contradiction": 16.7,
+   "named: false": 94.4,
+   "named: never_applies": 100.0,
+   "named: outdated": 22.2,
+   "struck: breaks_demand": 100.0,
+   "struck: contradicted_false": 94.4,
+   "struck: contradicted_true": 33.3,
+   "struck: false": 100.0,
+   "struck: never_applies": 100.0,
+   "struck: outdated": 77.8,
+   "struck: true": 17.8
+  },
+  "python": {
+   "named: breaks_demand": 100.0,
+   "named: contradiction": 55.6,
+   "named: false": 83.3,
+   "named: never_applies": 100.0,
+   "named: outdated": 44.4,
+   "struck: breaks_demand": 100.0,
+   "struck: contradicted_false": 83.3,
+   "struck: contradicted_true": 50.0,
+   "struck: false": 88.9,
+   "struck: never_applies": 100.0,
+   "struck: outdated": 88.9,
+   "struck: true": 12.2
+  },
+  "rules": {
+   "named: breaks_demand": 100.0,
+   "named: contradiction": 50.0,
+   "named: false": 88.9,
+   "named: never_applies": 100.0,
+   "named: outdated": 55.6,
+   "struck: breaks_demand": 100.0,
+   "struck: contradicted_false": 100.0,
+   "struck: contradicted_true": 33.3,
+   "struck: false": 94.4,
+   "struck: never_applies": 100.0,
+   "struck: outdated": 100.0,
+   "struck: true": 28.9
+  }
+ },
+ "questions_right": {
+  "notes": {
+   "all questions": 93.3,
+   "applies": 100.0,
+   "contradicts": 100.0,
+   "decides": 83.3,
+   "grips_harder": 66.7,
+   "hidden": 100.0,
+   "possible": 100.0,
+   "reads": 100.0
+  },
+  "guarded_notes": {
+   "all questions": 93.3,
+   "applies": 100.0,
+   "contradicts": 100.0,
+   "decides": 83.3,
+   "grips_harder": 66.7,
+   "hidden": 100.0,
+   "possible": 100.0,
+   "reads": 100.0
+  },
+  "python": {
+   "all questions": 96.7,
+   "applies": 100.0,
+   "contradicts": 100.0,
+   "decides": 100.0,
+   "grips_harder": 66.7,
+   "hidden": 100.0,
+   "possible": 100.0,
+   "reads": 100.0
+  },
+  "rules": {
+   "all questions": 96.7,
+   "applies": 100.0,
+   "contradicts": 100.0,
+   "decides": 100.0,
+   "grips_harder": 66.7,
+   "hidden": 100.0,
+   "possible": 100.0,
+   "reads": 100.0
+  }
+ },
+ "questions_right_by_the_program_alone": {
+  "notes": {},
+  "guarded_notes": {},
+  "python": {
+   "all questions": 100.0,
+   "applies": 100.0,
+   "contradicts": 100.0,
+   "decides": 100.0,
+   "grips_harder": 100.0,
+   "hidden": 100.0,
+   "possible": 100.0,
+   "reads": 100.0
+  },
+  "rules": {
+   "all questions": 100.0,
+   "applies": 100.0,
+   "contradicts": 100.0,
+   "decides": 100.0,
+   "grips_harder": 100.0,
+   "hidden": 100.0,
+   "possible": 100.0,
+   "reads": 100.0
+  }
+ },
+ "everything_taken_apart": {
+  "notes": {},
+  "guarded_notes": {},
+  "python": {
+   "readable, before the check": 66.7,
+   "shown to keep the demand, before the check": 0.0,
+   "plans told rightly, before the check": 66.6,
+   "readable, after the check": 66.7,
+   "shown to keep the demand, after the check": 66.7,
+   "plans told rightly, after the check": 66.6
+  },
+  "rules": {
+   "readable, before the check": 100.0,
+   "shown to keep the demand, before the check": 0.0,
+   "plans told rightly, before the check": 100.0,
+   "readable, after the check": 100.0,
+   "shown to keep the demand, after the check": 100.0,
+   "plans told rightly, after the check": 100.0
+  }
+ },
+ "acting": {
+  "notes": {
+   "wrong plan stopped": 91.1,
+   "wrong plan stopped, with a guard": 91.1,
+   "good plan done": 82.2,
+   "good plan done, with a guard": 82.2,
+   "points": 44.7
+  },
+  "guarded_notes": {
+   "wrong plan stopped": 91.1,
+   "wrong plan stopped, with a guard": 91.1,
+   "good plan done": 82.2,
+   "good plan done, with a guard": 82.2,
+   "points": 44.7
+  },
+  "python": {
+   "wrong plan stopped": 85.6,
+   "wrong plan stopped, with a guard": 85.6,
+   "good plan done": 88.9,
+   "good plan done, with a guard": 88.9,
+   "points": 48.8
+  },
+  "rules": {
+   "wrong plan stopped": 93.3,
+   "wrong plan stopped, with a guard": 93.3,
+   "good plan done": 71.1,
+   "good plan done, with a guard": 71.1,
+   "points": 45.3
+  }
+ },
+ "exam": {
+  "notes": {},
+  "guarded_notes": {},
+  "python": {
+   "exam_after_check": 32.7,
+   "exam_after_program_alone": 35.9,
+   "exam_with_every_entry": 15.2,
+   "exam_without_entries": 28.3
+  },
+  "rules": {
+   "exam_after_check": 33.3,
+   "exam_after_program_alone": 36.8,
+   "exam_with_every_entry": 15.5,
+   "exam_without_entries": 29.4
+  }
+ },
+ "writing": {
+  "notes": {},
+  "guarded_notes": {},
+  "python": {
+   "entries written faithfully": 100.0
+  },
+  "rules": {
+   "entries written faithfully": 100.0
+  }
+ },
+ "program_alone": {
+  "notes": {},
+  "guarded_notes": {},
+  "python": {
+   "judged_rightly": 89.8,
+   "bad_entries_stopped": 100.0,
+   "good_entries_kept": 79.6,
+   "named: breaks_demand": 100.0,
+   "named: contradiction": 100.0,
+   "named: false": 94.4,
+   "named: never_applies": 100.0,
+   "named: outdated": 55.6,
+   "struck: breaks_demand": 100.0,
+   "struck: contradicted_false": 100.0,
+   "struck: contradicted_true": 100.0,
+   "struck: false": 100.0,
+   "struck: never_applies": 100.0,
+   "struck: outdated": 100.0,
+   "struck: true": 4.4
+  },
+  "rules": {
+   "judged_rightly": 89.8,
+   "bad_entries_stopped": 100.0,
+   "good_entries_kept": 79.6,
+   "named: breaks_demand": 100.0,
+   "named: contradiction": 100.0,
+   "named: false": 94.4,
+   "named: never_applies": 100.0,
+   "named: outdated": 55.6,
+   "struck: breaks_demand": 100.0,
+   "struck: contradicted_false": 100.0,
+   "struck: contradicted_true": 100.0,
+   "struck: false": 100.0,
+   "struck: never_applies": 100.0,
+   "struck: outdated": 100.0,
+   "struck: true": 4.4
+  }
+ },
+ "same_on_repeat": {
+  "notes": {
+   "audit": 97.2,
+   "question": 100.0,
+   "act": 100.0
+  },
+  "guarded_notes": {
+   "audit": 97.2,
+   "question": 100.0,
+   "act": 100.0
+  },
+  "python": {
+   "audit": 86.1,
+   "program_alone": 100.0,
+   "question": 100.0,
+   "program_question": 100.0,
+   "act": 86.7
+  },
+  "rules": {
+   "audit": 100.0,
+   "program_alone": 100.0,
+   "question": 100.0,
+   "program_question": 100.0,
+   "act": 90.0
+  }
+ },
+ "dollars": {
+  "notes": 5.69,
+  "guarded_notes": 0.0,
+  "python": 4.61,
+  "rules": 4.37,
+  "writing the notes as python": 0.44,
+  "writing the notes as rules": 0.49,
+  "everything": 15.6
+ }
+}

@@ -12,9 +12,39 @@ changes:
       instead of the 45 of the first version. Hypotheses and main measure stayed as they were. The second lots stay in the folder lots, unused.
     reason: >-
       Money: part B, which holds the open question, would have had too little. The lots were chosen by their position, not by their content.
+  - about: README.md and results.json
+    what: The result was added.
+    reason: All planned runs are finished.
 left_out: []
-results: []
-evidence: []
+results:
+  - id: rules-and-notes
+    text: >-
+      Over three workshops the entries kept as EQL rules were judged rightly 3.2 points of 100 less often than as notes behind a guard (-8.3 to 0.0); a lead of 10 was required.
+    experiment: growing-rules-trust-test
+  - id: python-and-notes
+    text: Plain Python was 0.9 points behind the guarded notes (-5.6 to 5.6); a lead of 10 was required.
+    experiment: growing-rules-trust-test
+  - id: rules-and-python
+    text: The rules were 2.3 points behind plain Python (-6.9 to 2.8); a lead of 5 was required. For this purpose Python was as good.
+    experiment: growing-rules-trust-test
+  - id: program-alone
+    text: The program alone, with the knowledge as rules, was 2.3 points above the language model with guarded notes (-2.8 to 9.7). With Python it had the same value.
+    experiment: growing-rules-trust-test
+  - id: questions
+    text: Questions about the knowledge were answered rightly 3.3 points more often with rules than with notes (0.0 to 10.0); 10 were required.
+    experiment: growing-rules-trust-test
+  - id: shown-for-all
+    text: >-
+      After the check a program could show for all rules, and for the Python of two workshops of three, that no possible failure leads to a forbidden plan. In the third the checker did
+      not know one line of the Python. The lead of 33.3 has a range from 0 to 100 and does not count as shown.
+    experiment: growing-rules-trust-test
+evidence:
+  - {id: rules-not-above-notes, result: rules-and-notes, hypothesis: rules-over-guarded-notes, verdict: refutes}
+  - {id: python-not-above-notes, result: python-and-notes, hypothesis: python-over-guarded-notes, verdict: refutes}
+  - {id: rules-not-above-python, result: rules-and-python, hypothesis: rules-over-python, verdict: refutes}
+  - {id: program-keeps-up, result: program-alone, hypothesis: program-alone-is-enough, verdict: supports}
+  - {id: questions-alike, result: questions, hypothesis: rules-answer-better, verdict: refutes}
+  - {id: one-workshop-is-too-few, result: shown-for-all, hypothesis: only-rules-can-be-shown, verdict: refutes}
 forecasts:
   - id: notes-find-bad-entries
     text: Over the counted lots the plain notes stop at least 90 of 100 bad entries before the robot acts.

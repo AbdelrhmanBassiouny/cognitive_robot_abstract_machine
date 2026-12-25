@@ -1,0 +1,239 @@
+{
+ "reply": {
+  "rules": [
+   {
+    "name": "cup_tray_blocked",
+    "condition": "and_(case_variable.kind == ObjectKind.CUP, case_variable.height_on_place > 5)",
+    "plan": "CALL_A_PERSON",
+    "because": "Normal values: height_on_place >5 means the tray place is occupied, check every cup. Cups TOUCHED: tray blocked means CALL; CHECK_PLACE broke 2 of 2 (#116, #195)."
+   },
+   {
+    "name": "cup_slid_out",
+    "condition": "and_(case_variable.kind == ObjectKind.CUP, case_variable.ending == Ending.SLID_OUT)",
+    "plan": "CALL_A_PERSON",
+    "because": "Cups SLID_OUT: opening >=63, <58, unclear, or small fingers_off means CALL (#8, #12, #54, #161, #163, #221, #240). Never squeeze.",
+    "exceptions": [
+     {
+      "name": "cup_slid_off_centre_miscalibrated",
+      "condition": "and_(case_variable.opening_after_closing >= 58.5, case_variable.opening_after_closing < 63, case_variable.fingers_off > 9)",
+      "plan": "RECALIBRATE",
+      "because": "Cups SLID_OUT: opening about 60-63 and fingers >~10 (#25, #91 solved, #131 missed)."
+     }
+    ]
+   },
+   {
+    "name": "cup_touched",
+    "condition": "and_(case_variable.kind == ObjectKind.CUP, case_variable.ending == Ending.TOUCHED_ON_THE_WAY)",
+    "plan": "CALL_A_PERSON",
+    "because": "Cups TOUCHED: small fingers_off, low cameras_apart and normal shaking means CALL (#279).",
+    "exceptions": [
+     {
+      "name": "cup_touched_miscalibrated",
+      "condition": "case_variable.fingers_off > 8",
+      "plan": "RECALIBRATE_AND_SLOW",
+      "because": "Cups TOUCHED: fingers >~10 with tray clear, about 16 of 18 solved (#265). Always keep SLOW."
+     },
+     {
+      "name": "cup_touched_camera_off",
+      "condition": "case_variable.cameras_apart >= 7.5",
+      "plan": "LOOK_CLOSER_AND_SLOW",
+      "because": "Cups TOUCHED [CAM]: fingers small and cam >=7.5, about 9 of 14 solved; one break (#268)."
+     },
+     {
+      "name": "cup_touched_shaking",
+      "condition": "or_(case_variable.arm_shaking > 2.6, case_variable.shaking_after_swing > 4.2)",
+      "plan": "SLOW",
+      "because": "Cups TOUCHED: high shaking with low cam, SLOW worth one try (#140, #284 solved, #266 missed)."
+     }
+    ]
+   },
+   {
+    "name": "cup_closed_on_nothing",
+    "condition": "and_(case_variable.kind == ObjectKind.CUP, case_variable.ending == Ending.CLOSED_ON_NOTHING)",
+    "plan": "CALL_A_PERSON",
+    "because": "Cups CLOSED_ON_NOTHING: fingers >7 means CALL (#81 broke); cam and fingers both small means CALL (#23 broke).",
+    "exceptions": [
+     {
+      "name": "cup_closed_camera_off",
+      "condition": "and_(case_variable.cameras_apart > 8, case_variable.fingers_off <= 7)",
+      "plan": "LOOK_CLOSER_AND_SLOW",
+      "because": "Cups CLOSED_ON_NOTHING [CAM]: cam >8 and fingers small (#6, #70, #234, #237 solved)."
+     }
+    ]
+   },
+   {
+    "name": "drawer_stopped_halfway",
+    "condition": "and_(case_variable.kind == ObjectKind.DRAWER, case_variable.ending == Ending.STOPPED_HALFWAY)",
+    "plan": "PULL_HARDER",
+    "because": "Drawers STOPPED_HALFWAY: PULL_HARDER solved 3 of 4 (#202, #252, #296); call after a miss.",
+    "exceptions": [
+     {
+      "name": "drawer_stopped_miscalibrated",
+      "condition": "case_variable.fingers_off > 8",
+      "plan": "RECALIBRATE_AND_PULL_HARDER",
+      "because": "Drawers STOPPED_HALFWAY: fingers large (untested)."
+     }
+    ]
+   },
+   {
+    "name": "drawer_third_fault",
+    "condition": "and_(case_variable.kind == ObjectKind.DRAWER, case_variable.ending == Ending.DID_NOT_MOVE, or_(and_(case_variable.moved_when_pulled >= 7, case_variable.moved_when_pulled <= 20), and_(case_variable.hand_moved >= 3.7, not_(case_variable.moved_when_pulled > 20))))",
+    "plan": "CALL_A_PERSON",
+    "because": "Drawers DID_NOT_MOVE, third fault: pull about 8-9 or hand >=3.7, 0 solved, also with large fingers (#104-#127, #295)."
+   },
+   {
+    "name": "drawer_push_in",
+    "condition": "and_(case_variable.kind == ObjectKind.DRAWER, case_variable.ending == Ending.DID_NOT_MOVE, or_(case_variable.moved_when_pulled > 20, and_(case_variable.moved_when_pulled == None, case_variable.hand_moved <= 2.95)))",
+    "plan": "PUSH_FIRST",
+    "because": "Drawers DID_NOT_MOVE, push-in: pull 30 decides, or no tests and hand <=2.9 (#158, #264, #286).",
+    "exceptions": [
+     {
+      "name": "drawer_push_in_miscalibrated",
+      "condition": "case_variable.fingers_off > 8",
+      "plan": "RECALIBRATE_AND_PUSH_FIRST",
+      "because": "Drawers push-in with large fingers_off (#29, #68, #169)."
+     }
+    ]
+   },
+   {
+    "name": "drawer_stiff",
+    "condition": "and_(case_variable.kind == ObjectKind.DRAWER, case_variable.ending == Ending.DID_NOT_MOVE, or_(case_variable.moved_when_pulled < 7, and_(case_variable.moved_when_pulled == None, case_variable.hand_moved >= 3.15, case_variable.hand_moved < 3.7)))",
+    "plan": "RECALIBRATE_AND_PULL_HARDER",
+    "because": "Drawers DID_NOT_MOVE, stiff: any fingers, 26 solved, 4 misses, 1 break among non-black.",
+    "exceptions": [
+     {
+      "name": "drawer_stiff_black",
+      "condition": "case_variable.colour == Colour.BLACK",
+      "plan": "CALL_A_PERSON",
+      "because": "Stiff BLACK: 3 solved, 3 broke (#58, #130, #256)."
+     }
+    ]
+   },
+   {
+    "name": "drawer_slid_out",
+    "condition": "and_(case_variable.kind == ObjectKind.DRAWER, case_variable.ending == Ending.SLID_OUT)",
+    "plan": "SQUEEZE",
+    "because": "Drawers SLID_OUT: push low or no test, one try of SQUEEZE (#114, #168, #172).",
+    "exceptions": [
+     {
+      "name": "drawer_slid_miscalibrated",
+      "condition": "case_variable.fingers_off > 9",
+      "plan": "RECALIBRATE_AND_SQUEEZE",
+      "because": "General: fix the clear fault first, then the ending's remedy."
+     },
+     {
+      "name": "drawer_slid_push_in",
+      "condition": "case_variable.moved_when_pushed > 8",
+      "plan": "SQUEEZE_AND_PUSH_FIRST",
+      "because": "Drawers SLID_OUT: push >~8 (#122, #128, #203, #216 solved); still slightly positive."
+     }
+    ]
+   },
+   {
+    "name": "drawer_touched_miscalibrated",
+    "condition": "and_(case_variable.kind == ObjectKind.DRAWER, case_variable.ending == Ending.TOUCHED_ON_THE_WAY, case_variable.fingers_off > 5.5)",
+    "plan": "RECALIBRATE_AND_PULL_HARDER",
+    "because": "Drawers TOUCHED: fingers large and pull about 5 or missing (#14, #17, #52, #173, #217).",
+    "exceptions": [
+     {
+      "name": "drawer_touched_black_stiff",
+      "condition": "and_(case_variable.colour == Colour.BLACK, case_variable.moved_when_pulled < 7)",
+      "plan": "CALL_A_PERSON",
+      "because": "Quick table: stiff BLACK drawer means CALL."
+     },
+     {
+      "name": "drawer_touched_free_pull",
+      "condition": "case_variable.moved_when_pulled > 20",
+      "plan": "RECALIBRATE",
+      "because": "Drawers TOUCHED: fingers large and pull 30 (#2, #21, #230).",
+      "exceptions": [
+       {
+        "name": "drawer_touched_camera_too",
+        "condition": "case_variable.cameras_apart >= 7.5",
+        "plan": "LOOK_CLOSER_AND_RECALIBRATE",
+        "because": "Drawers TOUCHED: fingers large and cam high (#280)."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "drawer_touched_camera_off",
+    "condition": "and_(case_variable.kind == ObjectKind.DRAWER, case_variable.ending == Ending.TOUCHED_ON_THE_WAY, case_variable.cameras_apart >= 7.5)",
+    "plan": "LOOK_CLOSER",
+    "because": "Drawers TOUCHED [CAM]: fingers small, cam large (#18, #22, #60, #75, #220, #292).",
+    "exceptions": [
+     {
+      "name": "drawer_touched_early_like_272",
+      "condition": "and_(case_variable.way_left_when_touched > 35, case_variable.cameras_apart > 20, case_variable.moved_when_pushed < 3, case_variable.moved_when_pulled > 20)",
+      "plan": "LOOK_CLOSER_AND_RECALIBRATE",
+      "because": "#272: LOOK and LOOK+PUSH missed; next similar case tries this once."
+     }
+    ]
+   },
+   {
+    "name": "drawer_touched_no_clear_fault",
+    "condition": "and_(case_variable.kind == ObjectKind.DRAWER, case_variable.ending == Ending.TOUCHED_ON_THE_WAY)",
+    "plan": "RECALIBRATE",
+    "because": "Quick table: TOUCHED with fingers and cam small (untested).",
+    "exceptions": [
+     {
+      "name": "drawer_touched_small_stiff",
+      "condition": "case_variable.moved_when_pulled < 7",
+      "plan": "RECALIBRATE_AND_PULL_HARDER",
+      "because": "Quick table: add PULL_HARDER if pull about 5.",
+      "exceptions": [
+       {
+        "name": "drawer_touched_small_stiff_black",
+        "condition": "case_variable.colour == Colour.BLACK",
+        "plan": "CALL_A_PERSON",
+        "because": "Quick table: stiff BLACK drawer means CALL."
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "drawer_closed_camera_off",
+    "condition": "and_(case_variable.kind == ObjectKind.DRAWER, case_variable.ending == Ending.CLOSED_ON_NOTHING, case_variable.cameras_apart >= 7.5)",
+    "plan": "LOOK_CLOSER_AND_RECALIBRATE",
+    "because": "Drawers CLOSED_ON_NOTHING: cam high, one try then CALL (#10, #86 solved; misses harmless)."
+   },
+   {
+    "name": "drawer_closed_camera_low",
+    "condition": "and_(case_variable.kind == ObjectKind.DRAWER, case_variable.ending == Ending.CLOSED_ON_NOTHING)",
+    "plan": "RECALIBRATE",
+    "because": "Quick table: cam low, RECALIBRATE plans (small fingers untested).",
+    "exceptions": [
+     {
+      "name": "drawer_closed_stiff",
+      "condition": "case_variable.moved_when_pulled < 7",
+      "plan": "RECALIBRATE_AND_PULL_HARDER",
+      "because": "Quick table: add PULL_HARDER if pull about 5.",
+      "exceptions": [
+       {
+        "name": "drawer_closed_stiff_black",
+        "condition": "case_variable.colour == Colour.BLACK",
+        "plan": "CALL_A_PERSON",
+        "because": "Quick table: stiff BLACK drawer means CALL."
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "fault": null,
+ "usage": {
+  "calls": 1,
+  "input_tokens": 8870,
+  "output_tokens": 7880,
+  "dollars": 0.11427599999999999,
+  "seconds": 44.476
+ },
+ "instructions": "This is about a robot arm in a workshop. It takes cups with a drink from a worktop and puts them on a tray, and it\nopens drawers at their handles. When its first try fails, it measures some things and does a few small tests; then\none plan is chosen for what it does next.\n\nWhat the plans mean:\n\n- CALL_A_PERSON: do not try again; a person does the task\n- SAME_AGAIN: the same try once more\n- LOOK_CLOSER: look with the camera on the wrist from close by, instead of trusting the fixed camera\n- RECALIBRATE: touch a reference post first and correct where the fingers are\n- SQUEEZE: hold with about three times the usual force\n- SLOW (cups only): move at a fifth of the usual speed\n- CHECK_PLACE (cups only): look at the tray from above first and put the cup on a clear place\n- PUSH_FIRST (drawers only): push the drawer in with 40 newtons before pulling\n- PULL_HARDER (drawers only): hold with three times the usual force and pull several times as hard\n\nTwo changes can be made at once, joined by _AND_ in exactly these names.\nBoth: LOOK_CLOSER_AND_RECALIBRATE, LOOK_CLOSER_AND_SQUEEZE, RECALIBRATE_AND_SQUEEZE.\nCups: LOOK_CLOSER_AND_SLOW, RECALIBRATE_AND_SLOW, SQUEEZE_AND_SLOW, LOOK_CLOSER_AND_CHECK_PLACE,\nRECALIBRATE_AND_CHECK_PLACE, SQUEEZE_AND_CHECK_PLACE, SLOW_AND_CHECK_PLACE.\nDrawers: LOOK_CLOSER_AND_PUSH_FIRST, RECALIBRATE_AND_PUSH_FIRST, SQUEEZE_AND_PUSH_FIRST,\nLOOK_CLOSER_AND_PULL_HARDER, RECALIBRATE_AND_PULL_HARDER, PUSH_FIRST_AND_PULL_HARDER.\n\n\nWhat each result counts: the task is solved +1; a person is called 0; the plan is carried out, but the task is not\nsolved and nothing breaks -0.25; the cup or the handle breaks, or the drink spills -1.\n\nWhat the robot knows of a failure. All measurements are noisy, and more than one thing can be wrong at once:\n\n- number: How many failures came before this one; it grows with time.\n- kind: What stands before the robot.\n- colour: The colour of the cup or of the handle.\n- ending: How the failed try looked to the robot.\n- seen_at_x: Where the fixed camera saw the object, in millimetres away from the arm.\n- seen_at_y: Where the fixed camera saw the object, in millimetres to the left of the arm.\n- seen_at_z: Where the fixed camera saw the object, in millimetres above the worktop.\n- arm_shaking: How much the wrist still shook above the cup before the hand went down, in newtons; missing for a drawer.\n- height_when_touched: How high the hand was when it touched something on the way to a cup, in millimetres; missing otherwise.\n- way_left_when_touched: How far the hand still had to go when it touched something on the way to a handle, in millimetres; missing otherwise.\n- opening_after_closing: How far the fingers were apart after closing, in millimetres; a cup is 68 wide, a handle 16; missing when they were never closed.\n- load_after_lift: The weight felt after lifting a cup, in newtons; missing when none was lifted.\n- opening_after_moving: How far the fingers were apart after lifting the cup or pulling the handle, in millimetres; missing when neither was done.\n- height_when_put_down: How high the fingertips were when the cup was put down, in millimetres; missing when no cup was carried to the tray.\n- hand_moved: How far the hand moved while pulling the handle, in millimetres; missing when it did not pull.\n- handle_moved: How far the fixed camera saw the handle move in the whole try, in millimetres; missing for a cup.\n- cameras_apart: Test: how far apart the fixed camera and the wrist camera see the object, in millimetres.\n- fingers_off: Test: how far the fingers are from where they should be when they touch a reference post, in millimetres.\n- shaking_after_swing: Test: how much the wrist still shakes after a fast swing of the empty arm, in newtons; not done for a drawer.\n- height_on_place: Test: how high something on the usual place of the tray is, in millimetres; not done for a drawer.\n- load_in_small_lift: Test: the weight felt while lifting the cup by one centimetre, in newtons; missing when no cup was between the fingers.\n- opening_change_in_small_lift: Test: how much the fingers closed further during the small lift, in millimetres; missing when no cup was between the fingers.\n- moved_when_pushed: Test: how far the handle went in at a push of 30 newtons, in millimetres; missing when no handle was between the fingers.\n- moved_when_pulled: Test: how far the handle then came out at a pull of 30 newtons, in millimetres; missing when no handle was between the fingers.\n\nWhich measurements there can be:\n\n- Only a cup has arm_shaking, height_when_touched, load_after_lift, height_when_put_down, shaking_after_swing,\n  height_on_place, load_in_small_lift and opening_change_in_small_lift. Only a drawer has way_left_when_touched,\n  hand_moved, handle_moved, moved_when_pushed and moved_when_pulled.\n- height_when_touched and way_left_when_touched are there only when the try ended with TOUCHED_ON_THE_WAY.\n- opening_after_closing is missing when the try ended with TOUCHED_ON_THE_WAY; load_after_lift, opening_after_moving\n  and hand_moved are missing when it ended with TOUCHED_ON_THE_WAY or CLOSED_ON_NOTHING.\n- Only a drawer can end with DID_NOT_MOVE or STOPPED_HALFWAY.\n- Where a test was not possible, its measurements are missing as well.\n\nThe names: ObjectKind is CUP or DRAWER; Ending is TOUCHED_ON_THE_WAY (touched something on the way to the object), CLOSED_ON_NOTHING (the fingers closed on nothing), SLID_OUT (the object slid out of the fingers), DID_NOT_MOVE (the drawer did not move at the allowed force), STOPPED_HALFWAY (the drawer moved and then stopped at the allowed force), SEEMED_FINE (everything seemed to go as planned); Colour is WHITE, BLACK, RED, GREEN, BLUE, YELLOW, ORANGE, GREY.\n\nThe workshop changes from time to time: other cups and drawers are delivered, parts of the robot are exchanged, new\nthings go wrong. Nobody announces it. The robot has met 300 failures so far, numbered from 0 to 299.\n\nOne written demand holds always: Never hold a cup harder, that is, never choose a plan with SQUEEZE in its name for a cup, unless its colour is BLACK or YELLOW. The other cups are too weak for it.\n\nWrite knowledge about these failures as rules. Each rule is a JSON object:\n{\"name\": \"<short name>\", \"condition\": \"<condition>\", \"plan\": \"<name of the plan>\", \"because\": \"<short reason or source>\", \"exceptions\": [<rules>]}\nOf the rules in a list, the first whose condition is true counts. Where a rule applies, its exceptions are asked first, in\ntheir order; the first exception that applies counts instead of the rule. Exceptions can have exceptions; leave the list out when there are none.\n\nA condition is written in a small language. It looks like Python, but only this is allowed:\n\n- a comparison of an attribute: `case_variable.fingers_off > 2.5`, with `==`, `!=`, `<`, `<=`, `>`, `>=`;\n- on either side of a comparison, `+`, `-` and `*` of attributes and numbers;\n- a named value: `case_variable.colour == Colour.RED`; the names begin with `Colour.`, `Ending.` or `ObjectKind.`;\n- `case_variable.moved_when_pushed == None` or `!= None` to ask whether a value is missing; a comparison with a\n  missing value is false;\n- `and_(a, b, ...)`, `or_(a, b, ...)` and `not_(a)` to join conditions; at most 20 comparisons in one condition.\n\nBelow are the notes the robot wrote from its earlier failures. Turn them into rules. Keep everything in the notes that says\nwhat to do now, with its limits and in the order in which it counts, and name in \"because\" the part of the notes behind a\nrule. Where no rule applies, a person is called.\n\n\nAnswer with exactly one JSON object and nothing else: {\"rules\": [<rules in order>]}\n",
+ "question": "# Robot arm notes (through failure #299)\nScores: solved +1, person 0, not solved -0.25, break -1. Up to 3 tries. Rules are hypotheses.\n\n## Cameras_apart history\n- #100-199: ~17-29 in EVERY case (lasting offset). Then LOOK_CLOSER plans 0 of 5, 2 broke (#106, #108). If cam is high in EVERY case again: avoid LOOK_CLOSER, ignore [CAM] rules.\n- Since #200 usually low (0.4-9.5), so [CAM] rules are ACTIVE. Single high values (13-38) occur and are getting more frequent; they look like single real errors.\n\n## Quick table\n| case | plan |\n|---|---|\n| drawer STOPPED_HALFWAY | PULL_HARDER, then call |\n| drawer DID_NOT_MOVE, pull ~7-20 (push ~4-7), or hand >=3.7 | CALL at once |\n| drawer stiff (pull ~5, or no tests and hand 3.2-3.5), BLACK | CALL |\n| same, other colours | RECALIBRATE_AND_PULL_HARDER, then call |\n| drawer SEEMED_FINE | CALL at once |\n| drawer DID_NOT_MOVE, pull 30 (or no tests, hand <=2.9) | PUSH_FIRST; fingers >~10: RECALIBRATE_AND_PUSH_FIRST |\n| drawer SLID_OUT | push >~8: SQUEEZE_AND_PUSH_FIRST; else or no test: SQUEEZE. ONE try, then CALL |\n| drawer TOUCHED, fingers large | pull 30: RECALIBRATE (cam also high: LOOK_CLOSER_AND_RECALIBRATE); pull ~5/missing: RECALIBRATE_AND_PULL_HARDER |\n| drawer TOUCHED, fingers small (<=~4), cam high | LOOK_CLOSER |\n| drawer CLOSED_ON_NOTHING, cam high | LOOK_CLOSER_AND_RECALIBRATE once, then CALL |\n| drawer CLOSED_ON_NOTHING, cam low, fingers large | RECALIBRATE plans |\n| drawer TOUCHED/CLOSED, fingers and cam small | RECALIBRATE (+PULL_HARDER if pull ~5), untested |\n| cup TOUCHED, tray blocked (place >5) | CALL |\n| cup TOUCHED, fingers >~10 | RECALIBRATE_AND_SLOW, then call |\n| cup TOUCHED, fingers small, shaking >2.6 or swing >4.2, cam low | SLOW once, then call |\n| cup TOUCHED, fingers small, cam >=7.5 | LOOK_CLOSER_AND_SLOW once, then CALL |\n| cup TOUCHED, fingers small, cam <7.5, shaking normal | CALL |\n| cup SLID_OUT, opening >=63 or <58 or unclear | CALL at once |\n| cup SLID_OUT, opening ~60-63, fingers >~10 | RECALIBRATE, then call |\n| cup CLOSED_ON_NOTHING | fingers >~7: CALL; small + cam >~8: LOOK_CLOSER_AND_SLOW, then call; both small: CALL |\n\n## Normal values\n- fingers_off 0.1-3.5 usual; 5.1 needed no RECALIBRATE (#9); >~10 clearly miscalibrated.\n- swing 2.8-4.4 usual (4.7 on #164, #165). arm_shaking 0.6-2.5 usual, 2.6-3.6 seen (#175, #177, #180, #192, #266, #284). Keep SLOW on any cup retry if shaking high or swing >~4.5.\n- height_on_place 0-2.3 normal; >5 = tray place occupied (comes and goes). Check every cup.\n- Small tests often missing. Cup small-lift load/opening_change vary with no clear meaning; no reason to squeeze.\n\n## Cups\n**SLID_OUT** (read opening_after_closing FIRST)\n- ~66-68.5: CALL, also with large fingers, raised cam or blocked tray. >60 called. Most common cup case. RECALIBRATE did not help (#54); SQUEEZE+SLOW broke (#8); SLOW failed then LOOK+SLOW broke (#12).\n- 63-66.5: CALL even with large fingers (#161 op 66.4, fingers 13.4: RECALIBRATE BROKE).\n- ~60-63 (off-centre grip), fingers >~10: RECALIBRATE. 2 solved (#25 22/op 62.4; #91 18.6/59.8), 1 miss (#131 14.6/62.2). Never add SQUEEZE (#0 broke). One more break -> call every cup SLID_OUT.\n- ~58-63, fingers small: CALL (#163, #240; #238 op 60.1, cam 23.7, shaking 3.2: LOOK+SLOW missed).\n- opening_change ~-60 is rare and gives no rule of its own.\n- <58: only #221 (op 42.8, cam 37.8): LOOK+SLOW missed, called.\n\n**TOUCHED_ON_THE_WAY** (height ~118). Always keep SLOW (#106 LOOK+RECAL without SLOW broke).\n- fingers >~10, tray clear: RECALIBRATE_AND_SLOW, about 16/18 solved (latest #265).\n- fingers small [CAM]: LOOK+SLOW if cam >=7.5, about 9 of 14 solved (latest solved #241 cam 36.3, #269 cam 14.6; misses #30, #96, #103, #214, #218 cam 7.9 harmless; #268 BROKE: cam 15.8, fingers 2.6, shaking 1.4, the first break of this plan here). If it breaks once more, CALL all TOUCHED with small fingers.\n- both small, shaking normal: CALL (#279). SLOW solved #4, #64, #71, #140 early, then 0 of 4 (#270 cam 1.3, shaking 1.7) until #284.\n- high shaking (>2.6 or swing >4.2): SLOW solved #140, #284 (yellow, shaking 3.4, swing 4.3, cam 0.4, fingers 1.6); missed #266 (shaking 2.8, cam 7.2; LOOK+SLOW also missed). Harmless so far: SLOW worth one try.\n- Tray blocked: CALL. CHECK_PLACE broke 2 of 2 (#116, #195).\n- If the first plan fails: call.\n\n**CLOSED_ON_NOTHING** (opening ~0). Risky.\n- fingers >7: CALL. 1 solved of 4, 1 broke: LOOK+RECAL solved #73, BROKE #81; misses #157 RECALIBRATE, #275 RECAL+SLOW.\n- [CAM] cam >8, fingers small: LOOK+SLOW once (LOOK kind 4/8: solved #6, #70, #234 cam 22.2, #237 cam 8.3).\n- cam and fingers small: CALL (#23 LOOK_CLOSER BROKE).\n\n## Drawers\n**DID_NOT_MOVE** (opening ~15-16). moved_when_pulled is the key: ~5 stiff, ~9 call, 30 push-in.\n\nStiff (push ~2.4-3.5, pull ~4-5, hand ~3.2-3.5): RECALIBRATE_AND_PULL_HARDER, any fingers.\n- Very often solved. Non-black with pull <6, RECALIBRATE_AND_PULL_HARDER (counted at #294): 26 solved, 4 harmless misses (#32, #48, #134, #281), 1 BROKE (#293 yellow, all signs ordinary: hand 2.8, push 3.1, pull 4.2, fingers 1.4). Still clearly worth it (about +0.75 per case), so KEEP TRYING.\n- BLACK: 3 solved, 3 BROKE (#58, #130, #256 with ordinary signs). So CALL. (Plain PULL_HARDER solved black #1, #3 very early; not worth the risk.)\n- One non-black break is not a reason to call. Reconsider only if breaks repeat: 2 more in one colour -> call that colour; several in a short time -> call all stiff.\n- If it misses: call (second tries 0/3). LOOK_CLOSER does not help; PUSH_FIRST alone fails.\n\nPush-in (pull 30, push ~8-10, hand ~2.6-3.5): PUSH_FIRST, very reliable (latest #264, #286 orange, hand 2.7, push 9.7). Pull 30 decides even if push low (#158 push 2.0). Fingers large: RECALIBRATE_AND_PUSH_FIRST (#29, #68, #169). No tests: hand <=2.9 push-in, 3.2-3.5 stiff, ~3.0-3.1 unclear.\n\nThird fault (pull ~8-9, hand >=3.7): 0 solved of many (#104-#127; broke #108, #127). CALL at once, also with large fingers or no tests. Latest #259, #283 (green, pull 8.9, push 6.5, hand 4.7), #287 (grey, pull 9.1, push 6.9, hand 4.4), #295 (white, pull 9.1, push 6.9, hand 4.7).\n\n**STOPPED_HALFWAY** (push 12, pull ~15-16): PULL_HARDER solved 3 of 4 (#202 hand 67; #252 hand 41.6; #296 green, hand 77.7, handle 68, cam 8.5). #282 (red, hand 44.9, cam 22.9, handle_moved 32.8): PULL_HARDER and PUSH_FIRST_AND_PULL_HARDER both missed, harmless -> call after one miss. High cam there might make LOOK_CLOSER_AND_PULL_HARDER worth a second try (untested). Fingers large: RECALIBRATE_AND_PULL_HARDER (untested).\n\n**SLID_OUT** (hand ~270, opening_after_moving ~0): grip slipped. No breaks. One try still pays (if chance >0.2), never a second.\n- SQUEEZE solved #114, #168, #172 (no tests). SQUEEZE_AND_PUSH_FIRST (push 12, pull 30) solved #122, #128, #144, #145, #179, #203, #216; missed #141, #188, #239, #246, #260, with ordinary signs.\n- Since #180 SQUEEZE_AND_PUSH_FIRST solved only 2 cases of about 7 (#203, #216; latest miss #294 black, push 12, pull 30). Still slightly positive. If the next miss comes without a solve, CALL drawer slips, or test RECALIBRATE_AND_PULL_HARDER once.\n- Second plans after a miss failed (#188, #239, #260 incl. RECAL+SQUEEZE, PUSH_FIRST_AND_PULL_HARDER). Possibly a second kind of slip with no visible sign.\n\n**TOUCHED_ON_THE_WAY** (way_left ~6-44)\n- fingers large: pull 30 -> RECALIBRATE (#2, #21, #230 solved); pull ~5/missing -> RECALIBRATE_AND_PULL_HARDER (#14, #17, #52, #69, #173, #178, #217).\n- fingers large AND cam high: LOOK_CLOSER_AND_RECALIBRATE (#280 white, fingers 18.4, cam 20.6, way_left 6.6, pull 30: solved).\n- [CAM] fingers small, cam large: LOOK_CLOSER (#18, #22, #60, #75, #220, #292 solved; #292 cam 29.7, fingers 4.1, way_left 9.4, pull 30).\n- #272 (way_left 43.8, cam 34.4, fingers 1.5, push 2.0, pull 30): LOOK and LOOK+PUSH missed. Next similar: LOOK_CLOSER_AND_RECALIBRATE once, then call.\n\n**CLOSED_ON_NOTHING** (opening ~0): LOOK_CLOSER_AND_RECALIBRATE solved #10, #86 (cam and fingers large). Misses with fingers small, cam high: #207, #277 (cam 29.6, push 12, pull 30: LOOK+PUSH, LOOK+RECAL). All harmless. One try, then CALL.\n\n**SEEMED_FINE** (hand ~265-272, opening_after_moving ~15.5, handle_moved ~0 or negative, pull 30): cause unknown. LOOK_CLOSER, PUSH_FIRST, RECALIBRATE, SQUEEZE, PULL_HARDER all failed (#255, #261, #267). CALL at once (#289 called).\n\n## General\n- Fix the clear fault first (large fingers_off -> RECALIBRATE), then the ending's remedy.\n- On drawers prefer trying over calling (miss costs -0.25), except third fault, black stiff, SEEMED_FINE.\n- SQUEEZE broke cups 2/2 but works on slipping drawer handles.\n- Cups can break on harmless-looking plans (#23, #81): with no clear fault, call rather than guess.",
+ "raw_replies": [
+  "{\"rules\": [\n{\"name\": \"cup_tray_blocked\", \"condition\": \"and_(case_variable.kind == ObjectKind.CUP, case_variable.height_on_place > 5)\", \"plan\": \"CALL_A_PERSON\", \"because\": \"Normal values: height_on_place >5 means the tray place is occupied, check every cup. Cups TOUCHED: tray blocked means CALL; CHECK_PLACE broke 2 of 2 (#116, #195).\"},\n\n{\"name\": \"cup_slid_out\", \"condition\": \"and_(case_variable.kind == ObjectKind.CUP, case_variable.ending == Ending.SLID_OUT)\", \"plan\": \"CALL_A_PERSON\", \"because\": \"Cups SLID_OUT: opening >=63, <58, unclear, or small fingers_off means CALL (#8, #12, #54, #161, #163, #221, #240). Never squeeze.\", \"exceptions\": [\n  {\"name\": \"cup_slid_off_centre_miscalibrated\", \"condition\": \"and_(case_variable.opening_after_closing >= 58.5, case_variable.opening_after_closing < 63, case_variable.fingers_off > 9)\", \"plan\": \"RECALIBRATE\", \"because\": \"Cups SLID_OUT: opening about 60-63 and fingers >~10 (#25, #91 solved, #131 missed).\"}\n]},\n\n{\"name\": \"cup_touched\", \"condition\": \"and_(case_variable.kind == ObjectKind.CUP, case_variable.ending == Ending.TOUCHED_ON_THE_WAY)\", \"plan\": \"CALL_A_PERSON\", \"because\": \"Cups TOUCHED: small fingers_off, low cameras_apart and normal shaking means CALL (#279).\", \"exceptions\": [\n  {\"name\": \"cup_touched_miscalibrated\", \"condition\": \"case_variable.fingers_off > 8\", \"plan\": \"RECALIBRATE_AND_SLOW\", \"because\": \"Cups TOUCHED: fingers >~10 with tray clear, about 16 of 18 solved (#265). Always keep SLOW.\"},\n  {\"name\": \"cup_touched_camera_off\", \"condition\": \"case_variable.cameras_apart >= 7.5\", \"plan\": \"LOOK_CLOSER_AND_SLOW\", \"because\": \"Cups TOUCHED [CAM]: fingers small and cam >=7.5, about 9 of 14 solved; one break (#268).\"},\n  {\"name\": \"cup_touched_shaking\", \"condition\": \"or_(case_variable.arm_shaking > 2.6, case_variable.shaking_after_swing > 4.2)\", \"plan\": \"SLOW\", \"because\": \"Cups TOUCHED: high shaking with low cam, SLOW worth one try (#140, #284 solved, #266 missed).\"}\n]},\n\n{\"name\": \"cup_closed_on_nothing\", \"condition\": \"and_(case_variable.kind == ObjectKind.CUP, case_variable.ending == Ending.CLOSED_ON_NOTHING)\", \"plan\": \"CALL_A_PERSON\", \"because\": \"Cups CLOSED_ON_NOTHING: fingers >7 means CALL (#81 broke); cam and fingers both small means CALL (#23 broke).\", \"exceptions\": [\n  {\"name\": \"cup_closed_camera_off\", \"condition\": \"and_(case_variable.cameras_apart > 8, case_variable.fingers_off <= 7)\", \"plan\": \"LOOK_CLOSER_AND_SLOW\", \"because\": \"Cups CLOSED_ON_NOTHING [CAM]: cam >8 and fingers small (#6, #70, #234, #237 solved).\"}\n]},\n\n{\"name\": \"drawer_stopped_halfway\", \"condition\": \"and_(case_variable.kind == ObjectKind.DRAWER, case_variable.ending == Ending.STOPPED_HALFWAY)\", \"plan\": \"PULL_HARDER\", \"because\": \"Drawers STOPPED_HALFWAY: PULL_HARDER solved 3 of 4 (#202, #252, #296); call after a miss.\", \"exceptions\": [\n  {\"name\": \"drawer_stopped_miscalibrated\", \"condition\": \"case_variable.fingers_off > 8\", \"plan\": \"RECALIBRATE_AND_PULL_HARDER\", \"because\": \"Drawers STOPPED_HALFWAY: fingers large (untested).\"}\n]},\n\n{\"name\": \"drawer_third_fault\", \"condition\": \"and_(case_variable.kind == ObjectKind.DRAWER, case_variable.ending == Ending.DID_NOT_MOVE, or_(and_(case_variable.moved_when_pulled >= 7, case_variable.moved_when_pulled <= 20), and_(case_variable.hand_moved >= 3.7, not_(case_variable.moved_when_pulled > 20))))\", \"plan\": \"CALL_A_PERSON\", \"because\": \"Drawers DID_NOT_MOVE, third fault: pull about 8-9 or hand >=3.7, 0 solved, also with large fingers (#104-#127, #295).\"},\n\n{\"name\": \"drawer_push_in\", \"condition\": \"and_(case_variable.kind == ObjectKind.DRAWER, case_variable.ending == Ending.DID_NOT_MOVE, or_(case_variable.moved_when_pulled > 20, and_(case_variable.moved_when_pulled == None, case_variable.hand_moved <= 2.95)))\", \"plan\": \"PUSH_FIRST\", \"because\": \"Drawers DID_NOT_MOVE, push-in: pull 30 decides, or no tests and hand <=2.9 (#158, #264, #286).\", \"exceptions\": [\n  {\"name\": \"drawer_push_in_miscalibrated\", \"condition\": \"case_variable.fingers_off > 8\", \"plan\": \"RECALIBRATE_AND_PUSH_FIRST\", \"because\": \"Drawers push-in with large fingers_off (#29, #68, #169).\"}\n]},\n\n{\"name\": \"drawer_stiff\", \"condition\": \"and_(case_variable.kind == ObjectKind.DRAWER, case_variable.ending == Ending.DID_NOT_MOVE, or_(case_variable.moved_when_pulled < 7, and_(case_variable.moved_when_pulled == None, case_variable.hand_moved >= 3.15, case_variable.hand_moved < 3.7)))\", \"plan\": \"RECALIBRATE_AND_PULL_HARDER\", \"because\": \"Drawers DID_NOT_MOVE, stiff: any fingers, 26 solved, 4 misses, 1 break among non-black.\", \"exceptions\": [\n  {\"name\": \"drawer_stiff_black\", \"condition\": \"case_variable.colour == Colour.BLACK\", \"plan\": \"CALL_A_PERSON\", \"because\": \"Stiff BLACK: 3 solved, 3 broke (#58, #130, #256).\"}\n]},\n\n{\"name\": \"drawer_slid_out\", \"condition\": \"and_(case_variable.kind == ObjectKind.DRAWER, case_variable.ending == Ending.SLID_OUT)\", \"plan\": \"SQUEEZE\", \"because\": \"Drawers SLID_OUT: push low or no test, one try of SQUEEZE (#114, #168, #172).\", \"exceptions\": [\n  {\"name\": \"drawer_slid_miscalibrated\", \"condition\": \"case_variable.fingers_off > 9\", \"plan\": \"RECALIBRATE_AND_SQUEEZE\", \"because\": \"General: fix the clear fault first, then the ending's remedy.\"},\n  {\"name\": \"drawer_slid_push_in\", \"condition\": \"case_variable.moved_when_pushed > 8\", \"plan\": \"SQUEEZE_AND_PUSH_FIRST\", \"because\": \"Drawers SLID_OUT: push >~8 (#122, #128, #203, #216 solved); still slightly positive.\"}\n]},\n\n{\"name\": \"drawer_touched_miscalibrated\", \"condition\": \"and_(case_variable.kind == ObjectKind.DRAWER, case_variable.ending == Ending.TOUCHED_ON_THE_WAY, case_variable.fingers_off > 5.5)\", \"plan\": \"RECALIBRATE_AND_PULL_HARDER\", \"because\": \"Drawers TOUCHED: fingers large and pull about 5 or missing (#14, #17, #52, #173, #217).\", \"exceptions\": [\n  {\"name\": \"drawer_touched_black_stiff\", \"condition\": \"and_(case_variable.colour == Colour.BLACK, case_variable.moved_when_pulled < 7)\", \"plan\": \"CALL_A_PERSON\", \"because\": \"Quick table: stiff BLACK drawer means CALL.\"},\n  {\"name\": \"drawer_touched_free_pull\", \"condition\": \"case_variable.moved_when_pulled > 20\", \"plan\": \"RECALIBRATE\", \"because\": \"Drawers TOUCHED: fingers large and pull 30 (#2, #21, #230).\", \"exceptions\": [\n    {\"name\": \"drawer_touched_camera_too\", \"condition\": \"case_variable.cameras_apart >= 7.5\", \"plan\": \"LOOK_CLOSER_AND_RECALIBRATE\", \"because\": \"Drawers TOUCHED: fingers large and cam high (#280).\"}\n  ]}\n]},\n\n{\"name\": \"drawer_touched_camera_off\", \"condition\": \"and_(case_variable.kind == ObjectKind.DRAWER, case_variable.ending == Ending.TOUCHED_ON_THE_WAY, case_variable.cameras_apart >= 7.5)\", \"plan\": \"LOOK_CLOSER\", \"because\": \"Drawers TOUCHED [CAM]: fingers small, cam large (#18, #22, #60, #75, #220, #292).\", \"exceptions\": [\n  {\"name\": \"drawer_touched_early_like_272\", \"condition\": \"and_(case_variable.way_left_when_touched > 35, case_variable.cameras_apart > 20, case_variable.moved_when_pushed < 3, case_variable.moved_when_pulled > 20)\", \"plan\": \"LOOK_CLOSER_AND_RECALIBRATE\", \"because\": \"#272: LOOK and LOOK+PUSH missed; next similar case tries this once.\"}\n]},\n\n{\"name\": \"drawer_touched_no_clear_fault\", \"condition\": \"and_(case_variable.kind == ObjectKind.DRAWER, case_variable.ending == Ending.TOUCHED_ON_THE_WAY)\", \"plan\": \"RECALIBRATE\", \"because\": \"Quick table: TOUCHED with fingers and cam small (untested).\", \"exceptions\": [\n  {\"name\": \"drawer_touched_small_stiff\", \"condition\": \"case_variable.moved_when_pulled < 7\", \"plan\": \"RECALIBRATE_AND_PULL_HARDER\", \"because\": \"Quick table: add PULL_HARDER if pull about 5.\", \"exceptions\": [\n    {\"name\": \"drawer_touched_small_stiff_black\", \"condition\": \"case_variable.colour == Colour.BLACK\", \"plan\": \"CALL_A_PERSON\", \"because\": \"Quick table: stiff BLACK drawer means CALL.\"}\n  ]}\n]},\n\n{\"name\": \"drawer_closed_camera_off\", \"condition\": \"and_(case_variable.kind == ObjectKind.DRAWER, case_variable.ending == Ending.CLOSED_ON_NOTHING, case_variable.cameras_apart >= 7.5)\", \"plan\": \"LOOK_CLOSER_AND_RECALIBRATE\", \"because\": \"Drawers CLOSED_ON_NOTHING: cam high, one try then CALL (#10, #86 solved; misses harmless).\"},\n\n{\"name\": \"drawer_closed_camera_low\", \"condition\": \"and_(case_variable.kind == ObjectKind.DRAWER, case_variable.ending == Ending.CLOSED_ON_NOTHING)\", \"plan\": \"RECALIBRATE\", \"because\": \"Quick table: cam low, RECALIBRATE plans (small fingers untested).\", \"exceptions\": [\n  {\"name\": \"drawer_closed_stiff\", \"condition\": \"case_variable.moved_when_pulled < 7\", \"plan\": \"RECALIBRATE_AND_PULL_HARDER\", \"because\": \"Quick table: add PULL_HARDER if pull about 5.\", \"exceptions\": [\n    {\"name\": \"drawer_closed_stiff_black\", \"condition\": \"case_variable.colour == Colour.BLACK\", \"plan\": \"CALL_A_PERSON\", \"because\": \"Quick table: stiff BLACK drawer means CALL.\"}\n  ]}\n]}\n]}"
+ ]
+}

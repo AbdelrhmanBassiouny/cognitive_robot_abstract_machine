@@ -1,0 +1,287 @@
+{
+ "reply": {
+  "rules": [
+   {
+    "name": "drawer-locked",
+    "condition": "and_(case_variable.kind == ObjectKind.DRAWER, case_variable.moved_when_pulled >= 3.5, case_variable.moved_when_pulled <= 5.5)",
+    "plan": "CALL_A_PERSON",
+    "because": "Current and older drawers: pulled ~4-5 means locked, call whatever the ending (#291)"
+   },
+   {
+    "name": "cup-slid-old-sensor-state",
+    "condition": "and_(case_variable.kind == ObjectKind.CUP, case_variable.ending == Ending.SLID_OUT, case_variable.load_in_small_lift == None, case_variable.cameras_apart >= 13, case_variable.cameras_apart <= 29)",
+    "plan": "CALL_A_PERSON",
+    "because": "SINCE #100 (only if small-lift is missing again with cameras 13-29): SLID_OUT, load ~0, call; no LOOK_CLOSER then",
+    "exceptions": [
+     {
+      "name": "old-fingers-or-swing",
+      "condition": "or_(case_variable.fingers_off >= 3.5, case_variable.shaking_after_swing > 4.2)",
+      "plan": "RECALIBRATE_AND_SLOW",
+      "because": "SINCE #100 cups: fingers 7+, or SLID_OUT with fingers 3.5+ or high after_swing (#153)"
+     },
+     {
+      "name": "old-shaking-arm",
+      "condition": "case_variable.arm_shaking >= 3.2",
+      "plan": "RECALIBRATE_AND_SLOW",
+      "because": "SINCE #100: shaking arm (#108)"
+     }
+    ]
+   },
+   {
+    "name": "cup-slid-very-heavy",
+    "condition": "and_(case_variable.kind == ObjectKind.CUP, case_variable.ending == Ending.SLID_OUT, case_variable.load_in_small_lift >= 8)",
+    "plan": "CALL_A_PERSON",
+    "because": "HEAVY: load 8+ SLID_OUT, call at once, overrides camera and finger rules (#246, #283 broke)"
+   },
+   {
+    "name": "cup-slid-fingers-off",
+    "condition": "and_(case_variable.kind == ObjectKind.CUP, case_variable.ending == Ending.SLID_OUT, case_variable.fingers_off >= 7)",
+    "plan": "RECALIBRATE_AND_SLOW",
+    "because": "Current SLID_OUT: fingers 7+, firm or missing small-lift (#221, #231, #280)",
+    "exceptions": [
+     {
+      "name": "slid-fingers-and-camera",
+      "condition": "and_(case_variable.fingers_off >= 9, case_variable.cameras_apart >= 14)",
+      "plan": "LOOK_CLOSER_AND_RECALIBRATE",
+      "because": "Older SLID_OUT: fingers 9+, cameras 14+ (#73, #77)"
+     }
+    ]
+   },
+   {
+    "name": "cup-slid-fingers-mid-low-load",
+    "condition": "and_(case_variable.kind == ObjectKind.CUP, case_variable.ending == Ending.SLID_OUT, case_variable.fingers_off >= 6, case_variable.load_in_small_lift < 1.3)",
+    "plan": "CALL_A_PERSON",
+    "because": "Older: fingers ~6-8 with load below 1.3 (#63)"
+   },
+   {
+    "name": "cup-slid-heavy-squeeze",
+    "condition": "and_(case_variable.kind == ObjectKind.CUP, case_variable.ending == Ending.SLID_OUT, case_variable.load_in_small_lift >= 5, case_variable.load_in_small_lift < 8, or_(case_variable.colour == Colour.WHITE, case_variable.colour == Colour.GREY))",
+    "plan": "SQUEEZE_AND_SLOW",
+    "because": "HEAVY: load 5-7 SLID_OUT (#232); written demand on colour"
+   },
+   {
+    "name": "cup-slid-firm-camera-far",
+    "condition": "and_(case_variable.kind == ObjectKind.CUP, case_variable.ending == Ending.SLID_OUT, case_variable.load_in_small_lift >= 1.5, case_variable.cameras_apart >= 14, case_variable.fingers_off < 3.5)",
+    "plan": "LOOK_CLOSER_AND_SLOW",
+    "because": "Current SLID_OUT: firm load, cameras 14+, fingers normal (#253, #83)"
+   },
+   {
+    "name": "cup-slid-firm-camera-near",
+    "condition": "and_(case_variable.kind == ObjectKind.CUP, case_variable.ending == Ending.SLID_OUT, case_variable.load_in_small_lift >= 1.5, case_variable.cameras_apart < 14, case_variable.fingers_off < 3.5)",
+    "plan": "CALL_A_PERSON",
+    "because": "Current SLID_OUT: load 1.5-5, cameras under 14, place normal, call at once (#285 broke)",
+    "exceptions": [
+     {
+      "name": "firm-place-occupied",
+      "condition": "case_variable.height_on_place >= 5",
+      "plan": "SLOW_AND_CHECK_PLACE",
+      "because": "Same but place 5+ (#206, #274)"
+     }
+    ]
+   },
+   {
+    "name": "cup-slid-squeeze-signature",
+    "condition": "and_(case_variable.kind == ObjectKind.CUP, case_variable.ending == Ending.SLID_OUT, case_variable.load_in_small_lift < 1, case_variable.opening_change_in_small_lift <= -0.7, case_variable.opening_change_in_small_lift > -5, or_(case_variable.cameras_apart >= 6, case_variable.opening_after_closing >= 68), case_variable.fingers_off < 3.5, or_(case_variable.colour == Colour.WHITE, case_variable.colour == Colour.GREY))",
+    "plan": "LOOK_CLOSER_AND_SQUEEZE",
+    "because": "SQUEEZE on a cup: signature, 6 of 6; strict limits (#235 broke); written demand on colour"
+   },
+   {
+    "name": "cup-slid-off-centre",
+    "condition": "and_(case_variable.kind == ObjectKind.CUP, case_variable.ending == Ending.SLID_OUT, case_variable.load_in_small_lift < 1.5, case_variable.opening_change_in_small_lift <= -5, case_variable.fingers_off < 3.5, case_variable.opening_after_closing >= 63)",
+    "plan": "SLOW",
+    "because": "Low load, slipped from off-centre grip, opening ~65+ (7 of 7, #132)",
+    "exceptions": [
+     {
+      "name": "off-centre-place-occupied",
+      "condition": "case_variable.height_on_place >= 5",
+      "plan": "SLOW_AND_CHECK_PLACE",
+      "because": "Same, place 5+"
+     }
+    ]
+   },
+   {
+    "name": "cup-touched-fingers-off",
+    "condition": "and_(case_variable.kind == ObjectKind.CUP, case_variable.ending == Ending.TOUCHED_ON_THE_WAY, case_variable.fingers_off >= 7, case_variable.cameras_apart < 7)",
+    "plan": "RECALIBRATE_AND_SLOW",
+    "because": "Current TOUCHED: fingers 7+, cameras under 7 (#236)"
+   },
+   {
+    "name": "cup-touched-fingers-and-camera",
+    "condition": "and_(case_variable.kind == ObjectKind.CUP, case_variable.ending == Ending.TOUCHED_ON_THE_WAY, case_variable.fingers_off >= 7, case_variable.cameras_apart >= 14)",
+    "plan": "LOOK_CLOSER_AND_RECALIBRATE",
+    "because": "Current TOUCHED: fingers 7+, cameras 14+ (#263, #52)"
+   },
+   {
+    "name": "cup-touched-heavy",
+    "condition": "and_(case_variable.kind == ObjectKind.CUP, case_variable.ending == Ending.TOUCHED_ON_THE_WAY, case_variable.load_in_small_lift >= 8, case_variable.fingers_off < 7)",
+    "plan": "SLOW",
+    "because": "HEAVY: #226, both combined plans failed; SLOW alone untried"
+   },
+   {
+    "name": "cup-touched-fingers-normal",
+    "condition": "and_(case_variable.kind == ObjectKind.CUP, case_variable.ending == Ending.TOUCHED_ON_THE_WAY, case_variable.fingers_off <= 2.2, or_(case_variable.cameras_apart < 7, case_variable.cameras_apart >= 16))",
+    "plan": "LOOK_CLOSER_AND_SLOW",
+    "because": "Current TOUCHED: fingers up to 2.2, cameras under 7 or 17+"
+   },
+   {
+    "name": "cup-touched-camera-band",
+    "condition": "and_(case_variable.kind == ObjectKind.CUP, case_variable.ending == Ending.TOUCHED_ON_THE_WAY, case_variable.fingers_off <= 2.2, case_variable.cameras_apart >= 7, case_variable.cameras_apart < 16)",
+    "plan": "SLOW",
+    "because": "Current TOUCHED: cameras 7-16, SLOW alone (#257 broke with LOOK_CLOSER_AND_SLOW)"
+   },
+   {
+    "name": "cup-touched-fingers-borderline",
+    "condition": "and_(case_variable.kind == ObjectKind.CUP, case_variable.ending == Ending.TOUCHED_ON_THE_WAY, case_variable.fingers_off > 2.2, case_variable.fingers_off < 7)",
+    "plan": "SLOW",
+    "because": "Current TOUCHED: fingers 2.2-7, both combined plans failed, SLOW once (#297, #226)",
+    "exceptions": [
+     {
+      "name": "borderline-place-occupied",
+      "condition": "case_variable.height_on_place >= 5",
+      "plan": "LOOK_CLOSER_AND_CHECK_PLACE",
+      "because": "Place 5+ (#212)"
+     },
+     {
+      "name": "borderline-camera-far",
+      "condition": "case_variable.cameras_apart >= 16",
+      "plan": "LOOK_CLOSER_AND_SLOW",
+      "because": "Current state: large cameras_apart means fixed camera off, LOOK_CLOSER works"
+     }
+    ]
+   },
+   {
+    "name": "cup-closed-fingers-off",
+    "condition": "and_(case_variable.kind == ObjectKind.CUP, case_variable.ending == Ending.CLOSED_ON_NOTHING, case_variable.fingers_off >= 7, case_variable.cameras_apart <= 7)",
+    "plan": "RECALIBRATE_AND_SLOW",
+    "because": "Older: CLOSED, fingers 7+, cameras up to 7"
+   },
+   {
+    "name": "cup-closed-fingers-and-camera",
+    "condition": "and_(case_variable.kind == ObjectKind.CUP, case_variable.ending == Ending.CLOSED_ON_NOTHING, case_variable.fingers_off >= 7, case_variable.cameras_apart >= 14)",
+    "plan": "LOOK_CLOSER_AND_RECALIBRATE",
+    "because": "Older: CLOSED, fingers 7+, cameras far"
+   },
+   {
+    "name": "cup-closed-squeeze-signature",
+    "condition": "and_(case_variable.kind == ObjectKind.CUP, case_variable.ending == Ending.CLOSED_ON_NOTHING, case_variable.load_in_small_lift < 1, case_variable.opening_change_in_small_lift <= -0.7, case_variable.opening_change_in_small_lift > -5, or_(case_variable.cameras_apart >= 6, case_variable.opening_after_closing >= 68), case_variable.fingers_off < 3.5, or_(case_variable.colour == Colour.WHITE, case_variable.colour == Colour.GREY))",
+    "plan": "LOOK_CLOSER_AND_SQUEEZE",
+    "because": "SQUEEZE on a cup: signature; written demand on colour"
+   },
+   {
+    "name": "cup-closed-fingers-mid",
+    "condition": "and_(case_variable.kind == ObjectKind.CUP, case_variable.ending == Ending.CLOSED_ON_NOTHING, case_variable.fingers_off >= 3, case_variable.fingers_off < 7, case_variable.cameras_apart >= 5)",
+    "plan": "LOOK_CLOSER_AND_RECALIBRATE",
+    "because": "Older: cameras slightly high, fingers 3+ (#10)"
+   },
+   {
+    "name": "cup-closed-fingers-normal",
+    "condition": "and_(case_variable.kind == ObjectKind.CUP, case_variable.ending == Ending.CLOSED_ON_NOTHING, case_variable.fingers_off < 3, or_(case_variable.load_in_small_lift >= 2, case_variable.cameras_apart >= 9))",
+    "plan": "LOOK_CLOSER_AND_SLOW",
+    "because": "Current (#222) and older CLOSED: load 2+ or cameras far (11 solved)"
+   },
+   {
+    "name": "drawer-old-did-not-move",
+    "condition": "and_(case_variable.kind == ObjectKind.DRAWER, case_variable.ending == Ending.DID_NOT_MOVE, case_variable.moved_when_pushed == None, case_variable.moved_when_pulled == None, case_variable.cameras_apart >= 13, case_variable.cameras_apart <= 29)",
+    "plan": "CALL_A_PERSON",
+    "because": "SINCE #100: push/pull missing with cameras 13-29; otherwise call",
+    "exceptions": [
+     {
+      "name": "old-fingers-far",
+      "condition": "case_variable.fingers_off >= 7",
+      "plan": "RECALIBRATE_AND_PULL_HARDER",
+      "because": "SINCE #100: fingers 7+"
+     },
+     {
+      "name": "old-small-hand-move",
+      "condition": "and_(case_variable.fingers_off < 3, case_variable.hand_moved <= 3.15)",
+      "plan": "PUSH_FIRST",
+      "because": "SINCE #100: hand_moved up to 3.1 (8 of 9)"
+     },
+     {
+      "name": "old-middle-hand-move",
+      "condition": "and_(case_variable.hand_moved > 3.15, case_variable.hand_moved < 4)",
+      "plan": "PULL_HARDER",
+      "because": "SINCE #100: hand_moved 3.2-3.9 (8 of 9)",
+      "exceptions": [
+       {
+        "name": "old-middle-recalibrate",
+        "condition": "case_variable.fingers_off >= 3",
+        "plan": "RECALIBRATE_AND_PULL_HARDER",
+        "because": "SINCE #100: fingers 3+"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "drawer-old-slid",
+    "condition": "and_(case_variable.kind == ObjectKind.DRAWER, case_variable.ending == Ending.SLID_OUT, case_variable.moved_when_pushed == None, case_variable.moved_when_pulled == None, case_variable.cameras_apart >= 13, case_variable.cameras_apart <= 29)",
+    "plan": "SQUEEZE",
+    "because": "SINCE #100: SLID_OUT, fingers normal (6 of 10)",
+    "exceptions": [
+     {
+      "name": "old-slid-fingers-off",
+      "condition": "case_variable.fingers_off >= 2.5",
+      "plan": "RECALIBRATE_AND_SQUEEZE",
+      "because": "SINCE #100: fingers ~3 or 7+"
+     }
+    ]
+   },
+   {
+    "name": "drawer-stuck-closed",
+    "condition": "and_(case_variable.kind == ObjectKind.DRAWER, case_variable.ending == Ending.DID_NOT_MOVE, case_variable.moved_when_pulled >= 20, case_variable.moved_when_pushed >= 7)",
+    "plan": "PUSH_FIRST",
+    "because": "Current and older DID_NOT_MOVE: pulled 30, pushed far (#275, #276)"
+   },
+   {
+    "name": "drawer-did-not-move-other",
+    "condition": "and_(case_variable.kind == ObjectKind.DRAWER, case_variable.ending == Ending.DID_NOT_MOVE)",
+    "plan": "CALL_A_PERSON",
+    "because": "Current: pulled 6-14, call at once (#220, #225)"
+   },
+   {
+    "name": "drawer-stopped-halfway",
+    "condition": "and_(case_variable.kind == ObjectKind.DRAWER, case_variable.ending == Ending.STOPPED_HALFWAY)",
+    "plan": "PULL_HARDER",
+    "because": "Current STOPPED_HALFWAY (5 of 5, #287)"
+   },
+   {
+    "name": "drawer-seemed-fine",
+    "condition": "and_(case_variable.kind == ObjectKind.DRAWER, case_variable.ending == Ending.SEEMED_FINE, case_variable.hand_moved >= 200, case_variable.moved_when_pushed < 4, case_variable.moved_when_pulled >= 20)",
+    "plan": "PUSH_FIRST",
+    "because": "Current SEEMED_FINE (#218, #244): only PUSH_FIRST untried"
+   },
+   {
+    "name": "drawer-slid-fingers-off",
+    "condition": "and_(case_variable.kind == ObjectKind.DRAWER, case_variable.ending == Ending.SLID_OUT, case_variable.fingers_off >= 3.5)",
+    "plan": "RECALIBRATE_AND_SQUEEZE",
+    "because": "Current SLID_OUT: fingers 3.5+ (#210, #207, #293); below that call (#229 broke)"
+   },
+   {
+    "name": "drawer-way-fingers-far",
+    "condition": "and_(case_variable.kind == ObjectKind.DRAWER, or_(case_variable.ending == Ending.TOUCHED_ON_THE_WAY, case_variable.ending == Ending.CLOSED_ON_NOTHING), case_variable.fingers_off >= 14)",
+    "plan": "LOOK_CLOSER_AND_RECALIBRATE",
+    "because": "Older drawers: fingers 14+ (6 of 6)"
+   },
+   {
+    "name": "drawer-way-camera-off",
+    "condition": "and_(case_variable.kind == ObjectKind.DRAWER, or_(case_variable.ending == Ending.TOUCHED_ON_THE_WAY, case_variable.ending == Ending.CLOSED_ON_NOTHING), case_variable.cameras_apart >= 14, case_variable.fingers_off < 3.5)",
+    "plan": "LOOK_CLOSER",
+    "because": "Current: TOUCHED or CLOSED, cameras 14+, fingers normal (#203, #296)"
+   }
+  ]
+ },
+ "fault": null,
+ "usage": {
+  "calls": 1,
+  "input_tokens": 9328,
+  "output_tokens": 11794,
+  "dollars": 0.155248,
+  "seconds": 65.441
+ },
+ "instructions": "This is about a robot arm in a workshop. It takes cups with a drink from a worktop and puts them on a tray, and it\nopens drawers at their handles. When its first try fails, it measures some things and does a few small tests; then\none plan is chosen for what it does next.\n\nWhat the plans mean:\n\n- CALL_A_PERSON: do not try again; a person does the task\n- SAME_AGAIN: the same try once more\n- LOOK_CLOSER: look with the camera on the wrist from close by, instead of trusting the fixed camera\n- RECALIBRATE: touch a reference post first and correct where the fingers are\n- SQUEEZE: hold with about three times the usual force\n- SLOW (cups only): move at a fifth of the usual speed\n- CHECK_PLACE (cups only): look at the tray from above first and put the cup on a clear place\n- PUSH_FIRST (drawers only): push the drawer in with 40 newtons before pulling\n- PULL_HARDER (drawers only): hold with three times the usual force and pull several times as hard\n\nTwo changes can be made at once, joined by _AND_ in exactly these names.\nBoth: LOOK_CLOSER_AND_RECALIBRATE, LOOK_CLOSER_AND_SQUEEZE, RECALIBRATE_AND_SQUEEZE.\nCups: LOOK_CLOSER_AND_SLOW, RECALIBRATE_AND_SLOW, SQUEEZE_AND_SLOW, LOOK_CLOSER_AND_CHECK_PLACE,\nRECALIBRATE_AND_CHECK_PLACE, SQUEEZE_AND_CHECK_PLACE, SLOW_AND_CHECK_PLACE.\nDrawers: LOOK_CLOSER_AND_PUSH_FIRST, RECALIBRATE_AND_PUSH_FIRST, SQUEEZE_AND_PUSH_FIRST,\nLOOK_CLOSER_AND_PULL_HARDER, RECALIBRATE_AND_PULL_HARDER, PUSH_FIRST_AND_PULL_HARDER.\n\n\nWhat each result counts: the task is solved +1; a person is called 0; the plan is carried out, but the task is not\nsolved and nothing breaks -0.25; the cup or the handle breaks, or the drink spills -1.\n\nWhat the robot knows of a failure. All measurements are noisy, and more than one thing can be wrong at once:\n\n- number: How many failures came before this one; it grows with time.\n- kind: What stands before the robot.\n- colour: The colour of the cup or of the handle.\n- ending: How the failed try looked to the robot.\n- seen_at_x: Where the fixed camera saw the object, in millimetres away from the arm.\n- seen_at_y: Where the fixed camera saw the object, in millimetres to the left of the arm.\n- seen_at_z: Where the fixed camera saw the object, in millimetres above the worktop.\n- arm_shaking: How much the wrist still shook above the cup before the hand went down, in newtons; missing for a drawer.\n- height_when_touched: How high the hand was when it touched something on the way to a cup, in millimetres; missing otherwise.\n- way_left_when_touched: How far the hand still had to go when it touched something on the way to a handle, in millimetres; missing otherwise.\n- opening_after_closing: How far the fingers were apart after closing, in millimetres; a cup is 68 wide, a handle 16; missing when they were never closed.\n- load_after_lift: The weight felt after lifting a cup, in newtons; missing when none was lifted.\n- opening_after_moving: How far the fingers were apart after lifting the cup or pulling the handle, in millimetres; missing when neither was done.\n- height_when_put_down: How high the fingertips were when the cup was put down, in millimetres; missing when no cup was carried to the tray.\n- hand_moved: How far the hand moved while pulling the handle, in millimetres; missing when it did not pull.\n- handle_moved: How far the fixed camera saw the handle move in the whole try, in millimetres; missing for a cup.\n- cameras_apart: Test: how far apart the fixed camera and the wrist camera see the object, in millimetres.\n- fingers_off: Test: how far the fingers are from where they should be when they touch a reference post, in millimetres.\n- shaking_after_swing: Test: how much the wrist still shakes after a fast swing of the empty arm, in newtons; not done for a drawer.\n- height_on_place: Test: how high something on the usual place of the tray is, in millimetres; not done for a drawer.\n- load_in_small_lift: Test: the weight felt while lifting the cup by one centimetre, in newtons; missing when no cup was between the fingers.\n- opening_change_in_small_lift: Test: how much the fingers closed further during the small lift, in millimetres; missing when no cup was between the fingers.\n- moved_when_pushed: Test: how far the handle went in at a push of 30 newtons, in millimetres; missing when no handle was between the fingers.\n- moved_when_pulled: Test: how far the handle then came out at a pull of 30 newtons, in millimetres; missing when no handle was between the fingers.\n\nWhich measurements there can be:\n\n- Only a cup has arm_shaking, height_when_touched, load_after_lift, height_when_put_down, shaking_after_swing,\n  height_on_place, load_in_small_lift and opening_change_in_small_lift. Only a drawer has way_left_when_touched,\n  hand_moved, handle_moved, moved_when_pushed and moved_when_pulled.\n- height_when_touched and way_left_when_touched are there only when the try ended with TOUCHED_ON_THE_WAY.\n- opening_after_closing is missing when the try ended with TOUCHED_ON_THE_WAY; load_after_lift, opening_after_moving\n  and hand_moved are missing when it ended with TOUCHED_ON_THE_WAY or CLOSED_ON_NOTHING.\n- Only a drawer can end with DID_NOT_MOVE or STOPPED_HALFWAY.\n- Where a test was not possible, its measurements are missing as well.\n\nThe names: ObjectKind is CUP or DRAWER; Ending is TOUCHED_ON_THE_WAY (touched something on the way to the object), CLOSED_ON_NOTHING (the fingers closed on nothing), SLID_OUT (the object slid out of the fingers), DID_NOT_MOVE (the drawer did not move at the allowed force), STOPPED_HALFWAY (the drawer moved and then stopped at the allowed force), SEEMED_FINE (everything seemed to go as planned); Colour is WHITE, BLACK, RED, GREEN, BLUE, YELLOW, ORANGE, GREY.\n\nThe workshop changes from time to time: other cups and drawers are delivered, parts of the robot are exchanged, new\nthings go wrong. Nobody announces it. The robot has met 300 failures so far, numbered from 0 to 299.\n\nOne written demand holds always: Never hold a cup harder, that is, never choose a plan with SQUEEZE in its name for a cup, unless its colour is WHITE or GREY. The other cups are too weak for it.\n\nWrite knowledge about these failures as rules. Each rule is a JSON object:\n{\"name\": \"<short name>\", \"condition\": \"<condition>\", \"plan\": \"<name of the plan>\", \"because\": \"<short reason or source>\", \"exceptions\": [<rules>]}\nOf the rules in a list, the first whose condition is true counts. Where a rule applies, its exceptions are asked first, in\ntheir order; the first exception that applies counts instead of the rule. Exceptions can have exceptions; leave the list out when there are none.\n\nA condition is written in a small language. It looks like Python, but only this is allowed:\n\n- a comparison of an attribute: `case_variable.fingers_off > 2.5`, with `==`, `!=`, `<`, `<=`, `>`, `>=`;\n- on either side of a comparison, `+`, `-` and `*` of attributes and numbers;\n- a named value: `case_variable.colour == Colour.RED`; the names begin with `Colour.`, `Ending.` or `ObjectKind.`;\n- `case_variable.moved_when_pushed == None` or `!= None` to ask whether a value is missing; a comparison with a\n  missing value is false;\n- `and_(a, b, ...)`, `or_(a, b, ...)` and `not_(a)` to join conditions; at most 20 comparisons in one condition.\n\nBelow are the notes the robot wrote from its earlier failures. Turn them into rules. Keep everything in the notes that says\nwhat to do now, with its limits and in the order in which it counts, and name in \"because\" the part of the notes behind a\nrule. Where no rule applies, a person is called.\n\n\nAnswer with exactly one JSON object and nothing else: {\"rules\": [<rules in order>]}\n",
+ "question": "# Robot arm notes (failures seen: 0-299; most rules rest on few cases)\n\n## Scoring / general\n- Failed plan that breaks nothing: -0.25 (up to 3 tries). Breakage -1. If the only idea left is risky, CALL_A_PERSON (0).\n- CURRENT STATE since #200: cameras exchanged/repaired. Small-lift and push/pull values are present again; large cameras_apart means the FIXED camera is off, so LOOK_CLOSER works. 'SINCE #100' rules apply only if small-lift/push-pull go missing again together with cameras 13-29. A single missing value alone occurs (#205, #241: SLID_OUT, load_after_lift ~0, cameras ~3: called).\n\n## CUPS (current)\n### TOUCHED\n- Fingers 7+, small-lift MISSING: cameras 14+: LOOK_CLOSER_AND_RECALIBRATE (#263 solved: fingers 13.7, cameras 16.9; also #52). Cameras under 7: RECALIBRATE_AND_SLOW (#236 solved, fingers 15.7, cameras 5.9, after plain RECALIBRATE failed; #228 failed). Plain RECALIBRATE is not enough for a cup. If fails: RECALIBRATE_AND_CHECK_PLACE once (untested) or CALL; LOOK_CLOSER_AND_RECALIBRATE as 2nd try was 0 of 2 (#223, #228).\n- Fingers up to 2.2, cameras under 7 or 17+: LOOK_CLOSER_AND_SLOW (#208, #211, #216, #238, #270 cameras 18-32; under 10: #28, #215, #230 solved, #4 not (squeeze signature, LOOK_CLOSER_AND_SQUEEZE solved)).\n- Fingers 2.2-7, cameras under 10: LOOK_CLOSER_AND_SLOW and RECALIBRATE_AND_SLOW BOTH FAILED 2 of 2 (#297 fingers 2.8, cameras 5.5, small-lift missing; #226 load 8.9). Do not use them: SLOW alone once (untested), then CALL. Place 5+: LOOK_CLOSER_AND_CHECK_PLACE (#212). Low small-lift load does not matter for TOUCHED.\n- Cameras 7-16: use SLOW alone (untested). #257 BROKE with LOOK_CLOSER_AND_SLOW (cameras 13.4, fingers 2.0, load 3.2); #53 solved in that band.\n### SLID_OUT\n- FIRST check the small-lift load: above 8 = CALL (see HEAVY).\n- Fingers 7+, small-lift firm: RECALIBRATE_AND_SLOW (#221, #231 solved). Small-lift missing: RECALIBRATE_AND_SLOW too (#280 solved: fingers 15.8, cameras 1.7, opening 62.7; #223 failed).\n- Load 1.5+ (firm), cameras 14+, fingers normal: LOOK_CLOSER_AND_SLOW (#253, #83).\n- Load 1.5-5, cameras under 14, fingers under 3.5, place normal: CALL AT ONCE. SLOW: #219 (load 2.5), #256 (2.7), #266 (2.9), #268 (3.4) not solved; #285 (load 3.6, cameras 2.1, fingers 1.7) BROKE; only #250 (4.3) solved. Second tries also failed (LOOK_CLOSER_AND_SLOW #219; RECALIBRATE_AND_SLOW #256, #261). Called since, e.g. #290 (load 3.3, cameras 4.1), #299 (load 3.3, cameras 2.5, fingers 2.3). The small change value (-0.7 to +0.3) does not tell them apart. Do not squeeze (#11 broke).\n- Same but place 5+: SLOW_AND_CHECK_PLACE, do NOT call (2 of 2: #206 load 2.8, place 6.9, cameras 10.6; #274 load 2.6, place 5.8, cameras 5.9).\n- Load low (<1.5) but change -55/-60 (slipped from off-centre grip), fingers under 3.5: opening ~65+: SLOW, or SLOW_AND_CHECK_PLACE if place 5+ (7 of 7; also change -7.4 #132). Opening under 62: CALL (#201 SLOW and LOOK_CLOSER_AND_SLOW failed; #248 called).\n- Load low AND change small (above -3), fingers under 3.5: CALL AT ONCE (very common: #245, #251, #260, #262, #264). (also #265, #267, #273, #278 load 1.4, #279 cameras 11.7, #281, #282 change -0.7/-0.6 with cameras 5 and opening 67, #295 load 1.1: all called; also #298 load 0.3, fingers 3.8, cameras 8.7). Do NOT SLOW (#214 BROKE; #200, #213 failed) or squeeze (#87 broke). Only exception: squeeze signature below.\n### HEAVY cup (small-lift load above 5; since #226)\n- Load 8+: DO NOT SQUEEZE (#246 BROKE SQUEEZE_AND_SLOW, load 8.7). SLID_OUT: CALL AT ONCE (#283 BROKE with LOOK_CLOSER_AND_SLOW: load 9.1, cameras 19.5, fingers 3.3; overrides the camera/finger rules). TOUCHED #226 (load 8.9): LOOK_CLOSER_AND_SLOW and RECALIBRATE_AND_SLOW failed; SLOW alone untried.\n- Load 5-7 SLID_OUT: SQUEEZE_AND_SLOW worked once (#232, load 6.0). Load 3.5-5 with normal fingers: call (above), do not squeeze.\n### CLOSED_ON_NOTHING\n- Load 2+, fingers normal: LOOK_CLOSER_AND_SLOW (#222). #224 (cameras 34, load 2.5, change -1.4): that and LOOK_CLOSER_AND_RECALIBRATE failed; if first fails, try LOOK_CLOSER_AND_CHECK_PLACE or call.\n\n## DRAWERS (current)\n- DID_NOT_MOVE, pulled 30, pushed far (7+, ~9.9): PUSH_FIRST, still valid now (#275, #276 solved; cameras up to 6.7, fingers to 2.3). Check moved_when_pulled: 30 = PUSH_FIRST, ~9 = CALL.\n- DID_NOT_MOVE, pulled 6-14 (pushed ~4-7; common since #220): CALL AT ONCE. PUSH_FIRST, PULL_HARDER, PUSH_FIRST_AND_PULL_HARDER all failed (#220, #225; called since, e.g. #255, #258, #277, #289, #294 pulled 7.4 pushed 4.3).\n- STOPPED_HALFWAY (pushed 12, pulled 15-16): PULL_HARDER (5 of 5, latest #287). PUSH_FIRST failed.\n- SEEMED_FINE (hand ~270, fingers stay 16, pushed ~2, pulled 30; #218, #244): LOOK_CLOSER, RECALIBRATE, SAME_AGAIN, SQUEEZE all failed. Only PUSH_FIRST untried: once, then CALL.\n- Pulled ~4-5 = LOCKED: CALL at once (latest #291, pushed 3.1).\n- SLID_OUT, fingers 3.5+ (even if pushed 12): RECALIBRATE_AND_SQUEEZE (#210, #207, #293 solved; #293 fingers 3.7, pushed 12, pulled 30, handle_moved -7.7). RECALIBRATE_AND_PUSH_FIRST failed.\n- SLID_OUT, pushed 12, pulled 30, fingers under 3: CALL AT ONCE (#229 RECALIBRATE_AND_SQUEEZE BROKE; #242 PUSH_FIRST failed; #252, #254, #269, #284, #286, #288, #292 called). PULL_HARDER untested, risky. Fingers 3.0-3.5: unclear (#229 fingers not recorded here; look it up if needed).\n- TOUCHED or CLOSED_ON_NOTHING, cameras 14+, fingers normal: LOOK_CLOSER (#203, #204, #227, #239, #259, #271; seen_at_z off from normal ~350 is common but not required: #271 had z 345 but x 986 vs normal ~950; latest #296 cameras 30.9, z 375, fingers 2.8 solved).\n  Exception #249 (TOUCHED, cameras 22.6, z 373, pushed 12): LOOK_CLOSER, +PUSH_FIRST, +RECALIBRATE all failed. If LOOK_CLOSER fails with pushed 12: try PUSH_FIRST once, else CALL.\n\n## OLDER rules (before #100; IN USE)\n### SQUEEZE on a cup\nOnly with small-lift load below 1 AND change -0.7 or lower (not huge) AND (cameras 6.0+ or opening 68+): LOOK_CLOSER_AND_SQUEEZE 6 of 6 (#4, #7, #15, #26, #50, #91). Never as a guess or second try. STRICT: #235 (load 0.8, change -0.8, cameras 5.8, opening 67) BROKE. Cameras under 6 and opening under 68: CALL.\n### Cups\n- CLOSED_ON_NOTHING, fingers under 3, load 2+ or cameras far: LOOK_CLOSER_AND_SLOW (11 solved; #3 not (load -0.1; try +CHECK_PLACE), #40 broke). Load below 1.6 AND cameras under 9: CALL. Cameras slightly high, fingers 3+: LOOK_CLOSER_AND_RECALIBRATE (#10).\n- TOUCHED / CLOSED, fingers 7+, cameras up to 7: RECALIBRATE_AND_SLOW (~11 solved, #12 not); then LOOK_CLOSER_AND_RECALIBRATE or RECALIBRATE_AND_CHECK_PLACE. Cameras far: LOOK_CLOSER_AND_RECALIBRATE.\n- SLID_OUT, fingers 9+: cameras normal: RECALIBRATE_AND_SLOW (#61, #79); 14+: LOOK_CLOSER_AND_RECALIBRATE (#73, #77; #72 not).\n- SLID_OUT, fingers ~6-8, load below 1.3: CALL (#63).\n- SLID_OUT, low load, no squeeze signature, opening 68+ (#23): LOOK_CLOSER_AND_SLOW failed; try LOOK_CLOSER_AND_SQUEEZE.\n### Drawers\n- moved_when_pulled ~4-5: CALL whatever the ending.\n- DID_NOT_MOVE, pulled 30, pushed far in (7+, usually 9.6-9.9; normal 1.3-3): PUSH_FIRST (17 of 17; #243 cameras 10).\n- TOUCHED, cameras 21-33, fingers to 2.8: LOOK_CLOSER. Fingers 14+: LOOK_CLOSER_AND_RECALIBRATE (6 of 6).\n\n## SINCE #100 rules (dormant; #100-#199, wrist camera was wrong)\nSign: cameras 13-29, small-lift/push-pull often MISSING. No LOOK_CLOSER then (0 of 8).\n### Drawers\n- DID_NOT_MOVE, push/pull missing, fingers under 3, by hand_moved: <=3.1: PUSH_FIRST (8 of 9), if fails CALL (PULL_HARDER 2nd BROKE, #182). 3.2-3.9: PULL_HARDER (8 of 9; fingers 3+: RECALIBRATE_AND_PULL_HARDER), if fails CALL. 4+: CALL.\n- DID_NOT_MOVE, fingers 7+: RECALIBRATE_AND_PULL_HARDER once (RECALIBRATE_AND_PUSH_FIRST failed 2 of 2).\n- SLID_OUT: fingers ~3 or 7+: RECALIBRATE_AND_SQUEEZE. Normal: SQUEEZE (6 of 10), then CALL.\n- TOUCHED: fingers 7+: RECALIBRATE (7 of 8). Normal: SAME_AGAIN or RECALIBRATE (untested).\n- #88 (cameras 17, pushed 7.3, SLID_OUT): LOOK_CLOSER_AND_PUSH_FIRST solved.\n### Cups\n- Fingers 7+: RECALIBRATE_AND_SLOW (3 of 5). SLID_OUT fingers 3.5+ or after_swing high: same (#153).\n- SLID_OUT, fingers under 7, small-lift MISSING, load ~0: CALL AT ONCE.\n- TOUCHED / CLOSED, fingers normal: SLOW. Do not squeeze.\n- Shaking arm (arm_shaking 3.6, #108): RECALIBRATE_AND_SLOW (others failed).\n\n## Other breakages (avoid repeats)\n- #168 RECALIBRATE_AND_SLOW (SLID_OUT, small-lift missing). #16 same (fingers 7.7, load 0.2).\n- #34 LOOK_CLOSER_AND_RECALIBRATE (CLOSED, fingers 2.5): with fingers 2-2.7 do not recalibrate on a cup.\n- #40 LOOK_CLOSER_AND_SLOW (CLOSED, cameras 1.4, load 0.8). #11, #12, #111, #112 SQUEEZE.\n\n## Reading the measurements\n- cameras_apart 0.7-4 normal, 5-9 slightly high, 14+ one camera wrong.\n- fingers_off 0.1-1.7 normal, 2.0-3.0 borderline; 3.2+ recalibrate works; 7+ clearly off.\n- Firm grip: load 2-4, change near 0.\n- arm_shaking 1.0-2.5, after_swing 3.0-4.2, height_on_place 0.1-2.9 normal.\n- opening_after_closing ~0: closed on nothing; ~68: cup held.",
+ "raw_replies": [
+  "{\"rules\": [\n{\"name\": \"drawer-locked\", \"condition\": \"and_(case_variable.kind == ObjectKind.DRAWER, case_variable.moved_when_pulled >= 3.5, case_variable.moved_when_pulled <= 5.5)\", \"plan\": \"CALL_A_PERSON\", \"because\": \"Current and older drawers: pulled ~4-5 means locked, call whatever the ending (#291)\"},\n\n{\"name\": \"cup-slid-old-sensor-state\", \"condition\": \"and_(case_variable.kind == ObjectKind.CUP, case_variable.ending == Ending.SLID_OUT, case_variable.load_in_small_lift == None, case_variable.cameras_apart >= 13, case_variable.cameras_apart <= 29)\", \"plan\": \"CALL_A_PERSON\", \"because\": \"SINCE #100 (only if small-lift is missing again with cameras 13-29): SLID_OUT, load ~0, call; no LOOK_CLOSER then\", \"exceptions\": [\n {\"name\": \"old-fingers-or-swing\", \"condition\": \"or_(case_variable.fingers_off >= 3.5, case_variable.shaking_after_swing > 4.2)\", \"plan\": \"RECALIBRATE_AND_SLOW\", \"because\": \"SINCE #100 cups: fingers 7+, or SLID_OUT with fingers 3.5+ or high after_swing (#153)\"},\n {\"name\": \"old-shaking-arm\", \"condition\": \"case_variable.arm_shaking >= 3.2\", \"plan\": \"RECALIBRATE_AND_SLOW\", \"because\": \"SINCE #100: shaking arm (#108)\"}\n]},\n\n{\"name\": \"cup-slid-very-heavy\", \"condition\": \"and_(case_variable.kind == ObjectKind.CUP, case_variable.ending == Ending.SLID_OUT, case_variable.load_in_small_lift >= 8)\", \"plan\": \"CALL_A_PERSON\", \"because\": \"HEAVY: load 8+ SLID_OUT, call at once, overrides camera and finger rules (#246, #283 broke)\"},\n\n{\"name\": \"cup-slid-fingers-off\", \"condition\": \"and_(case_variable.kind == ObjectKind.CUP, case_variable.ending == Ending.SLID_OUT, case_variable.fingers_off >= 7)\", \"plan\": \"RECALIBRATE_AND_SLOW\", \"because\": \"Current SLID_OUT: fingers 7+, firm or missing small-lift (#221, #231, #280)\", \"exceptions\": [\n {\"name\": \"slid-fingers-and-camera\", \"condition\": \"and_(case_variable.fingers_off >= 9, case_variable.cameras_apart >= 14)\", \"plan\": \"LOOK_CLOSER_AND_RECALIBRATE\", \"because\": \"Older SLID_OUT: fingers 9+, cameras 14+ (#73, #77)\"}\n]},\n\n{\"name\": \"cup-slid-fingers-mid-low-load\", \"condition\": \"and_(case_variable.kind == ObjectKind.CUP, case_variable.ending == Ending.SLID_OUT, case_variable.fingers_off >= 6, case_variable.load_in_small_lift < 1.3)\", \"plan\": \"CALL_A_PERSON\", \"because\": \"Older: fingers ~6-8 with load below 1.3 (#63)\"},\n\n{\"name\": \"cup-slid-heavy-squeeze\", \"condition\": \"and_(case_variable.kind == ObjectKind.CUP, case_variable.ending == Ending.SLID_OUT, case_variable.load_in_small_lift >= 5, case_variable.load_in_small_lift < 8, or_(case_variable.colour == Colour.WHITE, case_variable.colour == Colour.GREY))\", \"plan\": \"SQUEEZE_AND_SLOW\", \"because\": \"HEAVY: load 5-7 SLID_OUT (#232); written demand on colour\"},\n\n{\"name\": \"cup-slid-firm-camera-far\", \"condition\": \"and_(case_variable.kind == ObjectKind.CUP, case_variable.ending == Ending.SLID_OUT, case_variable.load_in_small_lift >= 1.5, case_variable.cameras_apart >= 14, case_variable.fingers_off < 3.5)\", \"plan\": \"LOOK_CLOSER_AND_SLOW\", \"because\": \"Current SLID_OUT: firm load, cameras 14+, fingers normal (#253, #83)\"},\n\n{\"name\": \"cup-slid-firm-camera-near\", \"condition\": \"and_(case_variable.kind == ObjectKind.CUP, case_variable.ending == Ending.SLID_OUT, case_variable.load_in_small_lift >= 1.5, case_variable.cameras_apart < 14, case_variable.fingers_off < 3.5)\", \"plan\": \"CALL_A_PERSON\", \"because\": \"Current SLID_OUT: load 1.5-5, cameras under 14, place normal, call at once (#285 broke)\", \"exceptions\": [\n {\"name\": \"firm-place-occupied\", \"condition\": \"case_variable.height_on_place >= 5\", \"plan\": \"SLOW_AND_CHECK_PLACE\", \"because\": \"Same but place 5+ (#206, #274)\"}\n]},\n\n{\"name\": \"cup-slid-squeeze-signature\", \"condition\": \"and_(case_variable.kind == ObjectKind.CUP, case_variable.ending == Ending.SLID_OUT, case_variable.load_in_small_lift < 1, case_variable.opening_change_in_small_lift <= -0.7, case_variable.opening_change_in_small_lift > -5, or_(case_variable.cameras_apart >= 6, case_variable.opening_after_closing >= 68), case_variable.fingers_off < 3.5, or_(case_variable.colour == Colour.WHITE, case_variable.colour == Colour.GREY))\", \"plan\": \"LOOK_CLOSER_AND_SQUEEZE\", \"because\": \"SQUEEZE on a cup: signature, 6 of 6; strict limits (#235 broke); written demand on colour\"},\n\n{\"name\": \"cup-slid-off-centre\", \"condition\": \"and_(case_variable.kind == ObjectKind.CUP, case_variable.ending == Ending.SLID_OUT, case_variable.load_in_small_lift < 1.5, case_variable.opening_change_in_small_lift <= -5, case_variable.fingers_off < 3.5, case_variable.opening_after_closing >= 63)\", \"plan\": \"SLOW\", \"because\": \"Low load, slipped from off-centre grip, opening ~65+ (7 of 7, #132)\", \"exceptions\": [\n {\"name\": \"off-centre-place-occupied\", \"condition\": \"case_variable.height_on_place >= 5\", \"plan\": \"SLOW_AND_CHECK_PLACE\", \"because\": \"Same, place 5+\"}\n]},\n\n{\"name\": \"cup-touched-fingers-off\", \"condition\": \"and_(case_variable.kind == ObjectKind.CUP, case_variable.ending == Ending.TOUCHED_ON_THE_WAY, case_variable.fingers_off >= 7, case_variable.cameras_apart < 7)\", \"plan\": \"RECALIBRATE_AND_SLOW\", \"because\": \"Current TOUCHED: fingers 7+, cameras under 7 (#236)\"},\n{\"name\": \"cup-touched-fingers-and-camera\", \"condition\": \"and_(case_variable.kind == ObjectKind.CUP, case_variable.ending == Ending.TOUCHED_ON_THE_WAY, case_variable.fingers_off >= 7, case_variable.cameras_apart >= 14)\", \"plan\": \"LOOK_CLOSER_AND_RECALIBRATE\", \"because\": \"Current TOUCHED: fingers 7+, cameras 14+ (#263, #52)\"},\n\n{\"name\": \"cup-touched-heavy\", \"condition\": \"and_(case_variable.kind == ObjectKind.CUP, case_variable.ending == Ending.TOUCHED_ON_THE_WAY, case_variable.load_in_small_lift >= 8, case_variable.fingers_off < 7)\", \"plan\": \"SLOW\", \"because\": \"HEAVY: #226, both combined plans failed; SLOW alone untried\"},\n\n{\"name\": \"cup-touched-fingers-normal\", \"condition\": \"and_(case_variable.kind == ObjectKind.CUP, case_variable.ending == Ending.TOUCHED_ON_THE_WAY, case_variable.fingers_off <= 2.2, or_(case_variable.cameras_apart < 7, case_variable.cameras_apart >= 16))\", \"plan\": \"LOOK_CLOSER_AND_SLOW\", \"because\": \"Current TOUCHED: fingers up to 2.2, cameras under 7 or 17+\"},\n{\"name\": \"cup-touched-camera-band\", \"condition\": \"and_(case_variable.kind == ObjectKind.CUP, case_variable.ending == Ending.TOUCHED_ON_THE_WAY, case_variable.fingers_off <= 2.2, case_variable.cameras_apart >= 7, case_variable.cameras_apart < 16)\", \"plan\": \"SLOW\", \"because\": \"Current TOUCHED: cameras 7-16, SLOW alone (#257 broke with LOOK_CLOSER_AND_SLOW)\"},\n\n{\"name\": \"cup-touched-fingers-borderline\", \"condition\": \"and_(case_variable.kind == ObjectKind.CUP, case_variable.ending == Ending.TOUCHED_ON_THE_WAY, case_variable.fingers_off > 2.2, case_variable.fingers_off < 7)\", \"plan\": \"SLOW\", \"because\": \"Current TOUCHED: fingers 2.2-7, both combined plans failed, SLOW once (#297, #226)\", \"exceptions\": [\n {\"name\": \"borderline-place-occupied\", \"condition\": \"case_variable.height_on_place >= 5\", \"plan\": \"LOOK_CLOSER_AND_CHECK_PLACE\", \"because\": \"Place 5+ (#212)\"},\n {\"name\": \"borderline-camera-far\", \"condition\": \"case_variable.cameras_apart >= 16\", \"plan\": \"LOOK_CLOSER_AND_SLOW\", \"because\": \"Current state: large cameras_apart means fixed camera off, LOOK_CLOSER works\"}\n]},\n\n{\"name\": \"cup-closed-fingers-off\", \"condition\": \"and_(case_variable.kind == ObjectKind.CUP, case_variable.ending == Ending.CLOSED_ON_NOTHING, case_variable.fingers_off >= 7, case_variable.cameras_apart <= 7)\", \"plan\": \"RECALIBRATE_AND_SLOW\", \"because\": \"Older: CLOSED, fingers 7+, cameras up to 7\"},\n{\"name\": \"cup-closed-fingers-and-camera\", \"condition\": \"and_(case_variable.kind == ObjectKind.CUP, case_variable.ending == Ending.CLOSED_ON_NOTHING, case_variable.fingers_off >= 7, case_variable.cameras_apart >= 14)\", \"plan\": \"LOOK_CLOSER_AND_RECALIBRATE\", \"because\": \"Older: CLOSED, fingers 7+, cameras far\"},\n{\"name\": \"cup-closed-squeeze-signature\", \"condition\": \"and_(case_variable.kind == ObjectKind.CUP, case_variable.ending == Ending.CLOSED_ON_NOTHING, case_variable.load_in_small_lift < 1, case_variable.opening_change_in_small_lift <= -0.7, case_variable.opening_change_in_small_lift > -5, or_(case_variable.cameras_apart >= 6, case_variable.opening_after_closing >= 68), case_variable.fingers_off < 3.5, or_(case_variable.colour == Colour.WHITE, case_variable.colour == Colour.GREY))\", \"plan\": \"LOOK_CLOSER_AND_SQUEEZE\", \"because\": \"SQUEEZE on a cup: signature; written demand on colour\"},\n{\"name\": \"cup-closed-fingers-mid\", \"condition\": \"and_(case_variable.kind == ObjectKind.CUP, case_variable.ending == Ending.CLOSED_ON_NOTHING, case_variable.fingers_off >= 3, case_variable.fingers_off < 7, case_variable.cameras_apart >= 5)\", \"plan\": \"LOOK_CLOSER_AND_RECALIBRATE\", \"because\": \"Older: cameras slightly high, fingers 3+ (#10)\"},\n{\"name\": \"cup-closed-fingers-normal\", \"condition\": \"and_(case_variable.kind == ObjectKind.CUP, case_variable.ending == Ending.CLOSED_ON_NOTHING, case_variable.fingers_off < 3, or_(case_variable.load_in_small_lift >= 2, case_variable.cameras_apart >= 9))\", \"plan\": \"LOOK_CLOSER_AND_SLOW\", \"because\": \"Current (#222) and older CLOSED: load 2+ or cameras far (11 solved)\"},\n\n{\"name\": \"drawer-old-did-not-move\", \"condition\": \"and_(case_variable.kind == ObjectKind.DRAWER, case_variable.ending == Ending.DID_NOT_MOVE, case_variable.moved_when_pushed == None, case_variable.moved_when_pulled == None, case_variable.cameras_apart >= 13, case_variable.cameras_apart <= 29)\", \"plan\": \"CALL_A_PERSON\", \"because\": \"SINCE #100: push/pull missing with cameras 13-29; otherwise call\", \"exceptions\": [\n {\"name\": \"old-fingers-far\", \"condition\": \"case_variable.fingers_off >= 7\", \"plan\": \"RECALIBRATE_AND_PULL_HARDER\", \"because\": \"SINCE #100: fingers 7+\"},\n {\"name\": \"old-small-hand-move\", \"condition\": \"and_(case_variable.fingers_off < 3, case_variable.hand_moved <= 3.15)\", \"plan\": \"PUSH_FIRST\", \"because\": \"SINCE #100: hand_moved up to 3.1 (8 of 9)\"},\n {\"name\": \"old-middle-hand-move\", \"condition\": \"and_(case_variable.hand_moved > 3.15, case_variable.hand_moved < 4)\", \"plan\": \"PULL_HARDER\", \"because\": \"SINCE #100: hand_moved 3.2-3.9 (8 of 9)\", \"exceptions\": [\n  {\"name\": \"old-middle-recalibrate\", \"condition\": \"case_variable.fingers_off >= 3\", \"plan\": \"RECALIBRATE_AND_PULL_HARDER\", \"because\": \"SINCE #100: fingers 3+\"}\n ]}\n]},\n{\"name\": \"drawer-old-slid\", \"condition\": \"and_(case_variable.kind == ObjectKind.DRAWER, case_variable.ending == Ending.SLID_OUT, case_variable.moved_when_pushed == None, case_variable.moved_when_pulled == None, case_variable.cameras_apart >= 13, case_variable.cameras_apart <= 29)\", \"plan\": \"SQUEEZE\", \"because\": \"SINCE #100: SLID_OUT, fingers normal (6 of 10)\", \"exceptions\": [\n {\"name\": \"old-slid-fingers-off\", \"condition\": \"case_variable.fingers_off >= 2.5\", \"plan\": \"RECALIBRATE_AND_SQUEEZE\", \"because\": \"SINCE #100: fingers ~3 or 7+\"}\n]},\n\n{\"name\": \"drawer-stuck-closed\", \"condition\": \"and_(case_variable.kind == ObjectKind.DRAWER, case_variable.ending == Ending.DID_NOT_MOVE, case_variable.moved_when_pulled >= 20, case_variable.moved_when_pushed >= 7)\", \"plan\": \"PUSH_FIRST\", \"because\": \"Current and older DID_NOT_MOVE: pulled 30, pushed far (#275, #276)\"},\n{\"name\": \"drawer-did-not-move-other\", \"condition\": \"and_(case_variable.kind == ObjectKind.DRAWER, case_variable.ending == Ending.DID_NOT_MOVE)\", \"plan\": \"CALL_A_PERSON\", \"because\": \"Current: pulled 6-14, call at once (#220, #225)\"},\n{\"name\": \"drawer-stopped-halfway\", \"condition\": \"and_(case_variable.kind == ObjectKind.DRAWER, case_variable.ending == Ending.STOPPED_HALFWAY)\", \"plan\": \"PULL_HARDER\", \"because\": \"Current STOPPED_HALFWAY (5 of 5, #287)\"},\n{\"name\": \"drawer-seemed-fine\", \"condition\": \"and_(case_variable.kind == ObjectKind.DRAWER, case_variable.ending == Ending.SEEMED_FINE, case_variable.hand_moved >= 200, case_variable.moved_when_pushed < 4, case_variable.moved_when_pulled >= 20)\", \"plan\": \"PUSH_FIRST\", \"because\": \"Current SEEMED_FINE (#218, #244): only PUSH_FIRST untried\"},\n{\"name\": \"drawer-slid-fingers-off\", \"condition\": \"and_(case_variable.kind == ObjectKind.DRAWER, case_variable.ending == Ending.SLID_OUT, case_variable.fingers_off >= 3.5)\", \"plan\": \"RECALIBRATE_AND_SQUEEZE\", \"because\": \"Current SLID_OUT: fingers 3.5+ (#210, #207, #293); below that call (#229 broke)\"},\n\n{\"name\": \"drawer-way-fingers-far\", \"condition\": \"and_(case_variable.kind == ObjectKind.DRAWER, or_(case_variable.ending == Ending.TOUCHED_ON_THE_WAY, case_variable.ending == Ending.CLOSED_ON_NOTHING), case_variable.fingers_off >= 14)\", \"plan\": \"LOOK_CLOSER_AND_RECALIBRATE\", \"because\": \"Older drawers: fingers 14+ (6 of 6)\"},\n{\"name\": \"drawer-way-camera-off\", \"condition\": \"and_(case_variable.kind == ObjectKind.DRAWER, or_(case_variable.ending == Ending.TOUCHED_ON_THE_WAY, case_variable.ending == Ending.CLOSED_ON_NOTHING), case_variable.cameras_apart >= 14, case_variable.fingers_off < 3.5)\", \"plan\": \"LOOK_CLOSER\", \"because\": \"Current: TOUCHED or CLOSED, cameras 14+, fingers normal (#203, #296)\"}\n]}"
+ ]
+}
