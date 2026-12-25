@@ -123,11 +123,11 @@ def test_disjunction_is_false_when_neither_side_holds():
     assert truth_values(or_(value > 5, value < 0)) == [False]
 
 
-def test_disjunction_is_false_when_its_left_side_yields_nothing():
+def test_disjunction_falls_back_to_its_right_side_when_its_left_side_yields_nothing():
     empty_value = variable_from([])
     other_value = variable_from([1])
 
-    assert truth_values(or_(empty_value > 5, other_value > 0)) == [False]
+    assert truth_values(or_(empty_value > 5, other_value > 0)) == [True]
 
 
 # %% quantifiers
