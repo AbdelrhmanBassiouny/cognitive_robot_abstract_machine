@@ -198,8 +198,7 @@ class RuleTree(RandomProgram):
     """
     next_rules: list[Rule] = field(init=False)
     """
-    The rules that conclude in addition. They have no alternatives, since the
-    documentation leaves open which rules those would be alternatives to.
+    The rules that conclude in addition, each with alternatives of its own.
     """
     number: Any = field(init=False)
     """
@@ -221,12 +220,10 @@ class RuleTree(RandomProgram):
         )
         self.next_rules = [
             Rule.from_random(
-                random=self.random, numbers=self.numbers, label="next", depth=1
+                random=self.random, numbers=self.numbers, label=f"next{i}", depth=1
             )
-            for _ in range(self.random.choice([0, 0, 1]))
+            for i in range(self.random.choice([0, 0, 1, 2, 3]))
         ]
-        for rule in self.next_rules:
-            rule.alternatives = []
         self.selects_number = self.random.random() < 0.5
         self.number = self.create_number()
         self.label = deduced_variable(str if self.selects_number else LabelledNumber)
@@ -285,12 +282,18 @@ class RuleTree(RandomProgram):
 
     def write_next_rules(self, *, query: Query) -> None:
         """
-        Write the rules that conclude in addition, in the block that is open.
+        Write the rules that conclude in addition, in the block that is open. The first
+        alternatives of each are written in its own block and the others after it, which
+        means the same.
 
         :param query: The query that holds the rules.
         """
         for rule in self.next_rules:
-            self.write_branch(query=query, rule=rule, kind=next_rule)
+            position = self.random.randint(0, len(rule.alternatives))
+            in_own_block = replace(rule, alternatives=rule.alternatives[:position])
+            self.write_branch(query=query, rule=in_own_block, kind=next_rule)
+            for branch in rule.alternatives[position:]:
+                self.write_branch(query=query, rule=branch, kind=alternative)
 
     def write_rule(self, *, query: Query, rule: Rule) -> None:
         """
@@ -758,7 +761,7 @@ class RuleTreeWithSecondConclusion(RuleTree):
 class LongRuleTree(RuleTree):
     """
     A rule tree of many branches, whose refinements and alternatives are written in turn
-    in any order, before the rules that conclude in addition.
+    in any order, before the rules that conclude in addition and their alternatives.
     """
 
     number_of_branches: int = 150
@@ -779,6 +782,18 @@ class LongRuleTree(RuleTree):
             [rule for rule, kind in zip(rules, kinds) if kind is wanted_kind]
             for wanted_kind in (refinement, alternative, next_rule)
         )
+        self.give_alternatives_to_next_rules()
+
+    def give_alternatives_to_next_rules(self) -> None:
+        """
+        Make some of the rules that conclude in addition alternatives of the one before.
+        """
+        chosen, self.next_rules = self.next_rules, []
+        for rule in chosen:
+            if self.next_rules and self.random.random() < 0.5:
+                self.next_rules[-1].alternatives.append(rule)
+                continue
+            self.next_rules.append(rule)
 
     def create_branch(self, *, position: int) -> Rule:
         """
