@@ -10,6 +10,7 @@ import shutil
 import mujoco
 import numpy
 import pytest
+from scipy.spatial.transform import Rotation
 
 from semantic_digital_twin.adapters.mjcf import MJCFParser
 from semantic_digital_twin.adapters.package_resolver import PackageUriResolver
@@ -18,12 +19,14 @@ from semantic_digital_twin.adapters.multi_sim import (
     MujocoLight,
     MujocoTendon,
 )
+from semantic_digital_twin.world import World
 from semantic_digital_twin.world_description.contact import (
     ContactFriction,
     ContactParameters,
 )
 from semantic_digital_twin.world_description.connections import FixedConnection
 from semantic_digital_twin.world_description.geometry import Mesh
+from semantic_digital_twin.world_description.inertial_properties import Inertial
 
 MJCF_DIR = os.path.join(
     os.path.dirname(os.path.abspath(__file__)),
@@ -631,4 +634,187 @@ def test_the_simulation_places_a_mesh_where_the_world_does(tmp_path, compiled_be
 
     assert compiled_mesh_vertex_bounds(builder.spec.compile()) == pytest.approx(
         world_mesh_vertex_bounds(turned_mesh_of(world)), abs=1e-6
+    )
+
+
+# %% weight of the bodies
+
+
+def dataset_scene(file_name: str) -> str:
+    """
+    :param file_name: The name of a scene in the dataset of these tests.
+    :return: Its file path.
+    """
+    return os.path.join(DATASET_DIR, file_name)
+
+
+def assert_weighs_as_compiled(
+    *, world: World, body_name: str, compiled_model: mujoco.MjModel
+) -> None:
+    """
+    Assert that a body has the inertial MuJoCo simulates it with.
+
+    :param world: The world the body is in.
+    :param body_name: The name of the body.
+    :param compiled_model: The model MuJoCo compiled of the scene.
+    """
+    inertial = world.get_body_by_name(name=body_name).inertial
+    compiled_body = compiled_model.body(body_name)
+    compiled_axes = Rotation.from_quat(
+        compiled_body.iquat, scalar_first=True
+    ).as_matrix()
+    assert inertial.mass == pytest.approx(compiled_body.mass[0])
+    assert inertial.center_of_mass.to_np()[:3] == pytest.approx(compiled_body.ipos)
+    assert inertial.inertia.data == pytest.approx(
+        compiled_axes @ numpy.diag(compiled_body.inertia) @ compiled_axes.T
+    )
+
+
+@pytest.mark.parametrize(
+    "body_name",
+    [
+        "mass_of_a_geom",
+        "density_of_a_geom",
+        "density_of_a_default_class",
+        "several_geoms",
+        "weightless_visual",
+        "mesh",
+        "shell",
+        "inertial_and_geom",
+        "full_inertial",
+    ],
+)
+def test_a_body_weighs_what_mujoco_compiles_for_it(body_name):
+    file_path = dataset_scene("weighed_geoms_scene.xml")
+    compiled_model = mujoco.MjModel.from_xml_path(file_path)
+
+    world = MJCFParser(file_path=file_path).create_world()
+
+    assert_weighs_as_compiled(
+        world=world, body_name=body_name, compiled_model=compiled_model
+    )
+
+
+def test_a_body_of_weightless_geoms_has_a_negligible_weight():
+    world = MJCFParser(
+        file_path=dataset_scene("weighed_geoms_scene.xml")
+    ).create_world()
+
+    part = world.get_body_by_name(name="weightless_part")
+
+    assert part.inertial.mass == Inertial.negligible().mass
+
+
+def test_a_scene_that_states_no_weight_leaves_the_inertial_open():
+    """
+    The material of the body can then still be stated by an annotation.
+    """
+    world = MJCFParser(
+        file_path=dataset_scene("assumed_density_scene.xml")
+    ).create_world()
+
+    assert world.get_body_by_name(name="crate").inertial is None
+
+
+@pytest.mark.parametrize(
+    "setting, value",
+    [
+        ("inertiafromgeom", mujoco.mjtInertiaFromGeom.mjINERTIAFROMGEOM_TRUE),
+        ("inertiagrouprange", [0, 1]),
+        ("settotalmass", 50.0),
+        ("boundmass", 2.5),
+        ("boundinertia", 0.05),
+        ("fusestatic", True),
+    ],
+)
+def test_a_body_weighs_what_the_settings_of_the_scene_make_it_weigh(setting, value):
+    parser = MJCFParser(file_path=dataset_scene("weighed_geoms_scene.xml"))
+    setattr(parser.spec.compiler, setting, value)
+    compiled_model = parser.spec.copy().compile()
+
+    world = parser.create_world()
+
+    for body_name in (
+        "mass_of_a_geom",
+        "several_geoms",
+        "inertial_and_geom",
+        "weighed_visual",
+    ):
+        assert_weighs_as_compiled(
+            world=world, body_name=body_name, compiled_model=compiled_model
+        )
+
+
+def test_a_geom_outside_the_weighed_groups_adds_no_weight():
+    parser = MJCFParser(file_path=dataset_scene("assumed_density_scene.xml"))
+    parser.spec.compiler.inertiagrouprange = [0, 1]
+    compiled_model = parser.spec.copy().compile()
+
+    world = parser.create_world()
+
+    assert_weighs_as_compiled(
+        world=world, body_name="crate", compiled_model=compiled_model
+    )
+
+
+@pytest.mark.parametrize("channel_count", [1, 3, 4])
+def test_a_missing_texture_does_not_keep_a_body_from_being_weighed(channel_count):
+    parser = MJCFParser(file_path=dataset_scene("weighed_geoms_scene.xml"))
+    compiled_model = parser.spec.copy().compile()
+    parser.spec.add_texture(
+        name="wood",
+        file="missing.png",
+        type=mujoco.mjtTexture.mjTEXTURE_2D,
+        nchannel=channel_count,
+    )
+
+    world = parser.create_world()
+
+    assert_weighs_as_compiled(
+        world=world, body_name="mass_of_a_geom", compiled_model=compiled_model
+    )
+
+
+def test_a_body_is_weighed_in_its_own_frame_if_the_joint_moves_that_to_its_center():
+    """
+    MuJoCo moves the frame of a body with an aligned free joint to its center of mass.
+    """
+    parser = MJCFParser(file_path=dataset_scene("weighed_geoms_scene.xml"))
+    unaligned_model = parser.spec.copy().compile()
+    [free_joint] = parser.spec.body("several_geoms").joints
+    free_joint.align = mujoco.mjtAlignFree.mjALIGNFREE_TRUE
+
+    world = parser.create_world()
+
+    assert_weighs_as_compiled(
+        world=world, body_name="several_geoms", compiled_model=unaligned_model
+    )
+
+
+def test_a_body_is_weighed_in_its_own_frame_if_the_scene_aligns_all_free_joints():
+    parser = MJCFParser(file_path=dataset_scene("weighed_geoms_scene.xml"))
+    unaligned_model = parser.spec.copy().compile()
+    parser.spec.compiler.alignfree = True
+
+    world = parser.create_world()
+
+    assert_weighs_as_compiled(
+        world=world, body_name="several_geoms", compiled_model=unaligned_model
+    )
+
+
+def test_the_simulation_weighs_the_bodies_as_the_scene_does(tmp_path):
+    file_path = dataset_scene("weighed_geoms_scene.xml")
+    scene = mujoco.MjModel.from_xml_path(file_path)
+    simulated_file_path = str(tmp_path / "scene.xml")
+
+    MujocoBuilder().build_world(
+        world=MJCFParser(file_path=file_path).create_world(),
+        file_path=simulated_file_path,
+    )
+
+    simulated = mujoco.MjModel.from_xml_path(simulated_file_path)
+    names = [scene.body(index).name for index in range(1, scene.nbody)]
+    assert [simulated.body(name).mass[0] for name in names] == pytest.approx(
+        [scene.body(name).mass[0] for name in names], abs=1e-3
     )

@@ -1,6 +1,9 @@
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
+import mujoco
+import pytest
+
 from semantic_digital_twin.adapters.mjcf import MJCFParser
 from semantic_digital_twin.adapters.robocasa_dataset.loader import (
     RoboCasaDatasetLoader,
@@ -131,11 +134,8 @@ ROBOSUITE_STYLE_GEOM_GROUPS_MJCF = """
 
 def test_parse_robosuite_mjcf_excludes_default_group_geoms_from_visuals():
     """
-    Robosuite's own convention (confirmed against its own ``mjcf_utils.sort_elements``) treats
-    a geom with an unset ``group`` as collision-only, reserving group 1 for visual geoms - the
-    opposite of this project's own MJCF convention. ``_parse_robosuite_mjcf`` must relabel that
-    default-group geom before parsing, or it would be parsed as visible, as it would be by the
-    unmodified, convention-agnostic ``MJCFParser`` alone.
+    Robosuite draws only the geoms of group 1, while this project's own MJCF convention
+    also draws those of the default group.
     """
     world = _parse_robosuite_mjcf(
         MJCFParser.from_xml_string(xml_string=ROBOSUITE_STYLE_GEOM_GROUPS_MJCF)
@@ -151,9 +151,8 @@ def test_parse_robosuite_mjcf_excludes_default_group_geoms_from_visuals():
 
 def test_parse_robosuite_mjcf_keeps_default_group_geoms_collidable():
     """
-    Relabelling a default-group geom to ONLY_COLLIDABLE must only affect its visibility, not
-    whether it still collides - the whole point of RoboCasa's collision-decomposition proxy
-    geoms is to still be collided with.
+    The geoms RoboCasa approximates an object's shape with are not drawn, but still
+    collide.
     """
     world = _parse_robosuite_mjcf(
         MJCFParser.from_xml_string(xml_string=ROBOSUITE_STYLE_GEOM_GROUPS_MJCF)
@@ -161,6 +160,20 @@ def test_parse_robosuite_mjcf_keeps_default_group_geoms_collidable():
     base = world.get_kinematic_structure_entity_by_name(name="base")
 
     assert len(base.collision.shapes) == 2
+
+
+def test_a_robosuite_scene_weighs_what_robosuite_simulates():
+    """
+    Robosuite weighs a body by its colliding geoms alone, by their group.
+    """
+    file_path = str(ROBOCASA_RESOURCES_DIR / "hinged_cabinet_scene.xml")
+    compiled_model = mujoco.MjModel.from_xml_path(file_path)
+
+    world = _parse_robosuite_mjcf(MJCFParser(file_path=file_path))
+
+    for body_name in ("cabinet", "door"):
+        inertial = world.get_body_by_name(name=body_name).inertial
+        assert inertial.mass == pytest.approx(compiled_model.body(body_name).mass[0])
 
 
 def test_attach_semantic_annotation_uses_kitchen_appliance_resolver():

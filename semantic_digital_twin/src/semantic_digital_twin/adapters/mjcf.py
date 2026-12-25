@@ -14,6 +14,7 @@ from functools import cached_property
 import mujoco
 import numpy
 import trimesh
+from numpy.typing import NDArray
 from scipy.spatial.transform import Rotation
 from typing_extensions import Self
 from xml.etree import ElementTree as ET
@@ -112,6 +113,13 @@ class MJCFParser(WorldModelParser):
     MJCF describes no velocity limit on a joint, so one is supplied here, applied
     symmetrically about zero the way :mod:`semantic_digital_twin.adapters.urdf` reads
     the URDF limit.
+    """
+
+    default_geom_group: GeomVisibilityAndCollisionType = (
+        GeomVisibilityAndCollisionType.VISIBLE_AND_COLLIDABLE_1
+    )
+    """
+    What the scene means by group 0, the group of a geom that states none.
     """
 
     def __post_init__(self) -> None:
@@ -333,7 +341,8 @@ class MJCFParser(WorldModelParser):
                 contact_shapes.append(shape)
             else:
                 contact_excluded_shapes.append(shape)
-            if mujoco_geom.group in [
+            geom_group = mujoco_geom.group or self.default_geom_group
+            if geom_group in [
                 GeomVisibilityAndCollisionType.VISIBLE_AND_COLLIDABLE_1,
                 GeomVisibilityAndCollisionType.VISIBLE_AND_COLLIDABLE_2,
                 GeomVisibilityAndCollisionType.ONLY_VISIBLE,
@@ -372,43 +381,144 @@ class MJCFParser(WorldModelParser):
         Parse the inertial properties of a Mujoco body.
 
         :param mujoco_body: The Mujoco body to parse.
-        :return: The Inertial properties of the body, or None if not applicable.
+        :return: The inertial the scene gives the body, or ``None`` if it states a mass
+            of zero or leaves the weight to the density MuJoCo assumes for geoms.
         """
-        if numpy.isclose(mujoco_body.mass, 0.0) or numpy.isnan(mujoco_body.ipos).any():
-            return None
+        sets_total_mass = self.spec.compiler.settotalmass > 0
+        ignores_inertial = (
+            mujoco_body.compiler.inertiafromgeom
+            == mujoco.mjtInertiaFromGeom.mjINERTIAFROMGEOM_TRUE
+        )
+        if (
+            mujoco_body.explicitinertial
+            and not sets_total_mass
+            and not ignores_inertial
+        ):
+            return self._stated_inertial(mujoco_body=mujoco_body)
 
+        states_weight = (
+            mujoco_body.explicitinertial
+            or sets_total_mass
+            or not all(
+                self._is_weighed_by_assumed_density(mujoco_geom=mujoco_geom)
+                for mujoco_geom in mujoco_body.geoms
+            )
+        )
+        return (
+            self._compiled_inertial(mujoco_body=mujoco_body) if states_weight else None
+        )
+
+    @staticmethod
+    def _is_weighed_by_assumed_density(*, mujoco_geom: mujoco.MjsGeom) -> bool:
+        """
+        :param mujoco_geom: The Mujoco geom to check.
+        :return: Whether the geom adds the mass of its volume to its body, at the
+            density MuJoCo assumes for a geom that states no weight.
+        """
+        assumed = mujoco.MjSpec().default.geom
+        compiler = mujoco_geom.compiler
+        first_group, last_group = compiler.inertiagrouprange
+        return (
+            numpy.isnan(mujoco_geom.mass)
+            and mujoco_geom.density == assumed.density
+            and mujoco_geom.typeinertia == assumed.typeinertia
+            and first_group <= mujoco_geom.group <= last_group
+            and compiler.inertiafromgeom
+            != mujoco.mjtInertiaFromGeom.mjINERTIAFROMGEOM_FALSE
+        )
+
+    @cached_property
+    def _compiled_model(self) -> mujoco.MjModel:
+        """
+        The scene as MuJoCo compiles it, with every body of the file in the frame the
+        file gives it, but with a flat colour in place of each texture, so that no image
+        has to be read.
+        """
+        specification = self.spec.copy()
+        specification.compiler.fusestatic = False
+        for joint in specification.joints:
+            joint.align = mujoco.mjtAlignFree.mjALIGNFREE_FALSE
+        for texture in specification.textures:
+            texture.file = ""
+            texture.cubefiles = [""] * len(texture.cubefiles)
+            texture.builtin = mujoco.mjtBuiltin.mjBUILTIN_FLAT
+            texture.width = texture.height = 1
+            texture.nchannel = 3
+        return specification.compile()
+
+    def _compiled_inertial(self, *, mujoco_body: mujoco.MjsBody) -> Inertial:
+        """
+        :param mujoco_body: The Mujoco body to weigh.
+        :return: The inertial MuJoCo compiles for the body, which is negligible if its
+            geoms weigh nothing.
+        """
+        compiled_body = self._compiled_model.body(mujoco_body.name)
+        mass = float(compiled_body.mass[0])
+        if numpy.isclose(mass, 0.0):
+            return Inertial.negligible()
+        return self._inertial_from_principal_moments(
+            mass=mass,
+            center_of_mass=compiled_body.ipos,
+            moments=compiled_body.inertia,
+            quaternion=compiled_body.iquat,
+        )
+
+    def _stated_inertial(self, *, mujoco_body: mujoco.MjsBody) -> Inertial | None:
+        """
+        :param mujoco_body: A Mujoco body with an ``inertial`` element.
+        :return: The inertial that element states, or ``None`` if its mass is zero.
+        """
+        if numpy.isclose(mujoco_body.mass, 0.0):
+            return None
         full_inertia = mujoco_body.fullinertia
-        if not numpy.isnan(full_inertia).any():
-            inertia_tensor = InertiaTensor.from_values(
+        if numpy.isnan(full_inertia).any():
+            return self._inertial_from_principal_moments(
+                mass=mujoco_body.mass,
+                center_of_mass=mujoco_body.ipos,
+                moments=mujoco_body.inertia,
+                quaternion=mujoco_body.iquat,
+            )
+        return Inertial(
+            mass=mujoco_body.mass,
+            center_of_mass=Point3Dimensional.from_iterable(data=mujoco_body.ipos),
+            inertia=InertiaTensor.from_values(
                 ixx=full_inertia[0],
                 iyy=full_inertia[1],
                 izz=full_inertia[2],
                 ixy=full_inertia[3],
                 ixz=full_inertia[4],
                 iyz=full_inertia[5],
-            )
-        else:
-            principal_moments = PrincipalMoments.from_values(
-                i1=mujoco_body.inertia[0],
-                i2=mujoco_body.inertia[1],
-                i3=mujoco_body.inertia[2],
-            )
-            principal_axes = PrincipalAxes.from_rotation_matrix(
-                rotation_matrix=RotationMatrix(
-                    data=Rotation.from_quat(
-                        mujoco_body.iquat, scalar_first=True
-                    ).as_matrix()
-                )
-            )
-            inertia_tensor = InertiaTensor.from_principal_moments_and_axes(
-                moments=principal_moments,
-                axes=principal_axes,
-            )
+            ),
+        )
 
+    @staticmethod
+    def _inertial_from_principal_moments(
+        *,
+        mass: float,
+        center_of_mass: NDArray[numpy.float64],
+        moments: NDArray[numpy.float64],
+        quaternion: NDArray[numpy.float64],
+    ) -> Inertial:
+        """
+        :param mass: The mass of a body.
+        :param center_of_mass: The center of mass in the frame of the body.
+        :param moments: The moments of inertia about the principal axes.
+        :param quaternion: The orientation of the principal axes in the frame of the
+            body, its real part first.
+        :return: The inertial of the body.
+        """
+        axes = Rotation.from_quat(quaternion, scalar_first=True).as_matrix()
         return Inertial(
-            mass=mujoco_body.mass,
-            center_of_mass=Point3Dimensional.from_iterable(data=mujoco_body.ipos),
-            inertia=inertia_tensor,
+            mass=mass,
+            center_of_mass=Point3Dimensional.from_iterable(data=center_of_mass),
+            inertia=InertiaTensor.from_principal_moments_and_axes(
+                moments=PrincipalMoments.from_values(
+                    i1=moments[0], i2=moments[1], i3=moments[2]
+                ),
+                axes=PrincipalAxes.from_rotation_matrix(
+                    rotation_matrix=RotationMatrix(data=axes)
+                ),
+            ),
         )
 
     def parse_joints(self, *, mujoco_body: mujoco.MjsBody) -> None:
