@@ -1791,6 +1791,18 @@ class TestMatrix:
         assert evaluated.strides == expected.strides
         assert evaluated.dtype == expected.dtype
 
+    def test_evaluating_a_sparse_constant_leaves_its_expression_unchanged(self):
+        # compiling a matrix fills in its zeros, so the compiled one is another matrix
+        sparse_entries = ca.SX(2, 3)
+        sparse_entries[0, 1] = 5
+        matrix = sm.Matrix.from_casadi_sx(casadi_sx=ca.SX(sparse_entries))
+        compiled_matrix = sm.Matrix.from_casadi_sx(casadi_sx=ca.SX(sparse_entries))
+
+        evaluated = matrix.evaluate()
+
+        assert np.array_equal(evaluated, compiled_matrix.compile()())
+        assert matrix.casadi_sx.nnz() == sparse_entries.nnz() == 1
+
     def test_evaluating_a_constant_compiles_nothing(self, monkeypatch):
         compiled_expressions = []
         monkeypatch.setattr(
