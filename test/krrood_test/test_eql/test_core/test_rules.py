@@ -1215,6 +1215,36 @@ def test_rule_with_two_refinements_concludes_once_for_each_object():
     ]
 
 
+def test_rule_refined_twice_after_evaluations_gives_each_selected_object_once():
+    """
+    Each refinement is inserted at the first rule after the rules so far were evaluated,
+    and changes what is concluded for an object but not how often it is selected.
+    """
+    connections = [
+        ExampleConnection(type_code=type_code, name=f"c{type_code}")
+        for type_code in range(1, 5)
+    ]
+    connection = variable(ExampleConnection, domain=connections)
+    label = deduced_variable(str)
+    first_rule = connection.type_code > 0
+    rule_tree = set_of(connection, label).where(first_rule)
+    with rule_tree:
+        add(label, "general")
+
+    labels = [[row[label] for row in rule_tree.tolist()]]
+    for refined_type_codes, refined_label in (([3, 4], "high"), ([2, 3], "middle")):
+        condition = in_(connection.type_code, refined_type_codes)
+        with Refinement.insert_at(condition, anchor=first_rule):
+            add(label, refined_label)
+        labels.append([row[label] for row in rule_tree.tolist()])
+
+    assert labels == [
+        ["general", "general", "general", "general"],
+        ["general", "general", "high", "high"],
+        ["general", "middle", "high", "high"],
+    ]
+
+
 def test_rule_with_a_refinement_gives_each_selected_object_once():
     """
     An object the refinement does not hold for is selected once, with what the refined
