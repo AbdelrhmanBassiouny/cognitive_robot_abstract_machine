@@ -53,6 +53,7 @@ from krrood.entity_query_language.query.quantifiers import (
     An,
 )
 from krrood.entity_query_language.query.result_transformers import (
+    Limit,
     Ordering,
     Quantification,
     ResultTransformer,
@@ -224,6 +225,11 @@ class Query(
     _distinct_on: tuple[Selectable, ...] = field(default_factory=tuple, init=False)
     """
     Parameters for distinct results of the query.
+    """
+
+    _limit_: int | None = field(init=False, repr=False, default=None)
+    """
+    The maximum number of results this query gives, or ``None`` for all of them.
     """
 
     _results_mapping: list[ResultMapping] = field(init=False, default_factory=list)
@@ -932,7 +938,7 @@ class Query(
     def _result_transformers_(self) -> list[ResultTransformer]:
         """
         :return: The ordered result-pipeline stages applied to this query's produced rows: ordering
-            (when configured), then quantification. Inspectable as :attr:`_result_stages_`.
+            (when configured), quantification, then the limit (when configured). Inspectable as :attr:`_result_stages_`.
         """
         transformers: list[ResultTransformer] = []
         if self._ordered_by_builder_ is not None:
@@ -954,14 +960,16 @@ class Query(
                 quantifier_type=quantifier.type, constraint=constraint, owner=self
             )
         )
+        if self._limit_ is not None:
+            transformers.append(Limit(maximum_number_of_results=self._limit_))
         return transformers
 
     @property
     def _result_stages_(self) -> list[ResultTransformer]:
         """
         :return: The result-pipeline stages of this query's compiled product (ordering,
-            quantification), so an inspector can identify how results are ordered and quantified
-            without traversing or evaluating.
+            quantification, limit), so an inspector can identify how results are ordered,
+            quantified and limited without traversing or evaluating.
         """
         self.build()
         return self._expression_._result_transformers_

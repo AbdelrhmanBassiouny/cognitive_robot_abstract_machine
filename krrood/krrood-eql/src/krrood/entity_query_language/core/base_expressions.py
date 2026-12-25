@@ -229,11 +229,6 @@ class SymbolicExpression(
     This defaults to Self.
     """
 
-    _limit_: int | None = field(init=False, repr=False, default=None)
-    """
-    The maximum number of results to return during evaluation.
-    """
-
     _expression_id_cache_: dict[uuid.UUID, SymbolicExpression] = field(
         init=False, repr=False, default_factory=dict, compare=False
     )
@@ -432,15 +427,11 @@ class SymbolicExpression(
     ) -> Iterator[T | dict[T | SymbolicExpression, T]]:
         """
         :param program_reading: The rules that the evaluation reads.
-        :return: The results of a new evaluation, mapped to the output data structure
-            and limited to :attr:`_limit_`.
+        :return: The results of a new evaluation, mapped to the output data structure.
         """
         SymbolGraph().remove_dead_instances()
-        results = (
-            self._process_result_(result=result)
-            for result in self._true_results_(program_reading=program_reading)
-        )
-        yield from itertools.islice(results, self._limit_)
+        for result in self._true_results_(program_reading=program_reading):
+            yield self._process_result_(result=result)
 
     def _true_results_(
         self, *, program_reading: ProgramReading | None = None

@@ -990,6 +990,59 @@ def test_limit(handles_and_containers_world):
         list(query.limit(n="0").evaluate())
 
 
+@pytest.mark.parametrize("descending, expected", [(False, [1, 2]), (True, [3, 2])])
+def test_variable_ranges_over_the_limited_rows_of_its_query(
+    descending: bool, expected: list[int]
+):
+    """
+    A variable whose domain is a limited query takes the rows that query gives on its
+    own: the first ones in the order of the query.
+    """
+    number = variable(int, domain=[2, 3, 1])
+    limited = an(entity(number).ordered_by(variable=number, descending=descending))
+    limited.limit(n=2)
+
+    ranging = variable(int, domain=limited)
+
+    assert limited.tolist() == expected
+    assert an(entity(ranging)).tolist() == expected
+
+
+def test_aggregate_over_a_limited_query_counts_only_its_rows():
+    """
+    An aggregate over a limited query is about the rows the limit leaves.
+    """
+    number = variable(int, domain=[1, 2, 3])
+    ranging = variable(int, domain=an(entity(number)).limit(n=2))
+
+    assert entity(eql.count(ranging)).tolist() == [2]
+
+
+def test_limited_distinct_query_can_be_evaluated_again():
+    """
+    A limit that ends an evaluation before the last row leaves nothing behind for the
+    next evaluation.
+    """
+    number = variable(int, domain=[1, 2, 2, 3])
+    query = an(entity(number)).distinct().limit(n=2)
+
+    assert query.tolist() == [1, 2]
+    assert query.tolist() == [1, 2]
+
+
+def test_limit_takes_no_more_rows_than_it_gives():
+    """
+    A limited query that is the domain of a variable takes no row from its own domain
+    beyond the limit.
+    """
+    numbers = iter(range(10))
+    number = variable(int, domain=numbers)
+    ranging = variable(int, domain=an(entity(number)).limit(n=2))
+
+    assert an(entity(ranging)).tolist() == [0, 1]
+    assert next(numbers) == 2
+
+
 @pytest.fixture
 def distinct_test():
     names = ["Handle1", "Handle1", "Handle2", "Container1", "Container1", "Container3"]
