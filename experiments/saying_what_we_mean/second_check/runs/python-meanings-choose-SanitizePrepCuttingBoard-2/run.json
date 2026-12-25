@@ -1,0 +1,40 @@
+{
+ "code_commit": "942ab44c9b7e2761e57daa7113ecbd119c9a6f6f",
+ "solution": "python-meanings-choose",
+ "case": "SanitizePrepCuttingBoard",
+ "seed": 2,
+ "cost": 0.001616,
+ "outcome": {
+  "main_variant": "check changed",
+  "kinds": {
+   "as published": "as published",
+   "check changed": "another number",
+   "choice settled": "a free choice is settled"
+  },
+  "possible_wishes": {
+   "as published": 1,
+   "check changed": 14,
+   "choice settled": 14
+  },
+  "tokens_written": 1036,
+  "seconds": 12.6
+ },
+ "files": {
+  "states": {
+   "path": "states.json",
+   "sha256": "cc501a925727809d47ff6e4b392cf667a14f050cc90d8f6816c533159f370d23"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "ad3607a13df26d20e943bc8e79524855041290f638616e20585e2d08fd9a6396"
+  },
+  "prompt": {
+   "path": "prompt.json.gz",
+   "sha256": "d8c98758bedebecbd0ef89f834a463a4ad1913a3ccb4ee4ddd62f111b4494774"
+  },
+  "raw_answers": {
+   "path": "raw_answers.json.gz",
+   "sha256": "3580e2dd37ea30cec9ce10665749722bcfd9881b47f71f86cf798b485035dd7d"
+  }
+ }
+}

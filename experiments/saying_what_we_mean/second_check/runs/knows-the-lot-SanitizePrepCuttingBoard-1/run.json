@@ -1,0 +1,32 @@
+{
+ "code_commit": "942ab44c9b7e2761e57daa7113ecbd119c9a6f6f",
+ "solution": "knows-the-lot",
+ "case": "SanitizePrepCuttingBoard",
+ "seed": 1,
+ "cost": 0.0,
+ "outcome": {
+  "main_variant": "check changed",
+  "kinds": {
+   "as published": "as published",
+   "check changed": "another number",
+   "choice settled": "a free choice is settled"
+  },
+  "possible_wishes": {
+   "as published": 1,
+   "check changed": 14,
+   "choice settled": 14
+  },
+  "tokens_written": 0,
+  "seconds": 0
+ },
+ "files": {
+  "states": {
+   "path": "states.json",
+   "sha256": "cc501a925727809d47ff6e4b392cf667a14f050cc90d8f6816c533159f370d23"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "28c8ab6cf3e7c80598a1b00633b8c5cca53ac80b488eaaa07549b3ca9fd4f589"
+  }
+ }
+}

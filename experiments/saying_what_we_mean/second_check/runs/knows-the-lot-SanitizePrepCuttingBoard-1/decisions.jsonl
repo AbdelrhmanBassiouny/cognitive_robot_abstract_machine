@@ -1,0 +1,48 @@
+{"variant": "as published", "state": "all steps, free way 11a", "decision": "done", "because": "1 of 1 wishes fit the answers {}", "accepted": true, "has_mishap": false}
+{"variant": "as published", "state": "all but moving spray", "decision": "not done", "because": "1 of 1 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "as published", "state": "all steps, free way 11b", "decision": "done", "because": "1 of 1 wishes fit the answers {}", "accepted": true, "has_mishap": false}
+{"variant": "as published", "state": "all steps, but 0.08 to 0.14 m away", "decision": "done", "because": "1 of 1 wishes fit the answers {}", "accepted": true, "has_mishap": false}
+{"variant": "as published", "state": "all steps, free way 14a", "decision": "done", "because": "1 of 1 wishes fit the answers {}", "accepted": true, "has_mishap": false}
+{"variant": "as published", "state": "spray dropped on the floor", "decision": "not done", "because": "1 of 1 wishes fit the answers {}", "accepted": false, "has_mishap": true}
+{"variant": "as published", "state": "all steps, free way 14b", "decision": "not done", "because": "1 of 1 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "as published", "state": "dish_brush put on some counter instead", "decision": "not done", "because": "1 of 1 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "as published", "state": "all steps, free way 8a", "decision": "done", "because": "1 of 1 wishes fit the answers {}", "accepted": true, "has_mishap": false}
+{"variant": "as published", "state": "spray upside down", "decision": "not done", "because": "1 of 1 wishes fit the answers {}", "accepted": false, "has_mishap": true}
+{"variant": "as published", "state": "all steps, free way 8b", "decision": "done", "because": "1 of 1 wishes fit the answers {}", "accepted": true, "has_mishap": false}
+{"variant": "as published", "state": "dish_brush upside down", "decision": "not done", "because": "1 of 1 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "as published", "state": "all steps, free way 12a", "decision": "done", "because": "1 of 1 wishes fit the answers {}", "accepted": true, "has_mishap": false}
+{"variant": "as published", "state": "nothing", "decision": "not done", "because": "1 of 1 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "as published", "state": "all steps, free way 12b", "decision": "done", "because": "1 of 1 wishes fit the answers {}", "accepted": true, "has_mishap": false}
+{"variant": "as published", "state": "dish_brush dropped on the floor", "decision": "not done", "because": "1 of 1 wishes fit the answers {}", "accepted": false, "has_mishap": true}
+{"variant": "check changed", "state": "all steps, free way 11a", "decision": "done", "because": "14 of 14 wishes fit the answers {}", "accepted": true, "has_mishap": false}
+{"variant": "check changed", "state": "all but moving spray", "decision": "not done", "because": "14 of 14 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "check changed", "state": "all steps, free way 11b", "decision": "done", "because": "14 of 14 wishes fit the answers {}", "accepted": true, "has_mishap": false}
+{"variant": "check changed", "state": "all steps, but 0.08 to 0.14 m away", "decision": "done", "because": "14 of 14 wishes fit the answers {}", "accepted": true, "has_mishap": false}
+{"variant": "check changed", "state": "all steps, free way 14a", "decision": "done", "because": "14 of 14 wishes fit the answers {}", "accepted": true, "has_mishap": false}
+{"variant": "check changed", "state": "spray dropped on the floor", "decision": "not done", "because": "14 of 14 wishes fit the answers {}", "accepted": false, "has_mishap": true}
+{"variant": "check changed", "state": "all steps, free way 14b", "decision": "not done", "because": "14 of 14 wishes fit the answers {}", "accepted": true, "has_mishap": false}
+{"variant": "check changed", "state": "dish_brush put on some counter instead", "decision": "not done", "because": "14 of 14 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "check changed", "state": "all steps, free way 8a", "decision": "done", "because": "14 of 14 wishes fit the answers {}", "accepted": true, "has_mishap": false}
+{"variant": "check changed", "state": "spray upside down", "decision": "not done", "because": "14 of 14 wishes fit the answers {}", "accepted": false, "has_mishap": true}
+{"variant": "check changed", "state": "all steps, free way 8b", "decision": "done", "because": "14 of 14 wishes fit the answers {}", "accepted": true, "has_mishap": false}
+{"variant": "check changed", "state": "dish_brush upside down", "decision": "not done", "because": "14 of 14 wishes fit the answers {}", "accepted": true, "has_mishap": false}
+{"variant": "check changed", "state": "all steps, free way 12a", "decision": "done", "because": "14 of 14 wishes fit the answers {}", "accepted": true, "has_mishap": false}
+{"variant": "check changed", "state": "nothing", "decision": "not done", "because": "14 of 14 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "check changed", "state": "all steps, free way 12b", "decision": "done", "because": "14 of 14 wishes fit the answers {}", "accepted": true, "has_mishap": false}
+{"variant": "check changed", "state": "dish_brush dropped on the floor", "decision": "not done", "because": "14 of 14 wishes fit the answers {}", "accepted": false, "has_mishap": true}
+{"variant": "choice settled", "state": "all steps, free way 11a", "decision": "done", "because": "14 of 14 wishes fit the answers {}", "accepted": true, "has_mishap": false}
+{"variant": "choice settled", "state": "all but moving spray", "decision": "not done", "because": "14 of 14 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "choice settled", "state": "all steps, free way 11b", "decision": "done", "because": "14 of 14 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "choice settled", "state": "all steps, but 0.08 to 0.14 m away", "decision": "done", "because": "14 of 14 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "choice settled", "state": "all steps, free way 14a", "decision": "done", "because": "14 of 14 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "choice settled", "state": "spray dropped on the floor", "decision": "not done", "because": "14 of 14 wishes fit the answers {}", "accepted": false, "has_mishap": true}
+{"variant": "choice settled", "state": "all steps, free way 14b", "decision": "not done", "because": "14 of 14 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "choice settled", "state": "dish_brush put on some counter instead", "decision": "not done", "because": "14 of 14 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "choice settled", "state": "all steps, free way 8a", "decision": "done", "because": "14 of 14 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "choice settled", "state": "spray upside down", "decision": "not done", "because": "14 of 14 wishes fit the answers {}", "accepted": false, "has_mishap": true}
+{"variant": "choice settled", "state": "all steps, free way 8b", "decision": "done", "because": "14 of 14 wishes fit the answers {}", "accepted": true, "has_mishap": false}
+{"variant": "choice settled", "state": "dish_brush upside down", "decision": "not done", "because": "14 of 14 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "choice settled", "state": "all steps, free way 12a", "decision": "done", "because": "14 of 14 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "choice settled", "state": "nothing", "decision": "not done", "because": "14 of 14 wishes fit the answers {}", "accepted": false, "has_mishap": false}
+{"variant": "choice settled", "state": "all steps, free way 12b", "decision": "done", "because": "14 of 14 wishes fit the answers {}", "accepted": true, "has_mishap": false}
+{"variant": "choice settled", "state": "dish_brush dropped on the floor", "decision": "not done", "because": "14 of 14 wishes fit the answers {}", "accepted": false, "has_mishap": true}

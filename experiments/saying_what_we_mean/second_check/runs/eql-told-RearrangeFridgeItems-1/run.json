@@ -1,0 +1,40 @@
+{
+ "code_commit": "942ab44c9b7e2761e57daa7113ecbd119c9a6f6f",
+ "solution": "eql-told",
+ "case": "RearrangeFridgeItems",
+ "seed": 1,
+ "cost": 0.011664,
+ "outcome": {
+  "main_variant": "choice settled",
+  "kinds": {
+   "as published": "as published",
+   "check changed": "one thing more is wanted",
+   "choice settled": "a free choice is settled"
+  },
+  "possible_wishes": {
+   "as published": 1,
+   "check changed": 3,
+   "choice settled": 3
+  },
+  "tokens_written": 3954,
+  "seconds": 29.0
+ },
+ "files": {
+  "states": {
+   "path": "states.json",
+   "sha256": "50dbd6a273fc6cceeae45c8ff943e3a1c1a40af97c6cae8c024cdcedf8d053c1"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "1ca9fb9deb2a08862a0523a9151aba5fa0ce6e73e05b9be3e9937448c6ea6948"
+  },
+  "prompt": {
+   "path": "prompt.json.gz",
+   "sha256": "67200c3bf41498773a6ac29c7c27405b7c7f3e56563705b189fb4374a49991bd"
+  },
+  "raw_answers": {
+   "path": "raw_answers.json.gz",
+   "sha256": "120f7406e09d1c32b9d8fd5c48544a9f34920cad2bd81a156fa59f5d72c11a80"
+  }
+ }
+}

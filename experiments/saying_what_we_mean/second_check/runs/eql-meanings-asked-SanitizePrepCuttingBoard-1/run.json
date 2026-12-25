@@ -1,0 +1,40 @@
+{
+ "code_commit": "942ab44c9b7e2761e57daa7113ecbd119c9a6f6f",
+ "solution": "eql-meanings-asked",
+ "case": "SanitizePrepCuttingBoard",
+ "seed": 1,
+ "cost": 0.004525,
+ "outcome": {
+  "main_variant": "check changed",
+  "kinds": {
+   "as published": "as published",
+   "check changed": "another number",
+   "choice settled": "a free choice is settled"
+  },
+  "possible_wishes": {
+   "as published": 1,
+   "check changed": 14,
+   "choice settled": 14
+  },
+  "tokens_written": 2005,
+  "seconds": 49.3
+ },
+ "files": {
+  "states": {
+   "path": "states.json",
+   "sha256": "cc501a925727809d47ff6e4b392cf667a14f050cc90d8f6816c533159f370d23"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "7ac5fd36ad36c73c84f526d2709435f36c7e14deb93a10a309c03a22b3f5bb0f"
+  },
+  "prompt": {
+   "path": "prompt.json.gz",
+   "sha256": "21847ba4dbb726d2ceee36f3d2ac9d6bc0b01cccfa8d1005c633988cd4c2df4f"
+  },
+  "raw_answers": {
+   "path": "raw_answers.json.gz",
+   "sha256": "1a1de758f09b3fcc13fa838278fa09cbe5d15f9fc9b3ac2ac92a935555fef087"
+  }
+ }
+}
