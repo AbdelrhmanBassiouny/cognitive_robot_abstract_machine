@@ -814,7 +814,8 @@ class Query(
         Changing the product itself lets the rules reach whatever refers to it already.
         """
         self._unconditional_rules_builder_ = UnconditionalRulesBuilder(query=self)
-        filtered = self._grouped_by_expression_ or self
+        grouped_by = self._grouped_by_expression_
+        filtered = self if grouped_by is None else grouped_by
         filtered.update_children(
             self._row_filter_expression_, *filtered._operation_children_
         )
