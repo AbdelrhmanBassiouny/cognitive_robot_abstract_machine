@@ -78,6 +78,7 @@ from krrood.ormatic.result_loading import (
     ResultLoading,
     SelectedObjectRestriction,
 )
+from krrood.ormatic.text_functions import SubstringPosition
 
 
 @dataclass(kw_only=True)
@@ -482,17 +483,10 @@ class OperatorMapper:
             expression = right.in_(left)
         elif isinstance(right, (list, tuple, set)):
             expression = left.in_(right)
-        elif isinstance(left, str) and not isinstance(right, str):
-            expression = func.instr(literal(left), right) > 0
-        elif not isinstance(left, str) and isinstance(right, str):
-            if hasattr(left, "contains"):
-                expression = left.contains(right)
-            else:
-                expression = left.like("%" + right + "%")
         elif isinstance(left, str) and isinstance(right, str):
             expression = literal(right in left)
         else:
-            expression = func.instr(left, right) > 0
+            expression = SubstringPosition(left, right) > 0
 
         return sa_not(expression) if is_negated else expression
 
