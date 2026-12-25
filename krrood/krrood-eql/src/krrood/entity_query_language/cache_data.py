@@ -1,15 +1,18 @@
-from __future__ import annotations
-
-from krrood.utils import T, ensure_hashable
-
 """
 Cache utilities.
 
 This module provides caching datastructures and utilities.
 """
+
+from __future__ import annotations
+
+import threading
 from dataclasses import dataclass, field
 from itertools import islice
-from typing_extensions import Generic, Iterable, Iterator
+
+from typing_extensions import Any, Generic, Iterable, Iterator
+
+from krrood.utils import T, ensure_hashable
 
 
 @dataclass(kw_only=True)
@@ -169,7 +172,32 @@ class ReEnterableLazyIterable(Generic[T]):
     none remain.
     """
 
-    def set_iterable(self, *, iterable):
+    _source_lock: threading.RLock = field(
+        default_factory=threading.RLock, init=False, repr=False, compare=False
+    )
+    """
+    Held while the source is advanced, replaced or released, so that a thread waits for
+    the value another one is reading.
+    """
+
+    def __getstate__(self) -> dict[str, Any]:
+        """
+        :return: The attributes that a copy takes over, which are all but the lock.
+        """
+        state = dict(self.__dict__)
+        del state["_source_lock"]
+        return state
+
+    def __setstate__(self, state: dict[str, Any]) -> None:
+        """
+        Take the attributes over and make a lock of its own.
+
+        :param state: What :meth:`__getstate__` gave.
+        """
+        self.__dict__.update(state)
+        self._source_lock = threading.RLock()
+
+    def set_iterable(self, *, iterable: Iterable[T]) -> None:
         """
         Set the iterable and wrap it in a generator.
 
@@ -180,16 +208,17 @@ class ReEnterableLazyIterable(Generic[T]):
         Replacing the iterable also discards any values materialized from the previous one, so re-targeting a
         variable's domain (e.g. to classify a different case) does not leak prior values.
         """
-        self._source = iterable
-        # A source is re-iterable when ``iter(source)`` returns a fresh iterator rather than the
-        # source itself (as one-shot iterators like generators and ``filter`` do). The probe iterator
-        # is discarded without being advanced.
-        self._source_is_re_iterable = iter(iterable) is not iterable
-        self.iterable = (v for v in iterable)
-        self.materialized_values = []
-        self._source_exhausted = False
+        with self._source_lock:
+            self._source = iterable
+            # A source is re-iterable when ``iter(source)`` returns a fresh iterator rather than the
+            # source itself (as one-shot iterators like generators and ``filter`` do). The probe
+            # iterator is discarded without being advanced.
+            self._source_is_re_iterable = iter(iterable) is not iterable
+            self.iterable = (v for v in iterable)
+            self.materialized_values = []
+            self._source_exhausted = False
 
-    def __iter__(self):
+    def __iter__(self) -> Iterator[T]:
         """
         Iterate over the values, materializing them as they are iterated over.
 
@@ -205,28 +234,46 @@ class ReEnterableLazyIterable(Generic[T]):
         :return: An iterator over the values.
         """
         index = 0
-        self._active_iteration_count += 1
+        with self._source_lock:
+            self._active_iteration_count += 1
         try:
-            while True:
-                if index < len(self.materialized_values):
-                    yield self.materialized_values[index]
-                    index += 1
-                    continue
-                if self._source_exhausted:
-                    return
-                self._ensure_source()
-                try:
-                    value = next(self.iterable)
-                except StopIteration:
-                    self._source_exhausted = True
-                    self._release_source()
-                    return
-                self.materialized_values.append(value)
-                yield value
+            while self._has_value_at(index=index):
+                yield self.materialized_values[index]
                 index += 1
         finally:
-            self._active_iteration_count -= 1
-            self._release_source_if_idle()
+            with self._source_lock:
+                self._active_iteration_count -= 1
+                self._release_source_if_idle()
+
+    def _has_value_at(self, *, index: int) -> bool:
+        """
+        Advance the source until the value is materialized, unless another iteration has
+        reached it already.
+
+        :param index: The index of the value.
+        :return: Whether there is a value at the index.
+        """
+        if index < len(self.materialized_values):
+            return True
+        with self._source_lock:
+            while index >= len(self.materialized_values):
+                if self._source_exhausted:
+                    return False
+                self._materialize_next_value()
+        return True
+
+    def _materialize_next_value(self) -> None:
+        """
+        Advance the source by one value, or find that it has no more.
+        """
+        self._ensure_source()
+        source_is_exhausted = object()
+        value = next(self.iterable, source_is_exhausted)
+        if value is not source_is_exhausted:
+            self.materialized_values.append(value)
+            return
+        self._source_exhausted = True
+        self._release_source()
 
     def _release_source_if_idle(self) -> None:
         """
