@@ -370,7 +370,9 @@ class CollectionPattern(ElementwisePattern):
             )
             for element_match in element_matches
         ]
-        conditions = [element.condition for element in elements if element.condition]
+        conditions = [
+            element.condition for element in elements if element.condition is not None
+        ]
         if not conditions:
             return [length_condition]
         return [

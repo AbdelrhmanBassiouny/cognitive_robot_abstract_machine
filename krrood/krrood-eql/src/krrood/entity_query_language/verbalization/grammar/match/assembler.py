@@ -236,13 +236,15 @@ class MatchAssembler(Assembler[Match, MatchPlan]):
         >>> verbalize_expression(a(Robot)(name="R2", battery=80, operational=True))
         "Generate a Robot given that the name and battery of the Robot are 'R2' and 80 respectively, and it is operational"
         """
-        groupable = [
-            a
-            for a in present
-            if is_atomic_value(a.value) and not is_boolean_attribute_chain(a.attribute)
-        ]
+        groupable = []
+        singles = []
+        for assignment in present:
+            is_groupable = is_atomic_value(
+                assignment.value
+            ) and not is_boolean_attribute_chain(assignment.attribute)
+            (groupable if is_groupable else singles).append(assignment)
         if 2 <= len(groupable) <= _MAX_RESPECTIVELY:
-            return groupable, [a for a in present if a not in groupable]
+            return groupable, singles
         return [], present
 
     def _absence_point(

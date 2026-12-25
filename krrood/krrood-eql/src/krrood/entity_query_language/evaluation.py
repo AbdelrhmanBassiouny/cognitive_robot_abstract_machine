@@ -180,7 +180,9 @@ class SatisfiedConditionTracker(EvaluationObserver):
                 continue
             if not is_condition_participant(evaluated_expression):
                 continue
-            if result.bindings.get(evaluated_id):
+            if evaluated_expression._counts_as_true_(
+                value=result.bindings.get(evaluated_id)
+            ):
                 satisfied.add(evaluated_id)
 
         result.satisfied_condition_ids = satisfied

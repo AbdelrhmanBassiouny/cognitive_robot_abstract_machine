@@ -67,7 +67,9 @@ class Conclusion(BinaryExpression, ABC):
             return NotImplemented
         if self.left._id_ != other.left._id_:
             return False
-        return unwrap_if_literal(self.right) == unwrap_if_literal(other.right)
+        if isinstance(self.right, Literal) and isinstance(other.right, Literal):
+            return self.unwrapped_value == other.unwrapped_value
+        return self.right is other.right
 
     def __hash__(self):
         return hash((self.left._id_, unwrap_if_literal(self.right)))

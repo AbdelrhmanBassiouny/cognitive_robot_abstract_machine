@@ -90,12 +90,13 @@ def test_aggregated_selections_excludes_group_keys():
     """
     body = variable(Body, [])
     other = variable(Body, [])
-    query = set_of(body, sum(other.size)).grouped_by(body)
+    total_size = sum(other.size)
+    query = set_of(body, total_size).grouped_by(body)
     grouped = query._grouped_by_expression_
     aggregated = query.aggregated_selections(
         group_key_root_ids=grouped.group_key_root_ids
     )
-    assert aggregated == [sum(other.size)]
+    assert [selection._id_ for selection in aggregated] == [total_size._id_]
 
 
 def test_entity_aggregated_selections_falls_back_to_generic_for_plain_selection():
