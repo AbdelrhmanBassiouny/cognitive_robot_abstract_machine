@@ -1459,6 +1459,51 @@ class TestSubstitutionCache:
         result3 = add_vectors(sm.Vector([5, 6]))
         assert np.allclose(result3.to_np(), [15, 16])
 
+    def test_an_expression_is_built_once_for_all_arguments_of_one_shape(self):
+        built_shapes = []
+
+        @sm.substitution_cache
+        def doubled(vector: sm.Vector) -> sm.Vector:
+            built_shapes.append(vector.shape)
+            return vector * 2
+
+        assert doubled(sm.Vector([1, 2])).to_np().tolist() == [2, 4]
+        assert doubled(sm.Vector([3, 4])).to_np().tolist() == [6, 8]
+        assert doubled(sm.Vector([5, 6, 7])).to_np().tolist() == [10, 12, 14]
+        assert built_shapes == [(2, 1), (3, 1)]
+
+    def test_several_results_are_all_filled_in(self):
+        @sm.substitution_cache
+        def sum_and_difference(
+            first: sm.Scalar, second: sm.Scalar
+        ) -> tuple[sm.Scalar, sm.Scalar]:
+            return first + second, first - second
+
+        for first, second in ((5, 3), (8, 1)):
+            total, difference = sum_and_difference(sm.Scalar(first), sm.Scalar(second))
+            assert total.to_np() == first + second
+            assert difference.to_np() == first - second
+
+    def test_a_filled_in_expression_has_the_variables_of_its_arguments(self):
+        offset = sm.FloatVariable(name="offset")
+
+        @sm.substitution_cache
+        def shifted(value: sm.Scalar) -> sm.Scalar:
+            return value + offset
+
+        for name in ("a", "b"):
+            variable = sm.FloatVariable(name=name)
+            assert shifted(variable).equivalent(other=variable + offset)
+            assert set(shifted(variable).free_variables()) == {variable, offset}
+
+    def test_changing_a_result_leaves_the_next_one_as_it_was(self):
+        @sm.substitution_cache
+        def doubled(vector: sm.Vector) -> sm.Vector:
+            return vector * 2
+
+        doubled(sm.Vector([1, 2]))[0] = 100
+        assert doubled(sm.Vector([1, 2])).to_np().tolist() == [2, 4]
+
 
 class TestMatrix:
     """
@@ -1770,9 +1815,7 @@ class TestMatrix:
         assert isinstance(m[:2, :2], sm.Matrix)
 
     @pytest.mark.parametrize("shape", [(1, 5), (3, 1), (2, 3)])
-    def test_a_constant_matrix_evaluates_as_its_compiled_function_does(
-        self, *, shape
-    ):
+    def test_a_constant_matrix_evaluates_as_its_compiled_function_does(self, *, shape):
         matrix = sm.Matrix(np.arange(shape[0] * shape[1], dtype=float).reshape(shape))
         compiled = matrix.compile(
             parameters=VariableParameters.from_lists([]), sparse=False
