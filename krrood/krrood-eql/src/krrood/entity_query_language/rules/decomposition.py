@@ -1,6 +1,6 @@
 """
-Decomposition of a rule tree, a left-nested chain of :class:`ConclusionSelector` nodes,
-into the branches it was built from.
+Decomposition of a rule tree, a chain of :class:`ConclusionSelector` nodes nested in
+their first child, into the branches it was built from.
 """
 
 from __future__ import annotations
@@ -12,7 +12,12 @@ from functools import cached_property
 from typing_extensions import Self
 
 from krrood.entity_query_language.core.base_expressions import SymbolicExpression
-from krrood.entity_query_language.rules.conclusion_selector import ConclusionSelector
+from krrood.entity_query_language.rules.conclusion_selector import (
+    Alternative,
+    ConclusionSelector,
+    Next,
+    Refinement,
+)
 
 # %% branch
 
@@ -73,12 +78,14 @@ class DecomposedRuleTree:
         walked_branches = []
         node = condition
         while isinstance(node, ConclusionSelector):
-            walked_branches.append(
+            first_child, *added_conditions = node._children_
+            walked_branches.extend(
                 ConclusionSelectorBranch(
-                    conclusion_selector_type=type(node), condition=node.right
+                    conclusion_selector_type=type(node), condition=added_condition
                 )
+                for added_condition in reversed(added_conditions)
             )
-            node = node.left
+            node = first_child
         return cls(
             base_condition=node,
             branches=cls._order_branches_for_reinsertion(
@@ -107,6 +114,21 @@ class DecomposedRuleTree:
             run = list(run)
             branches.extend(run if grows_rule_tree_inward else reversed(run))
         return branches
+
+    @property
+    def can_be_written_in_blocks(self) -> bool:
+        """
+        Whether adding the branches again, each in the block of its rule, rebuilds this
+        tree: the alternatives of the first rule, the next rules of the whole tree, then
+        the refinements of the first rule.
+        """
+        branch_types = [branch.conclusion_selector_type for branch in self.branches]
+        types_in_order = [Alternative, Next, Refinement]
+        return branch_types == sorted(branch_types, key=types_in_order.index) and all(
+            nested_branch.conclusion_selector_type is not Next
+            for branch in self.branches
+            for nested_branch in branch.subtree.branches
+        )
 
     def rule_conditions(self) -> list[SymbolicExpression]:
         """

@@ -37,6 +37,7 @@ from krrood.entity_query_language.factories import add
 from krrood.entity_query_language.rdr.exceptions import (
     EmptyRuleTreeError,
     MissingAddConclusionError,
+    RuleTreeNotWritableInBlocks,
 )
 from krrood.entity_query_language.rules.conclusion import Add
 from krrood.entity_query_language.rules.decomposition import DecomposedRuleTree
@@ -89,12 +90,16 @@ class RuleTreeSourceEmitter:
     """The expression every rule's ``add(...)`` adds its conclusion to."""
 
     def emit_rule_body(self, *, rule_tree: DecomposedRuleTree) -> list[ast.stmt]:
-        """Emit the ``add(...)`` statement of a rule, followed by a ``with``
-        block for each of its branches.
+        """
+        Emit the ``add(...)`` statement of a rule, followed by a ``with`` block for each
+        of its branches.
 
         :param rule_tree: The rule and its branches.
         :return: The statements that rebuild the rule.
+        :raises RuleTreeNotWritableInBlocks: when they would rebuild another tree.
         """
+        if not rule_tree.can_be_written_in_blocks:
+            raise RuleTreeNotWritableInBlocks(condition=rule_tree.base_condition)
         conclusion = self.conclusion_node(condition=rule_tree.base_condition)
         statements: list[ast.stmt] = [
             ast.Expr(
