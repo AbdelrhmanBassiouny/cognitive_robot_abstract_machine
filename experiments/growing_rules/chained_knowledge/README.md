@@ -159,9 +159,18 @@ alarms, `count.py`, and the program for step 1 of the gate (`gate_programs.py`, 
 
 In lot 3 the check first reported a difference for two failures. Both programs gave the same answer; for each there are two equally short reasons, and the program named the other one. The check now compares the answer and the number of entries needed, which is all that is used.
 
-- **Named conclusions work in the rule engine as it is.** Each named conclusion and each plan has a small tree of its own, and they are evaluated one after the other. A condition that asks a nested tree directly does not work, because the engine forgets the case
-  after the inner evaluation; repairing that would take about three lines and a test, and this experiment does not need it.
+- **Named conclusions work in the rule engine as it is,** when each named conclusion and each plan has a small tree of its own and our program evaluates them one after the other.
 - **The links between stations are followed by our program, not by the rule engine,** in Python and in the rules alike. So the test shows what a formal form with a checker can do; it does not show that EQL follows links.
+
+### Against rules: where the engine fails today
+
+Whoever writes rules without knowing these limits gets wrong answers. The first two raise no error, so nobody notices. This test avoids all three; the engine was not changed. The smallest program for each stands in [engine_limits](engine_limits) and prints what comes out and what should.
+
+| what fails | what comes out | program |
+|---|---|---|
+| a rule tree with a condition that asks another rule tree | **silently** no conclusion. The engine forgets the outer evaluation after the inner one; a repair would take about three lines and a test | `nested_rule_trees.py` |
+| what one query concludes as the domain of another query with a condition | **silently** no result, and the first query has none afterwards either. With the list of its results it is right. The cause is not known | `query_as_domain.py` |
+| one tree with many alternatives in a row | 190 rules work, 195 end in a `RecursionError` | `many_alternatives.py` |
 
 ### Can a simple trick find the deep faults?
 
