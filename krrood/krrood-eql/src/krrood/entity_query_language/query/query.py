@@ -833,6 +833,19 @@ class Query(
         )
 
     @property
+    def _row_determining_expressions_(self) -> tuple[Selectable, ...]:
+        """
+        What this query selects, groups by, orders by and makes its rows distinct by.
+        """
+        grouped_by, ordered_by = self._grouped_by_builder_, self._ordered_by_builder_
+        return (
+            *self._selected_variables_,
+            *(grouped_by.variables_to_group_by if grouped_by is not None else ()),
+            *((ordered_by.variable,) if ordered_by is not None else ()),
+            *self._distinct_on,
+        )
+
+    @property
     def _where_expression_(self) -> Where | None:
         """
         The built `Where` expression.
@@ -1025,6 +1038,13 @@ class Query(
         if not self._is_compiled_product_:
             return self._expression_._root_
         return SymbolicExpression._root_.fget(self)
+
+    @property
+    def _has_own_domain_(self) -> bool:
+        """
+        :return: ``True``, since a query ranges over its own rows.
+        """
+        return True
 
     @property
     def _has_own_conditions_scope_(self) -> bool:

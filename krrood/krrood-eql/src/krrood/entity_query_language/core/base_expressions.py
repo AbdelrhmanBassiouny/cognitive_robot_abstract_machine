@@ -13,7 +13,7 @@ import operator
 import uuid
 import weakref
 from abc import ABC, abstractmethod
-from collections import UserDict
+from collections import UserDict, deque
 from contextlib import AbstractContextManager
 from copy import copy
 from dataclasses import dataclass, field, replace
@@ -735,26 +735,20 @@ class SymbolicExpression(
             expression's conclusions that it leaves unbound, so that a conclusion is
             reached for each of them.
         """
-        unbound_variables = {
-            variable._id_: variable
-            for conclusion in self._conclusions_
-            for variable in conclusion.variables_in_concluded_value
-            if variable._id_ not in current_result.bindings
-        }
         if (
-            not unbound_variables
+            not self._conclusions_
             or not evaluation_context.active_conditions_root.is_active_root(node=self)
             or current_result.is_false
         ):
             yield current_result
             return
-        for completed in cartesian_product_while_passing_the_bindings_around(
-            tuple(unbound_variables.values()), current_result
-        ):
-            result = replace(current_result, bindings=completed.bindings)
-            # replace() leaves out the truth value, which is no init field.
-            result._is_false_ = current_result._is_false_
-            yield result
+        yield from current_result.bind_variables(
+            variables=[
+                variable
+                for conclusion in self._conclusions_
+                for variable in conclusion.variables_in_concluded_value
+            ]
+        )
 
     def _evaluate_conclusions_and_update_bindings_(
         self, *, current_result: OperationResult
@@ -927,6 +921,34 @@ class SymbolicExpression(
             expressions around it.
         """
         return False
+
+    @property
+    def _has_own_domain_(self) -> bool:
+        """
+        :return: Whether this expression takes each value of a domain of its own, rather
+            than a value that follows from its children.
+        """
+        return False
+
+    @property
+    def _free_variables_(self) -> tuple[Selectable, ...]:
+        """
+        :return: What the value of this expression depends on that has a domain of its
+            own: variables, and queries, whose own variables are not among them.
+        """
+        variables: dict[UUID, Selectable] = {}
+        visited_ids: set[UUID] = set()
+        to_visit: deque[SymbolicExpression] = deque([self])
+        while to_visit:
+            expression = to_visit.popleft()
+            if expression._id_ in visited_ids:
+                continue
+            visited_ids.add(expression._id_)
+            if expression._has_own_domain_:
+                variables[expression._id_] = expression
+            if not expression._has_own_conditions_scope_:
+                to_visit.extend(expression._children_)
+        return tuple(variables.values())
 
     @property
     def _conditions_scope_(self) -> SymbolicExpression:
@@ -1595,6 +1617,30 @@ class OperationResult:
     @property
     def has_value(self) -> bool:
         return self.operand is not None and self.operand._id_ in self.bindings
+
+    def bind_variables(
+        self, *, variables: Iterable[Selectable]
+    ) -> Iterator[OperationResult]:
+        """
+        :param variables: The variables to bind, of which those already bound keep their
+            value.
+        :return: This result once for each combination of values of the others.
+        """
+        unbound_variables = {
+            variable._id_: variable
+            for variable in variables
+            if variable._id_ not in self.bindings
+        }
+        if not unbound_variables:
+            yield self
+            return
+        for completed in cartesian_product_while_passing_the_bindings_around(
+            tuple(unbound_variables.values()), self
+        ):
+            result = replace(self, bindings=completed.bindings)
+            # replace() leaves out the truth value, which is no init field.
+            result._is_false_ = self._is_false_
+            yield result
 
     def _as_fresh_observation_(self) -> OperationResult:
         """
