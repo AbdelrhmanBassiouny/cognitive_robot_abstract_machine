@@ -10,7 +10,10 @@ from typing_extensions import Callable, Any, Iterable
 import operator
 
 import sqlalchemy.inspection
+from sqlalchemy.orm.attributes import QueryableAttribute
 from sqlalchemy import (
+    Column,
+    ColumnOperators,
     and_,
     or_,
     select,
@@ -440,6 +443,12 @@ class OperatorMapper:
     Maps EQL operators to SQLAlchemy expressions.
     """
 
+    is_inside_negation: bool = False
+    """
+    Whether the mapped expression is part of a negated condition, which selects no row
+    for a ``NULL`` where it selects one for a false.
+    """
+
     def map_comparison_operator(self, *, operation: Any, left: Any, right: Any) -> Any:
         """
         Map a comparison operator to a SQLAlchemy expression.
@@ -452,7 +461,7 @@ class OperatorMapper:
         operator_name = operation.__name__
 
         if operation is operator.eq or operator_name == "eq":
-            return left == right
+            return self._map_equality(left=left, right=right)
         if operation is operator.gt or operator_name == "gt":
             return left > right
         if operation is operator.lt or operator_name == "lt":
@@ -462,9 +471,80 @@ class OperatorMapper:
         if operation is operator.le or operator_name == "le":
             return left <= right
         if operation is operator.ne or operator_name == "ne":
-            return left != right
+            return self._map_inequality(left=left, right=right)
 
         raise UnsupportedOperatorError(operation=operation)
+
+    def _map_equality(self, *, left: Any, right: Any) -> Any:
+        """
+        :param left: Left operand
+        :param right: Right operand
+        :return: Whether the operands are equal, where two missing values are; a plain
+            SQL equality, which an index answers, where a ``NULL`` selects the same rows.
+        """
+        nullable_operands = [
+            operand for operand in (left, right) if self._is_nullable(operand=operand)
+        ]
+        if len(nullable_operands) == 2 or (
+            nullable_operands and self.is_inside_negation
+        ):
+            return self._map_equality_of_nullable(left=left, right=right)
+        return left == right
+
+    def _map_inequality(self, *, left: Any, right: Any) -> Any:
+        """
+        :param left: Left operand
+        :param right: Right operand
+        :return: Whether the operands differ, as a missing value does from every other.
+        """
+        if self._is_nullable(operand=left) or self._is_nullable(operand=right):
+            return sa_not(self._map_equality_of_nullable(left=left, right=right))
+        return left != right
+
+    @staticmethod
+    def _map_equality_of_nullable(*, left: Any, right: Any) -> ColumnElement[bool]:
+        """
+        :param left: Left operand
+        :param right: Right operand, an SQL expression if the left operand is none.
+        :return: Whether the operands are equal, which is never ``NULL``.
+        """
+        expression, other = (
+            (left, right) if isinstance(left, ColumnOperators) else (right, left)
+        )
+        if other is None:
+            return expression.is_(None)
+        return expression.is_not_distinct_from(other)
+
+    @staticmethod
+    def _is_nullable(*, operand: Any) -> bool:
+        """
+        :param operand: A translated operand.
+        :return: Whether the operand is an SQL expression that can be ``NULL``.
+        """
+        expression = (
+            operand.expression if isinstance(operand, QueryableAttribute) else operand
+        )
+        if isinstance(expression, Column):
+            return expression.nullable
+        return isinstance(expression, ColumnElement)
+
+    def map_membership(
+        self, *, item: ColumnOperators, values: list[Any] | tuple[Any, ...] | set[Any]
+    ) -> ColumnElement[bool]:
+        """
+        Map the membership of an SQL expression in constants to a SQLAlchemy expression.
+
+        :param item: The SQL expression.
+        :param values: The constants, of which ``None`` stands for a missing value.
+        :return: Whether the item is one of the values.
+        """
+        present_values = [value for value in values if value is not None]
+        membership = item.in_(present_values)
+        if len(present_values) < len(values):
+            return or_(item.is_(None), membership)
+        if self.is_inside_negation and self._is_nullable(operand=item):
+            return and_(item.is_not(None), membership)
+        return membership
 
     def map_contains_operator(self, *, operation: Any, left: Any, right: Any) -> Any:
         """
@@ -479,7 +559,7 @@ class OperatorMapper:
         is_negated = operator_name == "not_contains"
 
         if isinstance(left, (list, tuple, set)):
-            expression = right.in_(left)
+            expression = self.map_membership(item=right, values=left)
         elif isinstance(right, (list, tuple, set)):
             expression = left.in_(right)
         elif isinstance(left, str) and not isinstance(right, str):
@@ -1235,7 +1315,9 @@ class EQLTranslator:
                 query=query, left=left, right=right, operator_name=operator_name
             )
 
-        mapper = OperatorMapper()
+        mapper = OperatorMapper(
+            is_inside_negation=self._is_inside_negation(expression=query)
+        )
         return mapper.map_comparison_operator(
             operation=operation, left=left, right=right
         )
@@ -1452,6 +1534,9 @@ class EQLTranslator:
         :return: SQLAlchemy expression
         """
         is_negated = operator_name == "not_contains"
+        mapper = OperatorMapper(
+            is_inside_negation=is_negated or self._is_inside_negation(expression=query)
+        )
 
         if (
             operator_name in ("contains", "in_")
@@ -1468,13 +1553,26 @@ class EQLTranslator:
                 values = values[0]
 
             if len(values) != 1 or (values and not isinstance(values[0], str)):
-                column = self.translate_attribute(query=query.right)
-                expression = column.in_(values)
+                expression = mapper.map_membership(item=right, values=values)
                 return sa_not(expression) if is_negated else expression
 
-        mapper = OperatorMapper()
         return mapper.map_contains_operator(
             operation=query.operation, left=left, right=right
+        )
+
+    def _is_inside_negation(self, *, expression: SymbolicExpression) -> bool:
+        """
+        :param expression: A part of the query.
+        :return: Whether the expression is part of a negated condition; for a part of an
+            ``exists``, which is never ``NULL``, of one inside the innermost ``exists``.
+        """
+        return any(
+            isinstance(parent, Not)
+            or (
+                not isinstance(parent, EQLExists)
+                and self._is_inside_negation(expression=parent)
+            )
+            for parent in expression._parents_
         )
 
     def translate_attribute(self, *, query: Attribute) -> Any:
@@ -1748,7 +1846,10 @@ class EQLTranslator:
         if isinstance(condition, Comparator):
             left = self._translate_comparator_operand(operand=condition.left)
             right = self._translate_comparator_operand(operand=condition.right)
-            return OperatorMapper().map_comparison_operator(
+            mapper = OperatorMapper(
+                is_inside_negation=self._is_inside_negation(expression=condition)
+            )
+            return mapper.map_comparison_operator(
                 operation=condition.operation, left=left, right=right
             )
         if isinstance(condition, AND):
