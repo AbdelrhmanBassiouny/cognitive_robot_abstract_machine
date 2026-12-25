@@ -931,6 +931,22 @@ class SymbolicExpression(
         return expression
 
     @property
+    def _has_own_rows_(self) -> bool:
+        """
+        :return: Whether this expression stands for rows of its own, which the bindings
+            of the expressions around it do not select among.
+        """
+        return False
+
+    @property
+    def _children_in_same_row_(self) -> tuple[SymbolicExpression, ...]:
+        """
+        :return: The children whose bindings are part of the row this expression is
+            evaluated for.
+        """
+        return tuple(self._children_)
+
+    @property
     def _filter_condition_(self) -> SymbolicExpression | None:
         """
         :return: The condition of the ``Filter`` of the query this expression is part

@@ -8,7 +8,7 @@ instantiated from other expressions.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import cached_property
 from inspect import isclass
 
@@ -197,6 +197,23 @@ class ExpressionDomain(VariableDomain[T]):
     The type the values are instances of, or no type filter when it is not a class.
     """
 
+    @classmethod
+    def from_expression(
+        cls,
+        *,
+        expression: CanBehaveLikeAVariable,
+        element_type: type[T] | Callable | None,
+    ) -> ExpressionDomain[T]:
+        """
+        :param expression: The expression whose values hold the domain's values.
+        :param element_type: The type the values are instances of.
+        :return: The domain of the elements of the expression's value in the row a
+            variable is evaluated for, or in all rows of an expression with a scope of
+            its own.
+        """
+        domain_type = RowsOfQuery if expression._has_own_rows_ else ExpressionDomain
+        return domain_type(expression=expression, element_type=element_type)
+
     def values_with_sources(
         self, *, sources: OperationResult
     ) -> Iterator[DomainValue[T]]:
@@ -236,6 +253,34 @@ class ExpressionDomain(VariableDomain[T]):
     @property
     def listed_values(self) -> Iterable[T]:
         return ()
+
+
+@dataclass(kw_only=True)
+class RowsOfQuery(ExpressionDomain[T]):
+    """
+    The domain of the elements in every row of a query with a scope of its own, which
+    each variable over the query takes independently of any other use of the query.
+    """
+
+    def values_with_sources(
+        self, *, sources: OperationResult
+    ) -> Iterator[DomainValue[T]]:
+        """
+        Overrides :meth:`ExpressionDomain.values_with_sources`: the row of the query
+        that ``sources`` holds is neither read nor replaced.
+        """
+        bindings_around_query = {
+            expression_id: value
+            for expression_id, value in sources.bindings.items()
+            if expression_id != self.expression._id_
+        }
+        for domain_value in super().values_with_sources(
+            sources=replace(sources, bindings=bindings_around_query)
+        ):
+            yield DomainValue(
+                value=domain_value.value,
+                sources=replace(domain_value.sources, bindings=sources.bindings),
+            )
 
 
 @dataclass(kw_only=True, eq=False, repr=False)
@@ -313,7 +358,7 @@ class Variable(CanHaveDomainSource[T]):
         if isinstance(domain, VariableDomain):
             self._values_domain_ = domain
         elif isinstance(domain, HasSymbolicOperations):
-            self._values_domain_ = ExpressionDomain(
+            self._values_domain_ = ExpressionDomain.from_expression(
                 expression=self._update_children_(domain)[0], element_type=self._type_
             )
             if self._type_ is None:
@@ -339,6 +384,15 @@ class Variable(CanHaveDomainSource[T]):
             )
 
     @property
+    def _children_in_same_row_(self) -> tuple[SymbolicExpression, ...]:
+        """
+        :return: The expression the domain is, unless that has a scope of its own.
+        """
+        if isinstance(self._values_domain_, RowsOfQuery):
+            return ()
+        return super()._children_in_same_row_
+
+    @property
     def _expression_read_from_(self) -> CanBehaveLikeAVariable | None:
         """
         Overrides :attr:`CanBehaveLikeAVariable._expression_read_from_`: the expression
@@ -361,7 +415,7 @@ class Variable(CanHaveDomainSource[T]):
         self, *, old_child: SymbolicExpression, new_child: SymbolicExpression
     ):
         self._domain_ = new_child
-        self._values_domain_ = ExpressionDomain(
+        self._values_domain_ = ExpressionDomain.from_expression(
             expression=new_child, element_type=self._values_domain_.element_type
         )
 

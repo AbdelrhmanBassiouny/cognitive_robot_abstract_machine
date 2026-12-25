@@ -12,7 +12,7 @@ import itertools
 import uuid
 from abc import ABC
 from copy import copy
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import cached_property, wraps
 
 from typing_extensions import (
@@ -739,12 +739,14 @@ class Query(
         :param evaluation_context: The active evaluation context.
         :return: This query's results for the enclosing row.
         """
-        yield from evaluation_context.subquery_result_cache.get_or_create(
+        rows = evaluation_context.subquery_result_cache.get_or_create(
             query_id=self._id_,
             factory=lambda: CachedResultStream(
                 _source=self._produce_results_(sources=OperationResult(bindings={}))
             ),
         )
+        for row in rows:
+            yield replace(row, bindings=sources.bindings | row.bindings)
 
     def _is_nested_subquery_(self, *, evaluation_context) -> bool:
         """
@@ -1042,6 +1044,21 @@ class Query(
         return True
 
     @property
+    def _has_own_rows_(self) -> bool:
+        """
+        :return: ``True``, since a query written on its own ranges over its own rows
+            wherever it is nested.
+        """
+        return True
+
+    @property
+    def _children_in_same_row_(self) -> tuple[SymbolicExpression, ...]:
+        """
+        :return: Nothing, since what a query is made of is bound for its own rows.
+        """
+        return ()
+
+    @property
     def _has_inferences_(self) -> bool:
         """
         :return: Whether anything is concluded or built within this query, which its own
@@ -1275,6 +1292,20 @@ class MatchedEntity(Entity[T]):
     own on, so a variable that occurs both inside and outside of it takes one value per
     row.
     """
+
+    @property
+    def _has_own_rows_(self) -> bool:
+        """
+        :return: ``False``, since a match is part of the query it is used in.
+        """
+        return False
+
+    @property
+    def _children_in_same_row_(self) -> tuple[SymbolicExpression, ...]:
+        """
+        :return: What the match is made of, which is bound for the row it is part of.
+        """
+        return tuple(self._children_)
 
     def _evaluate_as_nested_subquery_(
         self, *, sources: OperationResult, evaluation_context: EvaluationContext

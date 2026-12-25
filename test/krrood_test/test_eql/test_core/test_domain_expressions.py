@@ -5,6 +5,7 @@ binding of the expression, over the elements of the value it evaluates to.
 
 from __future__ import annotations
 
+import itertools
 from dataclasses import dataclass
 
 import pytest
@@ -12,13 +13,18 @@ import pytest
 from krrood.entity_query_language.core.variable import Variable
 from krrood.entity_query_language.factories import (
     a,
+    an,
+    count,
+    entity,
     exists,
     flat_variable,
     for_all,
+    or_,
     set_of,
     variable,
     variable_from,
 )
+from krrood.entity_query_language.query.query import Entity
 
 from ...dataset.semantic_world_like_classes import (
     Body,
@@ -373,3 +379,180 @@ def test_quantifier_over_a_match_states_its_pattern(journeys):
     result = journey.where(exists(tower, True)).tolist()
 
     assert result == [journeys.planned]
+
+
+# %% queries as domains
+
+
+@pytest.fixture
+def numbers_up_to_three() -> Entity[int]:
+    """
+    :return: A query for the numbers 1, 2 and 3.
+    """
+    number = variable(int, [1, 2, 3, 4])
+    return an(entity(number).where(number < 4))
+
+
+@pytest.mark.parametrize(
+    "ranging_over",
+    [
+        pytest.param(lambda query: variable(int, domain=query), id="variable"),
+        pytest.param(variable_from, id="untyped_variable"),
+        pytest.param(lambda query: a(int).from_(domain=query), id="match"),
+    ],
+)
+def test_variables_over_one_query_range_independently(
+    ranging_over, numbers_up_to_three
+):
+    """
+    Two variables over the same query take every pair of its rows, as they do over the
+    same list, so that a condition can relate one row to another.
+    """
+    smaller = ranging_over(numbers_up_to_three)
+    larger = ranging_over(numbers_up_to_three)
+
+    pairs = set_of(smaller, larger).where(smaller < larger).tolist()
+
+    assert [(pair[smaller], pair[larger]) for pair in pairs] == [(1, 2), (1, 3), (2, 3)]
+
+
+def test_variable_over_a_query_takes_one_value_wherever_it_is_used(numbers_up_to_three):
+    """
+    Every use of one variable over a query refers to the same row of the query.
+    """
+    number = variable(int, domain=numbers_up_to_three)
+
+    assert entity(number).where(number > 1, number < 3).tolist() == [2]
+
+
+def test_variable_over_a_query_is_independent_of_the_query_as_an_operand(
+    numbers_up_to_three,
+):
+    """
+    A query compared with stands for one of its rows, whichever row a variable over the
+    query takes.
+    """
+    number = variable(int, domain=numbers_up_to_three)
+
+    pairs = (
+        set_of(number, numbers_up_to_three).where(number < numbers_up_to_three).tolist()
+    )
+
+    assert [(pair[number], pair[numbers_up_to_three]) for pair in pairs] == [
+        (1, 2),
+        (1, 3),
+        (2, 3),
+    ]
+
+
+def test_quantified_variable_ranges_over_all_rows_of_a_query_another_variable_uses(
+    numbers_up_to_three,
+):
+    """
+    A quantifier over the rows of a query looks at all of them for each value of a
+    variable over the same query, which it keeps at most once.
+    """
+    number = variable(int, domain=numbers_up_to_three)
+    other = variable(int, domain=numbers_up_to_three)
+
+    assert entity(number).where(exists(other, other > number)).tolist() == [1, 2]
+    assert entity(number).where(for_all(other, other <= number)).tolist() == [3]
+
+
+@pytest.mark.parametrize(
+    "ranging_over",
+    [
+        pytest.param(lambda query: variable(int, domain=query), id="same_query"),
+        pytest.param(lambda query: variable(int, [1, 2, 3]), id="list"),
+    ],
+)
+def test_quantified_query_is_compared_with_the_row_around_it(
+    ranging_over, numbers_up_to_three
+):
+    """
+    A quantifier over a query itself looks at all of its rows for each value of a
+    variable outside of it, which it keeps at most once.
+    """
+    number = ranging_over(numbers_up_to_three)
+
+    all_are_at_least_the_number = for_all(
+        numbers_up_to_three, numbers_up_to_three >= number
+    )
+    number_is_more_than_one = for_all(numbers_up_to_three, number > 1)
+
+    assert entity(number).where(all_are_at_least_the_number).tolist() == [1]
+    assert entity(number).where(number_is_more_than_one).tolist() == [2, 3]
+
+
+def test_query_as_an_operand_keeps_the_row_around_it(numbers_up_to_three):
+    """
+    A row found through a query compared with in one condition still fulfils the other
+    conditions.
+    """
+    number = variable(int, [1, 2, 3])
+    larger = variable(int, [1, 2, 3])
+
+    rows = (
+        set_of(number, larger, numbers_up_to_three)
+        .where(or_(number == 1, numbers_up_to_three == 3), larger > number)
+        .tolist()
+    )
+
+    assert {(row[number], row[larger], row[numbers_up_to_three]) for row in rows} == {
+        (number, larger, row)
+        for number, larger, row in itertools.product([1, 2, 3], repeat=3)
+        if (number == 1 or row == 3) and larger > number
+    }
+
+
+def test_quantifier_correlates_through_a_match_as_a_domain(two_worlds):
+    """
+    A quantified variable over a match takes the object the match stands for in the row
+    around it, since a match is part of the query it is used in.
+    """
+    world = variable(World, two_worlds.worlds)
+    connection = a(Connection).from_(domain=world.connections)
+    read_connection = variable(Connection, domain=connection)
+    wanted = two_worlds.first.connections[0]
+
+    worlds = entity(world).where(exists(read_connection, read_connection == wanted))
+
+    assert worlds.tolist() == [two_worlds.first]
+
+
+def test_rows_of_a_query_are_counted_for_each_row_of_the_same_query(
+    numbers_up_to_three,
+):
+    """
+    Grouping by one variable over a query aggregates over all the rows another variable
+    over it takes.
+    """
+    number = variable(int, domain=numbers_up_to_three)
+    other = variable(int, domain=numbers_up_to_three)
+    number_of_others = count(other)
+
+    counts = (
+        set_of(number, number_of_others)
+        .where(other >= number)
+        .grouped_by(number)
+        .tolist()
+    )
+
+    assert {row[number]: row[number_of_others] for row in counts} == {1: 3, 2: 2, 3: 1}
+
+
+def test_variables_over_one_match_share_the_matched_object(two_worlds):
+    """
+    A match is part of the query it is used in, so it stands for one object per row,
+    also when several variables read their values from it.
+    """
+    world = variable(World, two_worlds.worlds)
+    connection = a(Connection).from_(domain=world.connections)
+    first, second = variable_from(connection), variable_from(connection)
+
+    rows = set_of(first, second).tolist()
+
+    assert [(row[first], row[second]) for row in rows] == [
+        (each, each)
+        for each in [*two_worlds.first.connections, *two_worlds.second.connections]
+    ]

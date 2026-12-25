@@ -100,16 +100,14 @@ class ExpressionOccurrence:
 
     def child_occurrences(self) -> list[ExpressionOccurrence]:
         """
-        :return: The occurrences of the children of the expression, in order. A nested
-            query is a scope of its own, so it has none.
+        :return: The occurrences, in order, of the children of the expression that are
+            bound for the same row.
         """
-        if isinstance(self.expression, Query):
-            return []
         return [
             self.occurrence_of(
                 expression=child, is_inside_quantifier=self.is_inside_quantifier
             )
-            for child in self.expression._children_
+            for child in self.expression._children_in_same_row_
         ]
 
 
