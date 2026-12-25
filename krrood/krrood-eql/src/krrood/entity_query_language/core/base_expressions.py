@@ -743,17 +743,17 @@ class SymbolicExpression(
             expression's conclusions that it leaves unbound, so that a conclusion is
             reached for each of them.
         """
-        if (
-            not self._conclusions_
-            or not evaluation_context.active_conditions_root.is_active_root(node=self)
-            or current_result.is_false
-        ):
+        if not evaluation_context.active_conditions_root.is_active_root(node=self):
+            yield current_result
+            return
+        conclusions = self._conclusions_drawn_from_(result=current_result)
+        if not conclusions or current_result.is_false:
             yield current_result
             return
         yield from current_result.bind_variables(
             variables=[
                 variable
-                for conclusion in self._conclusions_
+                for conclusion in conclusions
                 for variable in conclusion.variables_in_concluded_value
             ]
         )
@@ -793,8 +793,9 @@ class SymbolicExpression(
         # Truth is only consulted where it decides something, since reading it can be
         # expensive (a bound predicate evaluates itself). The observers apply the
         # same rule to their own work.
-        if self._conclusions_ and current_result.is_true:
-            for conclusion in self._conclusions_:
+        conclusions = self._conclusions_drawn_from_(result=current_result)
+        if conclusions and current_result.is_true:
+            for conclusion in conclusions:
                 current_result.bindings = next(
                     conclusion._evaluate_(sources=current_result)
                 ).bindings
@@ -805,6 +806,13 @@ class SymbolicExpression(
                 result=current_result,
             )
         return current_result
+
+    def _conclusions_drawn_from_(self, *, result: OperationResult) -> set[Conclusion]:
+        """
+        :param result: A result of this expression.
+        :return: The conclusions that follow from that result if it holds.
+        """
+        return self._conclusions_
 
     def conclusions_of_type(
         self, *, conclusion_type: type[ConclusionType]
