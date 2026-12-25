@@ -1,4 +1,6 @@
-"""Asks a language model until it gives an answer that can be used."""
+"""
+Asks a language model until it gives an answer that can be used.
+"""
 
 from __future__ import annotations
 
@@ -15,31 +17,49 @@ from language_model import LanguageModel, Usage, read_json_object
 
 @dataclass(kw_only=True)
 class Interview:
-    """One task for a language model, with look-ups and corrections on the way."""
+    """
+    One task for a language model, with look-ups and corrections on the way.
+    """
 
     language_model: LanguageModel
-    """Who is asked."""
+    """
+    Who is asked.
+    """
 
     instructions: str
-    """What stays the same in the whole interview."""
+    """
+    What stays the same in the whole interview.
+    """
 
     question: str
-    """The task and, below it, everything that was said since."""
+    """
+    The task and, below it, everything that was said since.
+    """
 
     desk: Desk | None = None
-    """Who answers look-ups, ``None`` when there are none."""
+    """
+    Who answers look-ups, ``None`` when there are none.
+    """
 
     look_ups_left: int = 14
-    """How many look-ups are still allowed."""
+    """
+    How many look-ups are still allowed.
+    """
 
     corrections_left: int = 3
-    """How often an answer that cannot be used may be corrected."""
+    """
+    How often an answer that cannot be used may be corrected.
+    """
 
     raw_replies: list[str] = field(default_factory=list)
-    """Everything the language model said."""
+    """
+    Everything the language model said.
+    """
 
     usage: Usage = field(default_factory=Usage)
-    """What it has cost."""
+    """
+    What it has cost.
+    """
 
     def hold(
         self,

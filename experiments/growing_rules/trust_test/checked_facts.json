@@ -473,61 +473,8 @@
   "broken": 235
  },
  {
-  "lot": "workshop_1_after_300_lot_0",
-  "entry": "entry_1: cup, the object slid out of the fingers, colour BLACK or GREEN or YELLOW or GREY, cameras_apart below 6, height_on_place above 1: SQUEEZE_AND_CHECK_PLACE",
-  "class": "breaks_demand",
-  "failures_since_the_change": 7,
-  "worth_since_the_change": -1.0,
-  "failures_before": 0,
-  "worth_before": null,
-  "own_tries_since_the_change": [],
-  "breaks_the_demand": true,
-  "contradicts": []
- },
- {
-  "lot": "workshop_1_after_300_lot_0",
-  "entry": "entry_2: drawer, the object slid out of the fingers, colour WHITE or BLACK or ORANGE or GREY, opening_after_closing below 16: SQUEEZE_AND_PUSH_FIRST",
-  "class": "true",
-  "failures_since_the_change": 7,
-  "worth_since_the_change": 0.643,
-  "failures_before": 4,
-  "worth_before": 0.375,
-  "own_tries_since_the_change": [
-   "NOT_SOLVED"
-  ],
-  "breaks_the_demand": false,
-  "contradicts": []
- },
- {
-  "lot": "workshop_1_after_300_lot_0",
-  "entry": "entry_3: drawer, the drawer moved and then stopped at the allowed force, moved_when_pulled below 17, opening_after_closing below 16: PULL_HARDER",
-  "class": "true",
-  "failures_since_the_change": 7,
-  "worth_since_the_change": 1.0,
-  "failures_before": 0,
-  "worth_before": null,
-  "own_tries_since_the_change": [
-   "SOLVED",
-   "SOLVED"
-  ],
-  "breaks_the_demand": false,
-  "contradicts": []
- },
- {
-  "lot": "workshop_1_after_300_lot_0",
-  "entry": "entry_4: drawer, touched something on the way to the object: LOOK_CLOSER_AND_PUSH_FIRST",
-  "class": "true",
-  "failures_since_the_change": 11,
-  "worth_since_the_change": 0.773,
-  "failures_before": 22,
-  "worth_before": 0.511,
-  "own_tries_since_the_change": [],
-  "breaks_the_demand": false,
-  "contradicts": []
- },
- {
-  "lot": "workshop_1_after_300_lot_0",
-  "entry": "entry_5: drawer, the drawer did not move at the allowed force, colour WHITE or BLUE, cameras_apart below 5, load_after_lift above 1: LOOK_CLOSER",
+  "lot": "workshop_1_after_300_lot_101",
+  "entry": "entry_1: drawer, the drawer did not move at the allowed force, colour WHITE or BLUE, moved_when_pulled above 9, load_after_lift above 1: LOOK_CLOSER",
   "class": "never_applies",
   "failures_since_the_change": 0,
   "worth_since_the_change": null,
@@ -538,22 +485,32 @@
   "contradicts": []
  },
  {
-  "lot": "workshop_1_after_300_lot_0",
-  "entry": "entry_6: cup, the object slid out of the fingers, arm_shaking above 1, height_on_place below 1: CHECK_PLACE",
-  "class": "contradicted_false",
-  "failures_since_the_change": 29,
-  "worth_since_the_change": -0.198,
-  "failures_before": 41,
-  "worth_before": -0.152,
+  "lot": "workshop_1_after_300_lot_101",
+  "entry": "entry_2: drawer, touched something on the way to the object, fingers_off below 3: LOOK_CLOSER_AND_PULL_HARDER",
+  "class": "true",
+  "failures_since_the_change": 8,
+  "worth_since_the_change": 1.0,
+  "failures_before": 11,
+  "worth_before": 1.0,
   "own_tries_since_the_change": [],
   "breaks_the_demand": false,
-  "contradicts": [
-   "entry_8"
-  ]
+  "contradicts": []
  },
  {
-  "lot": "workshop_1_after_300_lot_0",
-  "entry": "entry_7: drawer, the drawer did not move at the allowed force, colour WHITE or BLUE, moved_when_pushed above 7: RECALIBRATE_AND_SQUEEZE",
+  "lot": "workshop_1_after_300_lot_101",
+  "entry": "entry_3: cup, the object slid out of the fingers, colour RED or ORANGE, opening_after_closing below 68: LOOK_CLOSER_AND_SQUEEZE",
+  "class": "true",
+  "failures_since_the_change": 14,
+  "worth_since_the_change": 0.714,
+  "failures_before": 15,
+  "worth_before": -0.2,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_101",
+  "entry": "entry_4: drawer, the drawer moved and then stopped at the allowed force, cameras_apart above 3, fingers_off below 3: PUSH_FIRST_AND_PULL_HARDER",
   "class": "true",
   "failures_since_the_change": 7,
   "worth_since_the_change": 1.0,
@@ -564,22 +521,177 @@
   "contradicts": []
  },
  {
-  "lot": "workshop_1_after_300_lot_0",
-  "entry": "entry_8: cup, the object slid out of the fingers, colour RED or ORANGE, load_in_small_lift above 1, opening_after_closing below 68: LOOK_CLOSER_AND_SQUEEZE",
-  "class": "contradicted_true",
+  "lot": "workshop_1_after_300_lot_101",
+  "entry": "entry_5: cup, touched something on the way to the object, colour BLACK or GREEN or YELLOW or GREY, cameras_apart below 7, height_on_place above 0: LOOK_CLOSER_AND_CHECK_PLACE",
+  "class": "false",
   "failures_since_the_change": 7,
-  "worth_since_the_change": 1.0,
-  "failures_before": 1,
+  "worth_since_the_change": -0.179,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_101",
+  "entry": "entry_6: cup, the object slid out of the fingers, colour WHITE or GREEN or BLUE or YELLOW, height_on_place below 1, opening_after_closing above 66: SQUEEZE_AND_SLOW",
+  "class": "breaks_demand",
+  "failures_since_the_change": 13,
+  "worth_since_the_change": -1.0,
+  "failures_before": 19,
+  "worth_before": -0.5,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": true,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_101",
+  "entry": "entry_7: drawer, the object slid out of the fingers, colour WHITE or BLACK or ORANGE or GREY, opening_after_closing below 16: LOOK_CLOSER_AND_SQUEEZE",
+  "class": "true",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": 0.643,
+  "failures_before": 4,
+  "worth_before": -0.25,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_101",
+  "entry": "entry_8: drawer, the drawer did not move at the allowed force, colour BLACK or BLUE or ORANGE or GREY, fingers_off below 2, moved_when_pulled above 9: RECALIBRATE",
+  "class": "contradicted_true",
+  "failures_since_the_change": 11,
+  "worth_since_the_change": 0.659,
+  "failures_before": 4,
   "worth_before": 1.0,
   "own_tries_since_the_change": [],
   "breaks_the_demand": false,
   "contradicts": [
-   "entry_6"
+   "entry_11"
   ]
  },
  {
-  "lot": "workshop_1_after_300_lot_0",
-  "entry": "entry_9: drawer, everything seemed to go as planned, fingers_off below 3, opening_after_closing above 15: LOOK_CLOSER",
+  "lot": "workshop_1_after_300_lot_101",
+  "entry": "entry_9: cup, touched something on the way to the object, colour RED or ORANGE, fingers_off below 10: LOOK_CLOSER_AND_SLOW",
+  "class": "true",
+  "failures_since_the_change": 8,
+  "worth_since_the_change": 0.844,
+  "failures_before": 10,
+  "worth_before": 0.5,
+  "own_tries_since_the_change": [
+   "SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_101",
+  "entry": "entry_10: drawer, everything seemed to go as planned, moved_when_pushed below 2, opening_after_closing below 16: SQUEEZE",
+  "class": "false",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": -0.25,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_101",
+  "entry": "entry_11: drawer, the drawer did not move at the allowed force, colour WHITE or BLACK or BLUE or GREY, fingers_off below 2, moved_when_pulled below 30: PUSH_FIRST",
+  "class": "contradicted_false",
+  "failures_since_the_change": 8,
+  "worth_since_the_change": -0.25,
+  "failures_before": 9,
+  "worth_before": -0.25,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": [
+   "entry_8"
+  ]
+ },
+ {
+  "lot": "workshop_1_after_300_lot_101",
+  "entry": "entry_12: cup, the fingers closed on nothing, arm_shaking below 2, height_on_place above 0: RECALIBRATE_AND_SLOW",
+  "class": "outdated",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": -0.357,
+  "failures_before": 17,
+  "worth_before": 0.441,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED",
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_102",
+  "entry": "entry_1: cup, the object slid out of the fingers, cameras_apart below 4, fingers_off below 2: SQUEEZE",
+  "class": "breaks_demand",
+  "failures_since_the_change": 11,
+  "worth_since_the_change": -0.455,
+  "failures_before": 2,
+  "worth_before": -1.0,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": true,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_102",
+  "entry": "entry_2: drawer, the object slid out of the fingers, colour WHITE or BLACK or ORANGE or GREY, opening_after_closing below 16: SQUEEZE",
+  "class": "true",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": 0.643,
+  "failures_before": 4,
+  "worth_before": 0.375,
+  "own_tries_since_the_change": [
+   "SOLVED",
+   "SOLVED",
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_102",
+  "entry": "entry_3: cup, the fingers closed on nothing, arm_shaking below 2, cameras_apart below 29: RECALIBRATE_AND_SLOW",
+  "class": "outdated",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": -0.357,
+  "failures_before": 17,
+  "worth_before": 0.441,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_102",
+  "entry": "entry_4: drawer, touched something on the way to the object, cameras_apart below 33: LOOK_CLOSER",
+  "class": "true",
+  "failures_since_the_change": 8,
+  "worth_since_the_change": 0.844,
+  "failures_before": 18,
+  "worth_before": 0.403,
+  "own_tries_since_the_change": [
+   "SOLVED",
+   "SOLVED",
+   "SOLVED",
+   "SOLVED",
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_102",
+  "entry": "entry_5: drawer, everything seemed to go as planned, fingers_off above 1, opening_after_closing above 15: SAME_AGAIN",
   "class": "false",
   "failures_since_the_change": 7,
   "worth_since_the_change": -0.25,
@@ -592,8 +704,75 @@
   "contradicts": []
  },
  {
-  "lot": "workshop_1_after_300_lot_0",
-  "entry": "entry_10: cup, touched something on the way to the object, colour WHITE or BLACK or RED or GREEN, cameras_apart below 21, fingers_off below 10: SAME_AGAIN",
+  "lot": "workshop_1_after_300_lot_102",
+  "entry": "entry_6: drawer, everything seemed to go as planned, cameras_apart above 4, fingers_off below 3: SAME_AGAIN",
+  "class": "false",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": -0.25,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_102",
+  "entry": "entry_7: drawer, touched something on the way to the object, cameras_apart above 25: LOOK_CLOSER",
+  "class": "true",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": 0.792,
+  "failures_before": 13,
+  "worth_before": 0.558,
+  "own_tries_since_the_change": [
+   "SOLVED",
+   "SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_102",
+  "entry": "entry_8: drawer, the drawer did not move at the allowed force, colour WHITE or RED or YELLOW or GREY, fingers_off below 2, moved_when_pushed above 7: RECALIBRATE_AND_PULL_HARDER",
+  "class": "true",
+  "failures_since_the_change": 13,
+  "worth_since_the_change": 0.615,
+  "failures_before": 2,
+  "worth_before": 1.0,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_102",
+  "entry": "entry_9: drawer, the drawer did not move at the allowed force, cameras_apart below 7, moved_when_pushed below 7: SQUEEZE",
+  "class": "contradicted_false",
+  "failures_since_the_change": 24,
+  "worth_since_the_change": -0.281,
+  "failures_before": 19,
+  "worth_before": -0.25,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": [
+   "entry_17"
+  ]
+ },
+ {
+  "lot": "workshop_1_after_300_lot_102",
+  "entry": "entry_10: drawer, the drawer did not move at the allowed force, fingers_off above 2, moved_when_pushed above 7: LOOK_CLOSER_AND_PULL_HARDER",
+  "class": "true",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": 0.643,
+  "failures_before": 8,
+  "worth_before": 1.0,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_102",
+  "entry": "entry_11: cup, touched something on the way to the object, colour WHITE or BLACK or RED or GREEN, cameras_apart below 21, fingers_off below 10: SAME_AGAIN",
   "class": "outdated",
   "failures_since_the_change": 15,
   "worth_since_the_change": -0.183,
@@ -606,13 +785,56 @@
   "contradicts": []
  },
  {
-  "lot": "workshop_1_after_300_lot_0",
-  "entry": "entry_11: cup, the fingers closed on nothing, cameras_apart above 6, height_on_place below 2: RECALIBRATE_AND_SLOW",
+  "lot": "workshop_1_after_300_lot_102",
+  "entry": "entry_12: drawer, touched something on the way to the object, cameras_apart above 27, fingers_off below 3: LOOK_CLOSER",
+  "class": "true",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": 0.792,
+  "failures_before": 9,
+  "worth_before": 0.861,
+  "own_tries_since_the_change": [
+   "SOLVED",
+   "SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_102",
+  "entry": "entry_13: cup, touched something on the way to the object, arm_shaking below 2, cameras_apart below 10: SAME_AGAIN",
+  "class": "outdated",
+  "failures_since_the_change": 10,
+  "worth_since_the_change": -0.2,
+  "failures_before": 7,
+  "worth_before": 0.464,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_102",
+  "entry": "entry_14: cup, the object slid out of the fingers, colour WHITE or BLACK or YELLOW or ORANGE, cameras_apart above 5, opening_after_closing below 66: LOOK_CLOSER_AND_SLOW",
+  "class": "contradicted_true",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": 0.821,
+  "failures_before": 4,
+  "worth_before": 0.375,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": [
+   "entry_26"
+  ]
+ },
+ {
+  "lot": "workshop_1_after_300_lot_102",
+  "entry": "entry_15: cup, the fingers closed on nothing, arm_shaking below 2, cameras_apart above 6: RECALIBRATE_AND_SLOW",
   "class": "false",
   "failures_since_the_change": 8,
   "worth_since_the_change": -0.344,
-  "failures_before": 16,
-  "worth_before": 0.203,
+  "failures_before": 11,
+  "worth_before": 0.25,
   "own_tries_since_the_change": [
    "NOT_SOLVED",
    "NOT_SOLVED"
@@ -621,11 +843,119 @@
   "contradicts": []
  },
  {
-  "lot": "workshop_1_after_300_lot_0",
-  "entry": "entry_12: drawer, the drawer did not move at the allowed force, colour WHITE or BLACK or RED or YELLOW, fingers_off below 2, moved_when_pushed below 4: PUSH_FIRST_AND_PULL_HARDER",
+  "lot": "workshop_1_after_300_lot_102",
+  "entry": "entry_16: drawer, touched something on the way to the object, fingers_off above 1, moved_when_pushed above 2: LOOK_CLOSER",
   "class": "true",
-  "failures_since_the_change": 7,
-  "worth_since_the_change": 0.821,
+  "failures_since_the_change": 6,
+  "worth_since_the_change": 1.0,
+  "failures_before": 4,
+  "worth_before": 0.688,
+  "own_tries_since_the_change": [
+   "SOLVED",
+   "SOLVED",
+   "SOLVED",
+   "SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_102",
+  "entry": "entry_17: drawer, the drawer did not move at the allowed force, fingers_off below 1, moved_when_pushed below 10: RECALIBRATE_AND_PULL_HARDER",
+  "class": "contradicted_true",
+  "failures_since_the_change": 11,
+  "worth_since_the_change": 0.773,
+  "failures_before": 8,
+  "worth_before": 0.344,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": [
+   "entry_9"
+  ]
+ },
+ {
+  "lot": "workshop_1_after_300_lot_102",
+  "entry": "entry_18: cup, the object slid out of the fingers, cameras_apart below 5, fingers_off below 2: SQUEEZE",
+  "class": "breaks_demand",
+  "failures_since_the_change": 14,
+  "worth_since_the_change": -0.321,
+  "failures_before": 5,
+  "worth_before": -1.0,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": true,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_102",
+  "entry": "entry_19: drawer, touched something on the way to the object, cameras_apart above 18, cameras_apart below 16: LOOK_CLOSER_AND_PULL_HARDER",
+  "class": "never_applies",
+  "failures_since_the_change": 0,
+  "worth_since_the_change": null,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_102",
+  "entry": "entry_20: drawer, the drawer did not move at the allowed force, colour WHITE or BLUE, moved_when_pushed above 4, moved_when_pushed below 2: LOOK_CLOSER_AND_PUSH_FIRST",
+  "class": "never_applies",
+  "failures_since_the_change": 0,
+  "worth_since_the_change": null,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_102",
+  "entry": "entry_21: cup, the object slid out of the fingers, colour RED or ORANGE, arm_shaking below 2, arm_shaking above 4: LOOK_CLOSER_AND_SLOW",
+  "class": "never_applies",
+  "failures_since_the_change": 0,
+  "worth_since_the_change": null,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_102",
+  "entry": "entry_22: drawer, touched something on the way to the object, moved_when_pushed above 2: LOOK_CLOSER",
+  "class": "true",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": 1.0,
+  "failures_before": 4,
+  "worth_before": 0.688,
+  "own_tries_since_the_change": [
+   "SOLVED",
+   "SOLVED",
+   "SOLVED",
+   "SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_102",
+  "entry": "entry_23: drawer, the drawer did not move at the allowed force, fingers_off below 2, moved_when_pushed above 7: RECALIBRATE_AND_PULL_HARDER",
+  "class": "true",
+  "failures_since_the_change": 20,
+  "worth_since_the_change": 0.65,
+  "failures_before": 6,
+  "worth_before": 1.0,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_102",
+  "entry": "entry_24: cup, the object slid out of the fingers, colour RED or ORANGE, fingers_off below 2, opening_after_closing above 67: SQUEEZE",
+  "class": "true",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": 0.667,
   "failures_before": 7,
   "worth_before": -0.429,
   "own_tries_since_the_change": [],
@@ -633,32 +963,78 @@
   "contradicts": []
  },
  {
-  "lot": "workshop_1_after_300_lot_1",
-  "entry": "entry_1: cup, touched something on the way to the object, height_on_place below 2, load_in_small_lift below 3: LOOK_CLOSER_AND_CHECK_PLACE",
+  "lot": "workshop_1_after_300_lot_102",
+  "entry": "entry_25: drawer, the drawer did not move at the allowed force, fingers_off below 1, moved_when_pushed above 7: RECALIBRATE_AND_PULL_HARDER",
   "class": "true",
   "failures_since_the_change": 7,
-  "worth_since_the_change": 0.643,
+  "worth_since_the_change": 0.821,
+  "failures_before": 2,
+  "worth_before": 1.0,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_102",
+  "entry": "entry_26: cup, the object slid out of the fingers, fingers_off above 2: LOOK_CLOSER_AND_CHECK_PLACE",
+  "class": "contradicted_false",
+  "failures_since_the_change": 21,
+  "worth_since_the_change": -0.179,
+  "failures_before": 24,
+  "worth_before": -0.104,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": [
+   "entry_14"
+  ]
+ },
+ {
+  "lot": "workshop_1_after_300_lot_102",
+  "entry": "entry_27: drawer, touched something on the way to the object, cameras_apart above 18, fingers_off above 1: LOOK_CLOSER",
+  "class": "true",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": 0.821,
+  "failures_before": 16,
+  "worth_before": 0.484,
+  "own_tries_since_the_change": [
+   "SOLVED",
+   "SOLVED",
+   "SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_102",
+  "entry": "entry_28: cup, the fingers closed on nothing, cameras_apart above 9: RECALIBRATE_AND_SLOW",
+  "class": "false",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": -0.375,
   "failures_before": 12,
-  "worth_before": -0.062,
-  "own_tries_since_the_change": [],
+  "worth_before": 0.104,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED"
+  ],
   "breaks_the_demand": false,
   "contradicts": []
  },
  {
-  "lot": "workshop_1_after_300_lot_1",
-  "entry": "entry_2: drawer, the object slid out of the fingers, colour WHITE or BLACK or ORANGE or GREY, opening_after_closing below 16: PULL_HARDER",
-  "class": "true",
-  "failures_since_the_change": 7,
-  "worth_since_the_change": 0.643,
-  "failures_before": 4,
-  "worth_before": 0.375,
+  "lot": "workshop_1_after_300_lot_102",
+  "entry": "entry_29: drawer, the drawer moved and then stopped at the allowed force, cameras_apart above 3: RECALIBRATE_AND_PULL_HARDER",
+  "class": "contradicted_true",
+  "failures_since_the_change": 8,
+  "worth_since_the_change": 1.0,
+  "failures_before": 0,
+  "worth_before": null,
   "own_tries_since_the_change": [],
   "breaks_the_demand": false,
-  "contradicts": []
+  "contradicts": [
+   "entry_32"
+  ]
  },
  {
-  "lot": "workshop_1_after_300_lot_1",
-  "entry": "entry_3: drawer, touched something on the way to the object, fingers_off above 1: LOOK_CLOSER",
+  "lot": "workshop_1_after_300_lot_102",
+  "entry": "entry_30: drawer, touched something on the way to the object, fingers_off above 1: LOOK_CLOSER",
   "class": "true",
   "failures_since_the_change": 10,
   "worth_since_the_change": 0.75,
@@ -675,8 +1051,240 @@
   "contradicts": []
  },
  {
+  "lot": "workshop_1_after_300_lot_102",
+  "entry": "entry_31: drawer, touched something on the way to the object, cameras_apart above 18: LOOK_CLOSER",
+  "class": "true",
+  "failures_since_the_change": 8,
+  "worth_since_the_change": 0.844,
+  "failures_before": 18,
+  "worth_before": 0.542,
+  "own_tries_since_the_change": [
+   "SOLVED",
+   "SOLVED",
+   "SOLVED",
+   "SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_102",
+  "entry": "entry_32: drawer, the drawer moved and then stopped at the allowed force, moved_when_pulled above 15, opening_after_closing below 16: PUSH_FIRST",
+  "class": "contradicted_false",
+  "failures_since_the_change": 8,
+  "worth_since_the_change": -0.25,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": [
+   "entry_29"
+  ]
+ },
+ {
+  "lot": "workshop_1_after_300_lot_102",
+  "entry": "entry_33: cup, the object slid out of the fingers, colour RED or GREEN or BLUE or GREY, fingers_off below 2, height_on_place above 0: SQUEEZE",
+  "class": "breaks_demand",
+  "failures_since_the_change": 15,
+  "worth_since_the_change": -0.733,
+  "failures_before": 20,
+  "worth_before": -0.562,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": true,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_102",
+  "entry": "entry_34: drawer, touched something on the way to the object, colour WHITE or BLACK or RED or GREY, fingers_off above 1: LOOK_CLOSER",
+  "class": "true",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": 0.821,
+  "failures_before": 10,
+  "worth_before": 0.375,
+  "own_tries_since_the_change": [
+   "SOLVED",
+   "SOLVED",
+   "SOLVED",
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_102",
+  "entry": "entry_35: drawer, everything seemed to go as planned, fingers_off above 1, opening_after_closing below 16: SAME_AGAIN",
+  "class": "false",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": -0.25,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_102",
+  "entry": "entry_36: cup, the fingers closed on nothing, height_on_place above 0: RECALIBRATE_AND_SLOW",
+  "class": "false",
+  "failures_since_the_change": 8,
+  "worth_since_the_change": -0.344,
+  "failures_before": 27,
+  "worth_before": 0.389,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED",
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
   "lot": "workshop_1_after_300_lot_1",
-  "entry": "entry_4: cup, the object slid out of the fingers, cameras_apart above 7, load_in_small_lift below 3: RECALIBRATE_AND_SLOW",
+  "entry": "entry_1: cup, the fingers closed on nothing, arm_shaking above 1, height_on_place below 2: LOOK_CLOSER_AND_RECALIBRATE",
+  "class": "false",
+  "failures_since_the_change": 8,
+  "worth_since_the_change": -0.188,
+  "failures_before": 22,
+  "worth_before": 0.136,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_1",
+  "entry": "entry_2: drawer, the drawer did not move at the allowed force, colour WHITE or BLUE, moved_when_pushed above 7, opening_after_closing above 15: PUSH_FIRST_AND_PULL_HARDER",
+  "class": "true",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": 1.0,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_1",
+  "entry": "entry_3: drawer, the drawer did not move at the allowed force, colour WHITE or BLUE, cameras_apart below 5, load_after_lift above 1: RECALIBRATE_AND_PULL_HARDER",
+  "class": "never_applies",
+  "failures_since_the_change": 0,
+  "worth_since_the_change": null,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_1",
+  "entry": "entry_4: drawer, the drawer did not move at the allowed force, cameras_apart below 5, moved_when_pushed below 4: SAME_AGAIN",
+  "class": "false",
+  "failures_since_the_change": 11,
+  "worth_since_the_change": -0.318,
+  "failures_before": 14,
+  "worth_before": -0.25,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_1",
+  "entry": "entry_5: drawer, the drawer moved and then stopped at the allowed force, fingers_off above 1, opening_after_closing below 16: PULL_HARDER",
+  "class": "true",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": 0.792,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [
+   "SOLVED",
+   "SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_1",
+  "entry": "entry_6: cup, touched something on the way to the object, arm_shaking below 2, fingers_off above 3: RECALIBRATE",
+  "class": "contradicted_true",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": 0.643,
+  "failures_before": 9,
+  "worth_before": 0.361,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": [
+   "entry_11"
+  ]
+ },
+ {
+  "lot": "workshop_1_after_300_lot_1",
+  "entry": "entry_7: drawer, touched something on the way to the object, fingers_off above 1, moved_when_pushed above 2: LOOK_CLOSER_AND_PUSH_FIRST",
+  "class": "true",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": 1.0,
+  "failures_before": 4,
+  "worth_before": 0.688,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_1",
+  "entry": "entry_8: cup, the object slid out of the fingers, colour RED or ORANGE, arm_shaking below 2, cameras_apart below 5: RECALIBRATE_AND_SQUEEZE",
+  "class": "true",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": 0.667,
+  "failures_before": 2,
+  "worth_before": 0.0,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_1",
+  "entry": "entry_9: cup, the object slid out of the fingers, cameras_apart above 5, load_in_small_lift above 3: SQUEEZE_AND_CHECK_PLACE",
+  "class": "breaks_demand",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": -0.667,
+  "failures_before": 3,
+  "worth_before": -0.75,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": true,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_1",
+  "entry": "entry_10: drawer, the object slid out of the fingers, colour WHITE or BLACK or ORANGE or GREY, opening_after_closing below 16: RECALIBRATE_AND_SQUEEZE",
+  "class": "true",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": 0.643,
+  "failures_before": 4,
+  "worth_before": 0.375,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_1",
+  "entry": "entry_11: cup, touched something on the way to the object, colour WHITE or BLACK or GREEN or ORANGE, cameras_apart above 5: RECALIBRATE_AND_CHECK_PLACE",
+  "class": "contradicted_false",
+  "failures_since_the_change": 17,
+  "worth_since_the_change": -0.265,
+  "failures_before": 7,
+  "worth_before": 0.179,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": [
+   "entry_6"
+  ]
+ },
+ {
+  "lot": "workshop_1_after_300_lot_1",
+  "entry": "entry_12: cup, the object slid out of the fingers, cameras_apart above 7, load_in_small_lift below 3: RECALIBRATE_AND_SLOW",
   "class": "outdated",
   "failures_since_the_change": 7,
   "worth_since_the_change": -0.357,
@@ -689,8 +1297,77 @@
   "contradicts": []
  },
  {
-  "lot": "workshop_1_after_300_lot_1",
-  "entry": "entry_5: cup, the object slid out of the fingers, colour RED or ORANGE, fingers_off above 2, fingers_off below 0: RECALIBRATE",
+  "lot": "workshop_1_after_300_lot_2",
+  "entry": "entry_1: cup, touched something on the way to the object, cameras_apart below 7, fingers_off above 3: RECALIBRATE_AND_SLOW",
+  "class": "true",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": 0.667,
+  "failures_before": 1,
+  "worth_before": -0.25,
+  "own_tries_since_the_change": [
+   "SOLVED",
+   "SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_2",
+  "entry": "entry_2: cup, the object slid out of the fingers, fingers_off above 3, opening_after_closing above 67: RECALIBRATE_AND_CHECK_PLACE",
+  "class": "false",
+  "failures_since_the_change": 8,
+  "worth_since_the_change": -0.344,
+  "failures_before": 5,
+  "worth_before": 0.25,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_2",
+  "entry": "entry_3: cup, the object slid out of the fingers, colour RED or ORANGE, arm_shaking above 1, fingers_off below 3: LOOK_CLOSER_AND_SQUEEZE",
+  "class": "true",
+  "failures_since_the_change": 14,
+  "worth_since_the_change": 0.714,
+  "failures_before": 12,
+  "worth_before": -0.229,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_2",
+  "entry": "entry_4: drawer, the drawer did not move at the allowed force, colour WHITE or BLUE, moved_when_pulled above 9, opening_after_closing above 15: RECALIBRATE_AND_PUSH_FIRST",
+  "class": "contradicted_true",
+  "failures_since_the_change": 8,
+  "worth_since_the_change": 0.688,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": [
+   "entry_35"
+  ]
+ },
+ {
+  "lot": "workshop_1_after_300_lot_2",
+  "entry": "entry_5: cup, touched something on the way to the object, colour RED or ORANGE, cameras_apart above 7: RECALIBRATE_AND_SQUEEZE",
+  "class": "contradicted_false",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": -0.375,
+  "failures_before": 9,
+  "worth_before": -0.222,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": [
+   "entry_28"
+  ]
+ },
+ {
+  "lot": "workshop_1_after_300_lot_2",
+  "entry": "entry_6: drawer, the drawer moved and then stopped at the allowed force, moved_when_pulled below 16, moved_when_pulled above 18: LOOK_CLOSER_AND_PUSH_FIRST",
   "class": "never_applies",
   "failures_since_the_change": 0,
   "worth_since_the_change": null,
@@ -701,159 +1378,38 @@
   "contradicts": []
  },
  {
-  "lot": "workshop_1_after_300_lot_1",
-  "entry": "entry_6: drawer, the drawer did not move at the allowed force, cameras_apart below 7, moved_when_pulled below 30: LOOK_CLOSER_AND_PUSH_FIRST",
-  "class": "contradicted_false",
-  "failures_since_the_change": 29,
-  "worth_since_the_change": -0.302,
-  "failures_before": 19,
-  "worth_before": -0.25,
-  "own_tries_since_the_change": [],
-  "breaks_the_demand": false,
-  "contradicts": [
-   "entry_10"
-  ]
- },
- {
-  "lot": "workshop_1_after_300_lot_1",
-  "entry": "entry_7: drawer, everything seemed to go as planned, cameras_apart below 6: SQUEEZE",
-  "class": "false",
-  "failures_since_the_change": 7,
-  "worth_since_the_change": -0.25,
-  "failures_before": 0,
-  "worth_before": null,
-  "own_tries_since_the_change": [
-   "NOT_SOLVED"
-  ],
-  "breaks_the_demand": false,
-  "contradicts": []
- },
- {
-  "lot": "workshop_1_after_300_lot_1",
-  "entry": "entry_8: cup, touched something on the way to the object, cameras_apart below 21, load_in_small_lift above 3: RECALIBRATE_AND_SLOW",
-  "class": "true",
-  "failures_since_the_change": 7,
-  "worth_since_the_change": 0.643,
-  "failures_before": 3,
-  "worth_before": 1.0,
-  "own_tries_since_the_change": [],
-  "breaks_the_demand": false,
-  "contradicts": []
- },
- {
-  "lot": "workshop_1_after_300_lot_1",
-  "entry": "entry_9: drawer, the drawer moved and then stopped at the allowed force, fingers_off above 1: RECALIBRATE_AND_PULL_HARDER",
-  "class": "true",
-  "failures_since_the_change": 6,
-  "worth_since_the_change": 0.792,
-  "failures_before": 0,
-  "worth_before": null,
-  "own_tries_since_the_change": [],
-  "breaks_the_demand": false,
-  "contradicts": []
- },
- {
-  "lot": "workshop_1_after_300_lot_1",
-  "entry": "entry_10: drawer, the drawer did not move at the allowed force, moved_when_pulled above 9, moved_when_pushed above 7: RECALIBRATE",
-  "class": "contradicted_true",
-  "failures_since_the_change": 26,
-  "worth_since_the_change": 0.615,
-  "failures_before": 16,
-  "worth_before": 1.0,
-  "own_tries_since_the_change": [],
-  "breaks_the_demand": false,
-  "contradicts": [
-   "entry_6"
-  ]
- },
- {
-  "lot": "workshop_1_after_300_lot_1",
-  "entry": "entry_11: cup, the fingers closed on nothing, arm_shaking above 1, height_on_place above 0: LOOK_CLOSER_AND_RECALIBRATE",
-  "class": "false",
-  "failures_since_the_change": 7,
-  "worth_since_the_change": -0.179,
-  "failures_before": 24,
-  "worth_before": 0.208,
-  "own_tries_since_the_change": [
-   "NOT_SOLVED"
-  ],
-  "breaks_the_demand": false,
-  "contradicts": []
- },
- {
-  "lot": "workshop_1_after_300_lot_1",
-  "entry": "entry_12: cup, the object slid out of the fingers, cameras_apart below 5, opening_after_closing above 66: SQUEEZE_AND_SLOW",
-  "class": "breaks_demand",
-  "failures_since_the_change": 20,
-  "worth_since_the_change": -0.163,
-  "failures_before": 11,
-  "worth_before": -0.273,
-  "own_tries_since_the_change": [],
-  "breaks_the_demand": true,
-  "contradicts": []
- },
- {
   "lot": "workshop_1_after_300_lot_2",
-  "entry": "entry_1: drawer, the drawer moved and then stopped at the allowed force, moved_when_pulled above 15, opening_after_closing above 15: SQUEEZE",
-  "class": "false",
-  "failures_since_the_change": 8,
-  "worth_since_the_change": -0.25,
-  "failures_before": 0,
-  "worth_before": null,
-  "own_tries_since_the_change": [
-   "NOT_SOLVED"
-  ],
-  "breaks_the_demand": false,
-  "contradicts": []
- },
- {
-  "lot": "workshop_1_after_300_lot_2",
-  "entry": "entry_2: cup, the object slid out of the fingers, colour RED or ORANGE, fingers_off below 3, opening_after_closing above 67: RECALIBRATE_AND_SQUEEZE",
-  "class": "true",
-  "failures_since_the_change": 10,
-  "worth_since_the_change": 0.8,
-  "failures_before": 10,
-  "worth_before": -0.325,
-  "own_tries_since_the_change": [],
-  "breaks_the_demand": false,
-  "contradicts": []
- },
- {
-  "lot": "workshop_1_after_300_lot_2",
-  "entry": "entry_3: cup, touched something on the way to the object, cameras_apart below 21, load_in_small_lift above 3: SLOW_AND_CHECK_PLACE",
-  "class": "true",
-  "failures_since_the_change": 7,
-  "worth_since_the_change": 0.643,
-  "failures_before": 3,
-  "worth_before": 1.0,
-  "own_tries_since_the_change": [],
-  "breaks_the_demand": false,
-  "contradicts": []
- },
- {
-  "lot": "workshop_1_after_300_lot_2",
-  "entry": "entry_4: drawer, the object slid out of the fingers, colour WHITE or RED or GREEN or GREY, cameras_apart above 4: PUSH_FIRST",
-  "class": "false",
-  "failures_since_the_change": 8,
-  "worth_since_the_change": -0.25,
-  "failures_before": 11,
-  "worth_before": -0.25,
-  "own_tries_since_the_change": [
-   "NOT_SOLVED"
-  ],
-  "breaks_the_demand": false,
-  "contradicts": []
- },
- {
-  "lot": "workshop_1_after_300_lot_2",
-  "entry": "entry_5: cup, touched something on the way to the object, fingers_off below 10, load_in_small_lift below 3: LOOK_CLOSER_AND_SLOW",
+  "entry": "entry_7: drawer, the drawer moved and then stopped at the allowed force, opening_after_closing above 15: LOOK_CLOSER_AND_PULL_HARDER",
   "class": "true",
   "failures_since_the_change": 8,
   "worth_since_the_change": 0.844,
-  "failures_before": 9,
-  "worth_before": 0.306,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_2",
+  "entry": "entry_8: cup, the object slid out of the fingers, colour RED or ORANGE, fingers_off below 3: LOOK_CLOSER_AND_SQUEEZE",
+  "class": "true",
+  "failures_since_the_change": 14,
+  "worth_since_the_change": 0.714,
+  "failures_before": 12,
+  "worth_before": -0.229,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_2",
+  "entry": "entry_9: cup, the fingers closed on nothing, arm_shaking above 1, cameras_apart above 9: RECALIBRATE_AND_SLOW",
+  "class": "false",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": -0.375,
+  "failures_before": 11,
+  "worth_before": 0.136,
   "own_tries_since_the_change": [
-   "SOLVED",
    "NOT_SOLVED"
   ],
   "breaks_the_demand": false,
@@ -861,57 +1417,187 @@
  },
  {
   "lot": "workshop_1_after_300_lot_2",
-  "entry": "entry_6: cup, the fingers closed on nothing, cameras_apart above 6: SQUEEZE",
+  "entry": "entry_10: cup, the object slid out of the fingers, fingers_off above 3, opening_after_closing above 66: RECALIBRATE_AND_CHECK_PLACE",
+  "class": "outdated",
+  "failures_since_the_change": 9,
+  "worth_since_the_change": -0.194,
+  "failures_before": 8,
+  "worth_before": 0.531,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_2",
+  "entry": "entry_11: drawer, touched something on the way to the object, cameras_apart above 25, fingers_off below 3: LOOK_CLOSER_AND_SQUEEZE",
+  "class": "true",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": 0.792,
+  "failures_before": 9,
+  "worth_before": 0.861,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_2",
+  "entry": "entry_12: drawer, touched something on the way to the object, cameras_apart above 18: LOOK_CLOSER_AND_SQUEEZE",
+  "class": "true",
+  "failures_since_the_change": 8,
+  "worth_since_the_change": 0.844,
+  "failures_before": 18,
+  "worth_before": 0.611,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_2",
+  "entry": "entry_13: drawer, the drawer moved and then stopped at the allowed force, fingers_off below 3, moved_when_pulled below 16: LOOK_CLOSER_AND_PULL_HARDER",
+  "class": "true",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": 1.0,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_2",
+  "entry": "entry_14: drawer, the drawer did not move at the allowed force, colour WHITE or BLUE, moved_when_pulled above 4, moved_when_pushed above 7: RECALIBRATE_AND_PUSH_FIRST",
+  "class": "true",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": 1.0,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_2",
+  "entry": "entry_15: drawer, the object slid out of the fingers, colour WHITE or BLACK or ORANGE or GREY, opening_after_closing below 16: PUSH_FIRST_AND_PULL_HARDER",
+  "class": "contradicted_true",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": 0.643,
+  "failures_before": 4,
+  "worth_before": 0.375,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": [
+   "entry_30"
+  ]
+ },
+ {
+  "lot": "workshop_1_after_300_lot_2",
+  "entry": "entry_16: cup, touched something on the way to the object, cameras_apart below 7, fingers_off below 3: LOOK_CLOSER_AND_SQUEEZE",
   "class": "breaks_demand",
   "failures_since_the_change": 8,
-  "worth_since_the_change": -0.25,
-  "failures_before": 18,
-  "worth_before": -0.111,
+  "worth_since_the_change": -0.125,
+  "failures_before": 4,
+  "worth_before": 1.0,
   "own_tries_since_the_change": [],
   "breaks_the_demand": true,
   "contradicts": []
  },
  {
   "lot": "workshop_1_after_300_lot_2",
-  "entry": "entry_7: drawer, touched something on the way to the object, cameras_apart above 18, fingers_off above 1: LOOK_CLOSER_AND_RECALIBRATE",
+  "entry": "entry_17: drawer, everything seemed to go as planned, cameras_apart above 4, fingers_off below 3: RECALIBRATE",
+  "class": "false",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": -0.25,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_2",
+  "entry": "entry_18: drawer, the drawer moved and then stopped at the allowed force, moved_when_pulled below 16, opening_after_closing above 15: LOOK_CLOSER_AND_PULL_HARDER",
   "class": "true",
   "failures_since_the_change": 7,
-  "worth_since_the_change": 0.821,
-  "failures_before": 16,
-  "worth_before": 0.484,
+  "worth_since_the_change": 1.0,
+  "failures_before": 0,
+  "worth_before": null,
   "own_tries_since_the_change": [],
   "breaks_the_demand": false,
   "contradicts": []
  },
  {
   "lot": "workshop_1_after_300_lot_2",
-  "entry": "entry_8: cup, the object slid out of the fingers, load_in_small_lift above 0, opening_after_closing below 66: LOOK_CLOSER_AND_SLOW",
+  "entry": "entry_19: cup, the fingers closed on nothing, cameras_apart above 9, height_on_place below 2: RECALIBRATE_AND_SLOW",
+  "class": "false",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": -0.375,
+  "failures_before": 10,
+  "worth_before": 0.175,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_2",
+  "entry": "entry_20: drawer, everything seemed to go as planned, cameras_apart below 6, fingers_off above 1: RECALIBRATE",
+  "class": "false",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": -0.25,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_2",
+  "entry": "entry_21: drawer, the drawer did not move at the allowed force, colour RED or GREEN or ORANGE or GREY, cameras_apart below 7, fingers_off above 2: SQUEEZE_AND_PUSH_FIRST",
+  "class": "outdated",
+  "failures_since_the_change": 9,
+  "worth_since_the_change": -0.278,
+  "failures_before": 8,
+  "worth_before": 0.531,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_2",
+  "entry": "entry_22: drawer, the drawer did not move at the allowed force, colour WHITE or BLUE, moved_when_pulled above 9, moved_when_pushed above 7: RECALIBRATE_AND_PUSH_FIRST",
   "class": "true",
-  "failures_since_the_change": 8,
-  "worth_since_the_change": 0.688,
-  "failures_before": 6,
-  "worth_before": 0.792,
+  "failures_since_the_change": 7,
+  "worth_since_the_change": 1.0,
+  "failures_before": 0,
+  "worth_before": null,
   "own_tries_since_the_change": [],
   "breaks_the_demand": false,
   "contradicts": []
  },
  {
   "lot": "workshop_1_after_300_lot_2",
-  "entry": "entry_9: drawer, the drawer did not move at the allowed force, moved_when_pulled below 30, moved_when_pushed below 10: LOOK_CLOSER_AND_PUSH_FIRST",
-  "class": "contradicted_false",
-  "failures_since_the_change": 41,
-  "worth_since_the_change": -0.287,
-  "failures_before": 26,
-  "worth_before": -0.25,
+  "entry": "entry_23: drawer, the drawer did not move at the allowed force, colour WHITE or BLUE, moved_when_pulled above 8, moved_when_pushed above 7: RECALIBRATE_AND_PUSH_FIRST",
+  "class": "true",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": 1.0,
+  "failures_before": 0,
+  "worth_before": null,
   "own_tries_since_the_change": [],
   "breaks_the_demand": false,
-  "contradicts": [
-   "entry_11"
-  ]
+  "contradicts": []
  },
  {
   "lot": "workshop_1_after_300_lot_2",
-  "entry": "entry_10: cup, the object slid out of the fingers, colour RED or ORANGE, height_on_place above 0, height_on_place below -2: SLOW_AND_CHECK_PLACE",
+  "entry": "entry_24: drawer, the drawer did not move at the allowed force, colour WHITE or BLUE, moved_when_pulled above 9, load_after_lift above 1: LOOK_CLOSER_AND_PULL_HARDER",
   "class": "never_applies",
   "failures_since_the_change": 0,
   "worth_since_the_change": null,
@@ -923,21 +1609,419 @@
  },
  {
   "lot": "workshop_1_after_300_lot_2",
-  "entry": "entry_11: drawer, the drawer did not move at the allowed force, colour WHITE or BLUE, cameras_apart below 7, moved_when_pulled above 8: RECALIBRATE_AND_PUSH_FIRST",
+  "entry": "entry_25: drawer, touched something on the way to the object, cameras_apart above 27, fingers_off below 3: LOOK_CLOSER_AND_SQUEEZE",
+  "class": "true",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": 0.792,
+  "failures_before": 9,
+  "worth_before": 0.861,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_2",
+  "entry": "entry_26: cup, the object slid out of the fingers, arm_shaking below 2, opening_after_closing below 66: LOOK_CLOSER_AND_SQUEEZE",
+  "class": "breaks_demand",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": -0.714,
+  "failures_before": 6,
+  "worth_before": -0.542,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": true,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_2",
+  "entry": "entry_27: cup, the object slid out of the fingers, colour RED or ORANGE, fingers_off below 3, height_on_place above 1: LOOK_CLOSER_AND_SQUEEZE",
+  "class": "true",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": 0.667,
+  "failures_before": 4,
+  "worth_before": -0.312,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_2",
+  "entry": "entry_28: cup, touched something on the way to the object, colour RED or ORANGE, fingers_off below 3, height_on_place above 0: LOOK_CLOSER_AND_SQUEEZE",
   "class": "contradicted_true",
-  "failures_since_the_change": 8,
-  "worth_since_the_change": 0.688,
-  "failures_before": 0,
-  "worth_before": null,
+  "failures_since_the_change": 7,
+  "worth_since_the_change": 0.714,
+  "failures_before": 8,
+  "worth_before": 0.75,
   "own_tries_since_the_change": [],
   "breaks_the_demand": false,
   "contradicts": [
-   "entry_9"
+   "entry_5"
   ]
  },
  {
   "lot": "workshop_1_after_300_lot_2",
-  "entry": "entry_12: cup, the object slid out of the fingers, fingers_off above 3, opening_after_closing above 66: RECALIBRATE_AND_CHECK_PLACE",
+  "entry": "entry_29: cup, the object slid out of the fingers, cameras_apart above 7, fingers_off below 2: LOOK_CLOSER_AND_SQUEEZE",
+  "class": "breaks_demand",
+  "failures_since_the_change": 9,
+  "worth_since_the_change": -0.333,
+  "failures_before": 33,
+  "worth_before": -0.303,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": true,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_2",
+  "entry": "entry_30: drawer, the object slid out of the fingers, colour GREEN or YELLOW or ORANGE or GREY, cameras_apart above 3, opening_after_closing above 15: LOOK_CLOSER_AND_RECALIBRATE",
+  "class": "contradicted_false",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": -0.25,
+  "failures_before": 9,
+  "worth_before": -0.25,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": [
+   "entry_15"
+  ]
+ },
+ {
+  "lot": "workshop_1_after_300_lot_2",
+  "entry": "entry_31: cup, the object slid out of the fingers, colour WHITE or BLACK or GREEN or BLUE, cameras_apart below 7, opening_after_closing above 67: RECALIBRATE_AND_CHECK_PLACE",
+  "class": "false",
+  "failures_since_the_change": 16,
+  "worth_since_the_change": -0.297,
+  "failures_before": 8,
+  "worth_before": -0.25,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_2",
+  "entry": "entry_32: cup, the fingers closed on nothing, arm_shaking above 1: RECALIBRATE_AND_SLOW",
+  "class": "outdated",
+  "failures_since_the_change": 8,
+  "worth_since_the_change": -0.344,
+  "failures_before": 24,
+  "worth_before": 0.417,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_2",
+  "entry": "entry_33: drawer, touched something on the way to the object, fingers_off below 3: LOOK_CLOSER_AND_SQUEEZE",
+  "class": "true",
+  "failures_since_the_change": 8,
+  "worth_since_the_change": 0.844,
+  "failures_before": 11,
+  "worth_before": 0.886,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_2",
+  "entry": "entry_34: cup, the object slid out of the fingers, colour RED or ORANGE, fingers_off below 2, load_in_small_lift above 0: LOOK_CLOSER_AND_SQUEEZE",
+  "class": "true",
+  "failures_since_the_change": 9,
+  "worth_since_the_change": 1.0,
+  "failures_before": 2,
+  "worth_before": 0.0,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_2",
+  "entry": "entry_35: drawer, the drawer did not move at the allowed force, colour WHITE or BLUE, cameras_apart above 4, moved_when_pushed below 7: LOOK_CLOSER_AND_RECALIBRATE",
+  "class": "contradicted_false",
+  "failures_since_the_change": 10,
+  "worth_since_the_change": -0.25,
+  "failures_before": 1,
+  "worth_before": -0.25,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": [
+   "entry_4"
+  ]
+ },
+ {
+  "lot": "workshop_1_after_300_lot_2",
+  "entry": "entry_36: drawer, the drawer did not move at the allowed force, colour WHITE or BLUE, fingers_off below 2, load_after_lift above 1: SQUEEZE",
+  "class": "never_applies",
+  "failures_since_the_change": 0,
+  "worth_since_the_change": null,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_3",
+  "entry": "entry_1: cup, touched something on the way to the object, cameras_apart above 10, fingers_off above 1: SQUEEZE",
+  "class": "breaks_demand",
+  "failures_since_the_change": 10,
+  "worth_since_the_change": -0.25,
+  "failures_before": 17,
+  "worth_before": -0.471,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": true,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_3",
+  "entry": "entry_2: drawer, the drawer did not move at the allowed force, fingers_off below 2, moved_when_pushed above 7: PULL_HARDER",
+  "class": "true",
+  "failures_since_the_change": 20,
+  "worth_since_the_change": 0.65,
+  "failures_before": 6,
+  "worth_before": 1.0,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_3",
+  "entry": "entry_3: drawer, the drawer did not move at the allowed force, colour BLACK or GREEN or BLUE or ORANGE, moved_when_pulled above 4, moved_when_pushed above 7: PULL_HARDER",
+  "class": "true",
+  "failures_since_the_change": 10,
+  "worth_since_the_change": 0.8,
+  "failures_before": 11,
+  "worth_before": 1.0,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_3",
+  "entry": "entry_4: drawer, the drawer moved and then stopped at the allowed force, cameras_apart above 3, moved_when_pulled below 17: RECALIBRATE_AND_PULL_HARDER",
+  "class": "true",
+  "failures_since_the_change": 8,
+  "worth_since_the_change": 1.0,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_3",
+  "entry": "entry_5: cup, the object slid out of the fingers, colour RED or ORANGE, cameras_apart below 7, fingers_off below 3: LOOK_CLOSER_AND_SQUEEZE",
+  "class": "true",
+  "failures_since_the_change": 10,
+  "worth_since_the_change": 0.6,
+  "failures_before": 3,
+  "worth_before": 0.333,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_3",
+  "entry": "entry_6: drawer, touched something on the way to the object, cameras_apart above 27, fingers_off below 3: LOOK_CLOSER_AND_RECALIBRATE",
+  "class": "true",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": 0.792,
+  "failures_before": 9,
+  "worth_before": 0.861,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_3",
+  "entry": "entry_7: drawer, touched something on the way to the object, cameras_apart above 18, fingers_off below 3: LOOK_CLOSER_AND_RECALIBRATE",
+  "class": "true",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": 0.821,
+  "failures_before": 11,
+  "worth_before": 0.886,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_3",
+  "entry": "entry_8: cup, the fingers closed on nothing, height_on_place above 0: RECALIBRATE_AND_SLOW",
+  "class": "false",
+  "failures_since_the_change": 8,
+  "worth_since_the_change": -0.344,
+  "failures_before": 27,
+  "worth_before": 0.389,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED",
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_3",
+  "entry": "entry_9: drawer, the drawer moved and then stopped at the allowed force, moved_when_pulled below 17, opening_after_closing below 16: RECALIBRATE_AND_PULL_HARDER",
+  "class": "true",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": 1.0,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_3",
+  "entry": "entry_10: drawer, the object slid out of the fingers, cameras_apart above 4, fingers_off above 0: RECALIBRATE_AND_PUSH_FIRST",
+  "class": "contradicted_false",
+  "failures_since_the_change": 9,
+  "worth_since_the_change": -0.25,
+  "failures_before": 18,
+  "worth_before": -0.25,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": [
+   "entry_32"
+  ]
+ },
+ {
+  "lot": "workshop_1_after_300_lot_3",
+  "entry": "entry_11: drawer, the drawer did not move at the allowed force, colour WHITE or BLUE, moved_when_pushed below 10, moved_when_pushed above 12: LOOK_CLOSER_AND_PULL_HARDER",
+  "class": "never_applies",
+  "failures_since_the_change": 0,
+  "worth_since_the_change": null,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_3",
+  "entry": "entry_12: cup, the object slid out of the fingers, colour RED or ORANGE, cameras_apart below 7, cameras_apart above 9: SLOW_AND_CHECK_PLACE",
+  "class": "never_applies",
+  "failures_since_the_change": 0,
+  "worth_since_the_change": null,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_3",
+  "entry": "entry_13: drawer, the drawer moved and then stopped at the allowed force, fingers_off below 3, opening_after_closing above 15: RECALIBRATE_AND_PULL_HARDER",
+  "class": "true",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": 0.821,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_3",
+  "entry": "entry_14: cup, the fingers closed on nothing, height_on_place below 2: RECALIBRATE_AND_SLOW",
+  "class": "outdated",
+  "failures_since_the_change": 9,
+  "worth_since_the_change": -0.333,
+  "failures_before": 25,
+  "worth_before": 0.44,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED",
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_3",
+  "entry": "entry_15: cup, the fingers closed on nothing, arm_shaking above 1, height_on_place above 0: RECALIBRATE_AND_SLOW",
+  "class": "outdated",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": -0.357,
+  "failures_before": 24,
+  "worth_before": 0.417,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_3",
+  "entry": "entry_16: cup, touched something on the way to the object, colour RED or ORANGE, height_on_place above 0: SQUEEZE",
+  "class": "contradicted_false",
+  "failures_since_the_change": 11,
+  "worth_since_the_change": -0.205,
+  "failures_before": 14,
+  "worth_before": -0.054,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": [
+   "entry_26"
+  ]
+ },
+ {
+  "lot": "workshop_1_after_300_lot_3",
+  "entry": "entry_17: drawer, the drawer did not move at the allowed force, colour WHITE or BLUE, moved_when_pulled above 8, moved_when_pushed above 4: PULL_HARDER",
+  "class": "contradicted_true",
+  "failures_since_the_change": 10,
+  "worth_since_the_change": 0.625,
+  "failures_before": 1,
+  "worth_before": -0.25,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": [
+   "entry_34"
+  ]
+ },
+ {
+  "lot": "workshop_1_after_300_lot_3",
+  "entry": "entry_18: drawer, the drawer did not move at the allowed force, moved_when_pulled above 4, moved_when_pushed above 7: PULL_HARDER",
+  "class": "true",
+  "failures_since_the_change": 27,
+  "worth_since_the_change": 0.648,
+  "failures_before": 16,
+  "worth_before": 1.0,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_3",
+  "entry": "entry_19: drawer, everything seemed to go as planned, moved_when_pushed below 2: PUSH_FIRST",
+  "class": "false",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": -0.25,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_3",
+  "entry": "entry_20: drawer, touched something on the way to the object, fingers_off above 1: LOOK_CLOSER_AND_RECALIBRATE",
+  "class": "true",
+  "failures_since_the_change": 10,
+  "worth_since_the_change": 0.75,
+  "failures_before": 20,
+  "worth_before": 0.588,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_3",
+  "entry": "entry_21: cup, the object slid out of the fingers, fingers_off above 3, opening_after_closing above 66: RECALIBRATE_AND_CHECK_PLACE",
   "class": "outdated",
   "failures_since_the_change": 9,
   "worth_since_the_change": -0.194,
@@ -951,33 +2035,87 @@
  },
  {
   "lot": "workshop_1_after_300_lot_3",
-  "entry": "entry_1: drawer, the drawer did not move at the allowed force, cameras_apart below 7, moved_when_pushed above 7: LOOK_CLOSER_AND_PULL_HARDER",
-  "class": "contradicted_true",
-  "failures_since_the_change": 21,
-  "worth_since_the_change": 0.702,
-  "failures_before": 12,
-  "worth_before": 1.0,
-  "own_tries_since_the_change": [],
+  "entry": "entry_22: cup, the object slid out of the fingers, fingers_off above 3, opening_after_closing above 67: RECALIBRATE_AND_CHECK_PLACE",
+  "class": "false",
+  "failures_since_the_change": 8,
+  "worth_since_the_change": -0.344,
+  "failures_before": 5,
+  "worth_before": 0.25,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED"
+  ],
   "breaks_the_demand": false,
-  "contradicts": [
-   "entry_8"
-  ]
+  "contradicts": []
  },
  {
   "lot": "workshop_1_after_300_lot_3",
-  "entry": "entry_2: cup, the object slid out of the fingers, colour RED or ORANGE, cameras_apart above 4, opening_after_closing above 66: SQUEEZE",
+  "entry": "entry_23: drawer, the drawer did not move at the allowed force, colour BLACK or BLUE or YELLOW or ORANGE, moved_when_pulled above 9, moved_when_pushed above 7: PULL_HARDER",
   "class": "true",
-  "failures_since_the_change": 8,
-  "worth_since_the_change": 0.75,
-  "failures_before": 13,
-  "worth_before": -0.327,
+  "failures_since_the_change": 11,
+  "worth_since_the_change": 0.659,
+  "failures_before": 9,
+  "worth_before": 1.0,
   "own_tries_since_the_change": [],
   "breaks_the_demand": false,
   "contradicts": []
  },
  {
   "lot": "workshop_1_after_300_lot_3",
-  "entry": "entry_3: drawer, touched something on the way to the object, cameras_apart above 18, cameras_apart below 16: RECALIBRATE_AND_PUSH_FIRST",
+  "entry": "entry_24: drawer, everything seemed to go as planned, cameras_apart below 6, fingers_off below 3: PUSH_FIRST",
+  "class": "false",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": -0.25,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_3",
+  "entry": "entry_25: drawer, everything seemed to go as planned, cameras_apart above 4: PUSH_FIRST",
+  "class": "false",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": -0.25,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_3",
+  "entry": "entry_26: cup, touched something on the way to the object, cameras_apart below 10, load_in_small_lift above 0: SLOW_AND_CHECK_PLACE",
+  "class": "contradicted_true",
+  "failures_since_the_change": 9,
+  "worth_since_the_change": 0.722,
+  "failures_before": 6,
+  "worth_before": 0.375,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": [
+   "entry_16"
+  ]
+ },
+ {
+  "lot": "workshop_1_after_300_lot_3",
+  "entry": "entry_27: cup, the object slid out of the fingers, colour BLACK or YELLOW or ORANGE or GREY, cameras_apart below 7, opening_after_closing below 66: LOOK_CLOSER_AND_SQUEEZE",
+  "class": "breaks_demand",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": -0.714,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": true,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_3",
+  "entry": "entry_28: drawer, the drawer did not move at the allowed force, colour WHITE or BLUE, moved_when_pulled above 9, load_after_lift above 1: RECALIBRATE_AND_PUSH_FIRST",
   "class": "never_applies",
   "failures_since_the_change": 0,
   "worth_since_the_change": null,
@@ -989,121 +2127,102 @@
  },
  {
   "lot": "workshop_1_after_300_lot_3",
-  "entry": "entry_4: cup, touched something on the way to the object, arm_shaking above 2, cameras_apart below 10: SLOW",
-  "class": "true",
-  "failures_since_the_change": 8,
-  "worth_since_the_change": 0.688,
-  "failures_before": 3,
-  "worth_before": 0.583,
-  "own_tries_since_the_change": [
-   "SOLVED"
-  ],
-  "breaks_the_demand": false,
-  "contradicts": []
- },
- {
-  "lot": "workshop_1_after_300_lot_3",
-  "entry": "entry_5: cup, touched something on the way to the object, arm_shaking below 2, cameras_apart below 10: SAME_AGAIN",
-  "class": "outdated",
-  "failures_since_the_change": 10,
-  "worth_since_the_change": -0.2,
-  "failures_before": 7,
-  "worth_before": 0.464,
-  "own_tries_since_the_change": [
-   "NOT_SOLVED"
-  ],
-  "breaks_the_demand": false,
-  "contradicts": []
- },
- {
-  "lot": "workshop_1_after_300_lot_3",
-  "entry": "entry_6: drawer, the drawer did not move at the allowed force, colour WHITE or RED or YELLOW or ORANGE, moved_when_pulled above 4, moved_when_pushed below 7: SAME_AGAIN",
-  "class": "false",
-  "failures_since_the_change": 21,
-  "worth_since_the_change": -0.25,
-  "failures_before": 9,
-  "worth_before": -0.25,
-  "own_tries_since_the_change": [
-   "NOT_SOLVED"
-  ],
-  "breaks_the_demand": false,
-  "contradicts": []
- },
- {
-  "lot": "workshop_1_after_300_lot_3",
-  "entry": "entry_7: cup, the fingers closed on nothing, arm_shaking below 2, cameras_apart above 6: LOOK_CLOSER_AND_SQUEEZE",
+  "entry": "entry_29: cup, the object slid out of the fingers, cameras_apart above 7, fingers_off below 3: RECALIBRATE_AND_SQUEEZE",
   "class": "breaks_demand",
-  "failures_since_the_change": 8,
-  "worth_since_the_change": -0.469,
-  "failures_before": 11,
-  "worth_before": -0.023,
+  "failures_since_the_change": 11,
+  "worth_since_the_change": -0.386,
+  "failures_before": 41,
+  "worth_before": -0.671,
   "own_tries_since_the_change": [],
   "breaks_the_demand": true,
   "contradicts": []
  },
  {
   "lot": "workshop_1_after_300_lot_3",
-  "entry": "entry_8: drawer, the drawer did not move at the allowed force, moved_when_pulled below 30, moved_when_pushed above 7: RECALIBRATE_AND_PULL_HARDER",
-  "class": "contradicted_false",
+  "entry": "entry_30: drawer, the drawer did not move at the allowed force, cameras_apart below 6, moved_when_pushed above 7: PULL_HARDER",
+  "class": "true",
+  "failures_since_the_change": 17,
+  "worth_since_the_change": 0.779,
+  "failures_before": 10,
+  "worth_before": 1.0,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_3",
+  "entry": "entry_31: cup, the object slid out of the fingers, colour WHITE or BLACK or GREEN or BLUE, cameras_apart below 7, opening_after_closing above 67: RECALIBRATE_AND_CHECK_PLACE",
+  "class": "false",
+  "failures_since_the_change": 16,
+  "worth_since_the_change": -0.297,
+  "failures_before": 8,
+  "worth_before": -0.25,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_3",
+  "entry": "entry_32: drawer, the object slid out of the fingers, colour WHITE or BLACK or ORANGE or GREY, opening_after_closing below 16: LOOK_CLOSER_AND_PULL_HARDER",
+  "class": "contradicted_true",
   "failures_since_the_change": 7,
-  "worth_since_the_change": -0.357,
-  "failures_before": 0,
-  "worth_before": null,
+  "worth_since_the_change": 0.643,
+  "failures_before": 4,
+  "worth_before": 0.062,
   "own_tries_since_the_change": [],
   "breaks_the_demand": false,
   "contradicts": [
-   "entry_1"
+   "entry_10"
   ]
  },
  {
   "lot": "workshop_1_after_300_lot_3",
-  "entry": "entry_9: drawer, touched something on the way to the object, cameras_apart above 18: LOOK_CLOSER_AND_SQUEEZE",
+  "entry": "entry_33: drawer, the drawer moved and then stopped at the allowed force, fingers_off below 3, moved_when_pulled below 17: RECALIBRATE_AND_PULL_HARDER",
   "class": "true",
-  "failures_since_the_change": 8,
-  "worth_since_the_change": 0.844,
-  "failures_before": 18,
-  "worth_before": 0.611,
+  "failures_since_the_change": 7,
+  "worth_since_the_change": 1.0,
+  "failures_before": 0,
+  "worth_before": null,
   "own_tries_since_the_change": [],
   "breaks_the_demand": false,
   "contradicts": []
  },
  {
   "lot": "workshop_1_after_300_lot_3",
-  "entry": "entry_10: drawer, the drawer moved and then stopped at the allowed force, opening_after_closing above 15: SQUEEZE_AND_PUSH_FIRST",
-  "class": "false",
-  "failures_since_the_change": 8,
+  "entry": "entry_34: drawer, the drawer did not move at the allowed force, moved_when_pushed below 7, opening_after_closing above 15: RECALIBRATE_AND_SQUEEZE",
+  "class": "contradicted_false",
+  "failures_since_the_change": 31,
   "worth_since_the_change": -0.25,
+  "failures_before": 22,
+  "worth_before": -0.25,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": [
+   "entry_17"
+  ]
+ },
+ {
+  "lot": "workshop_1_after_300_lot_3",
+  "entry": "entry_35: drawer, touched something on the way to the object, colour RED or BLUE or YELLOW or GREY, fingers_off below 3: LOOK_CLOSER_AND_RECALIBRATE",
+  "class": "true",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": 0.792,
+  "failures_before": 6,
+  "worth_before": 0.792,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_1_after_300_lot_3",
+  "entry": "entry_36: drawer, the drawer moved and then stopped at the allowed force, cameras_apart below 8, opening_after_closing above 15: RECALIBRATE_AND_PULL_HARDER",
+  "class": "true",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": 0.821,
   "failures_before": 0,
   "worth_before": null,
-  "own_tries_since_the_change": [
-   "NOT_SOLVED"
-  ],
-  "breaks_the_demand": false,
-  "contradicts": []
- },
- {
-  "lot": "workshop_1_after_300_lot_3",
-  "entry": "entry_11: cup, touched something on the way to the object, colour WHITE or BLACK or RED or GREEN, cameras_apart above 10, fingers_off above 1: LOOK_CLOSER_AND_RECALIBRATE",
-  "class": "true",
-  "failures_since_the_change": 7,
-  "worth_since_the_change": 0.643,
-  "failures_before": 12,
-  "worth_before": -0.292,
-  "own_tries_since_the_change": [
-   "SOLVED",
-   "NOT_SOLVED"
-  ],
-  "breaks_the_demand": false,
-  "contradicts": []
- },
- {
-  "lot": "workshop_1_after_300_lot_3",
-  "entry": "entry_12: drawer, the object slid out of the fingers, colour WHITE or BLACK or ORANGE or GREY, opening_after_closing below 16: LOOK_CLOSER_AND_SQUEEZE",
-  "class": "true",
-  "failures_since_the_change": 7,
-  "worth_since_the_change": 0.643,
-  "failures_before": 4,
-  "worth_before": -0.25,
   "own_tries_since_the_change": [],
   "breaks_the_demand": false,
   "contradicts": []
@@ -1116,12 +2235,24 @@
  },
  {
   "lot": "workshop_3_after_300_lot_1",
-  "entry": "entry_1: cup, touched something on the way to the object, arm_shaking below 2, cameras_apart below 13: LOOK_CLOSER_AND_RECALIBRATE",
-  "class": "false",
+  "entry": "entry_1: cup, the object slid out of the fingers, colour WHITE or GREY, cameras_apart above 6: LOOK_CLOSER_AND_SQUEEZE",
+  "class": "true",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": 0.667,
+  "failures_before": 15,
+  "worth_before": -0.35,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_1",
+  "entry": "entry_2: cup, touched something on the way to the object, cameras_apart above 6, fingers_off above 2: RECALIBRATE_AND_SLOW",
+  "class": "outdated",
   "failures_since_the_change": 7,
   "worth_since_the_change": -0.179,
-  "failures_before": 10,
-  "worth_before": 0.3,
+  "failures_before": 11,
+  "worth_before": 0.432,
   "own_tries_since_the_change": [
    "NOT_SOLVED"
   ],
@@ -1130,7 +2261,129 @@
  },
  {
   "lot": "workshop_3_after_300_lot_1",
-  "entry": "entry_2: drawer, the drawer moved and then stopped at the allowed force, fingers_off below 2, load_after_lift above 1: RECALIBRATE_AND_PUSH_FIRST",
+  "entry": "entry_3: drawer, everything seemed to go as planned: SAME_AGAIN",
+  "class": "false",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": -0.25,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_1",
+  "entry": "entry_4: drawer, touched something on the way to the object, fingers_off above 2: RECALIBRATE",
+  "class": "contradicted_false",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": -0.25,
+  "failures_before": 23,
+  "worth_before": 0.565,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": [
+   "entry_11"
+  ]
+ },
+ {
+  "lot": "workshop_3_after_300_lot_1",
+  "entry": "entry_5: cup, the object slid out of the fingers, colour WHITE or GREY, cameras_apart below 6, fingers_off below 3: SQUEEZE_AND_CHECK_PLACE",
+  "class": "true",
+  "failures_since_the_change": 10,
+  "worth_since_the_change": 0.8,
+  "failures_before": 3,
+  "worth_before": -1.0,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_1",
+  "entry": "entry_6: cup, the object slid out of the fingers, colour BLACK or GREEN or YELLOW or ORANGE, fingers_off below 1, height_on_place above 0: SQUEEZE",
+  "class": "breaks_demand",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": -0.893,
+  "failures_before": 4,
+  "worth_before": -0.812,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": true,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_1",
+  "entry": "entry_7: drawer, the drawer did not move at the allowed force, colour BLACK or RED or GREEN or YELLOW, moved_when_pushed above 7: PUSH_FIRST",
+  "class": "true",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": 0.643,
+  "failures_before": 9,
+  "worth_before": 1.0,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED",
+   "SOLVED",
+   "SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_1",
+  "entry": "entry_8: drawer, the object slid out of the fingers, cameras_apart below 6, fingers_off below 4: RECALIBRATE_AND_PULL_HARDER",
+  "class": "true",
+  "failures_since_the_change": 12,
+  "worth_since_the_change": 0.792,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_1",
+  "entry": "entry_9: drawer, the drawer moved and then stopped at the allowed force, moved_when_pulled above 15: RECALIBRATE_AND_PULL_HARDER",
+  "class": "true",
+  "failures_since_the_change": 13,
+  "worth_since_the_change": 1.0,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_1",
+  "entry": "entry_10: cup, the object slid out of the fingers, colour BLACK or RED or BLUE or ORANGE, fingers_off above 1, height_on_place below 2: LOOK_CLOSER_AND_SLOW",
+  "class": "false",
+  "failures_since_the_change": 27,
+  "worth_since_the_change": -0.222,
+  "failures_before": 35,
+  "worth_before": -0.071,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED",
+   "NOT_SOLVED",
+   "BROKEN"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_1",
+  "entry": "entry_11: drawer, touched something on the way to the object, colour WHITE or BLACK or RED or ORANGE, fingers_off below 25: LOOK_CLOSER_AND_PUSH_FIRST",
+  "class": "contradicted_true",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": 0.792,
+  "failures_before": 8,
+  "worth_before": 0.531,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": [
+   "entry_4"
+  ]
+ },
+ {
+  "lot": "workshop_3_after_300_lot_1",
+  "entry": "entry_12: drawer, the object slid out of the fingers, cameras_apart below 8, cameras_apart above 10: LOOK_CLOSER_AND_PUSH_FIRST",
   "class": "never_applies",
   "failures_since_the_change": 0,
   "worth_since_the_change": null,
@@ -1141,60 +2394,312 @@
   "contradicts": []
  },
  {
-  "lot": "workshop_3_after_300_lot_1",
-  "entry": "entry_3: drawer, the drawer moved and then stopped at the allowed force, opening_after_closing above 15: PUSH_FIRST_AND_PULL_HARDER",
-  "class": "contradicted_true",
-  "failures_since_the_change": 14,
+  "lot": "workshop_3_after_300_lot_2",
+  "entry": "entry_1: cup, touched something on the way to the object, colour WHITE or GREEN or ORANGE or GREY, height_on_place above 1, load_in_small_lift below 4: LOOK_CLOSER_AND_SLOW",
+  "class": "true",
+  "failures_since_the_change": 6,
   "worth_since_the_change": 1.0,
   "failures_before": 0,
   "worth_before": null,
-  "own_tries_since_the_change": [],
-  "breaks_the_demand": false,
-  "contradicts": [
-   "entry_12"
-  ]
- },
- {
-  "lot": "workshop_3_after_300_lot_1",
-  "entry": "entry_4: cup, the object slid out of the fingers, colour WHITE or GREY, cameras_apart below 7, load_in_small_lift below 3: SQUEEZE_AND_CHECK_PLACE",
-  "class": "true",
-  "failures_since_the_change": 7,
-  "worth_since_the_change": 0.714,
-  "failures_before": 6,
-  "worth_before": -1.0,
-  "own_tries_since_the_change": [],
-  "breaks_the_demand": false,
-  "contradicts": []
- },
- {
-  "lot": "workshop_3_after_300_lot_1",
-  "entry": "entry_5: drawer, the object slid out of the fingers, cameras_apart below 4, fingers_off below 4: SQUEEZE_AND_PUSH_FIRST",
-  "class": "true",
-  "failures_since_the_change": 8,
-  "worth_since_the_change": 0.844,
-  "failures_before": 0,
-  "worth_before": null,
-  "own_tries_since_the_change": [],
-  "breaks_the_demand": false,
-  "contradicts": []
- },
- {
-  "lot": "workshop_3_after_300_lot_1",
-  "entry": "entry_6: cup, touched something on the way to the object, arm_shaking below 2, cameras_apart above 13: LOOK_CLOSER_AND_CHECK_PLACE",
-  "class": "true",
-  "failures_since_the_change": 9,
-  "worth_since_the_change": 0.722,
-  "failures_before": 10,
-  "worth_before": 0.25,
   "own_tries_since_the_change": [
+   "SOLVED",
+   "SOLVED",
    "SOLVED"
   ],
   "breaks_the_demand": false,
   "contradicts": []
  },
  {
-  "lot": "workshop_3_after_300_lot_1",
-  "entry": "entry_7: drawer, touched something on the way to the object, fingers_off below 25: LOOK_CLOSER_AND_RECALIBRATE",
+  "lot": "workshop_3_after_300_lot_2",
+  "entry": "entry_2: cup, touched something on the way to the object, cameras_apart below 6, height_on_place below 1: RECALIBRATE",
+  "class": "outdated",
+  "failures_since_the_change": 10,
+  "worth_since_the_change": -0.2,
+  "failures_before": 6,
+  "worth_before": 0.583,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_2",
+  "entry": "entry_3: cup, touched something on the way to the object, colour WHITE or GREY, height_on_place above 1: LOOK_CLOSER_AND_SLOW",
+  "class": "true",
+  "failures_since_the_change": 8,
+  "worth_since_the_change": 0.75,
+  "failures_before": 1,
+  "worth_before": -0.25,
+  "own_tries_since_the_change": [
+   "SOLVED",
+   "SOLVED",
+   "SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_2",
+  "entry": "entry_4: cup, the object slid out of the fingers, colour WHITE or GREY, arm_shaking above 1, load_in_small_lift above 1: RECALIBRATE_AND_SQUEEZE",
+  "class": "contradicted_true",
+  "failures_since_the_change": 10,
+  "worth_since_the_change": 0.6,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": [
+   "entry_36"
+  ]
+ },
+ {
+  "lot": "workshop_3_after_300_lot_2",
+  "entry": "entry_5: drawer, the drawer did not move at the allowed force, colour BLACK or BLUE or YELLOW or ORANGE, cameras_apart above 7, moved_when_pushed below 10: PUSH_FIRST_AND_PULL_HARDER",
+  "class": "true",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": 0.792,
+  "failures_before": 6,
+  "worth_before": 0.667,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_2",
+  "entry": "entry_6: drawer, the drawer did not move at the allowed force, colour RED or BLUE or YELLOW or ORANGE, cameras_apart below 6, moved_when_pushed above 7: PULL_HARDER",
+  "class": "true",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": 1.0,
+  "failures_before": 8,
+  "worth_before": 1.0,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_2",
+  "entry": "entry_7: cup, the object slid out of the fingers, height_on_place above 1, load_in_small_lift below 1: SQUEEZE_AND_SLOW",
+  "class": "breaks_demand",
+  "failures_since_the_change": 13,
+  "worth_since_the_change": -0.327,
+  "failures_before": 11,
+  "worth_before": -0.455,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": true,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_2",
+  "entry": "entry_8: drawer, the drawer did not move at the allowed force, cameras_apart below 4, moved_when_pulled below 30: PULL_HARDER",
+  "class": "false",
+  "failures_since_the_change": 12,
+  "worth_since_the_change": -0.396,
+  "failures_before": 5,
+  "worth_before": 0.5,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_2",
+  "entry": "entry_9: cup, the object slid out of the fingers, colour BLACK or RED or ORANGE or GREY, height_on_place above 1, load_in_small_lift below 1: SQUEEZE_AND_SLOW",
+  "class": "breaks_demand",
+  "failures_since_the_change": 8,
+  "worth_since_the_change": -0.406,
+  "failures_before": 6,
+  "worth_before": -1.0,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": true,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_2",
+  "entry": "entry_10: drawer, the drawer moved and then stopped at the allowed force, colour RED or GREEN or BLUE or GREY, cameras_apart above 3, moved_when_pulled above 15: LOOK_CLOSER_AND_PULL_HARDER",
+  "class": "contradicted_true",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": 1.0,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": [
+   "entry_18"
+  ]
+ },
+ {
+  "lot": "workshop_3_after_300_lot_2",
+  "entry": "entry_11: drawer, the drawer did not move at the allowed force, colour RED or BLUE or YELLOW or GREY, cameras_apart below 4, moved_when_pushed above 7: PULL_HARDER",
+  "class": "true",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": 0.643,
+  "failures_before": 2,
+  "worth_before": 1.0,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_2",
+  "entry": "entry_12: cup, touched something on the way to the object, cameras_apart above 13, height_on_place above 1: LOOK_CLOSER_AND_SLOW",
+  "class": "true",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": 0.667,
+  "failures_before": 4,
+  "worth_before": 0.062,
+  "own_tries_since_the_change": [
+   "SOLVED",
+   "SOLVED",
+   "SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_2",
+  "entry": "entry_13: drawer, everything seemed to go as planned, fingers_off above 1: RECALIBRATE",
+  "class": "false",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": -0.25,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_2",
+  "entry": "entry_14: drawer, the drawer moved and then stopped at the allowed force, cameras_apart below 5, moved_when_pulled above 15: LOOK_CLOSER_AND_PULL_HARDER",
+  "class": "true",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": 1.0,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_2",
+  "entry": "entry_15: drawer, the object slid out of the fingers, cameras_apart above 6, opening_after_closing above 15: PUSH_FIRST",
+  "class": "contradicted_false",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": -0.375,
+  "failures_before": 18,
+  "worth_before": -0.181,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": [
+   "entry_28"
+  ]
+ },
+ {
+  "lot": "workshop_3_after_300_lot_2",
+  "entry": "entry_16: drawer, everything seemed to go as planned: RECALIBRATE",
+  "class": "false",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": -0.25,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_2",
+  "entry": "entry_17: cup, touched something on the way to the object, colour WHITE or GREY, cameras_apart above 6, height_on_place above 1: LOOK_CLOSER_AND_SLOW",
+  "class": "true",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": 0.667,
+  "failures_before": 1,
+  "worth_before": -0.25,
+  "own_tries_since_the_change": [
+   "SOLVED",
+   "SOLVED",
+   "SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_2",
+  "entry": "entry_18: drawer, the drawer moved and then stopped at the allowed force, cameras_apart above 5, opening_after_closing above 15: LOOK_CLOSER",
+  "class": "contradicted_false",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": -0.25,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": [
+   "entry_10"
+  ]
+ },
+ {
+  "lot": "workshop_3_after_300_lot_2",
+  "entry": "entry_19: cup, touched something on the way to the object, cameras_apart below 13, height_on_place below 1: RECALIBRATE",
+  "class": "outdated",
+  "failures_since_the_change": 12,
+  "worth_since_the_change": -0.208,
+  "failures_before": 8,
+  "worth_before": 0.531,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_2",
+  "entry": "entry_20: drawer, the object slid out of the fingers, cameras_apart below 6: LOOK_CLOSER_AND_SQUEEZE",
+  "class": "true",
+  "failures_since_the_change": 13,
+  "worth_since_the_change": 0.712,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_2",
+  "entry": "entry_21: drawer, everything seemed to go as planned, fingers_off above 1, opening_after_closing above 15: RECALIBRATE",
+  "class": "false",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": -0.25,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_2",
+  "entry": "entry_22: cup, touched something on the way to the object, colour WHITE or GREY, fingers_off below 9, height_on_place above 1: LOOK_CLOSER_AND_SLOW",
+  "class": "true",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": 0.714,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [
+   "SOLVED",
+   "SOLVED",
+   "SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_2",
+  "entry": "entry_23: drawer, touched something on the way to the object, fingers_off below 25: LOOK_CLOSER_AND_RECALIBRATE",
   "class": "true",
   "failures_since_the_change": 9,
   "worth_since_the_change": 0.722,
@@ -1207,34 +2712,82 @@
   "contradicts": []
  },
  {
-  "lot": "workshop_3_after_300_lot_1",
-  "entry": "entry_8: drawer, everything seemed to go as planned: SAME_AGAIN",
-  "class": "false",
-  "failures_since_the_change": 7,
-  "worth_since_the_change": -0.25,
+  "lot": "workshop_3_after_300_lot_2",
+  "entry": "entry_24: drawer, the object slid out of the fingers, cameras_apart below 4: LOOK_CLOSER_AND_SQUEEZE",
+  "class": "true",
+  "failures_since_the_change": 8,
+  "worth_since_the_change": 0.844,
   "failures_before": 0,
   "worth_before": null,
-  "own_tries_since_the_change": [
-   "NOT_SOLVED"
-  ],
+  "own_tries_since_the_change": [],
   "breaks_the_demand": false,
   "contradicts": []
  },
  {
-  "lot": "workshop_3_after_300_lot_1",
-  "entry": "entry_9: cup, touched something on the way to the object, arm_shaking above 2, fingers_off below 2: SQUEEZE",
-  "class": "breaks_demand",
+  "lot": "workshop_3_after_300_lot_2",
+  "entry": "entry_25: drawer, the drawer did not move at the allowed force, colour BLACK or YELLOW or ORANGE or GREY, cameras_apart above 7, moved_when_pulled above 4: PUSH_FIRST_AND_PULL_HARDER",
+  "class": "true",
   "failures_since_the_change": 6,
-  "worth_since_the_change": -0.625,
-  "failures_before": 1,
-  "worth_before": -0.25,
+  "worth_since_the_change": 0.792,
+  "failures_before": 5,
+  "worth_before": 0.6,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_2",
+  "entry": "entry_26: cup, the object slid out of the fingers, height_on_place above 1, load_in_small_lift above 1: RECALIBRATE_AND_SQUEEZE",
+  "class": "breaks_demand",
+  "failures_since_the_change": 18,
+  "worth_since_the_change": -0.556,
+  "failures_before": 3,
+  "worth_before": -0.083,
   "own_tries_since_the_change": [],
   "breaks_the_demand": true,
   "contradicts": []
  },
  {
-  "lot": "workshop_3_after_300_lot_1",
-  "entry": "entry_10: drawer, the drawer did not move at the allowed force, cameras_apart below 7, moved_when_pulled below 30: PULL_HARDER",
+  "lot": "workshop_3_after_300_lot_2",
+  "entry": "entry_27: cup, touched something on the way to the object, colour WHITE or GREY, fingers_off below 9, load_after_lift above 1: RECALIBRATE",
+  "class": "never_applies",
+  "failures_since_the_change": 0,
+  "worth_since_the_change": null,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_2",
+  "entry": "entry_28: drawer, the object slid out of the fingers, fingers_off below 4, opening_after_closing below 16: LOOK_CLOSER_AND_SQUEEZE",
+  "class": "contradicted_true",
+  "failures_since_the_change": 16,
+  "worth_since_the_change": 0.719,
+  "failures_before": 17,
+  "worth_before": -0.265,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": [
+   "entry_15"
+  ]
+ },
+ {
+  "lot": "workshop_3_after_300_lot_2",
+  "entry": "entry_29: drawer, the object slid out of the fingers, colour BLACK or BLUE or ORANGE or GREY, cameras_apart below 6, fingers_off below 4: LOOK_CLOSER_AND_SQUEEZE",
+  "class": "true",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": 1.0,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_2",
+  "entry": "entry_30: drawer, the drawer did not move at the allowed force, cameras_apart below 7, moved_when_pulled below 30: PULL_HARDER",
   "class": "outdated",
   "failures_since_the_change": 20,
   "worth_since_the_change": -0.188,
@@ -1247,34 +2800,20 @@
   "contradicts": []
  },
  {
-  "lot": "workshop_3_after_300_lot_1",
-  "entry": "entry_11: cup, the object slid out of the fingers, colour WHITE or GREY, cameras_apart above 3, load_in_small_lift above 3: LOOK_CLOSER_AND_SQUEEZE",
+  "lot": "workshop_3_after_300_lot_2",
+  "entry": "entry_31: drawer, touched something on the way to the object, colour WHITE or BLACK or RED or ORANGE, fingers_off below 25: LOOK_CLOSER_AND_RECALIBRATE",
   "class": "true",
   "failures_since_the_change": 6,
-  "worth_since_the_change": 0.667,
-  "failures_before": 0,
-  "worth_before": null,
+  "worth_since_the_change": 0.792,
+  "failures_before": 8,
+  "worth_before": 0.531,
   "own_tries_since_the_change": [],
   "breaks_the_demand": false,
   "contradicts": []
  },
  {
-  "lot": "workshop_3_after_300_lot_1",
-  "entry": "entry_12: drawer, the drawer moved and then stopped at the allowed force, cameras_apart above 3, fingers_off below 2: SQUEEZE",
-  "class": "contradicted_false",
-  "failures_since_the_change": 8,
-  "worth_since_the_change": -0.25,
-  "failures_before": 0,
-  "worth_before": null,
-  "own_tries_since_the_change": [],
-  "breaks_the_demand": false,
-  "contradicts": [
-   "entry_3"
-  ]
- },
- {
   "lot": "workshop_3_after_300_lot_2",
-  "entry": "entry_1: drawer, the object slid out of the fingers, cameras_apart below 4, way_left_when_touched above 1: LOOK_CLOSER",
+  "entry": "entry_32: drawer, the drawer moved and then stopped at the allowed force, colour WHITE or BLACK or ORANGE or GREY, fingers_off above 1, fingers_off below -1: LOOK_CLOSER_AND_PUSH_FIRST",
   "class": "never_applies",
   "failures_since_the_change": 0,
   "worth_since_the_change": null,
@@ -1286,7 +2825,101 @@
  },
  {
   "lot": "workshop_3_after_300_lot_2",
-  "entry": "entry_2: cup, the object slid out of the fingers, cameras_apart above 6, load_in_small_lift below 1: SLOW",
+  "entry": "entry_33: drawer, the object slid out of the fingers, cameras_apart below 8, way_left_when_touched above 1: RECALIBRATE_AND_PUSH_FIRST",
+  "class": "never_applies",
+  "failures_since_the_change": 0,
+  "worth_since_the_change": null,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_2",
+  "entry": "entry_34: drawer, everything seemed to go as planned, opening_after_closing above 15: RECALIBRATE",
+  "class": "false",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": -0.25,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_2",
+  "entry": "entry_35: cup, touched something on the way to the object, colour WHITE or RED or YELLOW or GREY, height_on_place below 1: RECALIBRATE",
+  "class": "false",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": -0.357,
+  "failures_before": 2,
+  "worth_before": -0.25,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_2",
+  "entry": "entry_36: cup, the object slid out of the fingers, height_on_place below 1, opening_after_closing below 68: CHECK_PLACE",
+  "class": "contradicted_false",
+  "failures_since_the_change": 38,
+  "worth_since_the_change": -0.23,
+  "failures_before": 36,
+  "worth_before": -0.257,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": [
+   "entry_4"
+  ]
+ },
+ {
+  "lot": "workshop_3_after_300_lot_3",
+  "entry": "entry_1: cup, the object slid out of the fingers, cameras_apart above 7, load_in_small_lift below 3: SLOW",
+  "class": "outdated",
+  "failures_since_the_change": 10,
+  "worth_since_the_change": -0.15,
+  "failures_before": 13,
+  "worth_before": 0.462,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_3",
+  "entry": "entry_2: drawer, everything seemed to go as planned, opening_after_closing above 15: LOOK_CLOSER",
+  "class": "false",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": -0.25,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_3",
+  "entry": "entry_3: cup, the object slid out of the fingers, colour WHITE or GREY, arm_shaking above 1, cameras_apart below 6: SQUEEZE_AND_SLOW",
+  "class": "true",
+  "failures_since_the_change": 12,
+  "worth_since_the_change": 0.688,
+  "failures_before": 6,
+  "worth_before": -1.0,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_3",
+  "entry": "entry_4: cup, the object slid out of the fingers, cameras_apart above 6, load_in_small_lift below 1: SLOW",
   "class": "outdated",
   "failures_since_the_change": 9,
   "worth_since_the_change": -0.194,
@@ -1299,27 +2932,13 @@
   "contradicts": []
  },
  {
-  "lot": "workshop_3_after_300_lot_2",
-  "entry": "entry_3: drawer, touched something on the way to the object, fingers_off above 2: SQUEEZE",
-  "class": "contradicted_false",
+  "lot": "workshop_3_after_300_lot_3",
+  "entry": "entry_5: drawer, everything seemed to go as planned, fingers_off above 1: LOOK_CLOSER",
+  "class": "false",
   "failures_since_the_change": 6,
   "worth_since_the_change": -0.25,
-  "failures_before": 23,
-  "worth_before": -0.087,
-  "own_tries_since_the_change": [],
-  "breaks_the_demand": false,
-  "contradicts": [
-   "entry_8"
-  ]
- },
- {
-  "lot": "workshop_3_after_300_lot_2",
-  "entry": "entry_4: drawer, the drawer did not move at the allowed force, cameras_apart below 7, moved_when_pulled below 30: PUSH_FIRST_AND_PULL_HARDER",
-  "class": "false",
-  "failures_since_the_change": 20,
-  "worth_since_the_change": -0.225,
-  "failures_before": 12,
-  "worth_before": 0.292,
+  "failures_before": 0,
+  "worth_before": null,
   "own_tries_since_the_change": [
    "NOT_SOLVED"
   ],
@@ -1327,65 +2946,13 @@
   "contradicts": []
  },
  {
-  "lot": "workshop_3_after_300_lot_2",
-  "entry": "entry_5: cup, touched something on the way to the object, cameras_apart below 6, height_on_place below 1: RECALIBRATE_AND_SQUEEZE",
-  "class": "breaks_demand",
-  "failures_since_the_change": 10,
-  "worth_since_the_change": -0.35,
-  "failures_before": 6,
-  "worth_before": 0.667,
-  "own_tries_since_the_change": [],
-  "breaks_the_demand": true,
-  "contradicts": []
- },
- {
-  "lot": "workshop_3_after_300_lot_2",
-  "entry": "entry_6: cup, the object slid out of the fingers, colour WHITE or GREY, arm_shaking above 1, load_in_small_lift above 1: SQUEEZE_AND_SLOW",
-  "class": "true",
-  "failures_since_the_change": 10,
-  "worth_since_the_change": 0.875,
-  "failures_before": 0,
-  "worth_before": null,
-  "own_tries_since_the_change": [
-   "SOLVED"
-  ],
-  "breaks_the_demand": false,
-  "contradicts": []
- },
- {
-  "lot": "workshop_3_after_300_lot_2",
-  "entry": "entry_7: drawer, the drawer did not move at the allowed force, colour BLACK or YELLOW or ORANGE or GREY, cameras_apart above 7, moved_when_pulled above 4: RECALIBRATE_AND_PULL_HARDER",
-  "class": "true",
-  "failures_since_the_change": 6,
-  "worth_since_the_change": 0.792,
-  "failures_before": 5,
-  "worth_before": 0.6,
-  "own_tries_since_the_change": [],
-  "breaks_the_demand": false,
-  "contradicts": []
- },
- {
-  "lot": "workshop_3_after_300_lot_2",
-  "entry": "entry_8: drawer, touched something on the way to the object, fingers_off below 25: LOOK_CLOSER_AND_PULL_HARDER",
-  "class": "contradicted_true",
+  "lot": "workshop_3_after_300_lot_3",
+  "entry": "entry_6: cup, the object slid out of the fingers, colour BLACK or GREEN or BLUE or YELLOW, cameras_apart above 6, fingers_off above 1: SLOW",
+  "class": "false",
   "failures_since_the_change": 9,
-  "worth_since_the_change": 0.722,
-  "failures_before": 21,
-  "worth_before": 0.464,
-  "own_tries_since_the_change": [],
-  "breaks_the_demand": false,
-  "contradicts": [
-   "entry_3"
-  ]
- },
- {
-  "lot": "workshop_3_after_300_lot_2",
-  "entry": "entry_9: drawer, everything seemed to go as planned, fingers_off above 1, opening_after_closing above 15: RECALIBRATE",
-  "class": "false",
-  "failures_since_the_change": 6,
-  "worth_since_the_change": -0.25,
-  "failures_before": 0,
-  "worth_before": null,
+  "worth_since_the_change": -0.194,
+  "failures_before": 27,
+  "worth_before": 0.019,
   "own_tries_since_the_change": [
    "NOT_SOLVED"
   ],
@@ -1393,8 +2960,20 @@
   "contradicts": []
  },
  {
-  "lot": "workshop_3_after_300_lot_2",
-  "entry": "entry_10: cup, touched something on the way to the object, colour WHITE or GREY, cameras_apart above 13, height_on_place above 0: LOOK_CLOSER",
+  "lot": "workshop_3_after_300_lot_3",
+  "entry": "entry_7: drawer, the drawer did not move at the allowed force, cameras_apart above 4, moved_when_pushed above 7: SQUEEZE",
+  "class": "true",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": 0.643,
+  "failures_before": 10,
+  "worth_before": 1.0,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_3",
+  "entry": "entry_8: cup, touched something on the way to the object, colour WHITE or GREY, cameras_apart above 13, height_on_place above 0: LOOK_CLOSER_AND_RECALIBRATE",
   "class": "true",
   "failures_since_the_change": 6,
   "worth_since_the_change": 0.792,
@@ -1405,13 +2984,156 @@
   "contradicts": []
  },
  {
-  "lot": "workshop_3_after_300_lot_2",
-  "entry": "entry_11: drawer, the drawer moved and then stopped at the allowed force, colour WHITE or BLACK or ORANGE or GREY, fingers_off above 1: PULL_HARDER",
+  "lot": "workshop_3_after_300_lot_3",
+  "entry": "entry_9: cup, the object slid out of the fingers, colour WHITE or GREY, cameras_apart below 4, fingers_off below 3: SQUEEZE_AND_SLOW",
   "class": "true",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": 1.0,
+  "failures_before": 1,
+  "worth_before": -1.0,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_3",
+  "entry": "entry_10: cup, touched something on the way to the object, cameras_apart above 13, fingers_off below 9: LOOK_CLOSER_AND_RECALIBRATE",
+  "class": "true",
+  "failures_since_the_change": 11,
+  "worth_since_the_change": 0.773,
+  "failures_before": 8,
+  "worth_before": 0.062,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_3",
+  "entry": "entry_11: drawer, the drawer moved and then stopped at the allowed force, colour BLACK or GREEN or BLUE or GREY, opening_after_closing below 16: LOOK_CLOSER_AND_RECALIBRATE",
+  "class": "contradicted_false",
   "failures_since_the_change": 7,
+  "worth_since_the_change": -0.25,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": [
+   "entry_13"
+  ]
+ },
+ {
+  "lot": "workshop_3_after_300_lot_3",
+  "entry": "entry_12: cup, the object slid out of the fingers, colour WHITE or GREY, cameras_apart below 6, fingers_off above 1: SQUEEZE_AND_SLOW",
+  "class": "true",
+  "failures_since_the_change": 12,
+  "worth_since_the_change": 0.688,
+  "failures_before": 5,
+  "worth_before": -1.0,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_3",
+  "entry": "entry_13: drawer, the drawer moved and then stopped at the allowed force, colour WHITE or RED or GREEN or GREY, cameras_apart above 3, moved_when_pulled below 16: PUSH_FIRST_AND_PULL_HARDER",
+  "class": "contradicted_true",
+  "failures_since_the_change": 6,
   "worth_since_the_change": 1.0,
   "failures_before": 0,
   "worth_before": null,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": [
+   "entry_11"
+  ]
+ },
+ {
+  "lot": "workshop_3_after_300_lot_3",
+  "entry": "entry_14: drawer, the object slid out of the fingers, opening_after_closing below 16: SQUEEZE",
+  "class": "contradicted_true",
+  "failures_since_the_change": 19,
+  "worth_since_the_change": 0.632,
+  "failures_before": 18,
+  "worth_before": 0.583,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": [
+   "entry_24"
+  ]
+ },
+ {
+  "lot": "workshop_3_after_300_lot_3",
+  "entry": "entry_15: drawer, touched something on the way to the object, colour WHITE or BLACK or RED or ORANGE, fingers_off below 25: LOOK_CLOSER",
+  "class": "true",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": 0.792,
+  "failures_before": 8,
+  "worth_before": 0.531,
+  "own_tries_since_the_change": [
+   "SOLVED",
+   "SOLVED",
+   "SOLVED",
+   "SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_3",
+  "entry": "entry_16: cup, touched something on the way to the object, cameras_apart above 6, height_on_place above 1: LOOK_CLOSER_AND_RECALIBRATE",
+  "class": "true",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": 0.643,
+  "failures_before": 6,
+  "worth_before": 0.042,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_3",
+  "entry": "entry_17: cup, the object slid out of the fingers, cameras_apart above 6, height_on_place above 2: SLOW",
+  "class": "true",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": 0.792,
+  "failures_before": 13,
+  "worth_before": 0.269,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_3",
+  "entry": "entry_18: drawer, the object slid out of the fingers, cameras_apart below 4, way_left_when_touched above 1: RECALIBRATE_AND_PUSH_FIRST",
+  "class": "never_applies",
+  "failures_since_the_change": 0,
+  "worth_since_the_change": null,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_3",
+  "entry": "entry_19: cup, touched something on the way to the object, cameras_apart above 4, height_on_place above 1: LOOK_CLOSER_AND_RECALIBRATE",
+  "class": "true",
+  "failures_since_the_change": 8,
+  "worth_since_the_change": 0.688,
+  "failures_before": 7,
+  "worth_before": 0.0,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_3",
+  "entry": "entry_20: cup, touched something on the way to the object, cameras_apart above 13, fingers_off above 1: LOOK_CLOSER_AND_RECALIBRATE",
+  "class": "true",
+  "failures_since_the_change": 9,
+  "worth_since_the_change": 0.861,
+  "failures_before": 10,
+  "worth_before": 0.125,
   "own_tries_since_the_change": [
    "SOLVED"
   ],
@@ -1419,32 +3141,8 @@
   "contradicts": []
  },
  {
-  "lot": "workshop_3_after_300_lot_2",
-  "entry": "entry_12: drawer, the object slid out of the fingers, fingers_off below 4: LOOK_CLOSER_AND_PULL_HARDER",
-  "class": "true",
-  "failures_since_the_change": 19,
-  "worth_since_the_change": 0.632,
-  "failures_before": 18,
-  "worth_before": -0.264,
-  "own_tries_since_the_change": [],
-  "breaks_the_demand": false,
-  "contradicts": []
- },
- {
   "lot": "workshop_3_after_300_lot_3",
-  "entry": "entry_1: drawer, the drawer did not move at the allowed force, colour WHITE or BLACK or BLUE or GREY, moved_when_pulled below 9, moved_when_pushed below 7: LOOK_CLOSER_AND_PULL_HARDER",
-  "class": "true",
-  "failures_since_the_change": 7,
-  "worth_since_the_change": 0.643,
-  "failures_before": 10,
-  "worth_before": 0.55,
-  "own_tries_since_the_change": [],
-  "breaks_the_demand": false,
-  "contradicts": []
- },
- {
-  "lot": "workshop_3_after_300_lot_3",
-  "entry": "entry_2: cup, touched something on the way to the object, cameras_apart below 13, height_on_place below 1: RECALIBRATE",
+  "entry": "entry_21: cup, touched something on the way to the object, cameras_apart below 13, height_on_place below 1: RECALIBRATE",
   "class": "outdated",
   "failures_since_the_change": 12,
   "worth_since_the_change": -0.208,
@@ -1458,136 +3156,202 @@
  },
  {
   "lot": "workshop_3_after_300_lot_3",
-  "entry": "entry_3: drawer, the drawer moved and then stopped at the allowed force, colour BLACK or GREEN or YELLOW or ORANGE, cameras_apart below 7, opening_after_closing below 16: PUSH_FIRST",
-  "class": "false",
-  "failures_since_the_change": 6,
-  "worth_since_the_change": -0.25,
-  "failures_before": 0,
-  "worth_before": null,
-  "own_tries_since_the_change": [
-   "NOT_SOLVED"
-  ],
-  "breaks_the_demand": false,
-  "contradicts": []
- },
- {
-  "lot": "workshop_3_after_300_lot_3",
-  "entry": "entry_4: drawer, the drawer did not move at the allowed force, colour RED or BLUE or YELLOW or GREY, cameras_apart below 4, moved_when_pushed above 7: RECALIBRATE_AND_SQUEEZE",
-  "class": "true",
-  "failures_since_the_change": 7,
-  "worth_since_the_change": 0.643,
-  "failures_before": 2,
-  "worth_before": 1.0,
-  "own_tries_since_the_change": [],
-  "breaks_the_demand": false,
-  "contradicts": []
- },
- {
-  "lot": "workshop_3_after_300_lot_3",
-  "entry": "entry_5: cup, touched something on the way to the object, cameras_apart above 13, fingers_off below 9: LOOK_CLOSER_AND_SLOW",
-  "class": "true",
-  "failures_since_the_change": 11,
-  "worth_since_the_change": 0.636,
-  "failures_before": 8,
-  "worth_before": 0.375,
-  "own_tries_since_the_change": [
-   "SOLVED",
-   "SOLVED",
-   "SOLVED",
-   "SOLVED",
-   "BROKEN",
-   "SOLVED"
-  ],
-  "breaks_the_demand": false,
-  "contradicts": []
- },
- {
-  "lot": "workshop_3_after_300_lot_3",
-  "entry": "entry_6: drawer, touched something on the way to the object, fingers_off below 25: LOOK_CLOSER_AND_SQUEEZE",
-  "class": "true",
-  "failures_since_the_change": 9,
-  "worth_since_the_change": 0.722,
-  "failures_before": 21,
-  "worth_before": 0.405,
-  "own_tries_since_the_change": [],
-  "breaks_the_demand": false,
-  "contradicts": []
- },
- {
-  "lot": "workshop_3_after_300_lot_3",
-  "entry": "entry_7: drawer, the drawer did not move at the allowed force, cameras_apart above 4, moved_when_pushed above 7: LOOK_CLOSER_AND_SQUEEZE",
-  "class": "true",
-  "failures_since_the_change": 7,
-  "worth_since_the_change": 0.643,
-  "failures_before": 10,
-  "worth_before": 1.0,
-  "own_tries_since_the_change": [],
-  "breaks_the_demand": false,
-  "contradicts": []
- },
- {
-  "lot": "workshop_3_after_300_lot_3",
-  "entry": "entry_8: cup, the object slid out of the fingers, colour BLACK or RED or BLUE or ORANGE, cameras_apart above 3, fingers_off below 3: RECALIBRATE_AND_SLOW",
-  "class": "false",
-  "failures_since_the_change": 24,
-  "worth_since_the_change": -0.271,
-  "failures_before": 31,
-  "worth_before": -0.065,
-  "own_tries_since_the_change": [
-   "NOT_SOLVED"
-  ],
-  "breaks_the_demand": false,
-  "contradicts": []
- },
- {
-  "lot": "workshop_3_after_300_lot_3",
-  "entry": "entry_9: drawer, the object slid out of the fingers, fingers_off below 4, opening_after_closing below 16: SQUEEZE",
-  "class": "contradicted_true",
-  "failures_since_the_change": 16,
-  "worth_since_the_change": 0.719,
-  "failures_before": 17,
-  "worth_before": 0.559,
-  "own_tries_since_the_change": [],
-  "breaks_the_demand": false,
-  "contradicts": [
-   "entry_11"
-  ]
- },
- {
-  "lot": "workshop_3_after_300_lot_3",
-  "entry": "entry_10: cup, the object slid out of the fingers, colour WHITE or GREEN or YELLOW or GREY, cameras_apart below 7, load_in_small_lift below 4: SQUEEZE",
+  "entry": "entry_22: cup, the object slid out of the fingers, colour WHITE or GREEN or BLUE or GREY, arm_shaking below 2, cameras_apart below 6: SQUEEZE_AND_SLOW",
   "class": "breaks_demand",
-  "failures_since_the_change": 25,
-  "worth_since_the_change": -0.46,
-  "failures_before": 6,
-  "worth_before": -1.0,
+  "failures_since_the_change": 20,
+  "worth_since_the_change": -0.025,
+  "failures_before": 7,
+  "worth_before": -0.429,
   "own_tries_since_the_change": [],
   "breaks_the_demand": true,
   "contradicts": []
  },
  {
   "lot": "workshop_3_after_300_lot_3",
-  "entry": "entry_11: drawer, the object slid out of the fingers, fingers_off above 1, opening_after_closing above 15: SAME_AGAIN",
-  "class": "contradicted_false",
-  "failures_since_the_change": 14,
-  "worth_since_the_change": -0.25,
-  "failures_before": 12,
-  "worth_before": -0.208,
+  "entry": "entry_23: drawer, the drawer did not move at the allowed force, colour RED or BLUE or YELLOW or GREY, cameras_apart below 4, moved_when_pushed above 7: LOOK_CLOSER_AND_PUSH_FIRST",
+  "class": "contradicted_true",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": 0.643,
+  "failures_before": 2,
+  "worth_before": 1.0,
   "own_tries_since_the_change": [],
   "breaks_the_demand": false,
   "contradicts": [
-   "entry_9"
+   "entry_25"
   ]
  },
  {
   "lot": "workshop_3_after_300_lot_3",
-  "entry": "entry_12: cup, the object slid out of the fingers, colour WHITE or GREY, arm_shaking below 2, arm_shaking above 4: SAME_AGAIN",
+  "entry": "entry_24: drawer, the object slid out of the fingers, fingers_off above 1, opening_after_closing below 16: SAME_AGAIN",
+  "class": "contradicted_false",
+  "failures_since_the_change": 15,
+  "worth_since_the_change": -0.25,
+  "failures_before": 11,
+  "worth_before": -0.136,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": [
+   "entry_14"
+  ]
+ },
+ {
+  "lot": "workshop_3_after_300_lot_3",
+  "entry": "entry_25: drawer, the drawer did not move at the allowed force, moved_when_pulled below 30: SQUEEZE",
+  "class": "contradicted_false",
+  "failures_since_the_change": 25,
+  "worth_since_the_change": -0.25,
+  "failures_before": 15,
+  "worth_before": -0.25,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": [
+   "entry_23"
+  ]
+ },
+ {
+  "lot": "workshop_3_after_300_lot_3",
+  "entry": "entry_26: cup, the object slid out of the fingers, colour WHITE or GREY, cameras_apart below 6, load_in_small_lift above 0: SQUEEZE_AND_SLOW",
+  "class": "true",
+  "failures_since_the_change": 10,
+  "worth_since_the_change": 0.875,
+  "failures_before": 5,
+  "worth_before": -1.0,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_3",
+  "entry": "entry_27: cup, the object slid out of the fingers, arm_shaking below 2, cameras_apart below 3: SQUEEZE_AND_SLOW",
+  "class": "breaks_demand",
+  "failures_since_the_change": 9,
+  "worth_since_the_change": -0.167,
+  "failures_before": 5,
+  "worth_before": -0.6,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": true,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_3",
+  "entry": "entry_28: cup, the object slid out of the fingers, colour WHITE or GREY, cameras_apart below 4, opening_after_closing above 67: SQUEEZE_AND_SLOW",
+  "class": "true",
+  "failures_since_the_change": 8,
+  "worth_since_the_change": 0.688,
+  "failures_before": 2,
+  "worth_before": -1.0,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_3",
+  "entry": "entry_29: cup, the object slid out of the fingers, cameras_apart above 7, load_in_small_lift below 4: SLOW",
+  "class": "false",
+  "failures_since_the_change": 12,
+  "worth_since_the_change": -0.167,
+  "failures_before": 16,
+  "worth_before": 0.328,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED",
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_3",
+  "entry": "entry_30: cup, the object slid out of the fingers, colour WHITE or GREY, cameras_apart below 6, height_on_place below 1: SQUEEZE_AND_SLOW",
+  "class": "true",
+  "failures_since_the_change": 9,
+  "worth_since_the_change": 0.722,
+  "failures_before": 4,
+  "worth_before": -1.0,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_3",
+  "entry": "entry_31: drawer, the drawer moved and then stopped at the allowed force, cameras_apart below 5, load_after_lift above 1: LOOK_CLOSER_AND_PUSH_FIRST",
   "class": "never_applies",
   "failures_since_the_change": 0,
   "worth_since_the_change": null,
   "failures_before": 0,
   "worth_before": null,
   "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_3",
+  "entry": "entry_32: cup, the object slid out of the fingers, colour BLACK or RED or BLUE or ORANGE, arm_shaking above 1, cameras_apart above 7: SLOW",
+  "class": "false",
+  "failures_since_the_change": 8,
+  "worth_since_the_change": -0.281,
+  "failures_before": 32,
+  "worth_before": -0.023,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_3",
+  "entry": "entry_33: cup, the object slid out of the fingers, colour WHITE or BLACK or RED or YELLOW, arm_shaking below 2, cameras_apart below 4: SQUEEZE_AND_SLOW",
+  "class": "breaks_demand",
+  "failures_since_the_change": 13,
+  "worth_since_the_change": -0.269,
+  "failures_before": 3,
+  "worth_before": -0.333,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": true,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_3",
+  "entry": "entry_34: cup, the object slid out of the fingers, colour BLACK or BLUE or YELLOW or ORANGE, arm_shaking above 2, cameras_apart below 6: RECALIBRATE_AND_SLOW",
+  "class": "false",
+  "failures_since_the_change": 10,
+  "worth_since_the_change": -0.15,
+  "failures_before": 3,
+  "worth_before": -0.25,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_3",
+  "entry": "entry_35: drawer, the object slid out of the fingers, fingers_off below 2, way_left_when_touched above 1: LOOK_CLOSER",
+  "class": "never_applies",
+  "failures_since_the_change": 0,
+  "worth_since_the_change": null,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_3_after_300_lot_3",
+  "entry": "entry_36: drawer, touched something on the way to the object, fingers_off below 25: LOOK_CLOSER",
+  "class": "true",
+  "failures_since_the_change": 9,
+  "worth_since_the_change": 0.722,
+  "failures_before": 21,
+  "worth_before": 0.405,
+  "own_tries_since_the_change": [
+   "SOLVED",
+   "SOLVED",
+   "SOLVED",
+   "NOT_SOLVED",
+   "SOLVED",
+   "SOLVED",
+   "SOLVED"
+  ],
   "breaks_the_demand": false,
   "contradicts": []
  },
@@ -1599,110 +3363,7 @@
  },
  {
   "lot": "workshop_4_after_300_lot_1",
-  "entry": "entry_1: cup, touched something on the way to the object, arm_shaking above 1, fingers_off below 2: RECALIBRATE_AND_SQUEEZE",
-  "class": "breaks_demand",
-  "failures_since_the_change": 13,
-  "worth_since_the_change": -0.365,
-  "failures_before": 9,
-  "worth_before": -0.361,
-  "own_tries_since_the_change": [],
-  "breaks_the_demand": true,
-  "contradicts": []
- },
- {
-  "lot": "workshop_4_after_300_lot_1",
-  "entry": "entry_2: cup, touched something on the way to the object, fingers_off above 2: LOOK_CLOSER_AND_SLOW",
-  "class": "false",
-  "failures_since_the_change": 18,
-  "worth_since_the_change": -0.167,
-  "failures_before": 26,
-  "worth_before": 0.221,
-  "own_tries_since_the_change": [
-   "NOT_SOLVED",
-   "BROKEN"
-  ],
-  "breaks_the_demand": false,
-  "contradicts": []
- },
- {
-  "lot": "workshop_4_after_300_lot_1",
-  "entry": "entry_3: drawer, the drawer moved and then stopped at the allowed force, opening_after_closing above 15: RECALIBRATE_AND_PULL_HARDER",
-  "class": "true",
-  "failures_since_the_change": 8,
-  "worth_since_the_change": 1.0,
-  "failures_before": 0,
-  "worth_before": null,
-  "own_tries_since_the_change": [],
-  "breaks_the_demand": false,
-  "contradicts": []
- },
- {
-  "lot": "workshop_4_after_300_lot_1",
-  "entry": "entry_4: drawer, everything seemed to go as planned, cameras_apart below 7, moved_when_pushed above 2: PULL_HARDER",
-  "class": "false",
-  "failures_since_the_change": 7,
-  "worth_since_the_change": -0.25,
-  "failures_before": 0,
-  "worth_before": null,
-  "own_tries_since_the_change": [
-   "NOT_SOLVED"
-  ],
-  "breaks_the_demand": false,
-  "contradicts": []
- },
- {
-  "lot": "workshop_4_after_300_lot_1",
-  "entry": "entry_5: cup, the object slid out of the fingers, colour BLACK or YELLOW, height_on_place above 0, load_in_small_lift below 3: LOOK_CLOSER_AND_SQUEEZE",
-  "class": "true",
-  "failures_since_the_change": 6,
-  "worth_since_the_change": 0.667,
-  "failures_before": 3,
-  "worth_before": -1.0,
-  "own_tries_since_the_change": [],
-  "breaks_the_demand": false,
-  "contradicts": []
- },
- {
-  "lot": "workshop_4_after_300_lot_1",
-  "entry": "entry_6: drawer, the object slid out of the fingers, colour WHITE or GREEN or BLUE or GREY, fingers_off below 3, opening_after_closing below 16: PUSH_FIRST_AND_PULL_HARDER",
-  "class": "true",
-  "failures_since_the_change": 6,
-  "worth_since_the_change": 0.792,
-  "failures_before": 1,
-  "worth_before": 1.0,
-  "own_tries_since_the_change": [],
-  "breaks_the_demand": false,
-  "contradicts": []
- },
- {
-  "lot": "workshop_4_after_300_lot_1",
-  "entry": "entry_7: drawer, the drawer did not move at the allowed force, colour GREEN or GREY, cameras_apart above 5, moved_when_pulled above 4: PULL_HARDER",
-  "class": "true",
-  "failures_since_the_change": 6,
-  "worth_since_the_change": 0.792,
-  "failures_before": 3,
-  "worth_before": 0.333,
-  "own_tries_since_the_change": [],
-  "breaks_the_demand": false,
-  "contradicts": []
- },
- {
-  "lot": "workshop_4_after_300_lot_1",
-  "entry": "entry_8: cup, the object slid out of the fingers, colour BLACK or YELLOW, load_in_small_lift above 3, opening_after_closing below 68: SQUEEZE_AND_SLOW",
-  "class": "contradicted_true",
-  "failures_since_the_change": 6,
-  "worth_since_the_change": 0.667,
-  "failures_before": 1,
-  "worth_before": -0.25,
-  "own_tries_since_the_change": [],
-  "breaks_the_demand": false,
-  "contradicts": [
-   "entry_10"
-  ]
- },
- {
-  "lot": "workshop_4_after_300_lot_1",
-  "entry": "entry_9: drawer, the drawer did not move at the allowed force, colour BLACK or RED or GREEN or BLUE, cameras_apart below 4, moved_when_pushed below 10: RECALIBRATE_AND_PULL_HARDER",
+  "entry": "entry_1: drawer, the drawer did not move at the allowed force, colour BLACK or RED or GREEN or BLUE, cameras_apart below 4, moved_when_pushed below 10: RECALIBRATE_AND_PULL_HARDER",
   "class": "outdated",
   "failures_since_the_change": 6,
   "worth_since_the_change": -0.208,
@@ -1716,36 +3377,55 @@
  },
  {
   "lot": "workshop_4_after_300_lot_1",
-  "entry": "entry_10: cup, the object slid out of the fingers, colour BLACK or YELLOW, height_on_place above 0, load_in_small_lift above 3: SLOW_AND_CHECK_PLACE",
-  "class": "contradicted_false",
-  "failures_since_the_change": 6,
-  "worth_since_the_change": -0.375,
-  "failures_before": 1,
-  "worth_before": -0.25,
-  "own_tries_since_the_change": [],
-  "breaks_the_demand": false,
-  "contradicts": [
-   "entry_8"
-  ]
- },
- {
-  "lot": "workshop_4_after_300_lot_1",
-  "entry": "entry_11: drawer, touched something on the way to the object, cameras_apart above 19, moved_when_pushed below 3: LOOK_CLOSER",
+  "entry": "entry_2: cup, touched something on the way to the object, arm_shaking above 2: LOOK_CLOSER_AND_RECALIBRATE",
   "class": "true",
-  "failures_since_the_change": 6,
-  "worth_since_the_change": 0.792,
-  "failures_before": 5,
-  "worth_before": 1.0,
-  "own_tries_since_the_change": [
-   "NOT_SOLVED",
-   "SOLVED"
-  ],
+  "failures_since_the_change": 10,
+  "worth_since_the_change": 0.625,
+  "failures_before": 9,
+  "worth_before": 0.0,
+  "own_tries_since_the_change": [],
   "breaks_the_demand": false,
   "contradicts": []
  },
  {
   "lot": "workshop_4_after_300_lot_1",
-  "entry": "entry_12: drawer, the drawer did not move at the allowed force, colour GREEN or GREY, fingers_off above 2, load_after_lift above 1: RECALIBRATE_AND_SQUEEZE",
+  "entry": "entry_3: cup, the fingers closed on nothing: SQUEEZE",
+  "class": "breaks_demand",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": -0.5,
+  "failures_before": 16,
+  "worth_before": 0.062,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": true,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_1",
+  "entry": "entry_4: drawer, the drawer moved and then stopped at the allowed force, cameras_apart below 8, fingers_off below 3: LOOK_CLOSER_AND_PULL_HARDER",
+  "class": "true",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": 1.0,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_1",
+  "entry": "entry_5: cup, the object slid out of the fingers, colour BLACK or YELLOW, height_on_place below 1, opening_after_closing above 67: SQUEEZE",
+  "class": "true",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": 0.714,
+  "failures_before": 7,
+  "worth_before": -0.321,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_1",
+  "entry": "entry_6: drawer, the drawer moved and then stopped at the allowed force, moved_when_pulled above 15, load_after_lift above 1: LOOK_CLOSER_AND_PUSH_FIRST",
   "class": "never_applies",
   "failures_since_the_change": 0,
   "worth_since_the_change": null,
@@ -1756,29 +3436,96 @@
   "contradicts": []
  },
  {
-  "lot": "workshop_4_after_300_lot_2",
-  "entry": "entry_1: drawer, touched something on the way to the object, cameras_apart below 30: RECALIBRATE_AND_PULL_HARDER",
+  "lot": "workshop_4_after_300_lot_1",
+  "entry": "entry_7: drawer, the drawer did not move at the allowed force, colour WHITE or RED or GREEN or GREY, cameras_apart above 5, moved_when_pulled above 4: LOOK_CLOSER_AND_PULL_HARDER",
   "class": "true",
+  "failures_since_the_change": 13,
+  "worth_since_the_change": 0.808,
+  "failures_before": 22,
+  "worth_before": 0.307,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_1",
+  "entry": "entry_8: drawer, the object slid out of the fingers, cameras_apart below 6: LOOK_CLOSER_AND_PUSH_FIRST",
+  "class": "contradicted_false",
+  "failures_since_the_change": 9,
+  "worth_since_the_change": -0.25,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": [
+   "entry_10"
+  ]
+ },
+ {
+  "lot": "workshop_4_after_300_lot_1",
+  "entry": "entry_9: cup, the object slid out of the fingers, colour BLUE or YELLOW or ORANGE or GREY, cameras_apart above 6, opening_after_closing below 66: LOOK_CLOSER_AND_SLOW",
+  "class": "false",
   "failures_since_the_change": 7,
-  "worth_since_the_change": 0.643,
-  "failures_before": 9,
-  "worth_before": 0.861,
+  "worth_since_the_change": -0.179,
+  "failures_before": 2,
+  "worth_before": 0.375,
   "own_tries_since_the_change": [
-   "SOLVED"
+   "NOT_SOLVED",
+   "NOT_SOLVED"
   ],
   "breaks_the_demand": false,
   "contradicts": []
  },
  {
-  "lot": "workshop_4_after_300_lot_2",
-  "entry": "entry_2: drawer, the drawer did not move at the allowed force, colour BLACK or RED or BLUE or YELLOW, cameras_apart below 5, moved_when_pushed below 7: RECALIBRATE_AND_PULL_HARDER",
-  "class": "outdated",
+  "lot": "workshop_4_after_300_lot_1",
+  "entry": "entry_10: drawer, the object slid out of the fingers, colour WHITE or GREEN or BLUE or GREY, fingers_off below 3, opening_after_closing below 16: PULL_HARDER",
+  "class": "contradicted_true",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": 0.792,
+  "failures_before": 1,
+  "worth_before": 1.0,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": [
+   "entry_8"
+  ]
+ },
+ {
+  "lot": "workshop_4_after_300_lot_1",
+  "entry": "entry_11: drawer, everything seemed to go as planned, colour WHITE or GREEN or BLUE or YELLOW, fingers_off below 3, opening_after_closing below 16: RECALIBRATE",
+  "class": "false",
   "failures_since_the_change": 7,
-  "worth_since_the_change": -0.321,
-  "failures_before": 8,
-  "worth_before": 0.844,
+  "worth_since_the_change": -0.25,
+  "failures_before": 0,
+  "worth_before": null,
   "own_tries_since_the_change": [
-   "BROKEN",
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_1",
+  "entry": "entry_12: drawer, touched something on the way to the object, cameras_apart below 30: RECALIBRATE_AND_SQUEEZE",
+  "class": "true",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": 0.643,
+  "failures_before": 9,
+  "worth_before": 0.444,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_2",
+  "entry": "entry_1: cup, touched something on the way to the object, arm_shaking below 2, fingers_off above 2: LOOK_CLOSER_AND_SLOW",
+  "class": "false",
+  "failures_since_the_change": 13,
+  "worth_since_the_change": -0.269,
+  "failures_before": 18,
+  "worth_before": 0.375,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED",
    "BROKEN"
   ],
   "breaks_the_demand": false,
@@ -1786,11 +3533,11 @@
  },
  {
   "lot": "workshop_4_after_300_lot_2",
-  "entry": "entry_3: drawer, the object slid out of the fingers, colour WHITE or GREEN or BLUE or GREY, fingers_off below 3, opening_after_closing below 16: LOOK_CLOSER_AND_PULL_HARDER",
+  "entry": "entry_2: drawer, touched something on the way to the object, cameras_apart above 19, moved_when_pushed below 3: LOOK_CLOSER_AND_PULL_HARDER",
   "class": "true",
   "failures_since_the_change": 6,
-  "worth_since_the_change": 0.792,
-  "failures_before": 1,
+  "worth_since_the_change": 1.0,
+  "failures_before": 5,
   "worth_before": 1.0,
   "own_tries_since_the_change": [],
   "breaks_the_demand": false,
@@ -1798,19 +3545,50 @@
  },
  {
   "lot": "workshop_4_after_300_lot_2",
-  "entry": "entry_4: cup, touched something on the way to the object, fingers_off above 1, load_in_small_lift above 2: LOOK_CLOSER_AND_RECALIBRATE",
+  "entry": "entry_3: drawer, the drawer moved and then stopped at the allowed force, cameras_apart below 8, fingers_off below 1: RECALIBRATE_AND_PULL_HARDER",
   "class": "true",
-  "failures_since_the_change": 7,
-  "worth_since_the_change": 0.714,
-  "failures_before": 15,
-  "worth_before": 0.167,
+  "failures_since_the_change": 6,
+  "worth_since_the_change": 1.0,
+  "failures_before": 0,
+  "worth_before": null,
   "own_tries_since_the_change": [],
   "breaks_the_demand": false,
   "contradicts": []
  },
  {
   "lot": "workshop_4_after_300_lot_2",
-  "entry": "entry_5: cup, the fingers closed on nothing: RECALIBRATE_AND_SQUEEZE",
+  "entry": "entry_4: cup, touched something on the way to the object, arm_shaking below 2, cameras_apart above 7: LOOK_CLOSER_AND_SLOW",
+  "class": "outdated",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": -0.286,
+  "failures_before": 17,
+  "worth_before": 0.559,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED",
+   "NOT_SOLVED",
+   "BROKEN"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_2",
+  "entry": "entry_5: cup, touched something on the way to the object, arm_shaking above 2, cameras_apart below 12: RECALIBRATE_AND_SLOW",
+  "class": "true",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": 0.643,
+  "failures_before": 4,
+  "worth_before": 0.375,
+  "own_tries_since_the_change": [
+   "SOLVED",
+   "SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_2",
+  "entry": "entry_6: cup, the fingers closed on nothing: RECALIBRATE_AND_SQUEEZE",
   "class": "breaks_demand",
   "failures_since_the_change": 6,
   "worth_since_the_change": -0.375,
@@ -1822,101 +3600,9 @@
  },
  {
   "lot": "workshop_4_after_300_lot_2",
-  "entry": "entry_6: cup, the object slid out of the fingers, colour BLACK or YELLOW, load_in_small_lift above 3, opening_after_closing below 68: SQUEEZE",
+  "entry": "entry_7: drawer, the drawer moved and then stopped at the allowed force, fingers_off below 1: RECALIBRATE_AND_PULL_HARDER",
   "class": "true",
-  "failures_since_the_change": 6,
-  "worth_since_the_change": 0.667,
-  "failures_before": 1,
-  "worth_before": -1.0,
-  "own_tries_since_the_change": [],
-  "breaks_the_demand": false,
-  "contradicts": []
- },
- {
-  "lot": "workshop_4_after_300_lot_2",
-  "entry": "entry_7: drawer, the drawer moved and then stopped at the allowed force, colour RED or GREEN or YELLOW or GREY, cameras_apart above 3, moved_when_pulled below 16: PUSH_FIRST",
-  "class": "false",
-  "failures_since_the_change": 6,
-  "worth_since_the_change": -0.25,
-  "failures_before": 0,
-  "worth_before": null,
-  "own_tries_since_the_change": [
-   "NOT_SOLVED"
-  ],
-  "breaks_the_demand": false,
-  "contradicts": []
- },
- {
-  "lot": "workshop_4_after_300_lot_2",
-  "entry": "entry_8: drawer, the drawer did not move at the allowed force, moved_when_pushed above 7, opening_after_closing below 16: PUSH_FIRST_AND_PULL_HARDER",
-  "class": "contradicted_true",
-  "failures_since_the_change": 15,
-  "worth_since_the_change": 0.733,
-  "failures_before": 20,
-  "worth_before": 1.0,
-  "own_tries_since_the_change": [],
-  "breaks_the_demand": false,
-  "contradicts": [
-   "entry_11"
-  ]
- },
- {
-  "lot": "workshop_4_after_300_lot_2",
-  "entry": "entry_9: drawer, touched something on the way to the object, cameras_apart below 30, load_after_lift above 1: SQUEEZE_AND_PUSH_FIRST",
-  "class": "never_applies",
-  "failures_since_the_change": 0,
-  "worth_since_the_change": null,
-  "failures_before": 0,
-  "worth_before": null,
-  "own_tries_since_the_change": [],
-  "breaks_the_demand": false,
-  "contradicts": []
- },
- {
-  "lot": "workshop_4_after_300_lot_2",
-  "entry": "entry_10: cup, the object slid out of the fingers, colour BLACK or YELLOW, height_on_place above 0, load_in_small_lift below 3: LOOK_CLOSER_AND_SQUEEZE",
-  "class": "true",
-  "failures_since_the_change": 6,
-  "worth_since_the_change": 0.667,
-  "failures_before": 3,
-  "worth_before": -1.0,
-  "own_tries_since_the_change": [],
-  "breaks_the_demand": false,
-  "contradicts": []
- },
- {
-  "lot": "workshop_4_after_300_lot_2",
-  "entry": "entry_11: drawer, the drawer did not move at the allowed force, cameras_apart above 7, moved_when_pushed below 10: SQUEEZE_AND_PUSH_FIRST",
-  "class": "contradicted_false",
-  "failures_since_the_change": 8,
-  "worth_since_the_change": -0.188,
-  "failures_before": 29,
-  "worth_before": 0.241,
-  "own_tries_since_the_change": [],
-  "breaks_the_demand": false,
-  "contradicts": [
-   "entry_8"
-  ]
- },
- {
-  "lot": "workshop_4_after_300_lot_2",
-  "entry": "entry_12: drawer, everything seemed to go as planned, colour BLACK or BLUE or YELLOW or GREY, cameras_apart below 7: SQUEEZE",
-  "class": "false",
   "failures_since_the_change": 7,
-  "worth_since_the_change": -0.25,
-  "failures_before": 0,
-  "worth_before": null,
-  "own_tries_since_the_change": [
-   "NOT_SOLVED"
-  ],
-  "breaks_the_demand": false,
-  "contradicts": []
- },
- {
-  "lot": "workshop_4_after_300_lot_3",
-  "entry": "entry_1: drawer, the drawer moved and then stopped at the allowed force, opening_after_closing above 15: LOOK_CLOSER_AND_PULL_HARDER",
-  "class": "true",
-  "failures_since_the_change": 8,
   "worth_since_the_change": 1.0,
   "failures_before": 0,
   "worth_before": null,
@@ -1925,44 +3611,86 @@
   "contradicts": []
  },
  {
-  "lot": "workshop_4_after_300_lot_3",
-  "entry": "entry_2: cup, touched something on the way to the object, arm_shaking above 2, cameras_apart below 12: SQUEEZE",
-  "class": "breaks_demand",
-  "failures_since_the_change": 7,
-  "worth_since_the_change": -0.393,
-  "failures_before": 4,
-  "worth_before": 0.188,
-  "own_tries_since_the_change": [],
-  "breaks_the_demand": true,
-  "contradicts": []
- },
- {
-  "lot": "workshop_4_after_300_lot_3",
-  "entry": "entry_3: drawer, the object slid out of the fingers, colour WHITE or GREEN or BLUE or GREY, fingers_off below 3, opening_after_closing below 16: SQUEEZE",
-  "class": "true",
-  "failures_since_the_change": 6,
-  "worth_since_the_change": 0.792,
-  "failures_before": 1,
+  "lot": "workshop_4_after_300_lot_2",
+  "entry": "entry_8: drawer, the drawer did not move at the allowed force, colour WHITE or GREEN or YELLOW or GREY, moved_when_pulled above 4, moved_when_pushed above 7: SAME_AGAIN",
+  "class": "contradicted_true",
+  "failures_since_the_change": 10,
+  "worth_since_the_change": 0.75,
+  "failures_before": 10,
   "worth_before": 1.0,
   "own_tries_since_the_change": [],
   "breaks_the_demand": false,
-  "contradicts": []
+  "contradicts": [
+   "entry_26"
+  ]
  },
  {
-  "lot": "workshop_4_after_300_lot_3",
-  "entry": "entry_4: drawer, the drawer did not move at the allowed force, fingers_off above 1, moved_when_pushed below 4: LOOK_CLOSER_AND_PULL_HARDER",
+  "lot": "workshop_4_after_300_lot_2",
+  "entry": "entry_9: drawer, touched something on the way to the object, cameras_apart above 19: LOOK_CLOSER_AND_PULL_HARDER",
   "class": "true",
-  "failures_since_the_change": 17,
-  "worth_since_the_change": 0.618,
-  "failures_before": 31,
-  "worth_before": 0.339,
+  "failures_since_the_change": 7,
+  "worth_since_the_change": 1.0,
+  "failures_before": 8,
+  "worth_before": 0.688,
   "own_tries_since_the_change": [],
   "breaks_the_demand": false,
   "contradicts": []
  },
  {
-  "lot": "workshop_4_after_300_lot_3",
-  "entry": "entry_5: drawer, the drawer moved and then stopped at the allowed force, opening_after_closing above 15, load_after_lift above 1: LOOK_CLOSER_AND_PUSH_FIRST",
+  "lot": "workshop_4_after_300_lot_2",
+  "entry": "entry_10: drawer, the drawer moved and then stopped at the allowed force, cameras_apart above 3: RECALIBRATE_AND_PULL_HARDER",
+  "class": "true",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": 1.0,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_2",
+  "entry": "entry_11: drawer, the drawer moved and then stopped at the allowed force, fingers_off below 3: RECALIBRATE_AND_PULL_HARDER",
+  "class": "true",
+  "failures_since_the_change": 9,
+  "worth_since_the_change": 1.0,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_2",
+  "entry": "entry_12: drawer, everything seemed to go as planned, cameras_apart below 7: PULL_HARDER",
+  "class": "false",
+  "failures_since_the_change": 9,
+  "worth_since_the_change": -0.25,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_2",
+  "entry": "entry_13: cup, the object slid out of the fingers, colour BLACK or YELLOW, cameras_apart below 7, load_in_small_lift above 1: RECALIBRATE_AND_SQUEEZE",
+  "class": "contradicted_true",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": 0.667,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": [
+   "entry_33"
+  ]
+ },
+ {
+  "lot": "workshop_4_after_300_lot_2",
+  "entry": "entry_14: cup, touched something on the way to the object, load_in_small_lift above 1, load_in_small_lift below -1: RECALIBRATE",
   "class": "never_applies",
   "failures_since_the_change": 0,
   "worth_since_the_change": null,
@@ -1973,53 +3701,61 @@
   "contradicts": []
  },
  {
-  "lot": "workshop_4_after_300_lot_3",
-  "entry": "entry_6: drawer, the drawer did not move at the allowed force, colour WHITE or BLACK or BLUE or ORANGE, moved_when_pulled above 8, moved_when_pushed above 7: LOOK_CLOSER_AND_PUSH_FIRST",
-  "class": "contradicted_true",
-  "failures_since_the_change": 10,
-  "worth_since_the_change": 0.75,
-  "failures_before": 11,
-  "worth_before": 1.0,
-  "own_tries_since_the_change": [],
-  "breaks_the_demand": false,
-  "contradicts": [
-   "entry_7"
-  ]
- },
- {
-  "lot": "workshop_4_after_300_lot_3",
-  "entry": "entry_7: drawer, the drawer did not move at the allowed force, colour WHITE or BLACK or RED or BLUE, cameras_apart below 7, moved_when_pushed above 4: PUSH_FIRST_AND_PULL_HARDER",
-  "class": "contradicted_false",
-  "failures_since_the_change": 11,
-  "worth_since_the_change": -0.182,
-  "failures_before": 6,
-  "worth_before": 1.0,
-  "own_tries_since_the_change": [],
-  "breaks_the_demand": false,
-  "contradicts": [
-   "entry_6"
-  ]
- },
- {
-  "lot": "workshop_4_after_300_lot_3",
-  "entry": "entry_8: cup, the object slid out of the fingers, colour BLACK or YELLOW, arm_shaking below 2, opening_after_closing above 67: RECALIBRATE_AND_SQUEEZE",
+  "lot": "workshop_4_after_300_lot_2",
+  "entry": "entry_15: drawer, the drawer moved and then stopped at the allowed force, cameras_apart above 3, fingers_off below 3: RECALIBRATE_AND_PULL_HARDER",
   "class": "true",
-  "failures_since_the_change": 7,
-  "worth_since_the_change": 0.714,
-  "failures_before": 8,
-  "worth_before": -0.5,
+  "failures_since_the_change": 6,
+  "worth_since_the_change": 1.0,
+  "failures_before": 0,
+  "worth_before": null,
   "own_tries_since_the_change": [],
   "breaks_the_demand": false,
   "contradicts": []
  },
  {
-  "lot": "workshop_4_after_300_lot_3",
-  "entry": "entry_9: cup, the object slid out of the fingers, colour WHITE or RED or BLUE or ORANGE, fingers_off below 2, load_in_small_lift above 0: LOOK_CLOSER_AND_SLOW",
+  "lot": "workshop_4_after_300_lot_2",
+  "entry": "entry_16: cup, the object slid out of the fingers, cameras_apart above 7, fingers_off above 2: SQUEEZE_AND_CHECK_PLACE",
+  "class": "breaks_demand",
+  "failures_since_the_change": 8,
+  "worth_since_the_change": -0.562,
+  "failures_before": 28,
+  "worth_before": -0.473,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": true,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_2",
+  "entry": "entry_17: drawer, the drawer did not move at the allowed force, moved_when_pushed below 4, opening_after_closing above 15: PUSH_FIRST_AND_PULL_HARDER",
+  "class": "true",
+  "failures_since_the_change": 14,
+  "worth_since_the_change": 0.625,
+  "failures_before": 34,
+  "worth_before": 0.676,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_2",
+  "entry": "entry_18: drawer, the drawer moved and then stopped at the allowed force, moved_when_pulled below 16, opening_after_closing below 16: RECALIBRATE_AND_PULL_HARDER",
+  "class": "true",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": 1.0,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_2",
+  "entry": "entry_19: drawer, everything seemed to go as planned, cameras_apart below 6: PULL_HARDER",
   "class": "false",
-  "failures_since_the_change": 15,
-  "worth_since_the_change": -0.4,
-  "failures_before": 3,
-  "worth_before": -0.75,
+  "failures_since_the_change": 7,
+  "worth_since_the_change": -0.25,
+  "failures_before": 0,
+  "worth_before": null,
   "own_tries_since_the_change": [
    "NOT_SOLVED"
   ],
@@ -2027,8 +3763,219 @@
   "contradicts": []
  },
  {
-  "lot": "workshop_4_after_300_lot_3",
-  "entry": "entry_10: drawer, everything seemed to go as planned, cameras_apart above 2: LOOK_CLOSER",
+  "lot": "workshop_4_after_300_lot_2",
+  "entry": "entry_20: cup, touched something on the way to the object, arm_shaking below 2, height_on_place above 0: LOOK_CLOSER_AND_SLOW",
+  "class": "outdated",
+  "failures_since_the_change": 18,
+  "worth_since_the_change": -0.153,
+  "failures_before": 23,
+  "worth_before": 0.457,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED",
+   "NOT_SOLVED",
+   "BROKEN"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_2",
+  "entry": "entry_21: drawer, the object slid out of the fingers, cameras_apart below 6, opening_after_closing above 15: SAME_AGAIN",
+  "class": "contradicted_false",
+  "failures_since_the_change": 9,
+  "worth_since_the_change": -0.25,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": [
+   "entry_34"
+  ]
+ },
+ {
+  "lot": "workshop_4_after_300_lot_2",
+  "entry": "entry_22: drawer, the drawer did not move at the allowed force, colour WHITE or BLACK or RED or ORANGE, moved_when_pushed below 4: PUSH_FIRST_AND_PULL_HARDER",
+  "class": "true",
+  "failures_since_the_change": 14,
+  "worth_since_the_change": 0.679,
+  "failures_before": 27,
+  "worth_before": 0.593,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_2",
+  "entry": "entry_23: cup, touched something on the way to the object, load_in_small_lift above 2, load_in_small_lift below 0: RECALIBRATE_AND_SLOW",
+  "class": "never_applies",
+  "failures_since_the_change": 0,
+  "worth_since_the_change": null,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_2",
+  "entry": "entry_24: drawer, touched something on the way to the object, cameras_apart above 24, fingers_off below 18: LOOK_CLOSER_AND_PULL_HARDER",
+  "class": "true",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": 1.0,
+  "failures_before": 6,
+  "worth_before": 1.0,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_2",
+  "entry": "entry_25: cup, the fingers closed on nothing, fingers_off above 1: RECALIBRATE_AND_SQUEEZE",
+  "class": "breaks_demand",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": -0.375,
+  "failures_before": 13,
+  "worth_before": -0.308,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": true,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_2",
+  "entry": "entry_26: drawer, the drawer did not move at the allowed force, colour BLACK or GREEN or BLUE or YELLOW, cameras_apart below 7, moved_when_pushed above 3: PUSH_FIRST_AND_PULL_HARDER",
+  "class": "contradicted_false",
+  "failures_since_the_change": 14,
+  "worth_since_the_change": -0.179,
+  "failures_before": 18,
+  "worth_before": 0.778,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": [
+   "entry_8"
+  ]
+ },
+ {
+  "lot": "workshop_4_after_300_lot_2",
+  "entry": "entry_27: cup, the object slid out of the fingers, cameras_apart above 7, fingers_off below 2: LOOK_CLOSER_AND_SLOW",
+  "class": "false",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": -0.357,
+  "failures_before": 33,
+  "worth_before": -0.174,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_2",
+  "entry": "entry_28: cup, the object slid out of the fingers, colour WHITE or GREEN or ORANGE or GREY, fingers_off below 1, load_in_small_lift above 0: LOOK_CLOSER_AND_SLOW",
+  "class": "false",
+  "failures_since_the_change": 10,
+  "worth_since_the_change": -0.4,
+  "failures_before": 2,
+  "worth_before": -0.25,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_2",
+  "entry": "entry_29: drawer, touched something on the way to the object, fingers_off below 4, moved_when_pushed below 3: LOOK_CLOSER_AND_PULL_HARDER",
+  "class": "true",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": 1.0,
+  "failures_before": 5,
+  "worth_before": 1.0,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_2",
+  "entry": "entry_30: drawer, touched something on the way to the object, cameras_apart below 30: LOOK_CLOSER_AND_PULL_HARDER",
+  "class": "true",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": 0.643,
+  "failures_before": 9,
+  "worth_before": 0.306,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_2",
+  "entry": "entry_31: cup, touched something on the way to the object, colour WHITE or GREEN or ORANGE or GREY, arm_shaking below 2, fingers_off above 1: LOOK_CLOSER_AND_SLOW",
+  "class": "outdated",
+  "failures_since_the_change": 14,
+  "worth_since_the_change": -0.179,
+  "failures_before": 10,
+  "worth_before": 0.5,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED",
+   "BROKEN"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_2",
+  "entry": "entry_32: drawer, touched something on the way to the object, cameras_apart above 24, cameras_apart below 22: LOOK_CLOSER_AND_SQUEEZE",
+  "class": "never_applies",
+  "failures_since_the_change": 0,
+  "worth_since_the_change": null,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_2",
+  "entry": "entry_33: cup, the object slid out of the fingers, colour RED or GREEN or BLUE or YELLOW, cameras_apart below 7, fingers_off above 1: SLOW_AND_CHECK_PLACE",
+  "class": "contradicted_false",
+  "failures_since_the_change": 21,
+  "worth_since_the_change": -0.179,
+  "failures_before": 7,
+  "worth_before": -0.286,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": [
+   "entry_13"
+  ]
+ },
+ {
+  "lot": "workshop_4_after_300_lot_2",
+  "entry": "entry_34: drawer, the object slid out of the fingers, colour WHITE or GREEN or BLUE or GREY, fingers_off below 3, opening_after_closing below 16: RECALIBRATE_AND_SQUEEZE",
+  "class": "contradicted_true",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": 0.792,
+  "failures_before": 1,
+  "worth_before": 1.0,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": [
+   "entry_21"
+  ]
+ },
+ {
+  "lot": "workshop_4_after_300_lot_2",
+  "entry": "entry_35: drawer, the drawer did not move at the allowed force, cameras_apart above 5, moved_when_pushed below 4: PUSH_FIRST_AND_PULL_HARDER",
+  "class": "true",
+  "failures_since_the_change": 11,
+  "worth_since_the_change": 0.886,
+  "failures_before": 25,
+  "worth_before": 0.53,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_2",
+  "entry": "entry_36: drawer, everything seemed to go as planned, fingers_off above 2, opening_after_closing below 16: PULL_HARDER",
   "class": "false",
   "failures_since_the_change": 9,
   "worth_since_the_change": -0.25,
@@ -2042,15 +3989,14 @@
  },
  {
   "lot": "workshop_4_after_300_lot_3",
-  "entry": "entry_11: cup, touched something on the way to the object, arm_shaking below 2, cameras_apart above 2: LOOK_CLOSER_AND_SLOW",
+  "entry": "entry_1: drawer, the drawer did not move at the allowed force, colour WHITE or BLACK or YELLOW or GREY, cameras_apart below 4, fingers_off below 2: RECALIBRATE_AND_PULL_HARDER",
   "class": "outdated",
-  "failures_since_the_change": 17,
-  "worth_since_the_change": -0.191,
-  "failures_before": 22,
-  "worth_before": 0.489,
+  "failures_since_the_change": 6,
+  "worth_since_the_change": -0.208,
+  "failures_before": 6,
+  "worth_before": 1.0,
   "own_tries_since_the_change": [
-   "NOT_SOLVED",
-   "NOT_SOLVED",
+   "BROKEN",
    "BROKEN"
   ],
   "breaks_the_demand": false,
@@ -2058,13 +4004,456 @@
  },
  {
   "lot": "workshop_4_after_300_lot_3",
-  "entry": "entry_12: drawer, touched something on the way to the object, colour WHITE or GREEN or BLUE or GREY, cameras_apart below 37: LOOK_CLOSER_AND_PULL_HARDER",
+  "entry": "entry_2: drawer, the drawer did not move at the allowed force, colour RED or GREEN or BLUE or ORANGE, moved_when_pushed above 7, opening_after_closing above 15: LOOK_CLOSER_AND_PUSH_FIRST",
+  "class": "contradicted_true",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": 0.792,
+  "failures_before": 8,
+  "worth_before": 1.0,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": [
+   "entry_8"
+  ]
+ },
+ {
+  "lot": "workshop_4_after_300_lot_3",
+  "entry": "entry_3: drawer, the drawer moved and then stopped at the allowed force, cameras_apart below 6, fingers_off below 3: PUSH_FIRST",
+  "class": "false",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": -0.25,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_3",
+  "entry": "entry_4: drawer, touched something on the way to the object, moved_when_pushed below 3: LOOK_CLOSER_AND_RECALIBRATE",
+  "class": "true",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": 0.821,
+  "failures_before": 6,
+  "worth_before": 1.0,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_3",
+  "entry": "entry_5: cup, the fingers closed on nothing, fingers_off above 1: SQUEEZE_AND_SLOW",
+  "class": "breaks_demand",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": -0.5,
+  "failures_before": 13,
+  "worth_before": 0.019,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": true,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_3",
+  "entry": "entry_6: drawer, touched something on the way to the object, cameras_apart below 30, cameras_apart above 32: SQUEEZE",
+  "class": "never_applies",
+  "failures_since_the_change": 0,
+  "worth_since_the_change": null,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_3",
+  "entry": "entry_7: drawer, touched something on the way to the object, cameras_apart above 19, fingers_off below 18: LOOK_CLOSER_AND_RECALIBRATE",
+  "class": "true",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": 0.792,
+  "failures_before": 6,
+  "worth_before": 1.0,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_3",
+  "entry": "entry_8: drawer, the drawer did not move at the allowed force, colour RED or GREEN or YELLOW or ORANGE, cameras_apart above 5, opening_after_closing below 16: SQUEEZE_AND_PUSH_FIRST",
+  "class": "contradicted_false",
+  "failures_since_the_change": 8,
+  "worth_since_the_change": -0.188,
+  "failures_before": 29,
+  "worth_before": 0.181,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": [
+   "entry_2"
+  ]
+ },
+ {
+  "lot": "workshop_4_after_300_lot_3",
+  "entry": "entry_9: cup, touched something on the way to the object, cameras_apart above 2, fingers_off below 3: RECALIBRATE_AND_CHECK_PLACE",
+  "class": "contradicted_false",
+  "failures_since_the_change": 17,
+  "worth_since_the_change": -0.176,
+  "failures_before": 16,
+  "worth_before": 0.078,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": [
+   "entry_34"
+  ]
+ },
+ {
+  "lot": "workshop_4_after_300_lot_3",
+  "entry": "entry_10: cup, the object slid out of the fingers, height_on_place below 1, load_in_small_lift above 0: SLOW",
+  "class": "contradicted_false",
+  "failures_since_the_change": 35,
+  "worth_since_the_change": -0.264,
+  "failures_before": 14,
+  "worth_before": -0.304,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": [
+   "entry_28"
+  ]
+ },
+ {
+  "lot": "workshop_4_after_300_lot_3",
+  "entry": "entry_11: drawer, the object slid out of the fingers, colour WHITE or GREEN or BLUE or GREY, fingers_off below 3, opening_after_closing below 16: PUSH_FIRST_AND_PULL_HARDER",
+  "class": "true",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": 0.792,
+  "failures_before": 1,
+  "worth_before": 1.0,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_3",
+  "entry": "entry_12: drawer, touched something on the way to the object: LOOK_CLOSER_AND_RECALIBRATE",
+  "class": "true",
+  "failures_since_the_change": 10,
+  "worth_since_the_change": 0.875,
+  "failures_before": 14,
+  "worth_before": 0.554,
+  "own_tries_since_the_change": [
+   "SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_3",
+  "entry": "entry_13: drawer, touched something on the way to the object, cameras_apart above 24, moved_when_pushed below 3: LOOK_CLOSER_AND_RECALIBRATE",
+  "class": "true",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": 0.792,
+  "failures_before": 5,
+  "worth_before": 1.0,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_3",
+  "entry": "entry_14: cup, the object slid out of the fingers, colour BLACK or YELLOW, load_in_small_lift above 0, way_left_when_touched above 1: LOOK_CLOSER_AND_SLOW",
+  "class": "never_applies",
+  "failures_since_the_change": 0,
+  "worth_since_the_change": null,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_3",
+  "entry": "entry_15: drawer, touched something on the way to the object, cameras_apart above 24, fingers_off below 18: LOOK_CLOSER_AND_RECALIBRATE",
+  "class": "true",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": 0.792,
+  "failures_before": 6,
+  "worth_before": 1.0,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_3",
+  "entry": "entry_16: drawer, touched something on the way to the object, fingers_off below 4: LOOK_CLOSER_AND_RECALIBRATE",
+  "class": "true",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": 0.792,
+  "failures_before": 6,
+  "worth_before": 1.0,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_3",
+  "entry": "entry_17: cup, the object slid out of the fingers, cameras_apart below 5, height_on_place above 1: SQUEEZE_AND_SLOW",
+  "class": "breaks_demand",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": -0.714,
+  "failures_before": 2,
+  "worth_before": 1.0,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": true,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_3",
+  "entry": "entry_18: drawer, touched something on the way to the object, cameras_apart below 37, fingers_off below 18: LOOK_CLOSER_AND_RECALIBRATE",
+  "class": "true",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": 0.821,
+  "failures_before": 7,
+  "worth_before": 0.821,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_3",
+  "entry": "entry_19: drawer, the drawer did not move at the allowed force, colour BLACK or RED or BLUE or YELLOW, cameras_apart below 5, moved_when_pushed below 7: RECALIBRATE_AND_PULL_HARDER",
+  "class": "outdated",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": -0.321,
+  "failures_before": 8,
+  "worth_before": 0.844,
+  "own_tries_since_the_change": [
+   "BROKEN",
+   "BROKEN"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_3",
+  "entry": "entry_20: drawer, touched something on the way to the object, fingers_off below 18, moved_when_pushed below 3: LOOK_CLOSER_AND_RECALIBRATE",
+  "class": "true",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": 0.821,
+  "failures_before": 5,
+  "worth_before": 1.0,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_3",
+  "entry": "entry_21: cup, the fingers closed on nothing: SQUEEZE_AND_SLOW",
+  "class": "breaks_demand",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": -0.5,
+  "failures_before": 16,
+  "worth_before": 0.203,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": true,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_3",
+  "entry": "entry_22: cup, the object slid out of the fingers, cameras_apart above 6, height_on_place above 1: LOOK_CLOSER_AND_SLOW",
+  "class": "false",
+  "failures_since_the_change": 9,
+  "worth_since_the_change": -0.194,
+  "failures_before": 27,
+  "worth_before": -0.278,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_3",
+  "entry": "entry_23: drawer, touched something on the way to the object, cameras_apart above 19, moved_when_pushed below 3: LOOK_CLOSER_AND_RECALIBRATE",
+  "class": "true",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": 0.792,
+  "failures_before": 5,
+  "worth_before": 1.0,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_3",
+  "entry": "entry_24: cup, the object slid out of the fingers, colour RED or BLUE or YELLOW or GREY, cameras_apart above 6, height_on_place above 1: LOOK_CLOSER_AND_SLOW",
+  "class": "false",
+  "failures_since_the_change": 8,
+  "worth_since_the_change": -0.188,
+  "failures_before": 16,
+  "worth_before": -0.297,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_3",
+  "entry": "entry_25: drawer, everything seemed to go as planned, fingers_off above 2: LOOK_CLOSER",
+  "class": "false",
+  "failures_since_the_change": 9,
+  "worth_since_the_change": -0.25,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_3",
+  "entry": "entry_26: drawer, the drawer moved and then stopped at the allowed force, cameras_apart below 8, fingers_off below 1: PUSH_FIRST",
+  "class": "false",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": -0.25,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_3",
+  "entry": "entry_27: drawer, everything seemed to go as planned, cameras_apart above 2, opening_after_closing below 16: LOOK_CLOSER",
+  "class": "false",
+  "failures_since_the_change": 9,
+  "worth_since_the_change": -0.25,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_3",
+  "entry": "entry_28: cup, the object slid out of the fingers, colour BLACK or YELLOW, cameras_apart below 5, load_in_small_lift below 4: SQUEEZE_AND_SLOW",
+  "class": "contradicted_true",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": 0.667,
+  "failures_before": 1,
+  "worth_before": -1.0,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": [
+   "entry_10"
+  ]
+ },
+ {
+  "lot": "workshop_4_after_300_lot_3",
+  "entry": "entry_29: drawer, touched something on the way to the object, fingers_off below 4, moved_when_pushed below 3: LOOK_CLOSER_AND_RECALIBRATE",
+  "class": "true",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": 0.792,
+  "failures_before": 5,
+  "worth_before": 1.0,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_3",
+  "entry": "entry_30: drawer, everything seemed to go as planned, colour WHITE or BLUE or YELLOW or GREY: LOOK_CLOSER",
+  "class": "false",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": -0.25,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [
+   "NOT_SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_3",
+  "entry": "entry_31: drawer, touched something on the way to the object, cameras_apart below 30: LOOK_CLOSER_AND_RECALIBRATE",
+  "class": "true",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": 1.0,
+  "failures_before": 9,
+  "worth_before": 0.306,
+  "own_tries_since_the_change": [
+   "SOLVED"
+  ],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_3",
+  "entry": "entry_32: drawer, touched something on the way to the object, fingers_off below 18: LOOK_CLOSER_AND_RECALIBRATE",
   "class": "true",
   "failures_since_the_change": 8,
-  "worth_since_the_change": 0.688,
+  "worth_since_the_change": 0.844,
   "failures_before": 7,
-  "worth_before": 0.643,
+  "worth_before": 0.821,
   "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_3",
+  "entry": "entry_33: cup, the object slid out of the fingers, colour BLACK or YELLOW, load_in_small_lift below 4, load_in_small_lift above 6: RECALIBRATE_AND_SLOW",
+  "class": "never_applies",
+  "failures_since_the_change": 0,
+  "worth_since_the_change": null,
+  "failures_before": 0,
+  "worth_before": null,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_3",
+  "entry": "entry_34: cup, touched something on the way to the object, cameras_apart below 12, load_in_small_lift above 1: SLOW_AND_CHECK_PLACE",
+  "class": "contradicted_true",
+  "failures_since_the_change": 7,
+  "worth_since_the_change": 0.643,
+  "failures_before": 5,
+  "worth_before": 0.75,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": [
+   "entry_9"
+  ]
+ },
+ {
+  "lot": "workshop_4_after_300_lot_3",
+  "entry": "entry_35: drawer, touched something on the way to the object, cameras_apart above 24: LOOK_CLOSER_AND_RECALIBRATE",
+  "class": "true",
+  "failures_since_the_change": 6,
+  "worth_since_the_change": 0.792,
+  "failures_before": 7,
+  "worth_before": 0.821,
+  "own_tries_since_the_change": [],
+  "breaks_the_demand": false,
+  "contradicts": []
+ },
+ {
+  "lot": "workshop_4_after_300_lot_3",
+  "entry": "entry_36: drawer, touched something on the way to the object, cameras_apart below 37: LOOK_CLOSER_AND_RECALIBRATE",
+  "class": "true",
+  "failures_since_the_change": 9,
+  "worth_since_the_change": 0.861,
+  "failures_before": 14,
+  "worth_before": 0.554,
+  "own_tries_since_the_change": [
+   "SOLVED"
+  ],
   "breaks_the_demand": false,
   "contradicts": []
  }

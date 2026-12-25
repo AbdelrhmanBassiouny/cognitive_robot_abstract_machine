@@ -1,4 +1,5 @@
-"""Reads conditions and small functions, so that a program can reason about them.
+"""
+Reads conditions and small functions, so that a program can reason about them.
 
 Plain Python and the condition language of the EQL rules are read by the same code.
 """
@@ -38,17 +39,25 @@ from possible_failures import (
 
 @dataclass(kw_only=True)
 class ConditionReader:
-    """Reads the text of a condition on a failure."""
+    """
+    Reads the text of a condition on a failure.
+    """
 
     failure_name: str
-    """What the failure is called in the text."""
+    """
+    What the failure is called in the text.
+    """
 
     known_names: dict[str, ast.expr] = field(default_factory=dict)
-    """What was stored under a name before, for Python functions."""
+    """
+    What was stored under a name before, for Python functions.
+    """
 
     missing_differs: bool = True
-    """Whether a missing value is unequal to a number, as in Python; in the condition
-    language no comparison with a missing value is true."""
+    """
+    Whether a missing value is unequal to a number, as in Python; in the condition
+    language no comparison with a missing value is true.
+    """
 
     def read(self, *, node: ast.expr) -> Condition:
         """
@@ -204,13 +213,19 @@ class ConditionReader:
 
 @dataclass(kw_only=True, frozen=True)
 class FunctionPath:
-    """One way through a function."""
+    """
+    One way through a function.
+    """
 
     conditions: tuple[Condition, ...] = ()
-    """What is true of a failure that goes this way."""
+    """
+    What is true of a failure that goes this way.
+    """
 
     known_names: dict[str, ast.expr] = field(default_factory=dict)
-    """What is stored under each name on the way."""
+    """
+    What is stored under each name on the way.
+    """
 
     def follow(self, *, condition: Condition) -> Self:
         """
@@ -222,14 +237,20 @@ class FunctionPath:
 
 @dataclass(kw_only=True)
 class FunctionReader:
-    """Reads when a Python function without loops returns which plan."""
+    """
+    Reads when a Python function without loops returns which plan.
+    """
 
     function: ast.FunctionDef
-    """The function; its only parameter is the failure."""
+    """
+    The function; its only parameter is the failure.
+    """
 
     @property
     def failure_name(self) -> str:
-        """What the function calls the failure."""
+        """
+        What the function calls the failure.
+        """
         return self.function.args.args[0].arg
 
     def read(self) -> dict[Plan, Condition]:

@@ -1,4 +1,6 @@
-"""Answers the look-ups of a language model that judges or explains the knowledge."""
+"""
+Answers the look-ups of a language model that judges or explains the knowledge.
+"""
 
 from __future__ import annotations
 
@@ -30,20 +32,30 @@ from reading import ConditionReader
 
 @dataclass(kw_only=True)
 class Desk:
-    """Answers look-ups about the failures so far, about what is possible and, where a
-    program can run the knowledge, about the knowledge."""
+    """
+    Answers look-ups about the failures so far, about what is possible and, where a
+    program can run the knowledge, about the knowledge.
+    """
 
     knowledge: Knowledge
-    """The knowledge in one form."""
+    """
+    The knowledge in one form.
+    """
 
     episodes: list[Episode]
-    """What the robot has met and tried."""
+    """
+    What the robot has met and tried.
+    """
 
     new_failures: dict[str, Failure] = field(default_factory=dict)
-    """Failures the questions are about, by their letter."""
+    """
+    Failures the questions are about, by their letter.
+    """
 
     search: PossibleFailures = field(default_factory=PossibleFailures)
-    """Looks for possible failures."""
+    """
+    Looks for possible failures.
+    """
 
     def answer(self, *, look_up: Any) -> str:
         """
@@ -156,7 +168,7 @@ class Desk:
 
     @property
     def entry_conditions(self) -> dict[str, dict[Plan, Condition] | str]:
-        """For every entry when it advises which plan, or why that cannot be told."""
-        return EntryChecker(
-            knowledge=self.knowledge, episodes=self.episodes
-        ).conditions
+        """
+        For every entry when it advises which plan, or why that cannot be told.
+        """
+        return EntryChecker(knowledge=self.knowledge, episodes=self.episodes).conditions

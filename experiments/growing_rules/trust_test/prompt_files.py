@@ -1,4 +1,6 @@
-"""The texts a language model gets in the trust test."""
+"""
+The texts a language model gets in the trust test.
+"""
 
 from __future__ import annotations
 
@@ -14,56 +16,90 @@ from solutions import RunPrompt
 
 
 class TrustPrompt(StrEnum):
-    """The texts, by the name of their file."""
+    """
+    The texts, by the name of their file.
+    """
 
     BACKGROUND = "background"
-    """What everybody is told about the robot, the workshop and the demand."""
+    """
+    What everybody is told about the robot, the workshop and the demand.
+    """
 
     ENTRIES = "entries"
-    """What the new entries are and how they count."""
+    """
+    What the new entries are and how they count.
+    """
 
     WRITE_PYTHON = "write_python"
-    """How knowledge is written as Python."""
+    """
+    How knowledge is written as Python.
+    """
 
     WRITE_RULES = "write_rules"
-    """How knowledge is written as rules."""
+    """
+    How knowledge is written as rules.
+    """
 
     TASK_SAVED_PYTHON = "task_saved_python"
-    """To turn the notes into Python."""
+    """
+    To turn the notes into Python.
+    """
 
     TASK_SAVED_RULES = "task_saved_rules"
-    """To turn the notes into rules."""
+    """
+    To turn the notes into rules.
+    """
 
     TASK_ENTRIES_PYTHON = "task_entries_python"
-    """To turn the entries into Python."""
+    """
+    To turn the entries into Python.
+    """
 
     TASK_ENTRIES_RULES = "task_entries_rules"
-    """To turn the entries into rules."""
+    """
+    To turn the entries into rules.
+    """
 
     LOOK_UPS = "look_ups"
-    """The look-ups that every form has."""
+    """
+    The look-ups that every form has.
+    """
 
     LOOK_UPS_RUN = "look_ups_run"
-    """The look-ups that need knowledge a program can run."""
+    """
+    The look-ups that need knowledge a program can run.
+    """
 
     AUDIT = "audit"
-    """How to check the new entries."""
+    """
+    How to check the new entries.
+    """
 
     AUDIT_QUESTION = "audit_question"
-    """The knowledge that is checked."""
+    """
+    The knowledge that is checked.
+    """
 
     REPORT = "report"
-    """The frame around what a program found out."""
+    """
+    The frame around what a program found out.
+    """
 
     QUESTIONS = "questions"
-    """How to answer questions about the knowledge."""
+    """
+    How to answer questions about the knowledge.
+    """
 
     DECIDE_WITH_NOTES = "decide_with_notes"
-    """How to choose a plan with the notes and the entries."""
+    """
+    How to choose a plan with the notes and the entries.
+    """
 
     @property
     def text(self) -> str:
-        """What the file says."""
+        """
+        What the file says.
+        """
         return (Path(__file__).parent / "prompts" / f"{self.value}.md").read_text()
 
 

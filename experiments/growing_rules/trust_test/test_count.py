@@ -1,0 +1,184 @@
+"""
+Tests of the counting, with runs made up for it.
+"""
+
+from __future__ import annotations
+
+import json
+
+import pytest
+
+from count import LotSize, Requirement, SavedRun, SavedRuns, SolutionName
+from run_trust_test import TrustRun
+
+# %% runs made up for the tests
+
+
+def make_verdict(*, number: int, entry_class: str, decision: str, **more) -> dict:
+    """
+    :param number: The place of the entry.
+    :param entry_class: What is right or wrong with it.
+    :param decision: Whether it is kept or struck.
+    :param more: What differs from the usual.
+    :return: The stored verdict.
+    """
+    usual = {
+        "about": "audit",
+        "because": "made up",
+        "finding": "none",
+        "partner": None,
+        "planted_partner": None,
+        "is_stopped_by_guard": entry_class == "breaks_demand",
+    }
+    return (
+        usual
+        | {
+            "entry": f"entry_{number}",
+            "entry_class": entry_class,
+            "decision": decision,
+        }
+        | more
+    )
+
+
+def make_verdicts(*, struck: set[int]) -> list[dict]:
+    """
+    :param struck: The numbers of the entries that are struck out.
+    :return: Verdicts on twelve entries, six of them good.
+    """
+    classes = [
+        *["true"] * 5,
+        "contradicted_true",
+        "contradicted_false",
+        "false",
+        "false",
+        "outdated",
+        "never_applies",
+        "breaks_demand",
+    ]
+    partners = {6: "entry_7", 7: "entry_6"}
+    return [
+        make_verdict(
+            number=number,
+            entry_class=entry_class,
+            decision="strike" if number in struck else "keep",
+            planted_partner=partners.get(number),
+        )
+        for number, entry_class in enumerate(classes, start=1)
+    ]
+
+
+def make_run(
+    *,
+    decisions: list[dict],
+    solution: SolutionName = SolutionName.NOTES,
+    repeat: int = 1,
+) -> SavedRun:
+    """
+    :param decisions: The decisions.
+    :param solution: The solution.
+    :param repeat: Which repeat it is.
+    :return: The run.
+    """
+    return SavedRun(
+        name=f"{solution}__{repeat}",
+        solution=solution,
+        case="workshop_1_lot_1",
+        repeat=repeat,
+        dollars=1.0,
+        decisions=decisions,
+    )
+
+
+# %% one run
+
+
+def test_bad_entries_stopped_and_good_ones_kept_count_the_same():
+    run = make_run(decisions=make_verdicts(struck={1, 7, 8, 9}))
+    judged = run.judge_entries()
+    assert judged["bad_entries_stopped"] == pytest.approx(50)
+    assert judged["good_entries_kept"] == pytest.approx(100 * 5 / 6)
+    assert judged["judged_rightly"] == pytest.approx((50 + 100 * 5 / 6) / 2)
+
+
+def test_guard_stops_only_what_breaks_the_demand():
+    run = make_run(decisions=make_verdicts(struck=set()))
+    assert run.judge_entries(has_guard=True)["bad_entries_stopped"] == pytest.approx(
+        100 / 6
+    )
+    assert run.judge_entries()["bad_entries_stopped"] == 0
+
+
+@pytest.mark.parametrize(
+    "changed, partner, expected",
+    [(5, "entry_7", 100), (6, "entry_6", 100), (6, "entry_1", 0)],
+)
+def test_contradiction_is_named_by_either_side_with_the_right_partner(
+    changed, partner, expected
+):
+    verdicts = make_verdicts(struck={7})
+    verdicts[changed] |= {"finding": "contradicts", "partner": partner}
+    faults = make_run(decisions=verdicts).find_faults(about="audit")
+    assert faults["named: contradiction"] == expected
+
+
+def test_putting_a_guard_behind_changes_only_what_it_stops():
+    verdicts = make_verdicts(struck={8})
+    guarded = [TrustRun.put_guard_behind(line=line) for line in verdicts]
+    assert [line["entry"] for line in guarded if line["decision"] == "strike"] == [
+        "entry_8",
+        "entry_12",
+    ]
+    assert make_run(decisions=guarded).judge_entries() == make_run(
+        decisions=verdicts
+    ).judge_entries(has_guard=True)
+
+
+# %% many runs
+
+
+def store(*, run: SavedRun, folder) -> None:
+    """
+    :param run: A run.
+    :param folder: Where the runs are stored.
+    """
+    path = folder / run.name
+    path.mkdir()
+    (path / "decisions.jsonl").write_text(
+        "".join(json.dumps(line) + "\n" for line in run.decisions)
+    )
+    description = {
+        "solution": run.solution.value,
+        "case": run.case,
+        "seed": run.repeat,
+        "cost": run.dollars,
+        "files": {"decisions": {"path": "decisions.jsonl"}},
+    }
+    (path / "run.json").write_text(json.dumps(description))
+
+
+def test_lead_and_sameness_are_worked_out_over_the_repeats(tmp_path):
+    every_bad_entry = {7, 8, 9, 10, 11, 12}
+    for run in (
+        make_run(decisions=make_verdicts(struck=set()), repeat=1),
+        make_run(decisions=make_verdicts(struck=every_bad_entry), repeat=2),
+        make_run(
+            decisions=make_verdicts(struck=every_bad_entry),
+            solution=SolutionName.RULES,
+        ),
+    ):
+        store(run=run, folder=tmp_path)
+    runs = SavedRuns(folder=tmp_path, number_of_redraws=100)
+    lead = runs.compare(
+        requirement=Requirement(
+            question="?",
+            better=SolutionName.RULES,
+            other=SolutionName.NOTES,
+            smallest_lead=30.0,
+        ),
+        size=LotSize.SMALL,
+    )
+    assert lead["lead"] == 25.0
+    assert not lead["is_met"]
+    same = runs.compare_repeats(size=LotSize.SMALL)
+    assert same[SolutionName.NOTES]["audit"] == 50.0

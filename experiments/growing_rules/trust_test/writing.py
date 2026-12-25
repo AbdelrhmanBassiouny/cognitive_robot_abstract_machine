@@ -1,5 +1,6 @@
-"""Lets a language model turn the notes and the new entries into a form a program can
-run."""
+"""
+Lets a language model turn the notes and the new entries into a form a program can run.
+"""
 
 from __future__ import annotations
 
@@ -43,41 +44,60 @@ def read_python_block(*, text: str) -> dict[str, Any] | str:
 
 @dataclass(kw_only=True)
 class Written:
-    """What a language model wrote, still as plain values."""
+    """
+    What a language model wrote, still as plain values.
+    """
 
     reply: dict[str, Any]
-    """The code or the rules."""
+    """
+    The code or the rules.
+    """
 
     interview: Interview
-    """How it came about."""
+    """
+    How it came about.
+    """
 
     fault: str | None
-    """What is still wrong with it, ``None`` when nothing is."""
+    """
+    What is still wrong with it, ``None`` when nothing is.
+    """
 
 
 @dataclass(kw_only=True)
 class KnowledgeWriter:
-    """Writes knowledge in one executable form.
+    """
+    Writes knowledge in one executable form.
 
     Both forms get the same material, the same number of corrections and the same kind
     of feedback: whether what they wrote runs for every failure met so far.
     """
 
     form: FormName
-    """The form."""
+    """
+    The form.
+    """
 
     language_model: LanguageModel
-    """Who writes."""
+    """
+    Who writes.
+    """
 
     saved: SavedKnowledge
-    """What the robot saved and met."""
+    """
+    What the robot saved and met.
+    """
 
     lot: Lot
-    """The new entries."""
+    """
+    The new entries.
+    """
 
     @property
     def failures(self) -> list[Failure]:
-        """Every failure met so far."""
+        """
+        Every failure met so far.
+        """
         return [episode.failure for episode in self.saved.episodes]
 
     def write_saved(self) -> Written:
@@ -159,7 +179,10 @@ class KnowledgeWriter:
         return None
 
     def build(
-        self, *, saved_reply: dict[str, Any] | None, entries_reply: dict[str, Any] | None
+        self,
+        *,
+        saved_reply: dict[str, Any] | None,
+        entries_reply: dict[str, Any] | None,
     ) -> ExecutableKnowledge:
         """
         :param saved_reply: The notes in this form, ``None`` for none.

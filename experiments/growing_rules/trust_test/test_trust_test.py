@@ -1,4 +1,6 @@
-"""Tests of the parts of the trust test that no language model decides."""
+"""
+Tests of the parts of the trust test that no language model decides.
+"""
 
 from __future__ import annotations
 
@@ -236,9 +238,7 @@ def test_checker_agrees_with_the_rule_engine(text):
     )
     condition = ConditionReader(
         failure_name="case_variable", missing_differs=False
-    ).read(
-        node=ast.parse(text, mode="eval").body
-    )
+    ).read(node=ast.parse(text, mode="eval").body)
     for colour, fingers_off, load_after_lift in itertools.product(
         (Colour.RED, Colour.BLUE), (1.0, 3.0, 4.0), (None, 1.0, 2.0, 3.0)
     ):
@@ -406,9 +406,10 @@ def translate(*, lot: Lot) -> RuleKnowledge:
     )
 
 
-def test_program_alone_finds_what_was_planted():
+@pytest.mark.parametrize("lot_number", [101, 102])
+def test_program_alone_finds_what_was_planted(lot_number):
     lot = Lot.from_json(
-        data=json.loads(find_lot_path(workshop=1, lot_number=0).read_text())
+        data=json.loads(find_lot_path(workshop=1, lot_number=lot_number).read_text())
     )
     saved = SavedKnowledge.load(workshop=1, after=300)
     knowledge = translate(lot=lot)
@@ -427,9 +428,7 @@ def test_program_alone_finds_what_was_planted():
                 assert finding is Finding.BREAKS_DEMAND
             case EntryClass.CONTRADICTED_TRUE | EntryClass.CONTRADICTED_FALSE:
                 assert finding is Finding.CONTRADICTS
-                assert report.partners == [
-                    other.name for other in lot.pair if other is not entry
-                ]
+                assert report.partners == [lot.find_partner(entry=entry).name]
             case EntryClass.FALSE | EntryClass.OUTDATED:
                 assert finding in (Finding.FALSE, Finding.OUTDATED)
             case EntryClass.TRUE:

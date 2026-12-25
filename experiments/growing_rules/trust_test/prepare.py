@@ -1,4 +1,6 @@
-"""Draws the lots and checks every fact that a language model is told."""
+"""
+Draws the lots and checks every fact that a language model is told.
+"""
 
 from __future__ import annotations
 
@@ -22,13 +24,19 @@ from stored_workshop import StoredFailure
 
 @dataclass(kw_only=True)
 class FactCheck:
-    """Compares what is told with every simulated failure of every workshop."""
+    """
+    Compares what is told with every simulated failure of every workshop.
+    """
 
     workshops: dict[int, list[StoredFailure]]
-    """The failures of each workshop."""
+    """
+    The failures of each workshop.
+    """
 
     found: list[dict[str, Any]] = field(default_factory=list)
-    """Every fact with whether it holds and in how many failures it was looked at."""
+    """
+    Every fact with whether it holds and in how many failures it was looked at.
+    """
 
     def add(self, *, fact: str, looked_at: int, against: int, **more: Any) -> None:
         """
@@ -43,12 +51,15 @@ class FactCheck:
 
     @property
     def everything(self) -> list[StoredFailure]:
-        """The failures of all workshops."""
+        """
+        The failures of all workshops.
+        """
         return [stored for some in self.workshops.values() for stored in some]
 
     def check_shapes(self) -> None:
-        """Check which measurements exist after which ending, and which endings there
-        are."""
+        """
+        Check which measurements exist after which ending, and which endings there are.
+        """
         shapes = {
             (shape.kind, shape.ending): shape for shape in FailureShape.every_known()
         }
@@ -84,8 +95,10 @@ class FactCheck:
         )
 
     def check_widths(self) -> None:
-        """Check the widths of a cup and a handle, which the description of
-        ``opening_after_closing`` names."""
+        """
+        Check the widths of a cup and a handle, which the description of
+        ``opening_after_closing`` names.
+        """
         for kind, width in ((ObjectKind.CUP, 68.0), (ObjectKind.DRAWER, 16.0)):
             some = [
                 stored.failure.opening_after_closing
@@ -189,13 +202,21 @@ def find_lot_path(*, workshop: int, lot_number: int) -> Path:
     return Path(__file__).parent / "lots" / name
 
 
-def prepare(*, workshops: list[int], lots_each: int, trial_workshop: int) -> None:
+def prepare(
+    *,
+    workshops: list[int],
+    dozens: dict[int, int],
+    trial_workshop: int,
+    trial_dozens: dict[int, int],
+) -> None:
     """
     Draw and store the lots and the result of the check of the facts.
 
     :param workshops: The workshops.
-    :param lots_each: How many lots each workshop gets.
-    :param trial_workshop: The workshop that gets a lot 0 before, for the trial.
+    :param dozens: How many dozens of entries each lot of a workshop holds, by its
+        number.
+    :param trial_workshop: The workshop that gets further lots, for the trial.
+    :param trial_dozens: The same for the lots of the trial, which are drawn first.
     """
     saved = {seed: SavedKnowledge.load(workshop=seed, after=300) for seed in workshops}
     check = FactCheck(workshops={seed: one.stored for seed, one in saved.items()})
@@ -205,8 +226,9 @@ def prepare(*, workshops: list[int], lots_each: int, trial_workshop: int) -> Non
         planting = Planting.from_saved(saved=one)
         check.check_demand(planting=planting)
         exam = [stored for stored in planting.failures_now if stored.is_exam]
-        for lot_number in range(int(seed != trial_workshop), lots_each + 1):
-            lot = planting.draw_lot(lot_number=lot_number)
+        planned = (trial_dozens if seed == trial_workshop else {}) | dozens
+        for lot_number, number_of_dozens in planned.items():
+            lot = planting.draw_lot(lot_number=lot_number, dozens=number_of_dozens)
             check.check_entries(lot=lot, planting=planting)
             data = lot.to_json() | {
                 "acting_cases": [
@@ -228,11 +250,13 @@ def prepare(*, workshops: list[int], lots_each: int, trial_workshop: int) -> Non
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--workshops", type=int, nargs="+", default=[1, 3, 4])
-    parser.add_argument("--lots-each", type=int, default=3)
+    parser.add_argument("--dozens", type=int, nargs="+", default=[1, 3, 3])
     parser.add_argument("--trial-workshop", type=int, default=1)
+    parser.add_argument("--trial-dozens", type=int, nargs="+", default=[1, 3])
     arguments = parser.parse_args()
     prepare(
         workshops=arguments.workshops,
-        lots_each=arguments.lots_each,
+        dozens=dict(enumerate(arguments.dozens, start=1)),
         trial_workshop=arguments.trial_workshop,
+        trial_dozens=dict(enumerate(arguments.trial_dozens, start=101)),
     )

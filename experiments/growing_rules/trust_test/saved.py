@@ -1,4 +1,6 @@
-"""What a robot had saved and met before the new entries came."""
+"""
+What a robot had saved and met before the new entries came.
+"""
 
 from __future__ import annotations
 
@@ -19,23 +21,35 @@ from stored_workshop import StoredFailure, StoredWorkshop
 
 @dataclass(kw_only=True)
 class SavedKnowledge:
-    """The notes of a robot, everything it has met, and the simulated workshop."""
+    """
+    The notes of a robot, everything it has met, and the simulated workshop.
+    """
 
     workshop: int
-    """The seed of the workshop."""
+    """
+    The seed of the workshop.
+    """
 
     after: int
-    """How many failures the robot has met."""
+    """
+    How many failures the robot has met.
+    """
 
     notes: str
-    """The notes it wrote itself."""
+    """
+    The notes it wrote itself.
+    """
 
     episodes: list[Episode]
-    """The failures it has met, with what it tried."""
+    """
+    The failures it has met, with what it tried.
+    """
 
     stored: list[StoredFailure]
-    """Every failure of the workshop with what each plan leads to; only the drawing by
-    lot and the counting read it."""
+    """
+    Every failure of the workshop with what each plan leads to; only the drawing by lot
+    and the counting read it.
+    """
 
     @classmethod
     def find_path(cls, *, workshop: int, after: int) -> Path:
@@ -57,7 +71,9 @@ class SavedKnowledge:
         path = cls.find_path(workshop=workshop, after=after)
         data = json.loads(gzip.decompress(path.read_bytes()))
         stored = [StoredFailure.from_json(data=one) for one in data["stored"]]
-        failures = {one.failure.number: one.failure for one in stored if not one.is_exam}
+        failures = {
+            one.failure.number: one.failure for one in stored if not one.is_exam
+        }
         return cls(
             workshop=workshop,
             after=after,

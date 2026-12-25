@@ -39,8 +39,13 @@ class Judge:
     saved: SavedKnowledge
     """What the robot met before."""
 
-    number_of_look_ups: int = 14
-    """How many look-ups are allowed for each task."""
+    look_ups_for_each_dozen: int = 14
+    """How many look-ups are allowed for each task and every dozen of entries."""
+
+    @property
+    def number_of_look_ups(self) -> int:
+        """How many look-ups are allowed for each task."""
+        return self.look_ups_for_each_dozen * len(self.knowledge.lot.entries) // 12
 
     @property
     def form_words(self) -> str:
@@ -91,7 +96,9 @@ class Judge:
             report=report,
         )
 
-    def audit(self, *, reports: list[EntryReport]) -> tuple[dict[str, Verdict], Interview]:
+    def audit(
+        self, *, reports: list[EntryReport]
+    ) -> tuple[dict[str, Verdict], Interview]:
         """
         :param reports: What a program found out before.
         :return: The verdict on every entry, by its name, and how it came about; an entry
@@ -117,7 +124,9 @@ class Judge:
             :return: Which entries lack a usable verdict, ``None`` when none does.
             """
             faulty = [
-                name for name in names if self.read_verdict(data=reply.get(name)) is None
+                name
+                for name in names
+                if self.read_verdict(data=reply.get(name)) is None
             ]
             return f"no usable verdict for {', '.join(faulty)}" if faulty else None
 
@@ -263,7 +272,9 @@ class QuestionMaker:
         touched = [
             failure
             for failure in self.exam
-            if any(entry.situation.holds_for(failure=failure) for entry in self.lot.entries)
+            if any(
+                entry.situation.holds_for(failure=failure) for entry in self.lot.entries
+            )
         ]
         untouched = [failure for failure in self.exam if failure not in touched]
         drawn = [*draws.sample(touched, 4), *draws.sample(untouched, 1)]

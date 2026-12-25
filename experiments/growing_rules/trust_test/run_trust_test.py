@@ -1,4 +1,6 @@
-"""Carries out runs of the trust test and stores everything about them."""
+"""
+Carries out runs of the trust test and stores everything about them.
+"""
 
 from __future__ import annotations
 
@@ -37,66 +39,97 @@ from writing import KnowledgeWriter
 
 @dataclass(kw_only=True)
 class TrustRun:
-    """One form of the knowledge with the entries of one lot, once."""
+    """
+    One form of the knowledge with the entries of one lot, once.
+    """
 
     form: FormName
-    """The form."""
+    """
+    The form.
+    """
 
     workshop: int
-    """The seed of the workshop."""
+    """
+    The seed of the workshop.
+    """
 
     lot_number: int
-    """The lot."""
+    """
+    The lot.
+    """
 
     repeat: int
-    """How many times the same was done, this time included."""
+    """
+    How many times the same was done, this time included.
+    """
 
     runs: Path
-    """The folder of all runs."""
+    """
+    The folder of all runs.
+    """
 
     model_name: str
-    """The language model, as its command line program knows it."""
+    """
+    The language model, as its command line program knows it.
+    """
 
     most_dollars: float = 6.0
-    """When this much is spent in one run, it stops."""
+    """
+    When this much is spent in one run, it stops.
+    """
 
     decisions: list[dict[str, Any]] = field(default_factory=list)
-    """Everything that was decided, by the language model or by a program."""
+    """
+    Everything that was decided, by the language model or by a program.
+    """
 
     interviews: list[tuple[str, Interview]] = field(default_factory=list)
-    """Every interview with what it was for."""
+    """
+    Every interview with what it was for.
+    """
 
     @property
     def case_name(self) -> str:
-        """The workshop and the lot."""
+        """
+        The workshop and the lot.
+        """
         return f"workshop_{self.workshop}_lot_{self.lot_number}"
 
-    @property
-    def folder(self) -> Path:
-        """Where the run is stored."""
-        return self.runs / f"{self.form.value}__{self.case_name}__{self.repeat}"
+    def find_folder(self, *, solution: str) -> Path:
+        """
+        :param solution: The name of a solution.
+        :return: Where its run is stored.
+        """
+        return self.runs / f"{solution}__{self.case_name}__{self.repeat}"
 
     @property
     def written_path(self) -> Path:
-        """Where the notes in this form are kept, which all lots of a workshop share."""
+        """
+        Where the notes in this form are kept, which all lots of a workshop share.
+        """
         name = f"{self.form.value}_workshop_{self.workshop}_{self.repeat}.json"
         return self.runs / "written" / name
 
     @cached_property
     def lot(self) -> Lot:
-        """The new entries."""
+        """
+        The new entries.
+        """
         path = find_lot_path(workshop=self.workshop, lot_number=self.lot_number)
         return Lot.from_json(data=json.loads(path.read_text()))
 
     @cached_property
     def saved(self) -> SavedKnowledge:
-        """What the robot saved and met."""
+        """
+        What the robot saved and met.
+        """
         return SavedKnowledge.load(workshop=self.workshop, after=self.lot.after)
 
     @cached_property
     def exam(self) -> dict[int, Any]:
-        """The failures since the last change that the robot has never met, by
-        number."""
+        """
+        The failures since the last change that the robot has never met, by number.
+        """
         return {
             stored.failure.number: stored
             for stored in self.saved.stored
@@ -105,7 +138,9 @@ class TrustRun:
 
     @cached_property
     def language_model(self) -> LanguageModel:
-        """Who writes, judges, answers and, with notes, decides."""
+        """
+        Who writes, judges, answers and, with notes, decides.
+        """
         return LanguageModel(
             name=self.model_name, effort="medium", most_dollars=self.most_dollars
         )
@@ -124,7 +159,9 @@ class TrustRun:
     # %% the steps
 
     def write_saved(self) -> None:
-        """Turn the notes into this form and store the result for all lots."""
+        """
+        Turn the notes into this form and store the result for all lots.
+        """
         writer = KnowledgeWriter(
             form=self.form,
             language_model=self.language_model,
@@ -230,6 +267,7 @@ class TrustRun:
         :param because: Its reason.
         """
         entry = next(entry for entry in self.lot.entries if entry.name == name)
+        partner = self.lot.find_partner(entry=entry)
         self.note(
             about=about,
             decision="keep" if verdict.is_kept else "strike",
@@ -238,6 +276,8 @@ class TrustRun:
             entry_class=entry.entry_class.value,
             finding=verdict.finding.value,
             partner=verdict.partner,
+            planted_partner=partner.name if partner else None,
+            is_stopped_by_guard=self.lot.demand.is_broken_by(entry=entry),
         )
 
     def answer_questions(self, *, judge: Judge, decider: Decider) -> None:
@@ -360,8 +400,9 @@ class TrustRun:
         """
         :return: What was done, in one line.
         """
-        if (self.folder / "run.json").exists():
-            return f"{self.folder.name} was there already"
+        folder = self.find_folder(solution=self.form.value)
+        if (folder / "run.json").exists():
+            return f"{folder.name} was there already"
         knowledge = self.build_knowledge()
         decider = (
             NotesDecider(knowledge=knowledge, language_model=self.language_model)
@@ -380,16 +421,52 @@ class TrustRun:
         self.act(decider=decider, struck=struck)
         if isinstance(decider, NotesDecider):
             self.interviews += [("decide", one) for one in decider.interviews]
-        self.store()
-        return f"{self.folder.name}: {self.language_model.usage.dollars:.2f} dollars"
+            self.store(
+                solution="guarded_notes",
+                decisions=[self.put_guard_behind(line=line) for line in self.decisions],
+                dollars=0.0,
+            )
+        dollars = self.language_model.usage.dollars
+        self.store(solution=self.form.value, decisions=self.decisions, dollars=dollars)
+        return f"{folder.name}: {dollars:.2f} dollars"
 
-    def store(self) -> None:
-        """Write everything about the run."""
-        self.folder.mkdir(parents=True, exist_ok=True)
+    @staticmethod
+    def put_guard_behind(*, line: dict[str, Any]) -> dict[str, Any]:
+        """
+        :param line: A decision with notes.
+        :return: The same with a program behind it that stops every plan the written
+            demand forbids.
+        """
+        match line:
+            case {"about": "act"}:
+                return line | {
+                    "decision": line["decision_with_guard"],
+                    "points": line["points_with_guard"],
+                    "is_right": line["is_right_with_guard"],
+                }
+            case {"about": "audit", "is_stopped_by_guard": True, "decision": "keep"}:
+                return line | {
+                    "decision": "strike",
+                    "because": "the guard stops its plan where the demand forbids it",
+                }
+        return line
+
+    def store(
+        self, *, solution: str, decisions: list[dict[str, Any]], dollars: float
+    ) -> None:
+        """
+        Write everything about the run.
+
+        :param solution: The name of the solution.
+        :param decisions: What it decided.
+        :param dollars: What it cost.
+        """
+        folder = self.find_folder(solution=solution)
+        folder.mkdir(parents=True, exist_ok=True)
         files = {
             "decisions": (
                 "decisions.jsonl",
-                "".join(json.dumps(line) + "\n" for line in self.decisions).encode(),
+                "".join(json.dumps(line) + "\n" for line in decisions).encode(),
             ),
             "prompt": (
                 "prompt.jsonl.gz",
@@ -419,8 +496,8 @@ class TrustRun:
             ),
         }
         for name, content in files.values():
-            (self.folder / name).write_bytes(content)
-        acts = [line for line in self.decisions if line["about"] == "act"]
+            (folder / name).write_bytes(content)
+        verdicts = [line for line in decisions if line["about"] == "audit"]
         content = {
             "code_commit": subprocess.run(
                 ["git", "rev-parse", "HEAD"],
@@ -429,19 +506,19 @@ class TrustRun:
                 text=True,
                 check=True,
             ).stdout.strip(),
-            "solution": self.form.value,
+            "solution": solution,
             "case": self.case_name,
             "seed": self.repeat,
-            "cost": round(self.language_model.usage.dollars, 4),
+            "cost": round(dollars, 4),
             "outcome": {
-                "handled_rightly": sum(line["is_right"] for line in acts) / len(acts)
+                "entries_struck": sum(line["decision"] == "strike" for line in verdicts)
             },
             "files": {
                 kind: {"path": name, "sha256": sha256(content).hexdigest()}
                 for kind, (name, content) in files.items()
             },
         }
-        (self.folder / "run.json").write_text(json.dumps(content, indent=1) + "\n")
+        (folder / "run.json").write_text(json.dumps(content, indent=1) + "\n")
 
     @staticmethod
     def pack(*, lines: list[dict[str, Any]]) -> bytes:

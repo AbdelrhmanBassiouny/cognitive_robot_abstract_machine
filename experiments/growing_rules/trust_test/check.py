@@ -138,7 +138,9 @@ class EntryReport:
             for partner in self.partners
         ]
         for when, counts in self.results.items():
-            found = ", ".join(f"{count} times {words}" for words, count in counts.items())
+            found = ", ".join(
+                f"{count} times {words}" for words, count in counts.items()
+            )
             lines.append(
                 f"own tries of its plan where it applies, {when}: {found or 'none'}"
             )

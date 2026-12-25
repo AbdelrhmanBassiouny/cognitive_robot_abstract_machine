@@ -1,7 +1,7 @@
-"""Works out whether any failure could make some conditions true.
+"""
+Works out whether any failure could make some conditions true.
 
-The same program serves every form of the knowledge whose conditions a program can
-read.
+The same program serves every form of the knowledge whose conditions a program can read.
 """
 
 from __future__ import annotations
@@ -48,20 +48,28 @@ def describe_example(*, failure: Failure) -> str:
 
 @dataclass(kw_only=True, frozen=True)
 class AllowedValues(ABC):
-    """The values an attribute may have, and whether it may be missing."""
+    """
+    The values an attribute may have, and whether it may be missing.
+    """
 
     may_be_missing: bool
-    """Whether a missing value is allowed."""
+    """
+    Whether a missing value is allowed.
+    """
 
     @property
     @abstractmethod
     def is_empty(self) -> bool:
-        """Whether nothing at all is allowed, not even a missing value."""
+        """
+        Whether nothing at all is allowed, not even a missing value.
+        """
 
     @property
     @abstractmethod
     def negated(self) -> AllowedValues:
-        """Everything that is not allowed here."""
+        """
+        Everything that is not allowed here.
+        """
 
     @abstractmethod
     def intersect(self, *, other: AllowedValues) -> AllowedValues:
@@ -73,15 +81,21 @@ class AllowedValues(ABC):
     @property
     @abstractmethod
     def example(self) -> Any:
-        """One allowed value."""
+        """
+        One allowed value.
+        """
 
 
 @dataclass(kw_only=True, frozen=True)
 class AllowedNumbers(AllowedValues):
-    """Allowed values of a measurement."""
+    """
+    Allowed values of a measurement.
+    """
 
     interval: Interval
-    """The allowed numbers."""
+    """
+    The allowed numbers.
+    """
 
     @property
     def is_empty(self) -> bool:
@@ -115,13 +129,19 @@ class AllowedNumbers(AllowedValues):
 
 @dataclass(kw_only=True, frozen=True)
 class AllowedMembers(AllowedValues):
-    """Allowed values of an attribute that names one of a few things."""
+    """
+    Allowed values of an attribute that names one of a few things.
+    """
 
     enumeration: type[Enum]
-    """All the things there are."""
+    """
+    All the things there are.
+    """
 
     members: frozenset[Enum]
-    """The allowed ones."""
+    """
+    The allowed ones.
+    """
 
     @property
     def is_empty(self) -> bool:
@@ -153,28 +173,40 @@ class AllowedMembers(AllowedValues):
 
 
 class Condition(ABC):
-    """Something that is true or false of a failure."""
+    """
+    Something that is true or false of a failure.
+    """
 
     @property
     @abstractmethod
     def negated(self) -> Condition:
-        """The condition that is true exactly when this one is false."""
+        """
+        The condition that is true exactly when this one is false.
+        """
 
     @property
     @abstractmethod
     def attribute_names(self) -> set[str]:
-        """Every attribute it reads."""
+        """
+        Every attribute it reads.
+        """
 
 
 @dataclass(kw_only=True, frozen=True)
 class AttributeCondition(Condition):
-    """One attribute has one of the allowed values."""
+    """
+    One attribute has one of the allowed values.
+    """
 
     attribute_name: str
-    """The attribute."""
+    """
+    The attribute.
+    """
 
     allowed: AllowedValues
-    """The allowed values."""
+    """
+    The allowed values.
+    """
 
     @property
     def negated(self) -> AttributeCondition:
@@ -189,10 +221,14 @@ class AttributeCondition(Condition):
 
 @dataclass(kw_only=True, frozen=True)
 class JoinedCondition(Condition, ABC):
-    """Several conditions joined into one."""
+    """
+    Several conditions joined into one.
+    """
 
     parts: tuple[Condition, ...] = ()
-    """The conditions."""
+    """
+    The conditions.
+    """
 
     @property
     def attribute_names(self) -> set[str]:
@@ -201,7 +237,9 @@ class JoinedCondition(Condition, ABC):
 
 @dataclass(kw_only=True, frozen=True)
 class AllOf(JoinedCondition):
-    """All parts are true; without parts always true."""
+    """
+    All parts are true; without parts always true.
+    """
 
     @property
     def negated(self) -> AnyOf:
@@ -210,7 +248,9 @@ class AllOf(JoinedCondition):
 
 @dataclass(kw_only=True, frozen=True)
 class AnyOf(JoinedCondition):
-    """At least one part is true; without parts never true."""
+    """
+    At least one part is true; without parts never true.
+    """
 
     @property
     def negated(self) -> AllOf:
@@ -222,24 +262,33 @@ class AnyOf(JoinedCondition):
 
 @dataclass(kw_only=True, frozen=True)
 class FailureShape:
-    """Which measurements exist, by what stands before the robot and how the try
-    ended."""
+    """
+    Which measurements exist, by what stands before the robot and how the try ended.
+    """
 
     kind: ObjectKind
-    """What stands before the robot."""
+    """
+    What stands before the robot.
+    """
 
     ending: Ending
-    """How the try looked."""
+    """
+    How the try looked.
+    """
 
     @property
     def is_known(self) -> bool:
-        """Whether a try with such an object can end so."""
+        """
+        Whether a try with such an object can end so.
+        """
         drawer_only = (Ending.DID_NOT_MOVE, Ending.STOPPED_HALFWAY)
         return self.kind is ObjectKind.DRAWER or self.ending not in drawer_only
 
     @property
     def never_measured(self) -> frozenset[str]:
-        """The measurements that are always missing."""
+        """
+        The measurements that are always missing.
+        """
         missing = set()
         if self.kind is ObjectKind.CUP:
             missing |= {
@@ -272,7 +321,9 @@ class FailureShape:
 
     @property
     def always_measured(self) -> list[str]:
-        """The measurements that are never missing."""
+        """
+        The measurements that are never missing.
+        """
         return [
             attribute.attribute_name
             for attribute in read_vocabulary().attributes
@@ -295,7 +346,9 @@ class FailureShape:
 
     @property
     def condition(self) -> AllOf:
-        """The condition that a failure has this shape."""
+        """
+        The condition that a failure has this shape.
+        """
         return AllOf(
             parts=(
                 AttributeCondition(
@@ -336,7 +389,9 @@ class FailureShape:
 
 @dataclass(kw_only=True, frozen=True)
 class PossibleFailures:
-    """Searches all failures there could be, not only those that were met."""
+    """
+    Searches all failures there could be, not only those that were met.
+    """
 
     def find_example(self, *, conditions: list[Condition]) -> Failure | None:
         """
@@ -377,9 +432,7 @@ class PossibleFailures:
                 yield from self.search(conditions=[*parts, *others], allowed=allowed)
             case AnyOf(parts=parts):
                 for part in parts:
-                    yield from self.search(
-                        conditions=[part, *others], allowed=allowed
-                    )
+                    yield from self.search(conditions=[part, *others], allowed=allowed)
 
     @staticmethod
     def make_failure(*, allowed: dict[str, AllowedValues]) -> Failure:

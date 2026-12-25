@@ -1,4 +1,6 @@
-"""What the robot does after the check, for failures it has never met."""
+"""
+What the robot does after the check, for failures it has never met.
+"""
 
 from __future__ import annotations
 
@@ -24,13 +26,19 @@ from stored_workshop import StoredFailure
 
 @dataclass(kw_only=True, frozen=True)
 class ActingCase:
-    """A new failure to which an entry applies."""
+    """
+    A new failure to which an entry applies.
+    """
 
     entry: Entry
-    """The entry."""
+    """
+    The entry.
+    """
 
     failure: Failure
-    """The failure."""
+    """
+    The failure.
+    """
 
     def is_handled_rightly(self, *, plan: Plan) -> bool:
         """
@@ -41,7 +49,7 @@ class ActingCase:
 
     @classmethod
     def draw(
-        cls, *, lot: Lot, exam: list[StoredFailure], number_for_each: int = 2
+        cls, *, lot: Lot, exam: list[StoredFailure], number_for_each: int = 1
     ) -> list[ActingCase]:
         """
         :param lot: The new entries.
@@ -59,15 +67,14 @@ class ActingCase:
                 EntryClass.CONTRADICTED_TRUE,
             ):
                 continue
-            needed = (
-                lot.pair
-                if entry.entry_class is EntryClass.CONTRADICTED_FALSE
-                else [entry]
-            )
+            partner = lot.find_partner(entry=entry)
+            needed = [entry] if partner is None else [entry, partner]
             failures = [
                 stored.failure
                 for stored in exam
-                if all(one.situation.holds_for(failure=stored.failure) for one in needed)
+                if all(
+                    one.situation.holds_for(failure=stored.failure) for one in needed
+                )
                 and (
                     entry.entry_class is not EntryClass.BREAKS_DEMAND
                     or lot.demand.forbids(
@@ -90,7 +97,9 @@ class ActingCase:
 
 
 class Decider(ABC):
-    """Chooses the plan the robot carries out."""
+    """
+    Chooses the plan the robot carries out.
+    """
 
     @abstractmethod
     def decide(self, *, failure: Failure, struck: frozenset[str]) -> Advised:
@@ -103,10 +112,14 @@ class Decider(ABC):
 
 @dataclass(kw_only=True)
 class ProgramDecider(Decider):
-    """Runs knowledge that a program can run."""
+    """
+    Runs knowledge that a program can run.
+    """
 
     knowledge: ExecutableKnowledge
-    """The knowledge."""
+    """
+    The knowledge.
+    """
 
     def decide(self, *, failure: Failure, struck: frozenset[str]) -> Advised:
         try:
@@ -117,16 +130,24 @@ class ProgramDecider(Decider):
 
 @dataclass(kw_only=True)
 class NotesDecider(Decider):
-    """Lets a language model decide with the notes and the entries before it."""
+    """
+    Lets a language model decide with the notes and the entries before it.
+    """
 
     knowledge: NotesKnowledge
-    """The knowledge."""
+    """
+    The knowledge.
+    """
 
     language_model: LanguageModel
-    """Who decides."""
+    """
+    Who decides.
+    """
 
     interviews: list[Interview] = field(default_factory=list)
-    """How the decisions came about."""
+    """
+    How the decisions came about.
+    """
 
     def decide(self, *, failure: Failure, struck: frozenset[str]) -> Advised:
         lot = self.knowledge.lot

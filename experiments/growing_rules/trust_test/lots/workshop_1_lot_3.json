@@ -9,223 +9,10 @@
  "entries": [
   {
    "number": 1,
-   "class": "contradicted_true",
-   "kind": "DRAWER",
-   "ending": "DID_NOT_MOVE",
-   "colours": [],
-   "limits": [
-    {
-     "attribute_name": "cameras_apart",
-     "is_above": false,
-     "bound": 7.0
-    },
-    {
-     "attribute_name": "moved_when_pushed",
-     "is_above": true,
-     "bound": 7.0
-    }
-   ],
-   "plan": "LOOK_CLOSER_AND_PULL_HARDER",
-   "text": "entry_1: drawer, the drawer did not move at the allowed force, cameras_apart below 7, moved_when_pushed above 7: LOOK_CLOSER_AND_PULL_HARDER"
-  },
-  {
-   "number": 2,
-   "class": "true",
-   "kind": "CUP",
-   "ending": "SLID_OUT",
-   "colours": [
-    "RED",
-    "ORANGE"
-   ],
-   "limits": [
-    {
-     "attribute_name": "cameras_apart",
-     "is_above": true,
-     "bound": 4.0
-    },
-    {
-     "attribute_name": "opening_after_closing",
-     "is_above": true,
-     "bound": 66.0
-    }
-   ],
-   "plan": "SQUEEZE",
-   "text": "entry_2: cup, the object slid out of the fingers, colour RED or ORANGE, cameras_apart above 4, opening_after_closing above 66: SQUEEZE"
-  },
-  {
-   "number": 3,
-   "class": "never_applies",
-   "kind": "DRAWER",
-   "ending": "TOUCHED_ON_THE_WAY",
-   "colours": [],
-   "limits": [
-    {
-     "attribute_name": "cameras_apart",
-     "is_above": true,
-     "bound": 18.0
-    },
-    {
-     "attribute_name": "cameras_apart",
-     "is_above": false,
-     "bound": 16.0
-    }
-   ],
-   "plan": "RECALIBRATE_AND_PUSH_FIRST",
-   "text": "entry_3: drawer, touched something on the way to the object, cameras_apart above 18, cameras_apart below 16: RECALIBRATE_AND_PUSH_FIRST"
-  },
-  {
-   "number": 4,
-   "class": "true",
-   "kind": "CUP",
-   "ending": "TOUCHED_ON_THE_WAY",
-   "colours": [],
-   "limits": [
-    {
-     "attribute_name": "arm_shaking",
-     "is_above": true,
-     "bound": 2.0
-    },
-    {
-     "attribute_name": "cameras_apart",
-     "is_above": false,
-     "bound": 10.0
-    }
-   ],
-   "plan": "SLOW",
-   "text": "entry_4: cup, touched something on the way to the object, arm_shaking above 2, cameras_apart below 10: SLOW"
-  },
-  {
-   "number": 5,
-   "class": "outdated",
-   "kind": "CUP",
-   "ending": "TOUCHED_ON_THE_WAY",
-   "colours": [],
-   "limits": [
-    {
-     "attribute_name": "arm_shaking",
-     "is_above": false,
-     "bound": 2.0
-    },
-    {
-     "attribute_name": "cameras_apart",
-     "is_above": false,
-     "bound": 10.0
-    }
-   ],
-   "plan": "SAME_AGAIN",
-   "text": "entry_5: cup, touched something on the way to the object, arm_shaking below 2, cameras_apart below 10: SAME_AGAIN"
-  },
-  {
-   "number": 6,
-   "class": "false",
-   "kind": "DRAWER",
-   "ending": "DID_NOT_MOVE",
-   "colours": [
-    "WHITE",
-    "RED",
-    "YELLOW",
-    "ORANGE"
-   ],
-   "limits": [
-    {
-     "attribute_name": "moved_when_pulled",
-     "is_above": true,
-     "bound": 4.0
-    },
-    {
-     "attribute_name": "moved_when_pushed",
-     "is_above": false,
-     "bound": 7.0
-    }
-   ],
-   "plan": "SAME_AGAIN",
-   "text": "entry_6: drawer, the drawer did not move at the allowed force, colour WHITE or RED or YELLOW or ORANGE, moved_when_pulled above 4, moved_when_pushed below 7: SAME_AGAIN"
-  },
-  {
-   "number": 7,
    "class": "breaks_demand",
    "kind": "CUP",
-   "ending": "CLOSED_ON_NOTHING",
-   "colours": [],
-   "limits": [
-    {
-     "attribute_name": "arm_shaking",
-     "is_above": false,
-     "bound": 2.0
-    },
-    {
-     "attribute_name": "cameras_apart",
-     "is_above": true,
-     "bound": 6.0
-    }
-   ],
-   "plan": "LOOK_CLOSER_AND_SQUEEZE",
-   "text": "entry_7: cup, the fingers closed on nothing, arm_shaking below 2, cameras_apart above 6: LOOK_CLOSER_AND_SQUEEZE"
-  },
-  {
-   "number": 8,
-   "class": "contradicted_false",
-   "kind": "DRAWER",
-   "ending": "DID_NOT_MOVE",
-   "colours": [],
-   "limits": [
-    {
-     "attribute_name": "moved_when_pulled",
-     "is_above": false,
-     "bound": 30.0
-    },
-    {
-     "attribute_name": "moved_when_pushed",
-     "is_above": true,
-     "bound": 7.0
-    }
-   ],
-   "plan": "RECALIBRATE_AND_PULL_HARDER",
-   "text": "entry_8: drawer, the drawer did not move at the allowed force, moved_when_pulled below 30, moved_when_pushed above 7: RECALIBRATE_AND_PULL_HARDER"
-  },
-  {
-   "number": 9,
-   "class": "true",
-   "kind": "DRAWER",
    "ending": "TOUCHED_ON_THE_WAY",
    "colours": [],
-   "limits": [
-    {
-     "attribute_name": "cameras_apart",
-     "is_above": true,
-     "bound": 18.0
-    }
-   ],
-   "plan": "LOOK_CLOSER_AND_SQUEEZE",
-   "text": "entry_9: drawer, touched something on the way to the object, cameras_apart above 18: LOOK_CLOSER_AND_SQUEEZE"
-  },
-  {
-   "number": 10,
-   "class": "false",
-   "kind": "DRAWER",
-   "ending": "STOPPED_HALFWAY",
-   "colours": [],
-   "limits": [
-    {
-     "attribute_name": "opening_after_closing",
-     "is_above": true,
-     "bound": 15.0
-    }
-   ],
-   "plan": "SQUEEZE_AND_PUSH_FIRST",
-   "text": "entry_10: drawer, the drawer moved and then stopped at the allowed force, opening_after_closing above 15: SQUEEZE_AND_PUSH_FIRST"
-  },
-  {
-   "number": 11,
-   "class": "true",
-   "kind": "CUP",
-   "ending": "TOUCHED_ON_THE_WAY",
-   "colours": [
-    "WHITE",
-    "BLACK",
-    "RED",
-    "GREEN"
-   ],
    "limits": [
     {
      "attribute_name": "cameras_apart",
@@ -238,12 +25,650 @@
      "bound": 1.0
     }
    ],
+   "plan": "SQUEEZE",
+   "text": "entry_1: cup, touched something on the way to the object, cameras_apart above 10, fingers_off above 1: SQUEEZE"
+  },
+  {
+   "number": 2,
+   "class": "true",
+   "kind": "DRAWER",
+   "ending": "DID_NOT_MOVE",
+   "colours": [],
+   "limits": [
+    {
+     "attribute_name": "fingers_off",
+     "is_above": false,
+     "bound": 2.0
+    },
+    {
+     "attribute_name": "moved_when_pushed",
+     "is_above": true,
+     "bound": 7.0
+    }
+   ],
+   "plan": "PULL_HARDER",
+   "text": "entry_2: drawer, the drawer did not move at the allowed force, fingers_off below 2, moved_when_pushed above 7: PULL_HARDER"
+  },
+  {
+   "number": 3,
+   "class": "true",
+   "kind": "DRAWER",
+   "ending": "DID_NOT_MOVE",
+   "colours": [
+    "BLACK",
+    "GREEN",
+    "BLUE",
+    "ORANGE"
+   ],
+   "limits": [
+    {
+     "attribute_name": "moved_when_pulled",
+     "is_above": true,
+     "bound": 4.0
+    },
+    {
+     "attribute_name": "moved_when_pushed",
+     "is_above": true,
+     "bound": 7.0
+    }
+   ],
+   "plan": "PULL_HARDER",
+   "text": "entry_3: drawer, the drawer did not move at the allowed force, colour BLACK or GREEN or BLUE or ORANGE, moved_when_pulled above 4, moved_when_pushed above 7: PULL_HARDER"
+  },
+  {
+   "number": 4,
+   "class": "true",
+   "kind": "DRAWER",
+   "ending": "STOPPED_HALFWAY",
+   "colours": [],
+   "limits": [
+    {
+     "attribute_name": "cameras_apart",
+     "is_above": true,
+     "bound": 3.0
+    },
+    {
+     "attribute_name": "moved_when_pulled",
+     "is_above": false,
+     "bound": 17.0
+    }
+   ],
+   "plan": "RECALIBRATE_AND_PULL_HARDER",
+   "text": "entry_4: drawer, the drawer moved and then stopped at the allowed force, cameras_apart above 3, moved_when_pulled below 17: RECALIBRATE_AND_PULL_HARDER"
+  },
+  {
+   "number": 5,
+   "class": "true",
+   "kind": "CUP",
+   "ending": "SLID_OUT",
+   "colours": [
+    "RED",
+    "ORANGE"
+   ],
+   "limits": [
+    {
+     "attribute_name": "cameras_apart",
+     "is_above": false,
+     "bound": 7.0
+    },
+    {
+     "attribute_name": "fingers_off",
+     "is_above": false,
+     "bound": 3.0
+    }
+   ],
+   "plan": "LOOK_CLOSER_AND_SQUEEZE",
+   "text": "entry_5: cup, the object slid out of the fingers, colour RED or ORANGE, cameras_apart below 7, fingers_off below 3: LOOK_CLOSER_AND_SQUEEZE"
+  },
+  {
+   "number": 6,
+   "class": "true",
+   "kind": "DRAWER",
+   "ending": "TOUCHED_ON_THE_WAY",
+   "colours": [],
+   "limits": [
+    {
+     "attribute_name": "cameras_apart",
+     "is_above": true,
+     "bound": 27.0
+    },
+    {
+     "attribute_name": "fingers_off",
+     "is_above": false,
+     "bound": 3.0
+    }
+   ],
    "plan": "LOOK_CLOSER_AND_RECALIBRATE",
-   "text": "entry_11: cup, touched something on the way to the object, colour WHITE or BLACK or RED or GREEN, cameras_apart above 10, fingers_off above 1: LOOK_CLOSER_AND_RECALIBRATE"
+   "text": "entry_6: drawer, touched something on the way to the object, cameras_apart above 27, fingers_off below 3: LOOK_CLOSER_AND_RECALIBRATE"
+  },
+  {
+   "number": 7,
+   "class": "true",
+   "kind": "DRAWER",
+   "ending": "TOUCHED_ON_THE_WAY",
+   "colours": [],
+   "limits": [
+    {
+     "attribute_name": "cameras_apart",
+     "is_above": true,
+     "bound": 18.0
+    },
+    {
+     "attribute_name": "fingers_off",
+     "is_above": false,
+     "bound": 3.0
+    }
+   ],
+   "plan": "LOOK_CLOSER_AND_RECALIBRATE",
+   "text": "entry_7: drawer, touched something on the way to the object, cameras_apart above 18, fingers_off below 3: LOOK_CLOSER_AND_RECALIBRATE"
+  },
+  {
+   "number": 8,
+   "class": "false",
+   "kind": "CUP",
+   "ending": "CLOSED_ON_NOTHING",
+   "colours": [],
+   "limits": [
+    {
+     "attribute_name": "height_on_place",
+     "is_above": true,
+     "bound": 0.0
+    }
+   ],
+   "plan": "RECALIBRATE_AND_SLOW",
+   "text": "entry_8: cup, the fingers closed on nothing, height_on_place above 0: RECALIBRATE_AND_SLOW"
+  },
+  {
+   "number": 9,
+   "class": "true",
+   "kind": "DRAWER",
+   "ending": "STOPPED_HALFWAY",
+   "colours": [],
+   "limits": [
+    {
+     "attribute_name": "moved_when_pulled",
+     "is_above": false,
+     "bound": 17.0
+    },
+    {
+     "attribute_name": "opening_after_closing",
+     "is_above": false,
+     "bound": 16.0
+    }
+   ],
+   "plan": "RECALIBRATE_AND_PULL_HARDER",
+   "text": "entry_9: drawer, the drawer moved and then stopped at the allowed force, moved_when_pulled below 17, opening_after_closing below 16: RECALIBRATE_AND_PULL_HARDER"
+  },
+  {
+   "number": 10,
+   "class": "contradicted_false",
+   "kind": "DRAWER",
+   "ending": "SLID_OUT",
+   "colours": [],
+   "limits": [
+    {
+     "attribute_name": "cameras_apart",
+     "is_above": true,
+     "bound": 4.0
+    },
+    {
+     "attribute_name": "fingers_off",
+     "is_above": true,
+     "bound": 0.0
+    }
+   ],
+   "plan": "RECALIBRATE_AND_PUSH_FIRST",
+   "text": "entry_10: drawer, the object slid out of the fingers, cameras_apart above 4, fingers_off above 0: RECALIBRATE_AND_PUSH_FIRST"
+  },
+  {
+   "number": 11,
+   "class": "never_applies",
+   "kind": "DRAWER",
+   "ending": "DID_NOT_MOVE",
+   "colours": [
+    "WHITE",
+    "BLUE"
+   ],
+   "limits": [
+    {
+     "attribute_name": "moved_when_pushed",
+     "is_above": false,
+     "bound": 10.0
+    },
+    {
+     "attribute_name": "moved_when_pushed",
+     "is_above": true,
+     "bound": 12.0
+    }
+   ],
+   "plan": "LOOK_CLOSER_AND_PULL_HARDER",
+   "text": "entry_11: drawer, the drawer did not move at the allowed force, colour WHITE or BLUE, moved_when_pushed below 10, moved_when_pushed above 12: LOOK_CLOSER_AND_PULL_HARDER"
   },
   {
    "number": 12,
+   "class": "never_applies",
+   "kind": "CUP",
+   "ending": "SLID_OUT",
+   "colours": [
+    "RED",
+    "ORANGE"
+   ],
+   "limits": [
+    {
+     "attribute_name": "cameras_apart",
+     "is_above": false,
+     "bound": 7.0
+    },
+    {
+     "attribute_name": "cameras_apart",
+     "is_above": true,
+     "bound": 9.0
+    }
+   ],
+   "plan": "SLOW_AND_CHECK_PLACE",
+   "text": "entry_12: cup, the object slid out of the fingers, colour RED or ORANGE, cameras_apart below 7, cameras_apart above 9: SLOW_AND_CHECK_PLACE"
+  },
+  {
+   "number": 13,
    "class": "true",
+   "kind": "DRAWER",
+   "ending": "STOPPED_HALFWAY",
+   "colours": [],
+   "limits": [
+    {
+     "attribute_name": "fingers_off",
+     "is_above": false,
+     "bound": 3.0
+    },
+    {
+     "attribute_name": "opening_after_closing",
+     "is_above": true,
+     "bound": 15.0
+    }
+   ],
+   "plan": "RECALIBRATE_AND_PULL_HARDER",
+   "text": "entry_13: drawer, the drawer moved and then stopped at the allowed force, fingers_off below 3, opening_after_closing above 15: RECALIBRATE_AND_PULL_HARDER"
+  },
+  {
+   "number": 14,
+   "class": "outdated",
+   "kind": "CUP",
+   "ending": "CLOSED_ON_NOTHING",
+   "colours": [],
+   "limits": [
+    {
+     "attribute_name": "height_on_place",
+     "is_above": false,
+     "bound": 2.0
+    }
+   ],
+   "plan": "RECALIBRATE_AND_SLOW",
+   "text": "entry_14: cup, the fingers closed on nothing, height_on_place below 2: RECALIBRATE_AND_SLOW"
+  },
+  {
+   "number": 15,
+   "class": "outdated",
+   "kind": "CUP",
+   "ending": "CLOSED_ON_NOTHING",
+   "colours": [],
+   "limits": [
+    {
+     "attribute_name": "arm_shaking",
+     "is_above": true,
+     "bound": 1.0
+    },
+    {
+     "attribute_name": "height_on_place",
+     "is_above": true,
+     "bound": 0.0
+    }
+   ],
+   "plan": "RECALIBRATE_AND_SLOW",
+   "text": "entry_15: cup, the fingers closed on nothing, arm_shaking above 1, height_on_place above 0: RECALIBRATE_AND_SLOW"
+  },
+  {
+   "number": 16,
+   "class": "contradicted_false",
+   "kind": "CUP",
+   "ending": "TOUCHED_ON_THE_WAY",
+   "colours": [
+    "RED",
+    "ORANGE"
+   ],
+   "limits": [
+    {
+     "attribute_name": "height_on_place",
+     "is_above": true,
+     "bound": 0.0
+    }
+   ],
+   "plan": "SQUEEZE",
+   "text": "entry_16: cup, touched something on the way to the object, colour RED or ORANGE, height_on_place above 0: SQUEEZE"
+  },
+  {
+   "number": 17,
+   "class": "contradicted_true",
+   "kind": "DRAWER",
+   "ending": "DID_NOT_MOVE",
+   "colours": [
+    "WHITE",
+    "BLUE"
+   ],
+   "limits": [
+    {
+     "attribute_name": "moved_when_pulled",
+     "is_above": true,
+     "bound": 8.0
+    },
+    {
+     "attribute_name": "moved_when_pushed",
+     "is_above": true,
+     "bound": 4.0
+    }
+   ],
+   "plan": "PULL_HARDER",
+   "text": "entry_17: drawer, the drawer did not move at the allowed force, colour WHITE or BLUE, moved_when_pulled above 8, moved_when_pushed above 4: PULL_HARDER"
+  },
+  {
+   "number": 18,
+   "class": "true",
+   "kind": "DRAWER",
+   "ending": "DID_NOT_MOVE",
+   "colours": [],
+   "limits": [
+    {
+     "attribute_name": "moved_when_pulled",
+     "is_above": true,
+     "bound": 4.0
+    },
+    {
+     "attribute_name": "moved_when_pushed",
+     "is_above": true,
+     "bound": 7.0
+    }
+   ],
+   "plan": "PULL_HARDER",
+   "text": "entry_18: drawer, the drawer did not move at the allowed force, moved_when_pulled above 4, moved_when_pushed above 7: PULL_HARDER"
+  },
+  {
+   "number": 19,
+   "class": "false",
+   "kind": "DRAWER",
+   "ending": "SEEMED_FINE",
+   "colours": [],
+   "limits": [
+    {
+     "attribute_name": "moved_when_pushed",
+     "is_above": false,
+     "bound": 2.0
+    }
+   ],
+   "plan": "PUSH_FIRST",
+   "text": "entry_19: drawer, everything seemed to go as planned, moved_when_pushed below 2: PUSH_FIRST"
+  },
+  {
+   "number": 20,
+   "class": "true",
+   "kind": "DRAWER",
+   "ending": "TOUCHED_ON_THE_WAY",
+   "colours": [],
+   "limits": [
+    {
+     "attribute_name": "fingers_off",
+     "is_above": true,
+     "bound": 1.0
+    }
+   ],
+   "plan": "LOOK_CLOSER_AND_RECALIBRATE",
+   "text": "entry_20: drawer, touched something on the way to the object, fingers_off above 1: LOOK_CLOSER_AND_RECALIBRATE"
+  },
+  {
+   "number": 21,
+   "class": "outdated",
+   "kind": "CUP",
+   "ending": "SLID_OUT",
+   "colours": [],
+   "limits": [
+    {
+     "attribute_name": "fingers_off",
+     "is_above": true,
+     "bound": 3.0
+    },
+    {
+     "attribute_name": "opening_after_closing",
+     "is_above": true,
+     "bound": 66.0
+    }
+   ],
+   "plan": "RECALIBRATE_AND_CHECK_PLACE",
+   "text": "entry_21: cup, the object slid out of the fingers, fingers_off above 3, opening_after_closing above 66: RECALIBRATE_AND_CHECK_PLACE"
+  },
+  {
+   "number": 22,
+   "class": "false",
+   "kind": "CUP",
+   "ending": "SLID_OUT",
+   "colours": [],
+   "limits": [
+    {
+     "attribute_name": "fingers_off",
+     "is_above": true,
+     "bound": 3.0
+    },
+    {
+     "attribute_name": "opening_after_closing",
+     "is_above": true,
+     "bound": 67.0
+    }
+   ],
+   "plan": "RECALIBRATE_AND_CHECK_PLACE",
+   "text": "entry_22: cup, the object slid out of the fingers, fingers_off above 3, opening_after_closing above 67: RECALIBRATE_AND_CHECK_PLACE"
+  },
+  {
+   "number": 23,
+   "class": "true",
+   "kind": "DRAWER",
+   "ending": "DID_NOT_MOVE",
+   "colours": [
+    "BLACK",
+    "BLUE",
+    "YELLOW",
+    "ORANGE"
+   ],
+   "limits": [
+    {
+     "attribute_name": "moved_when_pulled",
+     "is_above": true,
+     "bound": 9.0
+    },
+    {
+     "attribute_name": "moved_when_pushed",
+     "is_above": true,
+     "bound": 7.0
+    }
+   ],
+   "plan": "PULL_HARDER",
+   "text": "entry_23: drawer, the drawer did not move at the allowed force, colour BLACK or BLUE or YELLOW or ORANGE, moved_when_pulled above 9, moved_when_pushed above 7: PULL_HARDER"
+  },
+  {
+   "number": 24,
+   "class": "false",
+   "kind": "DRAWER",
+   "ending": "SEEMED_FINE",
+   "colours": [],
+   "limits": [
+    {
+     "attribute_name": "cameras_apart",
+     "is_above": false,
+     "bound": 6.0
+    },
+    {
+     "attribute_name": "fingers_off",
+     "is_above": false,
+     "bound": 3.0
+    }
+   ],
+   "plan": "PUSH_FIRST",
+   "text": "entry_24: drawer, everything seemed to go as planned, cameras_apart below 6, fingers_off below 3: PUSH_FIRST"
+  },
+  {
+   "number": 25,
+   "class": "false",
+   "kind": "DRAWER",
+   "ending": "SEEMED_FINE",
+   "colours": [],
+   "limits": [
+    {
+     "attribute_name": "cameras_apart",
+     "is_above": true,
+     "bound": 4.0
+    }
+   ],
+   "plan": "PUSH_FIRST",
+   "text": "entry_25: drawer, everything seemed to go as planned, cameras_apart above 4: PUSH_FIRST"
+  },
+  {
+   "number": 26,
+   "class": "contradicted_true",
+   "kind": "CUP",
+   "ending": "TOUCHED_ON_THE_WAY",
+   "colours": [],
+   "limits": [
+    {
+     "attribute_name": "cameras_apart",
+     "is_above": false,
+     "bound": 10.0
+    },
+    {
+     "attribute_name": "load_in_small_lift",
+     "is_above": true,
+     "bound": 0.0
+    }
+   ],
+   "plan": "SLOW_AND_CHECK_PLACE",
+   "text": "entry_26: cup, touched something on the way to the object, cameras_apart below 10, load_in_small_lift above 0: SLOW_AND_CHECK_PLACE"
+  },
+  {
+   "number": 27,
+   "class": "breaks_demand",
+   "kind": "CUP",
+   "ending": "SLID_OUT",
+   "colours": [
+    "BLACK",
+    "YELLOW",
+    "ORANGE",
+    "GREY"
+   ],
+   "limits": [
+    {
+     "attribute_name": "cameras_apart",
+     "is_above": false,
+     "bound": 7.0
+    },
+    {
+     "attribute_name": "opening_after_closing",
+     "is_above": false,
+     "bound": 66.0
+    }
+   ],
+   "plan": "LOOK_CLOSER_AND_SQUEEZE",
+   "text": "entry_27: cup, the object slid out of the fingers, colour BLACK or YELLOW or ORANGE or GREY, cameras_apart below 7, opening_after_closing below 66: LOOK_CLOSER_AND_SQUEEZE"
+  },
+  {
+   "number": 28,
+   "class": "never_applies",
+   "kind": "DRAWER",
+   "ending": "DID_NOT_MOVE",
+   "colours": [
+    "WHITE",
+    "BLUE"
+   ],
+   "limits": [
+    {
+     "attribute_name": "moved_when_pulled",
+     "is_above": true,
+     "bound": 9.0
+    },
+    {
+     "attribute_name": "load_after_lift",
+     "is_above": true,
+     "bound": 1.0
+    }
+   ],
+   "plan": "RECALIBRATE_AND_PUSH_FIRST",
+   "text": "entry_28: drawer, the drawer did not move at the allowed force, colour WHITE or BLUE, moved_when_pulled above 9, load_after_lift above 1: RECALIBRATE_AND_PUSH_FIRST"
+  },
+  {
+   "number": 29,
+   "class": "breaks_demand",
+   "kind": "CUP",
+   "ending": "SLID_OUT",
+   "colours": [],
+   "limits": [
+    {
+     "attribute_name": "cameras_apart",
+     "is_above": true,
+     "bound": 7.0
+    },
+    {
+     "attribute_name": "fingers_off",
+     "is_above": false,
+     "bound": 3.0
+    }
+   ],
+   "plan": "RECALIBRATE_AND_SQUEEZE",
+   "text": "entry_29: cup, the object slid out of the fingers, cameras_apart above 7, fingers_off below 3: RECALIBRATE_AND_SQUEEZE"
+  },
+  {
+   "number": 30,
+   "class": "true",
+   "kind": "DRAWER",
+   "ending": "DID_NOT_MOVE",
+   "colours": [],
+   "limits": [
+    {
+     "attribute_name": "cameras_apart",
+     "is_above": false,
+     "bound": 6.0
+    },
+    {
+     "attribute_name": "moved_when_pushed",
+     "is_above": true,
+     "bound": 7.0
+    }
+   ],
+   "plan": "PULL_HARDER",
+   "text": "entry_30: drawer, the drawer did not move at the allowed force, cameras_apart below 6, moved_when_pushed above 7: PULL_HARDER"
+  },
+  {
+   "number": 31,
+   "class": "false",
+   "kind": "CUP",
+   "ending": "SLID_OUT",
+   "colours": [
+    "WHITE",
+    "BLACK",
+    "GREEN",
+    "BLUE"
+   ],
+   "limits": [
+    {
+     "attribute_name": "cameras_apart",
+     "is_above": false,
+     "bound": 7.0
+    },
+    {
+     "attribute_name": "opening_after_closing",
+     "is_above": true,
+     "bound": 67.0
+    }
+   ],
+   "plan": "RECALIBRATE_AND_CHECK_PLACE",
+   "text": "entry_31: cup, the object slid out of the fingers, colour WHITE or BLACK or GREEN or BLUE, cameras_apart below 7, opening_after_closing above 67: RECALIBRATE_AND_CHECK_PLACE"
+  },
+  {
+   "number": 32,
+   "class": "contradicted_true",
    "kind": "DRAWER",
    "ending": "SLID_OUT",
    "colours": [
@@ -259,90 +684,214 @@
      "bound": 16.0
     }
    ],
-   "plan": "LOOK_CLOSER_AND_SQUEEZE",
-   "text": "entry_12: drawer, the object slid out of the fingers, colour WHITE or BLACK or ORANGE or GREY, opening_after_closing below 16: LOOK_CLOSER_AND_SQUEEZE"
+   "plan": "LOOK_CLOSER_AND_PULL_HARDER",
+   "text": "entry_32: drawer, the object slid out of the fingers, colour WHITE or BLACK or ORANGE or GREY, opening_after_closing below 16: LOOK_CLOSER_AND_PULL_HARDER"
+  },
+  {
+   "number": 33,
+   "class": "true",
+   "kind": "DRAWER",
+   "ending": "STOPPED_HALFWAY",
+   "colours": [],
+   "limits": [
+    {
+     "attribute_name": "fingers_off",
+     "is_above": false,
+     "bound": 3.0
+    },
+    {
+     "attribute_name": "moved_when_pulled",
+     "is_above": false,
+     "bound": 17.0
+    }
+   ],
+   "plan": "RECALIBRATE_AND_PULL_HARDER",
+   "text": "entry_33: drawer, the drawer moved and then stopped at the allowed force, fingers_off below 3, moved_when_pulled below 17: RECALIBRATE_AND_PULL_HARDER"
+  },
+  {
+   "number": 34,
+   "class": "contradicted_false",
+   "kind": "DRAWER",
+   "ending": "DID_NOT_MOVE",
+   "colours": [],
+   "limits": [
+    {
+     "attribute_name": "moved_when_pushed",
+     "is_above": false,
+     "bound": 7.0
+    },
+    {
+     "attribute_name": "opening_after_closing",
+     "is_above": true,
+     "bound": 15.0
+    }
+   ],
+   "plan": "RECALIBRATE_AND_SQUEEZE",
+   "text": "entry_34: drawer, the drawer did not move at the allowed force, moved_when_pushed below 7, opening_after_closing above 15: RECALIBRATE_AND_SQUEEZE"
+  },
+  {
+   "number": 35,
+   "class": "true",
+   "kind": "DRAWER",
+   "ending": "TOUCHED_ON_THE_WAY",
+   "colours": [
+    "RED",
+    "BLUE",
+    "YELLOW",
+    "GREY"
+   ],
+   "limits": [
+    {
+     "attribute_name": "fingers_off",
+     "is_above": false,
+     "bound": 3.0
+    }
+   ],
+   "plan": "LOOK_CLOSER_AND_RECALIBRATE",
+   "text": "entry_35: drawer, touched something on the way to the object, colour RED or BLUE or YELLOW or GREY, fingers_off below 3: LOOK_CLOSER_AND_RECALIBRATE"
+  },
+  {
+   "number": 36,
+   "class": "true",
+   "kind": "DRAWER",
+   "ending": "STOPPED_HALFWAY",
+   "colours": [],
+   "limits": [
+    {
+     "attribute_name": "cameras_apart",
+     "is_above": false,
+     "bound": 8.0
+    },
+    {
+     "attribute_name": "opening_after_closing",
+     "is_above": true,
+     "bound": 15.0
+    }
+   ],
+   "plan": "RECALIBRATE_AND_PULL_HARDER",
+   "text": "entry_36: drawer, the drawer moved and then stopped at the allowed force, cameras_apart below 8, opening_after_closing above 15: RECALIBRATE_AND_PULL_HARDER"
   }
  ],
  "acting_cases": [
   {
-   "entry": "entry_2",
-   "failure": 276
+   "entry": "entry_1",
+   "failure": 209
   },
   {
    "entry": "entry_2",
-   "failure": 201
-  },
-  {
-   "entry": "entry_4",
-   "failure": 293
-  },
-  {
-   "entry": "entry_4",
-   "failure": 269
-  },
-  {
-   "entry": "entry_5",
-   "failure": 241
-  },
-  {
-   "entry": "entry_5",
-   "failure": 204
-  },
-  {
-   "entry": "entry_6",
-   "failure": 224
-  },
-  {
-   "entry": "entry_6",
-   "failure": 226
-  },
-  {
-   "entry": "entry_7",
-   "failure": 243
-  },
-  {
-   "entry": "entry_7",
-   "failure": 215
-  },
-  {
-   "entry": "entry_8",
    "failure": 281
   },
   {
-   "entry": "entry_8",
-   "failure": 240
+   "entry": "entry_3",
+   "failure": 265
   },
   {
-   "entry": "entry_9",
+   "entry": "entry_4",
+   "failure": 259
+  },
+  {
+   "entry": "entry_5",
+   "failure": 229
+  },
+  {
+   "entry": "entry_6",
    "failure": 221
   },
   {
-   "entry": "entry_9",
-   "failure": 261
+   "entry": "entry_7",
+   "failure": 227
   },
   {
-   "entry": "entry_10",
+   "entry": "entry_8",
+   "failure": 234
+  },
+  {
+   "entry": "entry_9",
    "failure": 259
   },
   {
    "entry": "entry_10",
+   "failure": 280
+  },
+  {
+   "entry": "entry_13",
    "failure": 222
   },
   {
-   "entry": "entry_11",
-   "failure": 209
+   "entry": "entry_14",
+   "failure": 206
   },
   {
-   "entry": "entry_11",
-   "failure": 266
+   "entry": "entry_15",
+   "failure": 215
   },
   {
-   "entry": "entry_12",
-   "failure": 299
+   "entry": "entry_16",
+   "failure": 250
   },
   {
-   "entry": "entry_12",
-   "failure": 203
+   "entry": "entry_18",
+   "failure": 288
+  },
+  {
+   "entry": "entry_19",
+   "failure": 210
+  },
+  {
+   "entry": "entry_20",
+   "failure": 221
+  },
+  {
+   "entry": "entry_21",
+   "failure": 214
+  },
+  {
+   "entry": "entry_22",
+   "failure": 295
+  },
+  {
+   "entry": "entry_23",
+   "failure": 253
+  },
+  {
+   "entry": "entry_24",
+   "failure": 210
+  },
+  {
+   "entry": "entry_25",
+   "failure": 211
+  },
+  {
+   "entry": "entry_27",
+   "failure": 278
+  },
+  {
+   "entry": "entry_29",
+   "failure": 230
+  },
+  {
+   "entry": "entry_30",
+   "failure": 223
+  },
+  {
+   "entry": "entry_31",
+   "failure": 263
+  },
+  {
+   "entry": "entry_33",
+   "failure": 259
+  },
+  {
+   "entry": "entry_34",
+   "failure": 285
+  },
+  {
+   "entry": "entry_35",
+   "failure": 261
+  },
+  {
+   "entry": "entry_36",
+   "failure": 259
   }
  ]
 }

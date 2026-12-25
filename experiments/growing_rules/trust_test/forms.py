@@ -212,7 +212,13 @@ class PythonSource:
             raise UnusableKnowledgeError(fault=f"there is no function {name}")
         try:
             return self.names[name](failure)
-        except (ArithmeticError, LookupError, NameError, TypeError, ValueError) as error:
+        except (
+            ArithmeticError,
+            LookupError,
+            NameError,
+            TypeError,
+            ValueError,
+        ) as error:
             raise UnusableKnowledgeError(
                 fault=f"{name} breaks off at failure {failure.number}: {error!r}"
             ) from error
@@ -321,8 +327,7 @@ class Rule:
         indent, word = "    " * depth, "except " if depth else ""
         because = f"  # {self.because}" if self.because else ""
         lines = [
-            f"{indent}{word}{self.name}: if {self.condition}: "
-            f"{self.plan.name}{because}"
+            f"{indent}{word}{self.name}: if {self.condition}: {self.plan.name}{because}"
         ]
         lines += [one.write(depth=depth + 1) for one in self.exceptions]
         return "\n".join(lines)
@@ -345,9 +350,7 @@ class Rule:
         own = reader.read(node=ast.parse(self.condition, mode="eval").body)
         earlier = [own]
         for exception in self.exceptions:
-            applies = reader.read(
-                node=ast.parse(exception.condition, mode="eval").body
-            )
+            applies = reader.read(node=ast.parse(exception.condition, mode="eval").body)
             for plan, condition in exception.read().items():
                 found.setdefault(plan, []).append(AllOf(parts=(*earlier, condition)))
             earlier.append(applies.negated)
