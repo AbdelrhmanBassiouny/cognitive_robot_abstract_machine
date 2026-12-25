@@ -187,8 +187,8 @@ class Symbolic(Variable):
         if isinstance(value, Set):
             if self.holds_positions_in_domain(value=value):
                 return value
-            return Set.from_simple_sets(
-                *[
+            return self._make_subset_of_domain(
+                set_elements=[
                     set_element
                     for set_element in (
                         self.domain.set_element_of(element=simple_set.element)
@@ -222,7 +222,20 @@ class Symbolic(Variable):
                     )
                 parsed_value.append(match)
 
-        return Set.from_simple_sets(*parsed_value)
+        return self._make_subset_of_domain(set_elements=parsed_value)
+
+    def _make_subset_of_domain(self, *, set_elements: list[SetElement]) -> Set:
+        """
+        :param set_elements: Set elements over the elements of the domain.
+        :return: The set of them, which is over the elements of the domain even if it
+            holds none.
+        """
+        return self.domain._from_cpp(
+            cpp_object=rl.Set(
+                {set_element.cpp_object for set_element in set_elements},
+                len(self.domain.all_elements),
+            )
+        )
 
     def holds_positions_in_domain(self, *, value: Set | SetElement) -> bool:
         """

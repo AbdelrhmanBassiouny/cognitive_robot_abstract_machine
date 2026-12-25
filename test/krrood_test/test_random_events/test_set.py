@@ -224,6 +224,13 @@ def test_the_complement_of_an_element_holds_an_element_with_an_equal_hash():
     )
 
 
+def test_the_complement_of_an_empty_set_holds_every_element():
+    red, blue = Set.from_iterable(iterable=("red", "blue"))
+    nothing = red.as_composite_set() & blue.as_composite_set()
+    assert nothing.is_empty()
+    assert nothing.complement() == Set.from_simple_sets(red, blue)
+
+
 def test_the_empty_set_element_has_no_element():
     assert SetElement.from_data(element=None, all_elements=("red",)).element is None
 

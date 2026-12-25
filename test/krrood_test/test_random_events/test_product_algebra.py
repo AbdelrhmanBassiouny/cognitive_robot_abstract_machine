@@ -6,7 +6,9 @@ from __future__ import annotations
 
 import unittest
 
+import pytest
 from sortedcontainers import SortedSet
+from typing_extensions import Callable
 
 from krrood.adapters.json_serializer import to_json, from_json
 from krrood.random_events.interval import *
@@ -508,6 +510,90 @@ class OperationsWithEmptySetsTestCase(unittest.TestCase):
         empty_event = Event()
         diff = event.difference_with(other=empty_event)
         self.assertEqual(diff, event)
+
+
+# %% the complement of an event with an impossible part
+
+
+@pytest.fixture
+def letter() -> Symbolic:
+    """
+    :return: A symbolic variable of two elements.
+    """
+    return Symbolic(name="letter", domain=Set.from_iterable(iterable=("a", "b")))
+
+
+@pytest.fixture
+def impossible(letter: Symbolic) -> dict[str, SimpleEvent]:
+    """
+    :param letter: The variable beside ``x``.
+    :return: Simple events without a point, by the variable that allows no value.
+    """
+    x = Continuous(name="x")
+    no_value = Interval.from_simple_sets()
+    return {
+        x.name: SimpleEvent.from_data({x: no_value, letter: ("a",)}),
+        letter.name: SimpleEvent.from_data({x: closed(0, 1), letter: ()}),
+    }
+
+
+@pytest.mark.parametrize("without_value", ["x", "letter"])
+def test_the_complement_of_an_impossible_event_holds_everything(
+    impossible: dict[str, SimpleEvent], letter: Symbolic, without_value: str
+):
+    x = Continuous(name="x")
+    event = impossible[without_value].as_composite_set()
+    everything = SimpleEvent.from_data({x: reals(), letter: letter.domain})
+    assert event.complement().make_disjoint() == everything.as_composite_set()
+
+
+def test_an_impossible_part_does_not_change_the_complement(
+    impossible: dict[str, SimpleEvent], letter: Symbolic
+):
+    x = Continuous(name="x")
+    possible = SimpleEvent.from_data({x: closed(0, 1), letter: ("a",)})
+    event = Event.from_simple_sets(impossible[x.name], possible)
+    assert (
+        event.complement().make_disjoint()
+        == possible.as_composite_set().complement().make_disjoint()
+    )
+
+
+@pytest.mark.parametrize("without_value", ["x", "letter"])
+@pytest.mark.parametrize(
+    "combine",
+    [
+        lambda impossible, possible: impossible.complement(),
+        lambda impossible, possible: impossible.complement().make_disjoint(),
+        lambda impossible, possible: impossible | possible,
+        lambda impossible, possible: impossible.complement() - possible,
+        lambda impossible, possible: impossible.complement() & possible,
+    ],
+    ids=["complement", "disjoint_complement", "union", "difference", "intersection"],
+)
+def test_events_made_from_an_impossible_event_can_be_read(
+    impossible: dict[str, SimpleEvent],
+    letter: Symbolic,
+    without_value: str,
+    combine: Callable[[Event, Event], Event],
+):
+    """
+    The simple events, the text and the JSON of the result name the elements of the
+    symbolic variable, also if the event it was made from allows none of them.
+    """
+    x = Continuous(name="x")
+    possible = SimpleEvent.from_data({x: closed(2, 3), letter: ("b",)})
+    result = combine(
+        impossible[without_value].as_composite_set(), possible.as_composite_set()
+    )
+
+    assert Event.from_simple_sets(*result.simple_sets) == result
+    assert all(
+        simple_event[letter].all_elements == letter.domain.all_elements
+        for simple_event in result.simple_sets
+    )
+    assert all(str(simple_event) in str(result) for simple_event in result.simple_sets)
+    assert from_json(to_json(result)) == result
 
 
 # %% filling missing variables after the simple sets were read

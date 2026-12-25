@@ -147,7 +147,7 @@ SimpleEvent::SimpleEvent(VariableMapPtr_t &variable_map_ptr) {
 
 SimpleSetSetPtr_t SimpleEvent::complement() {
     // We want to generate, for each variable key v_i, a new SimpleEvent in which:
-    //   - v_i is assigned 'assignment->complement()'
+    //   - v_i is assigned every value its assignment does not hold
     //   - every variable processed earlier is assigned value from this->variable_map
     //   - every variable not yet processed is assigned its full domain
     //
@@ -174,8 +174,8 @@ SimpleSetSetPtr_t SimpleEvent::complement() {
         auto current_complement = make_shared_simple_event();
         auto &cur_map = current_complement->variable_map;
 
-        // 2b) v_i gets assignment->complement()
-        auto compl_i = assign_i->complement();
+        // 2b) v_i gets assignment->complement(), which is its domain when the assignment allows no value
+        auto compl_i = assign_i->is_empty() ? var_i->get_domain() : assign_i->complement();
         cur_map->insert({var_i, compl_i});
 
         // 2c) Every variable before var_i (0..idx−1) keeps its assignment
