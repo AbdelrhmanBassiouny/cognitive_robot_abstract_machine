@@ -8,7 +8,12 @@ pin the behaviour each call site relies on.
 
 from __future__ import annotations
 
-from krrood.entity_query_language.verbalization import morphology
+from types import FunctionType
+
+from krrood.entity_query_language.verbalization import (
+    morphology,
+    verb_and_adjective_morphology,
+)
 
 
 def test_plural_is_unconditional():
@@ -61,3 +66,18 @@ def test_is_past_participle_distinguishes_participles_from_nouns():
     assert morphology.is_past_participle("written") is True  # irregular
     assert morphology.is_past_participle("battery") is False
     assert morphology.is_past_participle("assign") is False  # base form
+
+
+def test_the_facade_offers_every_form_of_verbs_and_adjectives() -> None:
+    """
+    Whoever imports a form of a verb or an adjective from the facade finds it there.
+    """
+    names = {
+        name: definition
+        for name, definition in vars(verb_and_adjective_morphology).items()
+        if isinstance(definition, (type, FunctionType))
+        and definition.__module__ == verb_and_adjective_morphology.__name__
+    }
+
+    assert names
+    assert names.items() <= vars(morphology).items()
