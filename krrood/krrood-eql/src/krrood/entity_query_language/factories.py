@@ -196,7 +196,8 @@ def variable_from(
 
     :param domain: The values, or an expression whose value, for each of its bindings,
         holds them; a value declared as a collection, or a collection of undeclared
-        kind, holds its elements, ``None`` holds none, and any other value itself.
+        kind, holds its elements, ``None`` holds none, and any other value, such as a
+        row of a query, itself.
     :return: A variable that can be queried for.
     """
     return Variable(_domain_=domain)

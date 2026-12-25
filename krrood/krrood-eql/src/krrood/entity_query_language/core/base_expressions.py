@@ -1088,7 +1088,7 @@ class SymbolicExpression(
             if expression._has_own_domain_:
                 variables[expression._id_] = expression
             if not expression._has_own_conditions_scope_:
-                to_visit.extend(expression._children_)
+                to_visit.extend(expression._children_in_same_row_)
         return tuple(variables.values())
 
     @property
@@ -1105,6 +1105,22 @@ class SymbolicExpression(
         ):
             expression = expression._parent_
         return expression
+
+    @property
+    def _has_own_rows_(self) -> bool:
+        """
+        :return: Whether this expression stands for rows of its own, which the bindings
+            of the expressions around it do not select among.
+        """
+        return False
+
+    @property
+    def _children_in_same_row_(self) -> tuple[SymbolicExpression, ...]:
+        """
+        :return: The children whose bindings are part of the row this expression is
+            evaluated for.
+        """
+        return tuple(self._children_being_read_)
 
     @property
     def _filter_(self) -> Filter | None:
@@ -2038,6 +2054,14 @@ class UnificationDict(UserDict):
         """
         key = self._id_expression_map_[SymbolicExpression._as_operand_(value=key)._id_]
         return super().__getitem__(key)
+
+    def __hash__(self) -> int:
+        """
+        :return: A hash that rows binding the same expressions to equal values share, so
+            that they are counted, grouped and told apart as one.
+        :raises TypeError: When a bound value has no hash, as a tuple holding it does.
+        """
+        return hash(frozenset(self.data.items()))
 
     @cached_property
     def _id_expression_map_(self) -> dict[uuid.UUID, Selectable[T]]:
