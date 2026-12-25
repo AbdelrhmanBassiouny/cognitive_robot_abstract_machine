@@ -427,3 +427,151 @@ def test_simplifying_one_parent_keeps_a_shared_child_for_the_other(unit_type, x,
     assert set(first_parent.subcircuits) == {leaf_x, leaf_y, leaf_z}
     second_parent.simplify()
     assert set(second_parent.subcircuits) == {leaf_x, leaf_y, leaf_w}
+
+
+# %% simplification of units that share a subcircuit
+
+
+@pytest.fixture
+def mixture_of_products_sharing_a_leaf(x, y) -> ProbabilisticCircuit:
+    """
+    A mixture of three products, of which the first two share their leaf over y.
+    """
+    circuit = ProbabilisticCircuit()
+    root = SumUnit(probabilistic_circuit=circuit)
+    shared = uniform_leaf(y, 0, 1, circuit)
+    other = uniform_leaf(y, 2, 3, circuit)
+    for index, (weight, leaf_y) in enumerate(
+        [(0.5, shared), (0.3, shared), (0.2, other)]
+    ):
+        product = ProductUnit(probabilistic_circuit=circuit)
+        product.add_subcircuit(subcircuit=uniform_leaf(x, index, index + 1, circuit))
+        product.add_subcircuit(subcircuit=leaf_y)
+        root.add_subcircuit(subcircuit=product, log_weight=np.log(weight))
+    return circuit
+
+
+@pytest.fixture
+def nested_mixture_sharing_a_leaf(x) -> ProbabilisticCircuit:
+    """
+    A mixture that mixes one leaf both directly and through a nested mixture.
+    """
+    circuit = ProbabilisticCircuit()
+    shared = uniform_leaf(x, 0, 1, circuit)
+    root = SumUnit(probabilistic_circuit=circuit)
+    nested = SumUnit(probabilistic_circuit=circuit)
+    root.add_subcircuit(subcircuit=shared, log_weight=np.log(0.5))
+    root.add_subcircuit(subcircuit=nested, log_weight=np.log(0.5))
+    nested.add_subcircuit(subcircuit=shared, log_weight=np.log(0.5))
+    nested.add_subcircuit(
+        subcircuit=uniform_leaf(x, 2, 3, circuit), log_weight=np.log(0.5)
+    )
+    return circuit
+
+
+def test_marginal_adds_the_weights_of_products_that_share_a_leaf(
+    mixture_of_products_sharing_a_leaf, y
+):
+    event = SimpleEvent.from_data({y: closed(0, 1)}).as_composite_set()
+
+    marginal = mixture_of_products_sharing_a_leaf.marginal(variables=[y])
+
+    assert marginal.probability(event=event) == pytest.approx(0.8)
+    assert np.exp(marginal.root.log_weights) == pytest.approx([0.8, 0.2])
+
+
+def test_adding_probability_to_an_edge_connects_units_new_to_the_circuit(x):
+    circuit = ProbabilisticCircuit()
+    root = SumUnit(probabilistic_circuit=circuit)
+    interval_leaf = UnivariateContinuousLeaf(
+        distribution=UniformDistribution(
+            variable=x, interval=closed(0, 1).simple_sets[0]
+        )
+    )
+
+    for probability in [0.25, 0.5]:
+        circuit.add_probability_to_edge(
+            parent=root, child=interval_leaf, log_weight=np.log(probability)
+        )
+
+    [(log_weight, subcircuit)] = root.log_weighted_subcircuits
+    assert np.exp(log_weight) == pytest.approx(0.75)
+    assert subcircuit is interval_leaf
+
+
+def test_simplify_adds_the_weights_of_a_leaf_shared_with_a_nested_mixture(
+    nested_mixture_sharing_a_leaf, x
+):
+    event = SimpleEvent.from_data({x: closed(0, 1)}).as_composite_set()
+
+    nested_mixture_sharing_a_leaf.simplify()
+
+    assert nested_mixture_sharing_a_leaf.probability(event=event) == pytest.approx(0.75)
+    assert len(nested_mixture_sharing_a_leaf.nodes()) == 3
+
+
+def test_truncation_to_the_support_keeps_the_weight_of_a_shared_leaf(
+    nested_mixture_sharing_a_leaf, x
+):
+    event = SimpleEvent.from_data({x: closed(0, 1)}).as_composite_set()
+
+    truncation = nested_mixture_sharing_a_leaf.truncated(
+        event=nested_mixture_sharing_a_leaf.support
+    )
+
+    assert truncation.distribution.probability(event=event) == pytest.approx(0.75)
+
+
+# %% simplification of components without probability
+
+
+@pytest.fixture
+def mixture_with_an_impossible_component(x) -> ProbabilisticCircuit:
+    """
+    An equal mixture of [4, 5] and of a nested mixture that gives the leaf over [0, 1]
+    no probability directly, but half of it through a further mixture with [2, 3].
+    """
+    circuit = ProbabilisticCircuit()
+    shared = uniform_leaf(x, 0, 1, circuit)
+    root, nested, innermost = [SumUnit(probabilistic_circuit=circuit) for _ in range(3)]
+    innermost.add_subcircuit(subcircuit=shared, log_weight=np.log(0.5))
+    innermost.add_subcircuit(
+        subcircuit=uniform_leaf(x, 2, 3, circuit), log_weight=np.log(0.5)
+    )
+    nested.add_subcircuit(subcircuit=shared, log_weight=-np.inf)
+    nested.add_subcircuit(subcircuit=innermost, log_weight=0.0)
+    root.add_subcircuit(subcircuit=nested, log_weight=np.log(0.5))
+    root.add_subcircuit(
+        subcircuit=uniform_leaf(x, 4, 5, circuit), log_weight=np.log(0.5)
+    )
+    return circuit
+
+
+def test_simplify_keeps_what_a_nested_mixture_adds_to_an_impossible_component(
+    mixture_with_an_impossible_component, x
+):
+    mixture_with_an_impossible_component.simplify()
+
+    for lower, probability in [(0, 0.25), (2, 0.25), (4, 0.5)]:
+        event = SimpleEvent.from_data({x: closed(lower, lower + 1)}).as_composite_set()
+        assert mixture_with_an_impossible_component.probability(
+            event=event
+        ) == pytest.approx(probability)
+
+
+def test_simplify_removes_an_impossible_component_with_its_subcircuits(x, y):
+    circuit = ProbabilisticCircuit()
+    root = SumUnit(probabilistic_circuit=circuit)
+    products = []
+    for index, log_weight in enumerate([-np.inf, np.log(0.5), np.log(0.5)]):
+        product = ProductUnit(probabilistic_circuit=circuit)
+        product.add_subcircuit(subcircuit=uniform_leaf(x, index, index + 1, circuit))
+        product.add_subcircuit(subcircuit=uniform_leaf(y, index, index + 1, circuit))
+        root.add_subcircuit(subcircuit=product, log_weight=log_weight)
+        products.append(product)
+
+    circuit.simplify()
+
+    assert circuit.root is root
+    assert set(root.subcircuits) == set(products[1:])
+    assert len(circuit.nodes()) == 7
