@@ -368,7 +368,11 @@ class ContinuousLayerWithConstrainedSupport(ContinuousLayerWithDensity, ABC):
     def apply_scaling_own(self, *, scaling: VariableValues) -> None:
         """
         Scale the supports of the nodes, see :meth:`Layer.apply_scaling_own`.
+
+        A negative scaling makes the lower bound of a support the upper one.
         """
-        self.interval = (
-            self.interval * self.node_variable_values(values=scaling)[:, None]
-        )
+        node_scaling = self.node_variable_values(values=scaling)[:, None]
+        nodes = np.arange(len(node_scaling))[:, None]
+        old_ends = np.where(node_scaling < 0, [1, 0], [0, 1])
+        self.interval = (self.interval * node_scaling)[nodes, old_ends]
+        self.bounds = self.bounds[nodes, old_ends]

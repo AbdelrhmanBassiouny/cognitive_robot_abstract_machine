@@ -291,7 +291,7 @@ class GaussianLayer(HasLocationAndScale, ContinuousLayerWithDensity):
         """
         node_scaling = self.node_variable_values(values=scaling)
         self.location = self.location * node_scaling
-        self.log_scale = self.log_scale + self.namespace.log(node_scaling)
+        self.log_scale = self.log_scale + self.namespace.log(abs(node_scaling))
 
     def type_of_layer_truncated_to_interval(
         self, *, interval: SimpleInterval
@@ -543,4 +543,4 @@ class TruncatedGaussianLayer(
         super().apply_scaling_own(scaling=scaling)
         node_scaling = self.node_variable_values(values=scaling)
         self.location = self.location * node_scaling
-        self.log_scale = self.log_scale + self.namespace.log(node_scaling)
+        self.log_scale = self.log_scale + self.namespace.log(abs(node_scaling))

@@ -928,6 +928,19 @@ def test_scaling_scales_the_density(layered_mixture, x, y):
     )
 
 
+def test_scaling_by_a_negative_number_mirrors_the_density(layered_mixture, x, y):
+    """
+    Scaled by a negative number, a layered circuit gives the mirrored points the
+    likelihood of the original ones divided by the size of the scaling.
+    """
+    samples = layered_mixture.sample(amount=50)
+    expected = layered_mixture.log_likelihood(events=samples) - np.log(2.0 * 3.0)
+    layered_mixture.apply_scaling(scaling={x: -2.0, y: 3.0})
+    np.testing.assert_allclose(
+        layered_mixture.log_likelihood(events=samples * np.array([-2.0, 3.0])), expected
+    )
+
+
 def test_renaming_that_reorders_the_variables(gaussian_mixture, x, y):
     """
     Renaming a variable so that the variables sort differently keeps the likelihood of
