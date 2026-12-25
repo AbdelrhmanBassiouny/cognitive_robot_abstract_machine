@@ -57,7 +57,7 @@ the workshop and 264 entries, none wrong.
 | which plan is carried out | the language model | the program |
 | whether all of the knowledge keeps the demand, for every possible failure | cannot be shown; the guard makes it so | the program |
 
-Every lot is done once. One lot is done twice, and what differs between the two is counted.
+The first lot of each workshop is done once. The very first is done twice, and what differs between the two is counted.
 
 Each run stores the new failures it was tested with: `states` holds what was really wrong and what every plan leads to, `sensor_values` what the robot measured.
 Both come from the simulated workshop that was stored for the check for room.

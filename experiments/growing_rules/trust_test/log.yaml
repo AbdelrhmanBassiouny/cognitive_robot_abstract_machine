@@ -1,11 +1,17 @@
 changes:
   - about: plan.yaml
     what: >-
-      Before any counted run the plan was changed: every lot is done once instead of twice, one lot twice, and the cost limit went from 45 to 26 dollars. A part B with
+      Before any counted run the plan was changed: every lot is done once instead of twice, one lot twice. A part B with
       growing knowledge gets a plan of its own.
     reason: >-
       The uncounted trials had shown no difference between the forms at 36 entries. So we looked further, at larger knowledge, because of a tie. The change was made
       before any counted run.
+  - about: plan.yaml
+    what: >-
+      Before any counted run the lots were cut from six to three, the first lot of each workshop; workshop_1_lot_1 is still done a second time. The cost limit is 16 dollars
+      instead of the 45 of the first version. Hypotheses and main measure stayed as they were. The second lots stay in the folder lots, unused.
+    reason: >-
+      Money: part B, which holds the open question, would have had too little. The lots were chosen by their position, not by their content.
 left_out: []
 results: []
 evidence: []

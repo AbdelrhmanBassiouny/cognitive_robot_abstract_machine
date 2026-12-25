@@ -21,7 +21,7 @@ sources:
     whoever wrote this plan EXPECTS THE FIRST THREE, THE FIFTH AND THE SIXTH HYPOTHESIS TO BE REFUTED, that is, no difference between the forms. More than 36 entries of
     the needed kinds cannot be drawn in this workshop without contradicting each other, so the test cannot be made harder that way.
   - >-
-    THIS IS PART A, small knowledge. An earlier version of this plan (commit 34e6182299) did every lot twice. It was changed before any counted run, because
+    THIS IS PART A, small knowledge. An earlier version of this plan (commit 34e6182299) had six lots and did every lot twice. It was changed before any counted run, because
     the uncounted trials showed no difference between the forms: a second round at the same size would mostly confirm that. The money goes to part B,
     which has a plan of its own and asks the same with growing knowledge. A reader should know that part B exists because part A was expected to end in a tie.
   - >-
@@ -78,26 +78,23 @@ main_measure:
     For each lot of 36 entries the average of two shares, each of 100: the bad entries that are struck out before the robot acts (18: six false, three
     outdated, three that never apply, three that break the demand, three bad halves of a contradicting pair) and the good
     entries that are kept (18). Whether the fault is called by its right name is reported separately.
-# Part A of two. Every lot is done once; one lot, the first, is done a second time, so that something is known about answers staying the same.
+# Part A of two. The first lot of each workshop is done once; the very first is done a second time, so that something is known about answers staying the same.
 runs:
   - solutions: [notes, guarded_notes, python, rules]
     cases:
       - workshop_1_lot_1
-      - workshop_1_lot_2
       - workshop_3_lot_1
-      - workshop_3_lot_2
       - workshop_4_lot_1
-      - workshop_4_lot_2
     seeds: [1]
   - solutions: [notes, guarded_notes, python, rules]
     cases: [workshop_1_lot_1]
     seeds: [2]
 smallest_effect: >-
-  One entry judged otherwise in a lot moves the main measure by 2.8 points. In the trials the forms differed by at most one good entry among 36. With 6 lots, five
-  done once and one done twice (its two values are averaged), a lead of 10 points would be seen clearly if the lots differ from each other by less than about 10 points;
-  a lead of a few points would not. So "no difference" here means less than about 5 points, for these three workshops and for 36 entries only.
+  One entry judged otherwise in a lot moves the main measure by 2.8 points. In the trials the forms differed by at most one good entry among 36. Three lots, two
+  done once and one done twice (its two values are averaged), can only show a large difference: the 95 percent range lies above 0 only if the lead is there in every lot.
+  A tie here means "no large difference seen", not "equal", and holds for these three workshops and for 36 entries only.
 stopping_rule: >-
   Every planned run is carried out once, and nothing is judged before the last one is finished. An interrupted run is begun again. If a form cannot be written so that it runs after three
   corrections, the run counts as it is. If the cost limit is reached first, the runs end, and what is missing is reported.
-cost_limit: {amount: 26, unit: US dollars at list prices}
+cost_limit: {amount: 16, unit: US dollars at list prices}
 results_command: [python, count.py]
