@@ -10,6 +10,8 @@ from __future__ import annotations
 import itertools
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
+
+from ordered_set import OrderedSet
 from typing_extensions import Any, Iterable, TYPE_CHECKING, Self
 
 from krrood.entity_query_language.exceptions import SelfReferentialInsertionError
@@ -68,13 +70,15 @@ class ConclusionSelector(TruthValueOperator, ABC):
         """
         return self._children_[0]._condition_of_first_rule_
 
-    def _conclusions_drawn_from_(self, *, result: OperationResult) -> set[Conclusion]:
+    def _conclusions_drawn_from_(
+        self, *, result: OperationResult
+    ) -> OrderedSet[Conclusion]:
         """
         Unlike :meth:`SymbolicExpression._conclusions_drawn_from_`, these are the
         conclusions of the branch the result comes from, and none if it does not hold.
         """
         if result.is_false:
-            return set()
+            return OrderedSet()
         branch_result = result.previous_operation_result
         return branch_result.operand._conclusions_drawn_from_(result=branch_result)
 

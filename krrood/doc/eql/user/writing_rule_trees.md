@@ -110,6 +110,19 @@ with query:
 Use `refinement` for specialization (exceptions) and `alternative` for mutually exclusive cases.
 ```
 
+## One Value per Branch
+
+A branch gives each variable one value per case. Two conclusions of one branch that give a variable different values
+raise `ConflictingConclusions`, which holds the case, the branch and both values. Equal values agree. When a case has
+several answers, write them with `next_rule`, which gives a row for each:
+
+```python
+with query:
+    add(label, "large")
+    with next_rule(number > 1):
+        add(label, "more than one")
+```
+
 ## Full Example: Categorizing Connections
 
 This example demonstrates how to build a rule tree that categorizes connections into either `Fixed` or `Revolute` views.
@@ -168,3 +181,4 @@ print("\n".join([str(v) for v in results]))
 - {py:func}`~krrood.entity_query_language.factories.add`
 - {py:func}`~krrood.entity_query_language.factories.refinement`
 - {py:func}`~krrood.entity_query_language.factories.alternative`
+- {py:func}`~krrood.entity_query_language.factories.next_rule`
