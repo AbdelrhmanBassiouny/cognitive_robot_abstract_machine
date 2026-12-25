@@ -66,6 +66,11 @@ Known limits of these signs: they are chosen by us, not measured on real dishes.
 
 A kitchen that cannot be opened is replaced by the next number (125, ...) and listed. A crash of the simulator is counted, not replaced. The faults on purpose are made in three more kitchens (seeds 201 to 203). Every start is written down in full (every thing with its model, every position), since the same seed can give other things when Python orders its sets differently; `PYTHONHASHSEED=0` is set for that reason. Pictures are drawn before and after each job, and at least six chains are looked at by eye.
 
+### Added while the counted runs were going on, after 4 of 24 chains
+
+- **A second, careless series.** The first four chains had no accident, since the stand-in looks for a free way. So question (d) would hardly be tested. The same 24 kitchens and orders are therefore run once more with a careless stand-in: it lifts a thing by only 5 cm and pulls it out, and in again, in a direction drawn by lot, through whatever is in the way. Everything else stays the same. This does not make it a robot. It asks: **when things do get knocked about, do the signs see it, and how often does it hurt a later job?**
+- **Things that move by themselves.** In kitchen 102 a spoon kept creeping round although nothing happened. What is found on a thing that also moved in the idle kitchen is now counted apart.
+
 ## When to stop
 
 - Chaining needs more than about a week of simulator work, or the simulator falls apart over a chain (things flying off, crashes, false alarms in a kitchen where nothing happens).

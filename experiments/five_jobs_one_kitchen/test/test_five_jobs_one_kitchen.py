@@ -257,3 +257,11 @@ def test_no_event_in_many_runs_still_leaves_room_for_some():
     low, high = limits(events=0, runs=100)
     assert low == 0.0
     assert high == pytest.approx(1 - 0.025 ** (1 / 100))
+
+
+def test_a_thing_that_also_moves_in_the_idle_kitchen_is_counted_apart(record):
+    record["idle_false_alarms"] = [{"thing": "B__fork", "sign": Sign.MOVED}]
+    tally = Tally()
+    tally.add(record)
+    assert tally.counts["unwanted change", "chain"] == 0
+    assert tally.counts["only things that moved by themselves", "chain"] == 1

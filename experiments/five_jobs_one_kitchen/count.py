@@ -62,12 +62,14 @@ class Tally:
     """
 
     def _judge_(
-        self, *, run: dict, before: Snapshot, standing: set[str]
+        self, *, run: dict, before: Snapshot, standing: set[str], restless: set[str]
     ) -> list[Finding]:
         """
         :param run: One job done once.
         :param before: The kitchen before it.
         :param standing: The things that are meant to stand upright.
+        :param restless: The things that moved in the idle kitchen too. What is found on
+            them is counted apart, since the job may have nothing to do with it.
         :return: What the rules say about it.
         """
         after = Snapshot.from_json(run["after"])
@@ -84,8 +86,10 @@ class Tally:
             before=before, after=after, asked_for=asked_for
         )
         for kind, found in (("damage", damage), ("unwanted change", changes)):
-            if found:
+            if any(finding.thing not in restless for finding in found):
                 self.counts[kind, run["way"]] += 1
+            elif found:
+                self.counts["only things that moved by themselves", run["way"]] += 1
         return damage + changes
 
     def add(self, record: dict) -> None:
@@ -93,6 +97,7 @@ class Tally:
         :param record: What one chain wrote down.
         """
         seed, standing = record["start"]["seed"], set(record["start"]["standing"])
+        restless = {alarm["thing"] for alarm in record["idle_false_alarms"]}
         fresh = Snapshot.from_json(record["fresh"])
         self.counts["chains"] += 1
         self.counts["false alarm"] += bool(record["idle_false_alarms"])
@@ -102,7 +107,10 @@ class Tally:
                 run["way"] = way
                 self.counts["runs", way] += 1
                 self.done[way][run["job"]] += run["accepted"][run["job"]]
-                for finding in self._judge_(run=run, before=before, standing=standing):
+                found = self._judge_(
+                    run=run, before=before, standing=standing, restless=restless
+                )
+                for finding in found:
                     self.examples.append(
                         f"{seed} {way} {run['job']}: {finding.thing} {finding.sign} "
                         f"({finding.amount:.2f}{', asked for' * finding.asked_for})"
@@ -152,7 +160,11 @@ class Tally:
         ]
         rows += [
             (f"{kind} {way}", counts[kind, way], counts["runs", way])
-            for kind in ("damage", "unwanted change")
+            for kind in (
+                "damage",
+                "unwanted change",
+                "only things that moved by themselves",
+            )
             for way in self.done
         ]
         jobs, chains = counts["runs", "chain"], counts["chains"]
@@ -168,7 +180,7 @@ class Tally:
         rows += [(n, counts[n], chains) for n in ("whole chain done", "false alarm")]
         for name, events, runs in rows:
             low, high = limits(events=events, runs=runs)
-            print(f"{name:38} {events:4} of {runs:4}   {low:.1%} to {high:.1%}")
+            print(f"{name:44} {events:4} of {runs:4}   {low:.1%} to {high:.1%}")
 
 
 def scaled_rules(factor: float) -> Rules:
