@@ -5,7 +5,8 @@ read as loops over lists.
 Usage: ``python compare_random_eql_programs.py [number of programs of each kind]``.
 
 Each kind of program is a subclass of :class:`RandomProgram` and is reported on its own,
-with the shortest program that gave a wrong answer.
+with the shortest program that gave a wrong answer. A kind whose programs must be refused
+has to raise an error for them, which is counted apart from the wrong answers.
 """
 
 from __future__ import annotations
@@ -14,7 +15,7 @@ import operator
 import sys
 from abc import ABC, abstractmethod
 from collections import Counter
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from itertools import islice, product
 from random import Random
@@ -34,6 +35,7 @@ from krrood.entity_query_language.factories import (
     refinement,
     set_of,
     variable,
+    variable_from,
 )
 from krrood.entity_query_language.query.query import Query
 from krrood.patterns.classproperty import classproperty
@@ -584,6 +586,129 @@ class RuleTreeWithLateCondition(RuleTree):
         query.where(in_(self.number, self.late_numbers))
 
 
+@dataclass(kw_only=True)
+class RuleTreeWithSecondConclusion(RuleTree):
+    """
+    A rule tree in which some rules conclude a second time. The program must be refused
+    when a number gets its label from a rule whose two labels differ.
+    """
+
+    second_labels: dict[str, str] = field(default_factory=dict, init=False)
+    """
+    The second label of each rule that concludes twice, by its first label.
+    """
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        self.note_second_labels(rules=[self.first_rule, *self.next_rules])
+
+    def note_second_labels(self, *, rules: list[Rule]) -> None:
+        """
+        Choose which rules conclude twice.
+
+        :param rules: The rules to choose among, with those below them.
+        """
+        for rule in rules:
+            if self.random.random() < 0.3:
+                ending = self.random.choice(["", " again"])
+                self.second_labels[rule.label] = f"{rule.label}{ending}"
+            self.note_second_labels(rules=[*rule.refinements, *rule.alternatives])
+
+    def write_conclusion(self, *, rule: Rule) -> None:
+        super().write_conclusion(rule=rule)
+        if rule.label in self.second_labels:
+            second_rule = replace(rule, label=self.second_labels[rule.label])
+            super().write_conclusion(rule=second_rule)
+
+    def expected_answers(self) -> Answers:
+        answers = super().expected_answers()
+        if any(self.second_labels.get(label, label) != label for _, label in answers):
+            return Answers([("refused",)])
+        return answers
+
+    def __str__(self) -> str:
+        """
+        :return: The rules and the second labels.
+        """
+        return f"{super().__str__()} and also {self.second_labels}"
+
+
+# %% conditions written with Python's own words
+
+
+class PythonCondition(StrEnum):
+    """
+    A condition on a number that asks Python itself whether a comparison holds.
+    """
+
+    CHAIN = "low < number < high"
+    CONJUNCTION = "low < number and number < high"
+    DISJUNCTION = "number < low or number > high"
+    NEGATION = "not number < low"
+
+    def holds(self, *, number: Any, low: int, high: int) -> Any:
+        """
+        :param number: The number, or a variable for it.
+        :param low: The lower bound.
+        :param high: The upper bound.
+        :return: What Python makes of the condition.
+        """
+        match self:
+            case PythonCondition.CHAIN:
+                return low < number < high
+            case PythonCondition.CONJUNCTION:
+                return low < number and number < high
+            case PythonCondition.DISJUNCTION:
+                return number < low or number > high
+            case PythonCondition.NEGATION:
+                return not number < low
+
+
+@dataclass(kw_only=True)
+class ConditionInPythonWords(RandomProgram):
+    """
+    A query whose condition is joined by Python instead of by the query language, which
+    must be refused or mean what it says.
+    """
+
+    condition: PythonCondition = field(init=False)
+    """
+    The condition of the query.
+    """
+    low: int = field(init=False)
+    """
+    The lower bound in the condition.
+    """
+    high: int = field(init=False)
+    """
+    The upper bound in the condition.
+    """
+
+    def __post_init__(self) -> None:
+        self.condition = self.random.choice(list(PythonCondition))
+        self.low, self.high = sorted(self.random.choices(range(6), k=2))
+
+    def expected_answers(self) -> Answers:
+        return Answers(
+            (number,)
+            for number in self.numbers
+            if self.condition.holds(number=number, low=self.low, high=self.high)
+        )
+
+    def actual_answers(self) -> Answers:
+        number = variable(int, domain=self.numbers)
+        query = entity(number).where(
+            self.condition.holds(number=number, low=self.low, high=self.high)
+        )
+        return Answers((answer,) for answer in query.tolist())
+
+    def __str__(self) -> str:
+        """
+        :return: The condition and its bounds.
+        """
+        return f"{self.condition} with low {self.low} and high {self.high}"
+
+
 # %% variables over a query
 
 
@@ -677,6 +802,63 @@ class VariableOverLimitedQuery(RandomProgram):
         :return: The limit.
         """
         return f"the first {self.limit} of {self.numbers}"
+
+
+@dataclass(kw_only=True)
+class VariablesOverRows(VariablesOverOneQuery):
+    """
+    Two variables over a query for two numbers, whose rows they take whole.
+    """
+
+    compares_rows: bool = field(init=False)
+    """
+    Whether the condition compares the rows, rather than their first numbers.
+    """
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        self.compares_rows = (
+            self.comparison is not Comparison.LESS and self.random.random() < 0.5
+        )
+
+    def expected_answers(self) -> Answers:
+        rows = list(product(self.inner_numbers, self.numbers))
+        return Answers(
+            (*left, *right)
+            for left, right in product(rows, repeat=2)
+            if (
+                self.comparison.holds(left, right)
+                if self.compares_rows
+                else self.comparison.holds(left[0], right[0])
+            )
+        )
+
+    def actual_answers(self) -> Answers:
+        first = variable(int, domain=self.numbers)
+        second = variable(int, domain=self.numbers)
+        query = set_of(first, second).where(in_(first, self.inner_numbers))
+        left, right = variable_from(query), variable_from(query)
+        condition = (
+            self.comparison.holds(left, right)
+            if self.compares_rows
+            else self.comparison.holds(left[first], right[first])
+        )
+        return Answers(
+            (
+                pair[left][first],
+                pair[left][second],
+                pair[right][first],
+                pair[right][second],
+            )
+            for pair in set_of(left, right).where(condition).tolist()
+        )
+
+    def __str__(self) -> str:
+        """
+        :return: The numbers, the condition and what it compares.
+        """
+        compared = "rows" if self.compares_rows else "first numbers"
+        return f"{super().__str__()}, comparing {compared}"
 
 
 # %% comparison
