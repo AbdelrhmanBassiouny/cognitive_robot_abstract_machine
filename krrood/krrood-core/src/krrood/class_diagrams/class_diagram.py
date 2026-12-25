@@ -28,7 +28,11 @@ from krrood.class_diagrams.utils import (
     loaded_package_modules,
     resolve_type,
 )
-from krrood.patterns.caching import clear_memoization_cache, memoize
+from krrood.patterns.caching import (
+    MemoizationCache,
+    clear_memoization_cache,
+    memoize,
+)
 from krrood.utils import (
     module_and_class_name,
     own_dataclass_fields,
@@ -773,6 +777,7 @@ class ClassDiagram:
         Inheritance edges are preserved.
         """
         result = copy(self)
+        MemoizationCache.attach(owner=result, cache=MemoizationCache())
         result._dependency_graph = self._dependency_graph.copy()
         dependency_graph = result._dependency_graph
 
