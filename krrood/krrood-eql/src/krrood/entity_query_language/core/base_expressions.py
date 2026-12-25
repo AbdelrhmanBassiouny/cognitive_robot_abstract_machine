@@ -670,7 +670,7 @@ class SymbolicExpression(
         self,
         *,
         sources: OperationResult | None = None,
-    ):
+    ) -> Iterator[OperationResult]:
         """
         Wrapper for ``SymbolicExpression._evaluate__`` that manages evaluation context
         lifecycle.
@@ -680,14 +680,12 @@ class SymbolicExpression(
         :return: An iterator of OperationResult instances.
         """
         evaluation_context = get_evaluation_context()
-        if evaluation_context is not None:
-            yield from self._evaluate_within_(
-                evaluation_context=evaluation_context, sources=sources
+        if evaluation_context is None:
+            return self._create_new_context_and_evaluate_(
+                program_reading=ProgramReading(), sources=sources
             )
-            return
-
-        yield from self._create_new_context_and_evaluate_(
-            program_reading=ProgramReading(), sources=sources
+        return self._evaluate_within_(
+            evaluation_context=evaluation_context, sources=sources
         )
 
     def _create_new_context_and_evaluate_(

@@ -180,10 +180,19 @@ class OR(LogicalBinaryOperator):
                     truth=True, bindings=left_value.bindings, child_result=left_value
                 )
         if not yielded:
-            # Negation as failure: no variable value satisfied the condition. So the whole condition is False.
-            yield self._build_operation_result_with_truth_(
-                truth=False, bindings=sources.bindings, child_result=sources
-            )
+            yield from self._results_without_left_results_(sources=sources)
+
+    def _results_without_left_results_(
+        self, *, sources: OperationResult
+    ) -> Iterable[OperationResult]:
+        """
+        :param sources: The result the operands are evaluated from.
+        :return: The results when the left operand gives none at all, not even that it
+            does not hold, since one of its variables has no value.
+        """
+        yield self._build_operation_result_with_truth_(
+            truth=False, bindings=sources.bindings, child_result=sources
+        )
 
 
 @dataclass(kw_only=True, eq=False, repr=False)
