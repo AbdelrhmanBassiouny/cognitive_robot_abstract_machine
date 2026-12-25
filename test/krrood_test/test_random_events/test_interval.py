@@ -347,3 +347,12 @@ def test_a_closed_interval_of_one_value_is_a_singleton():
 )
 def test_an_interval_of_more_or_no_values_is_not_a_singleton(simple_interval):
     assert not simple_interval.is_singleton()
+
+
+# %% overlapping simple intervals
+
+
+def test_the_union_of_overlapping_intervals_keeps_every_value():
+    first = Interval.from_simple_sets(*closed(0, 1), *closed(0, 4))
+    second = Interval.from_simple_sets(*closed(1, 4), *closed(2, 3))
+    assert first | second == closed(0, 4)

@@ -4,8 +4,10 @@ Tests of :mod:`krrood.random_events.product_algebra`.
 
 from __future__ import annotations
 
+import itertools
 import unittest
 
+import pytest
 from sortedcontainers import SortedSet
 
 from krrood.adapters.json_serializer import to_json, from_json
@@ -539,6 +541,66 @@ def test_an_event_finds_an_equal_event_in_a_dictionary():
     x = Continuous(name="x")
     events = {SimpleEvent.from_data({x: closed(0, 1)}).as_composite_set(): "unit"}
     assert events[SimpleEvent.from_data({x: closed(0, 1)}).as_composite_set()] == "unit"
+
+
+# %% overlapping simple events that cover each other
+
+
+@pytest.fixture
+def symbol() -> Symbolic:
+    """
+    :return: A symbolic variable of two elements.
+    """
+    return Symbolic(name="symbol", domain=Set.from_iterable(iterable=("a", "b")))
+
+
+@pytest.fixture
+def event_with_covered_parts(symbol: Symbolic) -> Event:
+    """
+    :param symbol: The variable beside ``x``.
+    :return: An event in which two parts cover the third, and the fourth overlaps all of
+        them.
+    """
+    x = Continuous(name="x")
+    return Event.from_simple_sets(
+        SimpleEvent.from_data({x: closed(0, 1), symbol: ("a",)}),
+        SimpleEvent.from_data({x: closed(0, 1), symbol: ("b",)}),
+        SimpleEvent.from_data({x: closed(0, 1), symbol: ("a", "b")}),
+        SimpleEvent.from_data({x: closed(0, 2), symbol: ("b",)}),
+    )
+
+
+def test_parts_that_cover_each_other_are_made_disjoint(
+    event_with_covered_parts: Event, symbol: Symbolic
+):
+    x = Continuous(name="x")
+    disjoint = event_with_covered_parts.make_disjoint()
+    assert disjoint.is_disjoint()
+    assert disjoint == Event.from_simple_sets(
+        SimpleEvent.from_data({x: closed(0, 1), symbol: ("a", "b")}),
+        SimpleEvent.from_data({x: open_closed(1, 2), symbol: ("b",)}),
+    )
+
+
+def test_size_counts_parts_that_cover_each_other_once(event_with_covered_parts: Event):
+    assert event_with_covered_parts.size == 3
+
+
+def test_every_event_of_four_simple_events_is_made_disjoint(symbol: Symbolic):
+    x = Continuous(name="x")
+    assignments = [
+        (interval, elements)
+        for interval in (closed(0, 1), closed(1, 2), closed(0, 2))
+        for elements in (("a",), ("b",), ("a", "b"))
+    ]
+    for chosen in itertools.combinations(assignments, 4):
+        event = Event.from_simple_sets(
+            *(
+                SimpleEvent.from_data({x: interval, symbol: elements})
+                for interval, elements in chosen
+            )
+        )
+        assert event.make_disjoint().is_disjoint(), event
 
 
 if __name__ == "__main__":

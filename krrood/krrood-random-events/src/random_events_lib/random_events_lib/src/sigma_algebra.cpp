@@ -211,41 +211,27 @@ AbstractCompositeSet::split_into_disjoint_and_non_disjoint() const {
         remaining_parts[i]->simple_sets->insert(vec[i]);
     }
 
+    // Subtract an intersection from what remains of the element at an index.
+    auto subtract_from_remaining = [&](const size_t index, const AbstractSimpleSetPtr_t &intersection) {
+        if (completely_removed[index]) return;
+        remaining_parts[index] = remaining_parts[index]->difference_with(intersection);
+        completely_removed[index] = remaining_parts[index]->is_empty();
+    };
+
     // Process all pairs
     for (const auto& [i, j] : pairs_to_check) {
-        // Skip if either element has been completely removed
-        if (completely_removed[i] || completely_removed[j]) continue;
+        // A pair that is completely removed has nothing left to subtract from
+        if (completely_removed[i] && completely_removed[j]) continue;
 
-        auto &A = vec[i];
-        auto &B = vec[j];
+        auto I = vec[i]->intersection_with(vec[j]);
+        if (I->is_empty()) continue;
 
-        // Compute intersection I = A ∩ B
-        auto I = A->intersection_with(B);
-
-        if (!I->is_empty()) {
-            // Collect I into "non_disjoint" once
+        // The intersections of an element that is completely removed cover it, so they already hold I
+        if (!completely_removed[i] && !completely_removed[j]) {
             non_disjoint->simple_sets->insert(I);
-
-            // Process element A
-            if (!completely_removed[i]) {
-                auto newRemaining = remaining_parts[i]->difference_with(I);
-                if (newRemaining->is_empty()) {
-                    completely_removed[i] = true;
-                } else {
-                    remaining_parts[i] = newRemaining;
-                }
-            }
-
-            // Process element B
-            if (!completely_removed[j]) {
-                auto newRemaining = remaining_parts[j]->difference_with(I);
-                if (newRemaining->is_empty()) {
-                    completely_removed[j] = true;
-                } else {
-                    remaining_parts[j] = newRemaining;
-                }
-            }
         }
+        subtract_from_remaining(i, I);
+        subtract_from_remaining(j, I);
     }
 
     // Collect all remaining parts that weren't completely removed
