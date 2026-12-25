@@ -13,6 +13,9 @@ from krrood.entity_query_language.verbalization.grammar.inference.assembler impo
 from krrood.entity_query_language.verbalization.grammar.inference.planner import (
     InferencePlanner,
 )
+from krrood.entity_query_language.verbalization.grammar.query.assembler import (
+    QueryAssembler,
+)
 from krrood.entity_query_language.verbalization.grammar.query.rules import (
     TopLevelEntityRule,
 )
@@ -55,4 +58,5 @@ class InferenceRuleRule(TopLevelEntityRule):
         ...     "If there's a FixedConnection")
         True
         """
+        QueryAssembler(context=context).plan_without_rules(node=node)
         return InferenceAssembler(context=context).assemble(node=node)

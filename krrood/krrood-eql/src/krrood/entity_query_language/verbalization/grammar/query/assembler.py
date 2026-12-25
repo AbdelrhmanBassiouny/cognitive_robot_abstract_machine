@@ -10,6 +10,9 @@ from krrood.entity_query_language.core.variable import Variable
 from krrood.entity_query_language.operators.aggregators import Aggregator
 from krrood.entity_query_language.verbalization import morphology
 from krrood.entity_query_language.query.query import Query, SetOf
+from krrood.entity_query_language.verbalization.exceptions import (
+    UnverbalizableExpressionError,
+)
 from krrood.entity_query_language.verbalization.fragments.base import (
     BlockFragment,
     NounPhrase,
@@ -44,6 +47,9 @@ from krrood.entity_query_language.verbalization.grammar.query.planner import (
 from krrood.entity_query_language.verbalization.grammar.query.ranking import (
     ranking_surface,
     RankingRequest,
+)
+from krrood.entity_query_language.verbalization.grammar.query.rule_tree import (
+    RuleTreeAssembler,
 )
 from krrood.entity_query_language.verbalization.grammar.query.selection import (
     SelectionAssembler,
@@ -82,6 +88,17 @@ class QueryAssembler(Assembler[Query, QueryPlan]):
     """
 
     planner = QueryPlanner
+
+    def plan_without_rules(self, *, node: Query) -> QueryPlan:
+        """
+        :param node: A query rendered as a noun, which has no place for rules.
+        :return: The plan of the query.
+        :raises UnverbalizableExpressionError: when the query has rules.
+        """
+        plan = self.plan(node=node)
+        if plan.rule_tree is not None:
+            raise UnverbalizableExpressionError(node=node._conditions_root_)
+        return plan
 
     # %% entry points
 
@@ -153,7 +170,7 @@ class QueryAssembler(Assembler[Query, QueryPlan]):
         ... )
         'Find a Worker whose tasks contains a Task'
         """
-        plan = self.plan(node=node)
+        plan = self.plan_without_rules(node=node)
         if plan.is_aggregation_subquery:
             return AggregationValueAssembler(context=self.context).realize(
                 node=node, plan=plan
@@ -801,7 +818,7 @@ class QueryAssembler(Assembler[Query, QueryPlan]):
             plan=plan, number=self._subject_number(plan=plan)
         )
         if rendered is None:
-            return selected, []
+            return selected, [self._where_clause(plan=plan)]
         post_noun: list[VerbalizationFragment] = list(rendered.inline_modifiers)
         if rendered.relative_clauses:
             post_noun.append(
@@ -835,7 +852,7 @@ class QueryAssembler(Assembler[Query, QueryPlan]):
         ... )
         'Find a Worker whose tasks contains a Task'
         """
-        plan = self.plan(node=entity)
+        plan = self.plan_without_rules(node=entity)
         variable = entity.selected_variable
         definiteness = Definiteness.UNIQUE if plan.is_the else Definiteness.INDEFINITE
         # A referring noun phrase is the subject of its own modifiers (the coreference pass infers
@@ -907,7 +924,8 @@ class QueryAssembler(Assembler[Query, QueryPlan]):
         ]
 
     def _where_clause(self, *, plan: QueryPlan) -> VerbalizationFragment | None:
-        """:return: *"such that <condition>"*, or ``None`` when the query has no WHERE.
+        """:return: *"such that <condition>"*, the rules of the query when it has some, or ``None``
+        when the query has no WHERE.
 
         It emits only the trailing *"such that the battery of the Robot is greater than 50"* span; the
         *"Find a Robot and a Task"* before it comes from the selection:
@@ -916,6 +934,10 @@ class QueryAssembler(Assembler[Query, QueryPlan]):
         >>> verbalize_expression(a(set_of(robot, variable(Task, [])).where(robot.battery > 50)))
         'Find a Robot and a Task such that the battery of the Robot is greater than 50'
         """
+        if plan.rule_tree is not None:
+            return RuleTreeAssembler(
+                context=self.context, selections=plan.selections
+            ).realize(rule_tree=plan.rule_tree)
         if plan.where_condition is None:
             return None
         return PhraseFragment(
@@ -939,7 +961,7 @@ class QueryAssembler(Assembler[Query, QueryPlan]):
         >>> verbalize_expression(an(entity(variable(Robot, []))).name)
         'the name of a Robot'
         """
-        entity.build()
+        self.plan_without_rules(node=entity)
         variable = entity.selected_variable
         type_name = FallbackNouns.ENTITY.name_of(node=variable)
 
