@@ -1,6 +1,6 @@
 # The long experiment, planned before its first counted run
 
-Three parts. Nothing here has been run except the small check for room (`README.md`).
+Three parts. Nothing here has been run except two small checks for room (`README.md` and `second_check/README.md`).
 
 ## What holds for every part
 
@@ -50,6 +50,8 @@ Steps 3 and 4 are also what guards against tasks a model has seen in training: t
 published check from the class name alone; tasks where it does so with the right numbers are marked, and all results are also given without them.
 
 ## First of all: is there room?
+
+**Done on 25 December 2026, and passed** (`second_check/README.md`): 16 points and errors on 14 of 20 tasks. Two things it showed matter for this plan: E? and P? erred equally often (0.9 points apart, range -0.6 to 2.9), and MP? and ME? did *worse* than A?, L?, P? and E? by 9 to 11 points. What follows is the text as it was before that check.
 
 The check for room did not show it for the main result: without "one part does not matter", methods with questions erred in 10 %, all from one task of five. So before anything is counted, the 20 tuning tasks, drawn by lot, are run at steps 2 and 3 with A?, L?, P?, E?, MP?, ME?, MP?? and ME??, with scored and askable end states kept apart.
 **Counting starts only if** at step 3, without "one part does not matter", the better of A? and P? makes at least 10 points more errors than the program that knows the rules with the same answers, and errs at all on at least 7 of the 20 tasks.

@@ -1,0 +1,23 @@
+changes:
+  - about: look_at_meanings.py
+    what: New program, written after the runs, that says why the methods with many possible meanings err. No hypothesis is decided by it.
+    reason: These methods did much worse than expected, and results.json does not say why.
+left_out:
+  - solutions: [python-asked]
+    cases: ["AlcoholServingPrep+", "BreadAndCheese+", "ClearFreezer+", "CondimentCollection+", "FillKettle+", "MakeFruitBowl+", "MatchCupAndDrink+", "MeatTransfer+", "PickPlaceToasterOvenToCounter+", "PlaceBreakfastItemsAway+", "PortionInTupperware+", "PrewashFoodSorting+", "SanitizePrepCuttingBoard+"]
+    seeds: [1, 2, 3]
+    reason: The plan runs two wishes at once only if there is no room with one. There is room.
+  - solutions: [judge-asked, knows-the-lot-asked, knows-the-lot]
+    cases: ["AlcoholServingPrep+", "BreadAndCheese+", "ClearFreezer+", "CondimentCollection+", "FillKettle+", "MakeFruitBowl+", "MatchCupAndDrink+", "MeatTransfer+", "PickPlaceToasterOvenToCounter+", "PlaceBreakfastItemsAway+", "PortionInTupperware+", "PrewashFoodSorting+", "SanitizePrepCuttingBoard+"]
+    seeds: [1]
+    reason: The plan runs two wishes at once only if there is no room with one. There is room.
+results:
+  - {id: there-is-room, text: "judge-asked errs in 20.2 %, the yardstick with the same answers in 4.3 %: 15.9 points (range 9.0 to 23.1), with errors on 14 of 20 tasks. The plan asks for 10 points and 7 tasks.", experiment: saying-what-we-mean-second-check}
+  - {id: meanings-do-worse, text: "python-meanings-asked errs in 29.9 %, list-asked in 19.4 %: 10.6 points more (range 3.8 to 18.6).", experiment: saying-what-we-mean-second-check}
+  - {id: eql-equals-python, text: "python-asked errs in 21.3 %, eql-asked in 20.4 %: 0.9 points (range -0.6 to 2.9), all of it within 5 points of 0.", experiment: saying-what-we-mean-second-check}
+  - {id: question-choice-open, text: "With the questions the program picks, EQL meanings err 5.0 points less (range -0.3 to 11.3 less) and Python meanings 0.3 points less (range 5.2 more to 6.7 less).", experiment: saying-what-we-mean-second-check}
+evidence:
+  - {id: e1, result: there-is-room, hypothesis: room, verdict: supports}
+  - {id: e2, result: meanings-do-worse, hypothesis: program-strikes-out-better, verdict: refutes}
+  - {id: e3, result: eql-equals-python, hypothesis: eql-beats-python, verdict: refutes}
+  - {id: e4, result: question-choice-open, hypothesis: better-questions-help, verdict: unclear}

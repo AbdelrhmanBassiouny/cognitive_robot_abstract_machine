@@ -10,7 +10,7 @@ run starts only after the user has seen this.
 | --- | --- |
 | Is the material usable? | Yes, with one warning, below |
 | The plan of the long experiment | `design.md` |
-| Is there room? | **Not yet shown for the main question.** With the published instructions there is none. With wishes the order does not mention there is room for asking and for using the answers better, but it hangs on few tasks. The plan now has to show it on 20 more tasks before anything is counted |
+| Is there room? | **Yes, for errors, on 20 tasks drawn by lot** ([`second_check/`](second_check/)): with three answers a language model still errs in 20 %, a program that knows which wishes are possible in 4 %. EQL and Python err equally often there. The first check, on ten tasks picked by hand, is described below and had not shown room for the main question |
 
 Words used below: the *instruction* is the benchmark's full sentence ("Pick the cup and bowl from the counter and place them on the counter next to the sink."); the *title* is only the name of the task ("Place dishes by sink."); the *order* is whichever of the two a method is given. An *end state* is a kitchen as it could be left at the end, done or not.
 
@@ -161,6 +161,7 @@ Tasks, instructions and checks: RoboCasa, MIT licence, © its authors, version 1
 | file | what it does |
 | --- | --- |
 | `design.md` | the plan of the long experiment |
+| `second_check/` | the second check for room, with its own README |
 | `audit.md` | the twenty checks read beside their instructions |
 | `count_checks.py`, `open_tasks.py` | count the checks and open every task |
 | `recipes.py`, `kitchen.py`, `build_states.py` | make the end states |

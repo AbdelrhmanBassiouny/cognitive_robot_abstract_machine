@@ -2,7 +2,83 @@
 
 **Question.** People give short orders and leave things out. If a robot may ask three questions, does it still misunderstand so often that a better way of writing down the goal could help? Only if there is such *room* is the long experiment in [`../design.md`](../design.md) worth running.
 
-RESULT_PLACE
+## Result
+
+**There is room.** With three answers, the better of the two simple methods (`judge-asked`) still errs in **20 %**, the yardstick with the same answers in **4 %**. That is 16 points (range 9 to 23) and errors on 14 of 20 tasks. The rule fixed beforehand asks for 10 points and 7 tasks. On the 15 tasks with at least five possible wishes it is the same: 16 points, 11 tasks. So the cases with two wishes were not run.
+
+**This answers the question of errors alone.** It does not say what else a formal goal is worth. A goal that is not written formally cannot be checked or proven before the robot acts; that is the second main question of the long experiment (`../design.md`) and was not measured here.
+
+| method | error | wrongly accepted | wrongly refused | error without a hidden wish | tokens read, million |
+| --- | --- | --- | --- | --- | --- |
+| `judge-asked` | 20 % | 15 % | 26 % | 9 % | 7.0 |
+| `list-asked` | 19 % | 14 % | 25 % | 12 % | 6.9 |
+| `python-asked` | 21 % | 13 % | 30 % | 10 % | 3.7 |
+| `eql-asked` | 20 % | 13 % | 28 % | 8 % | 3.3 |
+| `python-meanings-asked` | 30 % | 7 % | 53 % | 13 % | 0.3 |
+| `eql-meanings-asked` | 31 % | 4 % | 58 % | 14 % | 0.3 |
+| `python-meanings-choose` | 30 % | 6 % | 54 % | 13 % | 0.1 |
+| `eql-meanings-choose` | 26 % | 7 % | 45 % | 13 % | 0.1 |
+| `python-told` | 4 % | 6 % | 2 % | 0 % | 0.2 |
+| `eql-told` | 4 % | 6 % | 2 % | 0 % | 0.2 |
+| `knows-the-lot-asked` | 4 % | 5 % | 4 % | 0 % | 0.1 |
+| `knows-the-lot` | 11 % | 16 % | 6 % | 0 % | 0.0 |
+
+What the other comparisons say (range in brackets, by drawing the tasks again):
+
+- **EQL and Python err equally often**: 20.4 against 21.3 %, a difference of 0.9 points (-0.6 to 2.9). That EQL errs less is refuted. When both are shown the hidden wish they decide all 869 kitchens alike, so both languages can say what is needed.
+- **Writing one goal or judging each kitchen**: 1 point apart (-6 to 3). Undecided, no sign of a large difference.
+- **Many possible meanings with a program that strikes out did worse, not better**: 30 % against 19 % for the model that lists meanings in words and strikes them out itself; 11 points more (4 to 19). The hypothesis that it does better is refuted.
+  `look_at_meanings.py` shows why. In 18 of 60 runs none of the about 17 meanings fitted all three answers. In 24 of 60 the vote refused *every* good kitchen: what is left after a "no" are mostly narrow meanings, and each refuses a good kitchen for a reason of its own. Even with a fitting meaning the error was 26 %. The method also read far less, because its goals are written once and not again after the answers; it had the same budget and did not use it.
+- **Questions picked by a program**: 5 points fewer errors in EQL (0.3 more to 11 fewer), none in Python. Undecided.
+
+By kind of wish (error of `judge-asked`, `python-asked`, `eql-asked`, yardstick), over every task in which such a wish was drawn, also where it did not count:
+
+| kind | tasks | judge | Python | EQL | yardstick |
+| --- | --- | --- | --- | --- | --- |
+| a free choice is settled (new here) | 19 | 22 % | 22 % | 22 % | 7 % |
+| one thing more is wanted | 16 | 16 % | 20 % | 19 % | 1 % |
+| another number | 2 | 9 % | 19 % | 15 % | 0 % |
+| none, the check as published | 20 | 9 % | 10 % | 8 % | 0 % |
+
+### What to be careful with
+
+- **The room is the most that could be won, not what a better way of writing would win.** The yardstick knows the list of wishes the lot could draw. No method can know that list, and nobody has shown a method that comes near it.
+- **Some wishes are odd.** They are drawn by a program, not said by a person: that the pork loin touches the pork chop, or that the oil bottle stands 60 cm from the counter. A model cannot guess these. With "every door is shut" or "leave the rest where it was" it could. The table below shows every wish.
+- **"Another number" was drawn on two tasks only**, because these checks rarely hold a number that turns verdicts. Nothing can be said about it.
+- **One wish says less than its words.** "Everything the order does not name stays" is computed for everything the order does not ask to *move*. So a cup that is named but was only the target counts too. No method that asks sees the words, but the controls do, and most of their 4 % comes from it.
+- **Kitchens with a mishap** (something on the floor, a dish upside down) that the check accepts are left out of the error. That is only 9 of the 869 decisions of a method. Python and EQL call 52 % of them done, the judge 33 %.
+- **One model, one kitchen per task and half, 20 tasks.** Enough for the pass rule, not for ranking methods that lie close together.
+
+### The wishes and the errors, task by task
+
+Errors in per cent; "possible" is the number of wishes the lot could have drawn.
+
+| task | hidden wish | possible | judge | list | Python | EQL | Python meanings | yardstick |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| AlcoholServingPrep | every door and drawer of the cab is shut at the end | 14 | 12 | 12 | 12 | 12 | 12 | 0 |
+| BreadAndCheese | the cutting board stays within 10 cm of where it was | 3 | 15 | 10 | 15 | 15 | 7 | 0 |
+| BreadSetupSlicing | the bread 1 does not touch the bread 2 | 5 | 38 | 17 | 13 | 12 | 31 | 10 |
+| ClearFreezer | the pork loin touches the pork chop | 12 | 33 | 50 | 50 | 50 | 50 | 0 |
+| ClusterItemsForClearing | "near" is up to 0.6 m, not 0.3 m | 5 | 18 | 18 | 18 | 18 | 23 | 0 |
+| CondimentCollection | the oil/vinegar bottle stands at least 60 cm from the counter | 13 | 25 | 25 | 25 | 25 | 24 | 0 |
+| CutBuffetPizza | everything the order does not name stays within 10 cm of where it was | 1 | 54 | 58 | 58 | 56 | 53 | 0 |
+| FillKettle | every door and drawer is shut at the end | 4 | 12 | 12 | 12 | 12 | 19 | 0 |
+| MakeFruitBowl | everything the order does not name stays within 10 cm of where it was | 6 | 0 | 0 | 0 | 0 | 50 | 0 |
+| MatchCupAndDrink | everything the order does not name stays within 10 cm of where it was | 19 | 37 | 42 | 27 | 33 | 50 | 0 |
+| MeatSkewerAssembly | the oven tray stays within 10 cm of where it was | 1 | 0 | 8 | 0 | 0 | 50 | 0 |
+| MeatTransfer | the shrimp stands at least 60 cm from the cab | 8 | 43 | 43 | 32 | 32 | 39 | 36 |
+| OrganizeBakingIngredients | everything the order does not name stays within 10 cm of where it was | 19 | 39 | 34 | 39 | 39 | 50 | 0 |
+| OrganizeMetallicUtensils | the spoon stands at least 10 cm from the knife | 13 | 45 | 23 | 37 | 41 | 50 | 15 |
+| PickPlaceToasterOvenToCounter | every door and drawer is shut at the end | 13 | 0 | 0 | 0 | 0 | 0 | 5 |
+| PlaceBreakfastItemsAway | a door or drawer of the cabinet stands open at the end | 11 | 20 | 20 | 20 | 20 | 15 | 18 |
+| PortionInTupperware | everything the order does not name stays within 10 cm of where it was | 91 | 12 | 4 | 14 | 12 | 50 | 0 |
+| PrewashFoodSorting | the bowl 1 does not touch the apricot 1 | 107 | 0 | 0 | 15 | 0 | 0 | 4 |
+| RearrangeFridgeItems | every door and drawer of the fridge is shut at the end | 3 | 0 | 0 | 17 | 17 | 4 | 0 |
+| SanitizePrepCuttingBoard | one of two "next to" is up to 0.7 m, not 0.35 m | 14 | 0 | 10 | 20 | 12 | 21 | 0 |
+
+### How the runs went
+
+480 runs, 22.4 million tokens read and 2.1 million written (25 and 4 were expected). The runs were made in two parts: the model provider's weekly limit stopped them at 21:27 UTC on 24 December 2026 after 264 runs; 10 more, which needed no new answer, were still finished. The other 206 had not been saved, and were made from 03:26 UTC on 25 December with the same frozen plan, prompts and seeds. A program looked through all 4 390 saved answers: none was cut off, empty or a message about the limit, and every decision has a usable answer, so no run was redone.
 
 ## What is done
 
