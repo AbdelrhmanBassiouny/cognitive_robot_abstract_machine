@@ -4,13 +4,12 @@ title: 'Concept theory: one three-valued definition per activity concept, shared
 description: 'Contact, support, containment, holding, pick-up, place, insert, push and motion get
   one definition each: a three-valued verdict (holds / fails / undecided) with tolerances derived
   from declared resolutions, tested against stated laws. Perception, segmind, coraplex/cramph
-  conditions and giskardpy monitors read the same estimators. Foundation items feed
-  eql-planning-robots by 2026-12-18; evaluation Mar-Aug 2027; target ICRA 2028 or RA-L.'
+  conditions and giskardpy monitors read the same estimators. Foundation items feed eql-planning-robots; evaluation Mar-Aug 2027; target ICRA 2028 or RA-L.'
 default_repository: AbdelrhmanBassiouny/cognitive_robot_abstract_machine
 tracking_issue: 532
 waves:
 - id: foundation
-  name: Shared concept layer (Nov 2 - Dec 18)
+  name: Shared concept layer
   description: Verdict, resolutions and the core estimators; consumed by eql-planning-robots' action effects.
 - id: integration
   name: Consumers read the shared concepts (Jan - Feb 2027)
@@ -109,8 +108,7 @@ items:
   depends_on:
   - concept-resolutions
   notes: 'Today Holds is kinematic attachment (GripperHolds), a preceding-PickUp fallback, and never
-    true under physics (LetContactCarryTheBodies). Holds = finger contact plus co-motion. Delete
-    is_body_gripped, _grips_of_every_arm and the unused 0.9 / 0.1 thresholds test-first. Agree the
+    true under physics (LetContactCarryTheBodies). Holds = finger contact plus co-motion. Delete is_body_gripped and the unused 0.9 / 0.1 thresholds test-first. Agree the
     home with Jonas Dech and Simon Stelter (cramph).'
 - id: containment-and-insert
   size: L
@@ -169,7 +167,7 @@ items:
   - cramph-concept-monitor
   notes: 'PoseReached, JointPositionReached, LocalMinimumReached, StillProgressing (5 s),
     minimum_convergence_rate and the 0.005 m tightening. Add a contact monitor (force plus distance)
-    using the shared Contact estimator. Coordinate with Simon''s resolved_position_threshold work.'
+    using the shared Contact estimator. Coordinate with Simon''s position_threshold work (on main).'
 - id: law-monitors
   size: L
   kind: feature

@@ -8,5 +8,5 @@
 - Extend the colleagues' estimators rather than build parallel ones: Sorin Arion's contact-normal SupportedBy and segmind-post-conditions, Jonas Dech's InsideOf rewrite (#787), the cramph statechart nodes of Jonas Dech and Simon Stelter.
 - Agree interfaces with Jonas and Simon before any cramph-dependent item starts; cramph (cram2 #724 and its stack) is under review and its APIs still move.
 - krrood stays self-contained: the verdict and resolutions live in krrood, estimators in semantic_digital_twin, and consumers import them.
-- Foundation items finish by 2026-12-18 because eql-planning-robots' coraplex-action-effects writes its effects with them; consumers Jan-Feb 2027; evaluation Mar-Aug 2027.
+- Foundation items come first because eql-planning-robots' coraplex-action-effects writes its effects with them; consumers Jan-Feb 2027; evaluation Mar-Aug 2027.
 - Experiments judge against ground truth independent of the detectors under test: scenario scripts, simulator contacts, annotated frames.
