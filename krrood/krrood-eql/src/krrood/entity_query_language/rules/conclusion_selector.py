@@ -8,8 +8,9 @@ such as ExceptIf, Alternative, and Next.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from contextlib import contextmanager
 from dataclasses import dataclass
-from typing_extensions import Iterable, TYPE_CHECKING, Self
+from typing_extensions import Iterable, Iterator, TYPE_CHECKING, Self
 
 from krrood.entity_query_language.exceptions import SelfReferentialInsertionError
 from krrood.patterns.classproperty import classproperty
@@ -47,6 +48,21 @@ class ConclusionSelector(TruthValueOperator, ABC):
         the rule tree inward, rather than wrapping the current root.
         """
         return False
+
+    @contextmanager
+    def _keep_conclusions_(self) -> Iterator[None]:
+        """
+        Hold no conclusion of a branch when the block is entered, and those held before
+        once it is left.
+        """
+        conclusions = self._conclusions_
+        self._conclusions_ = {
+            conclusion for conclusion in conclusions if conclusion._parent_ is self
+        }
+        try:
+            yield
+        finally:
+            self._conclusions_ = conclusions
 
     @classmethod
     def create_and_update_rule_tree(
@@ -230,22 +246,23 @@ class Refinement(LogicalBinaryOperator, ConclusionSelector):
         """
         Evaluate the right branch of the ExceptIf condition and yield the results.
 
-        In addition, update the right_yielded flag and the conclusion if the right
-        branch is True.
+        In addition, take the conclusion of a right branch that is True, and update
+        :attr:`right_yielded` once the right branch was evaluated.
 
-        :param left_value: The OperationResult from the left evaluation to evaluate the
-            right branch with.
+        :param sources: The result of the left evaluation to evaluate the right branch
+            with.
         :return: The results of evaluating the right branch.
         """
-        self.right_yielded = False
+        right_yielded = False
         for right_value in self._evaluate_child_as_condition_(
             child=self.right, sources=sources
         ):
             if right_value.is_true:
-                self.right_yielded = True
+                right_yielded = True
             yield from self.get_operation_result_and_clear_conclusion(
                 result=right_value
             )
+        self.right_yielded = right_yielded
 
     def get_operation_result_and_clear_conclusion(
         self, *, result: OperationResult

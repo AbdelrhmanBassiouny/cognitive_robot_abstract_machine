@@ -8,6 +8,7 @@ instantiated from other expressions.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from functools import cached_property
 from inspect import isclass
@@ -319,6 +320,19 @@ class Variable(CanHaveDomainSource[T]):
             self._values_domain_.set_iterable(
                 iterable=domain if is_iterable(domain) else [domain]
             )
+
+    @contextmanager
+    def _keep_domain_(self) -> Iterator[None]:
+        """
+        Range the variable over the domain it has now again once the block is left, with
+        the values read from it so far.
+        """
+        domain, values_domain = self._domain_, self._values_domain_
+        try:
+            yield
+        finally:
+            self._update_domain_(domain=domain)
+            self._values_domain_ = values_domain
 
     def _evaluate__(
         self,
