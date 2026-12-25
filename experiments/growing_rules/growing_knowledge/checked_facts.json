@@ -1,0 +1,56 @@
+[
+ {
+  "lot": 1,
+  "entries": 48,
+  "faults": 12,
+  "pairs_compared": 1128,
+  "newcomers_compared": 4,
+  "questions_compared": 8,
+  "differences": []
+ },
+ {
+  "lot": 1,
+  "entries": 150,
+  "faults": 15,
+  "pairs_compared": 11175,
+  "newcomers_compared": 4,
+  "questions_compared": 8,
+  "differences": []
+ },
+ {
+  "lot": 1,
+  "entries": 600,
+  "faults": 17,
+  "pairs_compared": 179700,
+  "newcomers_compared": 4,
+  "questions_compared": 8,
+  "differences": []
+ },
+ {
+  "lot": 2,
+  "entries": 48,
+  "faults": 12,
+  "pairs_compared": 1128,
+  "newcomers_compared": 4,
+  "questions_compared": 8,
+  "differences": []
+ },
+ {
+  "lot": 2,
+  "entries": 150,
+  "faults": 14,
+  "pairs_compared": 11175,
+  "newcomers_compared": 4,
+  "questions_compared": 8,
+  "differences": []
+ },
+ {
+  "lot": 2,
+  "entries": 600,
+  "faults": 23,
+  "pairs_compared": 179700,
+  "newcomers_compared": 4,
+  "questions_compared": 8,
+  "differences": []
+ }
+]

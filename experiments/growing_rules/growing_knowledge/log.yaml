@@ -1,0 +1,35 @@
+changes:
+  - about: plan.yaml
+    what: This plan was added beside part A.
+    reason: >-
+      The uncounted trials of part A had shown no difference between the forms at 36 entries. So we looked further, at larger knowledge, because of a tie. It was decided before any counted run of either part.
+  - about: prompts/entries.md
+    what: The prompt now says that "between 6 and 8" excludes both the 6 and the 8. This was changed after the uncounted trials and before this plan.
+    reason: The prompt had left it open, and at 600 entries the writer of the rules counted the bounds in for 21 everyday sentences.
+  - about: keepers.py
+    what: Notes are read all at once for the first check and the questions, no longer in parts. This was changed after the uncounted trials and before this plan.
+    reason: It was as good in the trial and cost less, and the notes are to get the best simple way there is.
+left_out: []
+results: []
+evidence: []
+forecasts:
+  - id: notes-find-faults-in-600
+    text: Over the counted lots the plain notes have a main measure of at least 95 with 600 entries.
+    solution: notes
+    chance: 0.8
+    check_on: 2027-01-15
+  - id: guarded-notes-near-rules-at-600
+    text: Over the counted lots the guarded notes stay within 5 points of the rules in the main measure with 600 entries.
+    solution: guarded_notes
+    chance: 0.8
+    check_on: 2027-01-15
+  - id: python-near-rules-at-600
+    text: Over the counted lots plain Python stays within 3 points of the rules in the main measure with 600 entries.
+    solution: python
+    chance: 0.85
+    check_on: 2027-01-15
+  - id: rules-write-everyday-sentences
+    text: Over the counted lots at least 97 of 100 everyday sentences are written rightly as rules with 600 entries.
+    solution: rules
+    chance: 0.8
+    check_on: 2027-01-15

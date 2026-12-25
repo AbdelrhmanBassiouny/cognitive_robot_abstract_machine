@@ -1,0 +1,53 @@
+{
+ "above": ["more than", "over"],
+ "below": ["less than", "under"],
+ "objects": {
+  "CUP": ["a {colours}cup", "a {colours}cup with a drink"],
+  "DRAWER": ["a drawer with a {colours}handle", "a drawer that has a {colours}handle"]
+ },
+ "endings": {
+  "TOUCHED_ON_THE_WAY": ["the hand bumped into something on its way there", "the wrist felt a push before the hand got there"],
+  "CLOSED_ON_NOTHING": ["the fingers closed on nothing", "the hand grabbed thin air"],
+  "SLID_OUT": ["it slipped out of the fingers", "it slid away from between the fingers"],
+  "DID_NOT_MOVE": ["it would not budge at the allowed force", "it stayed shut although the robot pulled as hard as it may"],
+  "STOPPED_HALFWAY": ["it opened a little and then got stuck", "it came out part of the way and then stopped"],
+  "SEEMED_FINE": ["nothing seemed to go wrong", "the robot noticed nothing, yet the job was not done"]
+ },
+ "limits": {
+  "cameras_apart": ["the two cameras see it {side} millimetres apart", "the fixed camera and the wrist camera disagree by {side} millimetres"],
+  "fingers_off": ["the fingers are {side} millimetres off at the reference post", "touching the reference post shows the fingers {side} millimetres from where they should be"],
+  "arm_shaking": ["the wrist still shook with {side} newtons above the cup before the hand went down", "the arm had not calmed down above the cup and shook with {side} newtons"],
+  "shaking_after_swing": ["the wrist shakes with {side} newtons after a fast swing of the empty arm", "a fast swing with the empty arm leaves it shaking with {side} newtons"],
+  "height_on_place": ["what is on the usual place of the tray is {side} millimetres high", "something {side} millimetres high is on the usual place of the tray"],
+  "load_in_small_lift": ["the cup weighs {side} newtons when lifted by one centimetre in the test", "the small lift in the test feels a weight of {side} newtons"],
+  "opening_after_closing": ["the fingers were {side} millimetres apart once they had closed", "after closing there were {side} millimetres between the fingers"],
+  "handle_moved": ["the fixed camera saw the handle move {side} millimetres in the whole try", "in the whole try the handle moved {side} millimetres, as the fixed camera saw it"],
+  "hand_moved": ["the hand moved {side} millimetres while it pulled the handle", "while pulling, the hand came {side} millimetres"],
+  "moved_when_pushed": ["the handle goes in {side} millimetres when it is pushed in the test", "a push in the test moves the handle {side} millimetres inwards"],
+  "moved_when_pulled": ["the handle comes out {side} millimetres when it is pulled in the test", "a pull in the test brings the handle {side} millimetres out"],
+  "way_left_when_touched": ["the hand still had {side} millimetres to go when it touched something", "there were {side} millimetres left to the handle when the hand touched something"]
+ },
+ "changes": {
+  "SAME_AGAIN": ["simply try the same once more", "just do the same again"],
+  "LOOK_CLOSER": ["look from close by with the camera on the wrist", "take a closer look with the wrist camera"],
+  "RECALIBRATE": ["touch the reference post first and correct where the fingers are", "have the fingers corrected at the reference post first"],
+  "SQUEEZE": ["hold it with three times the usual force", "grip it three times as hard"],
+  "SLOW": ["move at a fifth of the usual speed", "go very slowly"],
+  "CHECK_PLACE": ["look at the tray from above first and choose a clear place", "find a free place on the tray from above first"],
+  "PUSH_FIRST": ["push the drawer in before pulling", "give the drawer a push inwards before pulling"],
+  "PULL_HARDER": ["pull almost four times as hard, with a grip to match", "pull with nearly four times the force and hold on accordingly"]
+ },
+ "frames_with_limits": [
+  "{Object}, and {ending}: if {limits}, {plan}.",
+  "When {object} is before the robot and {ending}, {plan}, provided that {limits}.",
+  "{Plan} if {limits}; this is about {object}, where {ending}."
+ ],
+ "frames_without_limits": [
+  "{Object}, and {ending}: {plan}.",
+  "When {object} is before the robot and {ending}, {plan}.",
+  "{Plan} for {object}, where {ending}."
+ ],
+ "descriptions": [
+  "There is {object}, {ending}, and {limits}."
+ ]
+}

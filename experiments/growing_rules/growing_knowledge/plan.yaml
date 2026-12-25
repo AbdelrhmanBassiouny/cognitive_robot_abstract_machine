@@ -1,0 +1,135 @@
+experiment: growing-rules-growing-knowledge
+problem:
+  id: knowledge-that-grows
+  text: >-
+    The knowledge of a robot grows from 48 to 600 entries. A few of them, always the same twelve, have faults that follow from the entries themselves: they can never apply, break a written demand,
+    contradict another entry or repeat one. At which size, if at any, does its form begin to matter: notes in words, notes behind a guard, plain Python, or rules in the
+    entity query language (EQL)? And what does it cost to check the first time, and again for every new entry?
+  who: Everybody who has to choose the memory of a robot that goes on learning.
+sources:
+  - "What was built for each form, how the entries are drawn and who gives each answer: README.md in this folder. Part A, small knowledge: ../trust_test."
+  - >-
+    WHY THERE IS A PART B. The uncounted trials of part A had shown no difference between the forms at 36 entries. So we looked further, at larger knowledge, because of a tie. This was decided before any
+    counted run of either part. Part A has been counted since then, before this plan was written: no form was ahead there either.
+  - >-
+    TRIALS, DONE BEFORE THIS PLAN AND NOT COUNTED (folder trial), all with lot 101, which is not counted. Notes that were sorted and read in parts of about 80, at 48, 150 and 600 entries;
+    notes read all at once at 600; Python at 48 and 150; rules at 48, 150 and 600. EVERY FORM FOUND EVERY FAULT AT EVERY SIZE, without a false alarm, judged every new entry
+    rightly and answered every question rightly. So whoever wrote this plan EXPECTS EVERY HYPOTHESIS ABOUT THE MAIN MEASURE TO BE REFUTED, and those about the costs to hold: with 600 entries one new entry cost 0.058
+    dollars with sorted notes, 0.33 with notes read all at once and 0.006 with rules; the eight questions cost 0.31 with notes read all at once and 0.009 with rules.
+  - >-
+    CHANGED AFTER THE TRIALS, before this plan. (1) The notes are read all at once for the first check and the questions, which was as good as in parts and cheaper; a new entry is
+    compared only with the entries of its place, which was the cheaper way there. So the notes get the better way for each task. (2) At 600 entries the rules had 21 everyday sentences with "between 5 and 8" written so that the 5 and
+    the 8 count as well. The prompt had not said whether they do. Now it does, for every form. (3) One everyday wording for a drawer was made clearer.
+  - >-
+    A LARGER SIZE does not fit into the money: with 600 entries a lot costs about 5 dollars, and the costs grow with the number of entries.
+hypotheses:
+  - id: rules-over-guarded-notes-48
+    text: >-
+      With 48 entries, kept as EQL rules, the main measure is at least 10 points of 100 higher than with notes behind a guard.
+    refuted_if: >-
+      The lead over both lots is below 10.0, or its 95 percent range does not lie wholly above 0.
+  - id: python-over-guarded-notes-48
+    text: >-
+      With 48 entries, kept as plain Python, the main measure is at least 10 points of 100 higher than with notes behind a guard.
+    refuted_if: >-
+      The lead over both lots is below 10.0, or its 95 percent range does not lie wholly above 0.
+  - id: rules-over-guarded-notes-150
+    text: >-
+      With 150 entries, kept as EQL rules, the main measure is at least 10 points of 100 higher than with notes behind a guard.
+    refuted_if: >-
+      The lead over both lots is below 10.0, or its 95 percent range does not lie wholly above 0.
+  - id: python-over-guarded-notes-150
+    text: >-
+      With 150 entries, kept as plain Python, the main measure is at least 10 points of 100 higher than with notes behind a guard.
+    refuted_if: >-
+      The lead over both lots is below 10.0, or its 95 percent range does not lie wholly above 0.
+  - id: rules-over-guarded-notes-600
+    text: >-
+      With 600 entries, kept as EQL rules, the main measure is at least 10 points of 100 higher than with notes behind a guard.
+    refuted_if: >-
+      The lead over both lots is below 10.0, or its 95 percent range does not lie wholly above 0.
+  - id: python-over-guarded-notes-600
+    text: >-
+      With 600 entries, kept as plain Python, the main measure is at least 10 points of 100 higher than with notes behind a guard.
+    refuted_if: >-
+      The lead over both lots is below 10.0, or its 95 percent range does not lie wholly above 0.
+  - id: rules-over-python-48
+    text: >-
+      With 48 entries the main measure is at least 5 points higher with EQL rules than with plain Python.
+    refuted_if: >-
+      The lead over both lots is below 5.0, or its 95 percent range does not lie wholly above 0. Then Python is as good at this size, and the report says so.
+  - id: rules-over-python-150
+    text: >-
+      With 150 entries the main measure is at least 5 points higher with EQL rules than with plain Python.
+    refuted_if: >-
+      The lead over both lots is below 5.0, or its 95 percent range does not lie wholly above 0. Then Python is as good at this size, and the report says so.
+  - id: rules-over-python-600
+    text: >-
+      With 600 entries the main measure is at least 5 points higher with EQL rules than with plain Python.
+    refuted_if: >-
+      The lead over both lots is below 5.0, or its 95 percent range does not lie wholly above 0. Then Python is as good at this size, and the report says so.
+  - id: size-matters-for-notes
+    text: >-
+      Behind a guard the notes have at least 10 points less with 600 entries than with 48.
+    refuted_if: >-
+      The loss is below 10.0, or its 95 percent range does not lie wholly above 0. Then, up to 600 entries of this kind, the size does not matter for what is found, and the report says so.
+  - id: notes-cost-more-than-python-for-one-new-entry
+    text: >-
+      With 600 entries it costs at least three times as much with notes as with plain Python to check one new entry against all the others, at list prices.
+    refuted_if: >-
+      The ratio of the average costs of both lots is below 3.0.
+  - id: notes-cost-more-than-rules-for-one-new-entry
+    text: >-
+      With 600 entries it costs at least three times as much with notes as with EQL rules to check one new entry against all the others, at list prices.
+    refuted_if: >-
+      The ratio of the average costs of both lots is below 3.0.
+  - id: notes-cost-more-than-python-for-all-questions
+    text: >-
+      With 600 entries it costs at least three times as much with notes as with plain Python to answer the eight questions, at list prices.
+    refuted_if: >-
+      The ratio of the average costs of both lots is below 3.0.
+  - id: notes-cost-more-than-rules-for-all-questions
+    text: >-
+      With 600 entries it costs at least three times as much with notes as with EQL rules to answer the eight questions, at list prices.
+    refuted_if: >-
+      The ratio of the average costs of both lots is below 3.0.
+solutions:
+  - id: notes
+    text: >-
+      Entries in words. A language model sorts them once, reads all of them at once for the first check and for the questions, and compares a new entry with those of its place. It may search the entries
+      and ask whether a condition can be true.
+    uses_language_model: true
+  - id: guarded_notes
+    text: >-
+      The same runs with a program behind them that stops every plan the written demand forbids. It is worked out from the runs with notes and costs nothing. An entry that breaks the demand counts as found, by construction.
+    uses_language_model: true
+  - id: python
+    text: >-
+      The same language model writes every entry as plain Python. A program finds the faults and answers the questions, for every possible failure.
+    uses_language_model: true
+  - id: rules
+    text: The same with rules for the EQL engine. The same program finds the faults and answers the questions.
+    uses_language_model: true
+main_measure:
+  id: faults_found
+  text: >-
+    200 times the faults found, divided by twice the faults found plus the faults missed plus the false alarms (the F1 score, of 100). It is 100 when all twelve faults of a lot are found without a false
+    alarm. Over several lots the numbers are added up first. A fault between two entries counts as found only when both are named. Whether it is called by its right name is reported separately.
+runs:
+  - solutions: [notes, guarded_notes, python, rules]
+    cases:
+      - lot_1_size_48
+      - lot_2_size_48
+      - lot_1_size_150
+      - lot_2_size_150
+      - lot_1_size_600
+      - lot_2_size_600
+    seeds: [1]
+smallest_effect: >-
+  There are 24 planted faults at each size, the same at every size. One missed fault moves the main measure by 2.1 points, so that a lead of 10 needs about five missed faults or six false alarms. The range comes from redrawing
+  the places (what stands there and how the try ended) of both lots. Two lots can only show a large difference; a tie means "no large difference seen", not "equal".
+stopping_rule: >-
+  Every planned run is carried out once, and nothing is judged before the last one is finished. An interrupted run is begun again. If an entry cannot be written so that it runs after three corrections, it
+  counts as not written. If the cost limit is reached first, the runs end, and what is missing is reported.
+cost_limit: {amount: 17, unit: US dollars at list prices}
+results_command: [python, count.py]
