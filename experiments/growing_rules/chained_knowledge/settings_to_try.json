@@ -1,0 +1,6 @@
+{
+ "model_alone": [{}, {"readings": 2}, {"parts": 2}],
+ "notes": [{}, {"layout": "chain"}, {"readings": 2}, {"sorted_at_once": 50}],
+ "python": [{}, {"guide": "examples"}, {"entries_at_once": 20}, {"entries_at_once": 80}],
+ "rules": [{}, {"guide": "examples"}, {"entries_at_once": 20}, {"entries_at_once": 80}]
+}

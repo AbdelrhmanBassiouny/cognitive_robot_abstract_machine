@@ -82,7 +82,8 @@ class Interview:
             )
             self.raw_replies.append(said)
             reply = read_reply(text=said)
-            if self.desk and isinstance(reply, dict) and "look_ups" in reply:
+            is_look_up = isinstance(reply, dict) and "look_ups" in reply
+            if self.desk and self.look_ups_left and is_look_up:
                 self.answer_look_ups(look_ups=reply["look_ups"])
                 continue
             fault = reply if isinstance(reply, str) else find_fault(reply)

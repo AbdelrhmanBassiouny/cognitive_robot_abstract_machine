@@ -5,6 +5,7 @@ What can go wrong in the test with knowledge that builds on itself.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 
 from krrood.exceptions import DataclassException
 
@@ -30,3 +31,68 @@ class NothingFitsError(DataclassException):
 
     def suggest_correction(self) -> str:
         return "draw more often, or ask for fewer entries"
+
+
+@dataclass(kw_only=True)
+class MoneySpentError(DataclassException):
+    """
+    Raised instead of asking a language model when the answer could cost more than is
+    left for its purpose.
+    """
+
+    purpose: str
+    """
+    What the money was for.
+    """
+
+    because: str
+    """
+    Why nothing more is asked.
+    """
+
+    def error_message(self) -> str:
+        return f"Nothing more is asked for {self.purpose}: {self.because}"
+
+    def suggest_correction(self) -> str:
+        return "report what is missing; the limits stand in the plan and do not change"
+
+
+@dataclass(kw_only=True)
+class LedgerMissingError(DataclassException):
+    """
+    Raised when nobody can tell how much was spent already.
+    """
+
+    path: Path
+    """
+    Where the ledger should be.
+    """
+
+    def error_message(self) -> str:
+        return f"There is no ledger at {self.path}"
+
+    def suggest_correction(self) -> str:
+        return "take it from the repository; an empty one would forget what was spent"
+
+
+@dataclass(kw_only=True)
+class TooEarlyError(DataclassException):
+    """
+    Raised when a step is started before what has to come first.
+    """
+
+    step: str
+    """
+    The step.
+    """
+
+    missing: str
+    """
+    What has to come first.
+    """
+
+    def error_message(self) -> str:
+        return f"{self.step} cannot begin yet: {self.missing}"
+
+    def suggest_correction(self) -> str:
+        return "carry out the steps of the gate in their order"

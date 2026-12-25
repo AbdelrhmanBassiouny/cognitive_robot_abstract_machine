@@ -188,6 +188,9 @@ class RulesForm(WrittenForm):
 
     def read_entry(self, *, number: int) -> WrittenEntry:
         data = self.by_number[number]
+        keys = {RuleKey.STATION, RuleKey.BUILT_LIKE, RuleKey.RULES}
+        if RuleKey.STATION not in data or data.keys() - keys:
+            raise NotReadableError(text=f"where entry {number} holds: {list(data)}")
         reader = NamedConditionReader(
             failure_name="case_variable", missing_differs=False
         )

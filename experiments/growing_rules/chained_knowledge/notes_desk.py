@@ -231,20 +231,38 @@ class OrderedNotes:
         """
         match look_up:
             case {"look_up": LookUp.STATIONS, "stations": [*stations]}:
-                return "\n\n".join(self.show_page(station=one) for one in stations)
+                pages = [
+                    self.show_page(station=one)
+                    for one in self.read_numbers(written=stations)
+                ]
+                return "\n\n".join(pages) or "No station was named."
             case {"look_up": LookUp.EVERYWHERE}:
                 return self.show(numbers=self.find_page(station=None))
             case {"look_up": LookUp.NAMES, "names": [*names], **others}:
-                stations = others.get("stations", [])
+                stations = self.read_numbers(written=others.get("stations"))
+                wanted = {str(name).lower() for name in names}
                 return self.show(
-                    numbers=self.find_named(names=set(names), stations=stations)
+                    numbers=self.find_named(names=wanted, stations=stations)
                 )
             case {"look_up": LookUp.ENTRIES, "entries": [*numbers]}:
-                return self.show(numbers=numbers)
+                return self.show(numbers=self.read_numbers(written=numbers))
             case {"look_up": LookUp.SEARCH, "words": [*words]}:
                 small = [str(word).lower() for word in words]
                 return self.show(numbers=self.search(words=small))
         return "There is no such look-up."
+
+    @staticmethod
+    def read_numbers(*, written: Any) -> list[int]:
+        """
+        :param written: Some numbers of stations or entries as a language model wrote
+            them, perhaps as texts or not as a list.
+        :return: Those that can be read.
+        """
+        texts = [
+            str(one).removeprefix("entry_")
+            for one in (written if isinstance(written, list) else [written])
+        ]
+        return [int(text) for text in texts if text.isdecimal()]
 
     def show_page(self, *, station: int) -> str:
         """

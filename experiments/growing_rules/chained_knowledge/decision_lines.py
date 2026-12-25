@@ -65,6 +65,17 @@ class FaultOutcome(StrEnum):
     """
 
 
+class CaseOutcome(StrEnum):
+    """
+    What is saved about a failure when there is no answer that can be compared.
+    """
+
+    NO_ANSWER = "no answer"
+    """
+    The solution gave none or broke off.
+    """
+
+
 class NewcomerOutcome(StrEnum):
     """
     What was said about an entry that came at the end.
