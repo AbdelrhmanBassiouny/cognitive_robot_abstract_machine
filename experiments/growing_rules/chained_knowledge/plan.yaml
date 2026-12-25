@@ -12,8 +12,8 @@ sources:
     WHY THIS TEST. Both parts of the trust test ended in a tie, because every fault lay within one or two entries of the same kind and sorting made the task small. So we look further because of a tie, and a reader has to know that.
     The design was made to be hard for reading: whoever wrote it EXPECTS that depth separates notes from the two formal forms and that Python and rules tie again.
   - >-
-    NOTHING IS BUILT AND NOTHING HAS RUN. The programs and the lots are written after this plan is accepted. Then comes the gate, which does not count. If building or the gate changes anything here, the change is listed in log.yaml and the
-    plan is checked again, before the first counted run. After the first counted run this file never changes.
+    THE PROGRAMS AND THE LOTS ARE BUILT, AND NO RUN HAS COUNTED. The gate does not count either; its first step, which needs no language model, was done after this plan was accepted, and the other steps come next. What building or the gate
+    changed is listed in log.yaml, and the plan is checked again before the first counted run. After the first counted run this file never changes.
   - "Named conclusions that other rules use: Nested Ripple-Down Rules, Beydoun and Hoffmann, 2000 and 2001."
 hypotheses:
   - id: rules-over-guarded-notes-at-depth-4
@@ -78,8 +78,8 @@ solutions:
 main_measure:
   id: faults_found
   text: >-
-    With 2500 entries, over all depths and the three lots together: 200 times the planted faults found, divided by twice the faults found plus the faults missed plus the false alarms (the F1 score, of 100). A fault counts as found when the entries at both
-    of its ends are named; whether the whole chain and the right kind are named is reported separately. An alarm that is really true counts neither way. For one depth only the faults that need so many entries count, and the
+    With 2500 entries, over all depths and the three lots together: 200 times the planted faults found, divided by twice the faults found plus the faults missed plus the false alarms (the F1 score, of 100). A fault counts as found when
+    one alarm of at most six entries names the two entries at its ends, the two that clash; whether the whole chain and the right kind are named is reported separately. An alarm that is really true counts neither way. For one depth only the faults that need so many entries count, and the
     false alarms that name so many (four or more count as four).
 runs:
   - solutions: [model_alone, notes, guarded_notes, python, rules]

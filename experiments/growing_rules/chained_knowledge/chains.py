@@ -399,13 +399,9 @@ class ChainBuilder:
             return self.name_limit(
                 station=self.draws.choice([station, None]), shape=shape, steps=1
             )
-        if extra == 2 and self.draws.random() < 0.5:
+        if extra == 2:
             place = self.find_place(station=station, steps=1)
             return self.name_limit(station=place, shape=shape, steps=1)
-        if extra == 2:
-            return self.name_limit(
-                station=None, shape=shape, steps=2, outer_station=station
-            )
         if self.draws.random() < 0.5:
             place = self.find_place(station=station, steps=2)
             return self.name_limit(station=place, shape=shape, steps=1)
@@ -456,12 +452,15 @@ class ChainBuilder:
 
     def build_covered(self, *, order: Order, station: int) -> Chain:
         """
-        As :meth:`build` for an exception that leaves nothing of a rule.
+        As :meth:`build` for an exception that leaves nothing of a rule; for a deep
+        fault the exception is stated at the station this one is built like, beside a
+        rule for the same name of which it leaves something.
         """
         shape = self.conditions.draw_shape()
+        place = self.find_place(station=station, steps=min(order.depth - 2, 1))
         word = self.draft.draw_new_word(station=station)
         wider = self.draws.uniform(0.03, 0.2) * (-1 if order.is_right else 1)
-        if order.depth == 2:
+        if order.depth < 4:
             [limit] = self.conditions.draw_limits(shape=shape, number=1)
             colours = self.draws.choice([(), self.conditions.draw_colours()])
             rule = make_rule(
@@ -469,9 +468,7 @@ class ChainBuilder:
             )
             new: list[Statement] = [rule]
         else:
-            named = self.draw_name_for_depth(
-                extra=order.depth - 2, station=station, shape=shape
-            )
+            named = self.draw_name_for_depth(extra=1, station=station, shape=shape)
             limit = named.limit
             others = self.conditions.draw_limits(
                 shape=shape, number=1, without=(limit.attribute_name,)
@@ -481,14 +478,19 @@ class ChainBuilder:
             )
             new = [*named.new, rule]
         exception = ExceptionStatement(
-            station=station,
+            station=place,
             word=word,
             conditions=make_rule(
-                station=station,
+                station=place,
                 conclusion=word,
                 limits=(self.move(limit=limit, share=wider),),
             ).conditions,
         )
+        if place != station:
+            others = self.conditions.draw_limits(
+                shape=shape, number=1, without=(limit.attribute_name,)
+            )
+            new.append(make_rule(station=place, conclusion=word, limits=others))
         return Chain(
             new=[*new, exception],
             planted=order.make_plant(ends=(rule, exception)),
@@ -505,20 +507,11 @@ class ChainBuilder:
         extra = order.depth - 2
         named: list[NamedLimit] = []
         place = station
-        if extra == 2 and self.draws.random() < 0.5:
-            for where in self.draws.sample([station, None], 2):
-                used = tuple(one.limit.attribute_name for one in named)
-                named.append(
-                    self.name_limit(station=where, shape=shape, steps=1, without=used)
-                )
-        elif extra == 2:
+        if extra:
             place = self.find_place(station=station, steps=1)
+        if extra == 2:
             where = self.draws.choice([place, None])
             named.append(self.name_limit(station=where, shape=shape, steps=1))
-        elif extra == 1 and self.draws.random() < 0.5:
-            place = self.find_place(station=station, steps=1)
-        elif extra == 1:
-            named.append(self.name_limit(station=None, shape=shape, steps=1))
         words = [one.word for one in named]
         if named:
             limit = named[0].limit

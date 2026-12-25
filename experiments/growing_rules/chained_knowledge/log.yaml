@@ -1,4 +1,59 @@
-changes: []
+changes:
+  - about: plan.yaml
+    what: >-
+      Before any counted run and before any call to a language model two sentences were changed. The one that said that nothing is built now says what is built. The main measure now says that ONE alarm of AT MOST SIX entries has to name the two entries that clash.
+    reason: >-
+      Without such a limit an alarm that names hundreds of entries would find every fault. Four entries are enough for the deepest fault, so six leave room.
+  - about: the entries
+    what: >-
+      Named conclusions are called by neutral words (willow, otter), not by telling ones such as out of place.
+    reason: >-
+      A telling name would let a reader guess its meaning without looking up the entry that gives it.
+  - about: the entries
+    what: >-
+      Every planted fault of depth 3 or 4 needs at least one link between two stations. In the first drawing half of them lay at one station together with the rules for all stations.
+    reason: >-
+      A program that only followed names at one station found 8 of 16 deep faults. The plan promises that sorting by station is not enough.
+  - about: the entries
+    what: >-
+      Harmless entries that look like faults lie beside the faults, at every depth: exceptions that leave something of their rule, rules whose limits do not meet, facts of a model that a station restates or takes back.
+    reason: >-
+      A program that sorted by family of stations and looked for facts that do not fit together found 6 of 16 deep faults. The limit of 20 of 100 was set before this was measured. The drawing was changed until every such trick stayed below it, so this result was aimed at and is no finding.
+  - about: the entries
+    what: >-
+      The 20 stations of the small size have numbers spread over 1 to 100, and all planted faults lie at them.
+    reason: >-
+      The small size has to hold the same faults, and low numbers would have given away where they lie.
+  - about: the failures
+    what: >-
+      A station may have three to five failures instead of exactly four. The rules that decide the cases were drawn among plans that work in the simulation for this failure. A name that needs itself is refused when the entries are drawn.
+    reason: >-
+      One lot did not yield four fitting failures at every station. The entries are meant to be true of the simulated world. A circle of names has no fixed meaning.
+  - about: README.md
+    what: >-
+      Facts are judged in the simulation by whether the object breaks, not by whether something is spilled.
+    reason: >-
+      The entries only say what breaks. Spilling depends on the filling, about which they say nothing.
+  - about: the rules
+    what: >-
+      A link between stations is followed by a program, for Python and rules alike. The rule engine decides within a station: one small tree for each named conclusion and one for each plan, evaluated one after the other. The engine itself was not changed.
+    reason: >-
+      Named conclusions work in the engine as it is when each has its own tree. A condition that asks a nested tree directly fails, because the engine forgets the case after the inner evaluation.
+  - about: count.py
+    what: >-
+      False alarms are not redrawn one by one; they stay with their lot when the range is worked out. Only faults and failures are redrawn within a lot.
+    reason: >-
+      Faults and failures are fixed numbers for each lot and false alarms are not.
+  - about: the notes
+    what: >-
+      For each page a reader may look things up six times. The deepest fault needs three look-ups at either size.
+    reason: >-
+      Notes get twice as many as needed, so that they cannot lose only because the look-ups ran out.
+  - about: step 1 of the gate
+    what: >-
+      The check of the 48 failures compares the answer and the number of entries needed, no longer the very same entries. Before this change lot 3 did not pass; the other four lots had passed the stricter check.
+    reason: >-
+      For two failures of lot 3 there are two equally short reasons, and the program named the other one. The answers were the same. Only the answer and the number of entries are used later.
 left_out: []
 results: []
 evidence: []

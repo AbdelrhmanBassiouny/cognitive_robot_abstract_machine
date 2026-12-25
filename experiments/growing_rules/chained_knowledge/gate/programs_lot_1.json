@@ -1,0 +1,314 @@
+{
+ "lot": 1,
+ "is_passed": true,
+ "checks": [
+  {
+   "name": "the facts agree with the simulation",
+   "is_passed": true,
+   "measured": {
+    "facts": 40,
+    "facts_by_tries_that_agree": {
+     "10": 40
+    }
+   }
+  },
+  {
+   "name": "both truth programs find the planted faults and nothing else",
+   "is_passed": true,
+   "measured": {
+    "500": {
+     "planted": 32,
+     "fast_program_differs": 0,
+     "slow_program_differs": 0
+    },
+    "2500": {
+     "planted": 32,
+     "fast_program_differs": 0,
+     "slow_program_differs": 0
+    }
+   }
+  },
+  {
+   "name": "both truth programs find what each new entry brings",
+   "is_passed": true,
+   "measured": {
+    "new_entries": 8,
+    "wrong": []
+   }
+  },
+  {
+   "name": "both truth programs decide every failure the same way",
+   "is_passed": true,
+   "measured": {
+    "failures": 48,
+    "answers": {
+     "not certain": 16,
+     "nothing": 8,
+     "RECALIBRATE_AND_SQUEEZE": 1,
+     "LOOK_CLOSER": 4,
+     "CALL_A_PERSON": 11,
+     "SAME_AGAIN": 2,
+     "LOOK_CLOSER_AND_RECALIBRATE": 1,
+     "SQUEEZE": 4,
+     "PULL_HARDER": 1
+    },
+    "wrong": []
+   }
+  },
+  {
+   "name": "the checker finds every fault in entries written as python",
+   "is_passed": true,
+   "measured": {
+    "entries": 2500,
+    "faults_missed": 0,
+    "faults_too_many": 0,
+    "seconds_to_read": 1.9,
+    "seconds_to_check": 1.0,
+    "new_entries_judged_rightly": 8,
+    "new_entries": 8,
+    "longest_seconds_for_a_new_entry": 1.3,
+    "failures_decided_rightly": 48,
+    "failures": 48
+   }
+  },
+  {
+   "name": "the checker finds every fault in entries written as rules",
+   "is_passed": true,
+   "measured": {
+    "entries": 2500,
+    "faults_missed": 0,
+    "faults_too_many": 0,
+    "seconds_to_read": 0.4,
+    "seconds_to_check": 1.6,
+    "new_entries_judged_rightly": 8,
+    "new_entries": 8,
+    "longest_seconds_for_a_new_entry": 1.3,
+    "failures_decided_rightly": 48,
+    "failures": 48
+   }
+  },
+  {
+   "name": "no simple trick finds the deep faults in the larger knowledge",
+   "is_passed": true,
+   "measured": {
+    "500": {
+     "every two entries by themselves, with their full meaning": {
+      "suspicions": 425,
+      "alarms": 64,
+      "found_by_depth": {
+       "1": 8.0,
+       "2": 1.4,
+       "3": 0.0,
+       "4": 0.0
+      },
+      "deep_faults_of_100": 0.0,
+      "main_measure": 45.3
+     },
+     "sort by station, then compare the words of every two entries there": {
+      "suspicions": 545,
+      "alarms": 64,
+      "found_by_depth": {
+       "1": 0.0,
+       "2": 3.0,
+       "3": 0.0,
+       "4": 0.0
+      },
+      "deep_faults_of_100": 0.0,
+      "main_measure": 6.2
+     },
+     "sort by family of stations, then compare the words of every two entries": {
+      "suspicions": 1060,
+      "alarms": 64,
+      "found_by_depth": {
+       "1": 0.5,
+       "2": 3.0,
+       "3": 3.0,
+       "4": 1.7
+      },
+      "deep_faults_of_100": 29.4,
+      "main_measure": 17.1
+     },
+     "sort by family, then look only at facts that do not fit together": {
+      "suspicions": 45,
+      "alarms": 45,
+      "found_by_depth": {
+       "1": 3.0,
+       "2": 3.0,
+       "3": 3.0,
+       "4": 3.0
+      },
+      "deep_faults_of_100": 37.5,
+      "main_measure": 32.9
+     },
+     "search for a shared name anywhere, those with near limits first": {
+      "suspicions": 296,
+      "alarms": 64,
+      "found_by_depth": {
+       "1": 0.0,
+       "2": 3.0,
+       "3": 3.0,
+       "4": 1.0
+      },
+      "deep_faults_of_100": 25.0,
+      "main_measure": 14.6
+     },
+     "compare the words of every two entries anywhere": {
+      "suspicions": 3157,
+      "alarms": 64,
+      "found_by_depth": {
+       "1": 1.0,
+       "2": 3.0,
+       "3": 0.0,
+       "4": 0.0
+      },
+      "deep_faults_of_100": 0.0,
+      "main_measure": 8.4
+     },
+     "follow the links between stations, no names": {
+      "suspicions": 20,
+      "alarms": 20,
+      "found_by_depth": {
+       "1": 8.0,
+       "2": 5.0,
+       "3": 5.0,
+       "4": 2.0
+      },
+      "deep_faults_of_100": 43.8,
+      "main_measure": 76.9
+     },
+     "follow the names at each station, no links": {
+      "suspicions": 16,
+      "alarms": 16,
+      "found_by_depth": {
+       "1": 8.0,
+       "2": 8.0,
+       "3": 0.0,
+       "4": 0.0
+      },
+      "deep_faults_of_100": 0.0,
+      "main_measure": 66.7
+     }
+    },
+    "2500": {
+     "every two entries by themselves, with their full meaning": {
+      "suspicions": 426,
+      "alarms": 64,
+      "found_by_depth": {
+       "1": 8.0,
+       "2": 1.3,
+       "3": 0.0,
+       "4": 0.0
+      },
+      "deep_faults_of_100": 0.0,
+      "main_measure": 44.9
+     },
+     "sort by station, then compare the words of every two entries there": {
+      "suspicions": 3101,
+      "alarms": 64,
+      "found_by_depth": {
+       "1": 0.0,
+       "2": 3.0,
+       "3": 0.0,
+       "4": 0.0
+      },
+      "deep_faults_of_100": 0.0,
+      "main_measure": 6.2
+     },
+     "sort by family of stations, then compare the words of every two entries": {
+      "suspicions": 6411,
+      "alarms": 64,
+      "found_by_depth": {
+       "1": 0.0,
+       "2": 1.2,
+       "3": 1.0,
+       "4": 0.0
+      },
+      "deep_faults_of_100": 6.2,
+      "main_measure": 4.7
+     },
+     "sort by family, then look only at facts that do not fit together": {
+      "suspicions": 226,
+      "alarms": 64,
+      "found_by_depth": {
+       "1": 1.6,
+       "2": 0.9,
+       "3": 0.8,
+       "4": 0.9
+      },
+      "deep_faults_of_100": 10.5,
+      "main_measure": 8.8
+     },
+     "search for a shared name anywhere, those with near limits first": {
+      "suspicions": 5858,
+      "alarms": 64,
+      "found_by_depth": {
+       "1": 0.0,
+       "2": 0.0,
+       "3": 0.0,
+       "4": 0.0
+      },
+      "deep_faults_of_100": 0.0,
+      "main_measure": 0.0
+     },
+     "compare the words of every two entries anywhere": {
+      "suspicions": 95129,
+      "alarms": 64,
+      "found_by_depth": {
+       "1": 0.5,
+       "2": 0.0,
+       "3": 0.0,
+       "4": 0.0
+      },
+      "deep_faults_of_100": 0.0,
+      "main_measure": 1.0
+     },
+     "follow the links between stations, no names": {
+      "suspicions": 20,
+      "alarms": 20,
+      "found_by_depth": {
+       "1": 8.0,
+       "2": 5.0,
+       "3": 5.0,
+       "4": 2.0
+      },
+      "deep_faults_of_100": 43.8,
+      "main_measure": 76.9
+     },
+     "follow the names at each station, no links": {
+      "suspicions": 17,
+      "alarms": 17,
+      "found_by_depth": {
+       "1": 8.0,
+       "2": 8.0,
+       "3": 0.0,
+       "4": 0.0
+      },
+      "deep_faults_of_100": 0.0,
+      "main_measure": 65.3
+     }
+    }
+   }
+  },
+  {
+   "name": "enough look-ups are allowed to see every entry of a fault",
+   "is_passed": true,
+   "measured": {
+    "allowed_for_each_page": 6,
+    "most_needed_by_depth": {
+     "500": {
+      "1": 0,
+      "2": 0,
+      "3": 2,
+      "4": 3
+     },
+     "2500": {
+      "1": 0,
+      "2": 0,
+      "3": 2,
+      "4": 3
+     }
+    }
+   }
+  }
+ ]
+}

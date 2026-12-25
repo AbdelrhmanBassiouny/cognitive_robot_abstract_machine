@@ -77,6 +77,9 @@ class NamedConditionReader(ConditionReader):
     """
 
     def read(self, *, node: ast.expr) -> Condition:
+        """
+        As :meth:`ConditionReader.read`, with a name that is asked for as a condition.
+        """
         name = self.find_named(node=node)
         if name is not None:
             return NamedCondition(name=name, value=True)
@@ -85,6 +88,9 @@ class NamedConditionReader(ConditionReader):
     def read_comparison(
         self, *, left: ast.expr, operator: ast.cmpop, right: ast.expr
     ) -> Condition:
+        """
+        As :meth:`ConditionReader.read_comparison`, with a name on the left side.
+        """
         name = self.find_named(node=left)
         if name is None:
             return super().read_comparison(left=left, operator=operator, right=right)

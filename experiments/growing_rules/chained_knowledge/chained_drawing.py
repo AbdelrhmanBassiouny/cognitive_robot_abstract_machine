@@ -150,6 +150,18 @@ class LotDrawer:
     How many more the larger one has.
     """
 
+    small_exception_share: int = 3
+    """
+    How many times as many near misses the smaller knowledge has about an exception that
+    seems to cover a rule; exceptions are rare, and a search for them would find the
+    faults otherwise.
+    """
+
+    large_exception_share: int = 6
+    """
+    The same for the larger one, which has more room for them.
+    """
+
     attempts: int = 400
     """
     How often one thing is drawn again before the drawing gives up.
@@ -217,11 +229,14 @@ class LotDrawer:
             self.plant(order=order, stations=self.fleet.small)
         self.draw_cases()
         self.draw_newcomers()
-        chained = [replace(one, is_right=True) for one in orders if one.depth > 1]
-        for order in chained * self.small_near_misses:
-            self.plant(order=order, stations=self.fleet.small)
-        for order in chained * self.large_near_misses:
-            self.plant(order=order, stations=self.other_stations)
+        for stations, number, share in (
+            (self.fleet.small, self.small_near_misses, self.small_exception_share),
+            (self.other_stations, self.large_near_misses, self.large_exception_share),
+        ):
+            for order in orders:
+                times = share if order.kind is FaultKind.COVERED else 1
+                for _ in range(number * times):
+                    self.plant(order=replace(order, is_right=True), stations=stations)
         self.draw_names()
         self.fill(stations=self.fleet.small, size=self.small_size)
         self.fill(stations=self.other_stations, size=self.large_size)
@@ -249,22 +264,29 @@ class LotDrawer:
 
     def draw_strengths(self) -> None:
         """
-        State some strengths: most of them at the first station of a family, a few new
-        ones and a few repeated ones at the others.
+        State some strengths: nine at the first station of a family; at the others a new
+        one and some that are known, first of all what is not as at the first one.
         """
         for station in self.fleet.stations.values():
             stated = self.draft.find_stated(station=station.number)
-            new = [
+            unknown = [
                 one for one in station.strengths if (one.kind, one.colour) not in stated
             ]
-            known = [one for one in station.strengths if one not in new]
-            is_first = station.model is None
-            for source, number in (
-                (new, 9 if is_first else 1),
-                (known, 0 if is_first else 2),
-            ):
-                for one in self.draws.sample(source, min(number, len(source))):
-                    self.draft.add(said=state(station=station.number, strength=one))
+            if station.model is None:
+                chosen = self.draws.sample(unknown, min(9, len(unknown)))
+            else:
+                known = [one for one in station.strengths if one not in unknown]
+                self.draws.shuffle(known)
+                root = self.fleet.find_models(number=station.number)[-1]
+                usual = self.fleet.stations[root].strengths
+                known.sort(key=lambda one: one in usual)
+                number = 2 if station.number in self.fleet.small else 3
+                chosen = [
+                    *self.draws.sample(unknown, min(1, len(unknown))),
+                    *known[:number],
+                ]
+            for one in chosen:
+                self.draft.add(said=state(station=station.number, strength=one))
 
     def draw_general_names(self) -> None:
         """
@@ -497,8 +519,8 @@ class LotDrawer:
         """
         :param station: The number of a station.
         :param filler: Knows what is said about its family.
-        :return: A rule that leads to a plan: one with limits, one that uses a name, or
-            one that asks what the object bears.
+        :return: A rule that leads to a plan: one with limits, one that uses a name, one
+            that asks what the object bears, or one for an object that bears its plan.
         """
         shape = self.conditions.draw_shape()
         way = self.draws.random()
@@ -514,8 +536,21 @@ class LotDrawer:
                 limits=self.conditions.draw_limits(shape=shape, number=2),
                 bears=bears,
             )
+        borne = [
+            one.colour
+            for one in self.fleet.stations[station].strengths
+            if one.bears and one.kind is shape.kind
+        ]
+        if way < 0.4 and borne:
+            return make_rule(
+                station=station,
+                conclusion=make_harmful_plan(kind=shape.kind),
+                shape=shape,
+                colours=(self.draws.choice(borne),),
+                limits=self.conditions.draw_limits(shape=shape, number=2),
+            )
         plan = self.conditions.draw_plan(kind=shape.kind)
-        if way < 0.6:
+        if way < 0.7:
             words = self.draft.find_words(
                 stations=self.fleet.find_models(number=station)
             )
