@@ -126,6 +126,28 @@ class TestConclusionObserver:
         assert satisfied_condition_ids is not None
         assert len(satisfied_condition_ids) > 0
 
+    def test_fired_conclusion_belongs_to_the_asked_attribute(self):
+        """
+        Where one rule concludes two attributes from expressions, the recorded
+        conclusion is the one for the attribute the case was classified by.
+        """
+        animal = variable(Animal, domain=[])
+        query = entity(animal).where(animal.milk == True)
+        with query:
+            add(animal.species, animal.backbone)
+            add(animal.legs, animal.tail)
+        mammal = _first_with_target(Species.mammal)
+        asked_attributes = [animal.species, animal.legs]
+
+        concluded_attributes = [
+            classify_case(query, animal, asked, mammal).fired[-1].add_node.variable
+            for asked in asked_attributes
+        ]
+
+        assert [attribute._id_ for attribute in concluded_attributes] == [
+            attribute._id_ for attribute in asked_attributes
+        ]
+
     def test_distinct_conclusion_is_single_for_mutually_exclusive(self):
         """
         Mutually exclusive rules yield a single distinct conclusion.

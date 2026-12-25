@@ -107,7 +107,7 @@ class ConclusionObserver(EvaluationObserver):
         if self.conclusion_id not in result.bindings:
             return
         value = result.bindings[self.conclusion_id]
-        add_node = self._find_firing_add(conditions_root=expression, value=value)
+        add_node = self._find_firing_add(conditions_root=expression)
         anchor = add_node._parent_ if add_node is not None else expression
         self.fired.append(
             FiredConclusion(
@@ -119,17 +119,16 @@ class ConclusionObserver(EvaluationObserver):
             )
         )
 
-    def _find_firing_add(
-        self, *, conditions_root: SymbolicExpression, value: Any
-    ) -> Add | None:
+    def _find_firing_add(self, *, conditions_root: SymbolicExpression) -> Add | None:
         """
         :return: The ``Add`` (among the conclusions that propagated to ``conditions_root``)
-            whose value matches the inferred ``value`` — i.e. the conclusion that won.
+            that concludes the conclusion variable — i.e. the conclusion that won.
         """
         for conclusion in conditions_root._conclusions_:
-            if not isinstance(conclusion, Add):
-                continue
-            if conclusion.unwrapped_value == value:
+            if (
+                isinstance(conclusion, Add)
+                and conclusion.variable._id_ == self.conclusion_id
+            ):
                 return conclusion
         return None
 
