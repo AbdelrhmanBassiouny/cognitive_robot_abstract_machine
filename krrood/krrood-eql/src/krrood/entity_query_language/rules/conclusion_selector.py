@@ -14,9 +14,6 @@ from typing_extensions import Any, Iterable, TYPE_CHECKING, Self
 
 from krrood.entity_query_language.exceptions import SelfReferentialInsertionError
 from krrood.entity_query_language.core.variable import Variable
-from krrood.entity_query_language.utils import (
-    cartesian_product_while_passing_the_bindings_around,
-)
 from krrood.patterns.classproperty import classproperty
 from krrood.entity_query_language.query.query import Query
 from krrood.entity_query_language.rules.conclusion import Conclusion
@@ -63,18 +60,28 @@ class ConclusionSelector(TruthValueOperator, ABC):
         """
         return self._children_[0]._condition_of_first_rule_
 
-    def _take_conclusions_of_(self, *, branch_result: OperationResult) -> None:
+    def _conclusions_drawn_from_(self, *, result: OperationResult) -> set[Conclusion]:
         """
-        Carry the conclusions of a branch, if it holds.
-
-        Those taken before are dropped, since an evaluation stopped before its end
-        leaves them here.
-
-        :param branch_result: A result of the branch.
+        Unlike :meth:`SymbolicExpression._conclusions_drawn_from_`, these are the
+        conclusions of the branch the result comes from, and none if it does not hold.
         """
-        self._conclusions_.clear()
-        if branch_result.is_true:
-            self._conclusions_.update(branch_result.operand._conclusions_)
+        if result.is_false:
+            return set()
+        branch_result = result.previous_operation_result
+        return branch_result.operand._conclusions_drawn_from_(result=branch_result)
+
+    def _result_from_branch_(
+        self, *, branch_result: OperationResult
+    ) -> OperationResult:
+        """
+        :param branch_result: A result of one of the branches.
+        :return: This selector's result for it, which holds if that one does.
+        """
+        return self._build_operation_result_with_truth_(
+            truth=branch_result.is_true,
+            bindings=branch_result.bindings,
+            child_result=branch_result,
+        )
 
     @classmethod
     def create_and_update_rule_tree(
@@ -218,11 +225,6 @@ class Refinement(LogicalBinaryOperator, ConclusionSelector):
     branch's conclusions/outputs are excluded; otherwise, left flows through.
     """
 
-    right_yielded: bool = False
-    """
-    Whether the right branch has yielded any True results.
-    """
-
     @classproperty
     def grows_rule_tree_inward(cls) -> bool:
         """
@@ -243,21 +245,23 @@ class Refinement(LogicalBinaryOperator, ConclusionSelector):
             child=self.left, sources=sources
         ):
             if left_value.is_false:
-                yield from self.get_operation_result_and_clear_conclusion(
-                    result=left_value
-                )
+                yield self._result_from_branch_(branch_result=left_value)
                 continue
             for refined_value in left_value.bind_variables(
                 variables=self._unbound_variables_deciding_refinement_(
                     refined_result=left_value
                 )
             ):
-                yield from self.evaluate_right(sources=refined_value)
-                if not self.right_yielded:
-                    # If the right branch didn't yield any True values, propagate the left branch's conclusions.
-                    yield from self.get_operation_result_and_clear_conclusion(
-                        result=refined_value
-                    )
+                is_refined = False
+                for right_value in self._evaluate_child_as_condition_(
+                    child=self.right, sources=refined_value
+                ):
+                    if right_value.is_false:
+                        continue
+                    is_refined = True
+                    yield self._result_from_branch_(branch_result=right_value)
+                if not is_refined:
+                    yield self._result_from_branch_(branch_result=refined_value)
 
     def _unbound_variables_deciding_refinement_(
         self, *, refined_result: OperationResult
@@ -277,7 +281,7 @@ class Refinement(LogicalBinaryOperator, ConclusionSelector):
             return []
         query = self._conditions_scope_
         dependent_expressions = (
-            *refined_result.operand._conclusions_,
+            *refined_result.operand._conclusions_drawn_from_(result=refined_result),
             *(query._row_determining_expressions_ if isinstance(query, Query) else ()),
         )
         ids_of_refined_variables = {
@@ -290,39 +294,6 @@ class Refinement(LogicalBinaryOperator, ConclusionSelector):
             for variable in unbound_variables
             if variable._id_ in ids_of_refined_variables
         ]
-
-    def evaluate_right(self, *, sources: OperationResult) -> Iterable[OperationResult]:
-        """
-        Evaluate the right branch and record in :attr:`right_yielded` whether it holds.
-
-        :param sources: A result of the left branch to evaluate the right branch with.
-        :return: The results of the right branch that hold, since the refined rule
-            stands in for the others.
-        """
-        self.right_yielded = False
-        for right_value in self._evaluate_child_as_condition_(
-            child=self.right, sources=sources
-        ):
-            if right_value.is_false:
-                continue
-            self.right_yielded = True
-            yield from self.get_operation_result_and_clear_conclusion(
-                result=right_value
-            )
-
-    def get_operation_result_and_clear_conclusion(
-        self, *, result: OperationResult
-    ) -> Iterable[OperationResult]:
-        """
-        :param result: A result of one of the two branches.
-        :return: This refinement's result for it, which holds if that one does and then
-            carries its conclusions.
-        """
-        self._take_conclusions_of_(branch_result=result)
-        yield self._build_operation_result_with_truth_(
-            truth=result.is_true, bindings=result.bindings, child_result=result
-        )
-        self._conclusions_.clear()
 
     @classmethod
     def _get_current_context_condition(
@@ -442,12 +413,12 @@ class Alternative(OR, ConclusionSelector):
         of :attr:`_variables_shared_by_conclusions_` that the left branch holds for none
         of, whatever else either branch binds.
 
-        Branches whose conclusions share no variable fall back to
-        :meth:`_evaluate_for_every_failing_binding_`.
+        When the conclusions of the branches share no variable, the right branch is
+        tried for every result of the left branch that fails, as in an :class:`OR`.
         """
         shared_variables = self._variables_shared_by_conclusions_
         if not shared_variables:
-            yield from self._evaluate_for_every_failing_binding_(sources=sources)
+            yield from super()._evaluate__(sources=sources)
             return
         concluded = ConcludedValueCombinations(variables=shared_variables)
         for left_value in self._evaluate_child_as_condition_(
@@ -455,47 +426,19 @@ class Alternative(OR, ConclusionSelector):
         ):
             if left_value.is_false:
                 continue
-            for combination in cartesian_product_while_passing_the_bindings_around(
-                shared_variables, left_value
-            ):
+            for combination in left_value.bind_variables(variables=shared_variables):
                 concluded.add(bindings=combination.bindings)
-                yield from self._result_with_conclusions_of_(
-                    branch_result=left_value, bindings=combination.bindings
-                )
+                yield self._result_from_branch_(branch_result=combination)
         for right_value in self._evaluate_child_as_condition_(
             child=self.right, sources=sources
         ):
             if right_value.is_false:
-                yield self._build_operation_result_with_truth_(
-                    truth=False, bindings=right_value.bindings, child_result=right_value
-                )
+                yield self._result_from_branch_(branch_result=right_value)
                 continue
-            for combination in cartesian_product_while_passing_the_bindings_around(
-                shared_variables, right_value
-            ):
+            for combination in right_value.bind_variables(variables=shared_variables):
                 if concluded.contains(bindings=combination.bindings):
                     continue
-                yield from self._result_with_conclusions_of_(
-                    branch_result=right_value, bindings=combination.bindings
-                )
-
-    def _evaluate_for_every_failing_binding_(
-        self, *, sources: OperationResult
-    ) -> Iterable[OperationResult]:
-        """
-        Evaluate as an :class:`OR`, with the right branch tried for every result of the
-        left branch that fails, from the bindings that result holds.
-
-        :param sources: The current bindings.
-        :return: The results, carrying the conclusions of the branch that holds.
-        """
-        for output in OR._evaluate__(self, sources=sources):
-            if output.is_true:
-                self._take_conclusions_of_(
-                    branch_result=output.previous_operation_result
-                )
-            yield output
-            self._conclusions_.clear()
+                yield self._result_from_branch_(branch_result=combination)
 
     @property
     def _variables_shared_by_conclusions_(self) -> tuple[Variable, ...]:
@@ -527,21 +470,6 @@ class Alternative(OR, ConclusionSelector):
                 for variable_ids in variable_ids_of_other_conclusions
             )
         )
-
-    def _result_with_conclusions_of_(
-        self, *, branch_result: OperationResult, bindings: Bindings
-    ) -> Iterable[OperationResult]:
-        """
-        :param branch_result: A result of one of the two branches that holds.
-        :param bindings: The bindings of that result, extended by the values of
-            :attr:`_variables_shared_by_conclusions_`.
-        :return: This alternative's result for it, carrying the branch's conclusions.
-        """
-        self._take_conclusions_of_(branch_result=branch_result)
-        yield self._build_operation_result_with_truth_(
-            truth=True, bindings=bindings, child_result=branch_result
-        )
-        self._conclusions_.clear()
 
     @classmethod
     def _get_current_context_condition(
@@ -589,14 +517,7 @@ class Next(EQLUnion, ConclusionSelector):
             for child_result in self._evaluate_child_as_condition_(
                 child=child, sources=sources
             ):
-                output = self._build_operation_result_with_truth_(
-                    truth=child_result.is_true,
-                    bindings=child_result.bindings,
-                    child_result=child_result,
-                )
-                self._take_conclusions_of_(branch_result=child_result)
-                yield output
-                self._conclusions_.clear()
+                yield self._result_from_branch_(branch_result=child_result)
 
     @classmethod
     def _get_current_context_condition(

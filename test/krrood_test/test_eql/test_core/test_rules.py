@@ -6,7 +6,9 @@ next rules.
 from __future__ import annotations
 
 import itertools
-from collections.abc import Callable
+import sys
+from collections.abc import Callable, Iterable, Iterator
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
@@ -1084,6 +1086,81 @@ def test_conclusion_equal_to_one_concluded_before_can_be_added_later(
     expected_result, result_after_an_evaluation = results
     assert concluded_view in expected_result
     assert result_after_an_evaluation == expected_result
+
+
+# %% several evaluations of one rule tree at the same time
+
+
+def build_rule_tree_over_numbers(
+    *, add_rule: Callable[..., Query], numbers: Iterable[int]
+) -> Query:
+    """
+    :param add_rule: Adds the second rule to the rule tree.
+    :param numbers: The numbers the rule tree concludes for.
+    :return: A rule tree whose second rule holds for the even numbers and whose first
+        rule holds for all numbers, or for the odd ones if the second is an alternative.
+    """
+    number = variable(int, domain=list(numbers))
+    view = deduced_variable(ExampleView)
+    is_even = number % 2 == 0
+    rule_tree = entity(view).where(
+        number % 2 == 1 if add_rule is alternative else number > 0
+    )
+    with rule_tree:
+        add(view, inference(ExampleView)(connection=number))
+        with add_rule(is_even):
+            add(view, inference(ExampleFixedView)(connection=number))
+    return rule_tree
+
+
+@pytest.mark.parametrize("add_rule", [refinement, alternative, next_rule])
+def test_evaluations_read_in_turn_conclude_the_same_as_one_alone(
+    add_rule: Callable[..., Query],
+):
+    """
+    Reading two evaluations of one rule tree in turn gives each the results it has when
+    read alone.
+    """
+    rule_tree = build_rule_tree_over_numbers(add_rule=add_rule, numbers=range(1, 6))
+    expected = rule_tree.tolist()
+
+    pairs = list(itertools.zip_longest(rule_tree.evaluate(), rule_tree.evaluate()))
+
+    assert ExampleFixedView(connection=2) in expected
+    assert pairs == list(zip(expected, expected))
+
+
+@pytest.fixture
+def frequent_thread_switches() -> Iterator[None]:
+    """
+    Let the interpreter switch between threads far more often than it usually does.
+    """
+    usual_interval = sys.getswitchinterval()
+    sys.setswitchinterval(1e-6)
+    yield
+    sys.setswitchinterval(usual_interval)
+
+
+@pytest.mark.parametrize("add_rule", [refinement, alternative, next_rule])
+def test_threads_evaluating_one_rule_tree_conclude_the_same_as_one_alone(
+    add_rule: Callable[..., Query], frequent_thread_switches: None
+):
+    """
+    Threads that evaluate one rule tree at the same time all get the results of a single
+    evaluation.
+    """
+    number_of_threads = 4
+    rule_tree = build_rule_tree_over_numbers(add_rule=add_rule, numbers=range(1, 101))
+    expected = rule_tree.tolist()
+
+    with ThreadPoolExecutor(max_workers=number_of_threads) as executor:
+        evaluations = [
+            executor.submit(rule_tree.tolist) for _ in range(number_of_threads)
+        ]
+
+    assert [evaluation.result() for evaluation in evaluations] == (
+        [expected] * number_of_threads
+    )
 
 
 # %% rule tree written in several blocks
