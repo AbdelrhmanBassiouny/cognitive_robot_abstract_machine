@@ -70,6 +70,30 @@ class ConclusionSelector(TruthValueOperator, ABC):
         """
         return self._children_[0]._condition_of_first_rule_
 
+    def _copy_of_rule_tree_(self) -> Self:
+        """
+        Like :meth:`SymbolicExpression._copy_of_rule_tree_`, with a copy of each branch.
+        """
+        duplicate = super()._copy_of_rule_tree_()
+        duplicate._children_ = []
+        for branch in self._children_:
+            branch_copy = branch._copy_of_rule_tree_()
+            branch_copy._parent_ = duplicate
+            duplicate._replace_child_field_(old_child=branch, new_child=branch_copy)
+        return duplicate
+
+    def _replace_first_condition_(self, *, condition: SymbolicExpression) -> Self:
+        """
+        Like :meth:`SymbolicExpression._replace_first_condition_`, but the first rule is
+        in the first branch, which the others were attached to.
+        """
+        first_branch = self._children_[0]
+        self._replace_child_(
+            old_child=first_branch,
+            new_child=first_branch._replace_first_condition_(condition=condition),
+        )
+        return self
+
     def _conclusions_drawn_from_(
         self, *, result: OperationResult
     ) -> OrderedSet[Conclusion]:

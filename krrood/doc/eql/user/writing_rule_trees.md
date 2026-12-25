@@ -62,8 +62,10 @@ query = an(entity(views).where(fixed.parent == body, fixed.child == handle))
 
 Without a `where()` clause, the default conclusion applies to every combination of the values it is built from.
 
-State every `where()` and `having()` condition before opening the rule tree, since adding one afterwards raises an error.
-The query can still be limited, ordered, made distinct or quantified afterwards, and grouped if it has no `having()` condition.
+The query can still be changed once its rules are written. A `where()` or `having()` condition added then counts as if it
+had been stated at the start: it belongs to the first rule and does not filter what the other rules conclude, see
+[Conditions Added Later](#conditions-added-later). Only the rules of a query with a `having()` condition are all affected
+by a `where()` condition, since it limits the rows that are grouped.
 
 ### 1. Default Conclusion
 The default conclusion is the one that is applied if none of the other branches match. So in the example bellow, we
@@ -173,6 +175,37 @@ with query:
 results = query.tolist()
 print(f"Inferred {len(results)} views from {len(connections)} connections.")
 print("\n".join([str(v) for v in results]))
+```
+
+## Conditions Added Later
+
+A condition added after the rules joins the condition of the **first** rule, exactly as if all conditions had been stated
+before opening the rule tree. An `alternative()` still concludes wherever the first rule does not hold, so also for what
+the new condition excludes from the first rule:
+
+```{code-cell} ipython3
+from krrood.entity_query_language.factories import variable_from
+
+view = deduced_variable(ExampleView)
+query = entity(view).where(connection.type_code > 1)
+with query:
+    add(view, inference(ExampleView)(connection=connection))
+    with alternative(connection.type_code != 2):
+        add(view, inference(ExampleFixedView)(connection=connection))
+
+query.where(connection.type_code < 4)
+print("\n".join([str(v) for v in query.tolist()]))
+```
+
+The connection with type code 4 is an `ExampleFixedView` now. A query that already used this one keeps the conditions and
+rules it had until then, and does not get the rules that are written after the new condition.
+
+To filter everything the rules conclude, write a second query around the first:
+
+```{code-cell} ipython3
+inferred = variable_from(query)
+filtered = entity(inferred).where(inferred.connection.type_code < 4)
+print("\n".join([str(v) for v in filtered.tolist()]))
 ```
 
 ## API Reference

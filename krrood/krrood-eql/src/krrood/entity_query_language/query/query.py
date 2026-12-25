@@ -9,6 +9,7 @@ quantification over symbolic expressions.
 from __future__ import annotations
 
 import itertools
+import threading
 import uuid
 from abc import ABC
 from copy import copy
@@ -18,6 +19,7 @@ from functools import cached_property, wraps
 from typing_extensions import (
     Iterable,
     Any,
+    ClassVar,
     TYPE_CHECKING,
     Callable,
     Concatenate,
@@ -80,7 +82,6 @@ from krrood.entity_query_language.exceptions import (
     AmbiguousQuerySubject,
     UnselectedQueryVariable,
     UnsupportedNegation,
-    FilterChangedAfterRules,
     NonPositiveLimitValue,
 )
 from krrood.entity_query_language.operators.aggregators import Aggregator
@@ -263,6 +264,10 @@ class Query(
     """
     The quantification specification applied as a pipeline stage. Defaults to `An`, which accepts all
     results.
+    """
+    _build_lock_: ClassVar[threading.RLock] = threading.RLock()
+    """
+    Held while a query is built, since its rules move from one product to the next.
     """
     _filter_changed_: bool = field(default=True, init=False)
     """
@@ -476,14 +481,12 @@ class Query(
         :param conditions: The conditions that describe the query
             object.
         :return: This query.
-        :raises FilterChangedAfterRules: If this query has rules.
         """
         conditions = self._reroot_conditions_(*conditions)
         if self._where_builder_ is not None:
             conditions = (*self._where_builder_.conditions, *conditions)
-        builder = WhereBuilder(conditions=conditions, query=self)
-        self._start_new_filter_()
-        self._where_builder_ = builder
+        self._where_builder_ = WhereBuilder(conditions=conditions, query=self)
+        self._filter_changed_ = True
         return self
 
     @modifies_query_structure
@@ -495,14 +498,12 @@ class Query(
         :param conditions: The conditions that describe the query
             object.
         :return: This query.
-        :raises FilterChangedAfterRules: If this query has rules.
         """
         conditions = self._reroot_conditions_(*conditions)
         if self._having_builder_ is not None:
             conditions = (*self._having_builder_.conditions, *conditions)
-        builder = HavingBuilder(conditions=conditions, query=self)
-        self._start_new_filter_()
-        self._having_builder_ = builder
+        self._having_builder_ = HavingBuilder(conditions=conditions, query=self)
+        self._filter_changed_ = True
         return self
 
     @modifies_query_structure
@@ -553,15 +554,12 @@ class Query(
         :param variables_to_group_by: The variables to group the results
             by.
         :return: This query.
-        :raises FilterChangedAfterRules: If this query has rules and a ``having``
-            clause, which filters the groups.
         """
-        builder = GroupedByBuilder(
+        self._grouped_by_builder_ = GroupedByBuilder(
             query=self, variables_to_group_by=variables_to_group_by
         )
         if self._having_builder_ is not None:
-            self._start_new_filter_()
-        self._grouped_by_builder_ = builder
+            self._filter_changed_ = True
         return self
 
     @modifies_query_structure
@@ -625,23 +623,11 @@ class Query(
         self._number_of_open_blocks_ -= 1
         super().__exit__(*args)
 
-    def _start_new_filter_(self) -> None:
-        """
-        Let the next product have a filter of its own.
-
-        :raises FilterChangedAfterRules: If this query has rules, which belong to the
-            filter it has now, or if its rule tree is open.
-        """
-        if self._rules_need_current_filter_:
-            raise FilterChangedAfterRules(query=self)
-        self._filter_changed_ = True
-        self._rule_tree_opened_ = False
-
     @property
-    def _rules_need_current_filter_(self) -> bool:
+    def _rules_are_in_last_filter_(self) -> bool:
         """
-        :return: Whether rules were written into the filter this query has now, or still
-            can be since its rule tree is open.
+        :return: Whether rules were written into the filter of the product compiled last,
+            or still can be since the rule tree of this query is open.
         """
         return self._number_of_open_blocks_ > 0 or self._has_rules_
 
@@ -649,14 +635,17 @@ class Query(
     def _has_rules_(self) -> bool:
         """
         :return: Whether the rule tree of this query was opened and something is
-            concluded in it.
+            concluded in it or a branch was added to it.
         """
         if not self._rule_tree_opened_:
             return False
         to_visit = [self._expression_._filter_condition_]
         while to_visit:
             expression = to_visit.pop()
-            if expression._conclusions_:
+            if (
+                expression._conclusions_
+                or expression._condition_of_first_rule_ is not expression
+            ):
                 return True
             if not expression._has_own_conditions_scope_:
                 to_visit.extend(expression._children_)
@@ -678,8 +667,11 @@ class Query(
         """
         if not self._dirty_:
             return self
-        self._expression_ = self._compile_()
-        self._dirty_ = False
+        with self._build_lock_:
+            # Another thread may have built the query before the lock was given.
+            if self._dirty_:
+                self._expression_ = self._compile_()
+                self._dirty_ = False
         return self
 
     def _compile_(self) -> SymbolicExpression:
@@ -724,7 +716,11 @@ class Query(
             quantification_constraint=quantifier.quantification_constraint,
         )
         product._wire_in_place_()
-        self._filter_changed_ = False
+        if self._filter_changed_:
+            self._rule_tree_opened_ = self._rules_are_in_last_filter_
+            if self._rule_tree_opened_:
+                product._take_over_rules_(product=self._expression_)
+            self._filter_changed_ = False
         return product
 
     @property
@@ -735,7 +731,7 @@ class Query(
             aggregates of the product they were built for.
         """
         return not self._filter_changed_ and (
-            self._having_builder_ is None or self._rules_need_current_filter_
+            self._having_builder_ is None or self._rules_are_in_last_filter_
         )
 
     def _share_filter_of_(self, *, product: Query) -> None:
@@ -793,6 +789,21 @@ class Query(
             else (head, *self._selected_variables_)
         )
         self.update_children(*children)
+
+    def _take_over_rules_(self, *, product: Query) -> None:
+        """
+        Move the rules of an earlier product of the same query here, where the first of
+        them holds wherever the conditions of this product do.
+
+        :param product: The earlier product, which still answers the same.
+        """
+        last_filter = product._filter_builder_.expression
+        rule_tree = last_filter._release_rule_tree_()
+        filter_expression = self._filter_builder_.expression
+        if filter_expression.condition is not rule_tree._condition_of_first_rule_:
+            self._separate_condition_from_other_rules_()
+        filter_expression._take_rule_tree_(rule_tree=rule_tree)
+        last_filter._move_rule_tree_contexts_(new_expression=filter_expression)
 
     def _separate_condition_from_other_rules_(self) -> None:
         """
