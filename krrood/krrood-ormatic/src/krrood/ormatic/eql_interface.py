@@ -20,6 +20,7 @@ from sqlalchemy import (
     case,
     not_ as sa_not,
     exists as sqlalchemy_exists,
+    BindParameter,
     ColumnElement,
 )
 from sqlalchemy.orm import ColumnProperty, Session, aliased, sessionmaker
@@ -78,6 +79,7 @@ from krrood.ormatic.result_loading import (
     ResultLoading,
     SelectedObjectRestriction,
 )
+from krrood.ormatic.text_functions import SubstringPosition
 
 
 @dataclass(kw_only=True)
@@ -174,6 +176,39 @@ class UnsupportedQuantifierError(EQLTranslationError, TypeError):
 
     def suggest_correction(self) -> str:
         return "Wrap the query in a supported quantifier: an() or the()."
+
+
+@dataclass(kw_only=True)
+class UnsupportedTextSearchError(EQLTranslationError, TypeError):
+    """
+    Raised when a text is searched in, or for, something the database does not store as
+    the text Python would search.
+    """
+
+    position: SubstringPosition
+    """
+    The search with an operand that holds no such text.
+    """
+
+    def error_message(self) -> str:
+        searched, text = (
+            repr(operand.value) if isinstance(operand, BindParameter) else str(operand)
+            for operand in self.position.clauses
+        )
+        types = [
+            repr(operand.type) for operand in self.position.operands_without_text()
+        ]
+        return (
+            f"{text} cannot be searched for in {searched}, because values of the SQL "
+            f"type {' and '.join(types)} are not stored as their text."
+        )
+
+    def suggest_correction(self) -> str:
+        """
+        Overrides :meth:`EQLTranslationError.suggest_correction` to name conditions the
+        column supports.
+        """
+        return "Compare it with == or in_ and a list, or filter the loaded objects."
 
 
 @dataclass(kw_only=True)
@@ -482,17 +517,21 @@ class OperatorMapper:
             expression = right.in_(left)
         elif isinstance(right, (list, tuple, set)):
             expression = left.in_(right)
-        elif isinstance(left, str) and not isinstance(right, str):
-            expression = func.instr(literal(left), right) > 0
-        elif not isinstance(left, str) and isinstance(right, str):
-            if hasattr(left, "contains"):
-                expression = left.contains(right)
-            else:
-                expression = left.like("%" + right + "%")
         elif isinstance(left, str) and isinstance(right, str):
             expression = literal(right in left)
         else:
-            expression = func.instr(left, right) > 0
+            # SQLAlchemy knows the SQL type of a plain text only, not of a subclass.
+            position = SubstringPosition(
+                *(
+                    literal(str.__str__(operand))
+                    if isinstance(operand, str)
+                    else operand
+                    for operand in (left, right)
+                )
+            )
+            if position.operands_without_text():
+                raise UnsupportedTextSearchError(position=position)
+            expression = position > 0
 
         return sa_not(expression) if is_negated else expression
 
