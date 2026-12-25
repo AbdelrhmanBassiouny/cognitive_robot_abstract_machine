@@ -31,6 +31,8 @@ from krrood.entity_query_language.factories import (
     a,
     an,
     exists,
+    add,
+    deduced_variable,
 )
 from krrood.entity_query_language.operators.comparator import Comparator
 from krrood.entity_query_language.operators.core_logical_operators import (
@@ -535,6 +537,29 @@ def test_satisfied_conditions_no_where():
     assert len(true_results) == 2
     for result in true_results:
         assert result.satisfied_condition_ids is None
+
+
+def test_concluded_instance_is_explained_by_the_conditions_of_its_own_row():
+    """
+    The conditions that explain an instance a rule concluded are those that held for the
+    row it was concluded for.
+    """
+    value = variable(int, domain=[1, 2, 3])
+    item = deduced_variable(Item)
+    comparisons = [value == number for number in (1, 2, 3)]
+    rule_tree = entity(item).where(or_(*comparisons))
+    with rule_tree:
+        add(item, inference(Item)(value=value))
+
+    explanations = [explain_inference(concluded) for concluded in rule_tree.tolist()]
+
+    assert [
+        [
+            condition.condition._id_
+            for condition in explanation.get_satisfied_conditions_and_their_bindings()
+        ]
+        for explanation in explanations
+    ] == [[comparison._id_] for comparison in comparisons]
 
 
 def test_satisfied_conditions_for_bare_condition_shared_with_an_unrelated_query():

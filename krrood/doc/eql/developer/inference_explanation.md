@@ -106,13 +106,14 @@ between `variable.py` and `explanation.py`.
 
 `SymbolicExpression._evaluate_` (`krrood/krrood-eql/src/krrood/entity_query_language/core/base_expressions.py`)
 is the single wrapper that manages the evaluation context lifecycle and notifies observers. It
-calls four hooks:
+calls five hooks:
 
 | Hook | When | Purpose |
 |---|---|---|
 | `on_evaluate_enter` | Before evaluating an expression | Record that this expression was entered |
 | `on_result_yielded` | For each `OperationResult` yielded | Stamp IDs onto the result and record inferences |
-| `on_conclusions_processed` | At the conditions root after all conditions | Build the final `satisfied_condition_ids` set |
+| `on_conditions_evaluated` | At the conditions root after all conditions, before the conclusions | Build the final `satisfied_condition_ids` set, which explains what the conclusions infer |
+| `on_conclusions_processed` | At the conditions root after the conclusions | Available for checks of the concluded values |
 | `on_evaluate_exit` | After all results have been yielded | Available for custom cleanup |
 
 ### The three built-in observers
@@ -124,7 +125,7 @@ is what allows `SatisfiedConditionTracker` to distinguish expressions that were 
 (and therefore absent from the chain truth map) from expressions that genuinely evaluated to
 `False`.
 
-**`SatisfiedConditionTracker`** waits until the conditions root fires `on_conclusions_processed`,
+**`SatisfiedConditionTracker`** waits until the conditions root fires `on_conditions_evaluated`,
 then walks the `OperationResult` chain to build a `chain_truth_map` (expression ID to `is_false`
 flag). It iterates over every expression ID in `evaluated_expression_ids` and classifies each
 condition participant as satisfied or not. `LogicalOperator` nodes not present in the chain
@@ -224,7 +225,7 @@ drops to zero.
 
 **Drawbacks**
 
-- The `SatisfiedConditionTracker.on_conclusions_processed` method must walk the full `OperationResult` chain to reconstruct the truth map. This is linear in the number of conditions, which is acceptable for typical query sizes but could become measurable for very large condition trees.
+- The `SatisfiedConditionTracker.on_conditions_evaluated` method must walk the full `OperationResult` chain to reconstruct the truth map. This is linear in the number of conditions, which is acceptable for typical query sizes but could become measurable for very large condition trees.
 - The `@monitored` decorator patches `__post_init__`, which means it must be applied only to dataclasses. Applying it to a regular class (without `__post_init__`) is silently accepted but produces an empty `_creation_stack` on construction.
 - Eager frame extraction captures the stack at query-definition time, not at query-evaluation time. For queries defined at module import time and evaluated much later, the call stack may not point to the most relevant user code.
 

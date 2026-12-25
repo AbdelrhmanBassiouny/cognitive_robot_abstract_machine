@@ -140,12 +140,14 @@ class SatisfiedConditionTracker(EvaluationObserver):
         if satisfied is not None and result.satisfied_condition_ids is None:
             result.satisfied_condition_ids = satisfied
 
-    def on_conclusions_processed(self, *, expression, result):
+    def on_conditions_evaluated(
+        self, *, expression: SymbolicExpression, result: OperationResult
+    ) -> None:
         """
         Record on *result* which of this pass's conditions were satisfied.
 
         :param expression: The pass's active conditions root.
-        :param result: The result whose conclusions were just processed.
+        :param result: The result whose conclusions are evaluated next.
         """
         # The structural check comes first because reading a result's truth can be expensive
         # (a bound predicate evaluates itself), and an evaluation with no conditions to track
