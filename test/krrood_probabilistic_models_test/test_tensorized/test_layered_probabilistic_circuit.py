@@ -32,13 +32,14 @@ from enum import Enum, IntEnum
 from types import ModuleType
 
 import numpy as np
+import numpy.typing as npt
 import pytest
 from typing_extensions import NoReturn
 from array_api_compat import array_namespace
 from krrood.random_events.interval import closed
 from krrood.random_events.product_algebra import Event, SimpleEvent, VariableMap
 from krrood.random_events.set import Set
-from krrood.random_events.variable import Continuous, Symbolic
+from krrood.random_events.variable import Continuous, Integer, Symbolic
 
 from krrood.adapters.json_serializer import from_json, to_json
 from krrood.probabilistic_models.adapters.exceptions import CannotConvertError
@@ -71,6 +72,7 @@ from krrood.probabilistic_models.probabilistic_circuit.rx.probabilistic_circuit 
     leaf,
 )
 from krrood.probabilistic_models.probabilistic_circuit.tensorized.exceptions import (
+    NonIntegerStatesError,
     UndefinedCumulativeDistributionError,
 )
 from krrood.probabilistic_models.probabilistic_circuit.tensorized.inner_layer.product_layer import (
@@ -92,6 +94,8 @@ from krrood.probabilistic_models.probabilistic_circuit.tensorized.input_layer.ga
     TruncatedGaussianLayer,
 )
 from krrood.probabilistic_models.probabilistic_circuit.tensorized.input_layer.probability_table import (
+    DenseProbabilityTable,
+    ProbabilityTable,
     SparseProbabilityTable,
 )
 from krrood.probabilistic_models.probabilistic_circuit.tensorized.input_layer.uniform_layer import (
@@ -99,6 +103,9 @@ from krrood.probabilistic_models.probabilistic_circuit.tensorized.input_layer.un
 )
 from krrood.probabilistic_models.probabilistic_circuit.tensorized.layered_probabilistic_circuit import (
     LayeredProbabilisticCircuit,
+)
+from krrood.probabilistic_models.probabilistic_circuit.tensorized.matrix_shape import (
+    MatrixShape2D,
 )
 from krrood.probabilistic_models.query_results import Truncation
 from krrood.probabilistic_models.probabilistic_model import EventsOverVariables
@@ -1377,6 +1384,332 @@ def test_transformation_matches_rustworkx(
         layered.log_likelihood(events=grid),
         deterministic_mixture.log_likelihood(events=grid),
     )
+
+
+@pytest.fixture
+def amount() -> Integer:
+    """
+    An integer variable besides the one of the fixture ``count``.
+    """
+    return Integer(name="amount")
+
+
+@pytest.fixture
+def integer_mixture(amount, count, letter) -> RxCircuit:
+    """
+    A mixture of two products over two integer variables and a symbolic one.
+    """
+    circuit = RxCircuit()
+    root = SumUnit(probabilistic_circuit=circuit)
+    for weight, amounts, counts, letter_probabilities in (
+        (0.4, {0: 0.2, 1: 0.8}, {-1: 0.5, 3: 0.5}, (0.5, 0.25, 0.25)),
+        (0.6, {0: 0.7, 2: 0.3}, {3: 0.9, 4: 0.1}, (0.1, 0.6, 0.3)),
+    ):
+        product = ProductUnit(probabilistic_circuit=circuit)
+        root.add_subcircuit(subcircuit=product, log_weight=np.log(weight))
+        for distribution in (
+            IntegerDistribution(
+                variable=amount, probabilities=MissingDict(float, amounts)
+            ),
+            IntegerDistribution(
+                variable=count, probabilities=MissingDict(float, counts)
+            ),
+            SymbolicDistribution.from_probabilities_of_elements(
+                variable=letter,
+                probabilities=dict(zip(Letter, letter_probabilities)),
+            ),
+        ):
+            product.add_subcircuit(subcircuit=leaf(distribution, circuit))
+    return circuit
+
+
+@pytest.fixture(params=[DenseProbabilityTable, SparseProbabilityTable])
+def table_type(request) -> type[ProbabilityTable]:
+    """
+    :return: Every type of table that discrete layers store their probabilities in.
+    """
+    return request.param
+
+
+@pytest.fixture(params=[False, True], ids=["one_variable_per_layer", "folded"])
+def layered_integer_mixture(
+    request, integer_mixture, table_type
+) -> LayeredProbabilisticCircuit:
+    """
+    :func:`integer_mixture` as a layered circuit with every type of table, with an
+    integer layer per variable or with one that holds the leaves of both.
+    """
+    layered = RustworkxCircuitToLayeredCircuitConverter.convert(data=integer_mixture)
+    if request.param:
+        layered = layered.folded()
+    return layered.store_discrete_probabilities_as(table_type=table_type)
+
+
+def assert_same_probabilities_of_integers(
+    layered: LayeredProbabilisticCircuit, expected: RxCircuit, namespace: ModuleType
+) -> None:
+    """
+    Assert that both circuits over two integer variables and one with the elements of
+    :class:`Letter` have the same likelihood at every integer from -15 to 15.
+
+    :param layered: The layered circuit.
+    :param expected: The circuit of units.
+    :param namespace: The array namespace of the layered circuit.
+    """
+    integers = np.arange(-15.0, 16.0)
+    events = np.stack(
+        np.meshgrid(integers, integers, np.arange(float(len(Letter)))), axis=-1
+    ).reshape(-1, 3)
+    assert_result_of_backend_equals(
+        layered.log_likelihood(events=namespace.asarray(events)),
+        expected.log_likelihood(events=events),
+        namespace,
+    )
+
+
+@pytest.mark.parametrize(
+    "amount_translation, count_translation", [(3, 3), (5, -2), (0, 1)]
+)
+def test_a_translation_moves_the_integers(
+    layered_integer_mixture,
+    integer_mixture,
+    amount,
+    count,
+    letter,
+    amount_translation: int,
+    count_translation: int,
+):
+    """
+    Translated, the integer leaves of a layered circuit take the values the graph
+    circuit gives them, and the symbolic leaves stay the same in both.
+    """
+    translation = {amount: amount_translation, count: count_translation, letter: 1}
+    integer_mixture.apply_translation(translation=translation)
+    layered_integer_mixture.apply_translation(translation=translation)
+    assert_same_probabilities_of_integers(layered_integer_mixture, integer_mixture, np)
+
+
+@pytest.mark.parametrize("amount_scaling, count_scaling", [(2, 2), (3, 1), (-1, 2)])
+def test_a_scaling_multiplies_the_integers(
+    layered_integer_mixture,
+    integer_mixture,
+    amount,
+    count,
+    letter,
+    amount_scaling: int,
+    count_scaling: int,
+):
+    """
+    Scaled, the integer leaves of a layered circuit take the values the graph circuit
+    gives them, and the symbolic leaves stay the same in both.
+    """
+    scaling = {amount: amount_scaling, count: count_scaling, letter: 2}
+    integer_mixture.apply_scaling(scaling=scaling)
+    layered_integer_mixture.apply_scaling(scaling=scaling)
+    assert_same_probabilities_of_integers(layered_integer_mixture, integer_mixture, np)
+
+
+def test_scaling_integers_by_zero_adds_up_their_probabilities(
+    layered_integer_mixture, integer_mixture, amount, count
+):
+    """
+    Scaled by zero, an integer variable takes only zero, and the other variables keep
+    their distribution.
+    """
+    layered_integer_mixture.apply_scaling(scaling={amount: 0})
+    event = SimpleEvent.from_data({count: closed(3, 3)})
+    event.fill_missing_variables(variables=integer_mixture.variables)
+    expected = integer_mixture.probability_of_simple_event(event=event)
+    event[amount] = closed(0, 0)
+    assert layered_integer_mixture.probability_of_simple_event(
+        event=event
+    ) == pytest.approx(expected)
+
+
+def test_only_integers_with_a_probability_have_to_stay_integers(
+    layered_integer_mixture, integer_mixture, amount, count, letter
+):
+    """
+    Odd integers of another variable do not keep a variable from being halved that takes
+    only even ones.
+    """
+    for circuit in (integer_mixture, layered_integer_mixture):
+        circuit.apply_scaling(scaling={amount: 4, count: 1, letter: 1})
+        circuit.apply_scaling(scaling={amount: 0.5, count: 1, letter: 1})
+    assert_same_probabilities_of_integers(layered_integer_mixture, integer_mixture, np)
+
+
+def test_integers_are_moved_on_every_backend(
+    integer_mixture, amount, count, letter, array_backend
+):
+    """
+    Translated and scaled, a circuit with parameters of a backend keeps the backend and
+    has the likelihoods of the graph circuit.
+    """
+    layered = layered_on_backend(integer_mixture, array_backend).folded()
+    for circuit in (integer_mixture, layered):
+        circuit.apply_translation(translation={amount: 5, count: -2, letter: 0})
+        circuit.apply_scaling(scaling={amount: -1, count: 2, letter: 1})
+    assert_parameters_belong_to(layered, array_backend)
+    assert_same_probabilities_of_integers(layered, integer_mixture, array_backend)
+
+
+def test_a_translated_integer_circuit_answers_events(
+    integer_mixture, amount, count, letter
+):
+    """
+    Translated, a layered circuit gives an event of integers the probability the graph
+    circuit gives it.
+    """
+    layered = RustworkxCircuitToLayeredCircuitConverter.convert(data=integer_mixture)
+    translation = {amount: 5, count: -2, letter: 0}
+    integer_mixture.apply_translation(translation=translation)
+    layered.apply_translation(translation=translation)
+    event = SimpleEvent.from_data({amount: closed(5, 6), count: closed(-3, 1)})
+    event.fill_missing_variables(variables=layered.variables)
+    assert layered.probability_of_simple_event(event=event) == pytest.approx(
+        integer_mixture.probability_of_simple_event(event=event)
+    )
+
+
+def integer_layer_of_one_node(
+    *,
+    table_type: type[ProbabilityTable],
+    states: list[int],
+    log_probabilities: npt.NDArray[np.floating],
+) -> IntegerLayer:
+    """
+    :param table_type: The way to store the table of the layer.
+    :param states: The states of the node.
+    :param log_probabilities: The log-probability of every state.
+    :return: A layer with one node over one variable.
+    """
+    return IntegerLayer(
+        node_variables=np.array([0]),
+        states=np.array(states),
+        table=table_type.from_log_entries(
+            rows=np.zeros(len(states), dtype=np.int64),
+            columns=np.arange(len(states)),
+            log_probabilities=log_probabilities,
+            shape=MatrixShape2D(number_of_rows=1, number_of_columns=len(states)),
+        ),
+    )
+
+
+@pytest.mark.parametrize(
+    "data_type, log_probability", [(np.float32, -120.0), (np.float64, -800.0)]
+)
+@pytest.mark.parametrize("translation", [0.0, 5.0], ids=["not_moved", "moved"])
+def test_a_translation_keeps_log_probabilities_too_small_for_a_probability(
+    table_type,
+    translation: float,
+    data_type: type[np.floating],
+    log_probability: float,
+):
+    """
+    An integer keeps a log-probability whose probability is zero as a float, whether its
+    variable is moved or only another one is.
+    """
+    states = [1, 3]
+    log_probabilities = np.array([0.0, log_probability], dtype=data_type)
+    layer = integer_layer_of_one_node(
+        table_type=table_type, states=states, log_probabilities=log_probabilities
+    )
+    layer.apply_translation_own(translation=np.array([translation, 2.0]))
+    assert layer.states.tolist() == [state + translation for state in states]
+    [parameter] = layer.parameters
+    assert np.array_equal(np.ravel(parameter), log_probabilities)
+    assert parameter.dtype == data_type
+
+
+def test_scaling_back_restores_the_integers(
+    layered_integer_mixture, integer_mixture, amount, count, letter
+):
+    """
+    Integers that rounding leaves next to an integer are that integer, so a scaling can
+    be undone.
+    """
+    factor = 49
+    assert factor * (1 / factor) != 1
+    for scaling in (factor, 1 / factor):
+        layered_integer_mixture.apply_scaling(
+            scaling={amount: scaling, count: scaling, letter: 1}
+        )
+    assert_same_probabilities_of_integers(layered_integer_mixture, integer_mixture, np)
+
+
+@pytest.mark.parametrize(
+    "transform",
+    [
+        lambda circuit, count: circuit.apply_translation(translation={count: 0.5}),
+        lambda circuit, count: circuit.apply_translation(translation={count: math.inf}),
+        lambda circuit, count: circuit.apply_translation(translation={count: 1e19}),
+        lambda circuit, count: circuit.apply_scaling(scaling={count: 0.5}),
+        lambda circuit, count: circuit.apply_scaling(scaling={count: math.nan}),
+    ],
+    ids=[
+        "translation_by_a_half",
+        "translation_by_infinity",
+        "translation_past_64_bits",
+        "scaling_by_a_half",
+        "scaling_by_nan",
+    ],
+)
+def test_integers_only_move_to_integers(integer_mixture, count, transform):
+    """
+    A layered circuit refuses a transformation after which an integer variable would
+    take a value that it cannot store as an integer.
+    """
+    layered = RustworkxCircuitToLayeredCircuitConverter.convert(data=integer_mixture)
+    with pytest.raises(NonIntegerStatesError):
+        transform(layered, count)
+
+
+@pytest.mark.parametrize("state", [2**49 - 1, 2**49, 2**51])
+def test_a_large_integer_is_not_moved_by_a_half(table_type, state: int):
+    """
+    A half added to an integer is refused, however few digits floats of its size have
+    after the decimal point.
+    """
+    layer = integer_layer_of_one_node(
+        table_type=table_type, states=[state], log_probabilities=np.array([0.0])
+    )
+    with pytest.raises(NonIntegerStatesError):
+        layer.apply_translation_own(translation=np.array([0.5]))
+
+
+@pytest.mark.parametrize("scaling", [1 / 2, 1 / 4])
+def test_scaling_large_integers_down_never_merges_neighbors(table_type, scaling: float):
+    """
+    Large integers that scaling leaves integers are scaled, and the integer next to them
+    is refused.
+    """
+    states = [2**51, 2**51 + 4]
+    layer = integer_layer_of_one_node(
+        table_type=table_type, states=states, log_probabilities=np.array([0.0, -1.0])
+    )
+    layer.apply_scaling_own(scaling=np.array([scaling]))
+    assert layer.states.tolist() == [state * scaling for state in states]
+
+    layer = integer_layer_of_one_node(
+        table_type=table_type,
+        states=[2**51, 2**51 + 1],
+        log_probabilities=np.array([0.0, -1.0]),
+    )
+    with pytest.raises(NonIntegerStatesError):
+        layer.apply_scaling_own(scaling=np.array([scaling]))
+
+
+def test_an_impossible_state_does_not_have_to_stay_an_integer(table_type):
+    """
+    An odd integer without a probability does not keep the even ones from being halved,
+    however the table stores it.
+    """
+    layer = integer_layer_of_one_node(
+        table_type=table_type, states=[2, 3], log_probabilities=np.array([0.0, -np.inf])
+    )
+    layer.apply_scaling_own(scaling=np.array([0.5]))
+    assert layer.states.tolist() == [1]
 
 
 def test_renaming_variables_with_a_prefix(deterministic_mixture):

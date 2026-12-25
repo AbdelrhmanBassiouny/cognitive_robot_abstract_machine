@@ -237,6 +237,58 @@ def test_conversion_between_the_types(table, target, probabilities):
     np.testing.assert_allclose(converted.dense_probabilities(), probabilities)
 
 
+def test_log_entries_restore_the_table(table, table_type, probabilities):
+    rows, columns, log_probabilities = table.log_entries()
+    restored = table_type.from_log_entries(
+        rows=rows,
+        columns=columns,
+        log_probabilities=log_probabilities,
+        shape=table.shape,
+    )
+    assert restored.has_equal_probabilities(other=table)
+
+
+def test_log_entries_keep_a_probability_too_small_for_a_float(table_type):
+    """
+    The logarithm of a probability that is zero as a float is kept, in the precision it
+    has.
+    """
+    shape = MatrixShape2D(number_of_rows=1, number_of_columns=2)
+    stored = np.array([-120.0], dtype=np.float32)
+    table = table_type.from_log_entries(
+        rows=np.array([0]), columns=np.array([1]), log_probabilities=stored, shape=shape
+    )
+    rows, columns, log_probabilities = table.log_entries()
+    assert (rows.tolist(), columns.tolist()) == ([0], [1])
+    np.testing.assert_array_equal(log_probabilities, stored)
+    assert log_probabilities.dtype == stored.dtype
+
+
+def test_log_entries_leave_out_impossible_states(table_type):
+    """
+    A state given with a log-probability of minus infinity is no entry of the table.
+    """
+    table = table_type.from_log_entries(
+        rows=np.array([0, 0]),
+        columns=np.array([0, 1]),
+        log_probabilities=np.array([0.0, -np.inf]),
+        shape=MatrixShape2D(number_of_rows=1, number_of_columns=2),
+    )
+    rows, columns, log_probabilities = table.log_entries()
+    assert (rows.tolist(), columns.tolist()) == ([0], [0])
+    assert log_probabilities.tolist() == [0.0]
+
+
+def test_log_entries_at_the_same_place_add_up_their_probabilities(table_type):
+    table = table_type.from_log_entries(
+        rows=np.array([0, 1, 0]),
+        columns=np.array([1, 0, 1]),
+        log_probabilities=np.log([0.25, 1.0, 0.5]),
+        shape=MatrixShape2D(number_of_rows=2, number_of_columns=2),
+    )
+    np.testing.assert_allclose(table.dense_probabilities(), [[0.0, 0.75], [1.0, 0.0]])
+
+
 # %% storage of each type
 
 
