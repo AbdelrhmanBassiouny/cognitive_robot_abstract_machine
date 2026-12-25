@@ -4,16 +4,15 @@ title: 'EQL planning: goals as EQL conditions, planners as EQL backends'
 description: 'Domain-agnostic planning over EQL in krrood: fluents and a State overlay, action
   schemas with assignment effects, and a PlanningBackend that answers a goal query with plans,
   with compiled heuristic search, regression-based explanation, trajectory constraints and
-  a unified-planning backend. Its robot use is eql-planning-robots (#522). Core by Nov 13;
-  target IROS 2027.'
+  a unified-planning backend. Its robot use is eql-planning-robots (#522). Target IROS 2027, paper due 2027-03-01.'
 default_repository: AbdelrhmanBassiouny/cognitive_robot_abstract_machine
 tracking_issue: 513
 waves:
 - id: foundation
-  name: EQL prerequisites (Oct 15-31)
+  name: EQL prerequisites
   description: EQL fixes the planner cannot run correctly without.
 - id: core
-  name: Planning core in krrood (Nov 2-13)
+  name: Planning core in krrood
   description: The domain-agnostic planner, tested on blocksworld, gripper and logistics.
 - id: evaluation
   name: Constraints and external planners (January)
