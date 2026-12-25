@@ -45,6 +45,9 @@ class Evaluable(ABC):
         """
         Evaluate using the given backend, returning an iterator over the results.
 
+        A change of the rules or conditions made after this call reaches only later
+        evaluations by the native ``EntityQueryLanguageBackend``.
+
         :param backend: The query backend to evaluate with. Defaults to the
             ``EntityQueryLanguageBackend`` (native in-process evaluation / generation).
         :param state: What the evaluation reads the values of attributes, indexes, calls

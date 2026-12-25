@@ -271,7 +271,7 @@ class QueryGraph:
             if isinstance(parent_expression, Query)
             else []
         )
-        for child in parent_expression._children_:
+        for child in parent_expression._children_being_read_:
             child_node = self.construct_graph(expression=child)
             if child._id_ in selected_var_ids:
                 child_node.enclosed = True

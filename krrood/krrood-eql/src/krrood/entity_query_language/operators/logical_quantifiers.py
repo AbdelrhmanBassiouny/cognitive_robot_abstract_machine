@@ -109,7 +109,7 @@ class ExpressionOccurrence:
             self.occurrence_of(
                 expression=child, is_inside_quantifier=self.is_inside_quantifier
             )
-            for child in self.expression._children_
+            for child in self.expression._children_being_read_
         ]
 
 
@@ -231,7 +231,7 @@ class QuantifiedConditional(LogicalBinaryOperator, ABC):
         visited_keys = set()
         stack = [
             ExpressionOccurrence(expression=child, is_inside_quantifier=False)
-            for child in reversed(scope._children_)
+            for child in reversed(scope._children_being_read_)
         ]
         while stack:
             occurrence = stack.pop()
@@ -269,7 +269,9 @@ class QuantifiedConditional(LogicalBinaryOperator, ABC):
             visited_ids.add(expression._id_)
             if isinstance(expression, Query):
                 scope = expression
-            stack.extend((child, scope) for child in reversed(expression._children_))
+            stack.extend(
+                (child, scope) for child in reversed(expression._children_being_read_)
+            )
         return None
 
 

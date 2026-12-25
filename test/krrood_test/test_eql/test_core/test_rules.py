@@ -6,8 +6,7 @@ next rules.
 from __future__ import annotations
 
 import itertools
-import sys
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
@@ -1131,17 +1130,6 @@ def test_evaluations_read_in_turn_conclude_the_same_as_one_alone(
 
     assert ExampleFixedView(connection=2) in expected
     assert pairs == list(zip(expected, expected))
-
-
-@pytest.fixture
-def frequent_thread_switches() -> Iterator[None]:
-    """
-    Let the interpreter switch between threads far more often than it usually does.
-    """
-    usual_interval = sys.getswitchinterval()
-    sys.setswitchinterval(1e-6)
-    yield
-    sys.setswitchinterval(usual_interval)
 
 
 @pytest.mark.parametrize("add_rule", [refinement, alternative, next_rule])

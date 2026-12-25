@@ -17,6 +17,7 @@ from typing_extensions import Any, Iterable, TYPE_CHECKING, Self
 from krrood.entity_query_language.exceptions import SelfReferentialInsertionError
 from krrood.entity_query_language.core.variable import Variable
 from krrood.patterns.classproperty import classproperty
+from krrood.entity_query_language.program_version import ProgramVersion
 from krrood.entity_query_language.query.query import Query
 from krrood.entity_query_language.rules.conclusion import Conclusion
 from krrood.entity_query_language.operators.set_operations import Union as EQLUnion
@@ -214,12 +215,14 @@ class ConclusionSelector(TruthValueOperator, ABC):
         if new_condition._parents_that_can_hold_rules_:
             new_condition = AND.from_single_condition(condition=new_condition)
 
-        new_context = cls._create_between_two_expressions(
-            current_condition=anchor, new_condition=new_condition
-        )
-
-        if new_context is not anchor and previous_parent is not None:
-            previous_parent._replace_child_(old_child=anchor, new_child=new_context)
+        with ProgramVersion.start_next_version(
+            changed_filters=anchor._filters_of_rule_
+        ):
+            new_context = cls._create_between_two_expressions(
+                current_condition=anchor, new_condition=new_condition
+            )
+            if new_context is not anchor and previous_parent is not None:
+                previous_parent._replace_child_(old_child=anchor, new_child=new_context)
 
         # The splice moved the anchor under the node just created, so the asking branch now
         # reaches it by that edge; a later edit in the same context must splice above it.

@@ -30,6 +30,10 @@ from krrood.entity_query_language.core.variable import (
     Literal,
     Variable,
 )
+from krrood.entity_query_language.evaluation_context import (
+    EvaluationContext,
+    get_evaluation_context,
+)
 from krrood.entity_query_language.factories import (
     and_,
     contains,
@@ -51,6 +55,7 @@ from krrood.entity_query_language.operators.core_logical_operators import (
     Not,
 )
 from krrood.entity_query_language.predicate import HasType
+from krrood.entity_query_language.program_version import ProgramReading
 from krrood.entity_query_language.query_graph import QueryGraph
 from krrood.symbol_graph.symbol_graph import Symbol
 
@@ -321,6 +326,13 @@ class InferenceExplanation(Symbol):
     satisfied_condition_ids. None if no result information is available.
     """
 
+    program_reading: ProgramReading = field(
+        default_factory=lambda: ProgramReading(version=None)
+    )
+    """
+    The rules as the evaluation that created the instance read them.
+    """
+
     # Internal weak reference to the inferred instance.  Not part of the public
     # constructor — populated by __post_init__.
     _instance_ref: weakref.ref | None = field(
@@ -373,7 +385,10 @@ class InferenceExplanation(Symbol):
 
         satisfied_conditions = []
         for condition_id in self.operation_result.satisfied_condition_ids:
-            condition_expr = self.query_root._get_expression_by_id_(id_=condition_id)
+            with EvaluationContext(program_reading=self.program_reading).as_current():
+                condition_expr = self.query_root._get_expression_by_id_(
+                    id_=condition_id
+                )
             if isinstance(condition_expr, LogicalOperator) and not isinstance(
                 condition_expr, Not
             ):
@@ -399,10 +414,11 @@ class InferenceExplanation(Symbol):
         """
         if self.query_root is None or not self.satisfied_condition_ids:
             return None
-        return QueryGraph(
-            query=self.query_root,
-            satisfied_condition_ids=self.satisfied_condition_ids,
-        )
+        with EvaluationContext(program_reading=self.program_reading).as_current():
+            return QueryGraph(
+                query=self.query_root,
+                satisfied_condition_ids=self.satisfied_condition_ids,
+            )
 
     def as_string(
         self, *, focus_package: str | ModuleType | None = None, show_trace: bool = False
@@ -716,6 +732,7 @@ def register_inference(
         query_root=variable_node._evaluation_root_query_,
         satisfied_condition_ids=satisfied_ids,
         operation_result=result,
+        program_reading=get_evaluation_context().program_reading,
     )
     try:
         explanation._instance_ref = weakref.ref(instance)

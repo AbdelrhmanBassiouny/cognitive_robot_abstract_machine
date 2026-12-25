@@ -22,6 +22,7 @@ from krrood.entity_query_language.core.base_expressions import (
 )
 from krrood.entity_query_language.core.helpers import unwrap_if_literal
 from krrood.entity_query_language.core.variable import Literal, Variable
+from krrood.entity_query_language.program_version import ProgramVersion
 
 
 @dataclass(kw_only=True, eq=False)
@@ -50,8 +51,12 @@ class Conclusion(BinaryExpression, ABC):
         current_parent = SymbolicExpression._current_parent_in_context_stack_()
         if current_parent is None:
             current_parent = self._conditions_root_
-        self._parent_ = current_parent._condition_of_first_rule_
-        self._parent_._conclusions_.add(self)
+        condition = current_parent._condition_of_first_rule_
+        with ProgramVersion.start_next_version(
+            changed_filters=condition._filters_of_rule_
+        ):
+            self._parent_ = condition
+            condition._conclusions_.add(self)
 
     @property
     def variable(self) -> Selectable:
