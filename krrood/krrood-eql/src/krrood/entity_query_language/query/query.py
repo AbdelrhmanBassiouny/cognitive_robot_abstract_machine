@@ -35,6 +35,7 @@ from krrood.entity_query_language.core.mapped_variable import (
 from krrood.entity_query_language.core.expression_structure import chain_root
 from krrood.entity_query_language.query.builders import (
     WhereBuilder,
+    UnconditionalRulesBuilder,
     HavingBuilder,
     GroupedByBuilder,
     QuantifierBuilder,
@@ -230,6 +231,14 @@ class Query(
     _where_builder_: WhereBuilder | None = field(init=False, default=None)
     """
     The builder for the `Where` expression of the query.
+    """
+
+    _unconditional_rules_builder_: UnconditionalRulesBuilder | None = field(
+        init=False, default=None
+    )
+    """
+    The builder for the filter that holds the rules of this compiled product if the
+    query states no condition.
     """
 
     _grouped_by_builder_: GroupedByBuilder | None = field(init=False, default=None)
@@ -568,10 +577,12 @@ class Query(
 
     def __enter__(self):
         """
-        Make sure the query is built before entering the context manager for
-        rule trees.
+        Open the rule tree of this query, whose first rule holds wherever the conditions
+        of the query do, so for every row when it has none.
         """
         self.build()
+        if not self._has_condition_:
+            self._expression_._add_filter_for_unconditional_rules_()
         expression = self._conditions_root_
         SymbolicExpression._symbolic_expression_stack_.append(
             expression._rule_tree_context_()
@@ -668,6 +679,18 @@ class Query(
         )
         self.update_children(*children)
 
+    def _add_filter_for_unconditional_rules_(self) -> None:
+        """
+        Give this product, which has no condition, a filter that lets every row pass.
+
+        Changing the product itself lets the rules reach whatever refers to it already.
+        """
+        self._unconditional_rules_builder_ = UnconditionalRulesBuilder(query=self)
+        filtered = self._grouped_by_expression_ or self
+        filtered.update_children(
+            self._row_filter_expression_, *filtered._operation_children_
+        )
+
     def _data_source_chain_head_(self) -> SymbolicExpression | None:
         """
         Build the head of the data-source chain that feeds the selected variables. At most one of
@@ -684,9 +707,7 @@ class Query(
             return self._having_builder_.expression
         if self._grouped_by_builder_ is not None:
             return self._grouped_by_builder_.expression
-        if self._where_builder_ is not None:
-            return self._where_builder_.expression
-        return None
+        return self._row_filter_expression_
 
     def _evaluate__(
         self,
@@ -851,6 +872,16 @@ class Query(
         The built `Where` expression.
         """
         return self._where_builder_.expression if self._where_builder_ else None
+
+    @property
+    def _row_filter_expression_(self) -> Where | None:
+        """
+        The built `Where` expression, which exists without a stated condition if it holds
+        the rules of this query.
+        """
+        if self._where_builder_ is None and self._unconditional_rules_builder_:
+            return self._unconditional_rules_builder_.expression
+        return self._where_expression_
 
     @property
     def _having_expression_(self) -> Having | None:
@@ -1070,13 +1101,13 @@ class Query(
         :return: This query's ``having`` condition, else its ``where`` condition, else
             ``None``.
         """
-        filter_builder = self._having_builder_ or self._where_builder_
-        if filter_builder is None:
-            return None
         self.build()
         if not self._is_compiled_product_:
             return self._expression_._filter_condition_
-        return filter_builder.expression.condition
+        row_filter = self._having_expression_ or self._row_filter_expression_
+        if row_filter is None:
+            return None
+        return row_filter.condition
 
     @property
     def _conditions_root_(self) -> SymbolicExpression:

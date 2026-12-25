@@ -1303,6 +1303,30 @@ def test_nested_non_aggregation_entity_keeps_distinguishing():
     assert "another BankTransaction" in text, f"Got: {text!r}"
 
 
+@pytest.mark.parametrize("nested", [False, True])
+def test_opening_a_rule_tree_states_no_condition(nested: bool):
+    """
+    A query without a condition reads the same once a rule tree is opened on it, on its
+    own and as part of another query.
+    """
+    robots = variable(_Robot, domain=[])
+    query = entity(robots)
+    other_robots = variable(_Robot, domain=[])
+    text_of_query = []
+    for _ in range(2):
+        verbalized = (
+            entity(other_robots).where(exists(query, query.name == other_robots.name))
+            if nested
+            else query
+        )
+        text_of_query.append(verbalize_expression(verbalized))
+        with query:
+            pass
+
+    without_rule_tree, with_rule_tree = text_of_query
+    assert with_rule_tree == without_rule_tree
+
+
 # %% Integration: target test cases
 def test_verbalize_presentation_example():
     robots = [

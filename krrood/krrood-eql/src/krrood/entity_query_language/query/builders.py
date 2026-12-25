@@ -190,6 +190,21 @@ class WhereBuilder(FilterBuilder):
 
 
 @dataclass(kw_only=True, eq=False)
+class UnconditionalRulesBuilder(WhereBuilder):
+    """
+    Metadata for the `Where` filter that lets every row pass, so that the rules of a
+    query without a condition have one to belong to.
+    """
+
+    conditions: tuple[ConditionType, ...] = field(
+        init=False, default_factory=lambda: (Literal(_value_=True),)
+    )
+    """
+    The constant that holds for every row.
+    """
+
+
+@dataclass(kw_only=True, eq=False)
 class HavingBuilder(FilterBuilder):
     """
     Metadata for the `Having` Filter.
@@ -230,8 +245,11 @@ class GroupedByBuilder(ExpressionBuilder):
         self.assert_correct_selected_variables()
 
     def build(self) -> GroupedBy:
+        """
+        :return: The grouping of the rows that pass the row filter of the query.
+        """
         aggregators, non_aggregators = self.aggregators_and_non_aggregators
-        where = self.query._where_expression_
+        where = self.query._row_filter_expression_
         children = OrderedSet()
         if where:
             children.add(where)
