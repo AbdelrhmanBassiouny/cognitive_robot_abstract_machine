@@ -1,4 +1,6 @@
-"""Tests for :mod:`krrood.entity_query_language.rules.decomposition`."""
+"""
+Tests for :mod:`krrood.entity_query_language.rules.decomposition`.
+"""
 
 from __future__ import annotations
 
@@ -11,10 +13,16 @@ from krrood.entity_query_language.factories import (
     add,
     alternative,
     entity,
+    next_rule,
     refinement,
     variable,
 )
 from krrood.entity_query_language.rules.conclusion import Add
+from krrood.entity_query_language.rules.conclusion_selector import (
+    Alternative,
+    Next,
+    Refinement,
+)
 from krrood.entity_query_language.rules.decomposition import DecomposedRuleTree
 
 # %% mimic
@@ -22,18 +30,25 @@ from krrood.entity_query_language.rules.decomposition import DecomposedRuleTree
 
 @dataclass(kw_only=True)
 class LabelledThing:
-    """A case whose rules each conclude a distinct label, so a rule is known by
-    its label."""
+    """
+    A case whose rules each conclude a distinct label, so a rule is known by its label.
+    """
 
     size: int = 0
-    """The value the rule conditions test."""
+    """
+    The value the rule conditions test.
+    """
 
     label: str | None = None
-    """The concluded attribute."""
+    """
+    The concluded attribute.
+    """
 
 
 def _concluded_label(condition: SymbolicExpression) -> Any:
-    """The label the rule with this condition concludes."""
+    """
+    The label the rule with this condition concludes.
+    """
     return next(
         conclusion.right._value_
         for conclusion in condition._conclusions_
@@ -45,9 +60,10 @@ def _concluded_label(condition: SymbolicExpression) -> Any:
 
 
 def test_rule_conditions_keep_sibling_branches_of_each_kind_in_the_order_added():
-    """The root's alternatives wrap it from outside, so they come before its
-    refinements; among siblings of one kind the order they were added in is
-    kept."""
+    """
+    The root's alternatives wrap it from outside, so they come before its refinements;
+    among siblings of one kind the order they were added in is kept.
+    """
     thing = variable(LabelledThing, domain=[])
     query = entity(thing).where(thing.size > 0)
     with query:
@@ -78,8 +94,51 @@ def test_rule_conditions_keep_sibling_branches_of_each_kind_in_the_order_added()
     ]
 
 
+def test_rule_conditions_keep_next_rules_in_the_order_added():
+    """
+    Every next rule is a branch of its own, in the order they were added, and keeps the
+    refinements of its own.
+    """
+    thing = variable(LabelledThing, domain=[])
+    query = entity(thing).where(thing.size > 0)
+    with query:
+        add(thing.label, "base")
+        with alternative(thing.size < 0):
+            add(thing.label, "alternative")
+        with next_rule(thing.size > 1):
+            add(thing.label, "first next rule")
+            with refinement(thing.size > 2):
+                add(thing.label, "refinement of the first next rule")
+        with next_rule(thing.size > 3):
+            add(thing.label, "second next rule")
+        with refinement(thing.size > 4):
+            add(thing.label, "refinement of the base")
+    query.build()
+
+    rule_tree = DecomposedRuleTree.from_condition(condition=query._conditions_root_)
+
+    assert [
+        _concluded_label(condition) for condition in rule_tree.rule_conditions()
+    ] == [
+        "base",
+        "alternative",
+        "first next rule",
+        "refinement of the first next rule",
+        "second next rule",
+        "refinement of the base",
+    ]
+    assert [branch.conclusion_selector_type for branch in rule_tree.branches] == [
+        Alternative,
+        Next,
+        Next,
+        Refinement,
+    ]
+
+
 def test_a_bare_condition_decomposes_into_itself_without_branches():
-    """A condition no conclusion selector wraps is its own base condition."""
+    """
+    A condition no conclusion selector wraps is its own base condition.
+    """
     thing = variable(LabelledThing, domain=[])
     condition = thing.size > 0
 

@@ -89,7 +89,8 @@ with query:
 ```
 
 ### 3. Defining alternative conclusions using `alternative()`
-Provides a sibling branch that concludes only where the previous branches didn't match. It behaves like an **Else-If**.
+Provides a sibling branch that concludes only where the previous branches of the same chain didn't match. It behaves
+like an **Else-If**. The first rule starts a chain, and so does every [`next_rule()`](#adding-independent-conclusions-using-next-rule).
 So in the example below, if the body and the handle are not connected through a fixed connection, but
 through a revolute connection, we want to deduce a `DoorWithRevoluteHandle`.
 
@@ -111,6 +112,46 @@ with query:
 ```{hint}
 Use `refinement` for specialization (exceptions) and `alternative` for mutually exclusive cases.
 ```
+
+(adding-independent-conclusions-using-next-rule)=
+### 4. Adding independent conclusions using `next_rule()`
+Starts a new chain of rules that is tried whatever the rules before it conclude. It behaves like a second **If**. The
+answer is what all chains give together, so each chain can be read on its own.
+
+An `alternative()` continues the chain of the `next_rule()` before it, whether it is written after the block of that
+rule or inside it. An alternative of the first rule is therefore written before any `next_rule()`:
+
+```{code-cell} ipython3
+from krrood.entity_query_language.factories import (
+    variable, set_of, deduced_variable, alternative, next_rule, add
+)
+
+number = variable(int, domain=[1, 2, 3, 4])
+label = deduced_variable(str)
+labels = set_of(number, label).where(number > 3)
+with labels:
+    add(label, "large")
+    with next_rule(number == 2):
+        add(label, "two")
+    with alternative(number > 2):
+        add(label, "more than two")
+
+print(sorted((answer[number], answer[label]) for answer in labels.evaluate()))
+```
+
+These rules mean the same as:
+
+```python
+if number > 3:
+    print("large")
+if number == 2:
+    print("two")
+elif number > 2:
+    print("more than two")
+```
+
+So 4 is both `large` and `more than two`. In the block of an earlier `next_rule()`, an `alternative()` continues the
+chain of that rule instead.
 
 ## One Value per Branch
 

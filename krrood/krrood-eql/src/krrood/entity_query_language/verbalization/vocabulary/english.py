@@ -219,6 +219,19 @@ class Directive(VocabEnum):
     DISTRIBUTION_OVER = KeyWord(text="The distribution over")
 
 
+class RuleConnectives(VocabEnum):
+    """
+    The phrases that introduce the rules of a query, and those that say when each of
+    them applies in relation to the rules before it.
+    """
+
+    BY_THESE_RULES = KeyWord(text="by these rules:")
+    IF = KeyWord(text="if")
+    BUT_IF = KeyWord(text="but if")
+    OTHERWISE_IF = KeyWord(text="otherwise if")
+    AND_ALSO_IF = KeyWord(text="and also if")
+
+
 class Logicals(VocabEnum):
     """
     Logical connectives (NOT, FOR ALL, THERE EXISTS, THERE EXIST DISTINCT ELEMENTS OF, EITHER).

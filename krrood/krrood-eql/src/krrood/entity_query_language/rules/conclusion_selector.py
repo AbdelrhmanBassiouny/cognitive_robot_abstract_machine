@@ -477,9 +477,9 @@ class Alternative(ConclusionSelector, OR):
         cls,
     ) -> ConditionType:
         """
-        :return: The refinement branch the current context belongs to, together with
-            the alternatives and refinements already attached to it, or the conditions
-            root outside of one.
+        :return: The refinement branch or the chain of a next rule that the current
+            context belongs to, together with the alternatives and refinements already
+            attached to it, or the conditions root outside of both.
         """
         current_context = SymbolicExpression._current_parent_in_context_stack_()
         branch = current_context
@@ -490,7 +490,10 @@ class Alternative(ConclusionSelector, OR):
             branch = branch._parent_
         if isinstance(branch._parent_, Refinement) and branch is branch._parent_.right:
             return branch
-        return current_context._conditions_root_
+        conditions_root = current_context._conditions_root_
+        if isinstance(conditions_root, Next):
+            return conditions_root._chain_continued_in_block_(condition=current_context)
+        return conditions_root
 
     @classmethod
     def _create_between_two_expressions(
@@ -513,6 +516,26 @@ class Next(ConclusionSelector, EQLUnion):
         self, *, chain: SelectorChain, shared_variables: tuple[Variable, ...]
     ) -> NextSelection:
         return NextSelection(selector=self, chain=chain)
+
+    def _chain_continued_in_block_(
+        self, *, condition: SymbolicExpression
+    ) -> SymbolicExpression:
+        """
+        :param condition: The condition of the rule whose block is open.
+        :return: The operand holding that rule with its alternatives, or the last one if
+            the block is that of the query, which is the block of its first rule.
+        """
+        condition_of_first_rule = self
+        while isinstance(condition_of_first_rule, ConclusionSelector):
+            condition_of_first_rule = condition_of_first_rule._children_[0]
+        if condition is self or condition is condition_of_first_rule:
+            return self._children_[-1]
+        return next(
+            chain
+            for chain in self._children_
+            if condition is chain
+            or any(condition is descendant for descendant in chain._descendants_)
+        )
 
     @classmethod
     def _get_current_context_condition(

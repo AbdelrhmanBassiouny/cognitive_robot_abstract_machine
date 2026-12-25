@@ -143,3 +143,28 @@ class MissingAddConclusionError(DataclassException):
 
     def suggest_correction(self) -> str:
         return "Conclude every rule with an add(...) before saving the rule tree."
+
+
+@dataclass(kw_only=True)
+class RuleTreeNotWritableInBlocks(DataclassException):
+    """
+    Raised when saving a rule tree with a branch at a place that no block of a rule adds
+    it to, so the saved module would hold rules with another meaning.
+    """
+
+    condition: Any
+    """
+    The condition of the rule whose branches cannot be written.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"A branch of the rule with the condition {self.condition!r} is attached "
+            "where no refinement(...), alternative(...) or next_rule(...) puts it."
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "Add every branch in the block of the rule it belongs to, instead of at an "
+            "anchor of its own."
+        )

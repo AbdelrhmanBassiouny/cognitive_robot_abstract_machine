@@ -282,7 +282,8 @@ class LiteralRule(PhraseRule):
 
 class ExternalVariableRule(PhraseRule):
     """
-    *"a/an TypeName"* for an opaque externally-set variable (no coreference).
+    *"a/an TypeName"* (first mention) or *"the TypeName"* (subsequent) for an
+    externally-set variable.
 
     >>> verbalize_expression(ExternallySetVariable(_type_=Robot))
     'a Robot'
@@ -295,4 +296,7 @@ class ExternalVariableRule(PhraseRule):
     ) -> VerbalizationFragment:
         """:return: The indefinite type-name noun phrase for the externally-set variable."""
         type_name = FallbackNouns.VARIABLE.name_of(node=node)
-        return NounPhrase(head=RoleFragment.for_type(type_=node._type_, text=type_name))
+        return NounPhrase(
+            head=RoleFragment.for_type(type_=node._type_, text=type_name),
+            referent_id=node._id_,
+        )
