@@ -1,0 +1,33 @@
+{
+ "code_commit": "8b4fb5f61449a292806c5f0cd14ad2cdd691010c",
+ "solution": "guarded_notes",
+ "case": "lot_2_size_48",
+ "seed": 1,
+ "cost": 0.0,
+ "outcome": {
+  "faults_found": 12,
+  "false_alarms": 0
+ },
+ "files": {
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "98cdddc92136d73a75b1df4293820a70f968750df7cd1d3aa6795b758150bb88"
+  },
+  "states": {
+   "path": "states.jsonl.gz",
+   "sha256": "c11bdead3184815ea078043980be7c629152bd12aeac669b6bd38a3d4f8814e1"
+  },
+  "sensor_values": {
+   "path": "sensor_values.jsonl.gz",
+   "sha256": "8151ed5d172cdf56dddacc635c652dee9dbd7f3b6bc1a6e70d9dc05bb1309cb6"
+  },
+  "prompt": {
+   "path": "prompt.jsonl.gz",
+   "sha256": "cc9c8048097370ab6056942eec900066b1122efc6977e79e16dae20f4b1abc2b"
+  },
+  "raw_answers": {
+   "path": "raw_answers.jsonl.gz",
+   "sha256": "9663351527300a7ab4e2c9ff6459a3d0e2924bfea61e57cf1620054042150b89"
+  }
+ }
+}
