@@ -11,6 +11,8 @@ from collections.abc import Callable
 import pytest
 
 from krrood.entity_query_language.factories import (
+    count,
+    count_all,
     entity,
     variable,
     and_,
@@ -25,7 +27,14 @@ from krrood.entity_query_language.factories import (
     set_of,
 )
 from krrood.entity_query_language.core.variable import Literal
-from krrood.entity_query_language.core.base_expressions import OperationResult
+from krrood.entity_query_language.core.base_expressions import (
+    OperationResult,
+    Selectable,
+)
+from krrood.entity_query_language.exceptions import (
+    FilterChangedAfterRules,
+    LiteralConditionError,
+)
 from krrood.entity_query_language.predicate import HasType
 from krrood.entity_query_language.query.query import Query
 from krrood.entity_query_language.rules.conclusion import Add
@@ -1366,3 +1375,352 @@ def test_rules_reach_what_refers_to_a_query_without_a_condition(is_grouped: bool
             add(view, inference(ExampleFixedView)(connection=numbers * 10))
 
     assert entity(connection).tolist() == [1, 20, 3]
+
+
+# %% query changed after its rules were written
+
+
+def limit_to_ten(query: Query, selected: Selectable) -> None:
+    """
+    Limit *query* to more rows than it has.
+    """
+    query.limit(n=10)
+
+
+def make_distinct(query: Query, selected: Selectable) -> None:
+    """
+    Make the rows of *query* distinct, which they already are.
+    """
+    query.distinct()
+
+
+def order_by_connection(query: Query, selected: Selectable) -> None:
+    """
+    Order *query* in the order its rows already have.
+    """
+    query.ordered_by(variable=selected.connection)
+
+
+def quantify(query: Query, selected: Selectable) -> None:
+    """
+    Quantify *query* the way it already is.
+    """
+    an(query)
+
+
+def group_by_selection(query: Query, selected: Selectable) -> None:
+    """
+    Group *query* by what it selects, which gives a row for each group.
+    """
+    query.grouped_by(selected)
+
+
+def change_twice(query: Query, selected: Selectable) -> None:
+    """
+    Change *query* a second time after it was evaluated with the first change.
+    """
+    query.limit(n=10)
+    query.tolist()
+    query.distinct()
+
+
+@pytest.mark.parametrize("add_rule", [refinement, alternative, next_rule])
+@pytest.mark.parametrize(
+    "change",
+    [
+        limit_to_ten,
+        make_distinct,
+        order_by_connection,
+        quantify,
+        group_by_selection,
+        change_twice,
+    ],
+)
+def test_changed_query_keeps_its_rules(
+    change: Callable[[Query, Selectable], None], add_rule: Callable[..., Query]
+):
+    """
+    A change that leaves every row of a query as it is leaves its rules as they are.
+    """
+    numbers = variable(int, domain=[1, 2, 3])
+    view = deduced_variable(ExampleView)
+    rule_tree = entity(view).where(numbers < 3, numbers > 0)
+    with rule_tree:
+        add(view, inference(ExampleView)(connection=numbers))
+        with add_rule(numbers >= 2):
+            add(view, inference(ExampleFixedView)(connection=numbers))
+    expected = sorted(rule_tree.tolist(), key=lambda concluded: concluded.connection)
+
+    change(rule_tree, view)
+
+    assert ExampleFixedView(connection=2 if add_rule is not alternative else 3) in (
+        expected
+    )
+    assert rule_tree.tolist() == expected
+
+
+@pytest.mark.parametrize("add_rule", [refinement, alternative, next_rule])
+def test_rules_can_be_added_to_a_changed_query(add_rule: Callable[..., Query]):
+    """
+    A rule written after a query was evaluated and changed applies to the changed query.
+    """
+    numbers = variable(int, domain=[1, 2, 3])
+    results = []
+    for is_changed in (False, True):
+        view = deduced_variable(ExampleView)
+        rule_tree = entity(view).where(numbers < 3)
+        with rule_tree:
+            add(view, inference(ExampleView)(connection=numbers))
+        if is_changed:
+            rule_tree.tolist()
+            rule_tree.limit(n=10)
+        with rule_tree:
+            with add_rule(numbers >= 2):
+                add(view, inference(ExampleFixedView)(connection=numbers))
+        results.append(rule_tree.tolist())
+    unchanged, changed = results
+
+    assert any(isinstance(concluded, ExampleFixedView) for concluded in unchanged)
+    assert changed == unchanged
+
+
+@pytest.mark.parametrize("add_condition", [Query.where, Query.having])
+def test_condition_cannot_be_added_after_the_rules(
+    add_condition: Callable[..., Query],
+):
+    """
+    A condition added once the rules are written is refused, since the rules were
+    written relative to the conditions before it.
+    """
+    numbers = variable(int, domain=[1, 2, 3])
+    view = deduced_variable(ExampleView)
+    rule_tree = entity(view).where(numbers > 0)
+    with rule_tree:
+        add(view, inference(ExampleView)(connection=numbers))
+
+    with pytest.raises(FilterChangedAfterRules):
+        add_condition(rule_tree, numbers > 1)
+
+
+def test_condition_can_be_added_after_a_block_without_rules():
+    """
+    Opening the rule tree of a query without writing a rule changes nothing.
+    """
+    numbers = variable(int, domain=[1, 2, 3])
+    rule_tree = entity(numbers).where(numbers > 1)
+    with rule_tree:
+        pass
+
+    assert rule_tree.where(numbers < 3).tolist() == [2]
+
+
+def test_rule_written_in_an_open_block_after_the_query_changed_is_kept():
+    """
+    A rule reaches the query also when the query was changed and evaluated since its
+    rule tree was opened.
+    """
+    numbers = variable(int, domain=[1, 2, 3])
+    view = deduced_variable(ExampleView)
+    rule_tree = entity(view).where(numbers > 0, numbers < 3)
+    with rule_tree:
+        rule_tree.limit(n=10)
+        rule_tree.tolist()
+        add(view, inference(ExampleView)(connection=numbers))
+        rule_tree.limit(n=9)
+        rule_tree.tolist()
+        with refinement(numbers == 2):
+            add(view, inference(ExampleFixedView)(connection=numbers))
+
+    assert rule_tree.tolist() == [
+        ExampleView(connection=1),
+        ExampleFixedView(connection=2),
+    ]
+
+
+@pytest.mark.parametrize("has_changed_before", [False, True])
+def test_condition_can_be_added_while_another_query_has_rules_on_a_shared_one(
+    has_changed_before: bool,
+):
+    """
+    The rules of one query do not keep another query that shares its condition from
+    being given a further condition.
+    """
+    numbers = variable(int, domain=[1, 2, 3])
+    positive = numbers > 0
+    query = entity(numbers).where(positive, numbers < 3)
+    if has_changed_before:
+        query.build()
+    view = deduced_variable(ExampleView)
+    rule_tree = entity(view).where(positive)
+    with rule_tree:
+        add(view, inference(ExampleView)(connection=numbers))
+    query.build()
+
+    assert query.where(numbers > 1).tolist() == [2]
+
+
+def test_condition_can_be_added_to_a_query_that_filters_by_a_query_with_rules():
+    """
+    The rules of a query that is the condition of another one are not rules of the
+    latter.
+    """
+    numbers = variable(int, domain=[1, 2, 3])
+    view = deduced_variable(ExampleView)
+    rule_tree = entity(view).where(numbers == 1)
+    with rule_tree:
+        add(view, inference(ExampleView)(connection=numbers))
+    other_numbers = variable(int, domain=[1, 2, 3])
+    query = entity(other_numbers).where(rule_tree)
+    with query:
+        pass
+
+    assert query.where(other_numbers > 1).tolist() == [2, 3]
+
+
+@pytest.mark.parametrize("change", [limit_to_ten, make_distinct, quantify])
+def test_changed_query_with_a_having_clause_keeps_its_rules(
+    change: Callable[[Query, Selectable], None],
+):
+    """
+    The rules of a query with a ``having`` clause survive a later change, also when they
+    use values that are not aggregated, which the clause itself may not.
+    """
+    connections = [
+        ExampleConnection(type_code=type_code, name=name)
+        for name, type_code in [("a", 1), ("a", 2), ("b", 3)]
+    ]
+    connection = variable(ExampleConnection, domain=connections)
+    number_of_connections = count(connection.type_code)
+    view = deduced_variable(ExampleView)
+    rule_tree = (
+        set_of(connection.name, view)
+        .grouped_by(connection.name)
+        .having(number_of_connections >= 1)
+    )
+    with rule_tree:
+        add(view, inference(ExampleView)(connection=connection.name))
+        with refinement(connection.name == "b"):
+            add(view, inference(ExampleFixedView)(connection=connection.name))
+
+    change(rule_tree, view)
+
+    assert [row[view] for row in rule_tree.tolist()] == [
+        ExampleView(connection="a"),
+        ExampleFixedView(connection="b"),
+    ]
+
+
+@pytest.mark.parametrize("change", [limit_to_ten, make_distinct, quantify])
+@pytest.mark.parametrize("add_rule", [refinement, alternative, next_rule])
+def test_every_rule_reaches_what_was_derived_from_a_query_before_it_changed(
+    add_rule: Callable[..., Query], change: Callable[[Query, Selectable], None]
+):
+    """
+    What was derived from a query before it was changed follows the rules written
+    afterwards, exactly as the query itself does.
+    """
+    numbers = variable(int, domain=[1, 2, 3])
+    view = deduced_variable(ExampleView)
+    rule_tree = entity(view).where(numbers < 3)
+    connection = rule_tree.connection
+    change(rule_tree, view)
+    with rule_tree:
+        add(view, inference(ExampleView)(connection=numbers))
+        with add_rule(numbers >= 2):
+            add(view, inference(ExampleFixedView)(connection=numbers * 10))
+
+    concluded_connections = [concluded.connection for concluded in rule_tree.tolist()]
+    assert any(connection >= 20 for connection in concluded_connections)
+    assert entity(connection).tolist() == concluded_connections
+
+
+@pytest.mark.parametrize("add_condition", [Query.where, Query.having])
+def test_condition_cannot_be_added_while_the_rule_tree_is_open(
+    add_condition: Callable[..., Query],
+):
+    """
+    A condition added within the block of the rules is refused, also before the first
+    rule, which would belong to the conditions before it.
+    """
+    numbers = variable(int, domain=[1, 2, 3])
+    query = entity(numbers).where(numbers > 0)
+
+    with query:
+        with pytest.raises(FilterChangedAfterRules):
+            add_condition(query, numbers > 1)
+
+    assert query.tolist() == [1, 2, 3]
+
+
+def test_groups_filtered_by_a_having_clause_cannot_be_changed_after_the_rules():
+    """
+    A ``having`` clause filters the groups it was stated for, so its rules do not carry
+    over to other groups.
+    """
+    numbers = variable(int, domain=[1, 2, 3])
+    concluded = deduced_variable(str)
+    rule_tree = (
+        set_of(numbers, concluded).grouped_by(numbers).having(count(numbers) >= 1)
+    )
+    with rule_tree:
+        add(concluded, "general")
+
+    with pytest.raises(FilterChangedAfterRules):
+        rule_tree.grouped_by(concluded)
+
+
+def test_groups_filtered_by_a_having_clause_can_be_ordered_by_a_new_aggregate():
+    """
+    A ``having`` query that was built can afterwards be ordered by an aggregate it did
+    not compute before.
+    """
+    numbers = variable(int, domain=[3, 1, 1])
+    query = entity(numbers).grouped_by(numbers).having(count(numbers) >= 1)
+    query.build()
+
+    query.ordered_by(variable=count_all())
+
+    assert query.tolist() == [3, 1]
+
+
+def test_rule_tree_left_without_a_rule_does_not_hinder_a_new_aggregate():
+    """
+    Opening the rule tree of a ``having`` query without writing a rule leaves the query
+    as it was, so it can still be ordered by an aggregate it did not know.
+    """
+    numbers = variable(int, domain=[3, 1, 1])
+    query = entity(numbers).grouped_by(numbers).having(count(numbers) >= 1)
+    with query:
+        pass
+
+    query.ordered_by(variable=count_all())
+
+    assert query.tolist() == [3, 1]
+
+
+@pytest.mark.parametrize("add_condition", [Query.where, Query.having])
+def test_refused_condition_does_not_lose_the_rules(
+    add_condition: Callable[..., Query],
+):
+    """
+    A condition that is refused leaves the query as it was, so the rules written next
+    survive a later change.
+    """
+    numbers = variable(int, domain=[1, 2, 3])
+    concluded = deduced_variable(str)
+    rule_tree = set_of(numbers, concluded)
+    rule_tree.build()
+    with pytest.raises(LiteralConditionError):
+        add_condition(rule_tree, True)
+    with rule_tree:
+        add(concluded, "general")
+        with refinement(numbers == 2):
+            add(concluded, "special")
+
+    rule_tree.limit(n=10)
+
+    assert [row[concluded] for row in rule_tree.tolist()] == [
+        "general",
+        "special",
+        "general",
+    ]
