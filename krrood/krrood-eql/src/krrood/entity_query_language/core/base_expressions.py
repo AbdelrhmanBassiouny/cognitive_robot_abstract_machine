@@ -39,7 +39,10 @@ from krrood.entity_query_language.evaluation_context import (
     EvaluationContext,
     get_evaluation_context,
 )
-from krrood.entity_query_language.exceptions import NoExpressionFoundForGivenID
+from krrood.entity_query_language.exceptions import (
+    ConflictingConclusions,
+    NoExpressionFoundForGivenID,
+)
 from krrood.entity_query_language.utils import (
     T,
     cartesian_product_while_passing_the_bindings_around,
@@ -174,10 +177,12 @@ class SymbolicExpression(
     Unique identifier of this node.
     """
 
-    _conclusions_: set[Conclusion] = field(init=False, default_factory=set)
+    _conclusions_: OrderedSet[Conclusion] = field(
+        init=False, default_factory=OrderedSet
+    )
     """
-    Set of conclusion expressions attached to this node, these are evaluated when the
-    truth value of this node is true during evaluation.
+    The conclusions attached to this node, in the order they were written, which are
+    drawn when this node is true during evaluation.
     """
 
     _symbolic_expression_stack_: ClassVar[list[RuleTreeContext]] = []
@@ -286,7 +291,7 @@ class SymbolicExpression(
         clone._parents_ = []
         clone._parent__ = None
         clone._expression_ = clone
-        clone._conclusions_ = set()
+        clone._conclusions_ = OrderedSet()
         return clone
 
     def _get_expression_by_id_(self, *, id_: uuid.UUID) -> SymbolicExpression:
@@ -795,10 +800,7 @@ class SymbolicExpression(
         # same rule to their own work.
         conclusions = self._conclusions_drawn_from_(result=current_result)
         if conclusions and current_result.is_true:
-            for conclusion in conclusions:
-                current_result.bindings = next(
-                    conclusion._evaluate_(sources=current_result)
-                ).bindings
+            self._draw_conclusions_(conclusions=conclusions, result=current_result)
 
         if evaluation_context is not None:
             evaluation_context.on_conclusions_processed(
@@ -807,7 +809,43 @@ class SymbolicExpression(
             )
         return current_result
 
-    def _conclusions_drawn_from_(self, *, result: OperationResult) -> set[Conclusion]:
+    def _draw_conclusions_(
+        self, *, conclusions: OrderedSet[Conclusion], result: OperationResult
+    ) -> None:
+        """
+        Bind the variable of each conclusion to its value in a result, in the order in
+        which the conclusions were written.
+
+        :param conclusions: The conclusions that follow from the result.
+        :param result: The result to update the bindings of.
+        :raises ConflictingConclusions: When two of them give one variable different
+            values.
+        """
+        case = result.bindings
+        concluded_values = {}
+        for conclusion in conclusions:
+            result.bindings = next(conclusion._evaluate_(sources=result)).bindings
+            variable = conclusion.variable
+            value = result.bindings[variable._id_]
+            earlier_value = concluded_values.setdefault(variable._id_, value)
+            if earlier_value is value:
+                continue
+            # Comparing expressions builds a comparison instead of an answer.
+            holds_expression = isinstance(earlier_value, Operand) or isinstance(
+                value, Operand
+            )
+            if holds_expression or earlier_value != value:
+                raise ConflictingConclusions(
+                    case=self._unification_of_(result=replace(result, bindings=case)),
+                    branch=conclusion._parent_,
+                    variable=variable,
+                    first_value=earlier_value,
+                    second_value=value,
+                )
+
+    def _conclusions_drawn_from_(
+        self, *, result: OperationResult
+    ) -> OrderedSet[Conclusion]:
         """
         :param result: A result of this expression.
         :return: The conclusions that follow from that result if it holds.
