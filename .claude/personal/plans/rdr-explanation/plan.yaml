@@ -55,8 +55,7 @@ items:
   - rdr-why-answer
   status: in_progress
   recommended_model: sonnet
-  notes: 'W2. Deep in review: 20/22 threads resolved, 2 blocked on PR #83''s boolean-predicate
-    goldens.'
+  notes: 'W2. Deep in review: 20/22 threads resolved, 2 left on boolean-predicate goldens (PR #83 is merged).'
 - id: rdr-why-query-surface
   kind: feature
   title: why(...) EQL factory + docs + bibliography
