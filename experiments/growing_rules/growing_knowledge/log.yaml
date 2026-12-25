@@ -12,6 +12,10 @@ changes:
   - about: README.md, results.json and ../trust_report.md
     what: The result was added, and a report about both parts.
     reason: All planned runs are finished.
+  - about: README.md, ../trust_report.md, ../trust_judge_report.md and reprice.py
+    what: >-
+      The report of the judge was added. The report now says that no required lead was shown, instead of that rules were nowhere better than Python, and gives the costs also for the case that nothing has been read before.
+    reason: A fresh judge found after the runs that the prices favoured Python and rules by chance and that two sentences said more than the numbers.
 left_out: []
 results:
   - id: no-form-ahead-of-notes
@@ -28,11 +32,11 @@ results:
     experiment: growing-rules-growing-knowledge
   - id: new-entry-is-dearer-with-notes
     text: >-
-      With 600 entries one new entry cost 0.059 dollars with notes, 0.006 with Python and 0.006 with rules, that is 9.8 and 10.3 times as much; 3 times was required.
+      With 600 entries one new entry cost 0.059 dollars with notes, 0.006 with Python and 0.006 with rules, that is 9.8 and 10.3 times as much; 3 times was required. The prices favoured Python and rules by chance, because much of their text had just been read. When nothing has been read before, it is 3.3 to 3.4 times.
     experiment: growing-rules-growing-knowledge
   - id: questions-are-dearer-with-notes
     text: >-
-      With 600 entries the eight questions cost 0.46 dollars with notes and 0.009 with Python and with rules, that is 54 and 53 times as much; 3 times was required.
+      With 600 entries the eight questions cost 0.46 dollars with notes and 0.009 with Python and with rules, that is 54 and 53 times as much; 3 times was required. When nothing has been read before, it is 20 to 21 times.
     experiment: growing-rules-growing-knowledge
 evidence:
   - {id: rules-over-guarded-notes-48-fails, result: no-form-ahead-of-notes, hypothesis: rules-over-guarded-notes-48, verdict: refutes}
@@ -70,3 +74,18 @@ forecasts:
     solution: rules
     chance: 0.8
     check_on: 2027-01-15
+  - id: chains-separate-notes
+    text: In a later counted test with entries that build on each other, plain notes find at least 90 of 100 faults that reach across two entries, but fewer than 80 of 100 that reach across four.
+    solution: notes
+    chance: 0.6
+    check_on: 2027-03-31
+  - id: chains-python-near-rules
+    text: In a later counted test with entries that build on each other, plain Python stays within 5 points of the rules in the share of faults found.
+    solution: python
+    chance: 0.8
+    check_on: 2027-03-31
+  - id: chains-rules-find-faults
+    text: In a later counted test with entries that build on each other, the rules find at least 95 of 100 faults that reach across four entries.
+    solution: rules
+    chance: 0.65
+    check_on: 2027-03-31

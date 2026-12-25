@@ -14,6 +14,7 @@ from count import (
     SavedRuns,
     SolutionName,
 )
+from reprice import PriceList
 
 # %% runs made up for the tests
 
@@ -218,3 +219,9 @@ def test_ratio_of_costs_is_taken_at_the_largest_size(tmp_path):
     requirement = CostRequirement(step="all_questions", other=SolutionName.RULES)
     result = saved.compare_costs(requirement=requirement)
     assert (result["ratio"], result["is_met"]) == (2.0, False)
+
+
+def test_price_without_rereading_counts_every_token_that_is_read():
+    prices = PriceList(name="made up", read=2.0, written=10.0)
+    usage = {"input_tokens": 1_000_000, "output_tokens": 500_000, "dollars": 0.1}
+    assert prices.find_price(usage=usage) == 7.0

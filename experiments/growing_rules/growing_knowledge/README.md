@@ -1,7 +1,6 @@
 # Growing knowledge: does the form begin to matter when there is more of it?
 
-**No. Up to 600 entries every form found every planted fault, without a false alarm, and answered every question rightly.** Notes, notes behind a guard, plain Python and EQL rules tie at every size, and EQL was nowhere
-better than Python. Since everybody has full marks, the task was too easy to tell the forms apart; that is not the same as showing that they are equal. The forms differ only in what it costs to check
+**No. Up to 600 entries every form found every planted fault, without a false alarm, and answered every question rightly.** Notes, notes behind a guard, plain Python and EQL rules tie at every size. Since everybody has full marks, the task was too easy to tell the forms apart; that is not the same as showing that they are equal. The forms differ only in what it costs to check
 again. This is part B of the [trust test](../trust_test/README.md); [the report](../trust_report.md) is about both parts.
 
 | entries | main measure, every form | faults found, every form | false alarms, every form |
@@ -13,7 +12,7 @@ again. This is part B of the [trust test](../trust_test/README.md); [the report]
 Every lead between two forms, and the loss of the notes from 48 to 600 entries, is 0.0. All ten hypotheses about the main measure are refuted. The computed ranges are 0.0 to 0.0 only because nobody missed anything; they do not mean that a difference is ruled out. With 24 faults a form
 that misses one in eight could still have been lucky.
 
-Dollars at list prices, average of two lots:
+Dollars as they were charged at list prices, average of two lots:
 
 | entries | step | notes | plain Python | EQL rules |
 |---|---|---|---|---|
@@ -27,7 +26,8 @@ Dollars at list prices, average of two lots:
 | 600 | one new entry | 0.059 | 0.006 | 0.006 |
 | 600 | eight questions | 0.46 | 0.009 | 0.009 |
 
-With 600 entries one new entry costs 9.8 times as much with notes as with Python and 10.3 times as much as with rules, the questions 54 and 53 times; 3 times was required. So the four hypotheses about costs hold. This says that it is cheaper, not that it is safer.
+With 600 entries one new entry costs 9.8 times as much with notes as with Python and 10.3 times as much as with rules, the questions 54 and 53 times; 3 times was required. So the four hypotheses about costs hold. **But these prices favour Python and rules by chance:** 86 percent of what they read for a new entry had just been read before and cost a twentieth of the storing price, with notes only 18 percent. When nothing has been read before, notes
+cost 3.3 to 3.4 times as much for a new entry and 20 to 21 times as much for the questions (`reprice.py`). The fall from 0.011 to 0.006 between 48 and 150 entries has the same cause. All this says that it is cheaper, not that it is safer.
 Tokens and seconds are in [results.json](results.json).
 
 - **Every entry was written down rightly**, 798 strict and 798 everyday sentences each as Python and as rules. In the uncounted trial the rules had 21 of 300 everyday sentences wrong, because our prompt had left something open.
@@ -102,9 +102,9 @@ all simulated failures.
 - **A contradicting entry gets more partners as the knowledge grows:** the same twelve faults make 17 and 23 faulty pairs or entries with 600 entries, instead of 12. Naming one of them is enough, so these faults do not become harder to find for that reason.
 - **Two lots with 24 faults at each size** can only show a large difference.
 - **600 entries still fit into one reading.** What happens when they do not is not measured. A larger size did not fit into the money.
-- **The costs are list prices of one language model.** The notes are read again each time; a provider who charges less for reading the same text again makes this cheaper.
+- **The costs are list prices of one language model**, and text that was read shortly before is cheap. Which form profits from that depends on how quickly the calls follow each other; see the result above.
 
 ## The files
 
-`prepare_lots.py` draws the lots into `lots`, `run_growing.py` carries out the runs, `count.py` counts them, `test_growing.py` and `test_count_growing.py` test both. `trial` holds the runs that do not
+`prepare_lots.py` draws the lots into `lots`, `run_growing.py` carries out the runs, `count.py` counts them, `reprice.py` prices them again as if nothing had been read before, `test_growing.py` and `test_count_growing.py` test both. `trial` holds the runs that do not
 count, made with an earlier wording of the prompts: once with the notes in parts, once with all at once.

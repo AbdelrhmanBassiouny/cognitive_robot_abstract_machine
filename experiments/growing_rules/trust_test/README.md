@@ -1,7 +1,7 @@
 # The trust test: what can be shown before the robot acts?
 
 **With 36 new entries the form of the knowledge made no large difference.** Notes behind a guard, plain Python and EQL rules judge the entries about equally well; the rules
-are even a little behind. A program that follows fixed rules and asks no language model does at least as well as the language model does with any form. This is part A, small
+are even a little behind. A program that follows fixed rules and asks no language model does about as well as the language model does with any form. This is part A, small
 knowledge: three workshops, one of them done twice. Part B asks the same with [growing knowledge](../growing_knowledge/README.md), and [the report](../trust_report.md) is about both.
 
 Everything is a share of 100; the average of the bad entries stopped and the good entries kept is the main measure:
