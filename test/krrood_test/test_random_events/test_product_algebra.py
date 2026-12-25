@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import unittest
 
+import pytest
 from sortedcontainers import SortedSet
 
 from krrood.adapters.json_serializer import to_json, from_json
@@ -508,6 +509,53 @@ class OperationsWithEmptySetsTestCase(unittest.TestCase):
         empty_event = Event()
         diff = event.difference_with(other=empty_event)
         self.assertEqual(diff, event)
+
+
+# %% the complement of an event with an impossible part
+
+
+@pytest.fixture
+def letter() -> Symbolic:
+    """
+    :return: A symbolic variable of two elements.
+    """
+    return Symbolic(name="letter", domain=Set.from_iterable(iterable=("a", "b")))
+
+
+@pytest.fixture
+def impossible(letter: Symbolic) -> dict[str, SimpleEvent]:
+    """
+    :param letter: The variable beside ``x``.
+    :return: Simple events without a point, by the variable that allows no value.
+    """
+    x = Continuous(name="x")
+    no_value = Interval.from_simple_sets()
+    return {
+        x.name: SimpleEvent.from_data({x: no_value, letter: ("a",)}),
+        letter.name: SimpleEvent.from_data({x: closed(0, 1), letter: ()}),
+    }
+
+
+@pytest.mark.parametrize("without_value", ["x", "letter"])
+def test_the_complement_of_an_impossible_event_holds_everything(
+    impossible: dict[str, SimpleEvent], letter: Symbolic, without_value: str
+):
+    x = Continuous(name="x")
+    event = impossible[without_value].as_composite_set()
+    everything = SimpleEvent.from_data({x: reals(), letter: letter.domain})
+    assert event.complement().make_disjoint() == everything.as_composite_set()
+
+
+def test_an_impossible_part_does_not_change_the_complement(
+    impossible: dict[str, SimpleEvent], letter: Symbolic
+):
+    x = Continuous(name="x")
+    possible = SimpleEvent.from_data({x: closed(0, 1), letter: ("a",)})
+    event = Event.from_simple_sets(impossible[x.name], possible)
+    assert (
+        event.complement().make_disjoint()
+        == possible.as_composite_set().complement().make_disjoint()
+    )
 
 
 # %% filling missing variables after the simple sets were read

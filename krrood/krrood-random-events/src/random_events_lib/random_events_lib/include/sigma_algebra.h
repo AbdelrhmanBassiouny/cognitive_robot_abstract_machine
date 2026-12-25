@@ -264,6 +264,13 @@ public:
     AbstractCompositeSetPtr_t intersection_with(const AbstractCompositeSetPtr_t &other);
 
     /**
+     * A type whose universe is not known without a simple set returns the empty set.
+     *
+     * @return Everything there is, which is the complement of the empty set of this type.
+     */
+    virtual AbstractCompositeSetPtr_t complement_of_empty_set() const;
+
+    /**
      * @return the complement of a composite set as disjoint composite set.
      */
     AbstractCompositeSetPtr_t complement() const;
