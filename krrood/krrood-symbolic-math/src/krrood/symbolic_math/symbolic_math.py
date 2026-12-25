@@ -33,7 +33,6 @@ from collections import Counter
 from dataclasses import field, dataclass
 from enum import IntEnum, StrEnum
 from functools import partial, wraps
-from inspect import BoundArguments
 from uuid import UUID, uuid4
 
 import casadi as ca
@@ -2915,6 +2914,74 @@ def if_less_eq_cases(
     return _create_return_type(else_result).from_casadi_sx(casadi_sx=result_sx)
 
 
+@dataclass(kw_only=True)
+class ReusableExpressions:
+    """
+    Expressions built once from placeholder variables, which any arguments of the same
+    shapes can take the place of.
+    """
+
+    results: tuple[SymbolicMathType, ...]
+    """
+    What the arguments are filled into: the built results, emptied of the expressions
+    the placeholders occur in.
+    """
+
+    is_several_results: bool
+    """
+    Whether filling in the arguments gives a tuple of results instead of a single one.
+    """
+
+    casadi_function: ca.Function
+    """
+    Computes the expression of every one of :attr:`results` from the arguments.
+    """
+
+    @classmethod
+    def from_placeholders(
+        cls,
+        *,
+        placeholders: list[SymbolicMathType],
+        built: SymbolicMathType | tuple[SymbolicMathType, ...],
+    ) -> Self:
+        """
+        :param placeholders: The distinct variables the results were built from, grouped
+            into one value per argument.
+        :param built: The result, or several results, built from the placeholders.
+        """
+        is_several_results = isinstance(built, tuple)
+        results = built if is_several_results else (built,)
+        casadi_function = ca.Function(
+            "reusable_expressions",
+            [placeholder.casadi_sx for placeholder in placeholders],
+            [result.casadi_sx for result in results],
+            {"allow_free": True},
+        )
+        emptied_results = tuple(copy.copy(result) for result in results)
+        for result in emptied_results:
+            result._casadi_sx = ca.SX(*result.shape)
+        return cls(
+            results=emptied_results,
+            is_several_results=is_several_results,
+            casadi_function=casadi_function,
+        )
+
+    def fill_in(
+        self, *, arguments: list[SymbolicMathType]
+    ) -> SymbolicMathType | tuple[SymbolicMathType, ...]:
+        """
+        :param arguments: What takes the place of each placeholder, in their order.
+        :return: What was built from the placeholders, as if built from the arguments.
+        """
+        expressions = self.casadi_function.call(
+            [argument.casadi_sx for argument in arguments]
+        )
+        filled_in_results = tuple(copy.copy(result) for result in self.results)
+        for result, expression in zip(filled_in_results, expressions):
+            result.casadi_sx = expression
+        return filled_in_results if self.is_several_results else filled_in_results[0]
+
+
 def substitution_cache(method):
     """
     This decorator allows you to speed up complex symbolic math operations.
@@ -2924,73 +2991,51 @@ def substitution_cache(method):
     the variables, avoiding rebuilding of the computation graph.
     """
     cache = method.__substitution_cache__ = {}
+    signature = inspect.signature(method)
 
-    def _variables_from_kwargs(
-        variable_kwargs: dict[str, SymbolicMathType],
-    ) -> list[FloatVariable | Scalar]:
+    def _create_placeholder(name: str, argument: SymbolicMathType) -> SymbolicMathType:
         """
-        Extracts the variables from SymbolicMathType kwargs.
+        :param name: The name of the parameter the argument is given for.
+        :param argument: The argument to stand in for.
+        :return: Variables in the shape of the argument.
         """
-        return [
-            item
-            for arg in variable_kwargs.values()
-            if isinstance(arg, SymbolicMathType)
-            for item in arg.flatten()
-        ]
-
-    def _create_placeholder_kwargs(
-        bound_arguments: BoundArguments,
-    ) -> dict[str, Any]:
-        """
-        This function creates placeholder kwargs for the given bound arguments by
-        replacing all SymbolicMathType variables with placeholder float variables.
-
-        :param bound_arguments: The bound arguments to create placeholder kwargs for.
-        :return: The placeholder kwargs.
-        """
-        variable_kwargs = {}
-        for name, arg in bound_arguments.arguments.items():
-            match arg:
-                case Scalar():
-                    variable_kwargs[name] = FloatVariable(name=name)
-                case SymbolicMathType():
-                    variable_kwargs[name] = Matrix.create_filled_with_variables(
-                        shape=arg.shape, name=name
-                    )
-                case _:
-                    variable_kwargs[name] = arg
-
-        return variable_kwargs
+        if isinstance(argument, Scalar):
+            return FloatVariable(name=name)
+        return Matrix.create_filled_with_variables(shape=argument.shape, name=name)
 
     @wraps(method)
     def wrapper(*args, **kwargs):
-        signature = inspect.signature(method)
+        """
+        :return: What the decorated function returns for the arguments.
+        """
         bound_arguments = signature.bind(*args, **kwargs)
         bound_arguments.apply_defaults()
+        symbolic_arguments = {
+            name: argument
+            for name, argument in bound_arguments.arguments.items()
+            if isinstance(argument, SymbolicMathType)
+        }
+        other_arguments = {
+            name: argument
+            for name, argument in bound_arguments.arguments.items()
+            if name not in symbolic_arguments
+        }
         cache_key = (
+            tuple(other_arguments.items()),
             tuple(
-                arg
-                for arg in bound_arguments.arguments.values()
-                if not isinstance(arg, SymbolicMathType)
+                (name, argument.shape) for name, argument in symbolic_arguments.items()
             ),
         )
-        if not cache_key in cache:
-            variable_kwargs = _create_placeholder_kwargs(bound_arguments)
-            result = method(**variable_kwargs)
-
-            variables = _variables_from_kwargs(variable_kwargs)
-            cache[cache_key] = (result, variables)
-
-        expression, variables = cache[cache_key]
-        substitutions = _variables_from_kwargs(bound_arguments.arguments)
-        if isinstance(expression, tuple):
-            return (
-                expr.substitute(old_variables=variables, new_variables=substitutions)
-                for expr in expression
+        if cache_key not in cache:
+            placeholders = {
+                name: _create_placeholder(name=name, argument=argument)
+                for name, argument in symbolic_arguments.items()
+            }
+            cache[cache_key] = ReusableExpressions.from_placeholders(
+                placeholders=list(placeholders.values()),
+                built=method(**other_arguments, **placeholders),
             )
-        return expression.substitute(
-            old_variables=variables, new_variables=substitutions
-        )
+        return cache[cache_key].fill_in(arguments=list(symbolic_arguments.values()))
 
     return wrapper
 
