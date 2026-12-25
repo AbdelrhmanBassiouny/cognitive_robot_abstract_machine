@@ -1,9 +1,10 @@
 """
 Tests for the query result-transformer pipeline and its inspectability.
 
-Ordering and quantification are composed result-stream stages on the compiled query,
-exposed through ``_result_stages_`` so a meta-inspector can identify how a query is
-ordered and quantified without traversing the expression tree or evaluating it.
+Ordering, quantification and the limit are composed result-stream stages on the compiled
+query, exposed through ``_result_stages_`` so a meta-inspector can identify how a query
+is ordered, quantified and limited without traversing the expression tree or evaluating
+it.
 """
 
 from __future__ import annotations
@@ -11,6 +12,7 @@ from __future__ import annotations
 from krrood.entity_query_language.factories import entity, variable, an, the
 from krrood.entity_query_language.query.quantifiers import An, The
 from krrood.entity_query_language.query.result_transformers import (
+    Limit,
     Ordering,
     Quantification,
 )
@@ -58,3 +60,14 @@ def test_result_stages_has_no_ordering_stage_when_unordered():
     assert not any(
         isinstance(stage, Ordering) for stage in an(entity(value))._result_stages_
     )
+
+
+def test_result_stages_ends_with_the_limit_of_a_limited_query():
+    """
+    A limited query exposes its limit as the last stage, so the rows it counts are
+    already ordered.
+    """
+    value = variable(int, [3, 1, 2])
+    limited_query = an(entity(value).ordered_by(variable=value)).limit(n=2)
+
+    assert limited_query._result_stages_[-1] == Limit(maximum_number_of_results=2)
