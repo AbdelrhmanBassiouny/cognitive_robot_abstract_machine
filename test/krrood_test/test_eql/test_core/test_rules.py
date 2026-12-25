@@ -63,6 +63,7 @@ from ...dataset.semantic_world_like_classes import (
     Wardrobe,
     Cabinet,
 )
+from ...dataset.stacking_blocks import Surface
 
 
 def test_generate_drawers_from_direct_condition(handles_and_containers_world):
@@ -1800,4 +1801,55 @@ def test_refused_condition_does_not_lose_the_rules(
         "general",
         "special",
         "general",
+    ]
+
+
+# %% one condition used for several rules
+
+
+def test_queries_with_one_condition_conclude_their_own_values():
+    """
+    A condition two queries share carries the rules of each query for that query alone.
+    """
+    numbers = variable(int, domain=[1, 2, 3])
+    is_large = numbers > 1
+    concluded = deduced_variable(str)
+    first = set_of(numbers, concluded).where(is_large)
+    second = set_of(numbers, concluded).where(is_large)
+    with first:
+        add(concluded, "first")
+    with second:
+        add(concluded, "second")
+
+    assert [tuple(row.values()) for row in first.tolist()] == [
+        (2, "first"),
+        (3, "first"),
+    ]
+    assert [tuple(row.values()) for row in second.tolist()] == [
+        (2, "second"),
+        (3, "second"),
+    ]
+
+
+def test_boolean_attribute_as_the_condition_of_two_rules_keeps_their_conclusions():
+    """
+    An attribute is one expression wherever it is written, yet each rule it is the
+    condition of concludes its own value.
+    """
+    clear_block = Surface(name="clear", clear=True)
+    covered_block = Surface(name="covered", clear=False)
+    clear_top_block = Surface(name="top", clear=True)
+    block = variable(Surface, domain=[clear_block, covered_block, clear_top_block])
+    concluded = deduced_variable(str)
+    query = set_of(block, concluded).where(block.name == "top")
+    with query:
+        add(concluded, "top")
+        with refinement(block.clear):
+            add(concluded, "clear top")
+        with alternative(block.clear):
+            add(concluded, "clear")
+
+    assert [tuple(row.values()) for row in query.tolist()] == [
+        (clear_block, "clear"),
+        (clear_top_block, "clear top"),
     ]

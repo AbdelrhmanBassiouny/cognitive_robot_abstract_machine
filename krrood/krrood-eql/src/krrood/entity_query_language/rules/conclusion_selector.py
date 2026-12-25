@@ -44,6 +44,14 @@ class ConclusionSelector(TruthValueOperator, ABC):
     operands' conclusions.
     """
 
+    @property
+    def _can_hold_rules_of_child_(self) -> bool:
+        """
+        Unlike :attr:`SymbolicExpression._can_hold_rules_of_child_`, true, since each
+        branch is a rule.
+        """
+        return True
+
     @classproperty
     def grows_rule_tree_inward(cls) -> bool:
         """
@@ -174,6 +182,9 @@ class ConclusionSelector(TruthValueOperator, ABC):
         # not the self-referential insertion bug we guard against here.
         if new_condition is anchor and anchor._parents_:
             raise SelfReferentialInsertionError(anchor=anchor)
+
+        if new_condition._parents_that_can_hold_rules_:
+            new_condition = AND.from_single_condition(condition=new_condition)
 
         new_context = cls._create_between_two_expressions(
             current_condition=anchor, new_condition=new_condition
