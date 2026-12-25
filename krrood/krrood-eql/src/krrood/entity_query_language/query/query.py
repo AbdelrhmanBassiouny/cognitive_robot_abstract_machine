@@ -84,6 +84,7 @@ from krrood.entity_query_language.exceptions import (
     NonPositiveLimitValue,
 )
 from krrood.entity_query_language.operators.aggregators import Aggregator
+from krrood.entity_query_language.operators.core_logical_operators import AND
 from krrood.entity_query_language.operators.set_operations import (
     MultiArityExpressionThatPerformsACartesianProduct,
 )
@@ -607,6 +608,8 @@ class Query(
         self.build()
         if not self._has_condition_:
             self._expression_._add_filter_for_unconditional_rules_()
+        elif not self._has_rules_:
+            self._expression_._separate_condition_from_other_rules_()
         self._rule_tree_opened_ = True
         self._number_of_open_blocks_ += 1
         expression = self._conditions_root_
@@ -791,6 +794,19 @@ class Query(
         )
         self.update_children(*children)
 
+    def _separate_condition_from_other_rules_(self) -> None:
+        """
+        Give this product a condition of its own if the one it has is also the condition
+        of another query or rule, whose conclusions are not those of this query.
+        """
+        filter_expression = self._filter_builder_.expression
+        condition = filter_expression.condition
+        if len(condition._parents_that_can_hold_rules_) > 1:
+            filter_expression._replace_child_(
+                old_child=condition,
+                new_child=AND.from_single_condition(condition=condition),
+            )
+
     def _add_filter_for_unconditional_rules_(self) -> None:
         """
         Give this product, which has no condition, a filter that lets every row pass.
@@ -798,7 +814,8 @@ class Query(
         Changing the product itself lets the rules reach whatever refers to it already.
         """
         self._unconditional_rules_builder_ = UnconditionalRulesBuilder(query=self)
-        filtered = self._grouped_by_expression_ or self
+        grouped_by = self._grouped_by_expression_
+        filtered = self if grouped_by is None else grouped_by
         filtered.update_children(
             self._row_filter_expression_, *filtered._operation_children_
         )

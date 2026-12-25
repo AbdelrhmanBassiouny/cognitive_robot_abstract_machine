@@ -931,6 +931,21 @@ class SymbolicExpression(
         return self
 
     @property
+    def _parents_that_can_hold_rules_(self) -> list[SymbolicExpression]:
+        """
+        :return: The parents under which this expression is the condition of a rule, or
+            becomes one once something is concluded there.
+        """
+        return [parent for parent in self._parents_ if parent._can_hold_rules_of_child_]
+
+    @property
+    def _can_hold_rules_of_child_(self) -> bool:
+        """
+        :return: Whether a child of this expression can be the condition of a rule.
+        """
+        return False
+
+    @property
     def _has_own_conditions_scope_(self) -> bool:
         """
         :return: Whether what gates this expression is its own, whatever gates the
@@ -1543,6 +1558,14 @@ class Filter(DerivedExpression, TruthValueOperator, ABC):
     condition expression and filters out the data points that do not satisfy the
     condition.
     """
+
+    @property
+    def _can_hold_rules_of_child_(self) -> bool:
+        """
+        Unlike :attr:`SymbolicExpression._can_hold_rules_of_child_`, true, since the
+        first rule of a query belongs to its condition.
+        """
+        return True
 
     @property
     def _original_expression_(self) -> SymbolicExpression:

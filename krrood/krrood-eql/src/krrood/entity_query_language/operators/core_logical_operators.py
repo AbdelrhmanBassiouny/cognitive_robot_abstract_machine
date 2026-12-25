@@ -9,7 +9,7 @@ from __future__ import annotations
 from abc import ABC
 from dataclasses import dataclass
 
-from typing_extensions import Iterable, Optional, TYPE_CHECKING
+from typing_extensions import Iterable, Optional, Self, TYPE_CHECKING
 
 from krrood.entity_query_language.core.base_expressions import (
     TruthValuedExpression,
@@ -103,6 +103,15 @@ class AND(LogicalBinaryOperator):
     """
     A symbolic AND operation that can be used to combine multiple symbolic expressions.
     """
+
+    @classmethod
+    def from_single_condition(cls, *, condition: SymbolicExpression) -> Self:
+        """
+        :param condition: A condition that is used elsewhere too.
+        :return: A new condition that holds exactly where *condition* does, so that a
+            rule written under it does not belong to the other uses.
+        """
+        return cls(left=condition, right=condition)
 
     def _evaluate__(
         self,
