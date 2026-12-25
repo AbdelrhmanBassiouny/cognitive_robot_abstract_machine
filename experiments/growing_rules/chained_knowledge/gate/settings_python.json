@@ -1,5 +1,8 @@
 {
- "best": null,
+ "best": {
+  "entries_at_once": 80,
+  "guide": "short"
+ },
  "tries": [
   {
    "changes": {},
@@ -98,6 +101,136 @@
      "output_tokens": 64310,
      "dollars": 0.940598,
      "seconds": 318.442
+    },
+    "look for faults": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "dollars": 0,
+     "seconds": 0
+    },
+    "fill the table of the guard": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "dollars": 0,
+     "seconds": 0
+    },
+    "decide the failures": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "dollars": 0,
+     "seconds": 0
+    },
+    "examine the new entries": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "dollars": 0,
+     "seconds": 0
+    }
+   }
+  },
+  {
+   "changes": {
+    "entries_at_once": 20
+   },
+   "settings": {
+    "entries_at_once": 20,
+    "guide": "short"
+   },
+   "dollars": 0.8929,
+   "outcome": {
+    "main_measure": 100.0,
+    "faults_found": 32,
+    "false_alarms": 0,
+    "found_by_depth": {
+     "1": 8,
+     "2": 8,
+     "3": 8,
+     "4": 8
+    },
+    "planted_by_depth": {
+     "1": 8,
+     "2": 8,
+     "3": 8,
+     "4": 8
+    }
+   },
+   "without_answer": 0,
+   "usage": {
+    "bring the entries into the form": {
+     "calls": 25,
+     "input_tokens": 155051,
+     "output_tokens": 66660,
+     "dollars": 0.8929483,
+     "seconds": 346.555
+    },
+    "look for faults": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "dollars": 0,
+     "seconds": 0
+    },
+    "fill the table of the guard": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "dollars": 0,
+     "seconds": 0
+    },
+    "decide the failures": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "dollars": 0,
+     "seconds": 0
+    },
+    "examine the new entries": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "dollars": 0,
+     "seconds": 0
+    }
+   }
+  },
+  {
+   "changes": {
+    "entries_at_once": 80
+   },
+   "settings": {
+    "entries_at_once": 80,
+    "guide": "short"
+   },
+   "dollars": 0.6847,
+   "outcome": {
+    "main_measure": 100.0,
+    "faults_found": 32,
+    "false_alarms": 0,
+    "found_by_depth": {
+     "1": 8,
+     "2": 8,
+     "3": 8,
+     "4": 8
+    },
+    "planted_by_depth": {
+     "1": 8,
+     "2": 8,
+     "3": 8,
+     "4": 8
+    }
+   },
+   "without_answer": 0,
+   "usage": {
+    "bring the entries into the form": {
+     "calls": 7,
+     "input_tokens": 62129,
+     "output_tokens": 55093,
+     "dollars": 0.6847072999999999,
+     "seconds": 267.894
     },
     "look for faults": {
      "calls": 0,

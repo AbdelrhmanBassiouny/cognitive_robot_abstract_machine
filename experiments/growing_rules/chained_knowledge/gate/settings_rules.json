@@ -1,5 +1,8 @@
 {
- "best": null,
+ "best": {
+  "entries_at_once": 20,
+  "guide": "examples"
+ },
  "tries": [
   {
    "changes": {},
@@ -128,6 +131,82 @@
      "seconds": 0
     }
    }
+  },
+  {
+   "changes": {
+    "entries_at_once": 20
+   },
+   "settings": {
+    "entries_at_once": 20,
+    "guide": "examples"
+   },
+   "dollars": 0.9233,
+   "outcome": {
+    "main_measure": 100.0,
+    "faults_found": 32,
+    "false_alarms": 0,
+    "found_by_depth": {
+     "1": 8,
+     "2": 8,
+     "3": 8,
+     "4": 8
+    },
+    "planted_by_depth": {
+     "1": 8,
+     "2": 8,
+     "3": 8,
+     "4": 8
+    }
+   },
+   "without_answer": 0,
+   "usage": {
+    "bring the entries into the form": {
+     "calls": 25,
+     "input_tokens": 172322,
+     "output_tokens": 69529,
+     "dollars": 0.9233498,
+     "seconds": 355.207
+    },
+    "look for faults": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "dollars": 0,
+     "seconds": 0
+    },
+    "fill the table of the guard": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "dollars": 0,
+     "seconds": 0
+    },
+    "decide the failures": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "dollars": 0,
+     "seconds": 0
+    },
+    "examine the new entries": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "dollars": 0,
+     "seconds": 0
+    }
+   }
+  },
+  {
+   "changes": {
+    "entries_at_once": 80
+   },
+   "settings": {
+    "entries_at_once": 80,
+    "guide": "examples"
+   },
+   "dollars": 0.5953,
+   "not_finished": "MoneySpentError: Nothing more is asked for settings of rules: 3.45 of 3.75 dollars are spent, and the next call can cost 0.36\nSuggestion: report what is missing; the limits stand in the plan and do not change"
   }
  ]
 }

@@ -1,0 +1,15 @@
+{
+ "best": null,
+ "tries": [
+  {
+   "changes": {},
+   "settings": {
+    "sorted_at_once": 100,
+    "layout": "station",
+    "readings": 1
+   },
+   "dollars": 3.4476,
+   "not_finished": "MoneySpentError: Nothing more is asked for settings of notes: 3.35 of 3.75 dollars are spent, and the next call can cost 0.42\nSuggestion: report what is missing; the limits stand in the plan and do not change"
+  }
+ ]
+}
