@@ -7,16 +7,21 @@ such as ExceptIf, Alternative, and Next.
 
 from __future__ import annotations
 
-import itertools
+import uuid
 from abc import ABC, abstractmethod
+from collections import Counter
 from collections.abc import Iterator
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
+from functools import cached_property
+from itertools import chain
 
 from ordered_set import OrderedSet
 from typing_extensions import Any, Generic, TYPE_CHECKING, Self, TypeVar
 
 from krrood.entity_query_language.exceptions import SelfReferentialInsertionError
-from krrood.entity_query_language.core.variable import Variable
+from krrood.entity_query_language.core.variable import Literal, Variable
+from krrood.entity_query_language.evaluation_context import get_evaluation_context
+from krrood.entity_query_language.operators.comparator import Comparator
 from krrood.patterns.classproperty import classproperty
 from krrood.entity_query_language.program_version import ProgramVersion
 from krrood.entity_query_language.query.query import Query
@@ -70,16 +75,43 @@ class ConclusionSelector(TruthValueOperator, ABC):
         Unlike :attr:`SymbolicExpression._condition_of_first_rule_`, this is found in
         the first branch, which the others were attached to.
         """
-        return self._children_[0]._condition_of_first_rule_
+        return self._chained_selectors_[0]._children_[0]
+
+    @property
+    def _chained_selectors_(self) -> list[ConclusionSelector]:
+        """
+        The selectors that are the first branch of one another, from the one whose first
+        branch is the condition of the first rule to this one.
+        """
+        selectors = [self]
+        while isinstance(selectors[-1]._children_[0], ConclusionSelector):
+            selectors.append(selectors[-1]._children_[0])
+        return selectors[::-1]
 
     def _copy_of_rule_tree_(self) -> Self:
         """
         Like :meth:`SymbolicExpression._copy_of_rule_tree_`, with a copy of each branch.
         """
+        copy_of_first_branch = self._condition_of_first_rule_._copy_of_rule_tree_()
+        for selector in self._chained_selectors_:
+            copy_of_first_branch = selector._copy_with_first_branch_(
+                copy_of_first_branch=copy_of_first_branch
+            )
+        return copy_of_first_branch
+
+    def _copy_with_first_branch_(
+        self, *, copy_of_first_branch: SymbolicExpression
+    ) -> Self:
+        """
+        :param copy_of_first_branch: The copy that the first branch is replaced by.
+        :return: A copy of this selector with a copy of each other branch.
+        """
         duplicate = super()._copy_of_rule_tree_()
         duplicate._children_ = []
-        for branch in self._children_:
-            branch_copy = branch._copy_of_rule_tree_()
+        first_branch, *other_branches = self._children_
+        copies = [copy_of_first_branch]
+        copies.extend(branch._copy_of_rule_tree_() for branch in other_branches)
+        for branch, branch_copy in zip((first_branch, *other_branches), copies):
             branch_copy._parent_ = duplicate
             duplicate._replace_child_field_(old_child=branch, new_child=branch_copy)
         return duplicate
@@ -89,27 +121,26 @@ class ConclusionSelector(TruthValueOperator, ABC):
         Like :meth:`SymbolicExpression._replace_first_condition_`, but the first rule is
         in the first branch, which the others were attached to.
         """
-        first_branch = self._children_[0]
-        self._replace_child_(
-            old_child=first_branch,
-            new_child=first_branch._replace_first_condition_(condition=condition),
+        first_condition = self._condition_of_first_rule_
+        self._chained_selectors_[0]._replace_child_(
+            old_child=first_condition,
+            new_child=first_condition._replace_first_condition_(condition=condition),
         )
         return self
 
     def _evaluate__(self, *, sources: OperationResult) -> Iterator[OperationResult]:
-        selection = self._start_selection_(sources=sources)
-        for result in self._evaluate_child_as_condition_(
-            child=self._children_[0], sources=sources
-        ):
-            for selected_result in selection.select_for_result(result=result):
-                yield self._result_from_branch_(branch_result=selected_result)
-        for selected_result in selection.select_after_last_result():
-            yield self._result_from_branch_(branch_result=selected_result)
+        return SelectorChain(
+            selectors=self._chained_selectors_, sources=sources
+        ).evaluate()
 
     @abstractmethod
-    def _start_selection_(self, *, sources: OperationResult) -> BranchSelection:
+    def _start_selection_(
+        self, *, chain: SelectorChain, shared_variables: tuple[Variable, ...]
+    ) -> BranchSelection:
         """
-        :param sources: The result that the evaluation starts from.
+        :param chain: The evaluation that the selection is part of.
+        :param shared_variables: The variables in the concluded value of every
+            conclusion of any branch.
         :return: What selects among the branches in one evaluation.
         """
         ...
@@ -125,19 +156,6 @@ class ConclusionSelector(TruthValueOperator, ABC):
             return OrderedSet()
         branch_result = result.previous_operation_result
         return branch_result.operand._conclusions_drawn_from_(result=branch_result)
-
-    def _result_from_branch_(
-        self, *, branch_result: OperationResult
-    ) -> OperationResult:
-        """
-        :param branch_result: A result of one of the branches.
-        :return: This selector's result for it, which holds if that one does.
-        """
-        return self._build_operation_result_with_truth_(
-            truth=branch_result.is_true,
-            bindings=branch_result.bindings,
-            child_result=branch_result,
-        )
 
     @classmethod
     def create_and_update_rule_tree(
@@ -294,8 +312,10 @@ class Refinement(LogicalBinaryOperator, ConclusionSelector):
         """
         return True
 
-    def _start_selection_(self, *, sources: OperationResult) -> RefinementSelection:
-        return RefinementSelection(selector=self, sources=sources)
+    def _start_selection_(
+        self, *, chain: SelectorChain, shared_variables: tuple[Variable, ...]
+    ) -> RefinementSelection:
+        return RefinementSelection(selector=self, chain=chain)
 
     def _unbound_variables_deciding_refinement_(
         self, *, refined_result: OperationResult
@@ -391,8 +411,8 @@ class ValueCombination:
 @dataclass(kw_only=True)
 class ConcludedValueCombinations:
     """
-    The combinations of values of :attr:`Alternative._variables_shared_by_conclusions_`
-    that one branch of an :class:`Alternative` already concluded for.
+    The combinations of values of the variables shared by the conclusions of all branches
+    that the first branch of an :class:`Alternative` already concluded for.
     """
 
     variables: tuple[Variable, ...]
@@ -438,50 +458,18 @@ class Alternative(ConclusionSelector, OR):
     """
 
     def _start_selection_(
-        self, *, sources: OperationResult
+        self, *, chain: SelectorChain, shared_variables: tuple[Variable, ...]
     ) -> AlternativeForEachResult | AlternativeForEachCombination:
         """
         Unlike :meth:`ConclusionSelector._start_selection_`, how it selects depends on
         whether the conclusions share a variable.
         """
-        shared_variables = self._variables_shared_by_conclusions_
         if not shared_variables:
-            return AlternativeForEachResult(selector=self, sources=sources)
+            return AlternativeForEachResult(selector=self, chain=chain)
         return AlternativeForEachCombination(
             selector=self,
-            sources=sources,
+            chain=chain,
             concluded=ConcludedValueCombinations(variables=shared_variables),
-        )
-
-    @property
-    def _variables_shared_by_conclusions_(self) -> tuple[Variable, ...]:
-        """
-        The variables in the concluded value of every conclusion of either branch, for
-        whose values the branches are alternatives to each other, in the order the first
-        conclusion's value names them.
-
-        A query is not one of them, since each branch concludes from all of its rows.
-        """
-        conclusions = [
-            conclusion
-            for node in itertools.chain([self], self._descendants_)
-            for conclusion in node._conclusions_
-        ]
-        if not conclusions:
-            return ()
-        first_conclusion, *other_conclusions = conclusions
-        variable_ids_of_other_conclusions = [
-            {variable._id_ for variable in conclusion.variables_in_concluded_value}
-            for conclusion in other_conclusions
-        ]
-        return tuple(
-            variable
-            for variable in first_conclusion.variables_in_concluded_value
-            if isinstance(variable, Variable)
-            and all(
-                variable._id_ in variable_ids
-                for variable_ids in variable_ids_of_other_conclusions
-            )
         )
 
     @classmethod
@@ -521,8 +509,10 @@ class Next(ConclusionSelector, EQLUnion):
     their results.
     """
 
-    def _start_selection_(self, *, sources: OperationResult) -> NextSelection:
-        return NextSelection(selector=self, sources=sources)
+    def _start_selection_(
+        self, *, chain: SelectorChain, shared_variables: tuple[Variable, ...]
+    ) -> NextSelection:
+        return NextSelection(selector=self, chain=chain)
 
     @classmethod
     def _get_current_context_condition(
@@ -566,9 +556,9 @@ class BranchSelection(Generic[SelectorType], ABC):
     The selector whose branches are selected.
     """
 
-    sources: OperationResult
+    chain: SelectorChain
     """
-    The result that the evaluation starts from.
+    The evaluation that this is part of.
     """
 
     @abstractmethod
@@ -636,8 +626,14 @@ class AlternativeForEachResult(BranchSelection[Alternative]):
         if result.is_true:
             yield result
             return
+        ids_left_out = self.chain.ids_of_conditions_of_one_branch
+        bindings = {
+            expression_id: value
+            for expression_id, value in result.bindings.items()
+            if expression_id not in ids_left_out
+        }
         yield from self.selector._evaluate_child_as_condition_(
-            child=self.selector.right, sources=result
+            child=self.selector.right, sources=replace(result, bindings=bindings)
         )
 
     def select_after_last_result(self) -> Iterator[OperationResult]:
@@ -647,7 +643,7 @@ class AlternativeForEachResult(BranchSelection[Alternative]):
         """
         if not self.has_first_branch_result:
             yield from self.selector._results_without_left_results_(
-                sources=self.sources
+                sources=self.chain.sources
             )
 
 
@@ -678,7 +674,7 @@ class AlternativeForEachCombination(BranchSelection[Alternative]):
         second branch for the values that the first one did not conclude for.
         """
         for result in self.selector._evaluate_child_as_condition_(
-            child=self.selector.right, sources=self.sources
+            child=self.selector.right, sources=self.chain.sources
         ):
             if result.is_false:
                 yield result
@@ -708,5 +704,203 @@ class NextSelection(BranchSelection[Next]):
         """
         for branch in self.selector._operation_children_[1:]:
             yield from self.selector._evaluate_child_as_condition_(
-                child=branch, sources=self.sources
+                child=branch, sources=self.chain.sources
             )
+
+
+@dataclass(kw_only=True)
+class SelectedResults:
+    """
+    The results that one selection of a chain still has to give.
+    """
+
+    results: Iterator[OperationResult]
+    """
+    The results that are left.
+    """
+
+    number_of_selections: int
+    """
+    How many selections of the chain the results have passed.
+    """
+
+    selected_for: OperationResult | None = None
+    """
+    The result of the first branch they are selected for, if they are for a single one.
+    """
+
+
+@dataclass(kw_only=True)
+class SelectorChain:
+    """
+    One evaluation of selectors that are the first branch of one another, which goes
+    through them in turn, so that any number of rules can follow each other.
+    """
+
+    selectors: list[ConclusionSelector]
+    """
+    The selectors, each the first branch of the one after it.
+    """
+
+    sources: OperationResult
+    """
+    The result that the evaluation starts from.
+    """
+
+    @cached_property
+    def branches(self) -> list[SymbolicExpression]:
+        """
+        The condition of the first rule and the other branches of each selector, in the
+        order they were attached.
+        """
+        return [
+            self.selectors[0]._children_[0],
+            *(
+                branch
+                for selector in self.selectors
+                for branch in selector._children_[1:]
+            ),
+        ]
+
+    @cached_property
+    def expressions_of_branches(self) -> list[list[SymbolicExpression]]:
+        """
+        Each of :attr:`branches` followed by everything it is written over.
+        """
+        return [[branch, *branch._descendants_] for branch in self.branches]
+
+    @cached_property
+    def ids_of_conditions_of_one_branch(self) -> set[uuid.UUID]:
+        """
+        The identifiers of the conditions and literals that a single branch reads, which
+        no other branch has to be told of.
+        """
+        number_of_branches = Counter(
+            expression_id
+            for expressions in self.expressions_of_branches
+            for expression_id in {
+                expression._id_
+                for expression in expressions
+                if isinstance(expression, (TruthValueOperator, Comparator, Literal))
+            }
+        )
+        return {
+            expression_id
+            for expression_id, number in number_of_branches.items()
+            if number == 1 and expression_id not in self.sources.bindings
+        }
+
+    @cached_property
+    def shared_variables(self) -> list[tuple[Variable, ...]]:
+        """
+        For each of :attr:`branches`, the variables in the concluded value of every
+        conclusion of that branch and those before it. A query is not one of them, since
+        each branch concludes from all of its rows.
+        """
+        shared_variables = []
+        shared_so_far = None
+        for expressions in self.expressions_of_branches:
+            for conclusion in chain.from_iterable(
+                expression._conclusions_ for expression in expressions
+            ):
+                variables = conclusion.variables_in_concluded_value
+                variable_ids = {variable._id_ for variable in variables}
+                shared_so_far = tuple(
+                    variable
+                    for variable in (
+                        variables if shared_so_far is None else shared_so_far
+                    )
+                    if isinstance(variable, Variable) and variable._id_ in variable_ids
+                )
+            shared_variables.append(shared_so_far or ())
+        return shared_variables
+
+    def evaluate(self) -> Iterator[OperationResult]:
+        """
+        :return: The results of the last selector.
+        """
+        evaluation_context = get_evaluation_context()
+        inner_selectors = self.selectors[:-1]
+        for selector in inner_selectors:
+            evaluation_context.on_evaluate_enter(
+                expression=selector, sources=self.sources
+            )
+        try:
+            selections = self._start_selections()
+            # What is waiting last is read first.
+            waiting = [
+                SelectedResults(
+                    results=selection.select_after_last_result(),
+                    number_of_selections=number_of_selections,
+                )
+                for number_of_selections, selection in enumerate(selections, start=1)
+            ][::-1]
+            first_results = self.selectors[0]._evaluate_child_as_condition_(
+                child=self.branches[0], sources=self.sources
+            )
+            waiting.append(
+                SelectedResults(results=first_results, number_of_selections=0)
+            )
+            while waiting:
+                selected = waiting[-1]
+                result = next(selected.results, None)
+                if result is None:
+                    waiting.pop()
+                    continue
+                if selected.number_of_selections == len(selections):
+                    yield self._result_of_last_selector(
+                        branch_result=result,
+                        earlier_results=[
+                            earlier.selected_for
+                            for earlier in waiting
+                            if earlier.selected_for is not None
+                        ],
+                    )
+                    continue
+                selection = selections[selected.number_of_selections]
+                waiting.append(
+                    SelectedResults(
+                        results=selection.select_for_result(result=result),
+                        number_of_selections=selected.number_of_selections + 1,
+                        selected_for=result,
+                    )
+                )
+        finally:
+            for selector in inner_selectors:
+                evaluation_context.on_evaluate_exit(expression=selector)
+
+    def _start_selections(self) -> list[BranchSelection]:
+        """
+        :return: How each selector selects in this evaluation.
+        """
+        selections = []
+        last_branch = 0
+        for selector in self.selectors:
+            last_branch += len(selector._children_) - 1
+            selections.append(
+                selector._start_selection_(
+                    chain=self, shared_variables=self.shared_variables[last_branch]
+                )
+            )
+        return selections
+
+    def _result_of_last_selector(
+        self,
+        *,
+        branch_result: OperationResult,
+        earlier_results: list[OperationResult],
+    ) -> OperationResult:
+        """
+        :param branch_result: A result of the branch that all selectors selected.
+        :param earlier_results: The results it was selected for, one after another.
+        :return: The result of the last selector, with the truth of every condition and
+            selector on the way.
+        """
+        bindings = {}
+        for result in (*earlier_results, branch_result):
+            bindings.update(result.bindings)
+        for selector, result in zip(self.selectors[-2::-1], earlier_results[::-1]):
+            bindings[selector._id_] = result.is_true
+        return self.selectors[-1]._build_operation_result_with_truth_(
+            truth=branch_result.is_true, bindings=bindings, child_result=branch_result
+        )
