@@ -1,0 +1,21 @@
+<mujoco>
+  <asset>
+    <!-- A point inside the tetrahedron, which is no vertex of the hull. -->
+    <mesh name="hull" vertex="0 0 0  1 0 0  0 1 0  0 0 1  0.1 0.1 0.1"
+          scale="0.5 0.6 0.7" refpos="0.1 0.2 0.3"/>
+    <mesh name="triangles" vertex="0 0 0  1 0 0  0 1 0  0 0 1" face="0 2 1  0 1 3  0 3 2  1 2 3"
+          texcoord="0 0  1 0  0 1  1 0.25"/>
+    <mesh name="cone" builtin="cone" params="8 0.5"/>
+  </asset>
+  <worldbody>
+    <body name="hull">
+      <geom name="hull" type="mesh" mesh="hull" pos="0.1 0 0" quat="0.9238795 0 0 0.3826834"/>
+    </body>
+    <body name="triangles" pos="0 0 2">
+      <geom name="triangles" type="mesh" mesh="triangles"/>
+    </body>
+    <body name="cone" pos="0 0 4">
+      <geom name="cone" type="mesh" mesh="cone"/>
+    </body>
+  </worldbody>
+</mujoco>

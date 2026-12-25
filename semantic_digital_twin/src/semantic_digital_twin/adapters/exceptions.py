@@ -69,6 +69,28 @@ class UnexpectedArrayShape(ParsingError):
 
 
 @dataclass(kw_only=True)
+class MJCFMeshWithoutVerticesError(UsageError):
+    """
+    Raised when a geom of an MJCF scene has a mesh for which the scene holds neither a
+    file nor vertices, as for a mesh a MuJoCo plugin generates.
+    """
+
+    mesh_name: str
+    """
+    The name of the mesh.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"The MJCF scene holds neither a file nor vertices for the mesh "
+            f"'{self.mesh_name}'."
+        )
+
+    def suggest_correction(self) -> str:
+        return "save the mesh to a file and name that file in the scene."
+
+
+@dataclass(kw_only=True)
 class ScrewJointUnsupportedByMujocoError(UsageError):
     """
     Raised when a connection that rotates and translates at once is exported to MuJoCo,
