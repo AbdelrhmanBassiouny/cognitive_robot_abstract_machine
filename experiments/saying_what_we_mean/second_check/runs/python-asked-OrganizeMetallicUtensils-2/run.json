@@ -1,0 +1,40 @@
+{
+ "code_commit": "942ab44c9b7e2761e57daa7113ecbd119c9a6f6f",
+ "solution": "python-asked",
+ "case": "OrganizeMetallicUtensils",
+ "seed": 2,
+ "cost": 0.059852,
+ "outcome": {
+  "main_variant": "choice settled",
+  "kinds": {
+   "as published": "as published",
+   "check changed": "one thing more is wanted",
+   "choice settled": "a free choice is settled"
+  },
+  "possible_wishes": {
+   "as published": 1,
+   "check changed": 13,
+   "choice settled": 13
+  },
+  "tokens_written": 7476,
+  "seconds": 94.0
+ },
+ "files": {
+  "states": {
+   "path": "states.json",
+   "sha256": "c5eb82f32f32c69e44f22ef8ceba9cad28668c8bcaaaef8d3d73f015bd3861ee"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "65407011bffafd21a86254aa7c48e914f83fdcb8a9fe60d4f2092a761993eaf4"
+  },
+  "prompt": {
+   "path": "prompt.json.gz",
+   "sha256": "1aac7be9554985880a0631ac88f62262f4fc4ede6cddc2094187a45abdd48e3a"
+  },
+  "raw_answers": {
+   "path": "raw_answers.json.gz",
+   "sha256": "9c74ac266bcd67269cad6b19eb7eb8f1e60984f2327e5e0f65b6527eedc89758"
+  }
+ }
+}

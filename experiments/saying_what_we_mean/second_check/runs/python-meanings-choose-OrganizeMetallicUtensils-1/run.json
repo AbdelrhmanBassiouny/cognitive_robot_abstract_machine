@@ -1,0 +1,40 @@
+{
+ "code_commit": "942ab44c9b7e2761e57daa7113ecbd119c9a6f6f",
+ "solution": "python-meanings-choose",
+ "case": "OrganizeMetallicUtensils",
+ "seed": 1,
+ "cost": 0.00167,
+ "outcome": {
+  "main_variant": "choice settled",
+  "kinds": {
+   "as published": "as published",
+   "check changed": "one thing more is wanted",
+   "choice settled": "a free choice is settled"
+  },
+  "possible_wishes": {
+   "as published": 1,
+   "check changed": 13,
+   "choice settled": 13
+  },
+  "tokens_written": 1188,
+  "seconds": 14.2
+ },
+ "files": {
+  "states": {
+   "path": "states.json",
+   "sha256": "c5eb82f32f32c69e44f22ef8ceba9cad28668c8bcaaaef8d3d73f015bd3861ee"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "37c3521ff352fc87fa2c3018daaa9d90508a2bb399ef6df1877a7ab4ab8990d6"
+  },
+  "prompt": {
+   "path": "prompt.json.gz",
+   "sha256": "bfb1a915b9b7f6b1dfc6570194ee5a01b6761251f28ecce48aa454a9d177a4d8"
+  },
+  "raw_answers": {
+   "path": "raw_answers.json.gz",
+   "sha256": "f742d19caacbe44a7bbe4b6d508f9516a3a67fb2a2eca261a80f81b2a9df0f95"
+  }
+ }
+}

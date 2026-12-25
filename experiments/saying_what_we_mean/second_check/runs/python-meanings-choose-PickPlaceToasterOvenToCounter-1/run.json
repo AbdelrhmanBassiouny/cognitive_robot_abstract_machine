@@ -1,0 +1,40 @@
+{
+ "code_commit": "942ab44c9b7e2761e57daa7113ecbd119c9a6f6f",
+ "solution": "python-meanings-choose",
+ "case": "PickPlaceToasterOvenToCounter",
+ "seed": 1,
+ "cost": 0.00145,
+ "outcome": {
+  "main_variant": "check changed",
+  "kinds": {
+   "as published": "as published",
+   "check changed": "one thing more is wanted",
+   "choice settled": "a free choice is settled"
+  },
+  "possible_wishes": {
+   "as published": 1,
+   "check changed": 13,
+   "choice settled": 13
+  },
+  "tokens_written": 763,
+  "seconds": 9.4
+ },
+ "files": {
+  "states": {
+   "path": "states.json",
+   "sha256": "bdb1040eec8475347fb23c36b748413728c6d81c9f01b6056da09883ba6286c0"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "26ad813b5dd0edf377dffdf874f60fc9b26ef663bea19e53d499847f479f5112"
+  },
+  "prompt": {
+   "path": "prompt.json.gz",
+   "sha256": "f041f757bd486e266eb3b58e4e987a10fc5dfcc87fb8d5ca1be04a05ee056635"
+  },
+  "raw_answers": {
+   "path": "raw_answers.json.gz",
+   "sha256": "3e36631292ec80e80620d1b770c947937f4a08b23a2e8563fcacc253c59d3932"
+  }
+ }
+}

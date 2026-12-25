@@ -1,0 +1,40 @@
+{
+ "code_commit": "942ab44c9b7e2761e57daa7113ecbd119c9a6f6f",
+ "solution": "eql-asked",
+ "case": "OrganizeMetallicUtensils",
+ "seed": 1,
+ "cost": 0.05319,
+ "outcome": {
+  "main_variant": "choice settled",
+  "kinds": {
+   "as published": "as published",
+   "check changed": "one thing more is wanted",
+   "choice settled": "a free choice is settled"
+  },
+  "possible_wishes": {
+   "as published": 1,
+   "check changed": 13,
+   "choice settled": 13
+  },
+  "tokens_written": 6743,
+  "seconds": 84.3
+ },
+ "files": {
+  "states": {
+   "path": "states.json",
+   "sha256": "c5eb82f32f32c69e44f22ef8ceba9cad28668c8bcaaaef8d3d73f015bd3861ee"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "779161e9a7e48250e1f79979ce5e3fc8c342d99ffb1b657fb7d1661bbd755098"
+  },
+  "prompt": {
+   "path": "prompt.json.gz",
+   "sha256": "b2c9f5a894c152cd9c3154d9821b32a1f59b535fe04f059138b7bd22ca588ad3"
+  },
+  "raw_answers": {
+   "path": "raw_answers.json.gz",
+   "sha256": "c7df7c408f82c371becb53961c3eab5a9d43ee1452eb9842861b4a8e9432978d"
+  }
+ }
+}

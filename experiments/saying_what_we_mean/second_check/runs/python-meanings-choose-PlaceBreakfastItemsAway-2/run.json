@@ -1,0 +1,40 @@
+{
+ "code_commit": "942ab44c9b7e2761e57daa7113ecbd119c9a6f6f",
+ "solution": "python-meanings-choose",
+ "case": "PlaceBreakfastItemsAway",
+ "seed": 2,
+ "cost": 0.001573,
+ "outcome": {
+  "main_variant": "choice settled",
+  "kinds": {
+   "as published": "as published",
+   "check changed": "one thing more is wanted",
+   "choice settled": "a free choice is settled"
+  },
+  "possible_wishes": {
+   "as published": 1,
+   "check changed": 11,
+   "choice settled": 11
+  },
+  "tokens_written": 796,
+  "seconds": 9.7
+ },
+ "files": {
+  "states": {
+   "path": "states.json",
+   "sha256": "970556071e67f4bf6540075f7dccef1942028a6f739aa83bdfd72776528c2cac"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "a34c4631f5a1e0564b129ab0fec0a4e33db283d8ae29580d9e85d86960f9dcda"
+  },
+  "prompt": {
+   "path": "prompt.json.gz",
+   "sha256": "99c51feece53f285332d5c6ea73bdfdc06777c1ff7f7cdb78a078dbb81784d6f"
+  },
+  "raw_answers": {
+   "path": "raw_answers.json.gz",
+   "sha256": "116b15d51e1f8a952921092f83bcaa3f029cfded2c0668fdb025a77189fd7c3b"
+  }
+ }
+}
