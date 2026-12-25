@@ -16,9 +16,12 @@ from typing_extensions import Any, Self
 from krrood.entity_query_language.core.variable import Variable
 from krrood.entity_query_language.factories import (
     add,
+    alternative,
     deduced_variable,
+    in_,
     next_rule,
     not_,
+    refinement,
     set_of,
     variable,
 )
@@ -56,11 +59,13 @@ class NumberedRules:
         :param add_rule: Adds each rule after the first one to the rule tree.
         :param number_of_rules: How many rules to write.
         :param numbers: The numbers to label.
-        :return: The rule tree.
+        :return: The rule tree, whose first rule holds for every number if the others
+            are to refine it.
         """
         number = variable(int, domain=numbers)
         label = deduced_variable(str)
-        query = set_of(number, label).where(number == 0)
+        numbers_of_first_rule = numbers if add_rule is refinement else [0]
+        query = set_of(number, label).where(in_(number, numbers_of_first_rule))
         with query:
             add(label, cls.expected_label(number=0))
         for rule_number in range(1, number_of_rules):
@@ -144,7 +149,7 @@ def number_of_steps_to_read(
 # %% growth
 
 
-@pytest.mark.parametrize("add_rule", [next_rule])
+@pytest.mark.parametrize("add_rule", [alternative, refinement, next_rule])
 def test_steps_grow_no_faster_than_the_number_of_rules(add_rule: Callable[..., Any]):
     """
     Twice as many rules take at most twice as many steps.
@@ -155,6 +160,51 @@ def test_steps_grow_no_faster_than_the_number_of_rules(add_rule: Callable[..., A
     )
 
     assert steps_of_200 <= 2 * steps_of_100
+
+
+# %% many rules
+
+
+@pytest.mark.parametrize("add_rule", [alternative, refinement, next_rule])
+def test_a_thousand_rules_label_the_numbers_they_are_for(add_rule: Callable[..., Any]):
+    """
+    The first rule, one in the middle and the last one of a long list all conclude.
+    """
+    numbers = [0, 500, 999]
+    rules = NumberedRules.from_rule_type(
+        add_rule=add_rule, number_of_rules=1000, numbers=numbers
+    )
+
+    assert sorted(rules.read_labels()) == [
+        (number, rules.expected_label(number=number)) for number in numbers
+    ]
+
+
+def test_a_thousand_mixed_rules_conclude_as_in_a_short_list():
+    """
+    Refinements and alternatives in turn, and then rules that conclude in addition,
+    label the numbers as each of them is meant to.
+    """
+    number = variable(int, domain=[600, 601, 602, 603])
+    label = deduced_variable(str)
+    query = set_of(number, label).where(in_(number, [600, 602]))
+    with query:
+        add(label, "first")
+        for rule_number in range(2, 602):
+            add_rule = alternative if rule_number % 2 else refinement
+            with add_rule(number == rule_number):
+                add(label, f"{add_rule.__name__} {rule_number}")
+        for rule_number in range(602, 1001):
+            with next_rule(number == rule_number):
+                add(label, f"next {rule_number}")
+
+    assert sorted((answer[number], answer[label]) for answer in query.evaluate()) == [
+        (600, "refinement 600"),
+        (601, "alternative 601"),
+        (602, "first"),
+        (602, "next 602"),
+        (603, "next 603"),
+    ]
 
 
 # %% deep expressions
