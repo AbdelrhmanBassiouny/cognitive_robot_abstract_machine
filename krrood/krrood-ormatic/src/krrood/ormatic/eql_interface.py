@@ -639,6 +639,40 @@ class JoinManager:
 
 
 @dataclass(kw_only=True)
+class JoinedComparison:
+    """
+    A comparison that follows a relationship, translated together with its joins.
+    """
+
+    comparison: Comparator
+    """
+    The comparison.
+    """
+
+    rows: Select
+    """
+    Copies of the rows the relationships are followed from, joined with the rows of the
+    related objects.
+    """
+
+    condition: ColumnElement
+    """
+    Selects from :attr:`rows` the copy of the rows an enclosing query reads.
+    """
+
+    value: ColumnElement
+    """
+    The result of the comparison.
+    """
+
+    has_unread_variable: bool
+    """
+    Whether no enclosing query reads one of the variables, so that the comparison has a
+    result for each of its objects.
+    """
+
+
+@dataclass(kw_only=True)
 class EQLTranslator:
     """
     Translate an EQL query into an SQLAlchemy query.
@@ -665,10 +699,20 @@ class EQLTranslator:
     can refer to, since an enclosing query reads them.
     """
 
-    tables_of_compared_variables: dict[uuid.UUID, Any] = field(default_factory=dict)
+    copied_rows: dict[uuid.UUID, Any] | None = None
     """
-    The aliases that attributes are read from instead of the table of their variable, by
-    the identifier of the variable, where a comparison is a subquery of its own.
+    The aliases of the rows a comparison follows relationships from, by the identifier
+    of their variable.
+
+    ``None`` outside of a comparison in an ``exists``.
+    """
+
+    joined_comparisons: dict[ColumnElement, JoinedComparison] = field(
+        default_factory=dict
+    )
+    """
+    The comparisons with joins in the ``exists`` being translated, by the subquery that
+    stands for each of them.
     """
 
     @property
@@ -1497,12 +1541,11 @@ class EQLTranslator:
         :param query: The attribute query
         :return: SQLAlchemy column expression
         """
+        if self.copied_rows is not None:
+            column = self._translate_attribute_with_joins(attribute=query)
+            if column is not None:
+                return column
         attribute_names = self._collect_attribute_chain(query=query)
-        if query._chain_root_._id_ in self.tables_of_compared_variables:
-            return self._walk_attribute_chain(
-                current_dao=self.tables_of_compared_variables[query._chain_root_._id_],
-                names=attribute_names,
-            )
         base_class = self._extract_base_class(query=query)
 
         if base_class is None:
@@ -1513,6 +1556,38 @@ class EQLTranslator:
         return self._walk_attribute_chain(
             current_dao=current_dao, names=attribute_names
         )
+
+    def _translate_attribute_with_joins(
+        self, *, attribute: Attribute
+    ) -> ColumnElement | None:
+        """
+        :param attribute: An attribute in a comparison inside an ``exists``.
+        :return: Its column, read from a copy of the row of its variable and the rows
+            joined to it, or ``None`` if the attribute takes no join.
+        """
+        variable = attribute._chain_root_
+        if not isinstance(variable, Variable):
+            return None
+        rows_before = self.sql_query
+        if variable._id_ in self.copied_rows:
+            copied_row = self.copied_rows[variable._id_]
+        else:
+            copied_row = aliased(
+                self._require_dao_class(domain_type=variable._type_), flat=True
+            )
+            self.sql_query = self.sql_query.select_from(copied_row)
+        rows_without_joins = self.sql_query
+        column = self._walk_attribute_chain(
+            current_dao=copied_row, names=self._collect_attribute_chain(query=attribute)
+        )
+        if (
+            variable._id_ not in self.copied_rows
+            and self.sql_query is rows_without_joins
+        ):
+            self.sql_query = rows_before
+            return None
+        self.copied_rows[variable._id_] = copied_row
+        return column
 
     def _collect_attribute_chain(self, *, query: Attribute) -> list[str]:
         """
@@ -1745,6 +1820,8 @@ class EQLTranslator:
         existential_variable = exists_node.variable
         condition = exists_node.condition
         enclosing_variable_ids = self.correlated_variable_ids
+        enclosing_comparisons = self.joined_comparisons
+        self.joined_comparisons = {}
         self.correlated_variable_ids = (
             enclosing_variable_ids
             or frozenset(
@@ -1755,17 +1832,47 @@ class EQLTranslator:
         sub_where = self._translate_exists_condition(condition=condition)
         sub_query = select(literal(1)).select_from(dao_class)
         if sub_where is not None:
-            sub_query = self._correlated(sub_query=sub_query, condition=sub_where)
+            sub_query = self._apply_exists_condition(
+                sub_query=sub_query,
+                conjuncts=(
+                    sub_where.clauses if isinstance(condition, AND) else [sub_where]
+                ),
+            )
         self.correlated_variable_ids = enclosing_variable_ids
+        self.joined_comparisons = enclosing_comparisons
         return sqlalchemy_exists(sub_query)
+
+    def _apply_exists_condition(
+        self, *, sub_query: Select, conjuncts: Iterable[ColumnElement]
+    ) -> Select:
+        """
+        :param sub_query: The query of an ``exists``.
+        :param conjuncts: The translated conditions that all have to hold in it.
+        :return: The query with the conditions. The joins of every comparison among them
+            are part of the query, where the database can plan them.
+        :raises UnsupportedQueryTypeError: When another comparison with joins has no
+            single result, since no query reads one of its variables.
+        """
+        predicates = []
+        for conjunct in conjuncts:
+            joined = self.joined_comparisons.pop(conjunct, None)
+            if joined is None:
+                predicates.append(conjunct)
+                continue
+            sub_query = sub_query.select_from(*joined.rows.get_final_froms())
+            predicates.extend([joined.condition, joined.value])
+        for joined in self.joined_comparisons.values():
+            if joined.has_unread_variable:
+                raise UnsupportedQueryTypeError(query=joined.comparison)
+        return self._correlated(sub_query=sub_query, condition=and_(*predicates))
 
     @staticmethod
     def _correlated(*, sub_query: Select, condition: ColumnElement) -> Select:
         """
         :param sub_query: A query used in a condition of another one.
         :param condition: A condition for it.
-        :return: The query with the condition. Every table it reads for the condition
-            only belongs to an enclosing query, however far out.
+        :return: The query with the condition. Every table that only the condition
+            refers to belongs to an enclosing query, however far out.
         """
         own_tables = sub_query.get_final_froms()
         return sub_query.where(condition).correlate_except(*own_tables)
@@ -1783,9 +1890,8 @@ class EQLTranslator:
             translation inside an EXISTS subquery.
         """
         if isinstance(condition, Comparator):
-            sub_query = self._translate_comparison_with_joins(comparison=condition)
-            if sub_query is not None:
-                return sub_query
+            if self.copied_rows is None:
+                return self._translate_exists_comparison(comparison=condition)
             left = self._translate_comparator_operand(operand=condition.left)
             right = self._translate_comparator_operand(operand=condition.right)
             return OperatorMapper().map_comparison_operator(
@@ -1806,61 +1912,52 @@ class EQLTranslator:
             return literal(bool(condition._value_))
         raise UnsupportedQueryTypeError(query=condition)
 
-    def _translate_comparison_with_joins(
-        self, *, comparison: Comparator
-    ) -> ColumnElement | None:
+    def _translate_exists_comparison(self, *, comparison: Comparator) -> ColumnElement:
         """
-        Translate a comparison inside an ``exists`` that follows a relationship.
-
-        :param comparison: The comparison.
-        :return: A subquery with the joins, which the enclosing queries must not
-            contain, and ``NULL`` as its result where an object has no related object.
-            ``None`` if the comparison takes no join.
-        :raises UnsupportedQueryTypeError: When no enclosing query reads a variable the
-            comparison follows a relationship of.
+        :param comparison: A comparison inside an ``exists``.
+        :return: Its translation. A comparison that follows a relationship is a subquery
+            with the joins, which is ``NULL`` where an object has no related object, and
+            is recorded in :attr:`joined_comparisons`.
         """
-        variables = {
-            expression._chain_root_._id_: expression._chain_root_
-            for expression in comparison._descendants_
-            if isinstance(expression, Attribute)
-            and isinstance(expression._chain_root_, Variable)
-        }
-        if self.tables_of_compared_variables or not variables:
-            return None
-        tables = {
-            identifier: aliased(
-                self._require_dao_class(domain_type=variable._type_), flat=True
-            )
-            for identifier, variable in variables.items()
-        }
-        first_table, *other_tables = tables.values()
-        rows = select(literal(1)).select_from(first_table)
-        for table in other_tables:
-            rows = rows.join(table, onclause=literal(True))
         translator = EQLTranslator(
             eql_query=self.eql_query,
             session=self.session,
-            sql_query=rows,
-            join_manager=self.join_manager,
-            tables_of_compared_variables=tables,
+            sql_query=select(literal(1)),
+            join_manager=replace(self.join_manager, aliases_by_path={}),
+            copied_rows={},
         )
-        translated = translator._translate_exists_condition(condition=comparison)
-        if translator.sql_query is rows:
-            return None
-        if not self.correlated_variable_ids.issuperset(variables):
-            raise UnsupportedQueryTypeError(query=comparison)
-        return self._correlated(
-            sub_query=translator.sql_query.with_only_columns(
-                translated, maintain_column_froms=True
-            ),
+        value = translator._translate_exists_condition(condition=comparison)
+        if not translator.copied_rows:
+            return value
+        variables = {
+            expression._id_: expression
+            for expression in comparison._descendants_
+            if isinstance(expression, Variable) and not isinstance(expression, Literal)
+        }
+        joined = JoinedComparison(
+            comparison=comparison,
+            rows=translator.sql_query,
             condition=and_(
                 *(
-                    tables[identifier].database_id
-                    == self._translate_comparator_operand(operand=variable)
-                    for identifier, variable in variables.items()
+                    copied_row.database_id
+                    == self._translate_comparator_operand(operand=variables[identifier])
+                    for identifier, copied_row in translator.copied_rows.items()
                 )
             ),
-        ).scalar_subquery()
+            value=value,
+            has_unread_variable=any(
+                identifier not in self.correlated_variable_ids
+                and get_mapping_data_access_object_class(variable._type_) is not None
+                for identifier, variable in variables.items()
+            ),
+        )
+        subquery = (
+            self._correlated(sub_query=joined.rows, condition=joined.condition)
+            .with_only_columns(value, maintain_column_froms=True)
+            .scalar_subquery()
+        )
+        self.joined_comparisons[subquery] = joined
+        return subquery
 
     def _extract_logical_children(self, *, node: Any) -> list[Any]:
         """

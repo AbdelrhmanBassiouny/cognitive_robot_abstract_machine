@@ -4,7 +4,12 @@ Tests of the conditions stated inside an ``exists`` in queries translated into S
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 import pytest
+from sqlalchemy import Select
+from sqlalchemy.sql import visitors
+from typing_extensions import Any
 
 from krrood.entity_query_language.factories import (
     an,
@@ -16,12 +21,19 @@ from krrood.entity_query_language.factories import (
     or_,
     variable,
 )
+from krrood.entity_query_language.query.query import Query
+from krrood.ormatic.data_access_objects.dao import DataAccessObject
 from krrood.ormatic.data_access_objects.helper import to_data_access_object
+from krrood.ormatic.data_access_objects.to_dao import ToDataAccessObjectState
 from krrood.ormatic.eql_interface import UnsupportedQueryTypeError, eql_to_sql
 from ..dataset.example_classes import (
+    Backreference,
     KRROODOrientation,
     KRROODPipeOptionalOrientation,
+    KRROODPose,
     KRROODPosition,
+    NestedAction,
+    Reference,
 )
 from ..dataset.semantic_world_like_classes import Body, Drawer
 
@@ -216,6 +228,214 @@ def test_a_relationship_of_an_outer_variable_selects_as_in_python(
     assert [row.x for row in from_database] == [row.x for row in from_python]
 
 
+def test_a_relationship_of_a_variable_no_query_reads_selects_as_in_python(
+    session, pipes_and_bodies
+):
+    """
+    A comparison that has to hold can follow a relationship of a variable that occurs in
+    the ``exists`` only, which then ranges over every object of its class.
+    """
+
+    def query(*, bodies: list, pipes: list, positions: list) -> Query:
+        body = variable(type_=Body, domain=bodies)
+        pipe = variable(type_=KRROODPipeOptionalOrientation, domain=pipes)
+        position = variable(type_=KRROODPosition, domain=positions)
+        condition = and_(position.x == 2.0, pipe.position.x == body.size)
+        return an(entity(body).where(exists(position, condition)))
+
+    pipes = pipes_and_bodies[KRROODPipeOptionalOrientation]
+    from_python = query(
+        bodies=pipes_and_bodies[Body],
+        pipes=pipes,
+        positions=[pipe.position for pipe in pipes if pipe.position is not None],
+    ).evaluate()
+    from_database = eql_to_sql(
+        query(bodies=[], pipes=[], positions=[]), session
+    ).evaluate()
+
+    assert [row.size for row in from_database] == [row.size for row in from_python]
+
+
+def test_a_comparison_that_has_to_hold_takes_no_subquery_of_its_own(session):
+    """
+    The joins of a comparison that has to hold are part of the ``exists``, so that the
+    database can plan them together.
+    """
+    pipe = variable(type_=KRROODPipeOptionalOrientation, domain=[])
+    body = variable(type_=Body, domain=[])
+    condition = and_(pipe.position.x == body.size, body.size > 1)
+    query = an(entity(pipe).where(exists(body, condition)))
+
+    statement = eql_to_sql(query, session).sql_query
+
+    subqueries = [
+        element
+        for element in visitors.iterate(statement.whereclause)
+        if isinstance(element, Select)
+    ]
+    assert len(subqueries) == 1
+
+
+# %% paths of several relationships
+
+
+@dataclass(kw_only=True)
+class StoredObject:
+    """
+    An object and its row in the database.
+    """
+
+    domain_object: Any
+    """
+    The object as Python holds it.
+    """
+
+    row: DataAccessObject
+    """
+    The object as the database holds it.
+    """
+
+
+@pytest.fixture
+def objects_with_paths(session, database) -> dict[type, list[StoredObject]]:
+    """
+    :return: The stored objects by their class: a chain of three references linked by
+        two back references, and three poses with one action for each of the first two
+        and one action without a pose.
+    """
+    references = [Reference(value=3)]
+    backreferences = []
+    for value in (2, 1):
+        backreferences.append(
+            Backreference(unmappable={value: value}, reference=references[-1])
+        )
+        references.append(Reference(value=value, backreference=backreferences[-1]))
+    poses = [
+        KRROODPose(
+            position=KRROODPosition(x=x, y=0.0, z=0.0),
+            orientation=KRROODOrientation(x=x, y=0.0, z=0.0, w=1.0),
+        )
+        for x in (1.0, 2.0, 3.0)
+    ]
+    body = Body(name="Body")
+    objects = {
+        Reference: references,
+        Backreference: backreferences,
+        KRROODPose: poses,
+        KRROODPosition: [pose.position for pose in poses],
+        NestedAction: [
+            NestedAction(obj=body, pose=pose) for pose in [*poses[:2], None]
+        ],
+    }
+    state = ToDataAccessObjectState()
+    stored_objects = {
+        stored_type: [
+            StoredObject(
+                domain_object=domain_object,
+                row=to_data_access_object(source_object=domain_object, state=state),
+            )
+            for domain_object in domain_objects
+        ]
+        for stored_type, domain_objects in objects.items()
+    }
+    session.add_all(
+        [stored.row for of_type in stored_objects.values() for stored in of_type]
+    )
+    session.commit()
+    return stored_objects
+
+
+@pytest.mark.parametrize(
+    "selected_type, quantified_type, condition",
+    [
+        pytest.param(
+            NestedAction,
+            KRROODPosition,
+            lambda action, position: action.pose.position == position,
+            id="two_steps_to_a_variable",
+        ),
+        pytest.param(
+            KRROODPosition,
+            NestedAction,
+            lambda position, action: action.pose.position == position,
+            id="two_steps_from_the_quantified_variable",
+        ),
+        pytest.param(
+            Reference,
+            Backreference,
+            lambda reference, backreference: (
+                reference.backreference.reference.backreference == backreference
+            ),
+            id="three_steps_to_a_variable",
+        ),
+        pytest.param(
+            Backreference,
+            Reference,
+            lambda backreference, reference: (
+                reference.backreference.reference.backreference == backreference
+            ),
+            id="three_steps_from_the_quantified_variable",
+        ),
+        pytest.param(
+            NestedAction,
+            KRROODPose,
+            lambda action, pose: action.pose.position == pose.position,
+            id="two_steps_to_a_relationship",
+        ),
+        pytest.param(
+            Reference,
+            Backreference,
+            lambda reference, backreference: (
+                reference.backreference.reference == backreference.reference
+            ),
+            id="two_steps_to_a_relationship_of_another_class",
+        ),
+    ],
+)
+@pytest.mark.parametrize(
+    "combination",
+    [
+        pytest.param(lambda compared: compared, id="alone"),
+        pytest.param(lambda compared: and_(compared, compared), id="twice"),
+        pytest.param(lambda compared: or_(compared, False), id="in_or"),
+        pytest.param(lambda compared: not_(not_(compared)), id="negated_twice"),
+    ],
+)
+def test_a_path_to_a_related_object_selects_as_in_python(
+    objects_with_paths, session, selected_type, quantified_type, condition, combination
+):
+    """
+    A path of several relationships inside an ``exists`` can be compared with a variable
+    or with another relationship, wherever in the condition the comparison stands.
+    """
+    selected_objects = objects_with_paths[selected_type]
+
+    def query(*, selected_domain: list, quantified_domain: list) -> Query:
+        selected = variable(type_=selected_type, domain=selected_domain)
+        quantified = variable(type_=quantified_type, domain=quantified_domain)
+        compared = combination(condition(selected, quantified))
+        return an(entity(selected).where(exists(quantified, compared)))
+
+    from_python = query(
+        selected_domain=[stored.domain_object for stored in selected_objects],
+        quantified_domain=[
+            stored.domain_object for stored in objects_with_paths[quantified_type]
+        ],
+    ).evaluate()
+    found = {id(domain_object) for domain_object in from_python}
+    from_database = eql_to_sql(
+        query(selected_domain=[], quantified_domain=[]), session
+    ).evaluate()
+
+    expected = {
+        stored.row.database_id
+        for stored in selected_objects
+        if id(stored.domain_object) in found
+    }
+    assert 0 < len(expected) < len(selected_objects)
+    assert {row.database_id for row in from_database} == expected
+
+
 # %% conditions without a translation
 
 
@@ -241,15 +461,16 @@ def test_condition_without_a_translation_inside_an_exists_raises(session, condit
         eql_to_sql(query, session)
 
 
-def test_a_relationship_of_a_variable_no_query_reads_raises(session):
+def test_a_variable_no_query_reads_raises_outside_a_conjunction(session):
     """
-    A relationship of a variable that occurs in the ``exists`` only, but is not the
-    quantified one, is refused, since no enclosing query reads a row to follow it from.
+    A comparison that follows a relationship and need not hold, since it stands in an
+    ``or_``, is refused if no enclosing query reads one of its variables.
     """
     body = variable(type_=Body, domain=[])
+    action = variable(type_=NestedAction, domain=[])
     position = variable(type_=KRROODPosition, domain=[])
-    pipe = variable(type_=KRROODPipeOptionalOrientation, domain=[])
-    query = an(entity(body).where(exists(position, pipe.position.x == body.size)))
+    condition = or_(action.pose.position == position, body.size == 1)
+    query = an(entity(body).where(exists(action, condition)))
 
     with pytest.raises(UnsupportedQueryTypeError):
         eql_to_sql(query, session)
