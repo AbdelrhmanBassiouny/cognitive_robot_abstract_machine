@@ -751,6 +751,57 @@ class RuleTreeWithSecondConclusion(RuleTree):
         return f"{super().__str__()} and also {self.second_labels}"
 
 
+# %% long rule trees
+
+
+@dataclass(kw_only=True)
+class LongRuleTree(RuleTree):
+    """
+    A rule tree of many branches, whose refinements and alternatives are written in turn
+    in any order, before the rules that conclude in addition.
+    """
+
+    number_of_branches: int = 150
+    """
+    How many branches the first rule has, together with the rules that conclude in
+    addition.
+    """
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        kinds = self.random.choices(
+            [refinement, alternative, next_rule],
+            weights=[self.random.random() + 0.05 for _ in range(3)],
+            k=self.number_of_branches,
+        )
+        rules = [self.create_branch(position=i) for i in range(len(kinds))]
+        self.first_rule.refinements, self.first_rule.alternatives, self.next_rules = (
+            [rule for rule, kind in zip(rules, kinds) if kind is wanted_kind]
+            for wanted_kind in (refinement, alternative, next_rule)
+        )
+
+    def create_branch(self, *, position: int) -> Rule:
+        """
+        :param position: The position of the branch among all of them.
+        :return: A rule that holds for few numbers, so that late branches matter too.
+        """
+        numbers = self.random.sample(self.numbers, self.random.choice([0, 0, 0, 0, 1]))
+        return Rule(label=f"rule {position}", numbers=numbers)
+
+    def write_branches(self, *, query: Query, rule: Rule) -> None:
+        """
+        Like :meth:`RuleTree.write_branches`, with the two kinds of branches mixed.
+        """
+        kinds = [refinement] * len(rule.refinements) + [alternative] * len(
+            rule.alternatives
+        )
+        self.random.shuffle(kinds)
+        refinements, alternatives = iter(rule.refinements), iter(rule.alternatives)
+        for kind in kinds:
+            branch = next(refinements if kind is refinement else alternatives)
+            self.write_branch(query=query, rule=branch, kind=kind)
+
+
 # %% conditions written with Python's own words
 
 
