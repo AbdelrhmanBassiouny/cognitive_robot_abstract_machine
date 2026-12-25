@@ -227,11 +227,6 @@ class Query(
     results.
     """
 
-    _seen_results: SeenSet | None = field(init=False, default=None)
-    """
-    A set of seen results, used when distinct is called in the query.
-    """
-
     _where_builder_: WhereBuilder | None = field(init=False, default=None)
     """
     The builder for the `Where` expression of the query.
@@ -516,7 +511,6 @@ class Query(
         :return: This query.
         """
         self._distinct_on = on if on else self._selected_variables_
-        self._seen_results = SeenSet(keys=tuple(v._id_ for v in self._distinct_on))
         self._results_mapping.append(
             lambda results_gen: self._get_distinct_results_(results_gen=results_gen)
         )
@@ -776,9 +770,6 @@ class Query(
             results = transformer.transform(results=results)
         yield from results
 
-        if self._seen_results is not None:
-            self._seen_results.clear()
-
     @cached_property
     def _result_transformers_(self) -> list[ResultTransformer]:
         """
@@ -880,12 +871,13 @@ class Query(
         :param results_gen: Generator of results.
         :return: Generator of distinct results.
         """
+        seen_results = SeenSet(keys=self._distinct_on_ids_)
         for result in results_gen:
             bindings = copy(result.bindings)
             self._update_res_with_distinct_on_variables_(res=bindings)
-            if self._seen_results.check(assignment=bindings):
+            if seen_results.check(assignment=bindings):
                 continue
-            self._seen_results.add(assignment=bindings)
+            seen_results.add(assignment=bindings)
             yield result
 
     def _update_res_with_distinct_on_variables_(self, *, res: dict[int, Any]):
