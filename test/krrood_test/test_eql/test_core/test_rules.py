@@ -16,7 +16,9 @@ from krrood.entity_query_language.factories import (
     count,
     count_all,
     entity,
+    in_,
     variable,
+    variable_from,
     and_,
     not_,
     inference,
@@ -32,9 +34,9 @@ from krrood.entity_query_language.core.variable import Literal
 from krrood.entity_query_language.core.base_expressions import (
     OperationResult,
     Selectable,
+    SymbolicExpression,
 )
 from krrood.entity_query_language.exceptions import (
-    FilterChangedAfterRules,
     LiteralConditionError,
 )
 from krrood.entity_query_language.predicate import HasType
@@ -1562,22 +1564,156 @@ def test_rules_can_be_added_to_a_changed_query(add_rule: Callable[..., Query]):
     assert changed == unchanged
 
 
-@pytest.mark.parametrize("add_condition", [Query.where, Query.having])
-def test_condition_cannot_be_added_after_the_rules(
-    add_condition: Callable[..., Query],
+def general_or_special_rule_tree(
+    number: Selectable, *conditions: SymbolicExpression
+) -> Query:
+    """
+    :param number: A variable that takes numbers.
+    :param conditions: The conditions of the first rule.
+    :return: A rule tree that concludes "general" for the first rule, or else "special"
+        for the number 3.
+    """
+    concluded = deduced_variable(str)
+    rule_tree = set_of(number, concluded)
+    if conditions:
+        rule_tree.where(*conditions)
+    with rule_tree:
+        add(concluded, "general")
+        with alternative(number == 3):
+            add(concluded, "special")
+    return rule_tree
+
+
+@pytest.mark.parametrize("is_evaluated_before", [False, True])
+def test_condition_added_after_the_rules_belongs_to_the_first_rule(
+    is_evaluated_before: bool,
 ):
     """
-    A condition added once the rules are written is refused, since the rules were
-    written relative to the conditions before it.
+    A condition added once the rules are written counts as if it had been stated at the
+    start, so the alternative concludes where it does not hold.
     """
-    numbers = variable(int, domain=[1, 2, 3])
-    view = deduced_variable(ExampleView)
-    rule_tree = entity(view).where(numbers > 0)
-    with rule_tree:
-        add(view, inference(ExampleView)(connection=numbers))
+    number = variable(int, domain=[1, 2, 3])
+    rule_tree = general_or_special_rule_tree(number, number > 1)
+    if is_evaluated_before:
+        rule_tree.build()
 
-    with pytest.raises(FilterChangedAfterRules):
-        add_condition(rule_tree, numbers > 1)
+    rule_tree.where(number < 3)
+
+    assert [tuple(row.values()) for row in rule_tree.tolist()] == [
+        (2, "general"),
+        (3, "special"),
+    ]
+
+
+def test_condition_added_to_rules_without_one_belongs_to_the_first_rule():
+    number = variable(int, domain=[1, 2, 3])
+    rule_tree = general_or_special_rule_tree(number)
+
+    rule_tree.where(number < 3)
+
+    assert [tuple(row.values()) for row in rule_tree.tolist()] == [
+        (1, "general"),
+        (2, "general"),
+        (3, "special"),
+    ]
+
+
+@pytest.mark.parametrize("add_rule", [refinement, alternative])
+def test_condition_added_after_a_rule_without_conclusion_keeps_that_rule(
+    add_rule: Callable[..., Query],
+):
+    """
+    A rule that concludes nothing still decides which numbers get no label, whether the
+    condition is added before or after it.
+    """
+    number = variable(int, domain=[1, 2, 3, 4])
+    label = deduced_variable(str)
+    answers = []
+    for condition_is_added_late in (False, True):
+        rule_tree = set_of(number, label).where(number > 1)
+        if not condition_is_added_late:
+            rule_tree.where(number < 4)
+        with rule_tree:
+            with add_rule(in_(number, [1, 2])):
+                pass
+        if condition_is_added_late:
+            rule_tree.where(number < 4)
+        with rule_tree:
+            add(label, "general")
+            with alternative(number > 0):
+                add(label, "special")
+        answers.append([tuple(row.values()) for row in rule_tree.tolist()])
+
+    stated_first, added_late = answers
+    assert added_late == stated_first
+
+
+def test_threads_reading_after_a_late_condition_find_the_rules_in_place(
+    frequent_thread_switches: None,
+):
+    """
+    The first evaluations after a condition was added start at the same time, and none
+    of them loses the rules, nor does a later one.
+
+    The values of every variable and literal were read before.
+    """
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        for _ in range(200):
+            number = variable(int, domain=[1, 2, 3])
+            rule_tree = general_or_special_rule_tree(number, number > 2)
+            is_large = number > 1
+            for query in (rule_tree, entity(number).where(is_large)):
+                query.tolist()
+            rule_tree.where(is_large)
+
+            readings = [executor.submit(rule_tree.tolist) for _ in range(2)]
+
+            for rows in (
+                *(reading.result() for reading in readings),
+                rule_tree.tolist(),
+            ):
+                assert [tuple(row.values()) for row in rows] == [(3, "general")]
+
+
+def test_condition_added_after_the_rules_can_already_belong_to_other_rules():
+    """
+    The rules a later condition already carries elsewhere stay apart from those of the
+    query it is added to.
+    """
+    number = variable(int, domain=[1, 2, 3])
+    is_small = number < 3
+    label = deduced_variable(str)
+    other_rule_tree = set_of(number, label).where(is_small)
+    with other_rule_tree:
+        add(label, "small")
+    rule_tree = general_or_special_rule_tree(number)
+
+    rule_tree.where(is_small)
+
+    assert [row[label] for row in other_rule_tree.tolist()] == ["small", "small"]
+    assert [tuple(row.values()) for row in rule_tree.tolist()] == [
+        (1, "general"),
+        (2, "general"),
+        (3, "special"),
+    ]
+
+
+def test_condition_added_after_the_rules_does_not_reach_an_earlier_use_of_the_query():
+    """
+    A variable over a query keeps the conditions the query had when it was used.
+    """
+    number = variable(int, domain=[1, 2, 3])
+    view = deduced_variable(ExampleView)
+    rule_tree = entity(view).where(number > 1)
+    with rule_tree:
+        add(view, inference(ExampleView)(connection=number))
+    use = entity(variable_from(rule_tree))
+    before = use.tolist()
+
+    rule_tree.where(number < 3)
+
+    assert use.tolist() == before
+    assert rule_tree.tolist() == [ExampleView(connection=2)]
 
 
 def test_condition_can_be_added_after_a_block_without_rules():
@@ -1712,39 +1848,51 @@ def test_every_rule_reaches_what_was_derived_from_a_query_before_it_changed(
     assert entity(connection).tolist() == concluded_connections
 
 
-@pytest.mark.parametrize("add_condition", [Query.where, Query.having])
-def test_condition_cannot_be_added_while_the_rule_tree_is_open(
-    add_condition: Callable[..., Query],
-):
+def test_condition_can_be_added_while_the_rule_tree_is_open():
     """
-    A condition added within the block of the rules is refused, also before the first
-    rule, which would belong to the conditions before it.
+    The rules written after a condition was added within their block belong to the same
+    rule tree as those written before.
     """
-    numbers = variable(int, domain=[1, 2, 3])
-    query = entity(numbers).where(numbers > 0)
-
-    with query:
-        with pytest.raises(FilterChangedAfterRules):
-            add_condition(query, numbers > 1)
-
-    assert query.tolist() == [1, 2, 3]
-
-
-def test_groups_filtered_by_a_having_clause_cannot_be_changed_after_the_rules():
-    """
-    A ``having`` clause filters the groups it was stated for, so its rules do not carry
-    over to other groups.
-    """
-    numbers = variable(int, domain=[1, 2, 3])
+    number = variable(int, domain=[1, 2, 3])
     concluded = deduced_variable(str)
-    rule_tree = (
-        set_of(numbers, concluded).grouped_by(numbers).having(count(numbers) >= 1)
-    )
+    rule_tree = set_of(number, concluded).where(number > 1)
     with rule_tree:
         add(concluded, "general")
+        rule_tree.where(number < 3)
+        rule_tree.build()
+        with alternative(number == 3):
+            add(concluded, "special")
 
-    with pytest.raises(FilterChangedAfterRules):
-        rule_tree.grouped_by(concluded)
+    assert [tuple(row.values()) for row in rule_tree.tolist()] == [
+        (2, "general"),
+        (3, "special"),
+    ]
+
+
+def test_changes_of_the_groups_after_the_rules_count_as_stated_at_the_start():
+    """
+    The groups and the ``having`` conditions of a query can be stated before or after
+    its rules.
+    """
+    results = []
+    for is_stated_first in (True, False):
+        number = variable(int, domain=[1, 2, 2, 3])
+        occurrences = count(number)
+        concluded = deduced_variable(str)
+        rule_tree = set_of(number, concluded).where(number > 1)
+        if is_stated_first:
+            rule_tree.grouped_by(number).having(occurrences > 1)
+        with rule_tree:
+            add(concluded, "repeated")
+            with alternative(number == 3):
+                add(concluded, "special")
+        if not is_stated_first:
+            rule_tree.grouped_by(number).having(occurrences > 1)
+        results.append([tuple(row.values()) for row in rule_tree.tolist()])
+    stated_first, stated_last = results
+
+    assert stated_first == [(2, "repeated"), (3, "special")]
+    assert stated_last == stated_first
 
 
 def test_groups_filtered_by_a_having_clause_can_be_ordered_by_a_new_aggregate():

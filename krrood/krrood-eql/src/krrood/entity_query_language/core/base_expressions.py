@@ -294,6 +294,39 @@ class SymbolicExpression(
         clone._conclusions_ = OrderedSet()
         return clone
 
+    def _copy_of_rule_tree_(self) -> SymbolicExpression:
+        """
+        :return: A copy of the rule tree this expression is the root of, which later
+            changes of the rules do not reach. It has the same identities, and shares
+            the conclusions and what the conditions are written over.
+        """
+        duplicate = copy(self)
+        duplicate._children_ = list(self._children_)
+        duplicate._parents_ = []
+        duplicate._parent__ = None
+        duplicate._expression_ = duplicate
+        duplicate._conclusions_ = self._conclusions_.copy()
+        return duplicate
+
+    def _replace_first_condition_(
+        self, *, condition: SymbolicExpression
+    ) -> SymbolicExpression:
+        """
+        Let the first rule of the rule tree this expression is the root of hold where
+        another condition does.
+
+        :param condition: The new condition of the first rule.
+        :return: The root of the rule tree afterwards.
+        """
+        if condition is self:
+            return self
+        for conclusion in tuple(self._conclusions_):
+            conclusion._remove_parent_(parent=self)
+            conclusion._parent_ = condition
+            condition._conclusions_.add(conclusion)
+        self._conclusions_.clear()
+        return condition
+
     def _get_expression_by_id_(self, *, id_: uuid.UUID) -> SymbolicExpression:
         """
         Retrieve the expression with the given ID from the collection of all
@@ -1260,6 +1293,19 @@ class SymbolicExpression(
             None,
         )
 
+    def _move_rule_tree_contexts_(self, *, new_expression: SymbolicExpression) -> None:
+        """
+        Let the enclosing ``with`` statements that refer to this expression refer to the
+        one that takes its place in the rule tree.
+
+        :param new_expression: The expression that takes its place.
+        """
+        for context in self._symbolic_expression_stack_:
+            if context.condition is self:
+                context.condition = new_expression
+            if context.owning_parent is self:
+                context.owning_parent = new_expression
+
     def _rule_tree_context_(self) -> RuleTreeContext:
         """
         :return: This expression paired with the parent edge the enclosing rule tree
@@ -1621,6 +1667,36 @@ class Filter(DerivedExpression, TruthValueOperator, ABC):
     @property
     def _name_(self):
         return self.__class__.__name__
+
+    def _release_rule_tree_(self) -> SymbolicExpression:
+        """
+        Give up the rule tree this filter holds and keep a copy of it, so that this
+        filter still answers the same.
+
+        :return: The rule tree, whose rules can be changed without reaching this filter.
+        """
+        rule_tree = self.condition
+        duplicate = rule_tree._copy_of_rule_tree_()
+        rule_tree._remove_parent_(parent=self)
+        duplicate._parent_ = self
+        self._replace_child_field_(old_child=rule_tree, new_child=duplicate)
+        return rule_tree
+
+    def _take_rule_tree_(self, *, rule_tree: SymbolicExpression) -> None:
+        """
+        Hold a rule tree whose first rule holds wherever the condition of this filter
+        does.
+
+        :param rule_tree: A rule tree that no other filter holds.
+        """
+        condition = self.condition
+        rule_tree._condition_of_first_rule_._move_rule_tree_contexts_(
+            new_expression=condition
+        )
+        self._replace_child_(
+            old_child=condition,
+            new_child=rule_tree._replace_first_condition_(condition=condition),
+        )
 
 
 @dataclass(kw_only=True)

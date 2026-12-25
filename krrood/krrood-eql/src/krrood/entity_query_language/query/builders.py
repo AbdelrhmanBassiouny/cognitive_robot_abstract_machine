@@ -132,23 +132,27 @@ class FilterBuilder(ExpressionBuilder, ABC):
 
         aggregators, non_aggregators = [], []
 
-        def walk(expr: SymbolicExpression):
-
-            if isinstance(expr, Aggregator):
-                aggregators.append(expr)
+        def walk(expression: SymbolicExpression) -> None:
+            """
+            Note the aggregators and the other values that an expression is built from.
+            """
+            if isinstance(expression, Aggregator):
+                aggregators.append(expression)
                 # No need to traverse inside aggregators
                 return
-            elif isinstance(expr, Selectable) and not isinstance(
-                expr, (Literal, Query)
+            if isinstance(expression, Selectable) and not isinstance(
+                expression, (Literal, Query)
             ):
-                non_aggregators.append(expr)
+                non_aggregators.append(expression)
 
-            if isinstance(expr, (Literal, Query)):
+            if isinstance(expression, (Literal, Query)):
                 # Subqueries are a boundary, we don't need to traverse inside them.
                 return
 
-            for child in expr._children_:
-                walk(child)
+            # Rules written under a condition are its children, but no part of it.
+            for child in expression._children_:
+                if child not in expression._conclusions_:
+                    walk(child)
 
         for condition in self.conditions:
             walk(condition)

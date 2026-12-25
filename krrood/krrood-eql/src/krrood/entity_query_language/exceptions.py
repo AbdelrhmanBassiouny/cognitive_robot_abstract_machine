@@ -261,32 +261,6 @@ class NoConditionsProvided(UsageError):
 
 
 @dataclass(kw_only=True)
-class FilterChangedAfterRules(UsageError):
-    """
-    Raised when a where/having condition is added to a query, or the groups its having
-    clause filters are changed, once its rules are written, since each rule depends on
-    the conditions it was written under.
-    """
-
-    query: Query
-    """
-    The query that already has rules, or whose rule tree is open.
-    """
-
-    def error_message(self) -> str:
-        return (
-            f"The where/having conditions of {self.query}, or the groups they filter, "
-            "were changed after its rule tree was opened."
-        )
-
-    def suggest_correction(self) -> str:
-        return (
-            "State every condition of the query before opening its rule tree, or use "
-            "refinement() for an exception to a rule."
-        )
-
-
-@dataclass(kw_only=True)
 class AmbiguousQueryAttribute(UsageError):
     """
     Raised when a condition takes an attribute from a query that selects several
