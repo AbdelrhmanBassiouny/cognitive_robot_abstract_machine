@@ -1,0 +1,30 @@
+changes: []
+left_out: []
+results: []
+evidence: []
+forecasts:
+  - id: alone-loses-depth
+    text: In the counted lots with 2500 entries the model that reads the entries as they came finds fewer than 50 of 100 faults that need four entries.
+    solution: model_alone
+    chance: 0.75
+    check_on: 2027-03-31
+  - id: notes-lose-depth
+    text: In the counted lots with 2500 entries the notes find at least 85 of 100 faults that need two entries, but fewer than 80 that need four.
+    solution: notes
+    chance: 0.6
+    check_on: 2027-03-31
+  - id: guard-adds-little
+    text: In the counted lots with 2500 entries the guarded notes have at most 5 points more in the main measure than the notes.
+    solution: guarded_notes
+    chance: 0.7
+    check_on: 2027-03-31
+  - id: python-ties-with-rules
+    text: In the counted lots with 2500 entries plain Python stays within 5 points of the rules for faults that need four entries.
+    solution: python
+    chance: 0.8
+    check_on: 2027-03-31
+  - id: rules-meet-all-four-points
+    text: In the counted lots none of the four points against rules comes true.
+    solution: rules
+    chance: 0.15
+    check_on: 2027-03-31

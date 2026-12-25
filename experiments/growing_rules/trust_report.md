@@ -93,6 +93,8 @@ at each size where it appears. The four new entries of each lot were judged, but
 
 ## The next step that could separate the forms (proposal, nothing built)
 
+This proposal has become a [plan](chained_knowledge/README.md), which has not run. Where the two differ, the plan holds.
+
 **Let entries build on each other.** One entry says "when the cameras disagree by more than 9 mm, the fixed camera has moved"; a second "when the fixed camera has moved and the fingers are right, trust the camera on the wrist"; a third names the plan;
 a fourth is an exception to the second. These are named conclusions in between, as in Nested Ripple-Down Rules. A fault then shows only when three or more entries are taken together: a contradiction at the end of two chains, a chain that can never
 be completed, an exception that hides an entry completely, a circle, or a forbidden plan that no single entry names.
