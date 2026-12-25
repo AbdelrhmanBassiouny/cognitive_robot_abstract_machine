@@ -1074,3 +1074,40 @@ def test_conclusion_equal_to_one_concluded_before_can_be_added_later(
     expected_result, result_after_an_evaluation = results
     assert concluded_view in expected_result
     assert result_after_an_evaluation == expected_result
+
+
+# %% rule tree written in several blocks
+
+
+@pytest.mark.parametrize("add_rule", [refinement, alternative, next_rule])
+def test_base_conclusion_can_be_added_after_the_other_rules(
+    add_rule: Callable[..., Query],
+):
+    """
+    A conclusion added in a second block over the query is that of its first rule, as if
+    it had been written in the first block, before the other rules.
+    """
+    numbers = variable(int, domain=[1, 2, 3])
+    rule_trees = []
+    for base_conclusion_is_added_later in (False, True):
+        view = deduced_variable(ExampleView)
+        base_condition = numbers < 3 if add_rule is alternative else numbers > 0
+        rule_tree = entity(view).where(base_condition)
+        base_conclusion = inference(ExampleView)(connection=numbers)
+        with rule_tree:
+            if not base_conclusion_is_added_later:
+                add(view, base_conclusion)
+            with add_rule(numbers >= 2):
+                add(view, inference(ExampleFixedView)(connection=numbers))
+        if base_conclusion_is_added_later:
+            with rule_tree:
+                add(view, base_conclusion)
+        rule_trees.append(rule_tree)
+    written_in_one_block, written_in_two_blocks = rule_trees
+
+    expected = written_in_one_block.tolist()
+
+    assert ExampleView(connection=1) in expected
+    assert ExampleFixedView(connection=3) in expected
+    assert written_in_two_blocks.tolist() == expected
+    assert written_in_two_blocks.tolist() == expected

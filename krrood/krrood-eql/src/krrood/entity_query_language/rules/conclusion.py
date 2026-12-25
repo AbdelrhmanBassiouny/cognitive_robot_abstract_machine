@@ -43,14 +43,17 @@ class Conclusion(BinaryExpression, ABC):
     The value added or set to the variable by the conclusion.
     """
 
-    def __post_init__(self):
-
+    def __post_init__(self) -> None:
+        """
+        Attach the conclusion to the rule of the enclosing ``with`` block, which is the
+        first rule for the block of a whole rule tree.
+        """
         super().__post_init__()
 
         current_parent = SymbolicExpression._current_parent_in_context_stack_()
         if current_parent is None:
             current_parent = self._conditions_root_
-        self._parent_ = current_parent
+        self._parent_ = current_parent._condition_of_first_rule_
         self._parent_._conclusions_.add(self)
 
     @property

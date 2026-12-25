@@ -39,6 +39,9 @@ with query:
         add(views, specialized_conclusion)
 ```
 
+The same query can be opened again to add more rules. There, `add` still belongs to the first rule, while `refinement`,
+`alternative` and `next_rule` apply to the whole rule tree written so far.
+
 ```{warning}
 Rule trees are for **inference** (adding data). For simple filtering, stick to `.where()` and standard queries.
 ```

@@ -53,23 +53,24 @@ class ConclusionSelector(TruthValueOperator, ABC):
         """
         return False
 
+    @property
+    def _condition_of_first_rule_(self) -> SymbolicExpression:
+        """
+        Unlike :attr:`SymbolicExpression._condition_of_first_rule_`, this is found in
+        the first branch, which the others were attached to.
+        """
+        return self._children_[0]._condition_of_first_rule_
+
     def _take_conclusions_of_(self, *, branch_result: OperationResult) -> None:
         """
-        Carry the conclusions of a branch, if it holds, besides those written on this
-        selector itself.
+        Carry the conclusions of a branch, if it holds.
 
         Those taken before are dropped, since an evaluation stopped before its end
         leaves them here.
 
         :param branch_result: A result of the branch.
         """
-        self._conclusions_.intersection_update(
-            [
-                conclusion
-                for conclusion in self._conclusions_
-                if conclusion._parent_ is self
-            ]
-        )
+        self._conclusions_.clear()
         if branch_result.is_true:
             self._conclusions_.update(branch_result.operand._conclusions_)
 
