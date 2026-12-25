@@ -1,0 +1,66 @@
+{
+  "number": 84,
+  "read_at": "2026-12-25T21:03:09.883765Z",
+  "threads": {
+    "3610863888": {
+      "id": "3610863888",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "krrood/doc/eql/user/why_questions.md",
+      "line": 21,
+      "comments": [
+        {
+          "databaseId": 3610863888,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "Why weren't the conditions folded into one subect mention? The fruit is sour, and is not small. \n\nAlso I think it would be better for the by statement to be a new sentence betwee brackets (concluded by ...)",
+          "diffHunk": "@@ -0,0 +1,207 @@\n+---\n+jupytext:\n+  text_representation:\n+    extension: .md\n+    format_name: myst\n+    format_version: 0.13\n+    jupytext_version: 1.16.4\n+kernelspec:\n+  display_name: Python 3\n+  language: python\n+  name: python3\n+---\n+\n+# Why-Questions\n+\n+When a Ripple-Down-Rules reasoner concludes something, you can ask it **why**: which rule\n+fired, and on what grounds. The `why(...)` factory is the formal ask surface for that\n+question. It returns a **query** that composes over the explanation a result already carries\n+and reads back as a plain causal explanation:\n+\n+> *the category of the Fruit is citrus, because the Fruit is sour, and the Fruit is not",
+          "createdAt": "2026-07-19T15:46:35Z",
+          "url": "https://github.com/AbdelrhmanBassiouny/cognitive_robot_abstract_machine/pull/84#discussion_r3610863888",
+          "state": "SUBMITTED"
+        }
+      ]
+    },
+    "3610868357": {
+      "id": "3610868357",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "krrood/src/krrood/entity_query_language/rdr/why.py",
+      "line": 151,
+      "comments": [
+        {
+          "databaseId": 3610868357,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "Never mention a nranch or a pr in source code",
+          "diffHunk": "@@ -146,6 +155,120 @@ def get_satisfied_conditions_and_their_bindings(self) -> List[ConditionAndBindin\n         return list(self.why_answer.satisfied_conditions)\n \n \n+@runtime_checkable\n+class ExplanationCarrier(Protocol):\n+    \"\"\"A yielded result handle that carries the explanation of how its RDR conclusion was reached.\n+\n+    The decoupled seam the *why* ask surface composes over: the RDR backend attaches each\n+    conclusion's explanation to the fresh handle it yields \u2014 never to the concluded value, which an\n+    RDR shares across cases \u2014 so a result explains itself. Any object exposing\n+    :attr:`conclusion_explanation` satisfies it structurally.\n+\n+    .. note::\n+        Yielded RDR results become carriers once the model-side explanation store and its\n+        handle attachment land (the ``rdr/decision-queries`` work); this protocol is the seam",
+          "createdAt": "2026-07-19T15:49:27Z",
+          "url": "https://github.com/AbdelrhmanBassiouny/cognitive_robot_abstract_machine/pull/84#discussion_r3610868357",
+          "state": "SUBMITTED"
+        }
+      ]
+    },
+    "3610869467": {
+      "id": "3610869467",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "krrood/src/krrood/entity_query_language/rdr/why.py",
+      "line": 159,
+      "comments": [
+        {
+          "databaseId": 3610869467,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "Os there no common parent instead of this union? ",
+          "diffHunk": "@@ -146,6 +155,120 @@ def get_satisfied_conditions_and_their_bindings(self) -> List[ConditionAndBindin\n         return list(self.why_answer.satisfied_conditions)\n \n \n+@runtime_checkable\n+class ExplanationCarrier(Protocol):\n+    \"\"\"A yielded result handle that carries the explanation of how its RDR conclusion was reached.\n+\n+    The decoupled seam the *why* ask surface composes over: the RDR backend attaches each\n+    conclusion's explanation to the fresh handle it yields \u2014 never to the concluded value, which an\n+    RDR shares across cases \u2014 so a result explains itself. Any object exposing\n+    :attr:`conclusion_explanation` satisfies it structurally.\n+\n+    .. note::\n+        Yielded RDR results become carriers once the model-side explanation store and its\n+        handle attachment land (the ``rdr/decision-queries`` work); this protocol is the seam\n+        ``why(...)`` reads them through.\n+    \"\"\"\n+\n+    conclusion_explanation: Optional[RDRConclusionExplanation]\n+    \"\"\"The explanation of this result's RDR conclusion, or ``None`` when it carries none.\"\"\"\n+\n+\n+WhyAnswerSource = Union[ExplanationCarrier, RDRConclusionExplanation, WhyAnswer]",
+          "createdAt": "2026-07-19T15:50:08Z",
+          "url": "https://github.com/AbdelrhmanBassiouny/cognitive_robot_abstract_machine/pull/84#discussion_r3610869467",
+          "state": "SUBMITTED"
+        }
+      ]
+    }
+  }
+}
