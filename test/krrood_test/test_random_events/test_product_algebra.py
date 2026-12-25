@@ -6,6 +6,8 @@ from __future__ import annotations
 
 import unittest
 
+import pytest
+
 from sortedcontainers import SortedSet
 
 from krrood.adapters.json_serializer import to_json, from_json
@@ -13,7 +15,7 @@ from krrood.random_events.interval import *
 from krrood.random_events.product_algebra import SimpleEvent, Event
 from krrood.random_events.set import SetElement, Set
 from krrood.random_events.sigma_algebra import AbstractSimpleSet
-from krrood.random_events.variable import Continuous, Symbolic
+from krrood.random_events.variable import Continuous, Symbolic, Variable
 
 str_set = {"a", "c", "b"}
 str_set_domain = Set.from_iterable(iterable=str_set)
@@ -539,6 +541,200 @@ def test_an_event_finds_an_equal_event_in_a_dictionary():
     x = Continuous(name="x")
     events = {SimpleEvent.from_data({x: closed(0, 1)}).as_composite_set(): "unit"}
     assert events[SimpleEvent.from_data({x: closed(0, 1)}).as_composite_set()] == "unit"
+
+
+# %% combining events over different variables
+
+
+@pytest.fixture
+def x() -> Continuous:
+    """
+    A continuous variable.
+    """
+    return Continuous(name="x")
+
+
+@pytest.fixture
+def y() -> Continuous:
+    """
+    A second continuous variable.
+    """
+    return Continuous(name="y")
+
+
+@pytest.fixture
+def unit_interval_of_x(x) -> Event:
+    """
+    The event that constrains only x.
+    """
+    return SimpleEvent.from_data({x: closed(0, 1)}).as_composite_set()
+
+
+@pytest.fixture
+def unit_interval_of_y(y) -> Event:
+    """
+    The event that constrains only y.
+    """
+    return SimpleEvent.from_data({y: closed(0, 1)}).as_composite_set()
+
+
+def assignments_per_simple_set(event: Event) -> list[dict[Variable, Interval]]:
+    """
+    :param event: An event over continuous variables.
+    :return: What each simple set of the event assigns to its variables.
+    """
+    return [dict(simple_set.items()) for simple_set in event.simple_sets]
+
+
+def test_intersection_constrains_the_variables_of_both_events(
+    unit_interval_of_x, unit_interval_of_y, x, y
+):
+    intersection = unit_interval_of_x & unit_interval_of_y
+
+    assert intersection.variables == SortedSet([x, y])
+    assert assignments_per_simple_set(intersection) == [
+        {x: closed(0, 1), y: closed(0, 1)}
+    ]
+
+
+def test_intersection_of_simple_events_constrains_the_variables_of_both(x, y):
+    first = SimpleEvent.from_data({x: closed(0, 1)})
+    second = SimpleEvent.from_data({y: closed(0, 1)})
+
+    assert dict(first.intersection_with(other=second).items()) == {
+        x: closed(0, 1),
+        y: closed(0, 1),
+    }
+
+
+@pytest.mark.parametrize(
+    "subtraction", [Event.difference_with, Event.subtract_disjoint]
+)
+def test_difference_constrains_the_variables_of_both_events(
+    subtraction, unit_interval_of_x, unit_interval_of_y, x, y
+):
+    difference = subtraction(unit_interval_of_x, other=unit_interval_of_y)
+
+    assert assignments_per_simple_set(difference) == [
+        {x: closed(0, 1), y: closed(0, 1).complement()}
+    ]
+
+
+def test_union_contains_the_points_of_both_events(
+    unit_interval_of_x, unit_interval_of_y
+):
+    union = unit_interval_of_x | unit_interval_of_y
+
+    assert union.contains(item=(0.5, 5))
+    assert union.contains(item=(5, 0.5))
+    assert not union.contains(item=(5, 5))
+
+
+def test_union_with_an_event_without_simple_sets_is_the_other_event(unit_interval_of_x):
+    union = Event.from_simple_sets() | unit_interval_of_x
+
+    assert assignments_per_simple_set(union) == assignments_per_simple_set(
+        unit_interval_of_x
+    )
+
+
+@pytest.fixture
+def letter() -> Symbolic:
+    """
+    A symbolic variable over two letters.
+    """
+    return Symbolic(name="letter", domain=Set.from_iterable(iterable=["a", "b"]))
+
+
+@pytest.fixture
+def letter_a(letter) -> Event:
+    """
+    The event that the letter is an a.
+    """
+    return SimpleEvent.from_data({letter: "a"}).as_composite_set()
+
+
+@pytest.fixture
+def no_letter(letter, x) -> Event:
+    """
+    An event over the letter and x that allows no letter.
+    """
+    return SimpleEvent.from_data({letter: (), x: closed(0, 1)}).as_composite_set()
+
+
+@pytest.mark.parametrize("combination", [Event.union_with, Event.difference_with])
+def test_combining_with_an_event_that_allows_no_element_keeps_the_elements(
+    combination, letter_a, no_letter, letter, x
+):
+    combined = combination(letter_a, other=no_letter)
+
+    assert assignments_per_simple_set(combined) == [
+        {letter: letter.make_value(value="a"), x: x.domain}
+    ]
+
+
+def test_difference_of_simple_events_keeps_the_elements(letter_a, no_letter, letter):
+    [first], [second] = letter_a.simple_sets, no_letter.simple_sets
+
+    [difference] = first.difference_with(other=second)
+
+    assert dict(difference.items()) == {letter: letter.make_value(value="a")}
+
+
+def test_adding_a_simple_event_that_allows_no_element_keeps_the_elements(
+    letter_a, letter
+):
+    letter_a.add_simple_set(simple_set=SimpleEvent.from_data({letter: ()}))
+
+    assert {letter: letter.make_value(value="a")} in assignments_per_simple_set(
+        letter_a
+    )
+
+
+# %% complement of an impossible event
+
+
+def test_complement_of_an_impossible_event_leaves_its_variables_unconstrained(
+    unit_interval_of_x, x
+):
+    impossible = unit_interval_of_x & unit_interval_of_x.complement()
+
+    assert impossible.is_empty()
+    assert assignments_per_simple_set(impossible.complement()) == [{x: x.domain}]
+
+
+# %% adding a simple set after the simple sets were read
+
+
+def test_adding_a_simple_set_updates_simple_sets_read_before():
+    interval = closed(0, 1)
+    assert len(interval.simple_sets) == 1
+
+    interval.add_simple_set(simple_set=closed(3, 4).simple_sets[0])
+
+    assert interval.simple_sets == (
+        *closed(0, 1).simple_sets,
+        *closed(3, 4).simple_sets,
+    )
+
+
+def test_adding_a_simple_event_adds_its_variables(unit_interval_of_x, x, y):
+    assert len(unit_interval_of_x.simple_sets) == 1
+
+    unit_interval_of_x.add_simple_set(
+        simple_set=SimpleEvent.from_data({y: closed(0, 1)})
+    )
+
+    assert unit_interval_of_x.variables == SortedSet([x, y])
+    assert unit_interval_of_x.contains(item=(5, 0.5))
+
+
+def test_adding_a_simple_event_to_an_event_without_simple_sets(x):
+    event = Event.from_simple_sets()
+
+    event.add_simple_set(simple_set=SimpleEvent.from_data({x: closed(0, 1)}))
+
+    assert assignments_per_simple_set(event) == [{x: closed(0, 1)}]
 
 
 if __name__ == "__main__":

@@ -157,10 +157,8 @@ class WhereExpressionToRandomEventTranslator:
         """
         Translate a comparison between a variable and a literal into a random event.
 
-        The event is built over every variable of the query rather than over the
-        compared one alone, because the product algebra combines events by the variables
-        they already carry and would otherwise drop the variables an operand does not
-        mention.
+        The event is built over every variable of the query. The variables the
+        comparison does not mention keep their full domain.
 
         :param comparator: The comparison to translate.
         :return: The random event that holds exactly where the comparison holds.

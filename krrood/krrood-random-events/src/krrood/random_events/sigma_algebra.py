@@ -43,8 +43,8 @@ class AbstractSimpleSet(CPPWrapper, SubclassJSONSerializer, ABC):
         :param other: The other SimpleSet
         :return: The intersection of this set with the other set
         """
-        return self._from_cpp(
-            cpp_object=self.cpp_object.intersection_with(other.cpp_object)
+        return self._result_combined_with(
+            other=other, cpp_object=self.cpp_object.intersection_with(other.cpp_object)
         )
 
     def complement(self) -> SimpleSetContainer:
@@ -101,7 +101,7 @@ class AbstractSimpleSet(CPPWrapper, SubclassJSONSerializer, ABC):
         :return: The difference as a disjoint set of simple sets.
         """
         return tuple(
-            self._from_cpp(cpp_object=cpp_simple_set)
+            self._result_combined_with(other=other, cpp_object=cpp_simple_set)
             for cpp_simple_set in self.cpp_object.difference_with(other.cpp_object)
         )
 
@@ -169,10 +169,8 @@ class AbstractCompositeSet(CPPWrapper, SubclassJSONSerializer, ABC):
         default=None, init=False, repr=False, compare=False
     )
     """
-    Lazy cache for simple_sets.
-
-    Events are immutable after construction, so this is safe. Avoids O(N) Python wrapper
-    creation on every repeated access.
+    The value of :attr:`simple_sets` once it was read, ``None`` again after an in-place
+    change of this set.
     """
 
     @classmethod
@@ -202,7 +200,9 @@ class AbstractCompositeSet(CPPWrapper, SubclassJSONSerializer, ABC):
         :param other: The other set
         :return: The union of this set with the other set
         """
-        return self._from_cpp(cpp_object=self.cpp_object.union_with(other.cpp_object))
+        return self._result_combined_with(
+            other=other, cpp_object=self.cpp_object.union_with(other.cpp_object)
+        )
 
     def __or__(self, other: Self) -> Self:
         return self.union_with(other=other)
@@ -212,8 +212,8 @@ class AbstractCompositeSet(CPPWrapper, SubclassJSONSerializer, ABC):
         :param other: The other set
         :return: The intersection of this set with the other set
         """
-        return self._from_cpp(
-            cpp_object=self.cpp_object.intersection_with(other.cpp_object)
+        return self._result_combined_with(
+            other=other, cpp_object=self.cpp_object.intersection_with(other.cpp_object)
         )
 
     def __and__(self, other) -> Self:
@@ -224,8 +224,8 @@ class AbstractCompositeSet(CPPWrapper, SubclassJSONSerializer, ABC):
         :param other: The other set
         :return: The difference of this set with the other set
         """
-        return self._from_cpp(
-            cpp_object=self.cpp_object.difference_with(other.cpp_object)
+        return self._result_combined_with(
+            other=other, cpp_object=self.cpp_object.difference_with(other.cpp_object)
         )
 
     def subtract_disjoint(self, *, other: Self) -> Self:
@@ -245,8 +245,8 @@ class AbstractCompositeSet(CPPWrapper, SubclassJSONSerializer, ABC):
         :param other: The set to subtract.
         :return: The difference as a disjoint composite set.
         """
-        return self._from_cpp(
-            cpp_object=self.cpp_object.subtract_disjoint(other.cpp_object)
+        return self._result_combined_with(
+            other=other, cpp_object=self.cpp_object.subtract_disjoint(other.cpp_object)
         )
 
     def __sub__(self, other) -> Self:
@@ -331,6 +331,7 @@ class AbstractCompositeSet(CPPWrapper, SubclassJSONSerializer, ABC):
         if simple_set.is_empty():
             return
         self.cpp_object.add_new_simple_set(simple_set.cpp_object)
+        self._simple_sets_cache = None
 
     def simplify(self) -> Self:
         """
