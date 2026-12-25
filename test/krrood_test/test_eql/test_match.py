@@ -40,11 +40,13 @@ from krrood.class_diagrams.factory_parameter import FactoryParameter
 from krrood.entity_query_language.query.query_modifiers import HasQueryModifiers
 from krrood.entity_query_language.core.base_expressions import UnificationDict
 from ..dataset.example_classes import KRROODPositions, KRROODPosition
+from ..dataset.journeys import Journey, Route, Stop
 from ..dataset.semantic_world_like_classes import (
     FixedConnection,
     Container,
     Handle,
 )
+from ..dataset.workshop_steps import InspectionStep, Tool, WorkPlan
 
 
 def test_doc_match():
@@ -246,6 +248,110 @@ def test_a_pattern_evaluated_before_it_is_nested_still_restricts_the_parent(
         and isinstance(connection.child, Handle)
         and connection.child.name == "Handle1"
     ]
+
+
+def test_a_pattern_read_before_it_is_nested_ranges_over_the_attribute():
+    inspections = [
+        InspectionStep(spare_tool=Tool(weight=weight)) for weight in (1.0, 2.0, 3.0)
+    ]
+    tool = a(Tool)
+    inspection = a(InspectionStep)(spare_tool=tool)
+
+    query = inspection.where(tool.weight != 2.0).from_(domain=inspections)
+
+    assert query.tolist() == [inspections[0], inspections[2]]
+
+
+@pytest.mark.parametrize("tool_has_a_domain", [True, False])
+def test_the_conditions_of_a_nested_pattern_restrict_the_parent(tool_has_a_domain):
+    inspections = [
+        InspectionStep(spare_tool=Tool(weight=1.0)),
+        InspectionStep(spare_tool=Tool(weight=3.0)),
+        InspectionStep(),
+    ]
+    tool = a(Tool)
+    if tool_has_a_domain:
+        tool.from_(domain=[inspection.spare_tool for inspection in inspections[:2]])
+
+    query = a(InspectionStep)(spare_tool=tool.where(tool.weight > 2.0)).from_(
+        domain=inspections
+    )
+
+    assert query.tolist() == [inspections[1]]
+
+
+def test_a_nested_pattern_given_its_domain_after_the_parent_was_read_ranges_over_it():
+    tools = [Tool(weight=weight) for weight in (1.0, 2.0, 3.0)]
+    inspections = [InspectionStep(spare_tool=tool) for tool in tools]
+    tool = a(Tool)
+    query = (
+        a(InspectionStep)(spare_tool=tool)
+        .from_(domain=inspections)
+        .where(tool.weight > 1.0)
+    )
+
+    tool.from_(domain=tools[:2])
+
+    assert query.tolist() == [inspections[1]]
+
+
+def test_a_nested_pattern_of_an_object_that_can_be_iterated_matches_the_object():
+    journeys = [
+        Journey(name=name, route=Route(stops=[Stop(name=name)]))
+        for name in ("harbour", "station")
+    ]
+    route = a(Route)
+
+    query = (
+        a(Journey)(route_read_from_a_property=route)
+        .where(route.stops[0].name == "station")
+        .from_(domain=journeys)
+    )
+
+    assert query.tolist() == [journeys[1]]
+
+
+def test_the_conditions_of_a_nested_pattern_of_a_symbol_restrict_the_parent(
+    handles_and_containers_world,
+):
+    world = handles_and_containers_world
+    handle = a(Handle)
+
+    connections = a(FixedConnection)(
+        child=handle.where(handle.name == "Handle1")
+    ).from_(domain=world.connections)
+
+    assert [connection.child.name for connection in connections.tolist()] == ["Handle1"]
+
+
+def test_a_pattern_read_before_it_is_nested_restricts_an_object_two_levels_up():
+    plans = [
+        WorkPlan(steps=[InspectionStep(spare_tool=Tool(weight=weight))])
+        for weight in (1.0, 3.0)
+    ]
+    tool = a(Tool)
+
+    query = (
+        a(WorkPlan)(steps=[a(InspectionStep)(spare_tool=tool)])
+        .where(tool.weight > 2.0)
+        .from_(domain=plans)
+    )
+
+    assert query.tolist() == [plans[1]]
+
+
+def test_queries_that_share_a_pattern_read_before_do_not_change_each_other():
+    inspections = [
+        InspectionStep(spare_tool=Tool(weight=weight)) for weight in (1.0, 3.0, 4.0)
+    ]
+    tool = a(Tool)
+    heavy_tool = tool.where(tool.weight > 2.0)
+    query = a(InspectionStep)(spare_tool=heavy_tool).from_(domain=inspections)
+    other_query = a(InspectionStep)(spare_tool=heavy_tool).from_(domain=inspections[:2])
+
+    assert query.tolist() == inspections[1:]
+    assert other_query.tolist() == [inspections[1]]
+    assert query.tolist() == inspections[1:]
 
 
 def test_from_restricts_the_search():
