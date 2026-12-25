@@ -1,0 +1,65 @@
+{
+ "above": ["more than", "upwards of"],
+ "below": ["less than", "under"],
+ "stations": {
+  "ONE": ["At station {number}", "As for station {number}", "Where station {number} is concerned"],
+  "ALL": ["At every station", "No matter at which station", "As for all stations"]
+ },
+ "objects": {
+  "CUP": ["the object is a {colours}cup", "the robot had to put a {colours}cup on the tray"],
+  "DRAWER": ["the object is a drawer{colours}", "the robot had to open a drawer{colours}"]
+ },
+ "handles": [", its handle being {colours}", " and its handle is {colours}"],
+ "colours": ["cup or handle is {colours}", "what it holds on to is {colours}"],
+ "endings": {
+  "TOUCHED_ON_THE_WAY": ["the open hand hit something before it arrived", "on its way the open hand ran into something"],
+  "CLOSED_ON_NOTHING": ["the hand closed and had nothing in it", "there was nothing between the fingers when they closed"],
+  "SLID_OUT": ["the grip was lost and it slid out", "the fingers had it and then lost it"],
+  "DID_NOT_MOVE": ["the drawer stayed where it was when the robot pulled", "pulling with the allowed force did not open the drawer at all"],
+  "STOPPED_HALFWAY": ["the drawer started to open and then held fast", "the drawer came a bit and then came no further"],
+  "SEEMED_FINE": ["the robot took the try for a success although it was none", "nothing looked wrong to the robot and still it had failed"]
+ },
+ "limits": {
+  "cameras_apart": ["the places given by the two cameras differ by {side} millimetres", "from one camera to the other the object shifts by {side} millimetres"],
+  "fingers_off": ["the reference post finds the fingers wrong by {side} millimetres", "the error of the fingers at the reference post is {side} millimetres"],
+  "arm_shaking": ["over the cup the wrist went on trembling with {side} newtons", "the trembling of the wrist over the cup was {side} newtons"],
+  "shaking_after_swing": ["swinging the empty arm fast makes the wrist tremble with {side} newtons", "the trembling after a quick empty swing is {side} newtons"],
+  "height_on_place": ["on the usual place there is a thing with a height of {side} millimetres", "the usual place on the tray is taken up to a height of {side} millimetres"],
+  "load_in_small_lift": ["raising the cup a centimetre shows a load of {side} newtons", "the load in the one-centimetre lift is {side} newtons"],
+  "hand_moved": ["during the pull the hand travelled {side} millimetres", "the way of the hand while pulling was {side} millimetres"],
+  "moved_when_pushed": ["the test push drives the handle in by {side} millimetres", "pushed in the test, the handle gives way by {side} millimetres"],
+  "moved_when_pulled": ["the test pull draws the handle out by {side} millimetres", "pulled in the test, the handle follows by {side} millimetres"],
+  "way_left_when_touched": ["at the bump the hand was still {side} millimetres short of the handle", "the bump came when {side} millimetres of the way to the handle were left"]
+ },
+ "words": ["it is a case of {word}", "the case is called {word}"],
+ "bears": {
+  "CUP": {"true": ["{things} bear being squeezed harder", "{things} come to no harm when squeezed harder"], "false": ["{things} break when squeezed harder", "{things} do not survive being squeezed harder"]},
+  "DRAWER": {"true": ["{things} bear being pulled harder", "{things} come to no harm when pulled harder"], "false": ["{things} break when pulled harder", "{things} do not survive being pulled harder"]}
+ },
+ "asked_strength": {
+  "CUP": {"true": ["it is known to bear being squeezed harder"], "false": ["it is known to break when squeezed harder"]},
+  "DRAWER": {"true": ["it is known to bear being pulled harder"], "false": ["it is known to break when pulled harder"]}
+ },
+ "things": {
+  "CUP": ["{colour} cups"],
+  "DRAWER": ["{colour} handles"]
+ },
+ "changes": {
+  "CALL_A_PERSON": ["get a person to see to it", "leave it to a person"],
+  "SAME_AGAIN": ["repeat the try as it was", "give it another go without any change"],
+  "LOOK_CLOSER": ["use the wrist camera from near to find the object", "let the wrist camera find the object from near"],
+  "RECALIBRATE": ["put the fingers right at the reference post", "go to the reference post and set the fingers right"],
+  "SQUEEZE": ["squeeze three times harder than usual", "close the fingers with three times the normal force"],
+  "SLOW": ["slow down to a fifth of the speed", "take five times as long for every movement"],
+  "CHECK_PLACE": ["check from above where the tray is clear and put it there", "find out from above which place on the tray is clear and use it"],
+  "PUSH_FIRST": ["give the drawer a shove inwards and then pull", "shove the drawer in and pull after that"],
+  "PULL_HARDER": ["use nearly four times the pull, and a grip that goes with it", "pull nearly four times harder and grip to match"]
+ },
+ "links": ["Station {number} is built like station {model}", "Station {number} was made after the pattern of station {model}"],
+ "links_with_exceptions": ["{link}, except that {exceptions}", "{link}, with an exception: {exceptions}"],
+ "facts": ["{Place}, {fact}.", "{Place}: {fact}."],
+ "plans": ["{Place}, if {conditions}: {plan}.", "{Place}: as soon as {conditions}, {plan}."],
+ "names": ["{Place}, if {conditions}, call it {word}.", "{Place}: once {conditions}, the case gets the name {word}."],
+ "exceptions": ["{Place}, there is an exception to {word}: if {conditions}, the case does not get this name.", "{Place}, by way of exception, a case is not called {word} if {conditions}."],
+ "added_facts": [" By the way, {fact} there.", " There, {fact}."]
+}
