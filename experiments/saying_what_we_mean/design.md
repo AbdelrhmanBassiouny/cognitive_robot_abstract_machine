@@ -126,7 +126,7 @@ The ranges are widened for four planned comparisons (Holm's method).
 **Hypotheses, and what refutes them.** Steps 2 and 3 together, unless said otherwise.
 
 1. *Asking lowers the error even where nothing was hidden on purpose*: A? against A, at step 2 alone. Refuted if A is better or both are equal. At step 3 asking has to help, because nothing else can reveal the change; there we only report how much.
-2. *EQL beats a Python check with the same questions and the same reading back*: E? against P?. **Refuted if Python is better or both are equal. Then asking, or reading back, is the finding, and EQL has lost.** If undecided, we say so.
+2. *EQL beats a Python check with the same questions and the same reading back*: E? against P?. **Refuted if Python is better or both are equal. Then asking, or reading back, is the finding for this question.** EQL has lost only if Python is as good on the second question below too. If undecided, we say so.
 3. *A written goal beats judging each kitchen*: P? against A?, and W? against A? as a second look. Refuted if A? is better or both are equal.
 4. *The plain sentence makes the questions unnecessary*: A with the sentence against A?. Refuted if A? is better.
 
@@ -136,6 +136,31 @@ In the check for room the difference between two methods on the same task had a 
 
 **Stopping rule.** All tasks are run, and nobody looks at a comparison before. An answer that cannot be used, after the one repair every form gets, counts as wrong. If a step turns out too easy, it stays in and is reported as too easy; whether steps are too easy is decided on the tuning tasks. The run stops early only for a fault of our own programs, never of a method's answers;
 then the fault is written down and every method is run again.
+
+## The second main question of part one: what can be shown before the robot acts?
+
+Added on 24 December 2026 at the user's wish. **Not tried yet, and not part of any small check so far**, which count errors alone.
+
+**Why it weighs as much as the first.** Two ways of writing a goal may make equally few errors, and still differ in what anybody can find out about the goal before the robot moves. Knowledge in plain notes cannot be asked about by a program, and nothing prevents contradictions in it. Whether a formal goal really is better here is measured, not assumed.
+
+**Who takes part.** A, W, P and E, all with questions, on the same goals they wrote for the first question. Each gets the best tool that exists for its form, and the same time and tokens. For A and W, the notes or the rule, that is a language model. For P it is what can be done with Python: running it on many kitchens, searching for a counterexample by a program (such as CrossHair or Hypothesis), and reading the syntax tree. For E it is running it, reading the condition's own structure, and a translation to a solver where one exists.
+
+| question about the goal | how the right answer is known beforehand | what counts |
+| --- | --- | --- |
+| Does it contradict itself? | half of the goals get a planted contradiction, by a program for P and E and by the same change in words for A and W; every planted one is shown to be unsatisfiable by going through all kitchens of a small world | planted ones found, false alarms |
+| Does it contradict a standing demand, such as "nothing hot next to a child's cup"? | the same, with ten standing demands fixed beforehand | the same |
+| Can it be reached at all? | the search of part two, on kitchens small enough to try everything | right answers |
+| Does it allow a kitchen a safety demand forbids? | all kitchens of the small world | right answers; and whether the answer holds for *all* kitchens or only for *tried* ones, which is reported apart |
+| Does the same kitchen always get the same verdict? | each kitchen is judged five times | share with one verdict |
+| Does the reading in plain words say the same as the goal? | pairs of kitchens on which a slightly wrong reading differs from the goal | wrong readings found, false alarms |
+| On which things and places does it depend? | change one thing at a time and see whether the verdict of the goal can turn | things missed, things named wrongly |
+| Which demand refused this kitchen? | goals built from known demands, of which exactly one fails | right answers |
+
+**Main measure.** The share of the eight questions answered rightly, false alarms counted as wrong; every question is also shown alone. "Cannot be answered with this form" counts as not answered rightly, and is shown apart from wrong answers.
+
+**What refutes what.** *A formal goal can be checked better than notes*: E and P against W. Refuted if W is as good, within 5 points. *EQL can be checked better than Python*: E against P. Refuted if Python is as good. **So EQL has lost only if Python is as good on both main questions**, and a written goal is not worth it only if judging without one is as good on both.
+
+**Open.** The small world has to be large enough to be like a kitchen and small enough to go through completely; that is tried on the 20 tuning tasks first. The cost is not in the table below.
 
 ## A side part: finding checks that are already wrong
 
