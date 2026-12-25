@@ -1770,9 +1770,7 @@ class TestMatrix:
         assert isinstance(m[:2, :2], sm.Matrix)
 
     @pytest.mark.parametrize("shape", [(1, 5), (3, 1), (2, 3)])
-    def test_a_constant_matrix_evaluates_as_its_compiled_function_does(
-        self, *, shape
-    ):
+    def test_a_constant_matrix_evaluates_as_its_compiled_function_does(self, *, shape):
         matrix = sm.Matrix(np.arange(shape[0] * shape[1], dtype=float).reshape(shape))
         compiled = matrix.compile(
             parameters=VariableParameters.from_lists([]), sparse=False
@@ -1781,6 +1779,28 @@ class TestMatrix:
         evaluated = matrix.evaluate()
         assert evaluated.shape == expected.shape
         assert np.array_equal(evaluated, expected)
+
+    @pytest.mark.parametrize("shape", [(1, 1), (1, 5), (3, 1), (2, 3), (0, 0), (3, 0)])
+    def test_a_constant_matrix_is_laid_out_in_memory_as_its_compiled_function_does(
+        self, *, shape
+    ):
+        matrix = sm.Matrix.from_casadi_sx(casadi_sx=ca.SX(*shape))
+        expected = matrix.compile()()
+        evaluated = matrix.evaluate()
+        assert evaluated.shape == expected.shape
+        assert evaluated.strides == expected.strides
+        assert evaluated.dtype == expected.dtype
+
+    def test_evaluating_a_constant_compiles_nothing(self, monkeypatch):
+        compiled_expressions = []
+        monkeypatch.setattr(
+            sm.Matrix,
+            "compile",
+            lambda matrix, **_: compiled_expressions.append(matrix),
+        )
+
+        assert sm.Matrix([[1, 2], [3, 4]]).evaluate().tolist() == [[1, 2], [3, 4]]
+        assert compiled_expressions == []
 
 
 # %% JSON serialization

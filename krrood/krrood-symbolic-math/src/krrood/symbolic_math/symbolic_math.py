@@ -745,6 +745,10 @@ class SymbolicMathType(ABC):
 
         :return: The evaluated value of this expression.
         """
+        if self.is_constant() and not self.casadi_sx.is_empty():
+            # the shape and memory layout are those of a compiled function's result
+            values = ca.DM(self.casadi_sx).full()
+            return np.array(values[:, 0] if self.shape[1] == 1 else values, order="F")
         f = self.compile(
             parameters=VariableParameters.from_lists(self.free_variables()),
             sparse=False,
