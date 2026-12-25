@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import pytest
 from sqlalchemy import select, inspect, event as sa_event
+from sqlalchemy.orm import RelationshipDirection, configure_mappers
 from sqlalchemy.orm.exc import DetachedInstanceError
 
 from krrood.ormatic.data_access_objects.alternative_mappings import (
@@ -264,6 +265,50 @@ def test_node(session, database):
 
     results = session.scalars(select(TreeNodeDAO)).all()
     assert len(results) == 2
+
+
+def test_objects_sharing_an_object_of_their_own_class_all_keep_it(session, database):
+    """
+    Two nodes with the same parent both have that parent after loading.
+    """
+    from ..dataset.ormatic_interface import TreeNodeDAO
+
+    root = TreeNode()
+    state = ToDataAccessObjectState()
+    children = [
+        to_data_access_object(source_object=TreeNode(parent=root), state=state)
+        for _ in range(2)
+    ]
+    session.add_all(children)
+    session.commit()
+    child_keys = [child.database_id for child in children]
+    root_key = to_data_access_object(source_object=root, state=state).database_id
+    session.expunge_all()
+
+    loaded = [session.get(TreeNodeDAO, key) for key in child_keys]
+
+    assert [child._parent_id for child in loaded] == [root_key, root_key]
+    assert [child.from_data_access_object().parent for child in loaded] == [root, root]
+
+
+def test_a_reference_to_an_object_is_stored_with_the_object_that_holds_it():
+    """
+    Every relationship to a single object reads the foreign key of its own table, also
+    where both objects have the same class.
+    """
+    from ..dataset.ormatic_interface import TreeNodeDAO
+
+    configure_mappers()
+    references = [
+        relationship
+        for mapper in TreeNodeDAO.registry.mappers
+        for relationship in mapper.relationships
+        if not relationship.uselist
+    ]
+
+    assert {reference.direction for reference in references} == {
+        RelationshipDirection.MANYTOONE
+    }
 
 
 def test_position_type_wrapper(session, database):
