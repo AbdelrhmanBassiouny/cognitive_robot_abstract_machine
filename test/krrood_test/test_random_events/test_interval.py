@@ -1,3 +1,4 @@
+import itertools
 import math
 import unittest
 import pytest
@@ -349,6 +350,108 @@ def test_an_interval_of_more_or_no_values_is_not_a_singleton(simple_interval):
     assert not simple_interval.is_singleton()
 
 
+# %% simple intervals that differ only in their borders
+
+
+def non_empty_simple_intervals(*, bounds: tuple[float, ...]) -> list[SimpleInterval]:
+    """
+    :param bounds: The values the intervals may start and end at.
+    :return: Every non-empty simple interval between two of the values, with every
+        combination of borders.
+    """
+    simple_intervals = [
+        SimpleInterval.from_data(lower=lower, upper=upper, left=left, right=right)
+        for lower, upper in itertools.combinations_with_replacement(bounds, 2)
+        for left, right in itertools.product(Bound, repeat=2)
+    ]
+    return [
+        simple_interval
+        for simple_interval in simple_intervals
+        if not simple_interval.is_empty()
+    ]
+
+
+def test_of_two_different_simple_intervals_exactly_one_is_less():
+    for first, second in itertools.combinations(
+        non_empty_simple_intervals(bounds=(0, 1, 2)), 2
+    ):
+        assert (first < second) != (second < first), (first, second)
+
+
+def test_an_interval_holds_simple_intervals_that_differ_only_in_their_borders():
+    simple_intervals = non_empty_simple_intervals(bounds=(0, 1))
+    assert set(Interval.from_simple_sets(*simple_intervals)) == set(simple_intervals)
+
+
+def test_operations_on_two_simple_intervals_hold_the_values_they_stand_for():
+    values = (0, 0.5, 1, 1.5, 2)
+    for first, second in itertools.product(
+        non_empty_simple_intervals(bounds=(0, 1, 2)), repeat=2
+    ):
+        left, right = first.as_composite_set(), second.as_composite_set()
+        for value in values:
+            in_left, in_right = value in left, value in right
+            assert (value in left | right) == (in_left or in_right), (left, right)
+            assert (value in left & right) == (in_left and in_right), (left, right)
+            assert (value in left - right) == (in_left and not in_right), (left, right)
+
+
+# %% simplifying simple intervals that lie inside another
+
+
+@pytest.mark.parametrize(
+    "outer, inner",
+    [
+        (closed_open(0, 4), singleton(2)),
+        (closed(0, 4), open(1, 3)),
+        (reals(), closed(0, 1)),
+        (closed(0, 2), closed_open(1, 2)),
+    ],
+)
+def test_simplifying_drops_a_simple_interval_inside_another(
+    outer: Interval, inner: Interval
+):
+    assert Interval.from_simple_sets(*outer, *inner).simplify() == outer
+
+
+def test_simplifying_overlapping_simple_intervals_ends_at_the_later_end():
+    assert Interval.from_simple_sets(
+        *closed_open(0, 2), *closed(1, 2)
+    ).simplify() == closed(0, 2)
+
+
+def test_simplifying_three_simple_intervals_keeps_every_value():
+    simple_intervals = [
+        simple_interval
+        for lower, upper in itertools.combinations(range(5), 2)
+        for simple_interval in closed(lower, upper)
+    ]
+    values = [half_steps / 2 for half_steps in range(9)]
+    for chosen in itertools.combinations(simple_intervals, 3):
+        interval = Interval.from_simple_sets(*chosen)
+        simplified = interval.simplify()
+        assert [value in simplified for value in values] == [
+            value in interval for value in values
+        ], interval
+        assert simplified.is_disjoint(), interval
+
+
+# %% closed ends of nested simple intervals
+
+
+def test_simplifying_keeps_a_closed_end_beside_an_open_one():
+    assert Interval.from_simple_sets(*closed(0, 1), *open(0, 1)).simplify() == closed(
+        0, 1
+    )
+
+
+def test_a_union_keeps_the_closed_end_of_a_nested_simple_interval():
+    nested = Interval.from_simple_sets(
+        *closed_open(0, 4), *closed_open(2, 4), *closed(2, 4)
+    )
+    assert nested | closed(0, 2) == closed(0, 4)
+
+
 # %% overlapping simple intervals
 
 
@@ -356,3 +459,9 @@ def test_the_union_of_overlapping_intervals_keeps_every_value():
     first = Interval.from_simple_sets(*closed(0, 1), *closed(0, 4))
     second = Interval.from_simple_sets(*closed(1, 4), *closed(2, 3))
     assert first | second == closed(0, 4)
+
+
+def test_a_union_keeps_a_value_where_another_part_ends():
+    first = Interval.from_simple_sets(*open(0, 2), *open_closed(1, 4))
+    second = Interval.from_simple_sets(*open_closed(1, 2), *singleton(2))
+    assert first | second == open_closed(0, 4)

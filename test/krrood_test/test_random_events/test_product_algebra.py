@@ -543,15 +543,48 @@ def test_an_event_finds_an_equal_event_in_a_dictionary():
     assert events[SimpleEvent.from_data({x: closed(0, 1)}).as_composite_set()] == "unit"
 
 
-# %% overlapping simple events that cover each other
+# %% simple events whose intervals differ only in their borders
 
 
 @pytest.fixture
 def symbol() -> Symbolic:
     """
-    :return: A symbolic variable of two elements.
+    :return: A symbolic variable of three elements.
     """
-    return Symbolic(name="symbol", domain=Set.from_iterable(iterable=("a", "b")))
+    return Symbolic(name="symbol", domain=Set.from_iterable(iterable=("a", "b", "c")))
+
+
+def test_a_union_covers_an_operand_whose_simple_events_overlap(symbol: Symbolic):
+    x = Continuous(name="x")
+    first = SimpleEvent.from_data(
+        {x: open(1, 3), symbol: ("a", "b", "c")}
+    ).as_composite_set()
+    second = Event.from_simple_sets(
+        SimpleEvent.from_data({x: reals(), symbol: ("a", "b", "c")}),
+        SimpleEvent.from_data({x: reals(), symbol: ("a", "c")}),
+        SimpleEvent.from_data({x: closed(1, 2), symbol: ("c",)}),
+    )
+    everything = SimpleEvent.from_data(
+        {x: x.domain, symbol: symbol.domain}
+    ).as_composite_set()
+    assert first | second == everything
+
+
+def test_a_marginal_keeps_simple_events_that_differ_only_in_their_borders(
+    symbol: Symbolic,
+):
+    x = Continuous(name="x")
+    event = Event.from_simple_sets(
+        SimpleEvent.from_data({x: open(0, 1), symbol: ("a",)}),
+        SimpleEvent.from_data({x: closed(0, 1), symbol: ("b",)}),
+    )
+    assert (
+        event.marginal(variables=[x])
+        == SimpleEvent.from_data({x: closed(0, 1)}).as_composite_set()
+    )
+
+
+# %% overlapping simple events that cover each other
 
 
 @pytest.fixture
