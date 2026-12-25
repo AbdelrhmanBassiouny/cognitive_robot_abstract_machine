@@ -1,0 +1,40 @@
+{
+ "code_commit": "942ab44c9b7e2761e57daa7113ecbd119c9a6f6f",
+ "solution": "python-meanings-asked",
+ "case": "RearrangeFridgeItems",
+ "seed": 3,
+ "cost": 0.0046,
+ "outcome": {
+  "main_variant": "choice settled",
+  "kinds": {
+   "as published": "as published",
+   "check changed": "one thing more is wanted",
+   "choice settled": "a free choice is settled"
+  },
+  "possible_wishes": {
+   "as published": 1,
+   "check changed": 3,
+   "choice settled": 3
+  },
+  "tokens_written": 1586,
+  "seconds": 42.2
+ },
+ "files": {
+  "states": {
+   "path": "states.json",
+   "sha256": "50dbd6a273fc6cceeae45c8ff943e3a1c1a40af97c6cae8c024cdcedf8d053c1"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "bc4e0206b51172cfdfb71e3cece30b7f96ae96633d1f2ddaf13d7d90b0ef14cd"
+  },
+  "prompt": {
+   "path": "prompt.json.gz",
+   "sha256": "bf7a3683d009cfd73446707be5c3babf1ff705e1785b302cdf325e1a3824d497"
+  },
+  "raw_answers": {
+   "path": "raw_answers.json.gz",
+   "sha256": "2bdb153338baf51073aa43863cb706d9d6b97fa15da7742c80d436352a2fc142"
+  }
+ }
+}

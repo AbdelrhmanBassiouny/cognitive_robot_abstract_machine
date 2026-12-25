@@ -1,0 +1,40 @@
+{
+ "code_commit": "942ab44c9b7e2761e57daa7113ecbd119c9a6f6f",
+ "solution": "python-meanings-asked",
+ "case": "PrewashFoodSorting",
+ "seed": 3,
+ "cost": 0.009098,
+ "outcome": {
+  "main_variant": "choice settled",
+  "kinds": {
+   "as published": "as published",
+   "check changed": "one thing more is wanted",
+   "choice settled": "a free choice is settled"
+  },
+  "possible_wishes": {
+   "as published": 1,
+   "check changed": 107,
+   "choice settled": 107
+  },
+  "tokens_written": 1480,
+  "seconds": 60.0
+ },
+ "files": {
+  "states": {
+   "path": "states.json",
+   "sha256": "255d400fb4835a1400856a67ffb60aa26cb2e0f966689734112c808eb138abed"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "7bdb6128b933e1573e4e4ccc190adb574f6b432a044f77863084c71fea169136"
+  },
+  "prompt": {
+   "path": "prompt.json.gz",
+   "sha256": "33209fdaddf1e9bbfe2d0e7674576f84f2679d898d0772d6efd2c0bf5e0e2658"
+  },
+  "raw_answers": {
+   "path": "raw_answers.json.gz",
+   "sha256": "b0a96b78f9b0bf5e1d3ee7fe1eb6d62cdb8fe3ff026541f53e6ca35ca3620f6e"
+  }
+ }
+}

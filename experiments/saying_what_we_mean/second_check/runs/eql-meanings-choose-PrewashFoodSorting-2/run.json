@@ -1,0 +1,40 @@
+{
+ "code_commit": "942ab44c9b7e2761e57daa7113ecbd119c9a6f6f",
+ "solution": "eql-meanings-choose",
+ "case": "PrewashFoodSorting",
+ "seed": 2,
+ "cost": 0.001959,
+ "outcome": {
+  "main_variant": "choice settled",
+  "kinds": {
+   "as published": "as published",
+   "check changed": "one thing more is wanted",
+   "choice settled": "a free choice is settled"
+  },
+  "possible_wishes": {
+   "as published": 1,
+   "check changed": 107,
+   "choice settled": 107
+  },
+  "tokens_written": 1406,
+  "seconds": 16.6
+ },
+ "files": {
+  "states": {
+   "path": "states.json",
+   "sha256": "255d400fb4835a1400856a67ffb60aa26cb2e0f966689734112c808eb138abed"
+  },
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "81d99994835213823e3e3dc2ee2daa5c0f844b895487ddd9d977d266d3ec1dcf"
+  },
+  "prompt": {
+   "path": "prompt.json.gz",
+   "sha256": "066a185740bc26f9ec4937863c527554c133897e25b60ce9f11cf837b7d90ceb"
+  },
+  "raw_answers": {
+   "path": "raw_answers.json.gz",
+   "sha256": "61b20a5a90f03bac3417602209bada8f3db35848a473555d787a4543bf786aed"
+  }
+ }
+}
