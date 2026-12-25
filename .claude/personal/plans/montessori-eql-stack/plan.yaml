@@ -68,7 +68,7 @@ items:
   blockers: []
   notes: 'Brought to the ICRA tip''s final semantic_digital_twin layer (icra-upstream relies on it). Keeps
     AxisAlignedBox.from_points/empty/overlaps/contains, Bounds per axis, Shape.surface_area, bounds-based
-    rejection in InsideOf/is_supported_by/is_body_in_region, the MuJoCo ControlSetpointRamp and real_time_factor
+    rejection in InsideOf/SupportedBy/InsideRegion, the MuJoCo ControlSetpointRamp and real_time_factor
     pacing, and the Panda with its meshes. Drops the numeric spatial types (decided Oct 20: CasadiLock
     on main makes CasADi thread-safe). Based on main.'
 - id: segmind_numeric_hole_events
@@ -111,7 +111,7 @@ items:
   track: montessori-eql
   depends_on:
   - montessori_monitor_and_recording
-  status: in_progress
+  status: deferred
   recommended_model: sonnet
   session: https://claude.ai/code/session_01PQvyunW5okcgiEHmJZAu8N
   blockers: []
@@ -129,7 +129,7 @@ items:
   track: montessori-eql
   depends_on:
   - montessori_fast_inline_monitor
-  status: in_progress
+  status: deferred
   recommended_model: sonnet
   session: https://claude.ai/code/session_01PwwiAsZeaJSjECjsWEtkog
   notes: 'Marked ready for review. Also carries the local-environment fixes (lark, sdt ORM duplicate table,
@@ -145,7 +145,7 @@ items:
   track: montessori-eql
   depends_on:
   - cramera_eql_autocomplete
-  status: in_progress
+  status: deferred
   recommended_model: sonnet
   notes: 'Rebased onto cramera_eql_autocomplete on 2026-08-18 (was based on montessori_fast_inline_monitor);
     reparent needed a native GitHub-stack dissolve, see roadmap. Restacked the same day by merging the
@@ -159,7 +159,7 @@ items:
   track: montessori-eql
   depends_on:
   - montessori_eql_where_is_highlighting
-  status: in_progress
+  status: deferred
   recommended_model: sonnet
   notes: 'Restacked on 2026-08-18 by merging the base in: 4d9d9ad33, cramera suite 544, then again onto
     the post-main-merge base, once more for 06582ca32, and again for the ORM-untracking fix: b8f970a93.
@@ -175,7 +175,7 @@ items:
   track: montessori-eql
   depends_on:
   - montessori_event_replay
-  status: in_progress
+  status: deferred
   recommended_model: sonnet
   notes: 'The 2026-08-18 restack dropped this branch''s stale copies of #164/#165 commits and amended
     an EqlSuggestions stub into its panel test harness (a semantic conflict with the autocomplete feature
@@ -190,7 +190,7 @@ items:
   track: montessori-eql
   depends_on:
   - cramera-question-readback
-  status: in_progress
+  status: deferred
   recommended_model: sonnet
   notes: 'Top of the stack. rapidfuzz dependency is declared in cramera/requirements.txt. Restacked on
     2026-08-18 by merging the base in: 5acc3d83f, cramera suite 598 and all 216 node tests green, then
@@ -203,7 +203,7 @@ items:
   track: action-execution
   depends_on:
   - montessori_event_replay
-  status: blocked
+  status: deferred
   recommended_model: sonnet
   session: https://claude.ai/code/session_018omV81SkveD53Q5mvEiKtP
   blockers:
@@ -237,7 +237,7 @@ items:
   track: replay-annotation
   depends_on:
   - montessori_event_replay
-  status: in_progress
+  status: deferred
   recommended_model: sonnet
   session: https://claude.ai/code/session_01XVBfkBE9UCvRtcarKufjUH
   notes: 'During replay of a segmind event, show the event''s name in the video with an arrow from the
@@ -252,7 +252,7 @@ items:
   track: underspecified-queries
   depends_on:
   - cramera_eql_autocomplete
-  status: in_progress
+  status: deferred
   recommended_model: sonnet
   session: https://claude.ai/code/session_01SmNyQsR4yhwF5wGyfrj6sH
   notes: 'A section of its own in the console, beside Current State and Episodic Memory: a question writes
