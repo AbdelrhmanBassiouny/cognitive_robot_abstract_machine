@@ -220,19 +220,25 @@ public:
     };
 
     /**
-     * Compare two simple intervals. Simple intervals are ordered by lower bound. If the lower bound is equal, they are
-     * ordered by upper bound.
+     * Compare two simple intervals by where they start, then by where they end.
      *
-     * Note that border types are ignored in ordering.
+     * At the same bound, a closed left border starts before an open one and an open right border ends before a
+     * closed one, so of two different intervals one is always less than the other.
      *
      * @param other The other interval
      * @return True if this interval is less than the other interval.
      */
     bool operator<(const SimpleInterval &other) const {
-        if (lower == other.lower) {
+        if (lower != other.lower) {
+            return lower < other.lower;
+        }
+        if (left != other.left) {
+            return left == BorderType::CLOSED;
+        }
+        if (upper != other.upper) {
             return upper < other.upper;
         }
-        return lower < other.lower;
+        return right == BorderType::OPEN and other.right == BorderType::CLOSED;
     };
 
     template<typename... Args>
