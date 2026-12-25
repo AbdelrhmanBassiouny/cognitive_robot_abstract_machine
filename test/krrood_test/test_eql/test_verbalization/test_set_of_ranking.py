@@ -12,8 +12,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+import pytest
+from typing_extensions import Callable
+
 from krrood.entity_query_language.factories import a, variable, set_of
 import krrood.entity_query_language.factories as eql
+from krrood.entity_query_language.operators.aggregators import Aggregator
 from krrood.entity_query_language.verbalization.pipeline import verbalize_expression
 
 from ...dataset.department_and_employee import Department, Employee
@@ -278,4 +282,172 @@ def test_ranked_report_generalises_to_the_average_aggregate():
         "For the ProfitAndLossStatement "
         "with the highest average of the amount of money of its revenue, "
         "report the month of the begin of its period and the average"
+    )
+
+
+# %% ranking among aggregates of one kind
+
+
+@dataclass(kw_only=True)
+class InvoiceLine:
+    amount: float
+
+    def amount_in(self, currency: str) -> float:
+        return self.amount
+
+
+@dataclass(kw_only=True)
+class Invoice:
+    period: Period
+    net: Money
+    tax: Money
+    lines: list[InvoiceLine]
+
+
+def ranked_by_second_aggregate(
+    *, invoice: Invoice, first: Aggregator, second: Aggregator
+) -> str:
+    """
+    :param invoice: The variable the aggregates range over.
+    :param first: The selected aggregate the query is not ordered by.
+    :param second: The selected aggregate the query is ordered by.
+    :return: The verbalization of a report selecting both aggregates.
+    """
+    return verbalize_expression(
+        a(
+            set_of(invoice.period.begin.month, first, second)
+            .grouped_by(invoice.period.begin.month)
+            .ordered_by(variable=second, descending=True)
+            .limit(n=1)
+        )
+    )
+
+
+def test_ranking_names_the_ordered_by_aggregate_not_the_first_selected():
+    """
+    With two aggregates of one kind selected, the ranking frame names the one the query
+    is ordered by, and only that one reduces to *"the sum"* in the body.
+    """
+    invoice = variable(Invoice, domain=None)
+
+    text = ranked_by_second_aggregate(
+        invoice=invoice,
+        first=eql.sum(invoice.net.amount),
+        second=eql.sum(invoice.tax.amount),
+    )
+
+    assert text == (
+        "For the Invoice with the highest sum of the amount of its tax, "
+        "report the month of the begin of its period, "
+        "the sum of the amount of its net, and the sum"
+    )
+
+
+def test_ranking_tells_aggregates_over_different_elements_apart():
+    """
+    Aggregates over chains that differ only in the key they index by are different
+    columns.
+    """
+    invoice = variable(Invoice, domain=None)
+
+    text = ranked_by_second_aggregate(
+        invoice=invoice,
+        first=eql.sum(invoice.lines[0].amount),
+        second=eql.sum(invoice.lines[1].amount),
+    )
+
+    assert text == (
+        "For the Invoice with the highest sum of the amount of its second line, "
+        "report the month of the begin of its period, "
+        "the sum of the amount of its first line, and the sum"
+    )
+
+
+def test_ranking_tells_aggregates_indexed_by_different_expressions_apart():
+    """
+    Aggregates over chains that differ only in the expression they index by are
+    different columns.
+    """
+    invoice = variable(Invoice, domain=None)
+    first_position = variable(int, domain=[0])
+    second_position = variable(int, domain=[1])
+
+    text = ranked_by_second_aggregate(
+        invoice=invoice,
+        first=eql.sum(invoice.lines[first_position].amount),
+        second=eql.sum(invoice.lines[second_position].amount),
+    )
+
+    assert text == (
+        "For the Invoice with the highest sum of the amount of the [int] of its lines, "
+        "report the month of the begin of its period, "
+        "the sum of the amount of the [int] of its lines, and the sum"
+    )
+
+
+@pytest.mark.parametrize(
+    ["aggregate", "noun"], [(eql.count, "number"), (eql.sum, "sum")]
+)
+def test_ranking_tells_a_distinct_aggregate_apart(
+    aggregate: Callable[..., Aggregator], noun: str
+):
+    """
+    An aggregate over distinct values is a different column than one over all values.
+    """
+    invoice = variable(Invoice, domain=None)
+
+    text = ranked_by_second_aggregate(
+        invoice=invoice,
+        first=aggregate(invoice.net.amount),
+        second=aggregate(invoice.net.amount, distinct=True),
+    )
+
+    assert text == (
+        f"For the Invoice with the highest {noun} of the amount of its net, "
+        "report the month of the begin of its period, "
+        f"the {noun} of the amount of its net, and the {noun}"
+    )
+
+
+def test_ranking_tells_aggregates_over_different_call_arguments_apart():
+    """
+    Aggregates over chains that differ only in the arguments of a call are different
+    columns.
+    """
+    invoice = variable(Invoice, domain=None)
+
+    text = ranked_by_second_aggregate(
+        invoice=invoice,
+        first=eql.sum(invoice.lines[0].amount_in("euro")),
+        second=eql.sum(invoice.lines[0].amount_in("dollar")),
+    )
+
+    assert text == (
+        "For the Invoice with the highest sum of the amount_in of its first line, "
+        "report the month of the begin of its period, "
+        "the sum of the amount_in of its first line, and the sum"
+    )
+
+
+def test_ranking_matches_a_restated_aggregate_over_an_indexed_chain():
+    """
+    ``ordered_by(sum(x))`` restated for a selected ``sum(x)`` is a second object
+    describing the same aggregate, and still names the selected column.
+    """
+    invoice = variable(Invoice, domain=None)
+    query = a(
+        set_of(
+            invoice.period.begin.month,
+            eql.sum(invoice.lines[0].amount),
+            eql.sum(invoice.lines[1].amount),
+        )
+        .grouped_by(invoice.period.begin.month)
+        .ordered_by(variable=eql.sum(invoice.lines[1].amount), descending=True)
+        .limit(n=1)
+    )
+
+    assert verbalize_expression(query) == (
+        "For the Invoice with the highest sum of the amount of its second line, "
+        "report the month of the begin of its period, "
+        "the sum of the amount of its first line, and the sum"
     )
