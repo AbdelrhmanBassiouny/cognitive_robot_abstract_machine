@@ -30,6 +30,7 @@ from krrood.entity_query_language.core.base_expressions import (
     OperationResult,
     SymbolicExpression,
     Selectable,
+    UnificationDict,
 )
 from krrood.entity_query_language.core.mapped_variable import (
     CanBehaveLikeAVariable,
@@ -232,10 +233,12 @@ class ExpressionDomain(VariableDomain[T]):
         :param value: A value the expression evaluated to.
         :return: The elements of the value: the value's own when the expression is
             declared to hold a collection, or is of undeclared kind and the value is a
-            collection, else the value alone.
+            collection, else the value alone. A row of a query is one value.
         """
         if value is None:
             return ()
+        if isinstance(value, UnificationDict):
+            return (value,)
         declared_value_kind = self.expression._declared_value_kind_
         if declared_value_kind is DeclaredValueKind.COLLECTION:
             return value

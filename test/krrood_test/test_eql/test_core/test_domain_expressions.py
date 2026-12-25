@@ -6,6 +6,7 @@ binding of the expression, over the elements of the value it evaluates to.
 from __future__ import annotations
 
 import itertools
+import operator
 from dataclasses import dataclass
 
 import pytest
@@ -24,7 +25,7 @@ from krrood.entity_query_language.factories import (
     variable,
     variable_from,
 )
-from krrood.entity_query_language.query.query import Entity
+from krrood.entity_query_language.query.query import Entity, SetOf
 
 from ...dataset.semantic_world_like_classes import (
     Body,
@@ -556,3 +557,99 @@ def test_variables_over_one_match_share_the_matched_object(two_worlds):
         (each, each)
         for each in [*two_worlds.first.connections, *two_worlds.second.connections]
     ]
+
+
+# %% queries for several values as domains
+
+
+@pytest.fixture
+def number_and_letter_rows() -> SetOf:
+    """
+    A query for two values, whose rows are every number with every letter.
+    """
+    return set_of(variable(int, domain=[1, 2]), variable(str, domain=["x", "y"]))
+
+
+def test_variable_over_a_query_for_several_values_takes_whole_rows(
+    number_and_letter_rows,
+):
+    number, letter = number_and_letter_rows._selected_variables_
+    row = variable_from(number_and_letter_rows)
+    assert [(taken[number], taken[letter]) for taken in row.tolist()] == [
+        (1, "x"),
+        (1, "y"),
+        (2, "x"),
+        (2, "y"),
+    ]
+
+
+def test_variable_over_rows_reads_the_values_of_one_row(number_and_letter_rows):
+    number, letter = number_and_letter_rows._selected_variables_
+    row = variable_from(number_and_letter_rows)
+    query = set_of(row[number], row[letter]).where(row[number] == 2)
+    assert [tuple(answer.values()) for answer in query.tolist()] == [
+        (2, "x"),
+        (2, "y"),
+    ]
+
+
+def test_rows_stay_whole_through_a_query_over_them(number_and_letter_rows):
+    row = variable_from(number_and_letter_rows)
+    assert variable_from(entity(row)).tolist() == number_and_letter_rows.tolist()
+
+
+def test_quantified_row_is_related_to_the_row_around_it(number_and_letter_rows):
+    number, letter = number_and_letter_rows._selected_variables_
+    candidate = variable(int, domain=[1, 2, 3])
+    row = variable_from(number_and_letter_rows)
+    query = entity(candidate).where(exists(row, row[number] == candidate))
+    assert query.tolist() == [1, 2]
+
+
+@pytest.mark.parametrize(
+    "comparison, expected_pairs", [(operator.eq, 4), (operator.ne, 12)]
+)
+def test_rows_are_compared_by_the_values_they_hold(
+    number_and_letter_rows, comparison, expected_pairs
+):
+    """
+    Every row binds the same expressions, so comparing only those made all rows equal.
+    """
+    first = variable_from(number_and_letter_rows)
+    second = variable_from(number_and_letter_rows)
+    query = set_of(first, second).where(comparison(first, second))
+    assert len(query.tolist()) == expected_pairs
+
+
+def test_mappings_are_compared_by_the_values_they_hold():
+    mapping = variable_from([{"battery": 1}, {"battery": 2}])
+    query = entity(mapping).where(mapping == {"battery": 2})
+    assert query.tolist() == [{"battery": 2}]
+
+
+# %% equal rows are one row
+
+
+@pytest.fixture
+def repeated_rows() -> SetOf:
+    """
+    A query for one value whose rows are 1, 1 and 2.
+    """
+    return set_of(variable(int, domain=[1, 1, 2]))
+
+
+def test_distinct_rows_hold_different_values(repeated_rows):
+    [number] = repeated_rows._selected_variables_
+    row = variable_from(repeated_rows)
+    assert [taken[number] for taken in entity(row).distinct().tolist()] == [1, 2]
+
+
+def test_distinct_rows_are_counted_once(repeated_rows):
+    row = variable_from(repeated_rows)
+    assert count(row, distinct=True).tolist() == [2]
+
+
+def test_equal_rows_form_one_group(repeated_rows):
+    row = variable_from(repeated_rows)
+    query = entity(count(row)).grouped_by(row)
+    assert query.tolist() == [2, 1]

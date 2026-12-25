@@ -1709,6 +1709,14 @@ class UnificationDict(UserDict):
         key = self._id_expression_map_[SymbolicExpression._as_operand_(value=key)._id_]
         return super().__getitem__(key)
 
+    def __hash__(self) -> int:
+        """
+        :return: A hash that rows binding the same expressions to equal values share, so
+            that they are counted, grouped and told apart as one.
+        :raises TypeError: When a bound value has no hash, as a tuple holding it does.
+        """
+        return hash(frozenset(self.data.items()))
+
     @cached_property
     def _id_expression_map_(self) -> dict[uuid.UUID, Selectable[T]]:
         return {key._id_: key for key in self.data.keys()}
