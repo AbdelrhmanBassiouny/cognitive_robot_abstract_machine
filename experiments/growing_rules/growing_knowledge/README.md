@@ -9,6 +9,8 @@ again. This is part B of the [trust test](../trust_test/README.md); [the report]
 | 150 | 100 | 24 of 24 | 0 |
 | 600 | 100 | 24 of 24 | 0 |
 
+Notes and guarded notes share the same saved answers and differ only in the check applied afterwards, so they are not two independent results.
+
 Every lead between two forms, and the loss of the notes from 48 to 600 entries, is 0.0. All ten hypotheses about the main measure are refuted. The computed ranges are 0.0 to 0.0 only because nobody missed anything; they do not mean that a difference is ruled out. With 24 faults a form
 that misses one in eight could still have been lucky.
 
@@ -103,6 +105,11 @@ all simulated failures.
 - **Two lots with 24 faults at each size** can only show a large difference.
 - **600 entries still fit into one reading.** What happens when they do not is not measured. A larger size did not fit into the money.
 - **The costs are list prices of one language model**, and text that was read shortly before is cheap. Which form profits from that depends on how quickly the calls follow each other; see the result above.
+
+## What the check of the experiment does not accept here
+
+The check asks for a text as every decision and a reason for each. Here the answer to "which entries?" is stored as a list, 68 of these lists are empty because the answer really was "none" (all 68 are right), and 96 lines hold costs and
+have no reason. Saved runs are never changed, so this stays as it is.
 
 ## The files
 

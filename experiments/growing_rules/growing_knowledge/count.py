@@ -271,6 +271,17 @@ class SavedRuns:
         """
         return sorted({run.size for run in self.runs})
 
+    def add_up(self, *, solution: SolutionName, size: int | None = None) -> Found:
+        """
+        :param solution: A solution.
+        :param size: A size, ``None`` for every size.
+        :return: What was found in all of its lots together.
+        """
+        runs = self.choose(solution=solution, size=size)
+        return sum(
+            (one for run in runs for one in run.count_places().values()), start=Found()
+        )
+
     def choose(
         self, *, solution: SolutionName, size: int | None = None
     ) -> list[SavedRun]:
@@ -387,14 +398,11 @@ class SavedRuns:
         :param size: A size.
         :return: Everything that was measured, over all lots.
         """
-        runs = self.choose(solution=solution, size=size)
         faults, newcomers, questions, writing = (
             self.collect(about=about, solution=solution, size=size)
             for about in ("fault", "newcomer", "question", "writing")
         )
-        total = sum(
-            (one for run in runs for one in run.count_places().values()), start=Found()
-        )
+        total = self.add_up(solution=solution, size=size)
         return {
             "main_measure": round(total.mark, 1),
             "faults_found": total.found,
@@ -489,6 +497,14 @@ class SavedRuns:
         :return: The whole result.
         """
         return {
+            "counted_runs": sorted(
+                path.parent.name for path in self.folder.glob("*/run.json")
+            ),
+            "faults_found": {
+                solution.value: round(self.add_up(solution=solution).mark, 1)
+                for solution in SolutionName
+                if self.choose(solution=solution)
+            },
             "leads": [
                 self.compare(requirement=requirement) for requirement in requirements
             ],

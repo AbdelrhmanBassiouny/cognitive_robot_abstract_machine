@@ -1,4 +1,36 @@
 {
+ "counted_runs": [
+  "guarded_notes__lot_1_size_150__1",
+  "guarded_notes__lot_1_size_48__1",
+  "guarded_notes__lot_1_size_600__1",
+  "guarded_notes__lot_2_size_150__1",
+  "guarded_notes__lot_2_size_48__1",
+  "guarded_notes__lot_2_size_600__1",
+  "notes__lot_1_size_150__1",
+  "notes__lot_1_size_48__1",
+  "notes__lot_1_size_600__1",
+  "notes__lot_2_size_150__1",
+  "notes__lot_2_size_48__1",
+  "notes__lot_2_size_600__1",
+  "python__lot_1_size_150__1",
+  "python__lot_1_size_48__1",
+  "python__lot_1_size_600__1",
+  "python__lot_2_size_150__1",
+  "python__lot_2_size_48__1",
+  "python__lot_2_size_600__1",
+  "rules__lot_1_size_150__1",
+  "rules__lot_1_size_48__1",
+  "rules__lot_1_size_600__1",
+  "rules__lot_2_size_150__1",
+  "rules__lot_2_size_48__1",
+  "rules__lot_2_size_600__1"
+ ],
+ "faults_found": {
+  "notes": 100.0,
+  "guarded_notes": 100.0,
+  "python": 100.0,
+  "rules": 100.0
+ },
  "leads": [
   {
    "hypothesis": "rules-over-guarded-notes-48",

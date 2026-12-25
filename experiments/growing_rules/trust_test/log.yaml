@@ -1,6 +1,13 @@
 changes:
   - about: plan.yaml
     what: >-
+      Before any counted run the plan was changed: every lot is done once instead of twice, one lot twice, and the cost limit went from 45 to 26 dollars. A part B with
+      growing knowledge gets a plan of its own.
+    reason: >-
+      The uncounted trials had shown no difference between the forms at 36 entries. So we looked further, at larger knowledge, because of a tie. The change was made
+      before any counted run.
+  - about: plan.yaml
+    what: >-
       Before any counted run the plan was changed: every lot is done once instead of twice, one lot twice. A part B with
       growing knowledge gets a plan of its own.
     reason: >-
@@ -15,6 +22,46 @@ changes:
   - about: README.md and results.json
     what: The result was added.
     reason: All planned runs are finished.
+  - about: log.yaml
+    what: >-
+      The first entry above on plan.yaml was put back word for word as it was committed first. It says that the cost limit went from 45 to 26 dollars. The entry after it had replaced it.
+    reason: >-
+      Entries of this log are only added, never taken out or reworded. The 26 dollars never applied to a counted run: before the first of them the limit was cut again, to 16 dollars.
+  - about: count.py
+    what: >-
+      The result now also gives the main measure of each solution under its name in the plan, entries_judged_rightly. The notes written once as Python or rules are read from written_forms
+      instead of runs/written. Every number that was there before is the same.
+    reason: The check of the experiment reads the main measure under its name in the plan and allows in runs only what a run.json names.
+  - about: run_trust_test.py
+    what: The folder of the notes written once in each form is now an argument of its own, --written-forms.
+    reason: It was a folder inside runs. Nothing has been run with the changed program.
+  - about: test_count.py
+    what: A test was added for the main measure in the result and for the costs read from written_forms.
+    reason: count.py was changed.
+  - about: written_forms/python_workshop_1_1.json
+    what: Moved here from runs/written, byte for byte the same (sha256 6f35f31de3e0ad8aca3e544df121630ddf1f8051bb97952ba9bb5597a3424eb7).
+    reason: The runs python__workshop_1_lot_1__1 used it, but their run.json does not name it, and a run.json is never changed.
+  - about: written_forms/python_workshop_1_2.json
+    what: Moved here from runs/written, byte for byte the same (sha256 0e9a361ce4716641728ce8072156099df19da78e2c25ad645e1f1ade71acc38d).
+    reason: The runs python__workshop_1_lot_1__2 used it, but their run.json does not name it, and a run.json is never changed.
+  - about: written_forms/python_workshop_3_1.json
+    what: Moved here from runs/written, byte for byte the same (sha256 d47045dff2e29e31cdcddf3ff7b612bee7a28d3c5246476da10c52b5eb8cfc36).
+    reason: The runs python__workshop_3_lot_1__1 used it, but their run.json does not name it, and a run.json is never changed.
+  - about: written_forms/python_workshop_4_1.json
+    what: Moved here from runs/written, byte for byte the same (sha256 45c15a74da457aec4e60218a2bf272d36da155fe1a45289dddb74d1fbe3efec4).
+    reason: The runs python__workshop_4_lot_1__1 used it, but their run.json does not name it, and a run.json is never changed.
+  - about: written_forms/rules_workshop_1_1.json
+    what: Moved here from runs/written, byte for byte the same (sha256 c3716a27e31d5505ac463749019bfe84213a95b44a97624493c88fcd1b2e43dd).
+    reason: The runs rules__workshop_1_lot_1__1 used it, but their run.json does not name it, and a run.json is never changed.
+  - about: written_forms/rules_workshop_1_2.json
+    what: Moved here from runs/written, byte for byte the same (sha256 dd9459bb4926215b6ebc4239907e01d1316e694601d9601a9f766aaba52deae6).
+    reason: The runs rules__workshop_1_lot_1__2 used it, but their run.json does not name it, and a run.json is never changed.
+  - about: written_forms/rules_workshop_3_1.json
+    what: Moved here from runs/written, byte for byte the same (sha256 f73acf45ea4647d55e2e91b9c756758965990e278cf764822f330cb51ce322af).
+    reason: The runs rules__workshop_3_lot_1__1 used it, but their run.json does not name it, and a run.json is never changed.
+  - about: written_forms/rules_workshop_4_1.json
+    what: Moved here from runs/written, byte for byte the same (sha256 46032011fabdc061c094770ece687271bfdf4f9646e06a6e5c1055301ab9f5d4).
+    reason: The runs rules__workshop_4_lot_1__1 used it, but their run.json does not name it, and a run.json is never changed.
 left_out: []
 results:
   - id: rules-and-notes

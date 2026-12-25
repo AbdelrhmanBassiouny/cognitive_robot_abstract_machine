@@ -4,6 +4,8 @@ Tests of the counting of growing knowledge, with runs made up for it.
 
 from __future__ import annotations
 
+import json
+
 import pytest
 
 from count import (
@@ -225,3 +227,52 @@ def test_price_without_rereading_counts_every_token_that_is_read():
     prices = PriceList(name="made up", read=2.0, written=10.0)
     usage = {"input_tokens": 1_000_000, "output_tokens": 500_000, "dollars": 0.1}
     assert prices.find_price(usage=usage) == 7.0
+
+
+def test_result_gives_the_mark_over_all_sizes_and_the_names_of_the_runs(tmp_path):
+    names = ["rules__lot_1_size_600__1", "rules__lot_1_size_48__1"]
+    for name, found in zip(names, (3, 1)):
+        folder = tmp_path / name
+        folder.mkdir()
+        lines = make_faults(found=found, missed=2) + [
+            {
+                "about": "usage",
+                "decision": "check",
+                "input_tokens": 1,
+                "output_tokens": 1,
+                "dollars": 1.0,
+                "seconds": 1.0,
+            },
+            {
+                "about": "newcomer",
+                "decision": [],
+                "is_right": True,
+                "false_alarms": 0,
+            },
+            *(
+                {
+                    "about": "question",
+                    "decision": [],
+                    "is_right": True,
+                    "question_class": kind,
+                }
+                for kind in ("one failure", "described")
+            ),
+        ]
+        (folder / "decisions.jsonl").write_text(
+            "".join(json.dumps(line) + "\n" for line in lines)
+        )
+        description = {
+            "solution": "rules",
+            "case": name.split("__")[1],
+            "cost": 1.0,
+            "files": {"decisions": {"path": "decisions.jsonl"}},
+        }
+        (folder / "run.json").write_text(json.dumps(description))
+    result = SavedRuns(folder=tmp_path).count_everything(
+        requirements=[], cost_requirements=[]
+    )
+    assert result["counted_runs"] == names
+    assert result["faults_found"] == {
+        SolutionName.RULES: round(Found(found=4, missed=4).mark, 1)
+    }

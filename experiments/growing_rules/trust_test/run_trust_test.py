@@ -70,6 +70,11 @@ class TrustRun:
     The folder of all runs.
     """
 
+    written_forms: Path
+    """
+    The folder of the notes written once in each form.
+    """
+
     model_name: str
     """
     The language model, as its command line program knows it.
@@ -115,7 +120,7 @@ class TrustRun:
         Where the notes in this form are kept, which all lots of a workshop share.
         """
         name = f"{self.form.value}_workshop_{self.workshop}_{self.repeat}.json"
-        return self.runs / "written" / name
+        return self.written_forms / name
 
     @cached_property
     def lot(self) -> Lot:
@@ -642,6 +647,7 @@ def carry_out_all(*, runs: list[TrustRun], workers: int) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--runs", type=Path, required=True)
+    parser.add_argument("--written-forms", type=Path, required=True)
     parser.add_argument("--model", required=True)
     parser.add_argument("--workshops", type=int, nargs="+", required=True)
     parser.add_argument("--lots", type=int, nargs="+", required=True)
@@ -657,6 +663,7 @@ if __name__ == "__main__":
                 lot_number=lot_number,
                 repeat=repeat,
                 runs=arguments.runs,
+                written_forms=arguments.written_forms,
                 model_name=arguments.model,
             )
             for repeat in arguments.repeats

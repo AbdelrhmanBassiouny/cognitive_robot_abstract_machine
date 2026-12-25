@@ -16,6 +16,29 @@ changes:
     what: >-
       The report of the judge was added. The report now says that no required lead was shown, instead of that rules were nowhere better than Python, and gives the costs also for the case that nothing has been read before.
     reason: A fresh judge found after the runs that the prices favoured Python and rules by chance and that two sentences said more than the numbers.
+  - about: reprice.py
+    what: Added after the runs. It prices the saved tokens again as if nothing had been read before. No run and no counted number depends on it.
+    reason: A fresh judge found after the runs that the charged prices favoured Python and rules by chance.
+  - about: test_count_growing.py
+    what: >-
+      A test of reprice.py was added after the runs, and now one of what count.py gives in addition. No earlier test was changed.
+    reason: Every program here is tested.
+  - about: count.py
+    what: >-
+      The result now also gives the sorted names of the counted runs and, under its name in the plan, faults_found, the main measure of each solution over all sizes together. Every number that was there before is the same.
+    reason: >-
+      The check of the experiment reads both there. The plan compares the solutions at each size, so the values at each size, under measured, stay the ones that decide the hypotheses.
+  - about: log.yaml
+    what: >-
+      The version of commit 53a6b4fbc8 had replaced two results under their old ids, new-entry-is-dearer-with-notes and questions-are-dearer-with-notes. Both first wordings of 7d288b4ad0 are back word for word. The wordings of
+      53a6b4fbc8 stand in new results whose ids end in -corrected. The evidence still points to the first ones, because the plan counts what was charged; its verdicts stay as they were.
+    reason: Entries of this log are only added, never taken out or reworded, and an id may be used once only. Replacing them was a mistake.
+  - about: decisions.jsonl of all runs
+    what: >-
+      Nothing was changed there. 68 decisions are an empty list; the answers really were empty: "no fault" for a new entry (48) and "no entry" for a question (20), and all 68 are right. 288 decisions, these included, are lists
+      of entries and not text. 96 lines about usage hold costs, not decisions, and have an empty reason.
+    reason: >-
+      The check of the experiment calls these lines empty or malformed. Saved runs are never changed, so they stay as they are and this entry says what they mean.
 left_out: []
 results:
   - id: no-form-ahead-of-notes
@@ -32,10 +55,20 @@ results:
     experiment: growing-rules-growing-knowledge
   - id: new-entry-is-dearer-with-notes
     text: >-
-      With 600 entries one new entry cost 0.059 dollars with notes, 0.006 with Python and 0.006 with rules, that is 9.8 and 10.3 times as much; 3 times was required. The prices favoured Python and rules by chance, because much of their text had just been read. When nothing has been read before, it is 3.3 to 3.4 times.
+      With 600 entries one new entry cost 0.059 dollars with notes, 0.006 with Python and 0.006 with rules, that is 9.8 and 10.3 times as much; 3 times was required.
     experiment: growing-rules-growing-knowledge
   - id: questions-are-dearer-with-notes
     text: >-
+      With 600 entries the eight questions cost 0.46 dollars with notes and 0.009 with Python and with rules, that is 54 and 53 times as much; 3 times was required.
+    experiment: growing-rules-growing-knowledge
+  - id: new-entry-is-dearer-with-notes-corrected
+    text: >-
+      This corrects new-entry-is-dearer-with-notes, which gives only what was charged and is silent about the chance in the prices; a fresh judge found that. The numbers of the first wording are right.
+      With 600 entries one new entry cost 0.059 dollars with notes, 0.006 with Python and 0.006 with rules, that is 9.8 and 10.3 times as much; 3 times was required. The prices favoured Python and rules by chance, because much of their text had just been read. When nothing has been read before, it is 3.3 to 3.4 times.
+    experiment: growing-rules-growing-knowledge
+  - id: questions-are-dearer-with-notes-corrected
+    text: >-
+      This corrects questions-are-dearer-with-notes, which gives only what was charged and is silent about the chance in the prices; a fresh judge found that. The numbers of the first wording are right.
       With 600 entries the eight questions cost 0.46 dollars with notes and 0.009 with Python and with rules, that is 54 and 53 times as much; 3 times was required. When nothing has been read before, it is 20 to 21 times.
     experiment: growing-rules-growing-knowledge
 evidence:

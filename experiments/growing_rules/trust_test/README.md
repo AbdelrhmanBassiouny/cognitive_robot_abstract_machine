@@ -109,4 +109,4 @@ Both come from the simulated workshop that was stored for the check for room.
 
 ## The files
 
-`run_trust_test.py` carries out the runs, `count.py` counts them, `test_trust_test.py` and `test_count.py` test both. `trial` holds the runs that do not count.
+`run_trust_test.py` carries out the runs, `count.py` counts them, `test_trust_test.py` and `test_count.py` test both. `written_forms` holds the notes that were written once as Python or rules; the runs of a workshop share them. `trial` holds the runs that do not count.

@@ -26,6 +26,7 @@ All ten hypotheses of part B that one form finds more, or that size matters for 
 
 - **100 for everybody means that the task was too easy to tell the forms apart.** It does not show that they are equal. There were 24 different faults, the same at every size. Missing none of 24 still
   fits a form that misses one in eight.
+- **Notes and guarded notes are not two independent results.** They share the same saved answers of the language model; only a check applied afterwards differs. That both have the same numbers is one finding, not two.
 - **"The program alone is enough" is met in part A, but only weakly:** 2.3 points above the guarded notes, with a range from -2.8 to 9.7. The program's rule for "false" is also close to how the false entries
   were drawn.
 - **Part A also asked whether a program can show, after the check, that no possible failure leads to a forbidden plan.** It could for the rules in three workshops of three and for Python in two. In the third the checker did not know one line

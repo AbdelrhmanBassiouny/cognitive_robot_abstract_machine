@@ -198,3 +198,17 @@ def test_a_lot_done_once_says_nothing_about_sameness_and_counts_like_the_others(
     assert runs.compare_repeats()[SolutionName.NOTES]["audit"] == 50.0
     judged = runs.average(measure=SavedRun.judge_entries)[SolutionName.NOTES]
     assert judged["bad_entries_stopped"] == 75.0
+
+
+def test_costs_of_the_written_notes_are_read_from_their_own_folder(tmp_path):
+    runs, written_forms = tmp_path / "runs", tmp_path / "written_forms"
+    for folder in (runs, written_forms):
+        folder.mkdir()
+    store(run=make_run(decisions=[]), folder=runs)
+    for workshop, dollars in ((1, 0.25), (3, 0.5)):
+        (written_forms / f"python_workshop_{workshop}_1.json").write_text(
+            json.dumps({"usage": {"dollars": dollars}})
+        )
+    dollars = SavedRuns(folder=runs, written_forms=written_forms).count_dollars()
+    assert dollars["writing the notes as python"] == 0.75
+    assert dollars["everything"] == 1.75

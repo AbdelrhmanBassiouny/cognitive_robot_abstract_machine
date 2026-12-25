@@ -320,6 +320,9 @@ class SavedRuns:
     folder: Path
     """The folder that holds them."""
 
+    written_forms: Path = Path(__file__).parent / "written_forms"
+    """The folder of the notes written once in each form."""
+
     number_of_redraws: int = 10000
     """From how many redraws of the lots a range is read."""
 
@@ -454,7 +457,7 @@ class SavedRuns:
             )
             for solution in SolutionName
         }
-        for path in sorted((self.folder / "written").glob("*.json")):
+        for path in sorted(self.written_forms.glob("*.json")):
             form = path.name.split("_")[0]
             name = f"writing the notes as {form}"
             usage = json.loads(path.read_text())["usage"]
@@ -494,6 +497,12 @@ class SavedRuns:
         }
         return {
             "counted_runs": [run.name for run in self.runs],
+            "entries_judged_rightly": {
+                solution: values["judged_rightly"]
+                for solution, values in self.average(
+                    measure=SavedRun.judge_entries
+                ).items()
+            },
             "leads": [
                 self.compare(requirement=requirement) for requirement in requirements
             ],
@@ -509,7 +518,11 @@ class SavedRuns:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--runs", type=Path, default=Path(__file__).parent / "runs")
-    result = SavedRuns(folder=parser.parse_args().runs).count_everything(
+    parser.add_argument("--written-forms", type=Path, default=SavedRuns.written_forms)
+    arguments = parser.parse_args()
+    result = SavedRuns(
+        folder=arguments.runs, written_forms=arguments.written_forms
+    ).count_everything(
         requirements=[
             Requirement(
                 hypothesis="rules-over-guarded-notes",

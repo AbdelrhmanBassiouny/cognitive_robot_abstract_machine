@@ -17,6 +17,12 @@
   "rules__workshop_3_lot_1__1",
   "rules__workshop_4_lot_1__1"
  ],
+ "entries_judged_rightly": {
+  "notes": 87.5,
+  "guarded_notes": 87.5,
+  "python": 86.6,
+  "rules": 84.3
+ },
  "leads": [
   {
    "hypothesis": "rules-over-guarded-notes",
