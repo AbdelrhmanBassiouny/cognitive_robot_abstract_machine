@@ -246,6 +246,27 @@ AbstractCompositeSet::split_into_disjoint_and_non_disjoint() const {
     return std::make_tuple(disjoint, non_disjoint);
 }
 
+/**
+ * @param pieces Simple sets.
+ * @param obstacle The simple set to subtract from every piece.
+ * @return The simple sets that remain, which are disjoint if the pieces are.
+ */
+static std::vector<AbstractSimpleSetPtr_t> pieces_outside(
+    const std::vector<AbstractSimpleSetPtr_t> &pieces, const AbstractSimpleSetPtr_t &obstacle) {
+    std::vector<AbstractSimpleSetPtr_t> result;
+    result.reserve(pieces.size());
+    for (auto const &piece : pieces) {
+        if (piece->intersection_with(obstacle)->is_empty()) {
+            // No overlap with the obstacle: keep the piece unchanged.
+            result.push_back(piece);
+            continue;
+        }
+        auto remaining_pieces = piece->difference_with(obstacle);
+        result.insert(result.end(), remaining_pieces->begin(), remaining_pieces->end());
+    }
+    return result;
+}
+
 AbstractCompositeSetPtr_t AbstractCompositeSet::make_disjoint() const {
     // Early exit for empty or singleton sets - they are already disjoint
     if (simple_sets->size() <= 1) {
@@ -256,22 +277,27 @@ AbstractCompositeSetPtr_t AbstractCompositeSet::make_disjoint() const {
         return result;
     }
 
-    // 1) First split current composite into (disjoint_0, non_disjoint_0)
-    auto [disjoint_acc, non_disjoint] = split_into_disjoint_and_non_disjoint();
-
-    // 2) As long as there remain "intersecting pieces," keep splitting them
-    while (!non_disjoint->is_empty()) {
-        auto [newDisjoint, remainder] = non_disjoint->split_into_disjoint_and_non_disjoint();
-        // accumulate newDisjoint into disjoint_acc
-        disjoint_acc->simple_sets->insert(
-            newDisjoint->simple_sets->begin(),
-            newDisjoint->simple_sets->end());
-        non_disjoint = remainder;
+    auto [result, overlaps] = split_into_disjoint_and_non_disjoint();
+    auto parts = overlaps->simple_sets;
+    // Simple sets that overlap each other a lot have more overlaps than there are simple sets.
+    if (overlaps->simple_sets->size() > simple_sets->size()) {
+        if (overlaps->is_disjoint()) {
+            result->simple_sets->insert(overlaps->simple_sets->begin(), overlaps->simple_sets->end());
+            return result->simplify();
+        }
+        result = make_new_empty();
+        parts = simple_sets;
     }
 
-    // 3) We have now collected every disjoint piece.  We simply return "disjoint_acc->simplify()"
-    //    which under the assumption that "disjoint_acc" is already pairwise‐disjoint, will be O(n log n)
-    return disjoint_acc->simplify();
+    // Keep of every part only what lies outside all parts before it.
+    for (auto part = parts->begin(); part != parts->end(); ++part) {
+        std::vector<AbstractSimpleSetPtr_t> remaining_pieces{*part};
+        for (auto earlier = parts->begin(); earlier != part && !remaining_pieces.empty(); ++earlier) {
+            remaining_pieces = pieces_outside(remaining_pieces, *earlier);
+        }
+        result->simple_sets->insert(remaining_pieces.begin(), remaining_pieces.end());
+    }
+    return result->simplify();
 }
 
 AbstractCompositeSetPtr_t AbstractCompositeSet::intersection_with(
@@ -553,28 +579,9 @@ AbstractCompositeSetPtr_t AbstractCompositeSet::subtract_simple_set_disjoint(
     // when the pieces are disjoint, so the result is disjoint without calling make_disjoint().
     if (simple_sets->empty() || obstacle->is_empty()) return copy();
 
-    // Each 3-D box can split into at most 6 sub-pieces when one box is subtracted from it.
-    std::vector<AbstractSimpleSetPtr_t> result_pieces;
-    result_pieces.reserve(simple_sets->size() * 6);
-
-    for (auto const &current_piece : *simple_sets) {
-        auto overlap = current_piece->intersection_with(obstacle);
-        if (overlap->is_empty()) {
-            // No overlap with the obstacle: keep the current piece unchanged.
-            result_pieces.push_back(current_piece);
-        } else {
-            // Split the current piece around the obstacle and keep all non-overlapping sub-pieces.
-            auto difference_pieces = current_piece->difference_with(obstacle);
-            for (auto const &difference_piece : *difference_pieces) {
-                result_pieces.push_back(difference_piece);
-            }
-        }
-    }
-
+    auto result_pieces = pieces_outside({simple_sets->begin(), simple_sets->end()}, obstacle);
     auto result = make_new_empty();
-    if (!result_pieces.empty()) {
-        result->simple_sets->insert(result_pieces.begin(), result_pieces.end());
-    }
+    result->simple_sets->insert(result_pieces.begin(), result_pieces.end());
     return result;
 }
 
