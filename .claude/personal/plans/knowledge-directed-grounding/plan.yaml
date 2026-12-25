@@ -89,7 +89,7 @@ items:
     the 0.62 threshold. board.encloses only rejects a contour whose centre falls inside the
     board, and a contour riding the border has its centre outside; nothing anywhere forbids
     two detections occupying one place. Rejects a detection intersecting a known body''s volume,
-    and resolves overlapping detections against each other. semantic_digital_twin.reasoning.predicates.is_place_occupied
+    and resolves overlapping detections against each other. semantic_digital_twin.reasoning.predicates.PlaceIsOccupied
     already exists for the first half.'
 - id: holes-fitted-like-pieces
   kind: feature
