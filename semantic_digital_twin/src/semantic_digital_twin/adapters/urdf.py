@@ -10,6 +10,7 @@ import numpy as np
 from urdf_parser_py import urdf as urdfpy
 from xacro import process_file
 
+from semantic_digital_twin.adapters.exceptions import UnsupportedJointType
 from semantic_digital_twin.adapters.package_resolver import (
     CompositePathResolver,
     PathResolver,
@@ -61,12 +62,11 @@ from semantic_digital_twin.world_description.inertial_properties import (
 from semantic_digital_twin.world_description.shape_collection import ShapeCollection
 from semantic_digital_twin.world_description.world_entity import Body, Connection
 
-connection_type_map = {  # 'unknown': JointType.UNKNOWN,
+connection_type_map = {
     "revolute": ScrewAxisConnection,
     "continuous": ScrewAxisConnection,
     "prismatic": ScrewAxisConnection,
     "floating": Connection6DoF,
-    # 'planar': JointType.PLANAR,
     "fixed": FixedConnection,
 }
 
@@ -228,7 +228,13 @@ class URDFParser(WorldModelParser):
 
     def create_world(self) -> World:
         for joint in self.parsed.joints:
-            if connection_type_map.get(joint.type) is ScrewAxisConnection:
+            if joint.type not in connection_type_map:
+                raise UnsupportedJointType(
+                    joint_name=joint.name,
+                    joint_type=joint.type,
+                    supported_types=list(connection_type_map),
+                )
+            if connection_type_map[joint.type] is ScrewAxisConnection:
                 urdf_joint_axis(joint)
 
         prefix = self.parsed.name
@@ -275,14 +281,8 @@ class URDFParser(WorldModelParser):
         prefix: str,
     ) -> Connection:
         """
-        Parses a given URDF joint and creates a corresponding connection object.
-
-        The function processes the provided joint data, extracting necessary information
-        including translation offsets, rotation offsets, connection type, and relevant
-        joint limits. It maps URDF joint types to predefined connection types and either
-        retrieves or creates a degree of freedom (DOF) in the world context. It
-        generates and returns a connection object representing the relationship between
-        a parent and a child body.
+        Parses a given URDF joint and creates a corresponding connection object, along
+        with its degree of freedom, unless the world already has it.
 
         :param joint: The URDF joint to be parsed.
         :param parent: The parent body to be connected by the joint.
@@ -292,9 +292,10 @@ class URDFParser(WorldModelParser):
         :return: A connection object representing the parsed joint.
         """
         connection_name = PrefixedName(name=joint.name, prefix=prefix)
-        connection_type = connection_type_map.get(joint.type, Connection)
-        translation_offset = getattr(joint.origin, "xyz", [0, 0, 0])
-        rotation_offset = getattr(joint.origin, "rpy", [0, 0, 0])
+        connection_type = connection_type_map[joint.type]
+        origin = joint.origin or urdfpy.Pose(xyz=[0, 0, 0], rpy=[0, 0, 0])
+        translation_offset = origin.xyz
+        rotation_offset = origin.rpy
 
         parent_T_connection = HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
             x=translation_offset[0],

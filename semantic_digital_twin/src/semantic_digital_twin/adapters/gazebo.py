@@ -12,6 +12,7 @@ from enum import StrEnum
 
 from krrood.patterns.classproperty import classproperty
 
+from semantic_digital_twin.adapters.exceptions import UnsupportedJointType
 from semantic_digital_twin.adapters.package_resolver import (
     CompositePathResolver,
     FileUriResolver,
@@ -1070,36 +1071,6 @@ class MalformedPose(ParsingError):
 
     def suggest_correction(self) -> str:
         return "Write the pose as 'x y z roll pitch yaw'."
-
-
-@dataclass(kw_only=True)
-class UnsupportedJointType(ParsingError):
-    """
-    Raised when a parsed joint uses a type that has no connection counterpart.
-    """
-
-    joint_name: str = field(kw_only=True)
-    """
-    The name of the joint that could not be mapped.
-    """
-
-    joint_type: str = field(kw_only=True)
-    """
-    The joint type that is not supported.
-    """
-
-    supported_types: list[str] = field(kw_only=True, default_factory=list)
-    """
-    The joint types that can be mapped to connections.
-    """
-
-    def error_message(self) -> str:
-        return f"Joint '{self.joint_name}' has unsupported type '{self.joint_type}'."
-
-    def suggest_correction(self) -> str:
-        if not self.supported_types:
-            return ""
-        return f"Use one of the supported types: {', '.join(sorted(self.supported_types))}."
 
 
 @dataclass(kw_only=True)
