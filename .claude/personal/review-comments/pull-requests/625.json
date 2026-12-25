@@ -1,0 +1,179 @@
+{
+  "number": 625,
+  "read_at": "2026-12-25T17:27:40.139132Z",
+  "threads": {
+    "4772598219": {
+      "id": "4772598219",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "krrood/krrood-eql/src/krrood/entity_query_language/core/variable.py",
+      "line": 573,
+      "comments": [
+        {
+          "databaseId": 4772598219,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "Should this be a generic over the collection type? ",
+          "diffHunk": "@@ -560,6 +566,70 @@ def apply_mapping_on_external_root(self, *args, **kwargs: dict[str, Any]) -> Any\n         return self._factory_(*args, **kwargs)\n \n \n+# %% collections built from expressions\n+\n+\n+@dataclass(kw_only=True, frozen=True)\n+class CollectionConstruction:",
+          "createdAt": "2026-12-02T16:13:59Z",
+          "url": "https://github.com/AbdelrhmanBassiouny/cognitive_robot_abstract_machine/pull/625#discussion_r4772598219",
+          "state": "SUBMITTED"
+        }
+      ]
+    },
+    "4772617184": {
+      "id": "4772617184",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "krrood/krrood-eql/src/krrood/entity_query_language/core/variable.py",
+      "line": 592,
+      "comments": [
+        {
+          "databaseId": 4772617184,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "This overrides the class dunder name method? ",
+          "diffHunk": "@@ -560,6 +566,70 @@ def apply_mapping_on_external_root(self, *args, **kwargs: dict[str, Any]) -> Any\n         return self._factory_(*args, **kwargs)\n \n \n+# %% collections built from expressions\n+\n+\n+@dataclass(kw_only=True, frozen=True)\n+class CollectionConstruction:\n+    \"\"\"\n+    Builds a collection of :attr:`collection_type` from its elements, given in order as\n+    keyword arguments; a dict is built from its key and value pairs.\n+    \"\"\"\n+\n+    collection_type: type\n+    \"\"\"\n+    The type of the collection it builds.\n+    \"\"\"\n+\n+    @classproperty\n+    def constructed_types(cls) -> tuple[type, ...]:\n+        \"\"\"\n+        :return: The collection types whose elements a query can evaluate.\n+        \"\"\"\n+        return tuple, list, set, frozenset, dict\n+\n+    @property\n+    def __name__(self) -> str:",
+          "createdAt": "2026-12-02T16:15:33Z",
+          "url": "https://github.com/AbdelrhmanBassiouny/cognitive_robot_abstract_machine/pull/625#discussion_r4772617184",
+          "state": "SUBMITTED"
+        }
+      ]
+    },
+    "4773349538": {
+      "id": "4773349538",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "krrood/krrood-eql/src/krrood/entity_query_language/operators/aggregators.py",
+      "line": 447,
+      "comments": [
+        {
+          "databaseId": 4773349538,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "make this read more plainly and imply with simple language, I do not like stoppers like `..., made simultaneously, ....` maybe these are better put in between brackets?. Also in general maybe add an agent rule for using simple easy to read plain language style with no surprises or holding things in the back log of our mind while reading it to remember them after stoppers.",
+          "diffHunk": "@@ -436,3 +439,34 @@ class Mode(Extreme[T]):\n \n     def aggregation_function(self, *, result: Iterable) -> Iterator[T]:\n         yield statistics.mode(result)\n+\n+\n+@dataclass(kw_only=True, eq=False, repr=False)\n+class ChangedState(Aggregator[TermReader]):\n+    \"\"\"\n+    The state the child's changes, made simultaneously, make of the state the query is",
+          "createdAt": "2026-12-02T17:18:42Z",
+          "url": "https://github.com/AbdelrhmanBassiouny/cognitive_robot_abstract_machine/pull/625#discussion_r4773349538",
+          "state": "SUBMITTED"
+        }
+      ]
+    },
+    "4775541819": {
+      "id": "4775541819",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "krrood/krrood-eql/src/krrood/entity_query_language/operators/aggregators.py",
+      "line": 456,
+      "comments": [
+        {
+          "databaseId": 4775541819,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "why is this a field though? it is required by the constructor? should this be a property instead?",
+          "diffHunk": "@@ -436,3 +439,34 @@ class Mode(Extreme[T]):\n \n     def aggregation_function(self, *, result: Iterable) -> Iterator[T]:\n         yield statistics.mode(result)\n+\n+\n+@dataclass(kw_only=True, eq=False, repr=False)\n+class ChangedState(Aggregator[TermReader]):\n+    \"\"\"\n+    The state the child's changes, made simultaneously, make of the state the query is\n+    evaluated in.\n+    \"\"\"\n+\n+    _child_: Selectable[TermReaderChange]\n+    \"\"\"\n+    The changes, one per child result.\n+    \"\"\"\n+\n+    _empty_change_: TermReaderChange",
+          "createdAt": "2026-12-02T20:26:27Z",
+          "url": "https://github.com/AbdelrhmanBassiouny/cognitive_robot_abstract_machine/pull/625#discussion_r4775541819",
+          "state": "SUBMITTED"
+        }
+      ]
+    },
+    "4775564645": {
+      "id": "4775564645",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "krrood/krrood-eql/src/krrood/entity_query_language/operators/aggregators.py",
+      "line": 466,
+      "comments": [
+        {
+          "databaseId": 4775564645,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "explain what this reduce and this function in general does.",
+          "diffHunk": "@@ -436,3 +439,34 @@ class Mode(Extreme[T]):\n \n     def aggregation_function(self, *, result: Iterable) -> Iterator[T]:\n         yield statistics.mode(result)\n+\n+\n+@dataclass(kw_only=True, eq=False, repr=False)\n+class ChangedState(Aggregator[TermReader]):\n+    \"\"\"\n+    The state the child's changes, made simultaneously, make of the state the query is\n+    evaluated in.\n+    \"\"\"\n+\n+    _child_: Selectable[TermReaderChange]\n+    \"\"\"\n+    The changes, one per child result.\n+    \"\"\"\n+\n+    _empty_change_: TermReaderChange\n+    \"\"\"\n+    The change that changes nothing, which the child's changes are merged into, so it\n+    is what is made where there are none.\n+    \"\"\"\n+\n+    def _apply_aggregation_function_and_get_bindings_(\n+        self, *, child_result: OperationResult\n+    ) -> Iterator[Bindings]:\n+        changes = child_result.value if child_result.has_value else ()\n+        change = reduce(",
+          "createdAt": "2026-12-02T20:28:05Z",
+          "url": "https://github.com/AbdelrhmanBassiouny/cognitive_robot_abstract_machine/pull/625#discussion_r4775564645",
+          "state": "SUBMITTED"
+        },
+        {
+          "databaseId": 4775740494,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "would you say an explicit for loop is more readable here?",
+          "diffHunk": "@@ -436,3 +439,34 @@ class Mode(Extreme[T]):\n \n     def aggregation_function(self, *, result: Iterable) -> Iterator[T]:\n         yield statistics.mode(result)\n+\n+\n+@dataclass(kw_only=True, eq=False, repr=False)\n+class ChangedState(Aggregator[TermReader]):\n+    \"\"\"\n+    The state the child's changes, made simultaneously, make of the state the query is\n+    evaluated in.\n+    \"\"\"\n+\n+    _child_: Selectable[TermReaderChange]\n+    \"\"\"\n+    The changes, one per child result.\n+    \"\"\"\n+\n+    _empty_change_: TermReaderChange\n+    \"\"\"\n+    The change that changes nothing, which the child's changes are merged into, so it\n+    is what is made where there are none.\n+    \"\"\"\n+\n+    def _apply_aggregation_function_and_get_bindings_(\n+        self, *, child_result: OperationResult\n+    ) -> Iterator[Bindings]:\n+        changes = child_result.value if child_result.has_value else ()\n+        change = reduce(",
+          "createdAt": "2026-12-02T20:41:41Z",
+          "url": "https://github.com/AbdelrhmanBassiouny/cognitive_robot_abstract_machine/pull/625#discussion_r4775740494",
+          "state": "SUBMITTED"
+        }
+      ]
+    },
+    "4775760088": {
+      "id": "4775760088",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "krrood/krrood-eql/src/krrood/entity_query_language/ground_term.py",
+      "line": 501,
+      "comments": [
+        {
+          "databaseId": 4775760088,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "rename simultaneous to simultaneous_change",
+          "diffHunk": "@@ -485,3 +487,26 @@ def existing_values(self, *, values: Iterable[T]) -> Iterator[T]:\n \n     def added_instances_of(self, *, type_: type[T]) -> Iterator[T]:\n         return iter(())\n+\n+\n+# %% changing what is read\n+\n+\n+class TermReaderChange(Interface):\n+    \"\"\"\n+    A change to what a :class:`TermReader` reads, made together with other changes.\n+    \"\"\"\n+\n+    @abstractmethod\n+    def merge(self, *, simultaneous: Self) -> Self:",
+          "createdAt": "2026-12-02T20:43:12Z",
+          "url": "https://github.com/AbdelrhmanBassiouny/cognitive_robot_abstract_machine/pull/625#discussion_r4775760088",
+          "state": "SUBMITTED"
+        },
+        {
+          "databaseId": 4775766834,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "rename merge to merge_change",
+          "diffHunk": "@@ -485,3 +487,26 @@ def existing_values(self, *, values: Iterable[T]) -> Iterator[T]:\n \n     def added_instances_of(self, *, type_: type[T]) -> Iterator[T]:\n         return iter(())\n+\n+\n+# %% changing what is read\n+\n+\n+class TermReaderChange(Interface):\n+    \"\"\"\n+    A change to what a :class:`TermReader` reads, made together with other changes.\n+    \"\"\"\n+\n+    @abstractmethod\n+    def merge(self, *, simultaneous: Self) -> Self:",
+          "createdAt": "2026-12-02T20:43:41Z",
+          "url": "https://github.com/AbdelrhmanBassiouny/cognitive_robot_abstract_machine/pull/625#discussion_r4775766834",
+          "state": "SUBMITTED"
+        }
+      ]
+    },
+    "4776294710": {
+      "id": "4776294710",
+      "isResolved": false,
+      "isOutdated": false,
+      "path": "krrood/krrood-planning/src/krrood/planning/state.py",
+      "line": 269,
+      "comments": [
+        {
+          "databaseId": 4776294710,
+          "author": {
+            "login": "AbdelrhmanBassiouny"
+          },
+          "body": "why do we need to know the term reader type? this is not open closed, we should just apply the change in the same way to all of them.",
+          "diffHunk": "@@ -1,39 +1,277 @@\n \"\"\"\n States that assign values to ground terms, and add and remove objects, without changing\n-live objects.\n+live objects, and the changes that make one state from another.\n \"\"\"\n \n from __future__ import annotations\n \n+import collections.abc\n+import copy\n from dataclasses import dataclass, field\n from functools import cached_property, reduce\n \n from typing_extensions import TYPE_CHECKING, Any, Iterable, Iterator\n \n from krrood.class_diagrams.collection_kind import CollectionKind\n from krrood.entity_query_language.core.base_expressions import SymbolicExpression\n-from krrood.entity_query_language.evaluation import ConditionEvaluation\n+from krrood.entity_query_language.factories import (\n+    ConditionType,\n+    an,\n+    and_,\n+    changed_state,\n+    concatenation,\n+    entity,\n+    inference,\n+)\n from krrood.entity_query_language.ground_term import (\n     FunctionKey,\n     GroundTerm,\n+    LiveTermReader,\n     TermReader,\n+    TermReaderChange,\n     TermValue,\n )\n-from krrood.entity_query_language.utils import T\n-from krrood.planning.effect import (\n-    Assignment,\n-    CollectionInsertion,\n-    Effect,\n-    StateChange,\n+from krrood.entity_query_language.evaluation_context import EvaluationContext\n+from krrood.entity_query_language.operators.aggregators import Aggregator\n+from krrood.entity_query_language.predicate import Predicate, RenderedFields\n+from krrood.entity_query_language.verbalization.vocabulary.parts_of_speech import (\n+    Noun,\n+    Verb,\n+    clause,\n )\n+from krrood.entity_query_language.query.query import Entity\n+from krrood.entity_query_language.utils import T\n from krrood.planning.exceptions import (\n-    KnowledgeActionIsNotApplicable,\n-    KnowledgeActionParameterIsRemoved,\n+    AssignedValueHasWrongType,\n     ConflictingAssignments,\n+    InsertedElementHasWrongType,\n+    TermReaderIsNotAState,\n+    ValueIsNotACollection,\n )\n+from krrood.planning.fact import Fact\n \n if TYPE_CHECKING:\n+    from krrood.entity_query_language.verbalization.fragments.base import (\n+        VerbalizationFragment,\n+    )\n     from krrood.planning.assertive_knowledge_action import AssertiveKnowledgeAction\n+    from krrood.planning.effect import Effect\n+\n+# %% objects that exist\n+\n+\n+@dataclass(kw_only=True, eq=False)\n+class ObjectExists(Predicate):\n+    \"\"\"\n+    Whether an object exists in the state the query is evaluated in.\n+    \"\"\"\n+\n+    checked_object: Any\n+    \"\"\"\n+    The object, which a literal names even where it does not exist.\n+    \"\"\"\n+\n+    def __call__(self) -> bool:\n+        term_reader = EvaluationContext.current_term_reader()\n+        return any(term_reader.existing_values(values=(self.checked_object,)))\n+\n+    @classmethod\n+    def _verbalization_fragment_(\n+        cls, *, fields: RenderedFields\n+    ) -> VerbalizationFragment:\n+        return clause(Noun(content=fields[\"checked_object\"]), Verb(lemma=\"exist\"))\n+\n+\n+# %% changes\n+\n+\n+@dataclass(kw_only=True, frozen=True)\n+class CollectionInsertion:\n+    \"\"\"\n+    Elements inserted into a collection, after the elements it holds where it is\n+    ordered.\n+    \"\"\"\n+\n+    elements: tuple[Any, ...]\n+    \"\"\"\n+    The inserted elements, in the order they were inserted.\n+    \"\"\"\n+\n+    def insert_into(self, *, collection: Any) -> Any:\n+        \"\"\"\n+        :param collection: A collection of elements, which is left unchanged.\n+        :return: A copy of *collection*, of the same type, that also holds\n+            :attr:`elements`.\n+        \"\"\"\n+        inserted = copy.copy(collection)\n+        if isinstance(inserted, collections.abc.MutableSequence):\n+            inserted.extend(self.elements)\n+            return inserted\n+        if isinstance(inserted, collections.abc.MutableSet):\n+            inserted.update(self.elements)\n+            return inserted\n+        return type(collection)((*collection, *self.elements))\n+\n+    def extend(self, *, later_insertion: CollectionInsertion) -> CollectionInsertion:\n+        \"\"\"\n+        :param later_insertion: Elements inserted after these.\n+        :return: The insertion of these elements and then those of *later_insertion*;\n+            this insertion is left unchanged.\n+        \"\"\"\n+        return CollectionInsertion(elements=(*self.elements, *later_insertion.elements))\n+\n+\n+@dataclass(kw_only=True, frozen=True)\n+class StateChange(TermReaderChange):\n+    \"\"\"\n+    What one binding of an effect, or every change of an application merged, changes in\n+    the state it is made to.\n+    \"\"\"\n+\n+    assignments: dict[GroundTerm, Any] = field(default_factory=dict)\n+    \"\"\"\n+    The new value of every ground term the change assigns.\n+    \"\"\"\n+\n+    insertions: dict[GroundTerm, CollectionInsertion] = field(default_factory=dict)\n+    \"\"\"\n+    The elements the change inserts into the collection each ground term holds.\n+    \"\"\"\n+\n+    added_objects: tuple[Any, ...] = ()\n+    \"\"\"\n+    The objects the change adds.\n+    \"\"\"\n+\n+    removed_objects: tuple[Any, ...] = ()\n+    \"\"\"\n+    The objects the change removes.\n+    \"\"\"\n+\n+    @classmethod\n+    def from_assignment(cls, *, term: GroundTerm, value: Any) -> StateChange:\n+        \"\"\"\n+        :param term: The ground term to assign.\n+        :param value: Its new value.\n+        :return: The change that assigns *value* to *term*.\n+        :raises MissingGroundTerm: If *term* does not exist.\n+        :raises AssignmentBypassesSetter: If live objects set *term* through code of\n+            their own class.\n+        :raises AssignedValueHasWrongType: If *value* is not of the type the class\n+            diagram declares for *term*.\n+        \"\"\"\n+        Fact.check_term_can_change(term=term)\n+        if not term.accepts_value(value=value):\n+            raise AssignedValueHasWrongType(term=term, value=value)\n+        return cls(assignments={term: value})\n+\n+    @classmethod\n+    def from_insertion(\n+        cls, *, term: GroundTerm, collection: Any, element: Any\n+    ) -> StateChange:\n+        \"\"\"\n+        :param term: The ground term whose collection takes the element.\n+        :param collection: The value of *term*.\n+        :param element: The inserted element.\n+        :return: The change that inserts *element* into the collection of *term*.\n+        :raises ValueIsNotACollection: If *collection* is not a collection of elements.\n+        :raises InsertedElementHasWrongType: If the class diagram does not declare\n+            *element* an element of *term*'s collection.\n+        \"\"\"\n+        if not isinstance(collection, CollectionKind.ELEMENT_SEQUENCE.value):\n+            raise ValueIsNotACollection(term=term, value=collection)\n+        Fact.check_term_can_change(term=term)\n+        if not term.accepts_element(element=element):\n+            raise InsertedElementHasWrongType(term=term, element=element)\n+        return cls(insertions={term: CollectionInsertion(elements=(element,))})\n+\n+    @classmethod\n+    def query_of_changes(\n+        cls,\n+        *,\n+        change: SymbolicExpression,\n+        selected_expressions: tuple[SymbolicExpression, ...],\n+        condition: ConditionType | None,\n+        grouping_expressions: tuple[SymbolicExpression, ...] = (),\n+    ) -> Entity[StateChange]:\n+        \"\"\"\n+        :param change: The expression whose value, for one binding, is its change.\n+        :param selected_expressions: The expressions whose values tell bindings apart.\n+        :param condition: The condition a binding satisfies to make a change, or\n+            ``None`` for every binding.\n+        :param grouping_expressions: The expressions the change aggregates over the\n+            values of, or none where it aggregates nothing.\n+        :return: The query whose results, evaluated in a state, are the change of each\n+            distinct binding, or of each group, where *condition* holds.\n+        \"\"\"\n+        query = an(change)\n+        if condition is not None:\n+            query = query.where(condition)\n+        if grouping_expressions:\n+            return query.grouped_by(*grouping_expressions)\n+        return query.distinct(*selected_expressions)\n+\n+    @classmethod\n+    def query_of_assignments(\n+        cls, *, fact: Fact, condition: ConditionType | None = None\n+    ) -> Entity[StateChange]:\n+        \"\"\"\n+        :param fact: The fact whose ground terms are assigned its value.\n+        :param condition: The condition a binding satisfies to be assigned, or ``None``\n+            for every binding.\n+        :return: The query whose results, evaluated in a state, are the assignment of\n+            each ground term *fact* reads there; an aggregate value is aggregated over\n+            the bindings of each ground term.\n+        \"\"\"\n+        value_aggregates = isinstance(fact.value, Aggregator)\n+        return cls.query_of_changes(\n+            change=inference(cls.from_assignment)(\n+                term=fact.bound_ground_term(expression=fact.expression),\n+                value=fact.value,\n+            ),\n+            selected_expressions=fact.selected_expressions,\n+            condition=condition,\n+            grouping_expressions=(\n+                fact.expression._ground_term_operands_ if value_aggregates else ()\n+            ),\n+        )\n+\n+    def merge(self, *, simultaneous: StateChange) -> StateChange:\n+        \"\"\"\n+        :raises ConflictingAssignments: If the two changes give a ground term different\n+            values.\n+        \"\"\"\n+        for term, value in simultaneous.assignments.items():\n+            if term in self.assignments and self.assignments[term] != value:\n+                raise ConflictingAssignments(\n+                    term=term, first_value=self.assignments[term], second_value=value\n+                )\n+        insertions = dict(self.insertions)\n+        for term, insertion in simultaneous.insertions.items():\n+            earlier = insertions.get(term)\n+            insertions[term] = (\n+                insertion\n+                if earlier is None\n+                else earlier.extend(later_insertion=insertion)\n+            )\n+        return StateChange(\n+            assignments=self.assignments | simultaneous.assignments,\n+            insertions=insertions,\n+            added_objects=(*self.added_objects, *simultaneous.added_objects),\n+            removed_objects=(*self.removed_objects, *simultaneous.removed_objects),\n+        )\n+\n+    def apply_to(self, *, term_reader: TermReader) -> State:\n+        \"\"\"\n+        :raises TermReaderIsNotAState: If *term_reader* is neither a :class:`State` nor\n+            the live objects.\n+        \"\"\"\n+        if isinstance(term_reader, State):",
+          "createdAt": "2026-12-02T21:26:32Z",
+          "url": "https://github.com/AbdelrhmanBassiouny/cognitive_robot_abstract_machine/pull/625#discussion_r4776294710",
+          "state": "SUBMITTED"
+        }
+      ]
+    }
+  },
+  "reviews": [
+    {
+      "author": {
+        "login": "AbdelrhmanBassiouny"
+      },
+      "state": "commented",
+      "body": "s",
+      "submittedAt": "2026-12-25T17:11:43Z"
+    }
+  ],
+  "comments": []
+}
