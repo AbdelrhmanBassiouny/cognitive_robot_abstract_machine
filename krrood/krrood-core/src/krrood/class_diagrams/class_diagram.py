@@ -783,6 +783,7 @@ class ClassDiagram:
         """
         result = copy(self)
         result._dependency_graph = self._dependency_graph.copy()
+        result.classes_by_name = dict(self.classes_by_name)
         dependency_graph = result._dependency_graph
 
         association_keys_by_source = result.get_association_keys_by_source(

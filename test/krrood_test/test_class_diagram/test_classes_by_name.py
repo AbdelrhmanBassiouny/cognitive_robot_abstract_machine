@@ -52,6 +52,19 @@ def test_a_cleared_diagram_offers_no_names():
     assert diagram.classes_by_name == {}
 
 
+def test_a_class_added_to_a_subdiagram_is_not_offered_by_the_original():
+    diagram = ClassDiagram(classes=[KRROODPosition])
+    subdiagram = diagram.to_subdiagram_without_inherited_associations()
+
+    subdiagram.add_node(clazz=GenericClass)
+
+    assert subdiagram.classes_by_name == {
+        KRROODPosition.__name__: KRROODPosition,
+        GenericClass.__name__: GenericClass,
+    }
+    assert diagram.classes_by_name == {KRROODPosition.__name__: KRROODPosition}
+
+
 # %% resolving annotations
 
 
