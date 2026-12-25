@@ -24,12 +24,16 @@ from krrood.entity_query_language.verbalization.fragments.base import (
     PhraseFragment,
     RoleFragment,
 )
+from krrood.entity_query_language.verbalization.fragments.roles import SemanticRole
 from krrood.entity_query_language.verbalization.grammar_metadata import GrammarMetadata
 from krrood.entity_query_language.verbalization.fragments.features import (
     Definiteness,
     GrammaticalNumber,
+    Separator,
 )
 from krrood.entity_query_language.verbalization.grammar.conditions.recognition import (
+    is_collection_with_named_members,
+    is_concrete_object,
     is_concrete_object_literal,
 )
 from krrood.entity_query_language.verbalization.microplanning.coordination import (
@@ -45,6 +49,7 @@ from krrood.entity_query_language.verbalization.vocabulary.english import (
     Conjunctions,
     FallbackNouns,
     Prepositions,
+    Punctuation,
     Specificity,
 )
 
@@ -157,8 +162,8 @@ class VariableRule(PhraseRule):
 class LiteralRule(PhraseRule):
     """
     A literal value (e.g. ``42``, ``"hello"``, ``True``), or *"a specific <Type>"* for a
-    concrete object literal — we mean its identity, and its ``repr`` can be arbitrarily
-    large.
+    concrete object literal, also as a member of a collection — we mean its identity,
+    and its ``repr`` can be arbitrarily large.
 
     >>> verbalize_expression(variable(Robot, []).battery == 42)
     'the battery of a Robot is 42'
@@ -186,7 +191,60 @@ class LiteralRule(PhraseRule):
                 [RoleFragment.for_type(type_=member) for member in class_members],
                 Conjunctions.AND.as_fragment(),
             )
+        if is_collection_with_named_members(value=value):
+            return self._collection(members=value, context=context)
         return RoleFragment.for_literal(value=value)
+
+    def _collection(
+        self,
+        *,
+        members: list | tuple | set | frozenset,
+        context: RuleContext,
+    ) -> VerbalizationFragment:
+        """
+        :param members: The collection.
+        :param context: The per-node context.
+        :return: The collection in its Python form, except that the members said by their name
+            read as they do on their own.
+
+        >>> robots = [Robot(name=name, battery=80, operational=True) for name in ("A", "B")]
+        >>> verbalize_expression(variable(Mission, []).assigned_to == robots)
+        "the Robot to which a Mission is assigned is [a specific Robot with name 'A', a specific Robot with name 'B']"
+        """
+        if isinstance(members, list):
+            opening, closing = (
+                Punctuation.OPEN_SQUARE_BRACKET,
+                Punctuation.CLOSE_SQUARE_BRACKET,
+            )
+        elif isinstance(members, tuple):
+            opening, closing = Punctuation.OPEN_PAREN, Punctuation.CLOSE_PAREN
+        else:
+            opening, closing = Punctuation.OPEN_BRACE, Punctuation.CLOSE_BRACE
+        parts = [
+            opening.as_fragment(),
+            PhraseFragment(
+                parts=[
+                    self._member(value=member, context=context) for member in members
+                ],
+                separator=Separator.COMMA,
+            ),
+            closing.as_fragment(),
+        ]
+        if isinstance(members, tuple) and len(members) == 1:
+            parts.insert(2, Punctuation.COMMA.as_fragment())
+        return PhraseFragment(parts=parts)
+
+    def _member(self, *, value: Any, context: RuleContext) -> VerbalizationFragment:
+        """
+        :param value: A member of a collection.
+        :param context: The per-node context.
+        :return: The member by its name if it is said by one, else in its Python form.
+        """
+        if is_collection_with_named_members(value=value):
+            return self._collection(members=value, context=context)
+        if is_concrete_object(value=value) or isinstance(value, (type, enum.Enum)):
+            return self.build(node=Literal(_value_=value), context=context)
+        return RoleFragment(text=repr(value), role=SemanticRole.LITERAL)
 
     def _concrete_object(
         self, *, node: Literal, context: RuleContext

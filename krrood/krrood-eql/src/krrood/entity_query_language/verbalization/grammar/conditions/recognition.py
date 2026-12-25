@@ -1,12 +1,21 @@
+"""
+Predicates recognising the shapes of expression that are worded in a way of their own.
+"""
+
 from __future__ import annotations
 
 import dataclasses
+import enum
 import operator
 from dataclasses import dataclass
 
+from typing_extensions import Any
 
 from krrood.symbol_graph.symbol_graph import Symbol
-from krrood.entity_query_language.core.base_expressions import SymbolicExpression
+from krrood.entity_query_language.core.base_expressions import (
+    HasExpression,
+    SymbolicExpression,
+)
 from krrood.entity_query_language.core.mapped_variable import Attribute, MappedVariable
 from krrood.entity_query_language.core.variable import Literal, Variable
 from krrood.entity_query_language.operators.aggregators import Aggregator, Extreme
@@ -96,10 +105,8 @@ def is_none_literal(expression: SymbolicExpression) -> bool:
 def is_concrete_object_literal(expression: SymbolicExpression) -> bool:
     """
     :param expression: Candidate expression.
-    :return: ``True`` when *expression* is a literal holding a concrete domain-object instance (a
-        dataclass or :class:`Symbol` instance) — rendered by identity (*"a specific Body"*) rather
-        than its (possibly huge) ``repr``. A class object, primitive, ``enum`` member, ``datetime``,
-        or ``None`` is not.
+    :return: ``True`` when *expression* is a literal holding a concrete domain object, see
+        :func:`is_concrete_object`.
 
     >>> robot = variable(Robot, [])
     >>> is_concrete_object_literal((robot == Robot(name="R2D2", battery=80, operational=True)).right)
@@ -107,12 +114,47 @@ def is_concrete_object_literal(expression: SymbolicExpression) -> bool:
     >>> is_concrete_object_literal((robot.battery > 50).right)
     False
     """
-    if not isinstance(expression, Literal):
-        return False
-    value = expression._value_
-    if isinstance(value, type):
+    return isinstance(expression, Literal) and is_concrete_object(
+        value=expression._value_
+    )
+
+
+def is_concrete_object(*, value: Any) -> bool:
+    """
+    :param value: Candidate value.
+    :return: Whether *value* is a domain-object instance (of a dataclass or a :class:`Symbol`),
+        rendered by identity (*"a specific Body"*) rather than its (possibly huge) ``repr``. A
+        class, an ``enum`` member and an expression of a query are not.
+
+    >>> is_concrete_object(value=Robot(name="R2D2", battery=80, operational=True))
+    True
+    >>> is_concrete_object(value=a(Robot))
+    False
+    """
+    if isinstance(value, (type, HasExpression)):
         return False
     return dataclasses.is_dataclass(value) or isinstance(value, Symbol)
+
+
+def is_collection_with_named_members(*, value: Any) -> bool:
+    """
+    :param value: Candidate value.
+    :return: Whether *value* is a list, tuple or set that holds, at any depth, something said by
+        its name: a concrete object, a class or an ``enum`` member.
+
+    >>> is_collection_with_named_members(value=[Robot(name="R2D2", battery=80, operational=True)])
+    True
+    >>> is_collection_with_named_members(value=["R2D2", 80, None])
+    False
+    """
+    if type(value) not in (list, tuple, set, frozenset):
+        return False
+    return any(
+        is_concrete_object(value=member)
+        or is_collection_with_named_members(value=member)
+        or isinstance(member, (type, enum.Enum))
+        for member in value
+    )
 
 
 def is_atomic_value(expression: SymbolicExpression) -> bool:
