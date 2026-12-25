@@ -54,6 +54,26 @@ changes:
       The check of the 48 failures compares the answer and the number of entries needed, no longer the very same entries. Before this change lot 3 did not pass; the other four lots had passed the stricter check.
     reason: >-
       For two failures of lot 3 there are two equally short reasons, and the program named the other one. The answers were the same. Only the answer and the number of entries are used later.
+  - about: plan.yaml
+    what: >-
+      The runs with 500 entries serve only the hypothesis on size, and its text now says that this lead also measures how much simple tricks help.
+    reason: >-
+      Simple tricks find up to 38 of 100 deep faults with 500 entries. The limit that was set before allows 20, so the small size does not test depth.
+  - about: plan.yaml
+    what: >-
+      The guarded notes get credit for a plan that breaks something and that the notes missed, when the table of the guard names what breaks at that station. The plan had only said that the program stops such plans.
+    reason: >-
+      Without this rule the guard could never change the main measure, and nobody could say how it is counted. The rule helps the guarded notes, the main rival of the rules.
+  - about: the settings
+    what: >-
+      What the gate tries is now a fixed list in settings_to_try.json. The model alone reads in one or two parts, the same at both sizes, where the plan had said how many entries at once. Python and rules may change the same two things. How links are written, and tables or functions in Python, are not tried.
+    reason: >-
+      The two ends of a deep fault lie at least a quarter of all entries apart, so many small parts would only hide them. For 4 dollars each solution can try only a few things.
+  - about: the checker
+    what: >-
+      Entries whose names need each other in a circle are now reported as a rule that never applies.
+    reason: >-
+      Such entries stopped the checker with an error. No lot holds any, but a language model can write them by mistake. The results of step 1 of the gate do not change.
 left_out: []
 results: []
 evidence: []

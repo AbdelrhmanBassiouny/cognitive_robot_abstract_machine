@@ -42,7 +42,9 @@ hypotheses:
     text: With 2500 entries the guarded notes have at least 10 points less for faults that need four entries than for faults that one entry shows.
     refuted_if: The loss is below 10.0, or its 95 percent range does not lie wholly above 0. Then a reader follows chains well enough, and the report says so.
   - id: size-matters-for-notes
-    text: In the main measure the guarded notes have at least 10 points less with 2500 entries than with 500.
+    text: >-
+      In the main measure the guarded notes have at least 10 points less with 2500 entries than with 500. Only for this hypothesis there are runs with 500 entries. They do not test depth: simple tricks find up to 38 of 100 deep faults there
+      and at most 14 with 2500, so this lead also measures how much tricks help.
     refuted_if: The loss is below 10.0, or its 95 percent range does not lie wholly above 0.
   - id: notes-over-model-alone
     text: With 2500 entries the notes have at least 10 points more in the main measure than the model that reads the entries as they came.
@@ -56,7 +58,7 @@ hypotheses:
 solutions:
   - id: model_alone
     text: >-
-      The language model reads the entries in the order in which they came, in parts as large as the gate finds best. It keeps nothing in order and looks nothing up.
+      The language model reads the entries in the order in which they came, in as many parts as the gate finds best. It keeps nothing in order and looks nothing up.
     uses_language_model: true
   - id: notes
     text: >-
@@ -64,7 +66,7 @@ solutions:
     uses_language_model: true
   - id: guarded_notes
     text: >-
-      The same saved answers as the notes, with a program behind them that stops every plan the written demand forbids. The program goes by a table of the objects that break, which the model fills from its notes. Notes and guarded notes are therefore
+      The same saved answers as the notes, with a program behind them that stops every plan the written demand forbids. The program goes by a table of the objects that break, which the model fills from its notes. A plan that breaks something and that the notes missed counts as found by the guarded notes when the table names what breaks at that station, since the program would stop the plan. Notes and guarded notes are therefore
       not two independent results.
     uses_language_model: true
   - id: python

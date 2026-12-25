@@ -325,16 +325,18 @@ class StationKnowledge:
         :param held: Something that is never concluded here.
         :return: The fewest entries that show it.
         """
-        reasons = [
-            self.find_smallest_reason(pieces=pieces)
-            for pieces in self.find_raw_ways(held=held)
-        ]
-        if not reasons:
+        ways = list(self.find_raw_ways(held=held))
+        possible = [way for way in ways if self.is_possible(pieces=tuple(way))]
+        if possible or not ways:
+            # Only names that need themselves stand in the way.
             return CheckedFault(
                 kind=FaultKind.NEVER_APPLIES,
                 ends=frozenset({held.number}),
-                entries=frozenset(held.chain),
+                entries=frozenset(held.chain).union(
+                    *(one.chain for way in possible for one in way)
+                ),
             )
+        reasons = [self.find_smallest_reason(pieces=pieces) for pieces in ways]
         is_covered = any(one.is_exception for reason in reasons for one in reason)
         return CheckedFault(
             kind=FaultKind.COVERED if is_covered else FaultKind.NEVER_APPLIES,

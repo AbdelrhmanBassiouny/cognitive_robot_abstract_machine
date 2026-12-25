@@ -304,3 +304,22 @@ def test_name_that_needs_itself_is_noticed():
         name(station=1, word=CodeWord.BASIL, words=(CodeWord.ACORN,)),
     )
     assert Truth(said=said).views[1].has_circle
+
+
+def test_checker_reports_names_that_need_each_other():
+    said = number_statements(
+        name(station=1, word=CodeWord.ACORN, words=(CodeWord.BASIL,)),
+        name(station=1, word=CodeWord.BASIL, words=(CodeWord.ACORN,)),
+    )
+    found = ChainChecker(entries=read_as_rules(said=said)).find_faults()
+    assert {(one.kind, one.entries) for one in found} == {
+        (FaultKind.NEVER_APPLIES, frozenset({1, 2}))
+    }
+
+
+def test_checker_reports_a_name_that_needs_itself():
+    said = number_statements(
+        name(station=1, word=CodeWord.ACORN, words=(CodeWord.ACORN,))
+    )
+    [found] = ChainChecker(entries=read_as_rules(said=said)).find_faults()
+    assert found.entries == {1}

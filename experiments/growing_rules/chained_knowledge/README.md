@@ -1,6 +1,6 @@
 # The deciding test: does the form of knowledge matter when entries build on each other?
 
-**This is a plan. No run has counted yet.** Everything that needs no language model is built, and step 1 of the gate [has been done](#what-is-built-and-what-step-1-of-the-gate-showed). The conditions for winning and losing are in [plan.yaml](plan.yaml). This page says what the entries are, who decides what is true, what has to be shown before
+**This is a plan. No run has counted yet.** The programs are built, and step 1 of the gate [has been done](#what-is-built-and-what-step-1-of-the-gate-showed). No language model was asked and nothing was paid. The conditions for winning and losing are in [plan.yaml](plan.yaml). This page says what the entries are, who decides what is true, what has to be shown before
 anything counts, and what it costs. Total: at most 140 of the 145 dollars that were approved.
 
 The [two tests before](../trust_report.md) ended in a tie. Each fault lay within one or two entries of the same kind, so sorting made the task small. **We look further because of a tie.** We expect that depth separates notes from the two formal
@@ -39,7 +39,7 @@ Depth is the smallest number of entries that have to be taken together to see th
 
 - **The entries of a fault lie far apart.** The entries come in a drawn order, and from depth 2 on the first and the last entry of a fault are at least a quarter of all entries apart. From depth 3 on at least one link
   between stations is needed, so that sorting by station is not enough.
-- **Two sizes:** 500 entries (20 stations) and 2500 (100 stations). The smaller is a part of the larger and holds the same faults. Three lots.
+- **Two sizes:** 500 entries (20 stations) and 2500 (100 stations). The smaller is a part of the larger and holds the same faults. Three lots. **The runs with 500 entries serve only the question whether size matters:** simple tricks find deep faults there, so they do not test depth, and that lead also measures how much tricks help.
 - **Eight new entries** for each lot arrive one at a time at the end. Half of them bring a fault, one for each depth. The time, the money and the answer are saved.
 
 **One readable example of each fault at each depth stands in [examples.md](examples.md),** so that a person can judge whether it is fair.
@@ -71,11 +71,13 @@ All use the same mid-size language model at the same effort. In the gate each of
 
 | solution | what may be tried |
 |---|---|
-| model alone | how many entries it reads at once; one reading or two |
-| notes | how it sorts, whether pages follow stations or chains, how links are written, how many links it follows, one reading or a second one that looks for what is missing. For each page it may look things up **six times; the deepest fault needs three** |
+| model alone | in how many parts it reads the entries, one or two, the same at both sizes; one reading or two |
+| notes | how many entries it sorts at once, whether a page holds one station or a whole chain of stations, one reading or a second one that looks for what is missing. For each page it may look things up **six times; the deepest fault needs three** |
 | guarded notes | nothing of its own: the notes' answers with the guard behind them |
-| plain Python | tables or functions; which part of Python the prompt names as readable. The checker learns the usual helpers, also `*colours`, over which it stumbled in part B |
-| EQL rules | how named conclusions and exceptions are explained; how many entries are written at once |
+| plain Python | whether names and exceptions are explained in a sentence or with examples; how many entries are written at once. The checker reads the usual helpers, also `*colours`, over which it stumbled in part B |
+| EQL rules | the same as Python |
+
+Every try and its order stand in [settings_to_try.json](settings_to_try.json), before the first call. Each try changes the best settings so far.
 
 Python and rules go through **the same checker**. So these two can differ only in what the model writes wrongly, in what the checker cannot read, and in the price. That favours a tie between them, and the report has to say so. EQL has to be able to use a named
 conclusion in another rule; if that has to be added to the engine first, it is reported as work that only the rules needed.
@@ -126,6 +128,15 @@ following links costs is a guess; the gate will show it. If the gate shows that 
 
 The model alone does not check new entries: without keeping anything it would have to read everything again each time.
 
+**The guess for following links may be too low.** With the program built, the calls can be counted: with 2500 entries the notes need at least 202 calls to look for faults (101 pages, each with one look-up or more). At 1 to 4 cents a call, which is a guess, that is 2 to 8 dollars, and sorting comes on top with about 2.
+So step 4 can run out of its 9 dollars, above all with a second reading, which doubles the calls. The program then writes down that the money ended the step, and counts it as not passed.
+
+### The money cannot run over
+
+`money.py` keeps one [ledger](costs/ledger.jsonl) for everything. Before each call it puts aside the most the call can cost: every character it sends and the longest reply allowed. If that does not fit into what is left for this step, the call is not made and the step is closed for good. It also holds
+when many calls run at once or a program is killed. A call that does not tell its price counts as the most it could cost. If a call costs more than was put aside, the prices given to the program are wrong, and the step is closed as well: only calls already under way, at most eight, can then go over. That the command line program really keeps to the longest reply allowed is not tested, since that would cost money.
+The limits are those of this page: 4 dollars for each solution's settings, 1, 9 and 9 for steps 3, 4 and 5, and 100 for the counted runs.
+
 ## What is saved
 
 One folder for each run, as the check of the experiment wants it: all prompts and raw answers, the measurements, and every decision **as a text with a reason**. In the earlier parts some decisions were lists and some lines had no reason. Costs go into a file of their own.
@@ -143,7 +154,7 @@ One folder for each run, as the check of the experiment wants it: all prompts an
 ## What is built, and what step 1 of the gate showed
 
 Built and tested: the drawing of stations, entries, faults and failures, the simulation's measurements with noise, two truth programs, both written forms, the checker, the deciding in Python and in the rule engine, the notes with their look-ups, the judging of
-alarms, `count.py`, and the program for step 1 of the gate (`gate_programs.py`, results in the folder [gate](gate)). **Not built yet:** the prompts and the program that calls the language model.
+alarms, `count.py`, and the program for step 1 of the gate (`gate_programs.py`, results in the folder [gate](gate)). Also built: [the prompts](prompts), the program that calls the language model (`run_chained.py`), and its money limits. **They were tested only with made-up answers;** no language model was asked, so how one really answers is not known.
 
 **Step 1 is passed, on the two practice lots and also on the three lots that will count.** No language model was called, so this says nothing yet about any solution.
 
@@ -162,6 +173,18 @@ In lot 3 the check first reported a difference for two failures. Both programs g
 - **Named conclusions work in the rule engine as it is,** when each named conclusion and each plan has a small tree of its own and our program evaluates them one after the other.
 - **The links between stations are followed by our program, not by the rule engine,** in Python and in the rules alike. So the test shows what a formal form with a checker can do; it does not show that EQL follows links.
 
+### How the program that asks the language model was tested
+
+A made-up model takes its place in the tests. It knows the right answers of a practice lot and gives them in the form the prompts ask for.
+
+- **With only right answers every solution gets 100 points,** at every setting that was tested. So a point lost later was lost by the model and not by the program.
+- **Both rules open to dispute stand word for word in every prompt of every solution**, and so does everything else about what an entry means. A test reads every prompt that is sent.
+- **Badly written entries:** the model is told what is wrong and may correct it three times; after that the entry counts as written wrongly, and everything else goes on. Entries whose names need each other in a circle once stopped the checker; now it reports them. In a trial, 15 of 100 entries spoiled at random stopped nothing.
+- **An error in a written entry** is caught with `asyncio.gather(..., return_exceptions=True)` in `attempts.py`, not with a new `try`. It does the same as a `try`, so whoever forbids one should know of the other.
+- **The gate keeps its order:** a step refuses to begin before the one it needs, step 5 begins only after a failure, and no counted run begins before the gate is passed.
+- **The guard behind the notes gets credit for what it stops.** A plan that breaks something and that the notes missed counts as found when the table names what breaks at that station. This makes the guarded notes stronger, so it is harder for the rules to win.
+- **Step 3 is strict:** it has eight faults for each depth, so "90 of 100" means all eight.
+
 ### Against rules: where the engine fails today
 
 Whoever writes rules without knowing these limits gets wrong answers. The first two raise no error, so nobody notices. This test avoids all three; the engine was not changed. The smallest program for each stands in [engine_limits](engine_limits) and prints what comes out and what should.
@@ -171,6 +194,11 @@ Whoever writes rules without knowing these limits gets wrong answers. The first 
 | a rule tree with a condition that asks another rule tree | **silently** no conclusion. The engine forgets the outer evaluation after the inner one; a repair would take about three lines and a test | `nested_rule_trees.py` |
 | what one query concludes as the domain of another query with a condition | **silently** no result, and the first query has none afterwards either. With the list of its results it is right. The cause is not known | `query_as_domain.py` |
 | one tree with many alternatives in a row | 190 rules work, 195 end in a `RecursionError` | `many_alternatives.py` |
+
+Two more things cost time but no right answer:
+
+- **Slow at deciding.** The rule engine needs about 0.7 seconds for one failure, because every value within the noise is tried; Python needs 0.01.
+- **Not usable from a thread.** After a thread has built a rule tree, waiting for this thread never ends (Python 3.12; the cause is not known). The program tries out entries in separate processes instead.
 
 ### Can a simple trick find the deep faults?
 
