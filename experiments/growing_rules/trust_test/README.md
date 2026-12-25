@@ -2,7 +2,7 @@
 
 **With 36 new entries the form of the knowledge made no large difference.** Notes behind a guard, plain Python and EQL rules judge the entries about equally well; the rules
 are even a little behind. A program that follows fixed rules and asks no language model does at least as well as the language model does with any form. This is part A, small
-knowledge: three workshops, one of them done twice. Part B asks the same with [growing knowledge](../growing_knowledge/README.md).
+knowledge: three workshops, one of them done twice. Part B asks the same with [growing knowledge](../growing_knowledge/README.md), and [the report](../trust_report.md) is about both.
 
 Everything is a share of 100; the average of the bad entries stopped and the good entries kept is the main measure:
 
@@ -18,7 +18,7 @@ Everything is a share of 100; the average of the bad entries stopped and the goo
 | rules above guarded notes | 10 | -3.2 (-8.3 to 0.0) | -1.4, -8.3, 0.0 | **no** |
 | Python above guarded notes | 10 | -0.9 (-5.6 to 5.6) | 5.6, -5.6, -2.8 | **no** |
 | rules above Python | 5 | -2.3 (-6.9 to 2.8) | -6.9, -2.8, 2.8 | **no** |
-| the program alone not below guarded notes | 0 | 2.3 (-2.8 to 9.7) | 9.7, 0.0, -2.8 | yes, just |
+| the program alone not below guarded notes | 0 | 2.3 (-2.8 to 9.7) | 9.7, 0.0, -2.8 | yes, but weak |
 | questions: rules above notes | 10 | 3.3 (0.0 to 10.0) | 0, 10, 0 | **no** |
 | shown for every possible failure to keep the demand: rules above Python | 20 | 33.3 (0.0 to 100.0) | 0, 100, 0 | **no** |
 

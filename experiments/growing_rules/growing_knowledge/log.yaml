@@ -9,9 +9,46 @@ changes:
   - about: keepers.py
     what: Notes are read all at once for the first check and the questions, no longer in parts. This was changed after the uncounted trials and before this plan.
     reason: It was as good in the trial and cost less, and the notes are to get the best simple way there is.
+  - about: README.md, results.json and ../trust_report.md
+    what: The result was added, and a report about both parts.
+    reason: All planned runs are finished.
 left_out: []
-results: []
-evidence: []
+results:
+  - id: no-form-ahead-of-notes
+    text: >-
+      At 48, 150 and 600 entries guarded notes, plain Python and EQL rules all found the 24 planted faults without a false alarm. Every lead over the guarded notes is 0.0; 10 were required. Everybody had full marks, so the task was too easy to tell the forms apart.
+    experiment: growing-rules-growing-knowledge
+  - id: rules-as-good-as-python
+    text: >-
+      At every size the rules were 0.0 points ahead of plain Python; 5 were required. Python was as good.
+    experiment: growing-rules-growing-knowledge
+  - id: size-made-no-difference
+    text: >-
+      The guarded notes lost 0.0 points from 48 to 600 entries; 10 were required. All 600 entries still fit into one reading.
+    experiment: growing-rules-growing-knowledge
+  - id: new-entry-is-dearer-with-notes
+    text: >-
+      With 600 entries one new entry cost 0.059 dollars with notes, 0.006 with Python and 0.006 with rules, that is 9.8 and 10.3 times as much; 3 times was required.
+    experiment: growing-rules-growing-knowledge
+  - id: questions-are-dearer-with-notes
+    text: >-
+      With 600 entries the eight questions cost 0.46 dollars with notes and 0.009 with Python and with rules, that is 54 and 53 times as much; 3 times was required.
+    experiment: growing-rules-growing-knowledge
+evidence:
+  - {id: rules-over-guarded-notes-48-fails, result: no-form-ahead-of-notes, hypothesis: rules-over-guarded-notes-48, verdict: refutes}
+  - {id: python-over-guarded-notes-48-fails, result: no-form-ahead-of-notes, hypothesis: python-over-guarded-notes-48, verdict: refutes}
+  - {id: rules-over-guarded-notes-150-fails, result: no-form-ahead-of-notes, hypothesis: rules-over-guarded-notes-150, verdict: refutes}
+  - {id: python-over-guarded-notes-150-fails, result: no-form-ahead-of-notes, hypothesis: python-over-guarded-notes-150, verdict: refutes}
+  - {id: rules-over-guarded-notes-600-fails, result: no-form-ahead-of-notes, hypothesis: rules-over-guarded-notes-600, verdict: refutes}
+  - {id: python-over-guarded-notes-600-fails, result: no-form-ahead-of-notes, hypothesis: python-over-guarded-notes-600, verdict: refutes}
+  - {id: rules-over-python-48-fails, result: rules-as-good-as-python, hypothesis: rules-over-python-48, verdict: refutes}
+  - {id: rules-over-python-150-fails, result: rules-as-good-as-python, hypothesis: rules-over-python-150, verdict: refutes}
+  - {id: rules-over-python-600-fails, result: rules-as-good-as-python, hypothesis: rules-over-python-600, verdict: refutes}
+  - {id: size-matters-for-notes-fails, result: size-made-no-difference, hypothesis: size-matters-for-notes, verdict: refutes}
+  - {id: notes-cost-more-than-python-for-one-new-entry-holds, result: new-entry-is-dearer-with-notes, hypothesis: notes-cost-more-than-python-for-one-new-entry, verdict: supports}
+  - {id: notes-cost-more-than-rules-for-one-new-entry-holds, result: new-entry-is-dearer-with-notes, hypothesis: notes-cost-more-than-rules-for-one-new-entry, verdict: supports}
+  - {id: notes-cost-more-than-python-for-all-questions-holds, result: questions-are-dearer-with-notes, hypothesis: notes-cost-more-than-python-for-all-questions, verdict: supports}
+  - {id: notes-cost-more-than-rules-for-all-questions-holds, result: questions-are-dearer-with-notes, hypothesis: notes-cost-more-than-rules-for-all-questions, verdict: supports}
 forecasts:
   - id: notes-find-faults-in-600
     text: Over the counted lots the plain notes have a main measure of at least 95 with 600 entries.

@@ -1,10 +1,44 @@
 # Growing knowledge: does the form begin to matter when there is more of it?
 
-**Not run yet.** This is part B of the [trust test](../trust_test/README.md). The conditions for winning and losing are in [plan.yaml](plan.yaml).
+**No. Up to 600 entries every form found every planted fault, without a false alarm, and answered every question rightly.** Notes, notes behind a guard, plain Python and EQL rules tie at every size, and EQL was nowhere
+better than Python. Since everybody has full marks, the task was too easy to tell the forms apart; that is not the same as showing that they are equal. The forms differ only in what it costs to check
+again. This is part B of the [trust test](../trust_test/README.md); [the report](../trust_report.md) is about both parts.
+
+| entries | main measure, every form | faults found, every form | false alarms, every form |
+|---|---|---|---|
+| 48 | 100 | 24 of 24 | 0 |
+| 150 | 100 | 24 of 24 | 0 |
+| 600 | 100 | 24 of 24 | 0 |
+
+Every lead between two forms, and the loss of the notes from 48 to 600 entries, is 0.0. All ten hypotheses about the main measure are refuted. The computed ranges are 0.0 to 0.0 only because nobody missed anything; they do not mean that a difference is ruled out. With 24 faults a form
+that misses one in eight could still have been lucky.
+
+Dollars at list prices, average of two lots:
+
+| entries | step | notes | plain Python | EQL rules |
+|---|---|---|---|---|
+| 48 | getting ready and first check | 0.09 | 0.11 | 0.12 |
+| 48 | one new entry | 0.044 | 0.011 | 0.011 |
+| 48 | eight questions | 0.09 | 0.017 | 0.009 |
+| 150 | getting ready and first check | 0.35 | 0.58 | 0.36 |
+| 150 | one new entry | 0.058 | 0.006 | 0.006 |
+| 150 | eight questions | 0.11 | 0.009 | 0.009 |
+| 600 | getting ready and first check | 1.20 | 2.37 | 1.38 |
+| 600 | one new entry | 0.059 | 0.006 | 0.006 |
+| 600 | eight questions | 0.46 | 0.009 | 0.009 |
+
+With 600 entries one new entry costs 9.8 times as much with notes as with Python and 10.3 times as much as with rules, the questions 54 and 53 times; 3 times was required. So the four hypotheses about costs hold. This says that it is cheaper, not that it is safer.
+Tokens and seconds are in [results.json](results.json).
+
+- **Every entry was written down rightly**, 798 strict and 798 everyday sentences each as Python and as rules. In the uncounted trial the rules had 21 of 300 everyday sentences wrong, because our prompt had left something open.
+- **Python cost more at first because of our checker.** In 21 of 32 writing tasks it could not follow a good helper function with `*colours`, and the answer had to be written again.
+
+The counted runs cost 16.20 dollars. The conditions for winning and losing were fixed before the runs in [plan.yaml](plan.yaml).
+
+## Why this part exists
 
 The trials of part A had shown no difference between notes, plain Python and EQL rules with 36 new entries. **So we looked further because of a tie.** This was decided before any counted run
-of either part. In the uncounted trials of part B, too, every form found every fault, up to 600 entries; whoever wrote the plan therefore expects another tie, and a difference only
-in what it costs.
+of either part. In the uncounted trials of part B, too, every form found every fault, up to 600 entries; so the plan expected another tie, and a difference only in what it costs.
 
 ## The task
 
