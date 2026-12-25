@@ -1,0 +1,46 @@
+<mujoco>
+  <compiler eulerseq="ZYX"/>
+  <worldbody>
+    <camera name="overview" pos="0 0 2" euler="10 20 30"/>
+    <body name="euler" pos="1 0 0" euler="10 20 30">
+      <geom type="box" size="0.1 0.2 0.3" euler="90 0 0"/>
+    </body>
+    <body name="axis_angle" pos="2 0 0" axisangle="0 0 1 30">
+      <geom type="box" size="0.1 0.2 0.3" axisangle="1 0 0 40"/>
+    </body>
+    <body name="axes" pos="3 0 0" xyaxes="0 1 0 -1 0 0">
+      <geom type="box" size="0.1 0.2 0.3" zaxis="1 0 0"/>
+    </body>
+    <frame pos="4 0 0" euler="0 0 90">
+      <body name="framed" pos="1 0 0">
+        <geom type="box" size="0.1 0.2 0.3"/>
+      </body>
+    </frame>
+    <body name="cylinder_between_points" pos="5 0 0">
+      <geom type="cylinder" size="0.1" fromto="0 0 0 1 0 0"/>
+    </body>
+    <body name="box_between_points" pos="6 0 0">
+      <geom type="box" size="0.1 0.2" fromto="0 0 0 0 2 0"/>
+    </body>
+    <body name="inertial" pos="7 0 0">
+      <inertial pos="0 0 0" mass="1" diaginertia="1 1.2 1.5" euler="0 0 90"/>
+      <geom type="box" size="0.1 0.2 0.3"/>
+    </body>
+    <body name="hinged" pos="8 0 0" euler="0 0 90">
+      <joint name="hinge" type="hinge" axis="0 0 1" range="-90 45"/>
+      <geom type="box" size="0.1 0.2 0.3"/>
+    </body>
+    <body name="sliding" pos="9 0 0">
+      <joint name="slide" type="slide" axis="0 0 1" range="-0.5 1"/>
+      <geom type="box" size="0.1 0.2 0.3"/>
+    </body>
+    <body name="unlimited" pos="10 0 0">
+      <joint name="unlimited_hinge" type="hinge" axis="0 0 1" limited="false" range="-90 45"/>
+      <geom type="box" size="0.1 0.2 0.3"/>
+    </body>
+    <body name="equal_ends" pos="11 0 0">
+      <joint name="equal_ends_hinge" type="hinge" axis="0 0 1" range="30 30"/>
+      <geom type="box" size="0.1 0.2 0.3"/>
+    </body>
+  </worldbody>
+</mujoco>

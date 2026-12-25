@@ -163,6 +163,20 @@ def test_parse_robosuite_mjcf_keeps_default_group_geoms_collidable():
     assert len(base.collision.shapes) == 2
 
 
+def test_parse_robosuite_mjcf_reads_angles_in_radian():
+    """
+    Robosuite composes and simulates every model in radian, so the file of a single
+    fixture states radian ranges without saying so.
+    """
+    dataset = Path(__file__).resolve().parent / "dataset"
+    world = _parse_robosuite_mjcf(
+        MJCFParser(file_path=str(dataset / "hinge_cabinet_without_compiler.xml"))
+    )
+    limits = world.get_degree_of_freedom_by_name(name="hinge_cabinet_door_hinge").limits
+
+    assert (limits.lower.position, limits.upper.position) == (-1.57, 0.0)
+
+
 def test_attach_semantic_annotation_uses_kitchen_appliance_resolver():
     world = MJCFParser(
         file_path=str(ROBOCASA_RESOURCES_DIR / "cabinet_fixture.xml")

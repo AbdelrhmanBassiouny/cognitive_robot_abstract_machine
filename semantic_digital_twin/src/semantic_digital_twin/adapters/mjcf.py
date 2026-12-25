@@ -14,6 +14,7 @@ from functools import cached_property
 import mujoco
 import numpy
 import trimesh
+from numpy.typing import NDArray
 from scipy.spatial.transform import Rotation
 from typing_extensions import Self
 from xml.etree import ElementTree as ET
@@ -34,7 +35,6 @@ from semantic_digital_twin.adapters.multi_sim import (
 from semantic_digital_twin.adapters.package_resolver import PackageUriResolver
 from semantic_digital_twin.world_source import WorldModelParser
 from semantic_digital_twin.datastructures.prefixed_name import PrefixedName
-from semantic_digital_twin.exceptions import WorldEntityNotFoundError
 from krrood_spatial_math.spatial_types import (
     HomogeneousTransformationMatrix3Dimensional,
     RotationMatrix,
@@ -131,6 +131,74 @@ class MJCFParser(WorldModelParser):
                     uri="package://" + mesh.file.removeprefix("package:").lstrip("/")
                 )
 
+    @staticmethod
+    def _place_geom_between_its_end_points(*, mujoco_geom: mujoco.MjsGeom) -> None:
+        """
+        Replace the end points of a geom by the position, orientation and size MuJoCo
+        compiles them to.
+
+        :param mujoco_geom: A geom that states its end points in ``fromto``.
+        """
+        start, end = mujoco_geom.fromto[:3].copy(), mujoco_geom.fromto[3:].copy()
+        half_length = numpy.linalg.norm(end - start) / 2
+        radius = mujoco_geom.size[0]
+        has_width = mujoco_geom.type in (
+            mujoco.mjtGeom.mjGEOM_BOX,
+            mujoco.mjtGeom.mjGEOM_ELLIPSOID,
+        )
+        mujoco_geom.size = (
+            [radius, radius, half_length] if has_width else [radius, half_length, 0.0]
+        )
+        mujoco_geom.pos = (start + end) / 2
+        mujoco_geom.alt.type = mujoco.mjtOrientation.mjORIENTATION_ZAXIS
+        mujoco_geom.alt.zaxis = start - end
+        mujoco_geom.fromto = numpy.full(6, numpy.nan)
+
+    def _express_orientations_as_quaternions(self) -> None:
+        """
+        Give every element of the scene that states its orientation in another form,
+        such as ``euler`` or ``axisangle``, the quaternion it stands for.
+        """
+        for element in (
+            *self.spec.bodies,
+            *self.spec.frames,
+            *self.spec.geoms,
+            *self.spec.cameras,
+        ):
+            element.quat = self._resolve_orientation(
+                quaternion=element.quat,
+                orientation=element.alt,
+                compiler=element.compiler,
+            )
+        for mujoco_body in self.spec.bodies:
+            mujoco_body.iquat = self._resolve_orientation(
+                quaternion=mujoco_body.iquat,
+                orientation=mujoco_body.ialt,
+                compiler=mujoco_body.compiler,
+            )
+
+    def _resolve_orientation(
+        self,
+        *,
+        quaternion: NDArray[numpy.float64],
+        orientation: mujoco.MjsOrientation,
+        compiler: mujoco.MjsCompiler,
+    ) -> NDArray[numpy.float64] | list[float]:
+        """
+        :param quaternion: The quaternion of an element, its real part first.
+        :param orientation: The orientation the element states in place of it, if any.
+        :param compiler: The settings of the model the element was written in, which an
+            attached model does not share with the scene.
+        :return: The quaternion the element is turned by, its real part first.
+        """
+        if orientation.type == mujoco.mjtOrientation.mjORIENTATION_QUAT:
+            return quaternion
+        return self.spec.resolve_orientation(
+            degree=compiler.degree,
+            sequence=compiler.eulerseq,
+            orientation=orientation,
+        )
+
     @cached_property
     def resolved_document(self) -> ET.Element:
         """
@@ -195,6 +263,10 @@ class MJCFParser(WorldModelParser):
         self.world = World()
         worldbody: mujoco.MjsBody = self.spec.worldbody
         self._name_unnamed_bodies()
+        for mujoco_geom in self.spec.geoms:
+            if not numpy.isnan(mujoco_geom.fromto).any():
+                self._place_geom_between_its_end_points(mujoco_geom=mujoco_geom)
+        self._express_orientations_as_quaternions()
         with self.world.modify_world():
             self.parse_equalities()
             self.parse_tendons()
@@ -753,31 +825,46 @@ class MJCFParser(WorldModelParser):
         :return: The DegreeOfFreedom corresponding to the joint.
         """
         dof_name = mujoco_joint.name
-        try:
-            return self.world.get_degree_of_freedom_by_name(name=dof_name)
-        except WorldEntityNotFoundError:
-            if dof_name in self.mimic_joints:
-                dof_name = self.mimic_joints[dof_name]
-            if (
-                mujoco_joint.range is None
-                or mujoco_joint.range[0] == 0
-                and mujoco_joint.range[1] == 0
-            ):
-                dof = DegreeOfFreedom(
-                    name=PrefixedName(name=dof_name),
-                )
-            else:
-                dof = DegreeOfFreedom(
-                    name=PrefixedName(name=dof_name),
-                    # MJCF has no velocity limit on a joint, so a default is supplied.
-                    limits=DegreeOfFreedomLimits.from_position_range_and_speed(
-                        lower_position=float(mujoco_joint.range[0]),
-                        upper_position=float(mujoco_joint.range[1]),
-                        maximum_speed=self.default_joint_velocity_limit,
-                    ),
-                )
-            self.world.add_degree_of_freedom(dof=dof)
-            return dof
+        parsed_dof = next(
+            (dof for dof in self.world.degrees_of_freedom if dof.name.name == dof_name),
+            None,
+        )
+        if parsed_dof is not None:
+            return parsed_dof
+        dof_name = self.mimic_joints.get(dof_name, dof_name)
+        dof = DegreeOfFreedom(
+            name=PrefixedName(name=dof_name),
+            limits=self._parse_limits(mujoco_joint=mujoco_joint),
+        )
+        self.world.add_degree_of_freedom(dof=dof)
+        return dof
+
+    def _parse_limits(self, *, mujoco_joint: mujoco.MjsJoint) -> DegreeOfFreedomLimits:
+        """
+        :param mujoco_joint: The Mujoco joint whose range to parse.
+        :return: The limits of the joint in radian or meter, or none at all if MuJoCo
+            leaves the joint unlimited.
+        """
+        is_limited = (
+            mujoco_joint.range[0] < mujoco_joint.range[1]
+            if mujoco_joint.limited == mujoco.mjtLimited.mjLIMITED_AUTO
+            else mujoco_joint.limited == mujoco.mjtLimited.mjLIMITED_TRUE
+        )
+        if not is_limited:
+            return DegreeOfFreedomLimits()
+
+        position_range = mujoco_joint.range
+        if (
+            mujoco_joint.compiler.degree
+            and mujoco_joint.type == mujoco.mjtJoint.mjJNT_HINGE
+        ):
+            position_range = numpy.radians(position_range)
+        # MJCF has no velocity limit on a joint, so a default is supplied.
+        return DegreeOfFreedomLimits.from_position_range_and_speed(
+            lower_position=float(position_range[0]),
+            upper_position=float(position_range[1]),
+            maximum_speed=self.default_joint_velocity_limit,
+        )
 
     def parse_actuator(self, *, mujoco_actuator: mujoco.MjsActuator) -> None:
         """
