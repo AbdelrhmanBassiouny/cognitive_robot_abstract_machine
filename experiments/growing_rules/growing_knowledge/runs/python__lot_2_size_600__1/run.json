@@ -1,0 +1,33 @@
+{
+ "code_commit": "ce22d088bc20f9b496d4fdfa8109400d3c1e6dd2",
+ "solution": "python",
+ "case": "lot_2_size_600",
+ "seed": 1,
+ "cost": 2.7301,
+ "outcome": {
+  "faults_found": 12,
+  "false_alarms": 0
+ },
+ "files": {
+  "decisions": {
+   "path": "decisions.jsonl",
+   "sha256": "33c3663e0dc5c14cb0407d29c40ea918fd84bdbc588216c7b1e3c1735f87388a"
+  },
+  "states": {
+   "path": "states.jsonl.gz",
+   "sha256": "e12c925ec02a5a39375b50316d684a8ea97edb020123e31371b0b19a8d75891f"
+  },
+  "sensor_values": {
+   "path": "sensor_values.jsonl.gz",
+   "sha256": "8151ed5d172cdf56dddacc635c652dee9dbd7f3b6bc1a6e70d9dc05bb1309cb6"
+  },
+  "prompt": {
+   "path": "prompt.jsonl.gz",
+   "sha256": "f8c8928f427c7bc6d1f6732fe2bd96eac2c80f41726b05eb8a49939ae8db4fea"
+  },
+  "raw_answers": {
+   "path": "raw_answers.jsonl.gz",
+   "sha256": "1224ae5c3d232f05cc4d7828d5c1e39ea8d1ac3767c539f75e79d6e95220fc7f"
+  }
+ }
+}
