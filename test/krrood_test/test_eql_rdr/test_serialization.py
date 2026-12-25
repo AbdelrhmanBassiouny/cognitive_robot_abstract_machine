@@ -12,26 +12,40 @@ from dataclasses import dataclass, field, make_dataclass
 from enum import Enum
 
 import pytest
-from typing_extensions import Any, Optional
+from typing_extensions import Any, Callable, Optional
 
 from krrood.entity_query_language import factories
+from krrood.entity_query_language.core.base_expressions import SymbolicExpression
+from krrood.entity_query_language.core.variable import Variable
 from krrood.entity_query_language.factories import (
     add,
     alternative,
     entity,
+    next_rule,
     refinement,
     variable,
 )
+from krrood.entity_query_language.query.query import Query
 from krrood.entity_query_language.rdr.backward_inference import (
     get_conclusion_sufficient_conditions_from_a_rule_tree,
 )
 from krrood.entity_query_language.rdr.corner_case import CornerCaseStore
-from krrood.entity_query_language.rdr.exceptions import EmptyRuleTreeError
+from krrood.entity_query_language.rdr.exceptions import (
+    EmptyRuleTreeError,
+    RuleTreeNotWritableInBlocks,
+)
 from krrood.entity_query_language.rdr.serialization import (
     RippleDownRulesModuleAttribute,
     RippleDownRulesSerializer,
 )
+from krrood.entity_query_language.rules.conclusion_selector import (
+    Alternative,
+    ConclusionSelector,
+    Refinement,
+)
 from krrood.entity_query_language.rules.decomposition import DecomposedRuleTree
+
+from ..test_eql.test_core.test_rule_tree_decomposition import LabelledThing
 
 
 class Species(Enum):
@@ -110,6 +124,41 @@ def _alternative_chain_rdr():
         case_type=Animal,
         case_variable=animal,
         conclusion_attribute_name="species",
+    )
+
+
+def _tree_with_next_rules_rdr() -> _SerializableRuleTree:
+    """
+    A rule tree with a refinement and an alternative before two next rules, the first of
+    which is refined, while both have an alternative, in and after their block. The last
+    branch refines the first rule.
+    """
+    thing = variable(LabelledThing, domain=[])
+    query = entity(thing).where(thing.size > 2)
+    with query:
+        add(thing.label, "large")
+        with refinement(thing.size > 7):
+            add(thing.label, "huge")
+        with alternative(thing.size > 1):
+            add(thing.label, "medium")
+        with next_rule(thing.size > 0):
+            add(thing.label, "positive")
+            with refinement(thing.size == 5):
+                add(thing.label, "five")
+            with alternative(thing.size > -1):
+                add(thing.label, "zero")
+        with next_rule(thing.size < 4):
+            add(thing.label, "below four")
+        with alternative(thing.size > 6):
+            add(thing.label, "above six")
+        with refinement(thing.size == 3):
+            add(thing.label, "three")
+    query.build()
+    return _SerializableRuleTree(
+        query=query,
+        case_type=LabelledThing,
+        case_variable=thing,
+        conclusion_attribute_name="label",
     )
 
 
@@ -244,6 +293,77 @@ def test_generated_tree_concludes_the_same_as_the_original_for_every_case(
     )
 
     assert rebuilt_conclusions == original_conclusions
+
+
+def _concluded_labels(
+    *, query: Query, case_variable: Variable, things: list[LabelledThing]
+) -> list[tuple[int, str]]:
+    """
+    The size of the thing and the label of every conclusion the rules of the query draw
+    for the things, in the order they are drawn.
+    """
+    case_variable._update_domain_(domain=things)
+    return [
+        (
+            result.bindings[case_variable._id_].size,
+            result.bindings[case_variable.label._id_],
+        )
+        for result in query._conditions_root_._evaluate_()
+        if result.is_true and case_variable.label._id_ in result.bindings
+    ]
+
+
+def test_generated_tree_with_next_rules_gives_the_same_answers_as_the_original():
+    """
+    The rules of the rebuilt tree draw every conclusion the original ones draw, in the
+    same order.
+    """
+    original = _tree_with_next_rules_rdr()
+    namespace = _exec_generated_module(
+        RippleDownRulesSerializer(rdr=original).to_source()
+    )
+    things = [LabelledThing(size=size) for size in range(10)]
+
+    labels = _concluded_labels(
+        query=namespace[RippleDownRulesModuleAttribute.QUERY],
+        case_variable=namespace[RippleDownRulesModuleAttribute.CASE_VARIABLE],
+        things=things,
+    )
+
+    assert labels == _concluded_labels(
+        query=original.query, case_variable=original.case_variable, things=things
+    )
+
+
+@pytest.mark.parametrize(
+    ("earlier_branch", "selector_type"),
+    [(next_rule, Alternative), (alternative, Refinement)],
+)
+def test_branch_of_all_earlier_rules_is_refused(
+    earlier_branch: Callable[..., SymbolicExpression],
+    selector_type: type[ConclusionSelector],
+):
+    """
+    A branch attached to the whole tree has no block it could be written in, so it is
+    not written as a branch of one rule.
+    """
+    thing = variable(LabelledThing, domain=[])
+    query = entity(thing).where(thing.size > 2)
+    with query:
+        add(thing.label, "large")
+        with earlier_branch(thing.size > 1):
+            add(thing.label, "medium")
+    with selector_type.insert_at(thing.size > 0, anchor=query._conditions_root_):
+        add(thing.label, "small")
+    rule_tree = _SerializableRuleTree(
+        query=query,
+        case_type=LabelledThing,
+        case_variable=thing,
+        conclusion_attribute_name="label",
+    )
+
+    with pytest.raises(RuleTreeNotWritableInBlocks):
+        RippleDownRulesSerializer(rdr=rule_tree).to_source()
 
 
 def test_a_case_type_named_like_a_factory_does_not_shadow_the_factory():
