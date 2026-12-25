@@ -7,7 +7,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import pytest
-from sqlalchemy import Select
+from sqlalchemy import Exists, Select
 from sqlalchemy.sql import visitors
 from typing_extensions import Any
 
@@ -134,7 +134,8 @@ def test_condition_inside_an_exists_selects_as_in_python(session, database, cond
 def pipes_and_bodies(session, database) -> dict[type, list]:
     """
     :return: The stored objects of either class, by their class: pipes with a position
-        at 1 and at 2 and one without a position, and bodies of size 1 and 3.
+        at 1 and at 2 and one without a position, bodies of size 1 and 3, and an
+        orientation.
     """
     objects = {
         KRROODPipeOptionalOrientation: [
@@ -146,6 +147,7 @@ def pipes_and_bodies(session, database) -> dict[type, list]:
             ]
         ],
         Body: [Body(name=f"Body{size}", size=size) for size in (1, 3)],
+        KRROODOrientation: [KRROODOrientation(x=0.0, y=0.0, z=0.0, w=1.0)],
     }
     session.add_all(
         [
@@ -228,32 +230,111 @@ def test_a_relationship_of_an_outer_variable_selects_as_in_python(
     assert [row.x for row in from_database] == [row.x for row in from_python]
 
 
-def test_a_relationship_of_a_variable_no_query_reads_selects_as_in_python(
-    session, pipes_and_bodies
+@pytest.mark.parametrize(
+    "condition",
+    [
+        pytest.param(
+            lambda body, pipe, position, orientation: exists(
+                position, and_(position.x == 2.0, pipe.position.x == body.size)
+            ),
+            id="in_a_conjunction",
+        ),
+        pytest.param(
+            lambda body, pipe, position, orientation: exists(
+                position, or_(position.x == body.size, pipe.position.y == body.size)
+            ),
+            id="in_an_or",
+        ),
+        pytest.param(
+            lambda body, pipe, position, orientation: exists(
+                position, and_(position.x == 2.0, not_(pipe.position.y != body.size))
+            ),
+            id="negated",
+        ),
+        pytest.param(
+            lambda body, pipe, position, orientation: exists(
+                orientation,
+                and_(
+                    exists(pipe, and_(pipe.position == position, pipe.x == 1.0)),
+                    exists(
+                        pipe,
+                        and_(pipe.position == position, position.x != body.size),
+                    ),
+                ),
+            ),
+            id="in_two_nested_exists",
+        ),
+        pytest.param(
+            lambda body, pipe, position, orientation: or_(
+                exists(position, pipe.position.x == body.size),
+                exists(position, and_(position.x == 2.0, pipe.position.y == body.size)),
+            ),
+            id="in_either_of_two_exists",
+        ),
+        pytest.param(
+            lambda body, pipe, position, orientation: and_(
+                exists(position, and_(pipe.position == position, position.x == 1.0)),
+                exists(orientation, pipe.position.x != body.size),
+            ),
+            id="in_both_of_two_exists",
+        ),
+        pytest.param(
+            lambda body, pipe, position, orientation: and_(
+                exists(position, and_(pipe.position == position, position.x == 1.0)),
+                exists(
+                    orientation,
+                    or_(pipe.position.x != body.size, orientation.x == 1.0),
+                ),
+            ),
+            id="in_an_or_of_the_second_exists",
+        ),
+        pytest.param(
+            lambda body, pipe, position, orientation: and_(
+                not_(exists(position, pipe.position == position)),
+                exists(orientation, pipe.x == body.size),
+            ),
+            id="in_a_negated_one_of_two_exists",
+        ),
+        pytest.param(
+            lambda body, pipe, position, orientation: and_(
+                pipe.x == 1.0, exists(orientation, pipe.position.x != body.size)
+            ),
+            id="next_to_the_exists_too",
+        ),
+    ],
+)
+def test_a_relationship_of_a_variable_that_is_not_selected_selects_as_in_python(
+    session, pipes_and_bodies, condition
 ):
     """
-    A comparison that has to hold can follow a relationship of a variable that occurs in
-    the ``exists`` only, which then ranges over every object of its class.
+    A comparison can follow a relationship of a variable that is neither selected nor
+    the one of the ``exists``.
+
+    It ranges over every object of its class, and the conditions that share it have to
+    hold for the same object.
     """
 
-    def query(*, bodies: list, pipes: list, positions: list) -> Query:
+    def query(
+        *, bodies: list, pipes: list, positions: list, orientations: list
+    ) -> Query:
         body = variable(type_=Body, domain=bodies)
         pipe = variable(type_=KRROODPipeOptionalOrientation, domain=pipes)
         position = variable(type_=KRROODPosition, domain=positions)
-        condition = and_(position.x == 2.0, pipe.position.x == body.size)
-        return an(entity(body).where(exists(position, condition)))
+        orientation = variable(type_=KRROODOrientation, domain=orientations)
+        return an(entity(body).where(condition(body, pipe, position, orientation)))
 
     pipes = pipes_and_bodies[KRROODPipeOptionalOrientation]
     from_python = query(
         bodies=pipes_and_bodies[Body],
         pipes=pipes,
         positions=[pipe.position for pipe in pipes if pipe.position is not None],
+        orientations=pipes_and_bodies[KRROODOrientation],
     ).evaluate()
     from_database = eql_to_sql(
-        query(bodies=[], pipes=[], positions=[]), session
+        query(bodies=[], pipes=[], positions=[], orientations=[]), session
     ).evaluate()
 
-    assert [row.size for row in from_database] == [row.size for row in from_python]
+    assert {row.size for row in from_database} == {row.size for row in from_python}
 
 
 def test_a_comparison_that_has_to_hold_takes_no_subquery_of_its_own(session):
@@ -274,6 +355,23 @@ def test_a_comparison_that_has_to_hold_takes_no_subquery_of_its_own(session):
         if isinstance(element, Select)
     ]
     assert len(subqueries) == 1
+
+
+def test_each_side_of_an_or_becomes_an_exists_of_its_own(session):
+    """
+    An ``or_`` that is the whole condition of an ``exists`` is one ``exists`` for each
+    side, so that the database can plan the joins of each side.
+    """
+    pipe = variable(type_=KRROODPipeOptionalOrientation, domain=[])
+    body = variable(type_=Body, domain=[])
+    condition = or_(pipe.position.x == body.size, or_(pipe.x == 1.0, body.size > 1))
+    query = an(entity(pipe).where(exists(body, condition)))
+
+    statement = eql_to_sql(query, session).sql_query
+
+    elements = list(visitors.iterate(statement.whereclause))
+    assert len([element for element in elements if isinstance(element, Exists)]) == 3
+    assert len([element for element in elements if isinstance(element, Select)]) == 3
 
 
 # %% paths of several relationships
@@ -398,6 +496,10 @@ def objects_with_paths(session, database) -> dict[type, list[StoredObject]]:
         pytest.param(lambda compared: compared, id="alone"),
         pytest.param(lambda compared: and_(compared, compared), id="twice"),
         pytest.param(lambda compared: or_(compared, False), id="in_or"),
+        pytest.param(
+            lambda compared: and_(or_(compared, False), True),
+            id="in_or_of_a_conjunction",
+        ),
         pytest.param(lambda compared: not_(not_(compared)), id="negated_twice"),
     ],
 )
@@ -456,21 +558,6 @@ def test_condition_without_a_translation_inside_an_exists_raises(session, condit
     drawer = variable(type_=Drawer, domain=[])
     position = variable(type_=KRROODPosition, domain=[])
     query = an(entity(body).where(exists(drawer, condition(drawer, position))))
-
-    with pytest.raises(UnsupportedQueryTypeError):
-        eql_to_sql(query, session)
-
-
-def test_a_variable_no_query_reads_raises_outside_a_conjunction(session):
-    """
-    A comparison that follows a relationship and need not hold, since it stands in an
-    ``or_``, is refused if no enclosing query reads one of its variables.
-    """
-    body = variable(type_=Body, domain=[])
-    action = variable(type_=NestedAction, domain=[])
-    position = variable(type_=KRROODPosition, domain=[])
-    condition = or_(action.pose.position == position, body.size == 1)
-    query = an(entity(body).where(exists(action, condition)))
 
     with pytest.raises(UnsupportedQueryTypeError):
         eql_to_sql(query, session)

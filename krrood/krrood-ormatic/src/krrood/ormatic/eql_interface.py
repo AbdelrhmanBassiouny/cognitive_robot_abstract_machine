@@ -644,11 +644,6 @@ class JoinedComparison:
     A comparison that follows a relationship, translated together with its joins.
     """
 
-    comparison: Comparator
-    """
-    The comparison.
-    """
-
     rows: Select
     """
     Copies of the rows the relationships are followed from, joined with the rows of the
@@ -663,12 +658,6 @@ class JoinedComparison:
     value: ColumnElement
     """
     The result of the comparison.
-    """
-
-    has_unread_variable: bool
-    """
-    Whether no enclosing query reads one of the variables, so that the comparison has a
-    result for each of its objects.
     """
 
 
@@ -695,8 +684,14 @@ class EQLTranslator:
 
     correlated_variable_ids: frozenset[uuid.UUID] = frozenset()
     """
-    The identifiers of the variables that a subquery in the ``exists`` being translated
-    can refer to, since an enclosing query reads them.
+    The identifiers of the variables that the ``exists`` being translated and the
+    queries around it read.
+    """
+
+    rows_of_unread_variables: dict[uuid.UUID, Any] = field(default_factory=dict)
+    """
+    The aliases for the variables that occur only inside of an ``exists``, by the
+    identifier of the variable.
     """
 
     copied_rows: dict[uuid.UUID, Any] | None = None
@@ -1483,6 +1478,12 @@ class EQLTranslator:
                 return case((condition, then_value), else_=else_value)
             return case((condition, then_value))
 
+        if (
+            isinstance(operand, Variable)
+            and operand._id_ in self.rows_of_unread_variables
+        ):
+            return self.rows_of_unread_variables[operand._id_].database_id
+
         if isinstance(operand, Literal):
             extractor = DomainValueExtractor(session=self.session)
             return extractor.extract_from_literal(literal_node=operand)
@@ -1585,7 +1586,12 @@ class EQLTranslator:
             and self.sql_query is rows_without_joins
         ):
             self.sql_query = rows_before
-            return None
+            if variable._id_ not in self.rows_of_unread_variables:
+                return None
+            return self._walk_attribute_chain(
+                current_dao=self.rows_of_unread_variables[variable._id_],
+                names=self._collect_attribute_chain(query=attribute),
+            )
         self.copied_rows[variable._id_] = copied_row
         return column
 
@@ -1819,28 +1825,148 @@ class EQLTranslator:
         """
         existential_variable = exists_node.variable
         condition = exists_node.condition
-        enclosing_variable_ids = self.correlated_variable_ids
-        enclosing_comparisons = self.joined_comparisons
-        self.joined_comparisons = {}
-        self.correlated_variable_ids = (
-            enclosing_variable_ids
-            or frozenset(
-                variable._id_ for variable in exists_node._outer_visible_variables_()
+        read_variable_ids = self.correlated_variable_ids or frozenset(
+            expression._id_
+            for part in (
+                *self.eql_query._selected_variables_,
+                self.eql_query._where_expression_,
             )
-        ) | {existential_variable._id_}
+            if part is not None
+            for expression in self._expressions_outside_exists(expression=part)
+        )
+        # A variable that other conditions use too needs the same object in all of them.
+        shared_rows = self._rows_of_variables(
+            variables=exists_node._outer_visible_variables_(),
+            read_variable_ids=read_variable_ids | self.rows_of_unread_variables.keys(),
+        )
+        if shared_rows:
+            # Next to other tables, the selected ones are joined only if stated as well.
+            self.sql_query = self.sql_query.select_from(
+                *self.sql_query.columns_clause_froms, *shared_rows.values()
+            )
+        self.rows_of_unread_variables = self.rows_of_unread_variables | shared_rows
+        read_variable_ids = read_variable_ids.union(
+            self.rows_of_unread_variables, {existential_variable._id_}
+        )
+        alternatives = []
+        for alternative in self._alternatives(condition=condition):
+            unread_rows = self._rows_of_variables(
+                variables=self._expressions_read_by(condition=alternative),
+                read_variable_ids=read_variable_ids,
+            )
+            translator = replace(
+                self,
+                correlated_variable_ids=read_variable_ids | unread_rows.keys(),
+                rows_of_unread_variables=self.rows_of_unread_variables | unread_rows,
+                joined_comparisons={},
+            )
+            alternatives.append(
+                translator._translate_exists_alternative(
+                    existential_variable=existential_variable,
+                    unread_rows=unread_rows.values(),
+                    condition=alternative,
+                )
+            )
+        return or_(*alternatives)
+
+    def _translate_exists_alternative(
+        self,
+        *,
+        existential_variable: Variable,
+        unread_rows: Iterable[Any],
+        condition: SymbolicExpression,
+    ) -> ColumnElement:
+        """
+        :param existential_variable: The variable of an ``exists``.
+        :param unread_rows: The aliases for the other variables of the condition that no
+            query around the ``exists`` reads.
+        :param condition: One of the conditions that are each enough for the ``exists``.
+        :return: Whether objects of these variables satisfy the condition.
+        """
         dao_class = self._require_dao_class(domain_type=existential_variable._type_)
         sub_where = self._translate_exists_condition(condition=condition)
         sub_query = select(literal(1)).select_from(dao_class)
         if sub_where is not None:
             sub_query = self._apply_exists_condition(
-                sub_query=sub_query,
+                sub_query=sub_query.select_from(*unread_rows),
                 conjuncts=(
                     sub_where.clauses if isinstance(condition, AND) else [sub_where]
                 ),
             )
-        self.correlated_variable_ids = enclosing_variable_ids
-        self.joined_comparisons = enclosing_comparisons
         return sqlalchemy_exists(sub_query)
+
+    def _alternatives(self, *, condition: Any) -> list[Any]:
+        """
+        :param condition: A condition.
+        :return: The conditions of which one has to hold for it to hold.
+        """
+        if not isinstance(condition, OR):
+            return [condition]
+        return [
+            alternative
+            for child in self._extract_logical_children(node=condition)
+            for alternative in self._alternatives(condition=child)
+        ]
+
+    def _rows_of_variables(
+        self,
+        *,
+        variables: Iterable[SymbolicExpression],
+        read_variable_ids: frozenset[uuid.UUID],
+    ) -> dict[uuid.UUID, Any]:
+        """
+        :param variables: The variables a condition needs an object of, among other
+            expressions.
+        :param read_variable_ids: The identifiers of the variables that are read already.
+        :return: An alias for each other variable, by the identifier of the variable.
+        """
+        return {
+            variable._id_: aliased(
+                self._require_dao_class(domain_type=variable._type_), flat=True
+            )
+            for variable in variables
+            if variable._id_ not in read_variable_ids
+            and self._has_stored_objects(expression=variable)
+        }
+
+    def _expressions_read_by(
+        self, *, condition: SymbolicExpression
+    ) -> Iterable[SymbolicExpression]:
+        """
+        :param condition: A condition of an ``exists``.
+        :return: The expressions the subquery of that ``exists`` has to read. A variable
+            that occurs only in one ``exists`` in the condition is left to that one.
+        """
+        for expression in self._expressions_outside_exists(expression=condition):
+            if isinstance(expression, EQLExists):
+                yield from expression._outer_visible_variables_()
+            else:
+                yield expression
+
+    def _expressions_outside_exists(
+        self, *, expression: SymbolicExpression
+    ) -> Iterable[SymbolicExpression]:
+        """
+        :param expression: A selected expression or a condition.
+        :return: The expression and everything in it, except for what is inside of an
+            ``exists``.
+        """
+        yield expression
+        if not isinstance(expression, EQLExists):
+            for child in expression._children_:
+                yield from self._expressions_outside_exists(expression=child)
+
+    @staticmethod
+    def _has_stored_objects(*, expression: SymbolicExpression) -> bool:
+        """
+        :param expression: An expression.
+        :return: Whether it is a variable for the stored objects of a class.
+        """
+        return (
+            isinstance(expression, Variable)
+            and not isinstance(expression, Literal)
+            and get_mapping_data_access_object_class(expression._type_) is not None
+        )
 
     def _apply_exists_condition(
         self, *, sub_query: Select, conjuncts: Iterable[ColumnElement]
@@ -1850,8 +1976,6 @@ class EQLTranslator:
         :param conjuncts: The translated conditions that all have to hold in it.
         :return: The query with the conditions. The joins of every comparison among them
             are part of the query, where the database can plan them.
-        :raises UnsupportedQueryTypeError: When another comparison with joins has no
-            single result, since no query reads one of its variables.
         """
         predicates = []
         for conjunct in conjuncts:
@@ -1861,9 +1985,6 @@ class EQLTranslator:
                 continue
             sub_query = sub_query.select_from(*joined.rows.get_final_froms())
             predicates.extend([joined.condition, joined.value])
-        for joined in self.joined_comparisons.values():
-            if joined.has_unread_variable:
-                raise UnsupportedQueryTypeError(query=joined.comparison)
         return self._correlated(sub_query=sub_query, condition=and_(*predicates))
 
     @staticmethod
@@ -1925,6 +2046,7 @@ class EQLTranslator:
             sql_query=select(literal(1)),
             join_manager=replace(self.join_manager, aliases_by_path={}),
             copied_rows={},
+            rows_of_unread_variables=self.rows_of_unread_variables,
         )
         value = translator._translate_exists_condition(condition=comparison)
         if not translator.copied_rows:
@@ -1932,10 +2054,9 @@ class EQLTranslator:
         variables = {
             expression._id_: expression
             for expression in comparison._descendants_
-            if isinstance(expression, Variable) and not isinstance(expression, Literal)
+            if self._has_stored_objects(expression=expression)
         }
         joined = JoinedComparison(
-            comparison=comparison,
             rows=translator.sql_query,
             condition=and_(
                 *(
@@ -1945,11 +2066,6 @@ class EQLTranslator:
                 )
             ),
             value=value,
-            has_unread_variable=any(
-                identifier not in self.correlated_variable_ids
-                and get_mapping_data_access_object_class(variable._type_) is not None
-                for identifier, variable in variables.items()
-            ),
         )
         subquery = (
             self._correlated(sub_query=joined.rows, condition=joined.condition)
