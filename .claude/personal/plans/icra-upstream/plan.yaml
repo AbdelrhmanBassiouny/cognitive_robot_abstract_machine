@@ -31,6 +31,7 @@ tracks:
 - id: tracy-and-paper
   name: Tracy, open slots and paper
   wave: tracy-and-paper
+landed_item_count: 1
 items:
 - id: probabilistic-relational-circuit
   kind: feature
@@ -62,31 +63,13 @@ items:
   notes: 'About 4,400 source lines from #265, the #355 chain, #408, #416 and #417; split in
     two if review needs it. Check each change against ontomatic-port first, which lands the
     AAMAS EQL work, and fold any overlap into that item instead.'
-- id: place-grasp-rebased
-  kind: maintenance
-  title: Settle how a place learns the grasp it carries, against main rather than a branch
-  branch: claude/the-place-an-insertion-builds-on
-  pull_request_number: 422
-  track: libraries
-  depends_on: []
-  status: in_progress
-  recommended_model: sonnet
-  session: https://claude.ai/code/session_01RyWyuVvJYP9E3gWEw7Z8qF
-  notes: 'main gained PlaceAction._grasp_description in 98d847a776. #295 and #296 both forked
-    before that, and #296 meanwhile built _how_the_object_is_held for the same job plus the
-    grasp_description field that feeds it. So this is #296 diverging from main, not from another
-    branch -- a shape only a per-pull-request scan against main can see, and the reason a
-    pairwise scan missed it. #422 resolves it by keeping main''s method and folding #296''s
-    stated-grasp preference in as its first branch, which is how #355 resolved it on the integration
-    branch.'
 - id: insertion-action
   kind: feature
   title: An insertion is an action of its own
   branch: claude/an-insertion-is-an-action-of-its-own
   pull_request_number: 423
   track: libraries
-  depends_on:
-  - place-grasp-rebased
+  depends_on: []
   status: in_progress
   recommended_model: sonnet
   session: https://claude.ai/code/session_01RyWyuVvJYP9E3gWEw7Z8qF
@@ -95,7 +78,8 @@ items:
     295 lines of tests. Import- and attribute-verified against its base tree by AST. That
     check is what found the two dependencies a file-level one misses -- InsideOf(minimum_containment_ratio=...)
     needs #229 and PlaceAction(grasp_description=...) needs #296, both keywords whose fields
-    live in files the commit never touches.'
+    live in files the commit never touches. Stacked on #422''s branch. main has no stated
+    grasp; keeping it (#296, #422) is undecided.'
 - id: coraplex-actions-on-cramph
   kind: feature
   size: XL
@@ -105,11 +89,8 @@ items:
   depends_on:
   - krrood-eql-changes
   - insertion-action
-  status: blocked
+  status: not_started
   recommended_model: opus
-  blockers:
-  - cramph (Jonas Dech, Tigul/plan-cramp-second-iter) has to reach main; it retires the PlanNode,
-    executables and underspecified classes the ICRA changes edit.
   notes: 'About 2,100 source lines from #265, #422, #423 and the #355 chain. Ported onto cramph
     (decided Oct 20) rather than landed on the classes cramph retires; eql-planning builds
     on the same actions.'
