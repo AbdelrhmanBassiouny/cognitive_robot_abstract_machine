@@ -1,12 +1,17 @@
 import os
 import re
 import unittest
+from copy import deepcopy
 from dataclasses import dataclass
 
 import numpy as np
+import pytest
+import trimesh
+from sqlalchemy import select
 from importlib.resources import files
 from pathlib import Path
 
+from krrood.ormatic.data_access_objects.helper import to_data_access_object
 from semantic_digital_twin.adapters.fbx import FBXParser
 from semantic_digital_twin.adapters.procthor.procthor_pipelines import (
     dresser_from_body_in_world,
@@ -23,9 +28,13 @@ from semantic_digital_twin.pipeline.pipeline import (
 )
 from krrood_spatial_math.spatial_types import (
     HomogeneousTransformationMatrix3Dimensional,
+    Point3Dimensional,
 )
 from semantic_digital_twin.world import World
 from semantic_digital_twin.world_description.connections import FixedConnection
+from semantic_digital_twin.world_description.geometry import Box, Mesh, Scale, Sphere
+from semantic_digital_twin.world_description.inertial_properties import Inertial
+from semantic_digital_twin.world_description.shape_collection import ShapeCollection
 from semantic_digital_twin.world_description.world_entity import Body
 
 
@@ -199,6 +208,206 @@ class PipelineTestCase(unittest.TestCase):
         door = door_from_body_in_world(door, world)
 
         self.assertEqual(door.name.name, "dresser_door_217_1")
+
+
+# %% centring the geometry of bodies
+
+
+@pytest.fixture
+def dresser_world() -> World:
+    """
+    :return: The world of an FBX file whose bodies all have their origin at the root.
+    """
+    return FBXParser(
+        file_path=os.path.join(
+            Path(files("semantic_digital_twin")).parent.parent,
+            "resources",
+            "fbx",
+            "test_dressers.fbx",
+        )
+    ).create_world()
+
+
+@pytest.fixture
+def off_center_world() -> World:
+    """
+    :return: A world whose body ``lamp`` lies off its origin, collides as a turned mesh
+        and a box, is approximated by a sphere, looks like another box, weighs two
+        kilograms and carries the body ``bulb``, turned relative to their connection.
+    """
+    world = World.create_with_root_body()
+    turned_mesh = Mesh.from_trimesh(
+        mesh=trimesh.creation.box(bounds=((1, 2, 3), (2, 4, 6))),
+        origin=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
+            x=4, y=1, yaw=np.pi / 2
+        ),
+    )
+    lamp = Body(
+        name=PrefixedName(name="lamp"),
+        collision=ShapeCollection(
+            shapes=[turned_mesh, _create_unit_box(x=8.0)],
+        ),
+        visual=ShapeCollection(shapes=[_create_unit_box(x=6.0)]),
+        collision_spheres=ShapeCollection(
+            shapes=[
+                Sphere(
+                    radius=0.5,
+                    origin=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
+                        x=8.0
+                    ),
+                )
+            ]
+        ),
+        inertial=Inertial(mass=2.0, center_of_mass=Point3Dimensional(5.0, 1.0, 2.0)),
+    )
+    bulb = Body(
+        name=PrefixedName(name="bulb"),
+        collision=ShapeCollection(shapes=[_create_unit_box(x=-3.0)]),
+    )
+    with world.modify_world():
+        for parent, child in ((world.root, lamp), (lamp, bulb)):
+            world.add_connection(
+                connection=FixedConnection(
+                    parent=parent,
+                    child=child,
+                    parent_T_connection_expression=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
+                        x=1, yaw=0.5, reference_frame=parent
+                    ),
+                    connection_T_child_expression=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
+                        y=2, roll=0.5, child_frame=child
+                    ),
+                )
+            )
+    return world
+
+
+def _create_unit_box(*, x: float) -> Box:
+    """
+    :param x: The position of the box along the x axis of its body.
+    :return: A box with edges of one meter.
+    """
+    return Box(
+        origin=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(x=x),
+        scale=Scale(x=1, y=1, z=1),
+    )
+
+
+def _shape_bounds(world: World) -> dict[str, np.ndarray]:
+    """
+    :param world: The world to read.
+    :return: The corners of the bounding box of every visual and collision shape and
+        every collision sphere, relative to the root, by the name of the body.
+    """
+    return {
+        body.name.name: np.array(
+            [
+                shape.mesh_in_frame(target_frame=world.root).bounds
+                for shape in [*body.visual, *body.collision, *body.collision_spheres]
+            ]
+        )
+        for body in world.bodies
+    }
+
+
+def _assert_same_shape_bounds(actual: World, expected: dict[str, np.ndarray]) -> None:
+    """
+    :param actual: The world whose shapes are compared.
+    :param expected: What :func:`_shape_bounds` returns for that world.
+    """
+    actual_bounds = _shape_bounds(actual)
+    assert actual_bounds.keys() == expected.keys()
+    for name, bounds in expected.items():
+        np.testing.assert_allclose(actual_bounds[name], bounds, atol=1e-5, err_msg=name)
+
+
+def test_a_copy_of_a_centered_world_has_the_same_geometry(dresser_world):
+    expected = _shape_bounds(dresser_world)
+
+    CenterLocalGeometryAndPreserveWorldPose().apply(world=dresser_world)
+
+    _assert_same_shape_bounds(deepcopy(dresser_world), expected)
+
+
+def test_a_centered_world_keeps_its_geometry_in_the_database(
+    dresser_world, in_memory_session_maker
+):
+    from semantic_digital_twin.orm.ormatic_interface import WorldMappingDAO
+
+    expected = _shape_bounds(dresser_world)
+    CenterLocalGeometryAndPreserveWorldPose().apply(world=dresser_world)
+
+    with in_memory_session_maker() as session:
+        session.add(to_data_access_object(source_object=dresser_world))
+        session.commit()
+    with in_memory_session_maker() as session:
+        stored_world = session.scalar(select(WorldMappingDAO)).from_data_access_object()
+
+    _assert_same_shape_bounds(stored_world, expected)
+
+
+def test_centering_keeps_every_shape_in_place(off_center_world):
+    expected = _shape_bounds(off_center_world)
+
+    CenterLocalGeometryAndPreserveWorldPose().apply(world=off_center_world)
+
+    _assert_same_shape_bounds(off_center_world, expected)
+
+
+def test_centering_moves_the_origin_to_the_center_of_the_collision_shapes(
+    off_center_world,
+):
+    CenterLocalGeometryAndPreserveWorldPose().apply(world=off_center_world)
+
+    for name in ("lamp", "bulb"):
+        body = off_center_world.get_body_by_name(name=name)
+        np.testing.assert_allclose(
+            body.collision.combined_mesh.bounds.mean(axis=0), np.zeros(3), atol=1e-9
+        )
+
+
+def _lamp_center_of_mass(world: World) -> np.ndarray:
+    """
+    :param world: A copy of :func:`off_center_world`.
+    :return: The center of mass of ``lamp`` relative to the root.
+    """
+    lamp = world.get_body_by_name(name="lamp")
+    root_T_lamp = world.compute_forward_kinematics_np(root=world.root, tip=lamp)
+    return root_T_lamp @ lamp.inertial.center_of_mass.to_np()
+
+
+def test_centering_keeps_the_center_of_mass_in_place(off_center_world):
+    expected = _lamp_center_of_mass(off_center_world)
+
+    CenterLocalGeometryAndPreserveWorldPose().apply(world=off_center_world)
+
+    lamp = off_center_world.get_body_by_name(name="lamp")
+    assert lamp.inertial.center_of_mass.reference_frame is lamp
+    for world in (off_center_world, deepcopy(off_center_world)):
+        np.testing.assert_allclose(_lamp_center_of_mass(world), expected, atol=1e-9)
+
+
+def test_rolling_centering_back_restores_the_bodies(off_center_world):
+    lamp = off_center_world.get_body_by_name(name="lamp")
+    expected_bounds = _shape_bounds(off_center_world)
+    expected_pose = off_center_world.compute_forward_kinematics_np(
+        root=off_center_world.root, tip=lamp
+    )
+    expected_center_of_mass = _lamp_center_of_mass(off_center_world)
+    CenterLocalGeometryAndPreserveWorldPose().apply(world=off_center_world)
+
+    off_center_world.rollback_modification_blocks()
+
+    _assert_same_shape_bounds(off_center_world, expected_bounds)
+    np.testing.assert_allclose(
+        off_center_world.compute_forward_kinematics_np(
+            root=off_center_world.root,
+            tip=off_center_world.get_body_by_name(name="lamp"),
+        ),
+        expected_pose,
+    )
+    np.testing.assert_allclose(
+        _lamp_center_of_mass(off_center_world), expected_center_of_mass
+    )
 
 
 if __name__ == "__main__":
