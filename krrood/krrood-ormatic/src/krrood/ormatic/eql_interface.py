@@ -20,6 +20,7 @@ from sqlalchemy import (
     case,
     not_ as sa_not,
     exists as sqlalchemy_exists,
+    BindParameter,
     ColumnElement,
 )
 from sqlalchemy.orm import ColumnProperty, Session, aliased, sessionmaker
@@ -184,15 +185,22 @@ class UnsupportedTextSearchError(EQLTranslationError, TypeError):
     the text Python would search.
     """
 
-    operand: ColumnElement
+    position: SubstringPosition
     """
-    The column or expression that holds no such text.
+    The search with an operand that holds no such text.
     """
 
     def error_message(self) -> str:
+        searched, text = (
+            repr(operand.value) if isinstance(operand, BindParameter) else str(operand)
+            for operand in self.position.clauses
+        )
+        types = [
+            repr(operand.type) for operand in self.position.operands_without_text()
+        ]
         return (
-            f"{self.operand} cannot take part in a text search, because the database "
-            f"stores it as {self.operand.type!r}."
+            f"{text} cannot be searched for in {searched}, because values of the SQL "
+            f"type {' and '.join(types)} are not stored as their text."
         )
 
     def suggest_correction(self) -> str:
@@ -512,10 +520,17 @@ class OperatorMapper:
         elif isinstance(left, str) and isinstance(right, str):
             expression = literal(right in left)
         else:
-            position = SubstringPosition(left, right)
-            unsearchable = position.operands_without_text()
-            if unsearchable:
-                raise UnsupportedTextSearchError(operand=unsearchable[0])
+            # SQLAlchemy knows the SQL type of a plain text only, not of a subclass.
+            position = SubstringPosition(
+                *(
+                    literal(str.__str__(operand))
+                    if isinstance(operand, str)
+                    else operand
+                    for operand in (left, right)
+                )
+            )
+            if position.operands_without_text():
+                raise UnsupportedTextSearchError(position=position)
             expression = position > 0
 
         return sa_not(expression) if is_negated else expression
