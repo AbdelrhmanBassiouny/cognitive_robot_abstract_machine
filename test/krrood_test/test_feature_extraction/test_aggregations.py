@@ -55,7 +55,10 @@ def test_single_aggregation(example_scenario):
         field_name="objects"
     )
     aggregations = aggregation_instance.symbolic_features_of_field(field_name="objects")
-    assert aggregation_features == aggregations
+    assert [
+        f"{aggregation_cls.__name__}.{function.__name__}()"
+        for function in aggregation_features
+    ] == [aggregation._name_ for aggregation in aggregations]
     values = aggregation_instance.aggregation_statistics_of_field(field_name="objects")
     assert len(aggregations) == 3
     closed = Bound.CLOSED
@@ -407,9 +410,15 @@ def test_symbolic_features_are_derivable_without_a_domain_object():
         objects=[],
     )
     instance = SceneRoomAggregations(associated_object=room)
-    assert SceneRoomAggregations.symbolic_features_of_field(
-        field_name="objects"
-    ) == instance.symbolic_features_of_field(field_name="objects")
+    assert [
+        feature._name_
+        for feature in SceneRoomAggregations.symbolic_features_of_field(
+            field_name="objects"
+        )
+    ] == [
+        feature._name_
+        for feature in instance.symbolic_features_of_field(field_name="objects")
+    ]
 
 
 # %% the definition and the object it describes

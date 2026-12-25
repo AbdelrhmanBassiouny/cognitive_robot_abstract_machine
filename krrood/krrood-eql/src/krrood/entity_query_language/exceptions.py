@@ -28,6 +28,7 @@ if TYPE_CHECKING:
     from krrood.entity_query_language.operators.aggregators import Aggregator
     from krrood.entity_query_language.query.builders import GroupedByBuilder
     from krrood.entity_query_language.core.base_expressions import (
+        Operand,
         SymbolicExpression,
         Selectable,
     )
@@ -642,6 +643,33 @@ class LiteralConditionError(UsageError):
 
     def suggest_correction(self) -> str:
         return ""
+
+
+@dataclass(kw_only=True)
+class ExpressionHasNoTruthValue(UsageError):
+    """
+    Raised when Python asks an expression whether it is true, as ``and``, ``or``,
+    ``not``, ``if`` and a chained comparison such as ``0 < x < 20`` do.
+    """
+
+    expression: Operand
+    """
+    The expression that was read as true or false.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"The expression '{self.expression}' was read as true or false, but it only describes a "
+            f"condition or a value, which each row of a query decides anew."
+        )
+
+    def suggest_correction(self) -> str:
+        return (
+            "combine conditions with and_(...), or_(...) and not_(...) instead of "
+            "Python's keywords, write a chained comparison such as 0 < x < 20 as "
+            "and_(0 < x, x < 20), and compare an expression that may be missing with "
+            "None."
+        )
 
 
 @dataclass(kw_only=True)

@@ -357,7 +357,7 @@ class AttributeChainResolver:
         while isinstance(node, Attribute):
             node = node._child_
         var, _ = extractor.extract(node=node)
-        return var or node
+        return node if var is None else var
 
     def extract_base_dao(self, *, attribute: Attribute) -> type | None:
         """

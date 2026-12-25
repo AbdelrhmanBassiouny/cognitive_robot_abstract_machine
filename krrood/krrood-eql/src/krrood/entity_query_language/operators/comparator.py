@@ -14,11 +14,13 @@ from dataclasses import dataclass
 from typing_extensions import Callable, Any, ClassVar, Iterable
 
 from krrood.entity_query_language.core.base_expressions import (
+    Operand,
     OperationResult,
     SymbolicExpression,
     BinaryExpression,
     Selectable,
 )
+from krrood.entity_query_language.exceptions import ExpressionHasNoTruthValue
 from krrood.entity_query_language.operators.set_operations import (
     PerformsCartesianProduct,
 )
@@ -92,6 +94,17 @@ class Comparator(BinaryExpression, PerformsCartesianProduct):
         return OperationResult(
             bindings=bindings, operand=self, previous_operation_result=child_result
         )
+
+    def _counts_as_true_(self, *, value: Any) -> bool:
+        """
+        As :meth:`SymbolicExpression._counts_as_true_`, but comparing two values that
+        are themselves expressions builds a further comparison and answers nothing.
+
+        :raises ExpressionHasNoTruthValue: When the comparison built an expression.
+        """
+        if isinstance(value, Operand):
+            raise ExpressionHasNoTruthValue(expression=value)
+        return super()._counts_as_true_(value=value)
 
     def _optimize_operands_order_(
         self, *, sources: OperationResult | None
