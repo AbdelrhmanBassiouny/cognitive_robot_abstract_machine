@@ -178,6 +178,32 @@ class UnsupportedQuantifierError(EQLTranslationError, TypeError):
 
 
 @dataclass(kw_only=True)
+class UnsupportedTextSearchError(EQLTranslationError, TypeError):
+    """
+    Raised when a text is searched in, or for, something the database does not store as
+    the text Python would search.
+    """
+
+    operand: ColumnElement
+    """
+    The column or expression that holds no such text.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"{self.operand} cannot take part in a text search, because the database "
+            f"stores it as {self.operand.type!r}."
+        )
+
+    def suggest_correction(self) -> str:
+        """
+        Overrides :meth:`EQLTranslationError.suggest_correction` to name conditions the
+        column supports.
+        """
+        return "Compare it with == or in_ and a list, or filter the loaded objects."
+
+
+@dataclass(kw_only=True)
 class AttributeResolutionError(EQLTranslationError, ValueError):
     """
     Base class for errors raised when an EQL attribute chain cannot be resolved to a
@@ -486,7 +512,11 @@ class OperatorMapper:
         elif isinstance(left, str) and isinstance(right, str):
             expression = literal(right in left)
         else:
-            expression = SubstringPosition(left, right) > 0
+            position = SubstringPosition(left, right)
+            unsearchable = position.operands_without_text()
+            if unsearchable:
+                raise UnsupportedTextSearchError(operand=unsearchable[0])
+            expression = position > 0
 
         return sa_not(expression) if is_negated else expression
 

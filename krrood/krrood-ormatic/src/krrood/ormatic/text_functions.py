@@ -4,11 +4,13 @@ SQL functions over texts whose name differs between databases.
 
 from __future__ import annotations
 
-from sqlalchemy import Integer
+from sqlalchemy import JSON, ColumnElement, Enum, Integer, String
 from sqlalchemy.ext.compiler import compiles
 from sqlalchemy.sql.compiler import SQLCompiler
 from sqlalchemy.sql.functions import GenericFunction
 from typing_extensions import Any
+
+from krrood.ormatic.custom_types import TextValueType
 
 # %% search within a text
 
@@ -18,7 +20,8 @@ class SubstringPosition(GenericFunction[int]):
     The position of the first occurrence of the second text in the first, counted from
     one, or zero if the first text does not contain the second.
 
-    No character of the second text stands for other characters, as it would in ``LIKE``.
+    No character of the second text stands for other characters, as it would in
+    ``LIKE``.
     """
 
     type = Integer()
@@ -40,6 +43,18 @@ class SubstringPosition(GenericFunction[int]):
     """
     Whether SQLAlchemy caches the compiled SQL.
     """
+
+    def operands_without_text(self) -> list[ColumnElement]:
+        """
+        :return: The operands the database stores in a form that differs from their text,
+            such as the full name of an enum member instead of its value.
+        """
+        return [
+            operand
+            for operand in self.clauses
+            if isinstance(operand.type, Enum)
+            or not isinstance(operand.type, (String, TextValueType, JSON))
+        ]
 
 
 @compiles(SubstringPosition, "postgresql")
