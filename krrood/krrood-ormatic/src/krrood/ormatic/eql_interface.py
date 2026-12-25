@@ -1730,20 +1730,23 @@ class EQLTranslator:
         sub_where = self._translate_exists_condition(condition=condition)
         sub_query = select(literal(1)).select_from(dao_class)
         if sub_where is not None:
-            sub_query = sub_query.where(sub_where)
+            # Every other table the condition reads belongs to an enclosing query, which
+            # SQLAlchemy assumes by itself for the innermost enclosing one only.
+            own_tables = sub_query.get_final_froms()
+            sub_query = sub_query.where(sub_where).correlate_except(*own_tables)
         return sqlalchemy_exists(sub_query)
 
     def _translate_exists_condition(self, *, condition: Any) -> Any | None:
         """
         Translate a condition expression for use inside an EXISTS subquery.
 
-        Unlike :meth:`translate_query`, this method does not mutate the outer query's
-        JOIN state. Attribute-to-variable comparisons produce direct column comparisons
-        (FK == PK) so that the outer variable acts as a correlated reference rather than
-        triggering a JOIN.
+        Unlike :meth:`translate_query`, a comparison with a variable of an enclosing
+        query refers to that query's table instead of joining it.
 
         :param condition: The EQL condition expression.
         :return: SQLAlchemy predicate or None.
+        :raises UnsupportedQueryTypeError: When the condition, or a part of it, has no
+            translation inside an EXISTS subquery.
         """
         if isinstance(condition, Comparator):
             left = self._translate_comparator_operand(operand=condition.left)
@@ -1770,7 +1773,11 @@ class EQLTranslator:
         if isinstance(condition, Not):
             inner = self._translate_exists_condition(condition=condition._child_)
             return sa_not(inner) if inner is not None else None
-        return None
+        if isinstance(condition, EQLExists):
+            return self._translate_exists(exists_node=condition)
+        if isinstance(condition, Literal):
+            return literal(bool(condition._value_))
+        raise UnsupportedQueryTypeError(query=condition)
 
     def _extract_logical_children(self, *, node: Any) -> list[Any]:
         """
