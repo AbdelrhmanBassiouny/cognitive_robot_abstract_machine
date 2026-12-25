@@ -91,7 +91,7 @@ class Conclusion(BinaryExpression, ABC):
                 continue
             if isinstance(expression, Variable) and not isinstance(expression, Literal):
                 variables[expression._id_] = expression
-            to_visit.extend(expression._children_)
+            to_visit.extend(expression._children_in_same_row_)
         return tuple(variables.values())
 
     @property
