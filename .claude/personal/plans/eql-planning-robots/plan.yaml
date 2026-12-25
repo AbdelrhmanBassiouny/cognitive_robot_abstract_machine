@@ -129,8 +129,6 @@ items:
   track: cram-robocasa
   status: not_started
   recommended_model: opus
-  blockers:
-  - cramph is only on Tigul/plan-cramp-second-iter.
   depends_on:
   - eql-planning/planning-backend-search
   - eql-planning/regression-and-explanation
