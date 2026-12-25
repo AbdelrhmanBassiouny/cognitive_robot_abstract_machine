@@ -10,6 +10,7 @@ import numpy as np
 from urdf_parser_py import urdf as urdfpy
 from xacro import process_file
 
+from semantic_digital_twin.adapters.exceptions import CircularMimicJointsError
 from semantic_digital_twin.adapters.package_resolver import (
     CompositePathResolver,
     PathResolver,
@@ -230,6 +231,8 @@ class URDFParser(WorldModelParser):
         for joint in self.parsed.joints:
             if connection_type_map.get(joint.type) is ScrewAxisConnection:
                 urdf_joint_axis(joint)
+            if joint.mimic is not None:
+                self._mimic_of_independent_joint(joint=joint)
 
         prefix = self.parsed.name
         links = [
@@ -322,12 +325,10 @@ class URDFParser(WorldModelParser):
 
         dof_name = connection_name
         multiplier, offset = 1.0, 0.0
-        if joint.mimic:
-            multiplier = (
-                joint.mimic.multiplier if joint.mimic.multiplier is not None else 1
-            )
-            offset = joint.mimic.offset if joint.mimic.offset is not None else 0
-            dof_name = PrefixedName(name=joint.mimic.joint, prefix=prefix)
+        if joint.mimic is not None:
+            mimic = self._mimic_of_independent_joint(joint=joint)
+            multiplier, offset = mimic.multiplier, mimic.offset
+            dof_name = PrefixedName(name=mimic.joint, prefix=prefix)
 
         if dof_name not in [d.name for d in world.degrees_of_freedom]:
             dof = DegreeOfFreedom(name=dof_name, limits=urdf_joint_to_limits(joint))
@@ -355,6 +356,44 @@ class URDFParser(WorldModelParser):
             ),
         )
         return result
+
+    def _mimic_of_independent_joint(self, *, joint: urdfpy.Joint) -> urdfpy.JointMimic:
+        """
+        :param joint: A URDF joint that mimics another one.
+        :return: How the joint follows the joint that moves it in the end, which mimics
+            no other.
+        :raises CircularMimicJointsError: If the joints mimic each other in a circle.
+        """
+        mimic = self._mimic_with_defaults(mimic=joint.mimic)
+        following_joints = [joint.name]
+        while (
+            followed_joint := self.parsed.joint_map.get(mimic.joint)
+        ) is not None and followed_joint.mimic is not None:
+            if followed_joint.name in following_joints:
+                raise CircularMimicJointsError(
+                    joint_name=following_joints[-1],
+                    mimicked_joint_name=followed_joint.name,
+                )
+            following_joints.append(followed_joint.name)
+            followed_mimic = self._mimic_with_defaults(mimic=followed_joint.mimic)
+            mimic = urdfpy.JointMimic(
+                joint_name=followed_mimic.joint,
+                multiplier=mimic.multiplier * followed_mimic.multiplier,
+                offset=mimic.offset + mimic.multiplier * followed_mimic.offset,
+            )
+        return mimic
+
+    @staticmethod
+    def _mimic_with_defaults(*, mimic: urdfpy.JointMimic) -> urdfpy.JointMimic:
+        """
+        :param mimic: How a URDF joint mimics another one, as the description states it.
+        :return: The same with the values URDF assumes for those that are not stated.
+        """
+        return urdfpy.JointMimic(
+            joint_name=mimic.joint,
+            multiplier=1.0 if mimic.multiplier is None else mimic.multiplier,
+            offset=0.0 if mimic.offset is None else mimic.offset,
+        )
 
     def parse_dynamics(self, *, joint: urdfpy.Joint) -> JointDynamics:
         """
