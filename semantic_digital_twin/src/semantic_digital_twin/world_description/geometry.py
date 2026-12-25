@@ -482,10 +482,8 @@ class Shape(ABC, SubclassJSONSerializer, HasSimulatorProperties):
 
     def recenter_origin(self) -> None:
         """
-        Moves the origin so the shape's local-frame bounding box is centered on it.
-
-        The origin's existing rotation is preserved; its translation is replaced, so that
-        the center of the shape's geometry lies on the origin's reference frame.
+        Moves the shape so that the center of its bounding box lies on the origin's
+        reference frame, without turning it.
         """
         bounding_box = self.local_frame_bounding_box
         center_x = (bounding_box.min_x + bounding_box.max_x) / 2
