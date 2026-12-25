@@ -1,0 +1,8 @@
+{
+ "goals whose last line is a plain and": 155,
+ "goals whose last line is another shape": 34,
+ "replace a requirement during a run: right": 774,
+ "stop before the second requirement: ran to its end, since the first requirement failed: right": 610,
+ "stop before the second requirement: stopped: right": 164,
+ "take one fact for something else: right": 942
+}

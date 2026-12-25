@@ -11,6 +11,7 @@ run starts only after the user has seen this.
 | Is the material usable? | Yes, with one warning, below |
 | The plan of the long experiment | `design.md` |
 | Is there room? | **Yes, for errors, on 20 tasks drawn by lot** ([`second_check/`](second_check/)): with three answers a language model still errs in 20 %, a program that knows which wishes are possible in 4 %. Fewer than half of these 16 points come from the hidden wish. EQL and Python err equally often there. The first check, on ten tasks picked by hand, is described below and had not shown room for the main question |
+| What can a program find out about written goals? | [`trust_test/`](trust_test/): what works today without a language model, and **the plan** of a small paid test. Not run yet |
 
 Words used below: the *instruction* is the benchmark's full sentence ("Pick the cup and bowl from the counter and place them on the counter next to the sink."); the *title* is only the name of the task ("Place dishes by sink."); the *order* is whichever of the two a method is given. An *end state* is a kitchen as it could be left at the end, done or not.
 
@@ -205,3 +206,6 @@ The simulator's Python cannot import this repository's packages, so `kitchen.py`
 Several methods take more than one parameter by position.
 
 In the second check ([`second_check/`](second_check/)) more places catch errors, and each records the error itself: a goal written by the model that crashes, or that EQL cannot read back (`written_goals.py`), and a way that a house has no room, door or thing for (`build_ways.py`). `count.py` has its own small copy of the balanced error, because the rules check runs it alone, in a copy of its folder.
+
+In the trust test ([`trust_test/`](trust_test/)) too: a goal that crashes or cannot be read is recorded with its error (`look_at_goals.py`, `look_at_free_python.py`, `look_at_engine.py`), so is a kind of question that a task has no goals for (`prepare_questions.py`). A goal that crashes on a kitchen counts as one that cannot be used (`trust_questions.py`), and a run that was stopped on purpose is caught (`look_at_engine.py`, `look_at_python_stepping.py`).
+The goals are texts, so they are run with `exec`. The programs add the folders beside them to Python's search path before they import. `conditions.py` has a type alias at module level. Replacing a condition and watching an evaluation need three names of the EQL engine that are private (`_parent_`, `_replace_child_`, `_evaluate_in_new_context_`), because it has no public ones.

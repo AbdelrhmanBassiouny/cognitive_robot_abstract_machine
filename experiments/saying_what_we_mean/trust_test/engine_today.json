@@ -1,0 +1,48 @@
+{
+ "practice tasks": [
+  "AlcoholServingPrep",
+  "ClusterItemsForClearing",
+  "MakeFruitBowl",
+  "OrganizeBakingIngredients",
+  "PortionInTupperware"
+ ],
+ "goals tried on every kitchen of their small world": 122,
+ "why not": {
+  "each requirement on its own, 1 to blame: all, and others too": 10,
+  "each requirement on its own, 1 to blame: exactly these": 112,
+  "each requirement on its own, 2 to blame: all, and others too": 14,
+  "each requirement on its own, 2 to blame: exactly these": 108,
+  "each requirement on its own, 3 to blame: all, and others too": 11,
+  "each requirement on its own, 3 to blame: exactly these": 108,
+  "one call, 1 to blame: all, and others too": 1,
+  "one call, 1 to blame: exactly these": 116,
+  "one call, 1 to blame: others instead": 5,
+  "one call, 2 to blame: all, and others too": 2,
+  "one call, 2 to blame: only some of them": 115,
+  "one call, 2 to blame: others instead": 5,
+  "one call, 3 to blame: all, and others too": 1,
+  "one call, 3 to blame: only some of them": 114,
+  "one call, 3 to blame: others instead": 4
+ },
+ "stepping in": {
+  "replace a requirement before an evaluation: right": 595,
+  "replace a requirement during an evaluation: right": 595,
+  "stop before the second requirement: ran to its end, since the first requirement failed, nothing else asked": 330,
+  "stop before the second requirement: stopped, nothing else asked": 279,
+  "take one fact for something else: right": 609
+ },
+ "saying it back, goals of all tasks": {
+  "put into words": 1257
+ },
+ "why there were no words": {},
+ "words in a sentence: middle, longest": [
+  94,
+  6193
+ ],
+ "different sentences": 1184,
+ "sentences shared by goals that decide differently": 0,
+ "most conditions combined": {
+  "and_": 243,
+  "or_": 243
+ }
+}

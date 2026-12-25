@@ -1,0 +1,66 @@
+{
+ "outcomes": {
+  "BlameQuestion | EQL, each requirement": {
+   "right": 12
+  },
+  "BlameQuestion | EQL, read and solved": {
+   "right": 12
+  },
+  "BlameQuestion | Python, each requirement": {
+   "right": 12
+  },
+  "BlameQuestion | Python, only run": {
+   "right": 11,
+   "wrong": 1
+  },
+  "BlameQuestion | Python, read and solved": {
+   "right": 12
+  },
+  "ClashQuestion | EQL, each requirement": {
+   "no answer": 8
+  },
+  "ClashQuestion | EQL, read and solved": {
+   "right": 8
+  },
+  "ClashQuestion | Python, each requirement": {
+   "no answer": 8
+  },
+  "ClashQuestion | Python, only run": {
+   "right": 7,
+   "wrong": 1
+  },
+  "ClashQuestion | Python, read and solved": {
+   "right": 8
+  },
+  "SafetyQuestion | EQL, each requirement": {
+   "no answer": 16
+  },
+  "SafetyQuestion | EQL, read and solved": {
+   "right": 16
+  },
+  "SafetyQuestion | Python, each requirement": {
+   "no answer": 16
+  },
+  "SafetyQuestion | Python, only run": {
+   "right": 13,
+   "wrong": 3
+  },
+  "SafetyQuestion | Python, read and solved": {
+   "right": 16
+  }
+ },
+ "seconds": {
+  "Python, only run": 10.1,
+  "Python, each requirement": 0.0,
+  "Python, read and solved": 2.6,
+  "EQL, each requirement": 0.1,
+  "EQL, read and solved": 2.8
+ },
+ "wrong": [
+  "AlcoholServingPrep: 24 goals, no clash | Python, only run | clash: [0, 3]",
+  "AlcoholServingPrep: forbidden, allowed, 2 | Python, only run | allows: False",
+  "MakeFruitBowl: forbidden, allowed, 1 | Python, only run | allows: False",
+  "OrganizeBakingIngredients: forbidden, allowed, 2 | Python, only run | allows: False",
+  "OrganizeBakingIngredients: 3 to blame | Python, only run | to blame: [1, 2, 3, 4, 5, 6, 7, 8]"
+ ]
+}

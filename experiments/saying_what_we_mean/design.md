@@ -141,7 +141,7 @@ then the fault is written down and every method is run again.
 
 ## The second main question of part one: what can be shown before the robot acts?
 
-Added on 24 December 2026 at the user's wish. **Not tried yet, and not part of any small check so far**, which count errors alone.
+Added on 24 December 2026 at the user's wish. Not part of the first two small checks, which count errors alone. **On 25 December 2026 the user asked for a small test of this question first**: [`trust_test/`](trust_test/) says what works today without a language model and holds the plan of the rest. What it finds may change this section.
 
 **Why it weighs as much as the first.** Two ways of writing a goal may make equally few errors, and still differ in what anybody can find out about the goal before the robot moves. Knowledge in plain notes cannot be asked about by a program, and nothing prevents contradictions in it. Whether a formal goal really is better here is measured, not assumed.
 

@@ -1,0 +1,57 @@
+{
+ "calls for the measured tasks": 572,
+ "calls for the practice tasks": 128,
+ "letters in the texts of the measured tasks": 3083117,
+ "calls by way of showing the goal": {
+  "Python": 241,
+  "EQL": 241,
+  "sentence by EQL": 30,
+  "words from Python": 30,
+  "words from EQL": 30
+ },
+ "no goals for": {
+  "BreadSetupSlicing": [
+   "rule, allowed False",
+   "rule, allowed False"
+  ],
+  "ClearFreezer": [
+   "24 goals, clash True"
+  ],
+  "ClusterItemsForClearing": [
+   "8 goals, clash True",
+   "24 goals, clash True"
+  ],
+  "MakeFruitBowl": [
+   "2 goals, clash True",
+   "8 goals, clash True",
+   "24 goals, clash True"
+  ],
+  "MatchCupAndDrink": [
+   "24 goals, clash True"
+  ],
+  "MeatTransfer": [
+   "24 goals, clash True"
+  ],
+  "OrganizeBakingIngredients": [
+   "2 goals, clash True",
+   "8 goals, clash True",
+   "24 goals, clash True"
+  ],
+  "PortionInTupperware": [
+   "2 goals, clash True",
+   "8 goals, clash True",
+   "24 goals, clash True",
+   "rule, allowed True",
+   "rule, allowed True",
+   "1 facts to blame",
+   "2 facts to blame",
+   "3 facts to blame",
+   "kitchens near a goal",
+   "kitchens near a goal"
+  ],
+  "PrewashFoodSorting": [
+   "8 goals, clash True",
+   "24 goals, clash True"
+  ]
+ }
+}

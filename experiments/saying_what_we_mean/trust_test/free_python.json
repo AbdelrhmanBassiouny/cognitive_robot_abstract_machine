@@ -1,0 +1,14 @@
+{
+ "checks": 158,
+ "outcomes": {
+  "read, and decides every kitchen the same": 103,
+  "runs, but cannot be read": 54,
+  "does not run itself": 1
+ },
+ "reasons": {
+  "CannotBeRead: This goal cannot be read: it calculates with coordinates.": 39,
+  "CannotBeRead: This goal cannot be read: it can run in more than 5000 ways.": 13,
+  "TypeError: unsupported operand type(s) for %: 'UnknownAmount' and 'int'": 2,
+  "NameError: name 'getattr' is not defined": 1
+ }
+}

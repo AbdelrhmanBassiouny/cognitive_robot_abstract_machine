@@ -1,0 +1,57 @@
+{
+ "EQL": {
+  "goals": 1276,
+  "outcomes": {
+   "read, and decides every kitchen the same": 1257,
+   "does not run itself": 10,
+   "runs, but cannot be read": 9
+  },
+  "reasons": {
+   "does not run itself: NameError: name 'getattr' is not defined": 9,
+   "runs, but cannot be read: CannotBeRead: This goal cannot be read: a value is of type Attribute.": 6,
+   "runs, but cannot be read: CannotBeRead: This goal cannot be read: it calculates with two measured numbers.": 3,
+   "does not run itself: TypeError: bad operand type for abs(): 'ArithmeticOperation'": 1
+  },
+  "what the solver says": {
+   "can hold, and the goal itself accepts the example kitchen": 1256,
+   "can never hold": 1
+  },
+  "goals that can never hold": [
+   "OrganizeMetallicUtensils meanings-asked meaning_15"
+  ],
+  "everything tried out": {
+   "the solver is right about the goal and about its opposite": 761,
+   "too many kitchens to try out, or not settled by trying": 496
+  },
+  "seconds to read": 10.9,
+  "seconds to solve": 20.3
+ },
+ "Python": {
+  "goals": 1288,
+  "outcomes": {
+   "read, and decides every kitchen the same": 1229,
+   "runs, but cannot be read": 46,
+   "does not run itself": 13
+  },
+  "reasons": {
+   "runs, but cannot be read: AttributeError: 'Named' object has no attribute 'x'": 37,
+   "does not run itself: KeyError: 'egg 1'": 11,
+   "runs, but cannot be read: AttributeError: 'Named' object has no attribute 'y'": 3,
+   "runs, but cannot be read: CannotBeRead: This goal cannot be read: it needs the exact value of a measured number.": 3,
+   "runs, but cannot be read: CannotBeRead: This goal cannot be read: it can run in more than 5000 ways.": 2,
+   "runs, but cannot be read: AttributeError: 'Named' object has no attribute 'inside'": 1,
+   "does not run itself: KeyError: 'spoon'": 1,
+   "does not run itself: KeyError: 'wine'": 1
+  },
+  "what the solver says": {
+   "can hold, and the goal itself accepts the example kitchen": 1229
+  },
+  "goals that can never hold": [],
+  "everything tried out": {
+   "the solver is right about the goal and about its opposite": 668,
+   "too many kitchens to try out, or not settled by trying": 561
+  },
+  "seconds to read": 10.0,
+  "seconds to solve": 19.9
+ }
+}

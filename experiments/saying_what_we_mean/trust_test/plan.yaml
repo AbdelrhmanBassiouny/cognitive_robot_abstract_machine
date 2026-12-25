@@ -1,0 +1,65 @@
+experiment: saying-what-we-mean-trust-test
+problem:
+  id: trusting-written-goals
+  text: >-
+    Goals for a household robot are written down and then trusted. Two of them may exclude each other, one may allow something
+    a safety rule forbids, and when one fails nobody may know why. This should be found out before the robot acts.
+  who: People who give a household robot several goals, and whoever has to decide in which form a robot keeps them.
+sources:
+  - "The goals written in the second check in the folder beside this one (second_check/README.md)"
+  - "What the EQL engine, the readers and the solver do today without any language model (README.md in this folder)"
+  - "RoboCasa365, arXiv 2603.04356: the kitchens the goals are about"
+hypotheses:
+  - id: reading-is-not-enough
+    text: >-
+      On questions 1 to 3, a language model that reads the goals (mean of model-reads-python and model-reads-eql) is wrong at least
+      10 points more often than a program that takes their structure and asks a solver (python-solved, eql-solved).
+    refuted_if: The difference is smaller than 10 points.
+  - id: many-goals-are-harder
+    text: >-
+      The language model finds out whether goals exclude each other at least 15 points less often among 24 goals than among 2
+      (tasks that have both sizes).
+    refuted_if: The difference is smaller than 15 points.
+  - id: notation-helps-the-reader
+    text: The language model is right more often when the same goals are shown in EQL than when they are shown in Python.
+    refuted_if: Python is ahead, or the whole range of the difference lies within 5 points of 0.
+  - id: eql-sentence-is-good-enough
+    text: >-
+      A reader who sees only the sentence EQL makes of a goal decides kitchens at most 5 points worse than one who sees only words
+      a language model wrote from the same goal in Python.
+    refuted_if: The reader of EQL's sentence is more than 5 points worse.
+solutions:
+  - {id: python-only-run, uses_language_model: false, text: "The Python goals are run on the recorded kitchens and on 2000 changed copies; what was never seen counts as impossible. EQL gives the same, since both versions of each goal decide alike."}
+  - {id: python-each-requirement, uses_language_model: false, text: "The Python goal is read from its syntax tree, each requirement is checked on its own, and what the failed ones ask about is named. Answers question 3 only."}
+  - {id: eql-each-requirement, uses_language_model: false, text: "The EQL engine as it is: get_false_statements, called for each requirement. Answers question 3 only; the engine has nothing for questions 1 and 2."}
+  - {id: python-solved, uses_language_model: false, text: "The Python goals are read from their syntax tree and a solver answers."}
+  - {id: eql-solved, uses_language_model: false, text: "The EQL goals are read by walking their structure and the same solver answers. The reader is an addition of this test, not a part of EQL."}
+  - {id: model-reads-python, uses_language_model: true, text: "A mid-size language model at medium effort gets the goals in Python and the laws of the kitchen, and answers."}
+  - {id: model-reads-eql, uses_language_model: true, text: "The same with the same goals in EQL."}
+  - {id: words-by-eql, uses_language_model: true, text: "Question 5: the model decides eight kitchens from the sentence EQL makes of the goal."}
+  - {id: words-by-model-from-python, uses_language_model: true, text: "Question 5: the model decides them from words another call wrote after seeing the Python goal."}
+  - {id: words-by-model-from-eql, uses_language_model: true, text: "Question 5: the same with words written after seeing the EQL goal."}
+  - {id: reader-sees-python, uses_language_model: true, text: "Question 5, yardstick: the model decides from the Python goal itself."}
+  - {id: reader-sees-eql, uses_language_model: true, text: "Question 5, yardstick: the model decides from the EQL goal itself."}
+main_measure:
+  id: wrong_answers
+  text: >-
+    The share of questions 1 to 3 answered wrongly: first the mean within each kind of question, then over the three kinds, then over the
+    tasks. A pair of goals counts as right if these two really exclude each other, a list of facts only if it is exactly the right
+    list. No usable answer counts as wrong. For question 5 the measure is the share of kitchens decided otherwise than by the goal.
+    Given beside it: how many goals each way works on at all, tokens and seconds. Ranges come from drawing the 15 tasks anew.
+runs:
+  - solutions: [python-only-run, python-each-requirement, eql-each-requirement, python-solved, eql-solved, model-reads-python, model-reads-eql, words-by-eql, words-by-model-from-python, words-by-model-from-eql, reader-sees-python, reader-sees-eql]
+    cases: ["BreadAndCheese", "BreadSetupSlicing", "ClearFreezer", "CondimentCollection", "CutBuffetPizza", "FillKettle", "MatchCupAndDrink", "MeatSkewerAssembly", "MeatTransfer", "OrganizeMetallicUtensils", "PickPlaceToasterOvenToCounter", "PlaceBreakfastItemsAway", "PrewashFoodSorting", "RearrangeFridgeItems", "SanitizePrepCuttingBoard"]
+    seeds: [1]
+smallest_effect: >-
+  About 10 points. In the first check the difference between two methods varied by 7 to 16 points from task to task. If it is 13
+  here, a true difference of 10 points is found on 15 tasks with a chance of about 80 %. This is an assumption, not measured here.
+stopping_rule: >-
+  Every planned run is made once. Before that, two practice tasks that are left out of every result (AlcoholServingPrep and
+  ClusterItemsForClearing) are used to test the program that asks the model; they count towards the limit. Runs stop early at the cost
+  limit or at 3 million tokens written, or for a fault of our own programs, which is written down, and then every method is run again.
+cost_limit: {amount: 4, unit: million tokens read}
+results_command: [python3, count.py]
+not_saved:
+  sensor_values: There is no robot and no motion; each case is a kitchen given by its facts, which are saved with the question.
