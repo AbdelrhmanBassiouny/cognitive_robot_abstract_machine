@@ -319,30 +319,23 @@ class WrappedClass(Generic[T], SubClassSafeGeneric):
         """
         if self._class_diagram is None:
             return {}
-        names_bound_by_declaring_modules = self._names_bound_by_declaring_modules_()
-        namespace = {}
-        for cls in self._class_diagram.wrapped_classes:
-            # Only add to namespace if it's a real type.
-            # Specialized generics (which have _GenericAlias as clazz) are skipped
-            # to avoid shadowing the origin classes.
-            if (
-                isinstance(cls.clazz, type)
-                and cls.name not in names_bound_by_declaring_modules
-            ):
-                namespace[cls.name] = cls.clazz
+        namespace = dict(self._class_diagram.classes_by_name)
+        for module in self._declaring_modules:
+            for name in namespace.keys() & vars(module).keys():
+                del namespace[name]
         return namespace
 
-    def _names_bound_by_declaring_modules_(self) -> set[str]:
+    @property
+    def _declaring_modules(self) -> list[types.ModuleType]:
         """
-        :return: The global names of the modules of the introspected class and its base
-            classes, whose annotations the type resolution evaluates.
+        :return: The modules of the introspected class and its base classes, whose
+            annotations the type resolution evaluates, each once.
         """
-        names = set()
-        for base in self.class_to_introspect.__mro__:
-            module = sys.modules.get(base.__module__)
-            if module is not None:
-                names.update(vars(module))
-        return names
+        module_names = dict.fromkeys(
+            base.__module__ for base in self.class_to_introspect.__mro__
+        )
+        modules = (sys.modules.get(name) for name in module_names)
+        return [module for module in modules if module is not None]
 
     @cached_property
     def own_member_names(self) -> frozenset[str]:
@@ -529,6 +522,16 @@ class ClassDiagram:
     A mapping of class types to their corresponding wrapped class instances.
     """
 
+    classes_by_name: dict[str, type] = field(
+        default_factory=dict, init=False, repr=False
+    )
+    """
+    The classes in the diagram by their name, the one added last where several share a
+    name.
+
+    A specialized generic is left out, since it has the name of its origin class.
+    """
+
     def __post_init__(self):
         """
         Initialize the diagram with the provided classes and build relations.
@@ -536,8 +539,14 @@ class ClassDiagram:
         self._rebuild_diagram(classes=self.classes)
 
     def _rebuild_diagram(self, *, classes: Iterable[type]) -> None:
+        """
+        Replace the content of the diagram.
+
+        :param classes: The classes the diagram represents from now on.
+        """
         self.classes = list(classes)
         self._cls_wrapped_cls_map = {}
+        self.classes_by_name = {}
         self._dependency_graph = rx.PyDiGraph()
         generics = []
         for clazz in self.classes:
@@ -1231,6 +1240,8 @@ class ClassDiagram:
         clazz.index = self._dependency_graph.add_node(clazz)
         clazz._class_diagram = self
         self._cls_wrapped_cls_map[clazz.clazz] = clazz
+        if isinstance(clazz.clazz, type):
+            self.classes_by_name[clazz.name] = clazz.clazz
 
     def _create_all_relations(self) -> None:
         """
@@ -1482,6 +1493,7 @@ class ClassDiagram:
         Remove every class and relation, and forget what was memoized of them.
         """
         self._dependency_graph.clear()
+        self.classes_by_name = {}
         clear_memoization_cache(self)
 
     def __hash__(self):

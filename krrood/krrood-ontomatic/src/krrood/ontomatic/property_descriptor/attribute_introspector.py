@@ -1,11 +1,10 @@
 """
-Discovering the attributes of a class, its property descriptors included, for its
-class diagram.
+Discovering the attributes of a class, its property descriptors included, for its class
+diagram.
 """
 
 from __future__ import annotations
 
-import inspect
 from dataclasses import dataclass
 from dataclasses import fields as dc_fields
 
@@ -40,14 +39,17 @@ class DescriptorAwareIntrospector(AttributeIntrospector):
             if not f.name.startswith("_"):
                 discovered.append(DiscoveredAttribute(public_name=f.name, field=f))
 
-        # 2) Descriptor-backed attributes via duck typing
-        for public_name in dir(owner_cls):
-            if public_name.startswith("_"):
-                continue
-            # a static lookup, so reading the class evaluates none of its class
-            # properties, which may themselves query the class
-            property_descriptor = inspect.getattr_static(owner_cls, public_name)
-            if not isinstance(property_descriptor, PropertyDescriptor):
+        # 2) Descriptor-backed attributes, read from the class dictionaries, so reading
+        # the class evaluates none of its class properties, which may themselves query
+        # the class
+        attributes = {}
+        for base in reversed(owner_cls.__mro__):
+            attributes.update(vars(base))
+        for public_name in sorted(attributes):
+            property_descriptor = attributes[public_name]
+            if public_name.startswith("_") or not isinstance(
+                property_descriptor, PropertyDescriptor
+            ):
                 continue
             discovered.append(
                 DiscoveredAttribute(
