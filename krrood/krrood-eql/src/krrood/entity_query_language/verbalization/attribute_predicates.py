@@ -20,7 +20,6 @@ from enum import StrEnum
 from typing_extensions import TYPE_CHECKING
 
 
-from krrood.entity_query_language.verbalization import morphology
 from krrood.entity_query_language.verbalization.boolean_predicate import (
     AdjectivalPredicate,
     BooleanPredicate,
@@ -43,6 +42,10 @@ from krrood.entity_query_language.verbalization.vocabulary.english import (
 from krrood.entity_query_language.verbalization.vocabulary.parts_of_speech import (
     ClauseConstituent,
     clause,
+)
+from krrood.entity_query_language.verbalization.verb_and_adjective_morphology import (
+    is_likely_adjective,
+    is_past_participle,
 )
 
 if TYPE_CHECKING:
@@ -106,9 +109,7 @@ def default_boolean_predicate(attribute_name: str) -> BooleanPredicate:
     spelled_head = SpelledOutHead.opening(words=words)
     if spelled_head is not None:
         return spelled_head.predicate_for(phrase=" ".join(words[1:]))
-    if morphology.is_past_participle(words[-1]) or morphology.is_likely_adjective(
-        words[-1]
-    ):
+    if is_past_participle(words[-1]) or is_likely_adjective(words[-1]):
         return AdjectivalPredicate()
     return PossessivePredicate()
 
