@@ -9,7 +9,6 @@ quantification over symbolic expressions.
 from __future__ import annotations
 
 import itertools
-import threading
 import uuid
 from abc import ABC
 from copy import copy
@@ -19,7 +18,6 @@ from functools import cached_property, wraps
 from typing_extensions import (
     Iterable,
     Any,
-    ClassVar,
     TYPE_CHECKING,
     Callable,
     Concatenate,
@@ -60,6 +58,7 @@ from krrood.entity_query_language.query.result_transformers import (
     ResultTransformer,
 )
 from krrood.entity_query_language.core.base_expressions import (
+    Filter,
     OperationResult,
     SymbolicExpression,
     UnaryExpression,
@@ -89,6 +88,7 @@ from krrood.entity_query_language.operators.core_logical_operators import AND
 from krrood.entity_query_language.operators.set_operations import (
     MultiArityExpressionThatPerformsACartesianProduct,
 )
+from krrood.entity_query_language.program_version import ProgramVersion
 from krrood.entity_query_language._monitoring import (
     monitored,
 )
@@ -264,10 +264,6 @@ class Query(
     """
     The quantification specification applied as a pipeline stage. Defaults to `An`, which accepts all
     results.
-    """
-    _build_lock_: ClassVar[threading.RLock] = threading.RLock()
-    """
-    Held while a query is built, since its rules move from one product to the next.
     """
     _filter_changed_: bool = field(default=True, init=False)
     """
@@ -667,7 +663,7 @@ class Query(
         """
         if not self._dirty_:
             return self
-        with self._build_lock_:
+        with ProgramVersion.rules_lock:
             # Another thread may have built the query before the lock was given.
             if self._dirty_:
                 self._expression_ = self._compile_()
@@ -813,10 +809,11 @@ class Query(
         filter_expression = self._filter_builder_.expression
         condition = filter_expression.condition
         if len(condition._parents_that_can_hold_rules_) > 1:
-            filter_expression._replace_child_(
-                old_child=condition,
-                new_child=AND.from_single_condition(condition=condition),
-            )
+            with ProgramVersion.start_next_version(changed_filters=[filter_expression]):
+                filter_expression._replace_child_(
+                    old_child=condition,
+                    new_child=AND.from_single_condition(condition=condition),
+                )
 
     def _add_filter_for_unconditional_rules_(self) -> None:
         """
@@ -1236,17 +1233,17 @@ class Query(
         )
 
     @property
-    def _filter_condition_(self) -> SymbolicExpression | None:
+    def _filter_(self) -> Filter | None:
         """
-        :return: This query's ``having`` condition, else its ``where`` condition, else
+        :return: This query's ``having`` clause, else its ``where`` clause, else
             ``None``.
         """
         self.build()
         if not self._is_compiled_product_:
-            return self._expression_._filter_condition_
+            return self._expression_._filter_
         if self._filter_builder_ is None:
             return None
-        return self._filter_builder_.expression.condition
+        return self._filter_builder_.expression
 
     @property
     def _conditions_root_(self) -> SymbolicExpression:

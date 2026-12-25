@@ -86,7 +86,7 @@ class Where(Filter, UnaryExpression):
         yield from (
             result
             for result in self._evaluate_child_as_condition_(
-                child=self._child_, sources=sources
+                child=self._rule_tree_being_read_, sources=sources
             )
             if result.is_true
         )
@@ -129,7 +129,7 @@ class Having(Filter, BinaryExpression):
             )
             for grouping_result in self.grouped_by._evaluate_(sources=sources)
             for annotated_result in self._evaluate_child_as_condition_(
-                child=self.condition, sources=grouping_result
+                child=self._rule_tree_being_read_, sources=grouping_result
             )
             if annotated_result.is_true
         )

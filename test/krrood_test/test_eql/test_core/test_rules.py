@@ -6,8 +6,7 @@ next rules.
 from __future__ import annotations
 
 import itertools
-import sys
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
@@ -1133,17 +1132,6 @@ def test_evaluations_read_in_turn_conclude_the_same_as_one_alone(
     assert pairs == list(zip(expected, expected))
 
 
-@pytest.fixture
-def frequent_thread_switches() -> Iterator[None]:
-    """
-    Let the interpreter switch between threads far more often than it usually does.
-    """
-    usual_interval = sys.getswitchinterval()
-    sys.setswitchinterval(1e-6)
-    yield
-    sys.setswitchinterval(usual_interval)
-
-
 @pytest.mark.parametrize("add_rule", [refinement, alternative, next_rule])
 def test_threads_evaluating_one_rule_tree_conclude_the_same_as_one_alone(
     add_rule: Callable[..., Query], frequent_thread_switches: None
@@ -1224,6 +1212,36 @@ def test_rule_with_two_refinements_concludes_once_for_each_object():
         ExampleView(connection=1),
         ExampleFixedView(connection=2),
         ExampleRevoluteView(connection=3),
+    ]
+
+
+def test_rule_refined_twice_after_evaluations_gives_each_selected_object_once():
+    """
+    Each refinement is inserted at the first rule after the rules so far were evaluated,
+    and changes what is concluded for an object but not how often it is selected.
+    """
+    connections = [
+        ExampleConnection(type_code=type_code, name=f"c{type_code}")
+        for type_code in range(1, 5)
+    ]
+    connection = variable(ExampleConnection, domain=connections)
+    label = deduced_variable(str)
+    first_rule = connection.type_code > 0
+    rule_tree = set_of(connection, label).where(first_rule)
+    with rule_tree:
+        add(label, "general")
+
+    labels = [[row[label] for row in rule_tree.tolist()]]
+    for refined_type_codes, refined_label in (([3, 4], "high"), ([2, 3], "middle")):
+        condition = in_(connection.type_code, refined_type_codes)
+        with Refinement.insert_at(condition, anchor=first_rule):
+            add(label, refined_label)
+        labels.append([row[label] for row in rule_tree.tolist()])
+
+    assert labels == [
+        ["general", "general", "general", "general"],
+        ["general", "general", "high", "high"],
+        ["general", "middle", "high", "high"],
     ]
 
 

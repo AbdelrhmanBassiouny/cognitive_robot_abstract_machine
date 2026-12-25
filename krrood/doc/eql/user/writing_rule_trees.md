@@ -208,6 +208,38 @@ filtered = entity(inferred).where(inferred.connection.type_code < 4)
 print("\n".join([str(v) for v in filtered.tolist()]))
 ```
 
+## Changing Rules While Reading Answers
+
+A program can change its own rules while its answers are being read. The answers of one evaluation all come from the
+rules, conditions, order and limit the program had when `evaluate()` was called. The next evaluation sees the change.
+
+```{code-cell} ipython3
+from krrood.entity_query_language.factories import refinement, set_of
+
+number = variable(int, domain=[1, 2, 3, 4])
+label = deduced_variable(str)
+labels = set_of(number, label).where(number > 0)
+with labels:
+    add(label, "general")
+
+for answer in labels.evaluate():
+    print(answer[number], answer[label])
+    if answer[number] == 2:
+        with labels:
+            with refinement(number % 2 == 0):
+                add(label, "even")
+
+print([(answer[number], answer[label]) for answer in labels.evaluate()])
+```
+
+The loop prints `general` four times. The evaluation after it gives `even` for 2 and 4.
+
+This also holds for the rules of the queries nested in the one that is read, and when several evaluations or threads
+read one program. A condition, order or limit that a nested query gets later does not reach an outer query that was
+evaluated before. What does change under an evaluation is the data: values are read when they are needed.
+
+---
+
 ## API Reference
 - {py:func}`~krrood.entity_query_language.factories.deduced_variable`
 - {py:func}`~krrood.entity_query_language.factories.inference`

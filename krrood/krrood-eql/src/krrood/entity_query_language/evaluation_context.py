@@ -26,6 +26,8 @@ from krrood.entity_query_language.ground_term import (
     TermValue,
 )
 
+from krrood.entity_query_language.program_version import ProgramReading
+
 if TYPE_CHECKING:
     from krrood.entity_query_language.core.base_expressions import (
         OperationResult,
@@ -368,6 +370,11 @@ class EvaluationContext:
     the evaluation reaches, reusing the result of a call made earlier in the evaluation.
     """
 
+    program_reading: ProgramReading = field(default_factory=ProgramReading)
+    """
+    The rules that the evaluation reads.
+    """
+
     has_running_evaluation: bool = field(default=False, init=False)
     """
     Whether an evaluation is running in this context, from its first result until it is
@@ -465,6 +472,7 @@ class EvaluationContext:
             yield from self._iterate_inside(block=self.as_current, results=results)
         finally:
             self.has_running_evaluation = False
+            self.program_reading.version = None
 
     def iterate_rows_of_query(
         self, *, query: Query, rows: Iterator[OperationResult]
@@ -483,7 +491,8 @@ class EvaluationContext:
             return rows
         conditions_root = ActiveConditionsRoot()
         conditions_root.set_active_root_if_not_set(
-            root=query._conditions_root_, has_condition=query._has_condition_
+            root=self.program_reading.find_conditions_root(expression=query),
+            has_condition=query._has_condition_,
         )
         return self._iterate_inside(
             block=lambda: self._activate_conditions_root(
