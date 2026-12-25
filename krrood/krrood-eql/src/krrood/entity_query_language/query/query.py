@@ -615,7 +615,10 @@ class Query(
         )
         return expression
 
-    def __exit__(self, *args):
+    def __exit__(self, *args: Any) -> None:
+        """
+        Close the rule tree of this query, see :meth:`SymbolicExpression.__exit__`.
+        """
         self._number_of_open_blocks_ -= 1
         super().__exit__(*args)
 
@@ -626,10 +629,18 @@ class Query(
         :raises FilterChangedAfterRules: If this query has rules, which belong to the
             filter it has now, or if its rule tree is open.
         """
-        if self._number_of_open_blocks_ or self._has_rules_:
+        if self._rules_need_current_filter_:
             raise FilterChangedAfterRules(query=self)
         self._filter_changed_ = True
         self._rule_tree_opened_ = False
+
+    @property
+    def _rules_need_current_filter_(self) -> bool:
+        """
+        :return: Whether rules were written into the filter this query has now, or still
+            can be since its rule tree is open.
+        """
+        return self._number_of_open_blocks_ > 0 or self._has_rules_
 
     @property
     def _has_rules_(self) -> bool:
@@ -721,7 +732,7 @@ class Query(
             aggregates of the product they were built for.
         """
         return not self._filter_changed_ and (
-            self._having_builder_ is None or self._rule_tree_opened_
+            self._having_builder_ is None or self._rules_need_current_filter_
         )
 
     def _share_filter_of_(self, *, product: Query) -> None:

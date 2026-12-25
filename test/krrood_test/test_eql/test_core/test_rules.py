@@ -1683,6 +1683,21 @@ def test_groups_filtered_by_a_having_clause_can_be_ordered_by_a_new_aggregate():
     assert query.tolist() == [3, 1]
 
 
+def test_rule_tree_left_without_a_rule_does_not_hinder_a_new_aggregate():
+    """
+    Opening the rule tree of a ``having`` query without writing a rule leaves the query
+    as it was, so it can still be ordered by an aggregate it did not know.
+    """
+    numbers = variable(int, domain=[3, 1, 1])
+    query = entity(numbers).grouped_by(numbers).having(count(numbers) >= 1)
+    with query:
+        pass
+
+    query.ordered_by(variable=count_all())
+
+    assert query.tolist() == [3, 1]
+
+
 @pytest.mark.parametrize("add_condition", [Query.where, Query.having])
 def test_refused_condition_does_not_lose_the_rules(
     add_condition: Callable[..., Query],
