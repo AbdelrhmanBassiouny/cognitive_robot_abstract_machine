@@ -62,6 +62,7 @@ from krrood.entity_query_language.core.base_expressions import (
     UnificationDict,
 )
 from krrood.entity_query_language.evaluable import Evaluable
+from krrood.entity_query_language.query.grouped_operands import GroupedOperands
 from krrood.entity_query_language.query.query_modifiers import HasQueryModifiers
 from krrood.entity_query_language.cache_data import (
     SeenSet,
@@ -69,9 +70,7 @@ from krrood.entity_query_language.cache_data import (
 from krrood.entity_query_language.evaluation_context import get_evaluation_context
 from krrood.entity_query_language.core.variable import (
     InstantiatedVariable,
-    ExternallySetVariable,
 )
-from krrood.entity_query_language.enums import DomainSource
 from krrood.entity_query_language.exceptions import (
     AmbiguousQueryAttribute,
     AmbiguousQuerySubject,
@@ -86,6 +85,7 @@ from krrood.entity_query_language.operators.set_operations import (
 from krrood.entity_query_language._monitoring import (
     monitored,
 )
+from krrood.patterns.classproperty import classproperty
 from krrood.entity_query_language.utils import (
     T,
 )
@@ -726,6 +726,14 @@ class Query(
             sources=sources, evaluation_context=evaluation_context
         )
 
+    @classproperty
+    def _ignores_bindings_(cls) -> bool:
+        """
+        Overrides :attr:`SymbolicExpression._ignores_bindings_`: a query nested in
+        another one is a scope of its own.
+        """
+        return True
+
     def _evaluate_as_nested_subquery_(
         self, *, sources: OperationResult, evaluation_context: EvaluationContext
     ) -> Iterator[OperationResult]:
@@ -905,8 +913,8 @@ class Query(
         """
         :return: Whether the results should be grouped or not. Is true when an aggregator is selected.
         """
-        return (len(self._aggregators_and_non_aggregators_in_selection_[0]) > 0) or (
-            self._grouped_by_builder_ is not None
+        return self._grouped_by_builder_ is not None or GroupedOperands.has_aggregator(
+            expressions=self._selected_variables_
         )
 
     @property
@@ -921,42 +929,6 @@ class Query(
             return True
         grouped = self._grouped_by_expression_
         return grouped is not None and bool(grouped.variables_to_group_by)
-
-    @cached_property
-    def _aggregators_and_non_aggregators_in_selection_(
-        self,
-    ) -> tuple[list[Aggregator], list[Selectable]]:
-        """
-        :return: The aggregated and non-aggregated variables from the selected variables.
-        """
-        aggregated_variables = []
-        non_aggregated_variables = []
-
-        def _update_aggregated_and_non_aggregated_variables(
-            variable_: SymbolicExpression,
-        ):
-            """
-            Update the aggregated and non-aggregated variable collections based
-            on the given variable.
-
-            :param variable_: The variable to check.
-            """
-            if isinstance(variable_, Aggregator):
-                aggregated_variables.append(variable_)
-            elif isinstance(variable_, InstantiatedVariable):
-                for child in variable_._operation_children_:
-                    _update_aggregated_and_non_aggregated_variables(child)
-            elif (
-                isinstance(variable_, ExternallySetVariable)
-                and variable_._domain_source_ == DomainSource.DEDUCTION
-            ):
-                pass
-            else:
-                non_aggregated_variables.append(variable_)
-
-        for variable in self._selected_variables_:
-            _update_aggregated_and_non_aggregated_variables(variable)
-        return aggregated_variables, non_aggregated_variables
 
     def aggregated_selections(
         self, *, group_key_root_ids: set[uuid.UUID]
@@ -1240,6 +1212,14 @@ class MatchedEntity(Entity[T]):
     own on, so a variable that occurs both inside and outside of it takes one value per
     row.
     """
+
+    @classproperty
+    def _ignores_bindings_(cls) -> bool:
+        """
+        Overrides :attr:`Query._ignores_bindings_`: a match is part of the query it is
+        nested in.
+        """
+        return False
 
     def _evaluate_as_nested_subquery_(
         self, *, sources: OperationResult, evaluation_context: EvaluationContext

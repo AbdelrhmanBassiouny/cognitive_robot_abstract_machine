@@ -7,6 +7,7 @@ symbolic expressions and their aggregated results.
 
 from __future__ import annotations
 
+import itertools
 import uuid
 from collections import defaultdict
 from dataclasses import dataclass, field
@@ -157,6 +158,12 @@ class GroupedBy(MultiArityExpressionThatPerformsACartesianProduct):
     The variables to group the results by their values.
     """
 
+    computed_from_group_keys: tuple[SymbolicExpression, ...] = ()
+    """
+    Expressions that read nothing but the variables to group by, which have one value for
+    a group instead of a list with a value for every row.
+    """
+
     def _evaluate__(
         self, *, sources: OperationResult | None = None
     ) -> Iterator[OperationResult]:
@@ -183,7 +190,8 @@ class GroupedBy(MultiArityExpressionThatPerformsACartesianProduct):
             for count_all in self._aggregators_of_type_count_all_:
                 group[count_all._id_] = group_key_count[group_key]
 
-        yield from groups.values()
+        for group in groups.values():
+            yield from self.release_expressions_of_group_keys(group=group)
 
     def get_groups_and_group_key_count(
         self, *, sources: OperationResult | None
@@ -212,10 +220,9 @@ class GroupedBy(MultiArityExpressionThatPerformsACartesianProduct):
                 group=groups[group_key], results=res.bindings
             )
 
-        if len(groups) == 0:
-            # if there are no groups, add one empty group with an empty list for each aggregated
-            # variable. CountAll has no child to seed; the empty group's row count of zero is
-            # injected later by its own identifier.
+        if len(groups) == 0 and not self.variables_to_group_by:
+            # All rows are one group, even without any row. CountAll has no child to seed;
+            # the row count of zero is injected later by its own identifier.
             for aggregator in self.aggregators:
                 if isinstance(aggregator, CountAll):
                     continue
@@ -247,6 +254,37 @@ class GroupedBy(MultiArityExpressionThatPerformsACartesianProduct):
                 if id_ not in group:
                     group[id_] = []
                 group[id_].append(val)
+
+    def release_expressions_of_group_keys(
+        self, *, group: OperationResult
+    ) -> Iterator[OperationResult]:
+        """
+        Apply the aggregators that aggregate :attr:`computed_from_group_keys` to the rows
+        of a group, and remove those rows, so that the expressions are computed from the
+        values of the group keys wherever else they are used.
+
+        :param group: The group, with the rows of every expression.
+        :return: The group for every combination of values the aggregators have.
+        """
+        aggregators = [
+            aggregator
+            for aggregator in self.aggregators
+            if aggregator._child_ is not None
+            and aggregator._child_._id_ in self.ids_computed_from_group_keys
+        ]
+        bindings = {
+            id_: value
+            for id_, value in group.bindings.items()
+            if id_ not in self.ids_computed_from_group_keys
+        }
+        for results in itertools.product(
+            *(aggregator._evaluate_(sources=group) for aggregator in aggregators)
+        ):
+            values = {
+                aggregator._id_: result.value
+                for aggregator, result in zip(aggregators, results, strict=True)
+            }
+            yield OperationResult(bindings=bindings | values, operand=self)
 
     @memoize
     def is_already_grouped(self, *, var_id: uuid.UUID) -> bool:
@@ -297,6 +335,15 @@ class GroupedBy(MultiArityExpressionThatPerformsACartesianProduct):
         :return: A tuple of the binding IDs of the variables to group by.
         """
         return tuple(var._id_ for var in self.variables_to_group_by)
+
+    @cached_property
+    def ids_computed_from_group_keys(self) -> frozenset[uuid.UUID]:
+        """
+        :return: The binding IDs of :attr:`computed_from_group_keys`.
+        """
+        return frozenset(
+            expression._id_ for expression in self.computed_from_group_keys
+        )
 
     @cached_property
     def group_key_root_ids(self) -> set[uuid.UUID]:
