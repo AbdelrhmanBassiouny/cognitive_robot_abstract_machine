@@ -149,8 +149,7 @@ items:
   recommended_model: opus
   notes: 'Phases C and D of the unification. Requires the shared shape functions and the Performable
     mixin from #15 to exist first. Cross-plan note (2026-08-29, from eql-existential-semantics
-    #137): when this item re-expresses coraplex''s ParallelNode/TryAllNode and giskardpy''s
-    Parallel, take the threshold connective from that plan''s threshold-connective item rather
+    #137): when this item re-expresses cramph''s Parallel and TryAll, take the threshold connective from that plan''s threshold-connective item rather
     than building a second success-count mechanism here. Two facts measured while raising
     it.'
 - id: demo-migration
