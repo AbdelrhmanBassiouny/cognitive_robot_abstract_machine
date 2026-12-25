@@ -19,6 +19,11 @@ from krrood.entity_query_language.operators.core_logical_operators import (
 )
 from krrood.entity_query_language.query.quantifiers import The
 from krrood.entity_query_language.query.query import Entity, Query, SetOf
+from krrood.entity_query_language.rules.conclusion_selector import ConclusionSelector
+from krrood.entity_query_language.rules.decomposition import DecomposedRuleTree
+from krrood.entity_query_language.verbalization.exceptions import (
+    UnverbalizableExpressionError,
+)
 from krrood.entity_query_language.verbalization.grammar.framework.planner import Planner
 from krrood.entity_query_language.verbalization.grammar.conditions.subject import (
     restriction_subject,
@@ -179,8 +184,15 @@ class QueryPlan:
     subject_restriction: RestrictionPlan | None
     """The subject's WHERE, range-folded into conjuncts for the assembler to place, or ``None``."""
 
+    selections: list[SymbolicExpression]
+    """What the query selects, in order."""
+
     where_condition: SymbolicExpression | None
-    """The query's raw WHERE condition, or ``None``."""
+    """The query's raw WHERE condition, or ``None``. A query with rules has none: its condition is
+    the condition of its first rule."""
+
+    rule_tree: DecomposedRuleTree | None
+    """The rules of the query, or ``None`` when it concludes nothing."""
 
     is_aggregation_subquery: bool
     """``True`` when the query is an aggregation value-subquery."""
@@ -230,7 +242,9 @@ class QueryPlanner(Planner[Query, QueryPlan]):
             selected_type=self._selected_type(),
             subject=self._subject(),
             subject_restriction=self._subject_restriction(),
+            selections=self._selections(),
             where_condition=self._where_condition(),
+            rule_tree=self._rule_tree(),
             is_aggregation_subquery=is_aggregation_subquery(self.node),
             aggregation_data=self._aggregation_data(),
             ranking=ranking,
@@ -368,8 +382,28 @@ class QueryPlanner(Planner[Query, QueryPlan]):
     # %% clauses
 
     def _where_condition(self) -> SymbolicExpression | None:
-        where = getattr(self.node, "_where_expression_", None)
-        return where.condition if where is not None else None
+        where = self.node._where_expression_
+        return (
+            where.condition if where is not None and self._rule_tree() is None else None
+        )
+
+    def _rule_tree(self) -> DecomposedRuleTree | None:
+        """:return: The query's rules, split into their branches, or ``None`` when it has none.
+
+        :raises UnverbalizableExpressionError: when the first rule is not anchored on the query's own
+            WHERE condition, as the rules of a query it selects are not.
+        """
+        root = self.node._conditions_root_
+        if not isinstance(root, ConclusionSelector) and not root._conclusions_:
+            return None
+        rule_tree = DecomposedRuleTree.from_condition(condition=root)
+        where = self.node._where_expression_
+        if where is None or where.condition._id_ not in (
+            root._id_,
+            rule_tree.base_condition._id_,
+        ):
+            raise UnverbalizableExpressionError(node=root)
+        return rule_tree
 
     # %% aggregation value-subquery
 

@@ -11,6 +11,7 @@ from typing_extensions import TYPE_CHECKING
 from krrood.entity_query_language.core.base_expressions import SymbolicExpression
 from krrood.entity_query_language.core.mapped_variable import Attribute
 from krrood.entity_query_language.core.variable import (
+    ExternallySetVariable,
     InstantiatedVariable,
     Literal,
     Variable,
@@ -641,7 +642,9 @@ class ReferringExpressions:
         >>> ReferringExpressions._resolve_head_noun(node=variable(Robot, []), edges_by_id={})
         'Robot'
         """
-        if isinstance(node, Variable) and not isinstance(node, Literal):
+        if isinstance(node, (Variable, ExternallySetVariable)) and not isinstance(
+            node, Literal
+        ):
             return operand_head_noun(node, edges_by_id.get(node._id_, []))
         if ReferringExpressions._is_relational_referent(node=node):
             value_type = node._type_
