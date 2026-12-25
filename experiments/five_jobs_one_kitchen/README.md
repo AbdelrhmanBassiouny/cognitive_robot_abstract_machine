@@ -4,7 +4,94 @@
 
 This is a small free check with a hard limit: at most one week of simulator work, no language model, no planner, no robot learning. It is there to find out whether a longer study with a real robot program can be done at all.
 
-*This page is the plan. It was pushed before any counted run. Results come below it, and changes to the plan are marked as such.*
+## Result
+
+**Yes, it can be done.** In 24 kitchens, five jobs each were done one after the other without a reset: 118 of 120 jobs were accepted by the benchmark's own checks, and in 23 of the 24 kitchens all five were still accepted at the end. **And we can tell after each job what is done, damaged and changed; but no job hurt a later one, so that part is only shown on faults made on purpose.**
+
+**No robot did the jobs.** A stand-in that knows where everything is pulled each thing through real physics. How often it damages something says nothing about a robot.
+
+| 24 kitchens, 120 jobs in chains, 120 alone | alone | in the chain | if the runs were independent, the true share in the chain lies between |
+| --- | --- | --- | --- |
+| done | 119 | 118 | 94 % and 99.8 % |
+| damaged something | 3 | 3 | 0.5 % and 7 % |
+| changed something else | 0 | 0 | 0 % and 3 % |
+| a finished job undone by a later one | | 0 | 0 % and 3 % |
+| hurt by an earlier job | | 0 | 0 % and 3 % |
+
+Five jobs share a kitchen, so they are not independent, and the ranges are somewhat too narrow. `count.py` reports two unwanted changes alone; both are the drifting doors described below, not the job. With every threshold halved, damage in the chain rises to 10 of 120 and unwanted changes to 5; doubled, they are 1 and 0. In all three cases no later job was hurt.
+
+### Every failure and every damage, looked at one by one
+
+| kitchen | what happened | whose fault |
+| --- | --- | --- |
+| 106 | no free spot found in the sink for the first bowl; the second bowl was then put on it on the counter and tipped it over. Same alone | our stand-in |
+| 107 | **an eggplant rolled off the counter to the floor when the corn beside it was taken**, was picked up from the floor and put on the cutting board. The check says done. Same alone | the job itself; the check does not mind |
+| 119 | a bowl was squeezed into a narrow basin with 106 N. Same alone | our stand-in |
+| 120 | the vegetables lay on the board, exactly where they lay when the job was done alone, but the check said "not done". After the next job it said "done", though nobody had touched them | the benchmark's check |
+
+![Corn on the cutting board, an eggplant on the floor](results/eggplant_on_the_floor.jpg)
+
+*Kitchen 107 in the middle of the job. At the end the eggplant lies on the board, and only the record of the fall shows that it had been on the floor.*
+
+![Kitchen 120: five jobs before, after, and at the end](results/chain_120.jpg)
+
+*Kitchen 120, one column a job in the order they were done: before its turn, after it, and when all five were over. [Kitchen 107](results/chain_107.jpg) in the same way.*
+
+### What surprised us
+
+- **A check looks at one instant.** Things at rest lose contact for moments in the simulator, so "lies on the board" can be false for a moment (kitchen 120). A check should be asked over a short time, not once.
+- **Doors drift open by themselves.** In kitchen 124 two cabinet doors opened by 14 % and 16 % of their range over the chain, a little in every job and mostly below the threshold. Comparing only before and after each job misses such a drift; the start has to be compared too. A spoon (102) and a vegetable (108) also turned in kitchens where nothing happened.
+- **A check does not ask where the board is.** `BreadAndCheese` is accepted with the cutting board on the floor (shown on purpose, practice seed 1).
+- **The simulator's rays do not see fully transparent shapes**, and the shapes most things collide with are transparent. Whoever searches a free spot by rays puts things on top of others. `room.py` works around it.
+- **The same seed gives the same kitchen if `PYTHONHASHSEED` is fixed**: kitchen 107 was opened again and every position was identical.
+
+### What this cannot show
+
+- How often a robot damages or changes something, or whether that hurts later jobs. In 120 jobs nothing was hurt, because the stand-in is careful and has no arm.
+- Anything about doors, drawers, water, heat or spilling: such tasks were left out, or the benchmark does not have it.
+- Whether the thresholds are right for real dishes. We chose them.
+- More than these five tasks. In a practice run, five other tasks of the list could not be put into one kitchen after 50 tries.
+
+### Not done, though planned
+
+The careless series and the faults on purpose in three more kitchens were **not run**, to save computing. So the signs were tested on purpose in one practice kitchen only (7 of 7 seen, `results/planted_faults.json`). Eight chains were looked at by eye (101, 102, 106, 107, 108, 119, 120, 124); no picture contradicted the record, but the pictures are small and some things in them are hidden.
+
+One kitchen with its chain and the jobs alone takes about 4 minutes and 3 GB of memory. The records are in `results/chains.tar.gz`, the counts in `results/counts.txt`.
+
+## What a later run with a robot could use
+
+- **Loading the shared kitchen into this repository's world.** `load_task_from_environment` of `semantic_digital_twin`'s RoboCasa loader takes an opened RoboCasa environment, and the shared kitchen is one. This was read, not tried. Its world has no robot, so one of ours can be put in. The poses then have to be copied back before the checks are asked, as the PR2 task below does for one thing.
+- **A PR2 that brings a thing from the counter into the sink**, in full physics with friction grasps, on the branch `robocasa-experiments`, by Tom Schierenbeck (tomsch420) and AbdelrhmanBassiouny. By its own handover note the pick with collision avoidance still fails. It also keeps the convex shapes of 98 mugs, pots, pans and kettles with handles.
+- **An HSR that does single RoboCasa tasks**, on the public fork of sorinar329, branch `hsr-robocasa-integration`, and **the diagnosis of failed plans** by Narenvasant. We were told of these and have not read the first ourselves. Its idea to replay the check over the whole run is the remedy for what happened in kitchen 120.
+- All of these need ROS 2, which was not there where this check ran.
+
+## Neighbours
+
+None of the works we read does many jobs in one kitchen without a reset and counts damage. Some were read only from summaries.
+
+- [OopsieVerse](https://arxiv.org/abs/2606.31993) counts damage in RoboCasa, one task at a time. We looked at its code and did not run it: it is tied to other versions of the simulator, knows a damage limit for a few named things and uses 0.5 N for all others, and names a licence (MIT) only in its package file. So we used simple signs of our own.
+- [RoboCasa-Long](https://arxiv.org/abs/2611.00734), [LongAct](https://arxiv.org/abs/2605.14504), [WorldLines](https://arxiv.org/abs/2606.18847) and [RoboCasa-Mem](https://arxiv.org/abs/2611.06475) have long or several jobs, and no damage.
+
+## How to run it
+
+It needs RoboCasa 1.0.1 (commit `8471065f`), robosuite (commit `5ce6643f`), MuJoCo 3.3.1 and Python 3.11, in an environment of its own, and the folder [`../saying_what_we_mean/`](../saying_what_we_mean/) beside it.
+
+```bash
+export NUMBA_DISABLE_JIT=1 MUJOCO_GL=osmesa PYTHONHASHSEED=0
+python run_chain.py 101 chains pictures          # one kitchen
+python sheet.py chains/101.json pictures/101 sheet.jpg
+python plant_faults.py 1 faults.json
+tar -xzf results/chains.tar.gz && python count.py chains   # needs no simulator
+python -m pytest --noconftest test                         # needs no simulator
+```
+
+Where the code departs from the rules of this repository: it cannot import `krrood`, since the simulator needs an environment of its own. So exceptions and `to_json` are written by hand, and there are changes of `sys.path`. A task's view of the kitchen passes on what it does not have with `__getattr__`, a missing spot is caught with `except`, and some methods take positional parameters.
+
+---
+
+# The plan
+
+*Pushed before any counted run. Changes are marked as such.*
 
 ## Known before the counted runs
 
@@ -68,7 +155,7 @@ A kitchen that cannot be opened is replaced by the next number (125, ...) and li
 
 ### Added while the counted runs were going on, after 4 of 24 chains
 
-- **A second, careless series.** The first four chains had no accident, since the stand-in looks for a free way. So question (d) would hardly be tested. The same 24 kitchens and orders are therefore run once more with a careless stand-in: it lifts a thing by only 5 cm and pulls it out, and in again, in a direction drawn by lot, through whatever is in the way. Everything else stays the same. This does not make it a robot. It asks: **when things do get knocked about, do the signs see it, and how often does it hurt a later job?**
+- **A second, careless series.** (Not run in the end.) The first four chains had no accident, since the stand-in looks for a free way. So question (d) would hardly be tested. The same 24 kitchens and orders are therefore run once more with a careless stand-in: it lifts a thing by only 5 cm and pulls it out, and in again, in a direction drawn by lot, through whatever is in the way. Everything else stays the same. This does not make it a robot. It asks: **when things do get knocked about, do the signs see it, and how often does it hurt a later job?**
 - **Things that move by themselves.** In kitchen 102 a spoon kept creeping round although nothing happened. What is found on a thing that also moved in the idle kitchen is now counted apart.
 
 ## When to stop

@@ -1,0 +1,98 @@
+{
+ "seed": 1,
+ "seen": {
+  "on the floor": [
+   [
+    "AlignSilverware__plate",
+    "on the floor",
+    -6.0568764747113285e-05
+   ],
+   [
+    "AlignSilverware__plate",
+    "fell",
+    0.5920974803117793
+   ],
+   [
+    "AlignSilverware__plate",
+    "moved",
+    1.0034705543607763
+   ]
+  ],
+  "fell": [
+   [
+    "AlignSilverware__plate",
+    "on the floor",
+    -6.0568764747113285e-05
+   ],
+   [
+    "AlignSilverware__plate",
+    "fell",
+    0.5920974803117793
+   ],
+   [
+    "AlignSilverware__plate",
+    "moved",
+    1.0034705543607763
+   ]
+  ],
+  "tipped over": [
+   [
+    "AlignSilverware__plate",
+    "tipped over",
+    179.94579676368673
+   ],
+   [
+    "AlignSilverware__plate",
+    "turned",
+    179.94821773708304
+   ]
+  ],
+  "moved": [
+   [
+    "AlignSilverware__plate",
+    "moved",
+    0.06000002385445543
+   ]
+  ],
+  "turned": [
+   [
+    "AlignSilverware__plate",
+    "turned",
+    59.99997187558469
+   ]
+  ],
+  "pressed hard": [
+   [
+    "AlignSilverware__plate",
+    "pressed hard",
+    150.6110501339306
+   ]
+  ],
+  "furniture moved": [
+   [
+    "fridgefrenchdoor_right_group_1_freezer0_door_joint",
+    "furniture moved",
+    0.29999964887176295
+   ]
+  ]
+ },
+ "hurt": [
+  {
+   "thing": "AlignSilverware__plate",
+   "job": "AlignSilverware",
+   "done": false,
+   "lots": 5,
+   "done_in_chain": 0,
+   "done_alone": 5,
+   "done_with_harmed_put_back": 5,
+   "harmed": [
+    "AlignSilverware__plate"
+   ]
+  },
+  {
+   "thing": "BreadAndCheese__container",
+   "job": "BreadAndCheese",
+   "done": true
+  }
+ ]
+}
