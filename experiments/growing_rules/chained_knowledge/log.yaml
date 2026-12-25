@@ -104,6 +104,12 @@ changes:
       Settings that are read back from a file are the same as before they were written. The program had read the page layout of the notes as plain text and would then have shown a whole chain of stations where one station was chosen.
     reason: >-
       A test of the new forecast found it. No run had been made.
+  - about: the rule engine
+    what: >-
+      On 25 December 2026, before any call to a language model, the engine was changed to the repaired version: the branch experiment/repaired-engine at commit e4085b2a7a, which is draft 729 of the fork with our rule package on top. The file engine.json names it. A paid step refuses to begin with any other version or a changed one, and every
+      run records the version. Step 1 of the gate and all tests were done again with it.
+    reason: >-
+      The old version answers wrongly when it is asked about many objects at once. This test asks about one failure at a time, and all 59210 answers that were compared are the same with both versions, so nothing measured so far changes. But a finding about rules should not rest on an engine that is known to be faulty.
 left_out: []
 results: []
 evidence: []

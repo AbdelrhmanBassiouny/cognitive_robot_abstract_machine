@@ -34,6 +34,7 @@ from language_model import LanguageModel
 from notes_desk import NotesGuard
 from notes_solution import NotesInOrder
 from recording import DecisionRecorder
+from rule_engine import LoadedEngine
 from written_solution import WrittenKnowledge
 
 # %% where things are kept
@@ -466,6 +467,7 @@ class ChainedRun:
         self.store_costs(folder_name=folder.name, usages=own)
         description = {
             "code_commit": self.find_commit(),
+            "engine_commit": LoadedEngine().commit,
             "solution": name,
             "case": f"lot_{self.lot.lot_number}_size_{int(self.size)}",
             "seed": 1,

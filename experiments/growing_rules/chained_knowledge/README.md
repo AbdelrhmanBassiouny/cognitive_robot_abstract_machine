@@ -167,13 +167,15 @@ alarms, `count.py`, and the program for step 1 of the gate (`gate_programs.py`, 
 | both truth programs find exactly the 32 planted faults, at both sizes | yes | yes |
 | both find what each of the eight new entries brings | 16 of 16 | 24 of 24 |
 | both decide the 48 failures the same way, at both sizes | 96 of 96 | 144 of 144 |
-| checker, entries written by a program as Python, 2500 entries | all faults, nothing else, 3.1 s | all faults, nothing else, at most 3.0 s |
-| checker, entries written by a program as rules, 2500 entries | all faults, nothing else, at most 1.9 s | all faults, nothing else, at most 2.0 s |
-| longest check of one new entry against 2500, without the language model | 1.2 s | 1.5 s |
+| checker, entries written by a program as Python, 2500 entries | all faults, nothing else, at most 1.6 s | all faults, nothing else, at most 1.6 s |
+| checker, entries written by a program as rules, 2500 entries | all faults, nothing else, at most 1.8 s | all faults, nothing else, at most 1.0 s |
+| longest check of one new entry against 2500, without the language model | 1.0 s | 0.6 s |
 
 In lot 3 the check first reported a difference for two failures. Both programs gave the same answer; for each there are two equally short reasons, and the program named the other one. The check now compares the answer and the number of entries needed, which is all that is used.
 
 - **Named conclusions work in the rule engine as it is,** when each named conclusion and each plan has a small tree of its own and our program evaluates them one after the other.
+- **The engine is the repaired version** that [engine.json](engine.json) names. [A check without a language model](../engine_recheck/README.md) found the same answers with the old and the repaired version. To install it: check out that commit, install every folder `krrood/krrood-*` of it into an environment of its own, then `random_events` of this branch without what it
+  depends on, which would bring back the old engine, and mujoco. `run_chained.py` refuses any other version.
 - **The links between stations are followed by our program, not by the rule engine,** in Python and in the rules alike. So the test shows what a formal form with a checker can do; it does not show that EQL follows links.
 
 ### How the program that asks the language model was tested
@@ -190,19 +192,19 @@ A made-up model takes its place in the tests. It knows the right answers of a pr
 
 ### Against rules: where the engine fails today
 
-Whoever writes rules without knowing these limits gets wrong answers. The first two raise no error, so nobody notices. This test avoids all three; the engine was not changed. The smallest program for each stands in [engine_limits](engine_limits) and prints what comes out and what should.
+Whoever writes rules without knowing these limits gets wrong answers. The first two raise no error, so nobody notices. This test avoids all three. The smallest program for each stands in [engine_limits](engine_limits) and prints what comes out and what should. The last column says what the repaired version does, which this test uses.
 
-| what fails | what comes out | program |
-|---|---|---|
-| a rule tree with a condition that asks another rule tree | **silently** no conclusion. The engine forgets the outer evaluation after the inner one; a repair would take about three lines and a test | `nested_rule_trees.py` |
-| what one query concludes as the domain of another query with a condition | **silently** no result, and the first query has none afterwards either. With the list of its results it is right. The cause is not known | `query_as_domain.py` |
-| one tree with many alternatives in a row | 190 rules work, 195 end in a `RecursionError` | `many_alternatives.py` |
+| what fails | what comes out | program | repaired version |
+|---|---|---|---|
+| a rule tree with a condition that asks another rule tree | **silently** no conclusion. The engine forgets the outer evaluation after the inner one; a repair would take about three lines and a test | `nested_rule_trees.py` | fails the same way |
+| what one query concludes as the domain of another query with a condition | **silently** no result, and the first query has none afterwards either. With the list of its results it is right. The cause is not known | `query_as_domain.py` | right |
+| one tree with many alternatives in a row | 190 rules work, 195 end in a `RecursionError` | `many_alternatives.py` | 150 rules work, 160 end in the error |
 
 Two more things cost time but no right answer:
 
-- **Slow at deciding.** The rule engine needs about 0.7 seconds for one failure, because every value within the noise is tried; Python needs 0.01.
+- **Slow at deciding.** The rule engine needs about 0.7 seconds for one failure, because every value within the noise is tried; Python needs 0.01. In one tree of 120 alternatives the repaired version needs 110 thousandths of a second for one case, the old one 80.
 - **A thread that never ends** (`engine_limits/thread_that_never_ends.py`, which stops by itself after a time limit). Whoever waits for the first thread that uses a query waits for ever, though its work is done. This is no fault of the rule engine: the first attribute a program reads from a query variable loads about 2600 modules, and one of
-  them, the package `dnutils`, takes from the thread that loads it the lock that tells its end (Python 3.12). Using one query before any thread starts avoids it. The program here tries out entries in separate processes.
+  them, the package `dnutils`, takes from the thread that loads it the lock that tells its end (Python 3.12). Using one query before any thread starts avoids it. With the repaired version the thread ends. The program here tries out entries in separate processes.
 
 ### Can a simple trick find the deep faults?
 

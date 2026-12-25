@@ -26,6 +26,7 @@ from money import MoneyPurpose
 from notes_desk import NotesGuard
 from recording import DecisionRecorder
 from replies import GivenAnswer
+from rule_engine import LoadedEngine
 from written_solution import WrittenKnowledge
 
 # %% making runs
@@ -101,6 +102,11 @@ def test_everything_is_stored(finished_run: ChainedRun):
     assert description["cost"] == pytest.approx(usage)
     assert not list(finished_run.folders.unfinished.iterdir())
     assert "was there already" in finished_run.carry_out()
+
+
+def test_a_run_knows_its_engine(finished_run: ChainedRun):
+    _, description = read_run(run=finished_run)
+    assert description["engine_commit"] == LoadedEngine().commit
 
 
 def test_every_entry_that_is_written_down_is_written_faithfully(

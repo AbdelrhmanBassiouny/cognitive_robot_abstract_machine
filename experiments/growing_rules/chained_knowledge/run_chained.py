@@ -16,6 +16,7 @@ from cost_forecast import CostForecast
 from count import SolutionName
 from gate_model import GateBook, GateStep, GateWithModel, SettingsSearch
 from money import MoneyLedger, MoneyPurpose, PaidModelMaker, PriceList
+from rule_engine import LoadedEngine, PlannedEngine
 
 
 @dataclass(kw_only=True)
@@ -73,6 +74,7 @@ if __name__ == "__main__":
         steps.add_parser(gate_step).add_argument("--after-change", default=None)
     steps.add_parser("counted")
     arguments = parser.parse_args()
+    PlannedEngine.load().check_loaded(engine=LoadedEngine())
     folders = RunFolders()
     models = PaidModelMaker(
         name=arguments.model,

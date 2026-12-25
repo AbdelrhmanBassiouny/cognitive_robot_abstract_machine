@@ -61,11 +61,11 @@
     "entries": 2500,
     "faults_missed": 0,
     "faults_too_many": 0,
-    "seconds_to_read": 2.1,
-    "seconds_to_check": 1.0,
+    "seconds_to_read": 1.0,
+    "seconds_to_check": 0.6,
     "new_entries_judged_rightly": 8,
     "new_entries": 8,
-    "longest_seconds_for_a_new_entry": 0.9,
+    "longest_seconds_for_a_new_entry": 1.0,
     "failures_decided_rightly": 48,
     "failures": 48
    }
@@ -78,10 +78,10 @@
     "faults_missed": 0,
     "faults_too_many": 0,
     "seconds_to_read": 0.7,
-    "seconds_to_check": 0.7,
+    "seconds_to_check": 0.4,
     "new_entries_judged_rightly": 8,
     "new_entries": 8,
-    "longest_seconds_for_a_new_entry": 1.0,
+    "longest_seconds_for_a_new_entry": 0.8,
     "failures_decided_rightly": 48,
     "failures": 48
    }

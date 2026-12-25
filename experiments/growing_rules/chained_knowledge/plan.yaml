@@ -75,7 +75,7 @@ solutions:
     uses_language_model: true
   - id: rules
     text: >-
-      The same model writes every entry as a rule in EQL, with named conclusions that other rules use, and with exceptions. The same program finds the faults, and the rule engine decides the cases.
+      The same model writes every entry as a rule in EQL, with named conclusions that other rules use, and with exceptions. The same program finds the faults, and the rule engine decides the cases. The engine is the repaired version that engine.json names; no paid call begins with any other.
     uses_language_model: true
 main_measure:
   id: faults_found

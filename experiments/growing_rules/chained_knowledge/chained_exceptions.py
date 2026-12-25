@@ -96,3 +96,35 @@ class TooEarlyError(DataclassException):
 
     def suggest_correction(self) -> str:
         return "carry out the steps of the gate in their order"
+
+
+@dataclass(kw_only=True)
+class OtherEngineError(DataclassException):
+    """
+    Raised when the rule engine that is running is not the one that was planned.
+    """
+
+    planned: str
+    """
+    The version that was chosen.
+    """
+
+    running: str
+    """
+    The version that is running.
+    """
+
+    changed_files: list[str]
+    """
+    What differs from that version.
+    """
+
+    def error_message(self) -> str:
+        changed = ", ".join(self.changed_files) or "nothing"
+        return (
+            f"The engine is version {self.running}, planned is {self.planned}; "
+            f"changed since: {changed}"
+        )
+
+    def suggest_correction(self) -> str:
+        return "install the version in engine.json; README.md says how"
