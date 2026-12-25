@@ -11,6 +11,7 @@ from sqlalchemy import Exists, Select
 from sqlalchemy.sql import visitors
 from typing_extensions import Any
 
+from krrood.entity_query_language import factories as eql
 from krrood.entity_query_language.factories import (
     an,
     and_,
@@ -335,6 +336,68 @@ def test_a_relationship_of_a_variable_that_is_not_selected_selects_as_in_python(
     ).evaluate()
 
     assert {row.size for row in from_database} == {row.size for row in from_python}
+
+
+@pytest.mark.parametrize(
+    "condition",
+    [
+        pytest.param(
+            lambda body, pipe, position, orientation: and_(
+                exists(position, position.x <= pipe.x),
+                exists(orientation, pipe.x == body.size),
+            ),
+            id="in_two_exists",
+        ),
+        pytest.param(
+            lambda body, pipe, position, orientation: exists(
+                position, and_(position.x <= pipe.x, pipe.x == body.size)
+            ),
+            id="in_one_exists",
+        ),
+    ],
+)
+@pytest.mark.parametrize(
+    ("clauses", "expected_sizes"),
+    [
+        pytest.param(
+            lambda query, body, pipe: query.ordered_by(
+                variable=pipe.x, descending=True
+            ),
+            [3, 1],
+            id="ordering",
+        ),
+        pytest.param(
+            lambda query, body, pipe: query.grouped_by(body.size).having(
+                eql.min(pipe.x) > 1.0
+            ),
+            [3],
+            id="having",
+        ),
+        pytest.param(
+            lambda query, body, pipe: query.grouped_by(pipe.x).having(
+                eql.min(body.size) > 1
+            ),
+            [3],
+            id="grouping",
+        ),
+    ],
+)
+def test_clauses_after_the_condition_read_the_same_object_as_an_exists(
+    session, pipes_and_bodies, condition, clauses, expected_sizes
+):
+    """
+    An ordering, a grouping or a ``HAVING`` on a variable that is not selected reads the
+    object that satisfies the conditions inside the ``exists``.
+    """
+    body = variable(type_=Body, domain=[])
+    pipe = variable(type_=KRROODPipeOptionalOrientation, domain=[])
+    position = variable(type_=KRROODPosition, domain=[])
+    orientation = variable(type_=KRROODOrientation, domain=[])
+    query = entity(body).where(condition(body, pipe, position, orientation))
+
+    rows = eql_to_sql(an(clauses(query, body, pipe)), session).evaluate()
+
+    assert [row.size for row in rows] == expected_sizes
 
 
 def test_a_comparison_that_has_to_hold_takes_no_subquery_of_its_own(session):

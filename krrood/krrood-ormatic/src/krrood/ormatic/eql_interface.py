@@ -1546,6 +1546,12 @@ class EQLTranslator:
             column = self._translate_attribute_with_joins(attribute=query)
             if column is not None:
                 return column
+        variable_id = query._chain_root_._id_
+        if variable_id in self.rows_of_unread_variables:
+            return self._walk_attribute_chain(
+                current_dao=self.rows_of_unread_variables[variable_id],
+                names=self._collect_attribute_chain(query=query),
+            )
         attribute_names = self._collect_attribute_chain(query=query)
         base_class = self._extract_base_class(query=query)
 
@@ -1586,12 +1592,7 @@ class EQLTranslator:
             and self.sql_query is rows_without_joins
         ):
             self.sql_query = rows_before
-            if variable._id_ not in self.rows_of_unread_variables:
-                return None
-            return self._walk_attribute_chain(
-                current_dao=self.rows_of_unread_variables[variable._id_],
-                names=self._collect_attribute_chain(query=attribute),
-            )
+            return None
         self.copied_rows[variable._id_] = copied_row
         return column
 
@@ -1836,7 +1837,10 @@ class EQLTranslator:
         )
         # A variable that other conditions use too needs the same object in all of them.
         shared_rows = self._rows_of_variables(
-            variables=exists_node._outer_visible_variables_(),
+            variables=(
+                *exists_node._outer_visible_variables_(),
+                *self._variables_of_later_clauses(exists_node=exists_node),
+            ),
             read_variable_ids=read_variable_ids | self.rows_of_unread_variables.keys(),
         )
         if shared_rows:
@@ -1868,6 +1872,38 @@ class EQLTranslator:
                 )
             )
         return or_(*alternatives)
+
+    def _variables_of_later_clauses(
+        self, *, exists_node: EQLExists
+    ) -> list[SymbolicExpression]:
+        """
+        :param exists_node: An ``exists``.
+        :return: The variables inside of it, except for quantified ones, that the
+            grouping, the ``HAVING`` or the ordering of the query reads too.
+        """
+        clauses = []
+        if self.eql_query._grouped_by_builder_ is not None:
+            clauses += self.eql_query._grouped_by_builder_.variables_to_group_by
+        if self.eql_query._having_builder_ is not None:
+            clauses.append(self.eql_query._having_builder_.conditions_expression)
+        if self.eql_query._ordered_by_builder_ is not None:
+            clauses.append(self.eql_query._ordered_by_builder_.variable)
+        read_ids = {
+            expression._id_
+            for clause in clauses
+            for expression in self._expressions_outside_exists(expression=clause)
+        }
+        expressions = [exists_node, *exists_node._descendants_]
+        quantified_ids = {
+            expression.variable._id_
+            for expression in expressions
+            if isinstance(expression, EQLExists)
+        }
+        return [
+            expression
+            for expression in expressions
+            if expression._id_ in read_ids - quantified_ids
+        ]
 
     def _translate_exists_alternative(
         self,
