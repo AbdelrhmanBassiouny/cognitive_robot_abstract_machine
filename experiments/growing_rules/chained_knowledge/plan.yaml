@@ -86,12 +86,15 @@ main_measure:
 runs:
   - solutions: [model_alone, notes, guarded_notes, python, rules]
     cases:
-      - lot_1_size_500
-      - lot_2_size_500
-      - lot_3_size_500
       - lot_1_size_2500
       - lot_2_size_2500
       - lot_3_size_2500
+    seeds: [1]
+  - solutions: [notes, guarded_notes]
+    cases:
+      - lot_1_size_500
+      - lot_2_size_500
+      - lot_3_size_500
     seeds: [1]
 smallest_effect: >-
   Each lot has 32 planted faults, eight for each depth from 1 to 4, the same at both sizes. So there are 24 for each depth: one missed fault moves the measure at one depth by about 2.1 points, and a lead of 10 needs about five. Each lot has 48 simulated
@@ -99,8 +102,9 @@ smallest_effect: >-
   large difference: a tie means "no large difference seen", not "equal".
 stopping_rule: >-
   BEFORE ANY COUNTED RUN a gate that does not count has to be passed, on practice lots that are never counted, for at most 35 dollars; its conditions stand in README.md. When it is not passed after one change of the task, this
-  experiment ends there, and that is reported. AFTER IT every planned run is carried out once, and nothing is judged before the last one is finished. An interrupted run is begun again and the broken one is listed. An entry that cannot be written so that it runs after three
-  corrections counts as written wrongly. Prompts, sizes, faults and settings do not change after the gate. If the cost limit is reached first, the runs end and what is missing is reported; so the lots are done one after the other,
+  experiment ends there, and that is reported. A step that its money limit ends is NOT DECIDED, which is neither passed nor failed: then everything stops and that is reported. Before step 4 the cost of steps 4 and 5 and of all counted runs is worked out
+  from what the calls of step 2 really cost; when it does not fit into what is left, nothing further begins either. AFTER IT every planned run is carried out once, and nothing is judged before the last one is finished. An interrupted run is begun again and the broken one is listed. An entry that cannot be written so that it runs after three
+  corrections counts as written wrongly. Prompts, sizes, faults and settings do not change after the gate. Only the notes and the guarded notes run with 500 entries, since only the hypothesis on size needs them. If the cost limit is reached first, the runs end and what is missing is reported; so the lots are done one after the other,
   each with all solutions. Gate 35, counted runs 100 and judge 5 make at most 140 dollars of the 145 that were approved.
 cost_limit: {amount: 100, unit: US dollars at list prices}
 results_command: [python, count.py]

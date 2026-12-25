@@ -45,27 +45,27 @@ class MoneyPurpose(MoneyLimit, Enum):
     Everything money is allowed for, as the plan says.
     """
 
-    SETTINGS_MODEL_ALONE = ("settings of model_alone", 4.0)
+    SETTINGS_MODEL_ALONE = ("settings of model_alone", 3.75)
     """
     Step 2 of the gate for the model that reads everything as it came.
     """
 
-    SETTINGS_NOTES = ("settings of notes", 4.0)
+    SETTINGS_NOTES = ("settings of notes", 3.75)
     """
     Step 2 of the gate for the notes.
     """
 
-    SETTINGS_PYTHON = ("settings of python", 4.0)
+    SETTINGS_PYTHON = ("settings of python", 3.75)
     """
     Step 2 of the gate for plain Python.
     """
 
-    SETTINGS_RULES = ("settings of rules", 4.0)
+    SETTINGS_RULES = ("settings of rules", 3.75)
     """
     Step 2 of the gate for the rules.
     """
 
-    NOT_IMPOSSIBLE = ("step 3 of the gate", 1.0)
+    NOT_IMPOSSIBLE = ("step 3 of the gate", 2.0)
     """
     Whether the model sees each fault among a few entries.
     """
@@ -416,12 +416,18 @@ class PaidModelMaker:
     How long it thinks.
     """
 
+    most_output_tokens: int = 32000
+    """
+    How much one reply may write at most, its thinking included.
+    """
+
     def make(
-        self, *, purpose: MoneyPurpose, most_output_tokens: int = 32000
+        self, *, purpose: MoneyPurpose, most_output_tokens: int | None = None
     ) -> PaidLanguageModel:
         """
         :param purpose: What it is asked for.
-        :param most_output_tokens: How much one reply may write at most.
+        :param most_output_tokens: How much one reply may write at most, ``None`` for
+            what :attr:`most_output_tokens` says.
         :return: The language model with the money for this purpose.
         """
         return PaidLanguageModel(
@@ -431,5 +437,5 @@ class PaidModelMaker:
             purpose=purpose,
             ledger=self.ledger,
             prices=self.prices,
-            most_output_tokens=most_output_tokens,
+            most_output_tokens=most_output_tokens or self.most_output_tokens,
         )

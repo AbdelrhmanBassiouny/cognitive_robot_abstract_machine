@@ -126,6 +126,13 @@ class ChainedLot:
         """
         return {one.number for one in self.drawn.newcomers}
 
+    @property
+    def newcomers(self) -> list[ChainedEntry]:
+        """
+        The entries that come at the end.
+        """
+        return [one for one in self.entries if one.number in self.newcomer_numbers]
+
     def take(self, *, size: KnowledgeSize) -> list[ChainedEntry]:
         """
         :param size: How large the knowledge is.

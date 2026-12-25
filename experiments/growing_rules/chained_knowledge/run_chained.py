@@ -10,9 +10,9 @@ from __future__ import annotations
 import argparse
 from dataclasses import dataclass, field
 
-from chained_lots import ChainedLot, KnowledgeSize
-from chained_runs import ChainedRun, RunFolders, SolutionMaker
-from chained_settings import SettingsToTry
+from chained_lots import ChainedLot
+from chained_runs import ChainedRun, PlannedRun, RunFolders, SolutionMaker
+from cost_forecast import CostForecast
 from count import SolutionName
 from gate_model import GateBook, GateStep, GateWithModel, SettingsSearch
 from money import MoneyLedger, MoneyPurpose, PaidModelMaker, PriceList
@@ -49,21 +49,16 @@ class CountedRuns:
         self.book.check_counted()
         for lot_number in self.lot_numbers:
             lot = ChainedLot.load(lot_number=lot_number)
-            for name in SettingsToTry.load().changes:
-                for size in KnowledgeSize:
-                    run = ChainedRun(
-                        maker=SolutionMaker(
-                            lot=lot,
-                            language_model=self.models.make(
-                                purpose=MoneyPurpose.COUNTED
-                            ),
-                        ),
-                        name=name,
-                        size=size,
-                        settings=self.book.read_settings(solution=name),
-                        folders=self.book.folders,
-                    )
-                    print(run.carry_out(), flush=True)
+            for planned in PlannedRun.list_all():
+                model = self.models.make(purpose=MoneyPurpose.COUNTED)
+                run = ChainedRun(
+                    maker=SolutionMaker(lot=lot, language_model=model),
+                    name=planned.name,
+                    size=planned.size,
+                    settings=self.book.read_settings(solution=planned.name),
+                    folders=self.book.folders,
+                )
+                print(run.carry_out(), flush=True)
 
 
 if __name__ == "__main__":
@@ -74,7 +69,7 @@ if __name__ == "__main__":
     steps = parser.add_subparsers(dest="step", required=True)
     settings_parser = steps.add_parser(GateStep.SETTINGS)
     settings_parser.add_argument("solution", type=SolutionName)
-    for gate_step in (GateStep.NOT_IMPOSSIBLE, GateStep.DIFFICULTY):
+    for gate_step in (GateStep.NOT_IMPOSSIBLE, GateStep.FORECAST, GateStep.DIFFICULTY):
         steps.add_parser(gate_step).add_argument("--after-change", default=None)
     steps.add_parser("counted")
     arguments = parser.parse_args()
@@ -93,6 +88,9 @@ if __name__ == "__main__":
         book = GateBook(folders=folders)
         search = SettingsSearch(solution=arguments.solution, models=models, book=book)
         print(search.search())
+    elif arguments.step == GateStep.FORECAST:
+        book = GateBook(folders=folders, change=arguments.after_change)
+        print(CostForecast(models=models, book=book).carry_out())
     else:
         book = GateBook(folders=folders, change=arguments.after_change)
         gate = GateWithModel(models=models, book=book)

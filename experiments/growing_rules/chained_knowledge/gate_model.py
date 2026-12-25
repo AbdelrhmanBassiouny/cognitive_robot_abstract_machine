@@ -7,10 +7,10 @@ from __future__ import annotations
 import itertools
 import json
 import random
+from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import StrEnum
-from functools import cached_property
 from pathlib import Path
 
 from typing_extensions import Any
@@ -22,7 +22,7 @@ from chained_exceptions import MoneySpentError, NothingFitsError, TooEarlyError
 from chained_lots import ChainedLot, KnowledgeSize
 from chained_prompts import ChainedPrompt, describe_entries
 from chained_runs import ChainedRun, RunFolders, SolutionMaker
-from chained_scoring import AlarmJudge
+from chained_scoring import AlarmJudge, JudgedFault
 from chained_settings import Settings, SettingsToTry
 from count import SolutionName
 from language_model import LanguageModel
@@ -49,6 +49,11 @@ class GateStep(StrEnum):
     Step 3: whether the model sees each fault among twelve entries.
     """
 
+    FORECAST = "forecast"
+    """
+    Before step 4: whether the money is enough for everything that is still to come.
+    """
+
     DIFFICULTY = "difficulty"
     """
     Step 4: whether the task is neither too easy nor impossible for the notes.
@@ -60,9 +65,9 @@ class GateKey(StrEnum):
     The parts of what a step writes down.
     """
 
-    IS_PASSED = "is_passed"
+    VERDICT = "verdict"
     """
-    Whether the step came out as it has to.
+    How the step came out.
     """
 
     BEST = "best"
@@ -88,6 +93,32 @@ class GateKey(StrEnum):
     NOT_FINISHED = "not_finished"
     """
     Why something was not finished.
+    """
+
+    USAGE = "usage"
+    """
+    What each step of asking has cost.
+    """
+
+
+class GateVerdict(StrEnum):
+    """
+    How a step of the gate can come out.
+    """
+
+    PASSED = "passed"
+    """
+    Everything came out as it has to.
+    """
+
+    NOT_PASSED = "not passed"
+    """
+    Something did not.
+    """
+
+    NOT_DECIDED = "not decided"
+    """
+    The money ended the step, so nobody knows; nothing further may begin.
     """
 
 
@@ -133,16 +164,18 @@ class GateBook:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(result, indent=1) + "\n")
 
-    def read_passed(self, *, step: GateStep, is_after_change: bool) -> bool | None:
+    def read_verdict(
+        self, *, step: GateStep, is_after_change: bool
+    ) -> GateVerdict | None:
         """
-        :param step: Step 3 or 4.
+        :param step: Step 3, the forecast or step 4.
         :param is_after_change: Whether the one after the change is meant.
-        :return: Whether it was passed, ``None`` when it was not done.
+        :return: How it came out, ``None`` when it was not done.
         """
         path = self.find_path(step=step, is_after_change=is_after_change)
-        return (
-            json.loads(path.read_text())[GateKey.IS_PASSED] if path.exists() else None
-        )
+        if not path.exists():
+            return None
+        return GateVerdict(json.loads(path.read_text())[GateKey.VERDICT])
 
     def read_settings(self, *, solution: SolutionName) -> Settings:
         """
@@ -159,29 +192,45 @@ class GateBook:
             )
         return SettingsToTry.make_first(solution=solution).change(changes=best)
 
+    def read_best_try(self, *, solution: SolutionName) -> dict[str, Any]:
+        """
+        :param solution: A solution with prompts of its own, whose settings were searched
+            to the end.
+        :return: Everything about the try that was kept.
+        """
+        path = self.find_settings_path(solution=solution)
+        written = json.loads(path.read_text())
+        return next(
+            one
+            for one in written[GateKey.TRIES]
+            if one["settings"] == written[GateKey.BEST]
+        )
+
     # %% what may come next
 
     def check_order(self, *, step: GateStep) -> None:
         """
-        :param step: Step 3 or 4, which is about to begin.
+        :param step: Step 3, the forecast or step 4, which is about to begin.
         :raises TooEarlyError: When something else has to come first.
         """
         for solution in SettingsToTry.load().changes:
             self.read_settings(solution=solution)
         is_later = self.change is not None
         first = [
-            self.read_passed(step=one, is_after_change=False)
+            self.read_verdict(step=one, is_after_change=False)
             for one in (GateStep.NOT_IMPOSSIBLE, GateStep.DIFFICULTY)
         ]
-        if is_later and False not in first:
+        if is_later and GateVerdict.NOT_PASSED not in first:
             raise TooEarlyError(
                 step="step 5", missing="neither step 3 nor step 4 has failed"
             )
-        before = self.read_passed(
-            step=GateStep.NOT_IMPOSSIBLE, is_after_change=is_later
-        )
-        if step is GateStep.DIFFICULTY and not before:
-            raise TooEarlyError(step="step 4", missing="step 3 is not passed")
+        order = [GateStep.NOT_IMPOSSIBLE, GateStep.FORECAST, GateStep.DIFFICULTY]
+        for before in order[: order.index(step)]:
+            verdict = self.read_verdict(step=before, is_after_change=is_later)
+            if verdict is not GateVerdict.PASSED:
+                raise TooEarlyError(
+                    step=step, missing=f"{before} is {verdict or 'not done'}"
+                )
 
     def check_counted(self) -> None:
         """
@@ -189,12 +238,12 @@ class GateBook:
         """
         rounds = [
             [
-                self.read_passed(step=step, is_after_change=is_later)
+                self.read_verdict(step=step, is_after_change=is_later)
                 for step in (GateStep.NOT_IMPOSSIBLE, GateStep.DIFFICULTY)
             ]
             for is_later in (False, True)
         ]
-        if [True, True] not in rounds:
+        if [GateVerdict.PASSED] * 2 not in rounds:
             raise TooEarlyError(step="a counted run", missing="the gate is not passed")
 
 
@@ -323,7 +372,12 @@ class SettingsSearch:
         described["dollars"] = round(model.usage.dollars, 4)
         if found.error is not None:
             return described | {GateKey.NOT_FINISHED: found.fault}
-        return described | {"outcome": found.result}
+        interviewer = run.solution.interviewer
+        usages = {step: interviewer.add_up(steps={step}) for step in AskingStep}
+        return described | {
+            "outcome": found.result,
+            GateKey.USAGE: {step: vars(one) for step, one in usages.items()},
+        }
 
     def write(self, *, is_finished: bool) -> None:
         """
@@ -448,9 +502,9 @@ class SmallGroupsCheck:
     Who is asked.
     """
 
-    lot: ChainedLot
+    lots: list[ChainedLot]
     """
-    The practice lot.
+    The practice lots.
     """
 
     groups_at_once: int = 4
@@ -458,17 +512,25 @@ class SmallGroupsCheck:
     How many groups it gets together.
     """
 
-    smallest_share: float = 90.0
+    fewest_found_at_depth: int = 14
     """
-    How many of 100 faults of each depth it has to find.
+    How many faults of each depth it has to find, of 16 in two lots.
     """
 
-    @cached_property
-    def groups(self) -> list[SmallGroup]:
+    smallest_share: float = 90.0
+    """
+    How many of 100 faults of all depths it has to find.
+    """
+
+    def make_tasks(self, *, groups: list[SmallGroup]) -> list[Task]:
         """
-        The groups.
+        :param groups: The groups of one lot.
+        :return: The tasks to find what is wrong within each.
         """
-        return SmallGroupDrawer(lot=self.lot).draw()
+        return [
+            self.make_task(groups=some)
+            for some in itertools.batched(groups, self.groups_at_once)
+        ]
 
     def make_task(self, *, groups: tuple[SmallGroup, ...]) -> Task:
         """
@@ -487,39 +549,49 @@ class SmallGroupsCheck:
             find_fault=AlarmReader(known=known).find_fault,
         )
 
-    def measure(self) -> dict[str, Any]:
+    def judge_lot(self, *, lot: ChainedLot) -> tuple[list[JudgedFault], int]:
         """
-        :return: How many of 100 faults were found, by depth.
+        :param lot: A practice lot.
+        :return: What became of each fault, and the number of false alarms.
         """
-        tasks = [
-            self.make_task(groups=some)
-            for some in itertools.batched(self.groups, self.groups_at_once)
-        ]
+        groups = SmallGroupDrawer(lot=lot).draw()
         interviewer = Interviewer(language_model=self.language_model)
-        held = interviewer.hold_all(step=AskingStep.FAULTS, tasks=tasks)
-        reader = AlarmReader(known={one.number for one in self.lot.entries})
+        held = interviewer.hold_all(
+            step=AskingStep.FAULTS, tasks=self.make_tasks(groups=groups)
+        )
+        reader = AlarmReader(known={one.number for one in lot.entries})
         alarms = [one.alarm for some in held for one in reader.read(reply=some.reply)]
-        planted = [group.fault for group in self.groups]
+        planted = [group.fault for group in groups]
         judge = AlarmJudge(planted=planted, everything=planted)
         judged = judge.judge_alarms(alarms=alarms)
-        found: dict[int, list[bool]] = {}
-        for one in judge.judge_faults(judged=judged):
-            found.setdefault(one.fault.depth, []).append(one.alarm is not None)
+        return judge.judge_faults(judged=judged), sum(one.is_false for one in judged)
+
+    def measure(self) -> dict[str, Any]:
+        """
+        :return: How many faults were found, by depth and together.
+        """
+        judged = [self.judge_lot(lot=lot) for lot in self.lots]
+        faults = [one for some, _ in judged for one in some]
+        planted = Counter(one.fault.depth for one in faults)
+        found = Counter(one.fault.depth for one in faults if one.alarm is not None)
         return {
-            "found_of_100_by_depth": {
-                str(depth): 100 * sum(some) / len(some)
-                for depth, some in sorted(found.items())
+            "found_by_depth": {str(depth): found[depth] for depth in sorted(planted)},
+            "planted_by_depth": {
+                str(depth): planted[depth] for depth in sorted(planted)
             },
-            "false_alarms": sum(one.is_false for one in judged),
+            "found_of_100": 100 * found.total() / planted.total(),
+            "false_alarms": sum(false_alarms for _, false_alarms in judged),
         }
 
     def is_passed(self, *, measured: dict[str, Any]) -> bool:
         """
         :param measured: What :meth:`measure` returned.
-        :return: Whether enough was found at every depth.
+        :return: Whether enough was found at every depth and together.
         """
-        shares = measured["found_of_100_by_depth"].values()
-        return min(shares) >= self.smallest_share
+        return (
+            min(measured["found_by_depth"].values()) >= self.fewest_found_at_depth
+            and measured["found_of_100"] >= self.smallest_share
+        )
 
 
 # %% step 4
@@ -609,7 +681,16 @@ class GateWithModel:
 
     lot: ChainedLot = field(default_factory=lambda: ChainedLot.load(lot_number=102))
     """
-    The practice lot.
+    The practice lot of step 4.
+    """
+
+    small_group_lots: list[ChainedLot] = field(
+        default_factory=lambda: [
+            ChainedLot.load(lot_number=number) for number in (101, 102)
+        ]
+    )
+    """
+    The practice lots of step 3.
     """
 
     def make_check(self, *, step: GateStep) -> SmallGroupsCheck | DifficultyCheck:
@@ -624,9 +705,9 @@ class GateWithModel:
         if self.book.change is not None:
             purpose = MoneyPurpose.AFTER_CHANGE
         if step is GateStep.NOT_IMPOSSIBLE:
-            # Short answers are enough, and a long one could cost a third of the money.
+            # Short answers are enough, and less has to be put aside for each call.
             model = self.models.make(purpose=purpose, most_output_tokens=12000)
-            return SmallGroupsCheck(language_model=model, lot=self.lot)
+            return SmallGroupsCheck(language_model=model, lots=self.small_group_lots)
         return DifficultyCheck(
             run=ChainedRun(
                 maker=SolutionMaker(
@@ -660,15 +741,20 @@ class GateWithModel:
         model.transcript = self.book.folders.start_transcript(name=path.stem)
         found = finish_or_run_out(work=check.measure)
         self.book.folders.keep_transcript(transcript=model.transcript, name=path.stem)
-        is_passed = found.error is None and check.is_passed(measured=found.result)
+        if found.error is not None:
+            verdict = GateVerdict.NOT_DECIDED
+        elif check.is_passed(measured=found.result):
+            verdict = GateVerdict.PASSED
+        else:
+            verdict = GateVerdict.NOT_PASSED
         self.book.write(
             path=path,
             result={
-                GateKey.IS_PASSED: is_passed,
+                GateKey.VERDICT: verdict,
                 GateKey.CHANGED: self.book.change,
                 GateKey.NOT_FINISHED: found.fault,
                 GateKey.MEASURED: found.result,
                 "dollars": round(model.usage.dollars, 4),
             },
         )
-        return f"{path.stem}: {'passed' if is_passed else 'not passed'}"
+        return f"{path.stem}: {verdict}"

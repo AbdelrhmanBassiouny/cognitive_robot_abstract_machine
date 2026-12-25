@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import gzip
 import json
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import pytest
 from typing_extensions import Any
@@ -21,6 +21,7 @@ from gate_model import (
     GateBook,
     GateKey,
     GateStep,
+    GateVerdict,
     GateWithModel,
     SettingsSearch,
     SmallGroupDrawer,
@@ -57,18 +58,22 @@ def book_with_settings(book: GateBook) -> GateBook:
     return book
 
 
-def write_passed(
-    *, book: GateBook, step: GateStep, is_passed: bool, is_after_change: bool = False
+def write_verdict(
+    *,
+    book: GateBook,
+    step: GateStep,
+    verdict: GateVerdict = GateVerdict.PASSED,
+    is_after_change: bool = False,
 ) -> None:
     """
     :param book: The book.
-    :param step: Step 3 or 4.
-    :param is_passed: Whether it was passed.
+    :param step: Step 3, the forecast or step 4.
+    :param verdict: How it came out.
     :param is_after_change: Whether the one after the change is meant.
     """
     book.write(
         path=book.find_path(step=step, is_after_change=is_after_change),
-        result={GateKey.IS_PASSED: is_passed},
+        result={GateKey.VERDICT: verdict},
     )
 
 
@@ -199,6 +204,23 @@ def test_search_that_is_not_finished_gives_no_settings(book: GateBook):
         book.read_settings(solution=solution)
 
 
+@pytest.mark.parametrize("solution", list(SettingsToTry.load().changes))
+def test_settings_are_the_same_after_they_were_written_down(
+    book_with_settings: GateBook, solution: SolutionName
+):
+    first = SettingsToTry.make_first(solution=solution)
+    book = book_with_settings
+    book.write(
+        path=book.find_settings_path(solution=solution),
+        result={GateKey.BEST: first.describe(), GateKey.TRIES: []},
+    )
+    read = vars(book.read_settings(solution=solution))
+    assert read == vars(first)
+    assert {name: type(one) for name, one in read.items()} == {
+        name: type(one) for name, one in vars(first).items()
+    }
+
+
 # %% step 2: whole tries
 
 
@@ -237,8 +259,8 @@ def test_search_stops_before_its_money_is_gone(
     practice_lot: ChainedLot,
     solution: SolutionName,
 ):
-    models.dollars_for_call = 3.99
-    models.prices = type(models.prices)(dollars_for_input=1.0, dollars_for_output=120.0)
+    models.dollars_for_call = 3.7
+    models.prices = replace(models.prices, dollars_for_output=110.0)
     search = SettingsSearch(
         solution=solution, models=models, book=book, lot=practice_lot
     )
@@ -260,6 +282,15 @@ def test_only_missing_money_is_written_down_instead_of_raised():
 # %% step 3
 
 
+@pytest.fixture
+def two_lots(practice_lot: ChainedLot) -> list[ChainedLot]:
+    """
+    :param practice_lot: The first practice lot.
+    :return: Both practice lots.
+    """
+    return [practice_lot, ChainedLot.load(lot_number=102)]
+
+
 def test_each_small_group_holds_exactly_its_fault(practice_lot: ChainedLot):
     drawer = SmallGroupDrawer(lot=practice_lot)
     groups = drawer.draw()
@@ -274,24 +305,45 @@ def test_each_small_group_holds_exactly_its_fault(practice_lot: ChainedLot):
         assert drawer.is_only_fault(fault=group.fault, numbers=numbers)
 
 
-@pytest.mark.parametrize(
-    ("overlooked", "is_passed"), [(set(), True), ({4}, False), ({1}, False)]
-)
-def test_model_has_to_see_the_faults_of_every_depth(
-    models: MadeUpModelMaker,
-    practice_lot: ChainedLot,
-    overlooked: set[int],
-    is_passed: bool,
+def test_step_3_asks_about_the_faults_of_both_lots(
+    models: MadeUpModelMaker, two_lots: list[ChainedLot]
 ):
-    models.answers.overlooked_depths = overlooked
+    models.answers.overlooked_depths = {4}
     model = models.make(purpose=MoneyPurpose.NOT_IMPOSSIBLE)
-    check = SmallGroupsCheck(language_model=model, lot=practice_lot)
-    measured = check.measure()
-    assert measured == {
-        "found_of_100_by_depth": {
-            str(depth): 0 if depth in overlooked else 100 for depth in range(1, 5)
-        },
+    [first, second] = two_lots
+    check = SmallGroupsCheck(language_model=model, lots=[first])
+    assert check.measure() == {
+        "found_by_depth": {"1": 8, "2": 8, "3": 8, "4": 0},
+        "planted_by_depth": {"1": 8, "2": 8, "3": 8, "4": 8},
+        "found_of_100": 75,
         "false_alarms": 0,
+    }
+    models.answers.lot = second
+    models.answers.overlooked_depths = set()
+    faults, _ = check.judge_lot(lot=second)
+    assert all(one.alarm is not None for one in faults)
+    gate = GateWithModel(models=models, book=GateBook())
+    asked = gate.make_check(step=GateStep.NOT_IMPOSSIBLE).lots
+    assert [one.lot_number for one in asked] == [one.lot_number for one in two_lots]
+
+
+@pytest.mark.parametrize(
+    ("found", "is_passed"),
+    [
+        ([16, 16, 16, 16], True),
+        ([16, 14, 14, 14], True),
+        ([14, 14, 14, 14], False),
+        ([16, 16, 16, 13], False),
+    ],
+)
+def test_step_3_allows_few_slips(
+    models: MadeUpModelMaker, found: list[int], is_passed: bool
+):
+    model = models.make(purpose=MoneyPurpose.NOT_IMPOSSIBLE)
+    check = SmallGroupsCheck(language_model=model, lots=[])
+    measured = {
+        "found_by_depth": {str(depth): one for depth, one in enumerate(found, 1)},
+        "found_of_100": 100 * sum(found) / 64,
     }
     assert check.is_passed(measured=measured) is is_passed
 
@@ -326,14 +378,28 @@ def test_task_has_to_be_neither_too_easy_nor_impossible(
     assert check.is_passed(measured=measured) is is_passed
 
 
+def make_gate(
+    *, models: MadeUpModelMaker, book: GateBook, lot: ChainedLot
+) -> GateWithModel:
+    """
+    :param models: Makes language models that know the right answers for the lot.
+    :param book: The book.
+    :param lot: The one lot that is used.
+    :return: Steps 3 and 4; step 3 gets the lot twice, since the language model only
+        knows this one.
+    """
+    return GateWithModel(models=models, book=book, lot=lot, small_group_lots=[lot, lot])
+
+
 def test_whole_gate_with_a_model_that_overlooks_some_faults(
     models: MadeUpModelMaker, book_with_settings: GateBook, practice_lot: ChainedLot
 ):
     book = book_with_settings
-    gate = GateWithModel(models=models, book=book, lot=practice_lot)
-    assert "not passed" not in gate.carry_out(step=GateStep.NOT_IMPOSSIBLE)
+    gate = make_gate(models=models, book=book, lot=practice_lot)
+    assert gate.carry_out(step=GateStep.NOT_IMPOSSIBLE) == "not_impossible: passed"
+    write_verdict(book=book, step=GateStep.FORECAST)
     models.answers.overlooked_depths = {4}
-    assert "not passed" not in gate.carry_out(step=GateStep.DIFFICULTY)
+    assert gate.carry_out(step=GateStep.DIFFICULTY) == "difficulty: passed"
     path = book.find_path(step=GateStep.DIFFICULTY, is_after_change=False)
     written = json.loads(path.read_text())
     assert written[GateKey.MEASURED]["found_of_100_at_depth_1"] == 100
@@ -343,14 +409,58 @@ def test_whole_gate_with_a_model_that_overlooks_some_faults(
     book.check_counted()
 
 
+# %% a step that the money ends
+
+
+@pytest.mark.parametrize("step", [GateStep.NOT_IMPOSSIBLE, GateStep.DIFFICULTY])
+def test_step_without_enough_money_is_not_decided(
+    models: MadeUpModelMaker,
+    book_with_settings: GateBook,
+    practice_lot: ChainedLot,
+    step: GateStep,
+):
+    book = book_with_settings
+    if step is GateStep.DIFFICULTY:
+        write_verdict(book=book, step=GateStep.NOT_IMPOSSIBLE)
+        write_verdict(book=book, step=GateStep.FORECAST)
+    models.dollars_for_call = 0.4
+    models.prices = replace(models.prices, dollars_for_output=40.0)
+    gate = make_gate(models=models, book=book, lot=practice_lot)
+    assert gate.carry_out(step=step) == f"{step}: not decided"
+    assert book.read_verdict(step=step, is_after_change=False) is (
+        GateVerdict.NOT_DECIDED
+    )
+    with pytest.raises(TooEarlyError):
+        book.check_counted()
+
+
+@pytest.mark.parametrize("step", [GateStep.NOT_IMPOSSIBLE, GateStep.DIFFICULTY])
+def test_nothing_follows_a_step_that_is_not_decided(
+    book_with_settings: GateBook, step: GateStep
+):
+    book = book_with_settings
+    write_verdict(book=book, step=GateStep.NOT_IMPOSSIBLE)
+    write_verdict(book=book, step=step, verdict=GateVerdict.NOT_DECIDED)
+    if step is GateStep.NOT_IMPOSSIBLE:
+        with pytest.raises(TooEarlyError):
+            book.check_order(step=GateStep.FORECAST)
+    book.change = "shorter sentences"
+    with pytest.raises(TooEarlyError):
+        book.check_order(step=GateStep.NOT_IMPOSSIBLE)
+
+
 # %% the order of the steps
 
 
 def test_step_that_was_done_is_not_done_again(
     models: MadeUpModelMaker, book_with_settings: GateBook, practice_lot: ChainedLot
 ):
-    write_passed(book=book_with_settings, step=GateStep.NOT_IMPOSSIBLE, is_passed=False)
-    gate = GateWithModel(models=models, book=book_with_settings, lot=practice_lot)
+    write_verdict(
+        book=book_with_settings,
+        step=GateStep.NOT_IMPOSSIBLE,
+        verdict=GateVerdict.NOT_PASSED,
+    )
+    gate = make_gate(models=models, book=book_with_settings, lot=practice_lot)
     assert "was done already" in gate.carry_out(step=GateStep.NOT_IMPOSSIBLE)
     assert not models.made
 
@@ -360,44 +470,52 @@ def test_step_3_waits_for_all_settings(book: GateBook):
         book.check_order(step=GateStep.NOT_IMPOSSIBLE)
 
 
-@pytest.mark.parametrize("is_passed", [None, False])
-def test_step_4_waits_for_step_3(book_with_settings: GateBook, is_passed: bool | None):
-    if is_passed is not None:
-        write_passed(
-            book=book_with_settings, step=GateStep.NOT_IMPOSSIBLE, is_passed=is_passed
-        )
+@pytest.mark.parametrize("verdict", [None, GateVerdict.NOT_PASSED])
+@pytest.mark.parametrize("missing", [GateStep.NOT_IMPOSSIBLE, GateStep.FORECAST])
+def test_step_4_waits_for_step_3_and_the_forecast(
+    book_with_settings: GateBook, missing: GateStep, verdict: GateVerdict | None
+):
+    book = book_with_settings
+    for step in (GateStep.NOT_IMPOSSIBLE, GateStep.FORECAST):
+        write_verdict(book=book, step=step)
+    book.check_order(step=GateStep.DIFFICULTY)
+    if verdict is None:
+        book.find_path(step=missing, is_after_change=False).unlink()
+    else:
+        write_verdict(book=book, step=missing, verdict=verdict)
     with pytest.raises(TooEarlyError):
-        book_with_settings.check_order(step=GateStep.DIFFICULTY)
+        book.check_order(step=GateStep.DIFFICULTY)
 
 
 def test_step_5_only_after_a_failure(
     models: MadeUpModelMaker, book_with_settings: GateBook, practice_lot: ChainedLot
 ):
     book = book_with_settings
-    write_passed(book=book, step=GateStep.NOT_IMPOSSIBLE, is_passed=True)
+    write_verdict(book=book, step=GateStep.NOT_IMPOSSIBLE)
+    write_verdict(book=book, step=GateStep.FORECAST, verdict=GateVerdict.NOT_PASSED)
     book.change = "shorter sentences"
     with pytest.raises(TooEarlyError):
         book.check_order(step=GateStep.NOT_IMPOSSIBLE)
-    write_passed(book=book, step=GateStep.DIFFICULTY, is_passed=False)
-    gate = GateWithModel(models=models, book=book, lot=practice_lot)
+    write_verdict(book=book, step=GateStep.DIFFICULTY, verdict=GateVerdict.NOT_PASSED)
+    gate = make_gate(models=models, book=book, lot=practice_lot)
     gate.carry_out(step=GateStep.NOT_IMPOSSIBLE)
     path = book.find_path(step=GateStep.NOT_IMPOSSIBLE, is_after_change=True)
     assert json.loads(path.read_text())[GateKey.CHANGED] == book.change
     assert [one.purpose for one in models.made] == [MoneyPurpose.AFTER_CHANGE]
-    book.check_order(step=GateStep.DIFFICULTY)
+    book.check_order(step=GateStep.FORECAST)
 
 
 def test_counted_runs_wait_for_the_gate(
     models: MadeUpModelMaker, book_with_settings: GateBook
 ):
     book = book_with_settings
-    write_passed(book=book, step=GateStep.NOT_IMPOSSIBLE, is_passed=True)
-    write_passed(book=book, step=GateStep.DIFFICULTY, is_passed=False)
+    write_verdict(book=book, step=GateStep.NOT_IMPOSSIBLE)
+    write_verdict(book=book, step=GateStep.DIFFICULTY, verdict=GateVerdict.NOT_PASSED)
     with pytest.raises(TooEarlyError):
         CountedRuns(models=models, book=book).carry_out()
     assert not models.made
     for step in (GateStep.NOT_IMPOSSIBLE, GateStep.DIFFICULTY):
-        write_passed(book=book, step=step, is_passed=True, is_after_change=True)
+        write_verdict(book=book, step=step, is_after_change=True)
     book.check_counted()
 
 
@@ -409,11 +527,9 @@ def test_run_without_enough_money_keeps_what_was_asked_and_stores_no_result(
 ):
     book = book_with_settings
     for step in (GateStep.NOT_IMPOSSIBLE, GateStep.DIFFICULTY):
-        write_passed(book=book, step=step, is_passed=True)
+        write_verdict(book=book, step=step)
     models.dollars_for_call = 60.0
-    models.prices = type(models.prices)(
-        dollars_for_input=1.0, dollars_for_output=1900.0
-    )
+    models.prices = replace(models.prices, dollars_for_output=1900.0)
     stopped = Attempt.make(work=CountedRuns(models=models, book=book).carry_out)
     assert isinstance(stopped.error, MoneySpentError)
     assert not list(book.folders.runs.glob("*/run.json"))

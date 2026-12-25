@@ -39,7 +39,7 @@ Depth is the smallest number of entries that have to be taken together to see th
 
 - **The entries of a fault lie far apart.** The entries come in a drawn order, and from depth 2 on the first and the last entry of a fault are at least a quarter of all entries apart. From depth 3 on at least one link
   between stations is needed, so that sorting by station is not enough.
-- **Two sizes:** 500 entries (20 stations) and 2500 (100 stations). The smaller is a part of the larger and holds the same faults. Three lots. **The runs with 500 entries serve only the question whether size matters:** simple tricks find deep faults there, so they do not test depth, and that lead also measures how much tricks help.
+- **Two sizes:** 500 entries (20 stations) and 2500 (100 stations). The smaller is a part of the larger and holds the same faults. Three lots. **Only the notes run with 500 entries, with and without the guard, and only for the question whether size matters:** simple tricks find deep faults there, so they do not test depth, and that lead also measures how much tricks help.
 - **Eight new entries** for each lot arrive one at a time at the end. Half of them bring a fault, one for each depth. The time, the money and the answer are saved.
 
 **One readable example of each fault at each depth stands in [examples.md](examples.md),** so that a person can judge whether it is fair.
@@ -67,7 +67,7 @@ Twelve stations of each lot, all of them among the 20 of the small size, stand i
 
 ## Every solution gets its best setting
 
-All use the same mid-size language model at the same effort. In the gate each of the four that need prompts of their own gets **the same 4 dollars** to try settings with 500 practice entries. The best by the main measure is kept, the cheaper one when two are equal, and nothing changes afterwards.
+All use the same mid-size language model at the same effort. In the gate each of the four that need prompts of their own gets **the same 3.75 dollars** to try settings with 500 practice entries. The best by the main measure is kept, the cheaper one when two are equal, and nothing changes afterwards.
 
 | solution | what may be tried |
 |---|---|
@@ -89,11 +89,14 @@ It uses practice lots 101 and 102, which are never counted. **The yardstick is t
 | step | passed when | dollars |
 |---|---|---|
 | 1. Programs only | both truth programs agree on everything; the facts agree with the simulation; the checker finds every fault in entries that a program wrote as Python and as rules, 2500 entries within a minute; **a program that compares only two entries at a time finds none of the faults of depth 3 and 4** | 0 |
-| 2. Settings | each of the four has used its 4 dollars or found nothing better in two tries | 16 |
-| 3. Not impossible | the model gets each fault of lot 102 among only twelve entries and finds at least 90 of 100 at every depth. So it understands the task, and what it misses later it misses because it does not find the entries | 1 |
+| 2. Settings | each of the four has used its 3.75 dollars or found nothing better in two tries | 15 |
+| 3. Not impossible | the model gets each fault of both practice lots among only twelve entries. It finds at least 14 of 16 at every depth and at least 90 of 100 over all depths together. So it understands the task, and what it misses later it misses because it does not find the entries | 2 |
 | 4. Neither too easy nor impossible | with all 2500 entries of lot 102 the yardstick finds at least 80 of 100 faults of depth 1, and between 20 and 85 of 100 of depths 3 and 4 together | 9 |
 | 5. One change | if step 3 or 4 fails, the wording, the size or the share of deep faults may be changed once, and steps 3 and 4 are done again | 9 |
 
+- **Money that runs out is not a result.** A step that its limit ends is *not decided*, neither passed nor failed. Then everything stops, and that is reported.
+- **Before step 4 the price is worked out and not guessed** (`cost_forecast.py`, which costs nothing). A made-up model counts what each solution will ask in step 4, in step 5 and in the counted runs. The real calls of step 2 give the price: what reading and writing cost, with all corrections and look-ups. If that and
+  one more call at its highest price do not fit into what is left of a limit, step 4 does not begin. The weak point: step 2 only looks for faults, so an answer about a failure or a new entry is taken to be as long as one about faults.
 - **When it is still too easy, the experiment ends there.** Then the finding is that notes are enough for chains of this kind up to 2500 entries, and that no money has to be spent to show a tie again.
 - **Rules and Python are not run with 2500 practice entries,** so that nobody sees the comparison before the plan is final. What the gate shows about them is only their settings with 500 entries.
 
@@ -115,27 +118,27 @@ were shown, and the number of entries written wrongly. Notes that find as much a
 
 Estimated from the saved token counts of part B, where writing cost 0.0023 dollars an entry as rules and 0.0040 as Python, sorting notes 0.0009 and reading them for faults 0.0012:
 
-| one lot, both sizes, dollars | model alone | notes | guard | Python | rules |
+| one lot, dollars | model alone | notes | guard | Python | rules |
 |---|---|---|---|---|---|
 | writing or sorting | - | 2.5 | - | 8.0 | 5.8 |
-| looking for faults, links followed | 3.5 | 5.2 | 0.6 | - | - |
-| 48 failures | 1.9 | 2.0 | - | 0.2 | 0.2 |
-| eight new entries, at both sizes | 0 | 0.8 | - | 0.2 | 0.2 |
-| **together** | 5.4 | 10.5 | 0.6 | 8.4 | 6.2 |
+| looking for faults, links followed | 2.9 | 5.2 | 0.6 | - | - |
+| 48 failures | 1.6 | 2.0 | - | 0 | 0 |
+| eight new entries | 0 | 0.8 | - | 0.1 | 0.1 |
+| **together** | 4.5 | 10.5 | 0.6 | 8.1 | 5.9 |
 
-A lot costs about 31 dollars, three lots about 93; the counted runs stop at 100. With the gate (at most 35) and one judge (at most 5) that makes at most 140. Python and rules write each entry once, and both sizes use it. How much
+A lot costs about 30 dollars, three lots about 89; the counted runs stop at 100. With the gate (at most 35) and one judge (at most 5) that makes at most 140. The notes run at both sizes and sort each entry once; the others run only with 2500. Python and rules at 500 would have needed calls of their own for the new entries. How much
 following links costs is a guess; the gate will show it. If the gate shows that three lots do not fit into 100 dollars, the number of entries is lowered before the first counted run, not the number of lots.
 
 The model alone does not check new entries: without keeping anything it would have to read everything again each time.
 
 **The guess for following links may be too low.** With the program built, the calls can be counted: with 2500 entries the notes need at least 202 calls to look for faults (101 pages, each with one look-up or more). At 1 to 4 cents a call, which is a guess, that is 2 to 8 dollars, and sorting comes on top with about 2.
-So step 4 can run out of its 9 dollars, above all with a second reading, which doubles the calls. The program then writes down that the money ended the step, and counts it as not passed.
+So step 4 may need more than its 9 dollars, above all with a second reading, which doubles the calls. The forecast before step 4 will tell.
 
 ### The money cannot run over
 
 `money.py` keeps one [ledger](costs/ledger.jsonl) for everything. Before each call it puts aside the most the call can cost: every character it sends and the longest reply allowed. If that does not fit into what is left for this step, the call is not made and the step is closed for good. It also holds
 when many calls run at once or a program is killed. A call that does not tell its price counts as the most it could cost. If a call costs more than was put aside, the prices given to the program are wrong, and the step is closed as well: only calls already under way, at most eight, can then go over. That the command line program really keeps to the longest reply allowed is not tested, since that would cost money.
-The limits are those of this page: 4 dollars for each solution's settings, 1, 9 and 9 for steps 3, 4 and 5, and 100 for the counted runs.
+The limits are those of this page: 3.75 dollars for each solution's settings, 2, 9 and 9 for steps 3, 4 and 5, and 100 for the counted runs.
 
 ## What is saved
 
@@ -181,9 +184,9 @@ A made-up model takes its place in the tests. It knows the right answers of a pr
 - **Both rules open to dispute stand word for word in every prompt of every solution**, and so does everything else about what an entry means. A test reads every prompt that is sent.
 - **Badly written entries:** the model is told what is wrong and may correct it three times; after that the entry counts as written wrongly, and everything else goes on. Entries whose names need each other in a circle once stopped the checker; now it reports them. In a trial, 15 of 100 entries spoiled at random stopped nothing.
 - **An error in a written entry** is caught with `asyncio.gather(..., return_exceptions=True)` in `attempts.py`, not with a new `try`. It does the same as a `try`, so whoever forbids one should know of the other.
-- **The gate keeps its order:** a step refuses to begin before the one it needs, step 5 begins only after a failure, and no counted run begins before the gate is passed.
+- **The gate keeps its order:** a step refuses to begin before the one it needs, step 5 begins only after a failure, nothing begins after a step that is not decided or a forecast that does not fit, and no counted run begins before the gate is passed.
+- **An error of the program was found this way.** Settings read back from their file showed the notes a whole chain of stations where one station had been chosen. It is mended, and a test compares all settings before and after.
 - **The guard behind the notes gets credit for what it stops.** A plan that breaks something and that the notes missed counts as found when the table names what breaks at that station. This makes the guarded notes stronger, so it is harder for the rules to win.
-- **Step 3 is strict:** it has eight faults for each depth, so "90 of 100" means all eight.
 
 ### Against rules: where the engine fails today
 
@@ -198,7 +201,8 @@ Whoever writes rules without knowing these limits gets wrong answers. The first 
 Two more things cost time but no right answer:
 
 - **Slow at deciding.** The rule engine needs about 0.7 seconds for one failure, because every value within the noise is tried; Python needs 0.01.
-- **Not usable from a thread.** After a thread has built a rule tree, waiting for this thread never ends (Python 3.12; the cause is not known). The program tries out entries in separate processes instead.
+- **A thread that never ends** (`engine_limits/thread_that_never_ends.py`, which stops by itself after a time limit). Whoever waits for the first thread that uses a query waits for ever, though its work is done. This is no fault of the rule engine: the first attribute a program reads from a query variable loads about 2600 modules, and one of
+  them, the package `dnutils`, takes from the thread that loads it the lock that tells its end (Python 3.12). Using one query before any thread starts avoids it. The program here tries out entries in separate processes.
 
 ### Can a simple trick find the deep faults?
 

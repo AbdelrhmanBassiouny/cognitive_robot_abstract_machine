@@ -74,6 +74,36 @@ changes:
       Entries whose names need each other in a circle are now reported as a rule that never applies.
     reason: >-
       Such entries stopped the checker with an error. No lot holds any, but a language model can write them by mistake. The results of step 1 of the gate do not change.
+  - about: plan.yaml
+    what: >-
+      A step of the gate that its money limit ends is now "not decided", neither passed nor failed; then everything stops. Before, the program would have counted it as not passed.
+    reason: >-
+      Money that runs out says nothing about the task.
+  - about: the gate
+    what: >-
+      Before step 4 the cost of steps 4 and 5 and of all counted runs is worked out from what the calls of step 2 really cost. When it does not fit into the limits, step 4 does not begin.
+    reason: >-
+      What following links costs was a guess, and the number of calls says that the guess may be too low.
+  - about: plan.yaml
+    what: >-
+      The model alone, Python and the rules no longer run with 500 entries. The notes still do, with and without the guard.
+    reason: >-
+      Only the hypothesis on size needs these runs, and it is about the guarded notes. The others would cost model calls and decide nothing.
+  - about: step 3 of the gate
+    what: >-
+      It now uses the faults of both practice lots, 16 of each depth. It is passed when at least 14 of 16 are found at each depth and at least 90 of 100 over all depths. Before, 90 of 100 at each depth of one lot meant all eight.
+    reason: >-
+      One slip would have ended the experiment.
+  - about: the money of the gate
+    what: >-
+      Step 3 may cost 2 dollars instead of 1, and step 2 may cost 3.75 for each solution instead of 4. The gate stays at 35.
+    reason: >-
+      Step 3 asks about twice as many faults.
+  - about: the settings
+    what: >-
+      Settings that are read back from a file are the same as before they were written. The program had read the page layout of the notes as plain text and would then have shown a whole chain of stations where one station was chosen.
+    reason: >-
+      A test of the new forecast found it. No run had been made.
 left_out: []
 results: []
 evidence: []

@@ -330,7 +330,8 @@ class EntryInspector:
     What is done with each entry.
     """
 
-    # A thread in which the rule engine has worked never reports that it has ended.
+    # The first thread that uses a query never reports its end, see
+    # ``engine_limits/thread_that_never_ends.py``.
     workers: Executor = field(
         default_factory=lambda: ProcessPoolExecutor(3, mp_context=get_context("spawn"))
     )

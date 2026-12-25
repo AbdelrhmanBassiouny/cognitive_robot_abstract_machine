@@ -17,7 +17,7 @@ from typing_extensions import Any, Self
 
 from asking import AskingStep, HeldInterview, Interviewer
 from chained_lots import ChainedLot, KnowledgeSize
-from chained_settings import Settings
+from chained_settings import Settings, SettingsToTry
 from chained_solutions import ModelAlone, Solution
 from count import SavedRun, SolutionName
 from decision_lines import DecisionLine, FaultLine
@@ -237,6 +237,40 @@ class SolutionMaker:
         }[name](**common)
 
 
+# %% which runs count
+
+
+@dataclass(kw_only=True, frozen=True)
+class PlannedRun:
+    """
+    A solution at a size, which the plan asks for with every lot.
+    """
+
+    name: SolutionName
+    """
+    The solution; with the notes also those with a guard.
+    """
+
+    size: KnowledgeSize
+    """
+    How many entries there are.
+    """
+
+    @classmethod
+    def list_all(cls) -> list[Self]:
+        """
+        :return: Every run with a lot, in its order. Only the notes run at the small
+            size, since only the hypothesis on size needs it.
+        """
+        return [
+            cls(name=SolutionName.NOTES, size=KnowledgeSize.SMALL),
+            *(
+                cls(name=name, size=KnowledgeSize.LARGE)
+                for name in SettingsToTry.load().changes
+            ),
+        ]
+
+
 # %% one run
 
 
@@ -324,11 +358,9 @@ class ChainedRun:
         lines += recorder.record_cases(
             answers=solution.decide(cases=recorder.cases), is_shown=is_shown
         )
-        newcomers = [
-            one for one in self.lot.entries if one.number in self.lot.newcomer_numbers
-        ]
         lines += recorder.record_newcomers(
-            examinations=solution.examine(newcomers=newcomers), is_shown=is_shown
+            examinations=solution.examine(newcomers=self.lot.newcomers),
+            is_shown=is_shown,
         )
         if isinstance(solution, WrittenKnowledge):
             lines += recorder.record_writing(solution=solution)

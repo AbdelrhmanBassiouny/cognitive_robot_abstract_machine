@@ -12,7 +12,7 @@ import pytest
 from chained_lots import ChainedLot
 from chained_prompts import ChainedPrompt, describe_background, describe_meaning
 from chained_runs import ChainedRun
-from gate_model import SmallGroupsCheck
+from gate_model import SmallGroupDrawer, SmallGroupsCheck
 from made_up_model import MadeUpModelMaker
 from money import MoneyPurpose
 
@@ -74,8 +74,9 @@ def test_disputed_rules_stand_in_the_prompt_of_step_3(
     models: MadeUpModelMaker, practice_lot: ChainedLot, disputed_rules: list[str]
 ):
     model = models.make(purpose=MoneyPurpose.NOT_IMPOSSIBLE)
-    check = SmallGroupsCheck(language_model=model, lot=practice_lot)
-    task = check.make_task(groups=tuple(check.groups[:2]))
+    check = SmallGroupsCheck(language_model=model, lots=[practice_lot])
+    groups = SmallGroupDrawer(lot=practice_lot).draw()
+    [task, *_] = check.make_tasks(groups=groups)
     for rule in disputed_rules:
         assert rule in task.instructions
 

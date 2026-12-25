@@ -144,7 +144,7 @@ def test_nothing_is_asked_beyond_the_limit(ledger: MoneyLedger, purpose: MoneyPu
 
 def test_limit_holds_when_many_ask_at_the_same_time(ledger: MoneyLedger):
     purpose = MoneyPurpose.NOT_IMPOSSIBLE
-    model = make_model(ledger=ledger, purpose=purpose, dollars=0.25)
+    model = make_model(ledger=ledger, purpose=purpose, dollars=purpose.most_dollars / 4)
     with ThreadPoolExecutor(16) as threads:
         errors = [threads.submit(ask, model=model).exception() for _ in range(16)]
     refused = [one for one in errors if isinstance(one, MoneySpentError)]
@@ -156,8 +156,9 @@ def test_limit_holds_when_several_programs_ask(ledger: MoneyLedger):
         "import sys; from pathlib import Path; from money import *;"
         "ledger = MoneyLedger(path=Path(sys.argv[1]), pause=0.001);"
         "purpose = MoneyPurpose.NOT_IMPOSSIBLE;"
-        "[ledger.settle(purpose=purpose, reserved=0.1, dollars=0.1,"
-        " call=ledger.reserve(purpose=purpose, dollars=0.1)) for _ in range(20)]"
+        "share = purpose.most_dollars / 10;"
+        "[ledger.settle(purpose=purpose, reserved=share, dollars=share,"
+        " call=ledger.reserve(purpose=purpose, dollars=share)) for _ in range(20)]"
     )
     programs = [
         subprocess.Popen(
@@ -166,17 +167,19 @@ def test_limit_holds_when_several_programs_ask(ledger: MoneyLedger):
         for _ in range(3)
     ]
     assert all(one.wait() for one in programs)
-    spent = ledger.find_spending(purpose=MoneyPurpose.NOT_IMPOSSIBLE).spent
-    assert 0.9 < spent + 0.05 <= 1.05
+    purpose = MoneyPurpose.NOT_IMPOSSIBLE
+    share_spent = ledger.find_spending(purpose=purpose).spent / purpose.most_dollars
+    assert 0.9 < share_spent + 0.05 <= 1.05
 
 
 def test_purpose_stays_closed_for_cheaper_calls(ledger: MoneyLedger):
     purpose = MoneyPurpose.NOT_IMPOSSIBLE
-    ask(model=make_model(ledger=ledger, purpose=purpose, dollars=0.75))
+    limit = purpose.most_dollars
+    ask(model=make_model(ledger=ledger, purpose=purpose, dollars=0.75 * limit))
     with pytest.raises(MoneySpentError):
-        ask(model=make_model(ledger=ledger, purpose=purpose, dollars=0.5))
+        ask(model=make_model(ledger=ledger, purpose=purpose, dollars=0.5 * limit))
     with pytest.raises(MoneySpentError):
-        ask(model=make_model(ledger=ledger, purpose=purpose, dollars=0.01))
+        ask(model=make_model(ledger=ledger, purpose=purpose, dollars=0.01 * limit))
 
 
 def test_money_of_one_purpose_is_not_used_for_another(ledger: MoneyLedger):
@@ -189,13 +192,14 @@ def test_money_of_one_purpose_is_not_used_for_another(ledger: MoneyLedger):
 def test_call_without_a_price_counts_in_full(ledger: MoneyLedger):
     purpose = MoneyPurpose.NOT_IMPOSSIBLE
     ledger.longest_call = 0.0
+    dollars = 0.4 * purpose.most_dollars
     model = make_model(
-        ledger=ledger, purpose=purpose, dollars=0.4, is_silent_about_price=True
+        ledger=ledger, purpose=purpose, dollars=dollars, is_silent_about_price=True
     )
     with pytest.raises(MoneySpentError):
         ask(model=model)
     assert model.calls == 2
-    assert ledger.find_spending(purpose=purpose).spent == 0.8
+    assert ledger.find_spending(purpose=purpose).spent == 2 * dollars
 
 
 def test_call_that_costs_too_much_closes_the_purpose(ledger: MoneyLedger):

@@ -59,7 +59,11 @@ class Settings:
         :param changes: New values by the names of the settings.
         :return: The settings with them.
         """
-        return replace(self, **changes)
+        kinds = {name: type(value) for name, value in self.describe().items()}
+        # What comes from a file is text where a setting is one of a few choices.
+        return replace(
+            self, **{name: kinds[name](value) for name, value in changes.items()}
+        )
 
     def describe(self) -> dict[str, Any]:
         """

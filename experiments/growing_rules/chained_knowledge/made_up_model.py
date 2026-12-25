@@ -1,6 +1,7 @@
 """
-Stands in for the language model in the tests: it knows the right answers of a lot and
-gives them in the form that the prompts ask for.
+Stands in for the language model in the tests and when calls are counted before they are
+paid for: it knows the right answers of a lot and gives them in the form that the
+prompts ask for.
 
 Nothing is paid.
 """
@@ -213,7 +214,12 @@ class MadeUpProgram(LanguageModel):
 
     dollars_for_call: float = 0.001
     """
-    What each call costs.
+    What each call costs, whatever is read.
+    """
+
+    dollars_for_token_read: float = 0.0
+    """
+    What each token that is read costs on top.
     """
 
     asked: list[tuple[str, str]] = field(default_factory=list)
@@ -230,12 +236,14 @@ class MadeUpProgram(LanguageModel):
         """
         self.asked.append((instructions, question))
         reply = self.answers.reply(instructions=instructions, question=question)
+        input_tokens = len(instructions + question) // 4
         answer = {
             "result": reply,
-            "total_cost_usd": self.dollars_for_call,
+            "total_cost_usd": self.dollars_for_call
+            + input_tokens * self.dollars_for_token_read,
             "duration_ms": 1000,
             "usage": {
-                "input_tokens": len(instructions + question) // 4,
+                "input_tokens": input_tokens,
                 "cache_creation_input_tokens": 0,
                 "cache_read_input_tokens": 0,
                 "output_tokens": len(reply) // 4,
@@ -266,7 +274,12 @@ class MadeUpModelMaker(PaidModelMaker):
 
     dollars_for_call: float = 0.001
     """
-    What each call costs.
+    What each call costs, whatever is read.
+    """
+
+    dollars_for_token_read: float = 0.0
+    """
+    What each token that is read costs on top.
     """
 
     made: list[MadeUpModel] = field(default_factory=list)
@@ -275,7 +288,7 @@ class MadeUpModelMaker(PaidModelMaker):
     """
 
     def make(
-        self, *, purpose: MoneyPurpose, most_output_tokens: int = 32000
+        self, *, purpose: MoneyPurpose, most_output_tokens: int | None = None
     ) -> MadeUpModel:
         """
         Like :meth:`PaidModelMaker.make`, but the language model gives made up answers.
@@ -287,9 +300,10 @@ class MadeUpModelMaker(PaidModelMaker):
             purpose=purpose,
             ledger=self.ledger,
             prices=self.prices,
-            most_output_tokens=most_output_tokens,
+            most_output_tokens=most_output_tokens or self.most_output_tokens,
             answers=self.answers,
             dollars_for_call=self.dollars_for_call,
+            dollars_for_token_read=self.dollars_for_token_read,
         )
         self.made.append(model)
         return model
