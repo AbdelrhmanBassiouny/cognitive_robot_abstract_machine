@@ -11,7 +11,7 @@ from __future__ import annotations
 import uuid
 import weakref
 from abc import ABC
-from contextlib import contextmanager
+from contextlib import AbstractContextManager, contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
 
@@ -31,6 +31,7 @@ if TYPE_CHECKING:
         OperationResult,
         SymbolicExpression,
     )
+    from krrood.entity_query_language.query.query import Query
 
 _evaluation_context_var: ContextVar[EvaluationContext | None] = ContextVar(
     "_evaluation_context", default=None
@@ -451,19 +452,84 @@ class EvaluationContext:
         :param results: The results of an evaluation this context belongs to.
         :return: The same results.
         """
-        results_exhausted = object()
         self.has_running_evaluation = True
         try:
+            yield from self._iterate_inside(block=self.as_current, results=results)
+        finally:
+            self.has_running_evaluation = False
+
+    def iterate_rows_of_query(
+        self, *, query: Query, rows: Iterator[OperationResult]
+    ) -> Iterator[OperationResult]:
+        """
+        Iterate the rows of a query with its own conditions root as the active one, so
+        that its conclusions are reached however deep it is within another query.
+
+        A query that infers nothing leaves the conditions around it active.
+
+        :param query: The compiled query the rows belong to.
+        :param rows: The rows of *query*, before they are mapped to its results.
+        :return: The same rows.
+        """
+        if self.active_conditions_root.has_condition and not query._has_inferences_:
+            return rows
+        conditions_root = ActiveConditionsRoot()
+        conditions_root.set_active_root_if_not_set(
+            root=query._conditions_root_, has_condition=query._has_condition_
+        )
+        return self._iterate_inside(
+            block=lambda: self._activate_conditions_root(
+                conditions_root=conditions_root
+            ),
+            results=rows,
+        )
+
+    @contextmanager
+    def _activate_conditions_root(
+        self, *, conditions_root: ActiveConditionsRoot
+    ) -> Iterator[None]:
+        """
+        Make *conditions_root* the active one for the duration of the block.
+
+        If another one was active, it is restored afterwards, together with the
+        conditions satisfied under it.
+        """
+        previous_root = self.active_conditions_root
+        if previous_root == conditions_root:
+            yield
+            return
+        previous_satisfied_condition_ids = self.satisfied_condition_ids
+        self.active_conditions_root = conditions_root
+        try:
+            yield
+        finally:
+            self.active_conditions_root = previous_root
+            if previous_root.has_condition:
+                self.satisfied_condition_ids = previous_satisfied_condition_ids
+
+    @staticmethod
+    def _iterate_inside(
+        *,
+        block: Callable[[], AbstractContextManager[None]],
+        results: Iterator[ResultType],
+    ) -> Iterator[ResultType]:
+        """
+        :param block: Enters the context that the results are produced and closed in.
+        :param results: The results of an evaluation that has not started yet.
+        :return: The same results, each produced inside a *block* that is left before
+            the caller receives it.
+        """
+        results_exhausted = object()
+        try:
             while True:
-                with self.as_current():
+                with block():
                     result = next(results, results_exhausted)
                 if result is results_exhausted:
                     return
                 yield result
         finally:
-            with self.as_current():
+            with block():
                 results.close()
-            self.has_running_evaluation = False
 
     def on_evaluate_enter(
         self,

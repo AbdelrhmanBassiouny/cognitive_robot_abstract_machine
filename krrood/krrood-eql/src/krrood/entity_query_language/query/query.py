@@ -8,6 +8,7 @@ quantification over symbolic expressions.
 
 from __future__ import annotations
 
+import itertools
 import uuid
 from abc import ABC
 from copy import copy
@@ -763,11 +764,13 @@ class Query(
         :param sources: The current bindings.
         :return: An iterator over the query's result rows.
         """
+        rows = self._evaluate_product_(sources=sources)
+        evaluation_context = get_evaluation_context()
+        if evaluation_context is not None:
+            rows = evaluation_context.iterate_rows_of_query(query=self, rows=rows)
         results = (
             self._get_operation_result_(child_result=result)
-            for result in self._apply_results_mapping_(
-                results=self._evaluate_product_(sources=sources),
-            )
+            for result in self._apply_results_mapping_(results=rows)
         )
         for transformer in self._result_transformers_:
             results = transformer.transform(results=results)
@@ -1030,6 +1033,38 @@ class Query(
         if not self._is_compiled_product_:
             return self._expression_._root_
         return SymbolicExpression._root_.fget(self)
+
+    @property
+    def _has_own_conditions_scope_(self) -> bool:
+        """
+        :return: ``True``, since the conditions of a query gate its own parts only.
+        """
+        return True
+
+    @property
+    def _has_inferences_(self) -> bool:
+        """
+        :return: Whether anything is concluded or built within this query, which its own
+            conditions then explain.
+        """
+        return self._subtree_contains_(expression_type=InstantiatedVariable) or any(
+            expression._conclusions_
+            for expression in itertools.chain([self], self._descendants_)
+        )
+
+    @property
+    def _filter_condition_(self) -> SymbolicExpression | None:
+        """
+        :return: This query's ``having`` condition, else its ``where`` condition, else
+            ``None``.
+        """
+        filter_builder = self._having_builder_ or self._where_builder_
+        if filter_builder is None:
+            return None
+        self.build()
+        if not self._is_compiled_product_:
+            return self._expression_._filter_condition_
+        return filter_builder.expression.condition
 
     @property
     def _conditions_root_(self) -> SymbolicExpression:

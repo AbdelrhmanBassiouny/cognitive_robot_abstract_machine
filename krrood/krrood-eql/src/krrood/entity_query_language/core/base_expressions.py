@@ -908,29 +908,48 @@ class SymbolicExpression(
             self._parent__ = value
 
     @property
+    def _has_own_conditions_scope_(self) -> bool:
+        """
+        :return: Whether what gates this expression is its own, whatever gates the
+            expressions around it.
+        """
+        return False
+
+    @property
+    def _conditions_scope_(self) -> SymbolicExpression:
+        """
+        :return: The nearest expression with a conditions scope of its own that this
+            expression is part of or is itself, or the root of its graph when it is part
+            of none.
+        """
+        expression = self
+        while (
+            not expression._has_own_conditions_scope_
+            and expression._parent_ is not None
+        ):
+            expression = expression._parent_
+        return expression
+
+    @property
     def _filter_condition_(self) -> SymbolicExpression | None:
         """
-        :return: The condition of the first ``Filter`` in this expression's graph, or
-            ``None`` when no ``Filter`` gates it.
+        :return: The condition of the ``Filter`` of the query this expression is part
+            of, or ``None`` when no ``Filter`` gates it.
         """
-        return next(
-            (
-                expression.condition
-                for expression in self._all_expressions_
-                if isinstance(expression, Filter)
-            ),
-            None,
-        )
+        scope = self._conditions_scope_
+        if not scope._has_own_conditions_scope_:
+            return None
+        return scope._filter_condition_
 
     @property
     def _conditions_root_(self) -> SymbolicExpression:
         """
-        :return: The condition gating this expression, or the root of its graph when no
+        :return: The condition gating this expression, or its conditions scope when no
             ``Filter`` gates it.
         """
         filter_condition = self._filter_condition_
         if filter_condition is None:
-            return self._root_
+            return self._conditions_scope_
         return filter_condition
 
     @property
