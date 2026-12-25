@@ -32,6 +32,7 @@ from enum import Enum, IntEnum
 from types import ModuleType
 
 import numpy as np
+import numpy.typing as npt
 import pytest
 from typing_extensions import NoReturn
 from array_api_compat import array_namespace
@@ -1571,6 +1572,30 @@ def test_a_translated_integer_circuit_answers_events(
     )
 
 
+def integer_layer_of_one_node(
+    *,
+    table_type: type[ProbabilityTable],
+    states: list[int],
+    log_probabilities: npt.NDArray[np.floating],
+) -> IntegerLayer:
+    """
+    :param table_type: The way to store the table of the layer.
+    :param states: The states of the node.
+    :param log_probabilities: The log-probability of every state.
+    :return: A layer with one node over one variable.
+    """
+    return IntegerLayer(
+        node_variables=np.array([0]),
+        states=np.array(states),
+        table=table_type.from_log_entries(
+            rows=np.zeros(len(states), dtype=np.int64),
+            columns=np.arange(len(states)),
+            log_probabilities=log_probabilities,
+            shape=MatrixShape2D(number_of_rows=1, number_of_columns=len(states)),
+        ),
+    )
+
+
 @pytest.mark.parametrize(
     "data_type, log_probability", [(np.float32, -120.0), (np.float64, -800.0)]
 )
@@ -1585,20 +1610,13 @@ def test_a_translation_keeps_log_probabilities_too_small_for_a_probability(
     An integer keeps a log-probability whose probability is zero as a float, whether its
     variable is moved or only another one is.
     """
-    states = np.array([1, 3])
+    states = [1, 3]
     log_probabilities = np.array([0.0, log_probability], dtype=data_type)
-    layer = IntegerLayer(
-        node_variables=np.array([0]),
-        states=states,
-        table=table_type.from_log_entries(
-            rows=np.array([0, 0]),
-            columns=np.array([0, 1]),
-            log_probabilities=log_probabilities,
-            shape=MatrixShape2D(number_of_rows=1, number_of_columns=len(states)),
-        ),
+    layer = integer_layer_of_one_node(
+        table_type=table_type, states=states, log_probabilities=log_probabilities
     )
     layer.apply_translation_own(translation=np.array([translation, 2.0]))
-    assert np.array_equal(layer.states, states + translation)
+    assert layer.states.tolist() == [state + translation for state in states]
     [parameter] = layer.parameters
     assert np.array_equal(np.ravel(parameter), log_probabilities)
     assert parameter.dtype == data_type
@@ -1645,6 +1663,53 @@ def test_integers_only_move_to_integers(integer_mixture, count, transform):
     layered = RustworkxCircuitToLayeredCircuitConverter.convert(data=integer_mixture)
     with pytest.raises(NonIntegerStatesError):
         transform(layered, count)
+
+
+@pytest.mark.parametrize("state", [2**49 - 1, 2**49, 2**51])
+def test_a_large_integer_is_not_moved_by_a_half(table_type, state: int):
+    """
+    A half added to an integer is refused, however few digits floats of its size have
+    after the decimal point.
+    """
+    layer = integer_layer_of_one_node(
+        table_type=table_type, states=[state], log_probabilities=np.array([0.0])
+    )
+    with pytest.raises(NonIntegerStatesError):
+        layer.apply_translation_own(translation=np.array([0.5]))
+
+
+@pytest.mark.parametrize("scaling", [1 / 2, 1 / 4])
+def test_scaling_large_integers_down_never_merges_neighbors(table_type, scaling: float):
+    """
+    Large integers that scaling leaves integers are scaled, and the integer next to them
+    is refused.
+    """
+    states = [2**51, 2**51 + 4]
+    layer = integer_layer_of_one_node(
+        table_type=table_type, states=states, log_probabilities=np.array([0.0, -1.0])
+    )
+    layer.apply_scaling_own(scaling=np.array([scaling]))
+    assert layer.states.tolist() == [state * scaling for state in states]
+
+    layer = integer_layer_of_one_node(
+        table_type=table_type,
+        states=[2**51, 2**51 + 1],
+        log_probabilities=np.array([0.0, -1.0]),
+    )
+    with pytest.raises(NonIntegerStatesError):
+        layer.apply_scaling_own(scaling=np.array([scaling]))
+
+
+def test_an_impossible_state_does_not_have_to_stay_an_integer(table_type):
+    """
+    An odd integer without a probability does not keep the even ones from being halved,
+    however the table stores it.
+    """
+    layer = integer_layer_of_one_node(
+        table_type=table_type, states=[2, 3], log_probabilities=np.array([0.0, -np.inf])
+    )
+    layer.apply_scaling_own(scaling=np.array([0.5]))
+    assert layer.states.tolist() == [1]
 
 
 def test_renaming_variables_with_a_prefix(deterministic_mixture):

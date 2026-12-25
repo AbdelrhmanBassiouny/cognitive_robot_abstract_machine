@@ -264,6 +264,21 @@ def test_log_entries_keep_a_probability_too_small_for_a_float(table_type):
     assert log_probabilities.dtype == stored.dtype
 
 
+def test_log_entries_leave_out_impossible_states(table_type):
+    """
+    A state given with a log-probability of minus infinity is no entry of the table.
+    """
+    table = table_type.from_log_entries(
+        rows=np.array([0, 0]),
+        columns=np.array([0, 1]),
+        log_probabilities=np.array([0.0, -np.inf]),
+        shape=MatrixShape2D(number_of_rows=1, number_of_columns=2),
+    )
+    rows, columns, log_probabilities = table.log_entries()
+    assert (rows.tolist(), columns.tolist()) == ([0], [0])
+    assert log_probabilities.tolist() == [0.0]
+
+
 def test_log_entries_at_the_same_place_add_up_their_probabilities(table_type):
     table = table_type.from_log_entries(
         rows=np.array([0, 1, 0]),

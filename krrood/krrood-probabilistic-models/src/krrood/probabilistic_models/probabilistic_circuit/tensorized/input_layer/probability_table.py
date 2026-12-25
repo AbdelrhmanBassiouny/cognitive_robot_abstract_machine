@@ -704,10 +704,11 @@ class SparseProbabilityTable(ProbabilityTable[csr_array]):
         )
 
     def log_entries(self) -> tuple[NodeIndices, StateIndices, TableEntryValues]:
+        are_possible = np.isfinite(self.log_probabilities.data)
         return (
-            self.rows_of_entries,
-            self.log_probabilities.indices.astype(np.int64),
-            self.log_probabilities.data,
+            self.rows_of_entries[are_possible],
+            self.log_probabilities.indices.astype(np.int64)[are_possible],
+            self.log_probabilities.data[are_possible],
         )
 
     @functools.cached_property

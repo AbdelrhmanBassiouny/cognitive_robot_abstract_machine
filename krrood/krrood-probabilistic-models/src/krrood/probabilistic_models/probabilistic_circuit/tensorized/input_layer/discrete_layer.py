@@ -690,6 +690,7 @@ class IntegerLayer(DiscreteLayer):
         factors: TableEntryValues,
         offsets: TableEntryValues,
         rounding_steps: int = 4,
+        largest_tolerance: float = 0.125,
     ) -> States:
         """
         :param states: States of the variable.
@@ -697,6 +698,9 @@ class IntegerLayer(DiscreteLayer):
         :param offsets: What to add to every product.
         :param rounding_steps: How many neighboring floats a result may be away from an
             integer to count as that integer.
+        :param largest_tolerance: The largest distance to an integer that counts as
+            rounding, as a share of the distance between the results of two neighboring
+            states, or of one if that is smaller.
         :return: The new states.
         :raises NonIntegerStatesError: If a new state is no integer of 64 bits.
         """
@@ -704,7 +708,10 @@ class IntegerLayer(DiscreteLayer):
             products = states * factors
             results = products + offsets
             integers = np.rint(results)
-            tolerances = rounding_steps * np.spacing(np.abs(products) + np.abs(offsets))
+            tolerances = np.minimum(
+                rounding_steps * np.spacing(np.abs(products) + np.abs(offsets)),
+                largest_tolerance * np.minimum(np.abs(factors), 1),
+            )
             are_integers = np.abs(results - integers) <= tolerances
         are_integers &= np.abs(integers) < float(np.iinfo(np.int64).max)
         if not np.all(are_integers):
