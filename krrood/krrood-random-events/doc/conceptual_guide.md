@@ -186,6 +186,9 @@ investigate the last interesting property I would like to discuss.
 Since probability is a measure, it would be nice to deal with disjoint unions of sets instead of regular unions.
 An interval can be converted into a disjoint union of simple intervals using {prf:ref}`algo-make-disjoint` and 
 {prf:ref}`algo-split-into-disjoint-and-non-disjoint`.
+The sets are split once. What still overlaps is gone through once, and of every simple set only what lies outside all 
+simple sets before it is kept. If the split gives more overlaps than there were simple sets, and these overlap each 
+other, the original simple sets are gone through instead.
 
 ```{prf:algorithm} make_disjoint
 :label: algo-make-disjoint
@@ -196,11 +199,13 @@ An interval can be converted into a disjoint union of simple intervals using {pr
 
 1. {math}`S^*, S^{'} \leftarrow` split_into_disjoint_and_non_disjoint({math}`S`)
 
-2. while {math}`S^{'} \neq \emptyset`:
+2. if {math}`S^{'}` has more simple sets than {math}`S` and they are not disjoint:
 
-    3. {math}`S_{disjoint}`, {math}`S^{'} \leftarrow` split_into_disjoint_and_non_disjoint {math}`(S^{'})`
-    
-    4. {math}`S^* \leftarrow S^* \cup S_{disjoint}`
+    {math}`S^* \leftarrow \emptyset`, {math}`S^{'} \leftarrow S`
+
+3. for {math}`s^{'}_i \in S^{'}`
+
+    {math}`S^* \leftarrow S^* \cup \left( s^{'}_i \setminus \bigcup_{j < i} s^{'}_j \right)`
 
 return {math}`S^*`
 ```
