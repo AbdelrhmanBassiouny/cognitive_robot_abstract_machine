@@ -560,6 +560,13 @@ def get_object_by_name_from_another_object_in_same_module(
         return scope[name]
     if name in builtins.__dict__:
         return builtins.__dict__[name]
+    could_not_resolve_type = CouldNotResolveType(
+        type_name=name,
+        extra_information=f"Could not find {name} in {source_path}, could be a deprecated import statement or "
+        f"a type defined in a module that is not imported in the source file.",
+    )
+    if not scope.may_bind(name=name):
+        raise could_not_resolve_type
     # The cached scope can be incomplete if it was first built while a dependency was only partially
     # initialized (a circular import during module load), which makes a TYPE_CHECKING import such as
     # ``World`` silently unresolvable and that absence gets cached. Recompute the scope without the
@@ -573,11 +580,7 @@ def get_object_by_name_from_another_object_in_same_module(
     if name in fresh_scope:
         scope.absorb(other=fresh_scope)
         return fresh_scope[name]
-    raise CouldNotResolveType(
-        type_name=name,
-        extra_information=f"Could not find {name} in {source_path}, could be a deprecated import statement or "
-        f"a type defined in a module that is not imported in the source file.",
-    )
+    raise could_not_resolve_type
 
 
 def get_class_unique_name(cls: type) -> str:

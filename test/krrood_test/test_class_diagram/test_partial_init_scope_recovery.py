@@ -1,8 +1,10 @@
 import inspect
 import sys
 import types
+from contextlib import contextmanager
 
-from typing_extensions import Optional
+import pytest
+from typing_extensions import Iterator, Optional
 
 from krrood.class_diagrams import utils as class_diagram_utils
 from krrood.class_diagrams.exceptions import CouldNotResolveType
@@ -13,6 +15,9 @@ from ..dataset.latebound_annotation_secondary_type import (
     LateBoundAnnotationSecondaryType,
 )
 from ..dataset.latebound_annotation_owner import OwnerWithLateBoundAnnotation
+from ..dataset.latebound_annotation_star_import_owner import (
+    OwnerWithStarImportedAnnotation,
+)
 
 
 def test_type_resolution_recovers_when_scope_cache_poisoned_during_partial_init():
@@ -241,6 +246,64 @@ def test_fallback_recompute_is_shared_across_lookups_within_the_same_import_gene
             sys.modules[provider_module] = saved_module
         else:
             sys.modules.pop(provider_module, None)
+
+
+# %% names the imports of the module cannot bind
+
+
+@contextmanager
+def partially_initialized(*, module_name: str) -> Iterator[None]:
+    """
+    Make a module look as if it had started but not finished executing.
+
+    :param module_name: The full name of a module that is already loaded.
+    """
+    finished_module = sys.modules[module_name]
+    sys.modules[module_name] = types.ModuleType(module_name)
+    try:
+        yield
+    finally:
+        sys.modules[module_name] = finished_module
+
+
+def test_a_name_no_import_binds_costs_no_recomputed_scope(monkeypatch):
+    """
+    Recomputing the scope cannot bind a name the file never imports, so the lookup fails
+    without it.
+    """
+    recomputed_sources = []
+    monkeypatch.setattr(
+        class_diagram_utils,
+        "_fallback_scope_for_import_generation",
+        lambda source_path, generation: recomputed_sources.append(source_path),
+    )
+
+    with pytest.raises(CouldNotResolveType):
+        class_diagram_utils.get_object_by_name_from_another_object_in_same_module(
+            "NameNoImportOfTheModuleBinds", OwnerWithLateBoundAnnotation
+        )
+
+    assert recomputed_sources == []
+
+
+def test_a_star_imported_name_recovers_once_its_module_finished_initializing():
+    """
+    A star import does not say which names it binds, so any name may still come from it.
+    """
+    class_diagram_utils._scope_from_imports_by_mtime.cache_clear()
+    class_diagram_utils._fallback_scope_for_import_generation.cache_clear()
+    owner_source = inspect.getsourcefile(OwnerWithStarImportedAnnotation)
+    with partially_initialized(module_name=LateBoundAnnotationType.__module__):
+        poisoned_scope = class_diagram_utils._cached_scope_from_imports(owner_source)
+        assert LateBoundAnnotationType.__name__ not in poisoned_scope
+
+    resolved_type = (
+        class_diagram_utils.get_object_by_name_from_another_object_in_same_module(
+            LateBoundAnnotationType.__name__, OwnerWithStarImportedAnnotation
+        )
+    )
+
+    assert resolved_type is LateBoundAnnotationType
 
 
 # %% counting the modules that finished initializing
