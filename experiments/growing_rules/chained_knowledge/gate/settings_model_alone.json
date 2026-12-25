@@ -1,0 +1,68 @@
+{
+ "best": null,
+ "tries": [
+  {
+   "changes": {},
+   "settings": {
+    "parts": 1,
+    "readings": 1
+   },
+   "dollars": 0.4665,
+   "outcome": {
+    "main_measure": 98.4,
+    "faults_found": 31,
+    "false_alarms": 0,
+    "found_by_depth": {
+     "1": 8,
+     "2": 8,
+     "3": 8,
+     "4": 7
+    },
+    "planted_by_depth": {
+     "1": 8,
+     "2": 8,
+     "3": 8,
+     "4": 8
+    }
+   },
+   "without_answer": 0,
+   "usage": {
+    "bring the entries into the form": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "dollars": 0,
+     "seconds": 0
+    },
+    "look for faults": {
+     "calls": 1,
+     "input_tokens": 30826,
+     "output_tokens": 46061,
+     "dollars": 0.4665005,
+     "seconds": 263.253
+    },
+    "fill the table of the guard": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "dollars": 0,
+     "seconds": 0
+    },
+    "decide the failures": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "dollars": 0,
+     "seconds": 0
+    },
+    "examine the new entries": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "dollars": 0,
+     "seconds": 0
+    }
+   }
+  }
+ ]
+}

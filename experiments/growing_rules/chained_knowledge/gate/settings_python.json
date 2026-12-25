@@ -1,0 +1,133 @@
+{
+ "best": null,
+ "tries": [
+  {
+   "changes": {},
+   "settings": {
+    "entries_at_once": 40,
+    "guide": "short"
+   },
+   "dollars": 0.9105,
+   "outcome": {
+    "main_measure": 100.0,
+    "faults_found": 32,
+    "false_alarms": 0,
+    "found_by_depth": {
+     "1": 8,
+     "2": 8,
+     "3": 8,
+     "4": 8
+    },
+    "planted_by_depth": {
+     "1": 8,
+     "2": 8,
+     "3": 8,
+     "4": 8
+    }
+   },
+   "without_answer": 0,
+   "usage": {
+    "bring the entries into the form": {
+     "calls": 13,
+     "input_tokens": 93102,
+     "output_tokens": 61569,
+     "dollars": 0.9105335,
+     "seconds": 306.593
+    },
+    "look for faults": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "dollars": 0,
+     "seconds": 0
+    },
+    "fill the table of the guard": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "dollars": 0,
+     "seconds": 0
+    },
+    "decide the failures": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "dollars": 0,
+     "seconds": 0
+    },
+    "examine the new entries": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "dollars": 0,
+     "seconds": 0
+    }
+   }
+  },
+  {
+   "changes": {
+    "guide": "examples"
+   },
+   "settings": {
+    "entries_at_once": 40,
+    "guide": "examples"
+   },
+   "dollars": 0.9406,
+   "outcome": {
+    "main_measure": 100.0,
+    "faults_found": 32,
+    "false_alarms": 0,
+    "found_by_depth": {
+     "1": 8,
+     "2": 8,
+     "3": 8,
+     "4": 8
+    },
+    "planted_by_depth": {
+     "1": 8,
+     "2": 8,
+     "3": 8,
+     "4": 8
+    }
+   },
+   "without_answer": 0,
+   "usage": {
+    "bring the entries into the form": {
+     "calls": 13,
+     "input_tokens": 101356,
+     "output_tokens": 64310,
+     "dollars": 0.940598,
+     "seconds": 318.442
+    },
+    "look for faults": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "dollars": 0,
+     "seconds": 0
+    },
+    "fill the table of the guard": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "dollars": 0,
+     "seconds": 0
+    },
+    "decide the failures": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "dollars": 0,
+     "seconds": 0
+    },
+    "examine the new entries": {
+     "calls": 0,
+     "input_tokens": 0,
+     "output_tokens": 0,
+     "dollars": 0,
+     "seconds": 0
+    }
+   }
+  }
+ ]
+}
