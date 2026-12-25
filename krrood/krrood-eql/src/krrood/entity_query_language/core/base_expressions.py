@@ -466,6 +466,14 @@ class SymbolicExpression(
         if parent is self._parent__:
             self._parent__ = self._parents_[-1] if self._parents_ else None
 
+    def _forget_parents_(self) -> None:
+        """
+        Let the next parent of this expression become its primary one. The parents so
+        far keep it as their child.
+        """
+        self._parents_.clear()
+        self._parent__ = None
+
     def _update_children_(
         self, *children: SymbolicExpression
     ) -> tuple[SymbolicExpression, ...]:
