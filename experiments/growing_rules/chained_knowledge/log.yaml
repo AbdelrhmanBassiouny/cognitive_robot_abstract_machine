@@ -150,6 +150,12 @@ changes:
       saved_answers.py was written after step 2 had ended. It judges the finished pages of the notes, compares every written entry with what was drawn and counts the rules of the longest tree. It asks no language model and changes no result.
     reason: >-
       The step itself writes down nothing about a try that was not finished.
+  - about: one call after the gate stopped
+    what: >-
+      Written before the call. The model that reads everything is asked once about all 2500 entries of practice lot 102, for at most 2.10 dollars, which are taken from step 5; that has 5.16 dollars left. The task counts as too easy, and the experiment ends, when at least 14 of the 16 faults of depths 3 and 4 are found and more faults are found than false
+      alarms raised. With 13 or fewer there is room, and the owner of the experiment decides what comes next. Without a readable answer nobody knows. Nothing is asked a second time.
+    reason: >-
+      With 500 entries this model found 23 of 24 faults of depths 2 to 4 for 0.47 dollars. If it does so with 2500, no money has to be spent on the other solutions. The limit is that of step 4, above 85 of 100. The yardstick of step 4 stays the notes; this call does not replace it. Our guess beforehand is too easy with a chance of 45 of 100.
 left_out: []
 results: []
 evidence: []

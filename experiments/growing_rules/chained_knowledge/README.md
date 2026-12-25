@@ -92,7 +92,7 @@ It uses practice lots 101 and 102, which are never counted. **The yardstick is t
 | 2. Settings | each of the four has used its 3.75 dollars or found nothing better in two tries | 15 |
 | 3. Not impossible | the model gets each fault of both practice lots among only twelve entries. It finds at least 14 of 16 at every depth and at least 90 of 100 over all depths together. So it understands the task, and what it misses later it misses because it does not find the entries | 2 |
 | 4. Neither too easy nor impossible | with all 2500 entries of lot 102 the yardstick finds at least 80 of 100 faults of depth 1, and between 20 and 85 of 100 of depths 3 and 4 together | 9 |
-| 5. One change | if step 3 or 4 fails, the wording, the size or the share of deep faults may be changed once, and steps 3 and 4 are done again | 7.26; 1.74 were taken away for the call that was lost |
+| 5. One change | if step 3 or 4 fails, the wording, the size or the share of deep faults may be changed once, and steps 3 and 4 are done again | 5.16; 1.74 were taken away for the call that was lost and 2.10 for [the one call after step 2](#one-call-after-step-2-is-the-task-too-easy) |
 
 - **Money that runs out is not a result.** A step that its limit ends is *not decided*, neither passed nor failed. Then everything stops, and that is reported.
 - **Before step 4 the price is worked out and not guessed** (`cost_forecast.py`, which costs nothing). A made-up model counts what each solution will ask in step 4, in step 5 and in the counted runs. The real calls of step 2 give the price: what reading and writing cost, with all corrections and look-ups. If that and
@@ -138,7 +138,7 @@ So step 4 may need more than its 9 dollars, above all with a second reading, whi
 
 `money.py` keeps one [ledger](costs/ledger.jsonl) for everything. Before each call it puts aside the most the call can cost: every character it sends and the longest reply allowed. If that does not fit into what is left for this step, the call is not made and the step is closed for good. It also holds
 when many calls run at once or a program is killed. A call that does not tell its price counts as the most it could cost. If a call costs more than was put aside, the prices given to the program are wrong, and the step is closed as well: only calls already under way, at most eight, can then go over. That guard was needed at the first paid call: by itself the command line program asks up to four times when a reply is too long, and 1.73 dollars were lost (see [log.yaml](log.yaml)). Now `single_request.py` allows one request for each call. A free made-up service on this computer (`made_up_service.py`) tests this with the real program. It also tests that the language model is told nothing about the limit; it was at first, and 0.55 dollars more were spoiled. A reply that is too long counts as no answer.
-The limits are those of this page: 3.75 dollars for each solution's settings, 2, 9 and 7.26 for steps 3, 4 and 5, 1.74 for the lost call, and 100 for the counted runs. A reply may have 32000 tokens, one of the model that reads everything at once 128000.
+The limits are those of this page: 3.75 dollars for each solution's settings, 2, 9 and 5.16 for steps 3, 4 and 5, 1.74 for the lost call, 2.10 for the one call after step 2, and 100 for the counted runs. A reply may have 32000 tokens, one of the model that reads everything at once 128000.
 
 ## What is saved
 
@@ -175,6 +175,20 @@ On 25 December 2026 each solution tried its settings with the 500 practice entri
 - **Two flaws of this step.** The last try of the rules, 80 entries at once, was cut off by the limit after 400 entries; Python was cheapest with 80, so rules may have been cheaper as well. And the 0.47 dollars of the first try are a little too low, because the service still remembered the question from the spoiled calls.
 
 `saved_answers.py` works out from the saved answers what the notes had found, whether the written entries are right and how long the trees are; it costs nothing.
+
+### One call after step 2: is the task too easy?
+
+**Written before the call; nothing has been asked yet.** The gate has stopped, so this is a new step and not a way around it. The model that reads everything gets all 2500 entries of practice lot 102 once, with the settings that step 2 found best for it. It is one request for at most 2.10 dollars, taken from step 5. Nothing is corrected and nothing is asked again (`one_look.py`).
+
+| what comes back | what it means |
+|---|---|
+| **at least 14 of the 16 faults of depths 3 and 4**, and more faults found than false alarms | **too easy: the experiment ends.** Up to 2500 entries this model sees the chains by reading everything once, and no form of knowledge is needed to find such faults |
+| 13 or fewer | there is room. That decides nothing about notes, Python or rules. What comes next, and with what money, the owner of the experiment decides |
+| no answer that can be read, or one longer than 128000 tokens | nobody knows; it is reported and not repeated |
+
+- **The limit is not new.** Step 4 calls the task too easy above 85 of 100 deep faults; of 16 that is 14.
+- **What it cannot show.** It is one lot and one call, so chance plays a part. "Too easy" is about finding faults, not about proof: what a model finds by reading is never shown.
+- **Our guess beforehand:** too easy with a chance of 45 of 100.
 
 ## What is built, and what step 1 of the gate showed
 

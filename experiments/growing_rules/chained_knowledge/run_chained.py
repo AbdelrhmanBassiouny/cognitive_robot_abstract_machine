@@ -16,6 +16,7 @@ from cost_forecast import CostForecast
 from count import SolutionName
 from gate_model import GateBook, GateStep, GateWithModel, SettingsSearch
 from money import MoneyLedger, MoneyPurpose, PaidModelMaker, PriceList
+from one_look import OneLook
 from rule_engine import LoadedEngine, PlannedEngine
 
 
@@ -78,6 +79,7 @@ if __name__ == "__main__":
     for gate_step in (GateStep.NOT_IMPOSSIBLE, GateStep.FORECAST, GateStep.DIFFICULTY):
         steps.add_parser(gate_step).add_argument("--after-change", default=None)
     steps.add_parser("counted")
+    steps.add_parser(OneLook.name)
     arguments = parser.parse_args()
     PlannedEngine.load().check_loaded(engine=LoadedEngine())
     folders = RunFolders()
@@ -92,6 +94,8 @@ if __name__ == "__main__":
     )
     if arguments.step == "counted":
         CountedRuns(models=models, book=GateBook(folders=folders)).carry_out()
+    elif arguments.step == OneLook.name:
+        print(OneLook(models=models, book=GateBook(folders=folders)).carry_out())
     elif arguments.step == GateStep.SETTINGS:
         book = GateBook(folders=folders)
         search = SettingsSearch(solution=arguments.solution, models=models, book=book)

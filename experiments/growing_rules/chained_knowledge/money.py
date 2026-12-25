@@ -82,9 +82,14 @@ class MoneyPurpose(MoneyLimit, Enum):
     Whether the task is neither too easy nor impossible for the notes.
     """
 
-    AFTER_CHANGE = ("step 5 of the gate", 7.26)
+    ONE_LOOK = ("one call about all practice entries", 2.1)
     """
-    Steps 3 and 4 once more after a change, less what was lost.
+    Whether the model that reads everything already finds nearly all deep faults.
+    """
+
+    AFTER_CHANGE = ("step 5 of the gate", 5.16)
+    """
+    Steps 3 and 4 once more after a change, less what was lost and the one call.
     """
 
     COUNTED = ("counted runs", 100.0)
