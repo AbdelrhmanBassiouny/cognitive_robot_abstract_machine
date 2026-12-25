@@ -11,6 +11,7 @@ import mujoco
 import numpy
 import pytest
 
+from semantic_digital_twin.adapters.exceptions import UnsupportedMJCFGeomTypeError
 from semantic_digital_twin.adapters.mjcf import MJCFParser
 from semantic_digital_twin.adapters.package_resolver import PackageUriResolver
 from semantic_digital_twin.adapters.multi_sim import (
@@ -632,3 +633,26 @@ def test_the_simulation_places_a_mesh_where_the_world_does(tmp_path, compiled_be
     assert compiled_mesh_vertex_bounds(builder.spec.compile()) == pytest.approx(
         world_mesh_vertex_bounds(turned_mesh_of(world)), abs=1e-6
     )
+
+
+# %% geom types without a shape
+
+
+@pytest.mark.parametrize(
+    "file_name, geom_name, geom_type, body_name",
+    [
+        ("capsule_scene.xml", "forearm", mujoco.mjtGeom.mjGEOM_CAPSULE, "arm"),
+        ("height_field_scene.xml", "", mujoco.mjtGeom.mjGEOM_HFIELD, "world"),
+    ],
+)
+def test_a_geom_type_without_a_shape_is_rejected(
+    file_name, geom_name, geom_type, body_name
+):
+    parser = MJCFParser(file_path=os.path.join(DATASET_DIR, file_name))
+
+    with pytest.raises(UnsupportedMJCFGeomTypeError) as raised:
+        parser.create_world()
+
+    assert raised.value.geom_name == geom_name
+    assert raised.value.geometry_type == geom_type.name
+    assert raised.value.body_name == body_name

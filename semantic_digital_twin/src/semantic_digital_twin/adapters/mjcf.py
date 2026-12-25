@@ -18,6 +18,7 @@ from scipy.spatial.transform import Rotation
 from typing_extensions import Self
 from xml.etree import ElementTree as ET
 
+from semantic_digital_twin.adapters.exceptions import UnsupportedMJCFGeomTypeError
 from semantic_digital_twin.adapters.multi_sim import (
     ContactCategories,
     MujocoActuator,
@@ -195,6 +196,8 @@ class MJCFParser(WorldModelParser):
         self.world = World()
         worldbody: mujoco.MjsBody = self.spec.worldbody
         self._name_unnamed_bodies()
+        for mujoco_geom in self.spec.geoms:
+            self._check_geom_type(mujoco_geom=mujoco_geom)
         with self.world.modify_world():
             self.parse_equalities()
             self.parse_tendons()
@@ -219,6 +222,29 @@ class MJCFParser(WorldModelParser):
                 self.parse_actuator(mujoco_actuator=mujoco_actuator)
 
         return self.world
+
+    @staticmethod
+    def _check_geom_type(*, mujoco_geom: mujoco.MjsGeom) -> None:
+        """
+        :param mujoco_geom: The Mujoco geom to check.
+        :raises UnsupportedMJCFGeomTypeError: If no shape stands for the geom's type.
+        """
+        supported_types = [
+            mujoco.mjtGeom.mjGEOM_PLANE,
+            mujoco.mjtGeom.mjGEOM_BOX,
+            mujoco.mjtGeom.mjGEOM_SPHERE,
+            mujoco.mjtGeom.mjGEOM_CYLINDER,
+            mujoco.mjtGeom.mjGEOM_ELLIPSOID,
+            mujoco.mjtGeom.mjGEOM_MESH,
+        ]
+        if mujoco_geom.type in supported_types:
+            return
+        raise UnsupportedMJCFGeomTypeError(
+            geom_name=mujoco_geom.name,
+            body_name=mujoco_geom.parent.name,
+            geometry_type=mujoco_geom.type.name,
+            supported_types=[geom_type.name for geom_type in supported_types],
+        )
 
     def _name_unnamed_bodies(self) -> None:
         """
@@ -496,7 +522,10 @@ class MJCFParser(WorldModelParser):
 
         :param mujoco_geom: The Mujoco geometry to parse.
         :return: The Shape object representing the geometry.
+        :raises UnsupportedMJCFGeomTypeError: If no shape stands for the geometry's
+            type.
         """
+        self._check_geom_type(mujoco_geom=mujoco_geom)
         geom_pos = mujoco_geom.pos
         geom_quat = mujoco_geom.quat
         geom_quat /= numpy.linalg.norm(geom_quat)
@@ -633,8 +662,6 @@ class MJCFParser(WorldModelParser):
                             scale=meshscale,
                             file_T_mesh=file_T_mesh,
                         )
-
-        raise NotImplementedError(f"Geometry type {mujoco_geom.type} not implemented.")
 
     def parse_joint(
         self,
