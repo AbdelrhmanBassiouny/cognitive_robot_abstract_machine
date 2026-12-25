@@ -5,6 +5,9 @@ next rules.
 
 from __future__ import annotations
 
+import itertools
+from collections.abc import Callable
+
 import pytest
 
 from krrood.entity_query_language.factories import (
@@ -23,6 +26,7 @@ from krrood.entity_query_language.factories import (
 from krrood.entity_query_language.core.variable import Literal
 from krrood.entity_query_language.core.base_expressions import OperationResult
 from krrood.entity_query_language.predicate import HasType
+from krrood.entity_query_language.query.query import Query
 from krrood.entity_query_language.rules.conclusion import Add
 from krrood.entity_query_language.rules.conclusion_selector import (
     Alternative,
@@ -967,3 +971,100 @@ def test_conclusions_fire_without_an_active_evaluation_context(
 
     assert drawers._id_ in processed_result.bindings
     assert isinstance(processed_result.bindings[drawers._id_], Drawer)
+
+
+# %% evaluation stopped before its end
+
+
+def build_rule_tree_of_two_rules(
+    *, add_rule: Callable[..., Query], second_rule_shares_the_variable: bool
+) -> Query:
+    """
+    :param add_rule: Adds the second rule to the rule tree.
+    :param second_rule_shares_the_variable: Whether the second rule concludes for the
+        variable the first one concludes for, instead of for one of its own.
+    :return: A rule tree over two connections, whose second rule holds for the second
+        of them only.
+    """
+    connections = [
+        ExampleConnection(type_code=type_code, name=f"c{type_code}")
+        for type_code in range(1, 3)
+    ]
+    connection = variable(ExampleConnection, domain=connections)
+    connection_of_second_rule = (
+        connection
+        if second_rule_shares_the_variable
+        else variable(ExampleConnection, domain=connections)
+    )
+    view = deduced_variable(ExampleView)
+    first_condition = (
+        connection.type_code <= 2
+        if add_rule is refinement
+        else connection.type_code == 1
+    )
+    rule_tree = entity(view).where(first_condition)
+    with rule_tree:
+        add(view, inference(ExampleView)(connection=connection))
+        with add_rule(connection_of_second_rule.type_code == 2):
+            add(
+                view,
+                inference(ExampleFixedView)(connection=connection_of_second_rule),
+            )
+    return rule_tree
+
+
+@pytest.mark.parametrize("number_of_results_read", [1, 2])
+@pytest.mark.parametrize(
+    ["add_rule", "second_rule_shares_the_variable"],
+    [(refinement, True), (alternative, True), (alternative, False), (next_rule, True)],
+    ids=["refinement", "alternative", "alternative_over_another_variable", "next_rule"],
+)
+def test_rule_tree_stopped_before_its_end_concludes_the_same_afterwards(
+    add_rule: Callable[..., Query],
+    second_rule_shares_the_variable: bool,
+    number_of_results_read: int,
+):
+    """
+    Reading only some results of a rule tree changes nothing for its next evaluation.
+    """
+    rule_tree = build_rule_tree_of_two_rules(
+        add_rule=add_rule,
+        second_rule_shares_the_variable=second_rule_shares_the_variable,
+    )
+    expected = [
+        ExampleView(connection=ExampleConnection(type_code=1, name="c1")),
+        ExampleFixedView(connection=ExampleConnection(type_code=2, name="c2")),
+    ]
+
+    stopped_evaluation = rule_tree.evaluate()
+    results_read = list(itertools.islice(stopped_evaluation, number_of_results_read))
+    stopped_evaluation.close()
+
+    assert results_read == expected[:number_of_results_read]
+    assert rule_tree.tolist() == expected
+
+
+@pytest.mark.parametrize("add_rule", [refinement, next_rule])
+def test_selector_keeps_a_conclusion_equal_to_one_it_took_before(
+    add_rule: Callable[..., Query],
+):
+    """
+    A conclusion written on a selector stays there when the selector drops an equal one
+    that it had taken from a branch.
+    """
+    connections = [
+        ExampleConnection(type_code=type_code, name=f"c{type_code}")
+        for type_code in range(1, 3)
+    ]
+    connection = variable(ExampleConnection, domain=connections)
+    view = deduced_variable(ExampleView)
+    concluded_view = ExampleView(connection=connections[0])
+    rule_tree = entity(view).where(connection.type_code > 0)
+    with rule_tree:
+        with add_rule(connection.type_code > 1):
+            add(view, concluded_view)
+    rule_tree.tolist()
+    with rule_tree:
+        add(view, concluded_view)
+
+    assert rule_tree.tolist() == [concluded_view, concluded_view]

@@ -1018,6 +1018,34 @@ def test_distinct_reevaluation(distinct_test):
     assert len(results) == 2
 
 
+def test_distinct_query_stopped_before_its_end_gives_every_value_afterwards(
+    distinct_test,
+):
+    """
+    Reading only the first result of a distinct query changes nothing for its next
+    evaluation.
+    """
+    assert distinct_test.first() == "Handle1"
+
+    assert distinct_test.tolist() == ["Handle1", "Handle2"]
+
+
+def test_evaluations_of_a_distinct_query_advanced_in_turn_give_every_value(
+    distinct_test,
+):
+    """
+    An evaluation of a distinct query skips only the values it gave itself.
+    """
+    first_evaluation, second_evaluation = (
+        distinct_test.evaluate(),
+        distinct_test.evaluate(),
+    )
+
+    results = list(zip(first_evaluation, second_evaluation))
+
+    assert results == [("Handle1", "Handle1"), ("Handle2", "Handle2")]
+
+
 def test_distinct_set_of():
     handle_names = ["Handle1", "Handle1", "Handle2"]
     container_names = ["Container1", "Container1", "Container3"]

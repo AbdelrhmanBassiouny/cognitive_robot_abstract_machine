@@ -53,6 +53,26 @@ class ConclusionSelector(TruthValueOperator, ABC):
         """
         return False
 
+    def _take_conclusions_of_(self, *, branch_result: OperationResult) -> None:
+        """
+        Carry the conclusions of a branch, if it holds, besides those written on this
+        selector itself.
+
+        Those taken before are dropped, since an evaluation stopped before its end
+        leaves them here.
+
+        :param branch_result: A result of the branch.
+        """
+        self._conclusions_.intersection_update(
+            [
+                conclusion
+                for conclusion in self._conclusions_
+                if conclusion._parent_ is self
+            ]
+        )
+        if branch_result.is_true:
+            self._conclusions_.update(branch_result.operand._conclusions_)
+
     @classmethod
     def create_and_update_rule_tree(
         cls,
@@ -256,8 +276,7 @@ class Refinement(LogicalBinaryOperator, ConclusionSelector):
         self, *, result: OperationResult
     ) -> Iterable[OperationResult]:
         left_branch_failed = result.operand is self.left and result.is_false
-        if result.is_true:
-            self._conclusions_.update(result.operand._conclusions_)
+        self._take_conclusions_of_(branch_result=result)
         yield self._build_operation_result_with_truth_(
             truth=not left_branch_failed, bindings=result.bindings, child_result=result
         )
@@ -430,8 +449,8 @@ class Alternative(OR, ConclusionSelector):
         """
         for output in OR._evaluate__(self, sources=sources):
             if output.is_true:
-                self._conclusions_.update(
-                    output.previous_operation_result.operand._conclusions_
+                self._take_conclusions_of_(
+                    branch_result=output.previous_operation_result
                 )
             yield output
             self._conclusions_.clear()
@@ -476,7 +495,7 @@ class Alternative(OR, ConclusionSelector):
             :attr:`_variables_shared_by_conclusions_`.
         :return: This alternative's result for it, carrying the branch's conclusions.
         """
-        self._conclusions_.update(branch_result.operand._conclusions_)
+        self._take_conclusions_of_(branch_result=branch_result)
         yield self._build_operation_result_with_truth_(
             truth=True, bindings=bindings, child_result=branch_result
         )
@@ -533,8 +552,7 @@ class Next(EQLUnion, ConclusionSelector):
                     bindings=child_result.bindings,
                     child_result=child_result,
                 )
-                if output.is_true:
-                    self._conclusions_.update(child_result.operand._conclusions_)
+                self._take_conclusions_of_(branch_result=child_result)
                 yield output
                 self._conclusions_.clear()
 

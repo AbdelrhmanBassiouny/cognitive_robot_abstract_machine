@@ -313,6 +313,48 @@ def test_condition_shared_with_the_surrounding_query_concludes_only_in_its_own_q
     assert result == [WideOpeningKind(opening=wide_opening)]
 
 
+def query_whether_any_conclusion_exists(domain: Query) -> Query:
+    """
+    :param domain: A query concluding kinds of openings.
+    :return: A query for a number, whose condition holds once *domain* concluded a kind.
+    """
+    kind = variable(OpeningKind, domain=domain)
+    number = variable(int, domain=[1])
+    return an(entity(number).where(exists(kind, kind.opening.width > number - 1)))
+
+
+@pytest.mark.parametrize(
+    "stop_early",
+    [
+        lambda domain: query_with_condition_over(domain).first(),
+        lambda domain: query_with_condition_over(domain).limit(n=1).tolist(),
+        lambda domain: query_whether_any_conclusion_exists(domain).tolist(),
+    ],
+    ids=["first", "limit", "exists"],
+)
+def test_concluding_query_is_unchanged_by_a_surrounding_query_that_stops_early(
+    stop_early: Callable[[Query], object], wide_opening: Opening
+):
+    """
+    A query concludes the same after another query read only its first conclusion.
+    """
+    narrow_opening = Opening(width=0.5)
+    opening = variable(Opening, domain=[wide_opening, narrow_opening])
+    kind = deduced_variable(OpeningKind)
+    rule_tree = an(entity(kind).where(opening.width > 0))
+    with rule_tree:
+        add(kind, inference(OpeningKind)(opening=opening))
+        with refinement(opening.width < 1):
+            add(kind, inference(NarrowOpeningKind)(opening=opening))
+
+    stop_early(rule_tree)
+
+    assert rule_tree.tolist() == [
+        OpeningKind(opening=wide_opening),
+        NarrowOpeningKind(opening=narrow_opening),
+    ]
+
+
 # %% conditions of a query within another query
 
 
