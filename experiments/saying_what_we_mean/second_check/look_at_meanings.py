@@ -50,22 +50,45 @@ class Meanings:
     Whether no accepted kitchen was called done.
     """
 
+    left_that_accept: float
+    """
+    On kitchens the person accepts, the share of the meanings left that accept too.
+    """
+
+    listed_that_accept: float
+    """
+    The same for all meanings, before any was struck out.
+    """
+
+    error_without_striking_out: float
+    """
+    The error if all meanings voted.
+    """
+
     @classmethod
     def from_run(cls, run: SavedRun) -> Meanings:
         """
         :param run: A run of a method with many meanings.
         :return: What its decisions say about the version of the task that counts.
         """
-        reason = next(
-            one["because"]
-            for one in run.decisions
-            if one["variant"] == run.main_variant
+        pattern = (
+            r"(\d+) of the (\d+) meanings left call it done; "
+            r"(\d+) of all (\d+);.*each contradicting (\d+)"
         )
-        found = re.search(
-            r"of the (\d+) meanings left.*? of all (\d+);.*each contradicting (\d+)",
-            reason,
-        )
-        left, listed, contradicted = map(int, found.groups())
+        left_shares, listed_shares = [], []
+        wrong: dict[bool, list[bool]] = {True: [], False: []}
+        for one in run.decisions:
+            if one["variant"] != run.main_variant or (
+                one["accepted"] and one["has_mishap"]
+            ):
+                continue
+            yes_left, left, yes_listed, listed, contradicted = map(
+                int, re.search(pattern, one["because"]).groups()
+            )
+            wrong[one["accepted"]].append((yes_listed * 2 > listed) != one["accepted"])
+            if one["accepted"]:
+                left_shares.append(yes_left / left)
+                listed_shares.append(yes_listed / listed)
         shares = run.shares(variant=run.main_variant)
         return cls(
             listed=listed,
@@ -73,6 +96,9 @@ class Meanings:
             answers_contradicted=contradicted,
             error=shares["both"],
             refuses_all=shares["refused"] == 1,
+            left_that_accept=mean(left_shares),
+            listed_that_accept=mean(listed_shares),
+            error_without_striking_out=mean(map(mean, wrong.values())),
         )
 
 
@@ -93,6 +119,15 @@ def summarize(*, runs: list[Meanings]) -> dict[str, float]:
         "runs_in_which_no_meaning_fits_all_answers": len(others),
         "error_if_some_meaning_fits": round(mean(fitting), 4),
         "error_if_none_fits": round(mean(others), 4),
+        "error_if_all_vote": round(
+            mean(run.error_without_striking_out for run in runs), 4
+        ),
+        "share_of_all_that_accept_good_kitchens": round(
+            mean(run.listed_that_accept for run in runs), 4
+        ),
+        "share_of_those_left_that_accept_good_kitchens": round(
+            mean(run.left_that_accept for run in runs), 4
+        ),
         "runs_that_refuse_every_accepted_kitchen": sum(run.refuses_all for run in runs),
     }
 

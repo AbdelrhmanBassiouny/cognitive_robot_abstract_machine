@@ -6,7 +6,9 @@
 
 **There is room.** With three answers, the better of the two simple methods (`judge-asked`) still errs in **20 %**, the yardstick with the same answers in **4 %**. That is 16 points (range 9 to 23) and errors on 14 of 20 tasks. The rule fixed beforehand asks for 10 points and 7 tasks. On the 15 tasks with at least five possible wishes it is the same: 16 points, 11 tasks. So the cases with two wishes were not run.
 
-**This answers the question of errors alone.** It does not say what else a formal goal is worth. A goal that is not written formally cannot be checked or proven before the robot acts; that is the second main question of the long experiment (`../design.md`) and was not measured here.
+**But only part of this room comes from the hidden wish** (`look_at_room.py`). With the check as published and no wish, `judge-asked` errs in 9 % and the yardstick in 0 %, because the yardstick knows the published check and no method does. The wish adds about 7 points (range 1 to 13) to the gap: 7 for Python, 8 for EQL and 3 for `list-asked`. That alone would not have reached 10 points. The rule fixed beforehand asks for the whole gap, so it is passed; this split was looked at afterwards. Even without any answer the yardstick errs less (11 %) than every method that asks.
+
+**This answers the question of errors alone.** It does not say what else a formal goal is worth. Whether more can be checked or proven about a formal goal than about plain notes, before the robot acts, is the second main question of the long experiment (`../design.md`). It is open, and was not measured here.
 
 | method | error | wrongly accepted | wrongly refused | error without a hidden wish | tokens read, million |
 | --- | --- | --- | --- | --- | --- |
@@ -28,7 +30,8 @@ What the other comparisons say (range in brackets, by drawing the tasks again):
 - **EQL and Python err equally often**: 20.4 against 21.3 %, a difference of 0.9 points (-0.6 to 2.9). That EQL errs less is refuted. When both are shown the hidden wish they decide all 869 kitchens alike, so both languages can say what is needed.
 - **Writing one goal or judging each kitchen**: 1 point apart (-6 to 3). Undecided, no sign of a large difference.
 - **Many possible meanings with a program that strikes out did worse, not better**: 30 % against 19 % for the model that lists meanings in words and strikes them out itself; 11 points more (4 to 19). The hypothesis that it does better is refuted.
-  `look_at_meanings.py` shows why. In 18 of 60 runs none of the about 17 meanings fitted all three answers. In 24 of 60 the vote refused *every* good kitchen: what is left after a "no" are mostly narrow meanings, and each refuses a good kitchen for a reason of its own. Even with a fitting meaning the error was 26 %. The method also read far less, because its goals are written once and not again after the answers; it had the same budget and did not use it.
+  What `look_at_meanings.py` shows: **the meanings are too strict as the model first writes them.** Of all the meanings listed, only 36 % accept a kitchen the person finds right. If all of them voted, the error would be 40 %. Striking out by the answers helps (30 %), and of those left 50 % accept a right kitchen, but that is still too few for a majority: in 24 of 60 runs *every* right kitchen was refused. In 18 of 60 runs no meaning fitted all three answers.
+  The comparison also changes more than who strikes out. The model in `list-asked` looks at every kitchen itself and knows the answers then; the program's goals are written before any answer and cannot be written again. So what is refuted is this method as built, not the idea of striking out by a program.
 - **Questions picked by a program**: 5 points fewer errors in EQL (0.3 more to 11 fewer), none in Python. Undecided.
 
 By kind of wish (error of `judge-asked`, `python-asked`, `eql-asked`, yardstick), over every task in which such a wish was drawn, also where it did not count:
@@ -78,7 +81,7 @@ Errors in per cent; "possible" is the number of wishes the lot could have drawn.
 
 ### How the runs went
 
-480 runs, 22.4 million tokens read and 2.1 million written (25 and 4 were expected). The runs were made in two parts: the model provider's weekly limit stopped them at 21:27 UTC on 24 December 2026 after 264 runs; 10 more, which needed no new answer, were still finished. The other 206 had not been saved, and were made from 03:26 UTC on 25 December with the same frozen plan, prompts and seeds. A program looked through all 4 390 saved answers: none was cut off, empty or a message about the limit, and every decision has a usable answer, so no run was redone.
+480 runs, 22.4 million tokens read and 2.1 million written (25 and 4 were expected). The runs were made in two parts: the model provider's weekly limit stopped them at 21:27 UTC on 24 December 2026 after 264 runs; 10 more, which needed no new answer, were still finished. The other 206 had not been saved, and were made from 03:26 UTC on 25 December with the same frozen plan, prompts and seeds. A program (`look_for_spoiled_answers.py`) looked through all 3 051 different saved answers: none was empty or a message about the limit, and every decision has a usable answer, so no run was redone.
 
 ## What is done
 
@@ -103,9 +106,9 @@ Errors in per cent; "possible" is the number of wishes the lot could have drawn.
 | `knows-the-lot-asked` | a program | *the yardstick*: it knows the published check, every wish the lot could have drawn and its chance, but not which one it was. It hears the same answers |
 | `knows-the-lot` | a program | the same without the answers |
 
-The first six use the same three questions, picked by the model. Goals and questions the model writes are drawn three times, single judgements once. All methods get the same facts about a kitchen; Python and EQL get the same relations (`relations.py`), the same kind of example, and one repair if the code does not run. Nobody but the yardstick is told how wishes are made.
+The first six use the same three questions, picked by the model. Goals the model writes are drawn three times; the three shared questions of a task are drawn once and used in every repeat, so the ranges do not show how much hangs on the choice of questions. Single judgements are made once. All methods get the same facts about a kitchen; Python and EQL get the same relations (`relations.py`), the same kind of example, and one repair if the code does not run (with many meanings: if more than half of them do not run; otherwise those that do not are dropped). Nobody but the yardstick is told how wishes are made.
 
-**Error** is the mean of two shares: refused kitchens that a method accepts, and accepted ones it refuses. A coin gets 50 %. Kitchens the check accepts although something lies on the floor or a dish is upside down are left out of it and counted apart.
+**Error** is the mean of two shares, for the version of the task that counts; "error without a hidden wish" is the same with the benchmark's check as it was published: refused kitchens that a method accepts, and accepted ones it refuses. A coin gets 50 %. Kitchens the check accepts although something lies on the floor or a dish is upside down are left out of it and counted apart.
 
 ## When is there room?
 
@@ -134,3 +137,7 @@ PYTHONPATH=. python -m pytest --confcutdir=. second_check/test
 ```
 
 A run's folder holds `run.json`, every decision with what is behind it, every prompt and every raw answer. `states.json` names the files of the houses and tasks it used, with their hashes; they hold each kitchen's joint positions, from which `draw_way.py` draws pictures (its camera stands in one fixed direction and may be behind a cupboard). There is no robot motion here, so there are no sensor values.
+
+## What the judge changed
+
+One fresh judge attacked the finished work ([`judge_report.md`](judge_report.md), unedited). It found the numbers, the rule and the prompts right, and four claims in this README wrong or too strong. All four are repaired above: how much of the room comes from the wish, why many meanings did worse, that the questions were drawn once, and that the worth of a formal goal is open. Wrong sentences it listed under "should fix" were corrected too. Not changed: the words of the wish "everything the order does not name stays", because the prompts of the controls hold them; what is wrong with them is said above. No run, number or rule was changed.

@@ -10,7 +10,7 @@ run starts only after the user has seen this.
 | --- | --- |
 | Is the material usable? | Yes, with one warning, below |
 | The plan of the long experiment | `design.md` |
-| Is there room? | **Yes, for errors, on 20 tasks drawn by lot** ([`second_check/`](second_check/)): with three answers a language model still errs in 20 %, a program that knows which wishes are possible in 4 %. EQL and Python err equally often there. The first check, on ten tasks picked by hand, is described below and had not shown room for the main question |
+| Is there room? | **Yes, for errors, on 20 tasks drawn by lot** ([`second_check/`](second_check/)): with three answers a language model still errs in 20 %, a program that knows which wishes are possible in 4 %. Fewer than half of these 16 points come from the hidden wish. EQL and Python err equally often there. The first check, on ten tasks picked by hand, is described below and had not shown room for the main question |
 
 Words used below: the *instruction* is the benchmark's full sentence ("Pick the cup and bowl from the counter and place them on the counter next to the sink."); the *title* is only the name of the task ("Place dishes by sink."); the *order* is whichever of the two a method is given. An *end state* is a kitchen as it could be left at the end, done or not.
 

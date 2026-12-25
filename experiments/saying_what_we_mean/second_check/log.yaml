@@ -2,6 +2,15 @@ changes:
   - about: look_at_meanings.py
     what: New program, written after the runs, that says why the methods with many possible meanings err. No hypothesis is decided by it.
     reason: These methods did much worse than expected, and results.json does not say why.
+  - about: look_at_room.py
+    what: New program that splits the gap to the yardstick into the part with and the part without a hidden wish. No hypothesis is decided by it.
+    reason: The judge found that much of the gap is there without any wish.
+  - about: look_for_spoiled_answers.py
+    what: New program that looks for answers that are empty or only a message about a limit.
+    reason: The model provider's weekly limit stopped the runs in the middle.
+  - about: judge_report.md
+    what: The report of the judge, unedited.
+    reason: It was written after the runs.
 left_out:
   - solutions: [python-asked]
     cases: ["AlcoholServingPrep+", "BreadAndCheese+", "ClearFreezer+", "CondimentCollection+", "FillKettle+", "MakeFruitBowl+", "MatchCupAndDrink+", "MeatTransfer+", "PickPlaceToasterOvenToCounter+", "PlaceBreakfastItemsAway+", "PortionInTupperware+", "PrewashFoodSorting+", "SanitizePrepCuttingBoard+"]
