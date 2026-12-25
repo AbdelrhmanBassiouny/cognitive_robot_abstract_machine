@@ -165,7 +165,7 @@ class MujocoElementType(StrEnum):
 
 class MujocoActuatorProperty(StrEnum):
     """
-    A property of a MuJoCo actuator that says what the actuator drives.
+    A property of a MuJoCo actuator that depends on the joint or tendon it drives.
     """
 
     TARGET = "target"
@@ -176,6 +176,11 @@ class MujocoActuatorProperty(StrEnum):
     TRANSMISSION_TYPE = "trntype"
     """
     Whether :attr:`TARGET` names a joint or a tendon.
+    """
+
+    CONTROL_RANGE = "ctrlrange"
+    """
+    The lowest and the highest control input the actuator accepts.
     """
 
 
@@ -1023,6 +1028,20 @@ class MujocoActuator(UniqueSimulatorProperty):
     mujoco.mjtGain.mjGAIN_MUSCLE:   gain_term = mju_muscleGain(…)
     mujoco.mjtGain.mjGAIN_USER:     gain_term = mjcb_act_gain(…)
     """
+
+    @property
+    def holds_position(self) -> bool:
+        """
+        Whether the actuator pulls what it drives towards a position, as MuJoCo's
+        ``position`` actuator does, so that its control input is that position. The
+        input of one that integrates it, as ``intvelocity`` does, is a velocity.
+        """
+        position_coefficient = self.bias_parameters[1]
+        return (
+            self.bias_type == mujoco.mjtBias.mjBIAS_AFFINE
+            and position_coefficient != 0
+            and self.dynamics_type != mujoco.mjtDyn.mjDYN_INTEGRATOR
+        )
 
     @classmethod
     def create_servo(cls, *, servo: PositionServo) -> MujocoActuator:
@@ -1978,6 +1997,51 @@ class MujocoConnectionJoints(Generic[ConnectionType], SubClassSafeGeneric, ABC):
         )
 
     @classmethod
+    def from_degree_of_freedom(
+        cls,
+        *,
+        degree_of_freedom: DegreeOfFreedom,
+        world: World,
+        element_names: SimulatorModelNames,
+    ) -> MujocoConnectionJoints | None:
+        """
+        :param degree_of_freedom: A degree of freedom of the world.
+        :param world: The world it belongs to.
+        :param element_names: The name every entity of the world is built into the
+            model under.
+        :return: The realisation of the connection the degree of freedom belongs to,
+            which among connections that share it is the one it is named after, or
+            ``None`` if no connection has it.
+        """
+        connection = cls.connection_by_degree_of_freedom_id(world=world).get(
+            degree_of_freedom.id
+        )
+        if connection is None:
+            return None
+        return cls.from_connection(
+            connection=connection, world=world, element_names=element_names
+        )
+
+    @classmethod
+    def connection_by_degree_of_freedom_id(
+        cls, *, world: World
+    ) -> dict[UUID, Connection]:
+        """
+        :param world: A world.
+        :return: The connection each degree of freedom of the world belongs to, by the
+            degree of freedom's id. Among connections that share it, this is the one it
+            is named after, or the first one if it is named after none of them.
+        """
+        connection_by_id = {}
+        for connection in world.connections:
+            for degree_of_freedom in connection.dofs:
+                name = degree_of_freedom.name.name
+                known = connection_by_id.setdefault(degree_of_freedom.id, connection)
+                if known.name.name != name and connection.name.name == name:
+                    connection_by_id[degree_of_freedom.id] = connection
+        return connection_by_id
+
+    @classmethod
     @lru_cache(maxsize=None)
     def _realisation_for_type(
         cls, *, connection_type: type[Connection]
@@ -2032,6 +2096,24 @@ class MujocoConnectionJoints(Generic[ConnectionType], SubClassSafeGeneric, ABC):
         """
         return actuator.set_point
 
+    def joint_position(self, *, degree_of_freedom_position: float) -> float:
+        """
+        :param degree_of_freedom_position: A position of the degree of freedom that
+            moves the connection's joint.
+        :return: The position of the joint then: by default the same.
+        """
+        return degree_of_freedom_position
+
+    def actuator_properties(
+        self, *, actuator: Actuator
+    ) -> dict[MujocoActuatorProperty, Any]:
+        """
+        :param actuator: An actuator driving one of the connection's degrees of freedom.
+        :return: The properties of the MuJoCo actuator realising it that depend on the
+            joint it reaches; none by default.
+        """
+        return {}
+
     def own_actuator_controls(self) -> dict[str, float]:
         """
         :return: The control input of every MuJoCo actuator the realisation builds
@@ -2069,8 +2151,17 @@ class MujocoSingleJoint(MujocoConnectionJoints[ConnectionType]):
             equality.type = mujoco.mjtEq.mjEQ_JOINT
             equality.objtype = mujoco.mjtObj.mjOBJ_JOINT
             equality.name1 = joint_name
-            equality.name2 = self._mimicked_joint_name()
-            coefficients = equality_joint["polynomial_coefficients"]
+            mimicked_connection = self._mimicked_connection()
+            if mimicked_connection is None:
+                equality.name2 = self.connection.raw_dof.name.name
+                coefficients = equality_joint["polynomial_coefficients"]
+            else:
+                equality.name2 = self.element_names.element_name(
+                    entity=mimicked_connection
+                )
+                coefficients = self._coefficients_of_mimicking(
+                    mimicked_connection=mimicked_connection
+                )
             data = numpy.array(equality.data)
             data[: len(coefficients)] = coefficients
             equality.data = data
@@ -2095,25 +2186,29 @@ class MujocoSingleJoint(MujocoConnectionJoints[ConnectionType]):
                 action="add",
             )
 
-    def _mimicked_joint_name(self) -> str:
+    def _mimicked_connection(self) -> ActiveConnection1DOF | None:
         """
-        :return: The name of the joint of the connection that the degree of freedom
-            this connection mimics is named after, or the name of the degree of freedom
-            if no connection is.
+        :return: The connection that the degree of freedom this connection mimics is
+            named after, or ``None`` if no connection is.
         """
         degree_of_freedom = self.connection.raw_dof
-        mimicked_connection = next(
-            (
-                other
-                for other in self.world.connections
-                if degree_of_freedom in other.dofs
-                and other.name.name == degree_of_freedom.name.name
-            ),
-            None,
-        )
-        if mimicked_connection is None:
-            return degree_of_freedom.name.name
-        return self.element_names.element_name(entity=mimicked_connection)
+        connection = self.connection_by_degree_of_freedom_id(world=self.world)[
+            degree_of_freedom.id
+        ]
+        if connection.name.name != degree_of_freedom.name.name:
+            return None
+        return connection
+
+    def _coefficients_of_mimicking(
+        self, *, mimicked_connection: ActiveConnection1DOF
+    ) -> list[float]:
+        """
+        :param mimicked_connection: Another connection with the same degree of freedom.
+        :return: The coefficients of the polynomial that gives the position of this
+            connection from that of the other one, the constant term first.
+        """
+        ratio = self.connection.multiplier / mimicked_connection.multiplier
+        return [self.connection.offset - ratio * mimicked_connection.offset, ratio]
 
     def home_joint_positions(self) -> list[float]:
         return [
@@ -2131,6 +2226,69 @@ class MujocoConnectionJoint(MujocoSingleJoint[Connection]):
     """
     A connection no more specific realisation exists for, built as a single joint.
     """
+
+
+@dataclass(kw_only=True)
+class MujocoActiveConnection1DOFJoint(MujocoSingleJoint[ActiveConnection1DOF]):
+    """
+    A connection with one degree of freedom, built as a hinge or slide joint that holds
+    the connection's own position, with its multiplier and offset applied.
+    """
+
+    def home_joint_positions(self) -> list[float]:
+        """
+        :return: The position of the connection, unlike the position of its degree of
+            freedom that :meth:`MujocoSingleJoint.home_joint_positions` returns.
+        """
+        return [self.connection.position]
+
+    def joint_position(self, *, degree_of_freedom_position: float) -> float:
+        """
+        :param degree_of_freedom_position: A position of the connection's degree of
+            freedom.
+        :return: That position with the connection's multiplier and offset applied.
+        """
+        connection = self.connection
+        return degree_of_freedom_position * connection.multiplier + connection.offset
+
+    def control_of(self, *, actuator: Actuator) -> float:
+        """
+        :param actuator: An actuator driving the connection's degree of freedom.
+        :return: The velocity the joint is commanded to for a velocity servo, the
+            position it is commanded to for one whose :class:`MujocoActuator` holds a
+            position, and the actuator's set point for any other, a position servo
+            included.
+        """
+        if isinstance(actuator, VelocityServo):
+            return self.connection.velocity
+        mujoco_actuator = actuator.get_simulator_property_of_type(
+            property_type=MujocoActuator
+        )
+        if mujoco_actuator is not None and mujoco_actuator.holds_position:
+            return self.joint_position(degree_of_freedom_position=actuator.set_point)
+        return super().control_of(actuator=actuator)
+
+    def actuator_properties(
+        self, *, actuator: Actuator
+    ) -> dict[MujocoActuatorProperty, Any]:
+        """
+        :param actuator: An actuator driving the connection's degree of freedom.
+        :return: The limits of the joint's position as the control range of a position
+            servo, if the joint has any.
+        """
+        limits = self.connection.dof.limits
+        if (
+            not isinstance(actuator, PositionServo)
+            or limits.lower.position is None
+            or limits.upper.position is None
+        ):
+            return {}
+        return {
+            MujocoActuatorProperty.CONTROL_RANGE: [
+                limits.lower.position,
+                limits.upper.position,
+            ]
+        }
 
 
 @dataclass(kw_only=True)
@@ -3409,13 +3567,10 @@ class MujocoBuilder(MultiSimBuilder):
         ).build(builder=self)
 
     def _build_actuator(self, *, actuator: Actuator) -> None:
-        [degree_of_freedom] = actuator.dofs
         self._add_actuator(
             actuator=actuator,
             name=self.element_names.element_name(entity=actuator),
-            transmission=self._transmission_for_degree_of_freedom(
-                degree_of_freedom=degree_of_freedom
-            ),
+            transmission=self._transmission(actuator=actuator),
         )
 
     def build_actuator_on_joint(
@@ -3459,30 +3614,27 @@ class MujocoBuilder(MultiSimBuilder):
                 action="add",
             )
 
-    def _transmission_for_degree_of_freedom(
-        self, *, degree_of_freedom: DegreeOfFreedom
-    ) -> dict[str, Any]:
+    def _transmission(self, *, actuator: Actuator) -> dict[MujocoActuatorProperty, Any]:
         """
-        :param degree_of_freedom: The degree of freedom an actuator drives.
-        :return: The actuator's transmission properties: the joint moving that degree
-            of freedom, or the tendon of its name if no joint does.
+        :param actuator: An actuator of the world.
+        :return: The properties that say what the actuator drives: the joint moving its
+            degree of freedom, with what depends on that joint, or the tendon of the
+            degree of freedom's name if no joint does.
         """
-        connection = next(
-            (
-                candidate
-                for candidate in self.world.connections
-                if any(dof.id == degree_of_freedom.id for dof in candidate.dofs)
-            ),
-            None,
+        [degree_of_freedom] = actuator.dofs
+        connection_joints = MujocoConnectionJoints.from_degree_of_freedom(
+            degree_of_freedom=degree_of_freedom,
+            world=self.world,
+            element_names=self.element_names,
         )
-        if connection is None:
+        if connection_joints is None:
             return {
                 MujocoActuatorProperty.TARGET: degree_of_freedom.name.name,
                 MujocoActuatorProperty.TRANSMISSION_TYPE: mujoco.mjtTrn.mjTRN_TENDON,
             }
-        joint_name = MujocoConnectionJoints.from_connection(
-            connection=connection, world=self.world, element_names=self.element_names
-        ).joint_name_of(degree_of_freedom=degree_of_freedom)
+        joint_name = connection_joints.joint_name_of(
+            degree_of_freedom=degree_of_freedom
+        )
         joint_spec = self._find_entity(
             entity_type=mujoco.mjtObj.mjOBJ_JOINT, entity_name=joint_name
         )
@@ -3494,6 +3646,7 @@ class MujocoBuilder(MultiSimBuilder):
         return {
             MujocoActuatorProperty.TARGET: joint_spec.name,
             MujocoActuatorProperty.TRANSMISSION_TYPE: mujoco.mjtTrn.mjTRN_JOINT,
+            **connection_joints.actuator_properties(actuator=actuator),
         }
 
     def _build_camera(self, *, camera: MultiSimCamera) -> None:
@@ -4152,13 +4305,22 @@ class MujocoConnectionSpawner(MujocoEntitySpawner, ConnectionSpawner):
     ) -> bool:
         joint_props = Mujoco1DOFJointConverter.convert(entity=connection)
         del joint_props["name"]
-        return self._add_to_simulator(
+        is_added = self._add_to_simulator(
             simulator=simulator,
             entity=connection,
             element_type=MujocoElementType.JOINT,
             properties=joint_props,
             parent=connection.child,
         )
+        if not is_added:
+            return False
+        # The integrator overwrites a position that is set while it steps.
+        with simulator._model_lock:
+            simulator.set_joint_value(
+                joint_name=self.element_names.element_name(entity=connection),
+                value=connection.position,
+            )
+        return True
 
 
 @dataclass(kw_only=True)
@@ -4218,24 +4380,19 @@ class MujocoActuatorSpawner(MujocoEntitySpawner, ActuatorSpawner):
         del actuator_props["name"]
         del actuator_props["dof_names"]
         [degree_of_freedom] = actuator.dofs
-        connection = next(
-            (
-                candidate
-                for candidate in actuator._world.connections
-                if degree_of_freedom in candidate.dofs
-            ),
-            None,
+        connection_joints = MujocoConnectionJoints.from_degree_of_freedom(
+            degree_of_freedom=degree_of_freedom,
+            world=actuator._world,
+            element_names=self.element_names,
         )
-        if connection is None:
+        if connection_joints is None:
             raise MujocoEntityNotFoundError(
                 entity_name=degree_of_freedom.name.name,
                 entity_type=mujoco.mjtObj.mjOBJ_JOINT,
             )
-        joint_name = MujocoConnectionJoints.from_connection(
-            connection=connection,
-            world=actuator._world,
-            element_names=self.element_names,
-        ).joint_name_of(degree_of_freedom=degree_of_freedom)
+        joint_name = connection_joints.joint_name_of(
+            degree_of_freedom=degree_of_freedom
+        )
         joint_spec = simulator.get_joint(joint_name=joint_name).result
         if joint_spec is None:
             raise MujocoEntityNotFoundError(
@@ -4687,7 +4844,7 @@ class MujocoSynchronizer(MultiSimSynchronizer):
             self._move_position_set_points(
                 positions=positions, previous_positions=previous_positions
             )
-            self._command_actuators()
+            self._command_actuators(controls=self._actuator_controls())
 
     def _move_position_set_points(
         self,
@@ -4733,28 +4890,32 @@ class MujocoSynchronizer(MultiSimSynchronizer):
             actuator's set point, and of every actuator a realisation builds itself. A
             position servo is controlled by :meth:`_position_servo_control`.
         """
-        connection_by_dof_id = {
-            degree_of_freedom.id: connection
-            for connection in self._world.connections
-            for degree_of_freedom in connection.dofs
-        }
+        connection_by_dof_id = (
+            MujocoConnectionJoints.connection_by_degree_of_freedom_id(world=self._world)
+        )
         controls = {}
         for actuator in self._world.actuators:
             [degree_of_freedom] = actuator.dofs
-            if isinstance(actuator, PositionServo):
-                controls[self.element_names.element_name(entity=actuator)] = (
-                    self._position_servo_control(servo=actuator)
-                )
-                continue
+            is_position_servo = isinstance(actuator, PositionServo)
+            set_point = (
+                self._position_servo_control(servo=actuator)
+                if is_position_servo
+                else actuator.set_point
+            )
             connection = connection_by_dof_id.get(degree_of_freedom.id)
-            controls[self.element_names.element_name(entity=actuator)] = (
-                actuator.set_point
-                if connection is None
-                else MujocoConnectionJoints.from_connection(
-                    connection=connection,
-                    world=self._world,
-                    element_names=self.element_names,
-                ).control_of(actuator=actuator)
+            actuator_name = self.element_names.element_name(entity=actuator)
+            if connection is None:
+                controls[actuator_name] = set_point
+                continue
+            connection_joints = MujocoConnectionJoints.from_connection(
+                connection=connection,
+                world=self._world,
+                element_names=self.element_names,
+            )
+            controls[actuator_name] = (
+                connection_joints.joint_position(degree_of_freedom_position=set_point)
+                if is_position_servo
+                else connection_joints.control_of(actuator=actuator)
             )
         for connection in self._world.connections:
             controls.update(
@@ -4769,10 +4930,9 @@ class MujocoSynchronizer(MultiSimSynchronizer):
     def _position_servo_control(self, *, servo: PositionServo) -> float:
         """
         :param servo: A position servo of the world.
-        :return: The control input that makes `servo` push its joint towards its entry
-            in :attr:`_position_set_points` and, by the damping of its gains, towards the
-            velocity the world commands, so the joint follows a moving set point without
-            trailing behind it.
+        :return: The position to command the servo's degree of freedom to: its entry in
+            :attr:`_position_set_points`, ahead by as much as the damping of the servo's
+            gains would make it trail behind at the velocity the world commands.
         """
         [degree_of_freedom] = servo.dofs
         set_point = self._position_set_points.setdefault(
@@ -4783,15 +4943,15 @@ class MujocoSynchronizer(MultiSimSynchronizer):
             set_point + servo.gains.damping / servo.gains.stiffness * commanded_velocity
         )
 
-    def _command_actuators(self) -> None:
+    def _command_actuators(self, *, controls: dict[str, float]) -> None:
         """
-        Hand every actuator whose control input changed its new one, instead of writing
-        the world's positions into ``qpos``: a position servo's joint then reaches its
-        set point through the actuator's own dynamics, as fast and as hard as its gains
-        allow, rather than being teleported there, and a velocity servo's joint moves
-        at its set point.
+        Hand every actuator whose control input changed its new one. Its joint then moves
+        through the actuator's own dynamics, as fast and as hard as its gains allow,
+        rather than being teleported.
+
+        :param controls: The control input of each actuator to command, by its name.
         """
-        for actuator_name, control in self._actuator_controls().items():
+        for actuator_name, control in controls.items():
             if self._sent_controls.get(actuator_name) == control:
                 continue
             self.simulator.set_actuator_control(
@@ -4810,7 +4970,7 @@ class MujocoSynchronizer(MultiSimSynchronizer):
         """
         self._sent_controls.clear()
         self._position_set_points.clear()
-        self._command_actuators()
+        self._command_actuators(controls=self._actuator_controls())
 
     @property
     def servo_commands(self) -> MujocoServoCommands:
@@ -4898,9 +5058,10 @@ class MujocoSynchronizer(MultiSimSynchronizer):
         :param connection: The 1DoF connection whose DoF is written.
         :param qpos_address: Index of the joint's single qpos slot.
         """
-        self._world.state[connection.raw_dof.id].position = float(
-            self.simulator._mj_data.qpos[qpos_address]
-        )
+        joint_position = float(self.simulator._mj_data.qpos[qpos_address])
+        self._world.state[connection.raw_dof.id].position = (
+            joint_position - connection.offset
+        ) / connection.multiplier
 
     def _sim_to_world(self) -> None:
         """
@@ -5018,7 +5179,7 @@ class MujocoSynchronizer(MultiSimSynchronizer):
         idx = state_index[connection.raw_dof.id]
         if positions[idx] == previous_positions[idx]:
             return
-        self.simulator._mj_data.qpos[qpos_address] = positions[idx]
+        self.simulator._mj_data.qpos[qpos_address] = connection.position
 
     def _on_state_change(self) -> None:
         """
@@ -5037,9 +5198,17 @@ class MujocoSynchronizer(MultiSimSynchronizer):
             previous_positions = self._state_callback.previous_world_state_data
 
             if len(positions) != len(previous_positions):
-                # Model shape changed since the last notification (e.g. a spawn
-                # just added DoFs). The spawner already wrote the initial qpos
-                # for the new entities; just rebase the diff and return.
+                # A spawn just added DoFs. The spawner already wrote the initial qpos of
+                # the new entities, but not what their actuators hold. The other
+                # actuators keep the control they are working towards.
+                with self.simulator._model_lock:
+                    self._command_actuators(
+                        controls={
+                            actuator_name: control
+                            for actuator_name, control in self._actuator_controls().items()
+                            if actuator_name not in self._sent_controls
+                        }
+                    )
                 self._state_callback.update_previous_world_state()
                 return
 

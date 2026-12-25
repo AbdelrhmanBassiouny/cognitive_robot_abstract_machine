@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<robot name="mimicking_slides">
+  <link name="base"/>
+  <link name="leader">
+    <inertial>
+      <mass value="1"/>
+      <inertia ixx="0.01" ixy="0" ixz="0" iyy="0.01" iyz="0" izz="0.01"/>
+    </inertial>
+  </link>
+  <link name="follower">
+    <inertial>
+      <mass value="1"/>
+      <inertia ixx="0.01" ixy="0" ixz="0" iyy="0.01" iyz="0" izz="0.01"/>
+    </inertial>
+  </link>
+  <joint name="leader_joint" type="prismatic">
+    <parent link="base"/>
+    <child link="leader"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-1" upper="1" effort="10" velocity="1"/>
+    <dynamics damping="5"/>
+  </joint>
+  <joint name="follower_joint" type="prismatic">
+    <parent link="base"/>
+    <child link="follower"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-3" upper="3" effort="10" velocity="1"/>
+    <dynamics damping="5"/>
+    <mimic joint="leader_joint" multiplier="-2" offset="0.1"/>
+  </joint>
+</robot>
