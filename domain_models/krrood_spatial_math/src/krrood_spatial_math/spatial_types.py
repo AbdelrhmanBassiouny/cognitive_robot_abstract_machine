@@ -1268,28 +1268,26 @@ class RotationMatrix(
         reference_frame: CartesianFrame3Dimensional | None = None,
     ) -> RotationMatrix:
         """
-        Create a rotation matrix from 2 or 3 orthogonal vectors.
+        Create the rotation whose axes point along the given orthogonal vectors.
 
-        If exactly two of x, y, z must be provided. The third will be computed using the cross product.
+        An axis that is not given completes the right-handed frame.
 
-        Valid combinations:
-        - x and y provided: z = x × y
-        - x and z provided: y = z × x
-        - y and z provided: x = y × z
-        - x, y, and z provided: all three used directly
+        :param x: The direction of the x-axis, of any length.
+        :param y: The direction of the y-axis, of any length.
+        :param z: The direction of the z-axis, of any length.
+        :param reference_frame: The frame the vectors are given in.
+        :return: The rotation with these axes.
+        :raises InsufficientVectorsError: If fewer than two vectors are given.
         """
-        if x is None and y is None and z is None:
+        if sum(vector is None for vector in (x, y, z)) > 1:
             raise InsufficientVectorsError(x=x, y=y, z=z)
-        if x is not None and y is not None and z is None:
+        if z is None:
             z = x.cross(other=y)
-        elif x is not None and y is None and z is not None:
+        elif y is None:
             y = z.cross(other=x)
-        elif x is None and y is not None and z is not None:
+        elif x is None:
             x = y.cross(other=z)
-        x.scale(a=1)
-        y.scale(a=1)
-        z.scale(a=1)
-        R = cls(
+        return cls(
             data=[
                 [x[0], y[0], z[0], 0],
                 [x[1], y[1], z[1], 0],
@@ -1297,8 +1295,7 @@ class RotationMatrix(
                 [0, 0, 0, 1],
             ],
             reference_frame=reference_frame,
-        )
-        return R
+        ).normalize()
 
     @classmethod
     def from_x_axis(
