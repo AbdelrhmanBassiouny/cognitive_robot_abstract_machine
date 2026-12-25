@@ -1266,3 +1266,103 @@ def test_refinement_keeps_the_objects_a_query_only_groups_by():
             add(concluded, "special")
 
     assert rule_tree.tolist() == [["general"], ["special"], ["general"]]
+
+
+# %% rule tree of a query without a condition
+
+
+@pytest.mark.parametrize("add_rule", [None, refinement, alternative, next_rule])
+def test_rule_tree_of_a_query_without_a_condition(
+    add_rule: Callable[..., Query] | None,
+):
+    """
+    The first rule of a query without a condition holds for every object, as if the
+    query had a condition that is always true.
+    """
+    numbers = variable(int, domain=[1, 2, 3])
+    results = []
+    for has_condition in (True, False):
+        view = deduced_variable(ExampleView)
+        rule_tree = entity(view)
+        if has_condition:
+            rule_tree = rule_tree.where(numbers > 0)
+        with rule_tree:
+            add(view, inference(ExampleView)(connection=numbers))
+            if add_rule is not None:
+                with add_rule(numbers >= 2):
+                    add(view, inference(ExampleFixedView)(connection=numbers))
+        results.append(rule_tree.tolist())
+    with_condition, without_condition = results
+
+    assert ExampleView(connection=1) in with_condition
+    assert without_condition == with_condition
+
+
+def test_attribute_concluded_by_a_query_without_a_condition():
+    """
+    A value concluded for an attribute reaches every row of a query without a condition,
+    except where a refinement holds.
+    """
+    connections = [
+        ExampleConnection(type_code=type_code, name="unnamed")
+        for type_code in range(1, 4)
+    ]
+    connection = variable(ExampleConnection, domain=connections)
+    rule_tree = set_of(connection, connection.name)
+    with rule_tree:
+        add(connection.name, "general")
+        with refinement(connection.type_code == 2):
+            add(connection.name, "special")
+
+    assert [
+        (row[connection].type_code, row[connection.name]) for row in rule_tree.tolist()
+    ] == [(1, "general"), (2, "special"), (3, "general")]
+
+
+def test_refinement_without_conclusion_keeps_every_object_without_a_condition():
+    """
+    A refinement that concludes nothing leaves the objects of a query without a
+    condition as they are.
+    """
+    numbers = variable(int, domain=[1, 2, 3])
+    rule_tree = entity(numbers)
+    with rule_tree:
+        with refinement(numbers == 2):
+            pass
+
+    assert rule_tree.tolist() == [1, 2, 3]
+
+
+def test_condition_stated_after_opening_an_empty_rule_tree_filters_the_query():
+    """
+    A condition stated after a rule tree was opened without writing a rule is the only
+    condition of the query.
+    """
+    numbers = variable(int, domain=[1, 2, 3])
+    query = entity(numbers)
+    with query:
+        pass
+    condition = numbers > 1
+    query.where(condition)
+
+    assert query.tolist() == [2, 3]
+    assert query._where_expression_.conjuncts == [condition]
+
+
+@pytest.mark.parametrize("is_grouped", [False, True])
+def test_rules_reach_what_refers_to_a_query_without_a_condition(is_grouped: bool):
+    """
+    What was derived from a query before its rule tree was opened follows its rules.
+    """
+    numbers = variable(int, domain=[1, 2, 3])
+    view = deduced_variable(ExampleView)
+    rule_tree = entity(view)
+    if is_grouped:
+        rule_tree.grouped_by(view)
+    connection = rule_tree.connection
+    with rule_tree:
+        add(view, inference(ExampleView)(connection=numbers))
+        with refinement(numbers == 2):
+            add(view, inference(ExampleFixedView)(connection=numbers * 10))
+
+    assert entity(connection).tolist() == [1, 20, 3]

@@ -219,10 +219,14 @@ class RippleDownRulesSerializer:
         rule_tree = DecomposedRuleTree.from_condition(
             condition=self.rdr.query._conditions_root_
         )
-        base_condition = ast_unparse_expression(
-            ConditionSourceEmitter.emit_source(
-                subject=rule_tree.base_condition, context=context
+        base_condition = (
+            ast_unparse_expression(
+                ConditionSourceEmitter.emit_source(
+                    subject=rule_tree.base_condition, context=context
+                )
             )
+            if self.rdr.query.is_constrained_or_grouped
+            else None
         )
         body = indent(
             ast_unparse_statements(emitter.emit_rule_body(rule_tree=rule_tree)),

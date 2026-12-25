@@ -19,7 +19,10 @@ from krrood.entity_query_language.core.base_expressions import (
     SymbolicExpression,
     TruthValueOperator,
 )
-from krrood.entity_query_language.core.variable import InstantiatedVariable
+from krrood.entity_query_language.core.variable import (
+    InstantiatedVariable,
+    Literal,
+)
 from krrood.entity_query_language.evaluation_context import (
     EvaluationContext,
     EvaluationObserver,
@@ -59,7 +62,10 @@ def is_condition_participant(
         :class:`~krrood.entity_query_language.operators.core_logical_operators.LogicalOperator`,
         or if it was evaluated (or, per *parent*, reached) as a direct child of a
         :class:`~krrood.entity_query_language.core.base_expressions.TruthValueOperator`.
+        A literal never does, since it is the same for every row.
     """
+    if isinstance(expression, Literal):
+        return False
     if isinstance(expression, (Comparator, Predicate, LogicalOperator)):
         return True
     if parent is not None:

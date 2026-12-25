@@ -7,7 +7,7 @@ reason to edit a rule. Do not change the tree's structure, and do not add rules.
 {{ type_imports }}
 
 {{ variable_name }} = variable({{ case_type_name }}, domain=[])
-{{ local_names.QUERY }} = entity({{ variable_name }}).where({{ base_condition }})
+{{ local_names.QUERY }} = entity({{ variable_name }}){% if base_condition %}.where({{ base_condition }}){% endif +%}
 with {{ local_names.QUERY }}:
 {{ body }}
 {{ local_names.QUERY }}.build()

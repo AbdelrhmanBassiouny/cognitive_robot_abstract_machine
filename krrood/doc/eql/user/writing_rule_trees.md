@@ -60,6 +60,8 @@ fixed = variable(ExampleFixedConnection, domain=None)
 query = an(entity(views).where(fixed.parent == body, fixed.child == handle))
 ````
 
+Without a `where()` clause, the default conclusion applies to every combination of the values it is built from.
+
 ### 1. Default Conclusion
 The default conclusion is the one that is applied if none of the other branches match. So in the example bellow, we
  want to deduce a `Drawer` by default for every solution of the query.
