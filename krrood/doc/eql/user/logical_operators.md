@@ -61,13 +61,54 @@ Negation can be particularly useful for "anti-joins" or excluding specific subse
 
 ## The Implication (IMPLIES)
 
-`implies(a, b)` holds wherever `a` does not hold or `b` does. It is the same condition as
-`or_(not_(a), b)`, and `b` is evaluated only where `a` holds, so it may read a field that only some types have:
+`implies(a, b)` holds wherever `a` is false or `b` is true. It is the same condition as
+`or_(not_(a), b)`, and `b` is not evaluated where `a` is false, so it may read a field that only some types have:
 
 ```python
 # Every robot, except drones that fly too low
 query = entity(r).where(implies(HasType(variable=r, types_=Drone), r.altitude > 10))
 ```
+
+## Conditions on a Missing Value
+
+A condition that reads a value that is not there, such as an attribute of `None` or an element of an empty
+collection, is neither true nor false: it is **unknown**. `where` selects only what is true.
+
+| Condition | True if | False if | Otherwise |
+| --- | --- | --- | --- |
+| `and_(a, b)` | both are true | one is false | unknown |
+| `or_(a, b)` | one is true | both are false | unknown |
+| `not_(a)` | `a` is false | `a` is true | unknown |
+| `implies(a, b)` | `a` is false or `b` is true | `a` is true and `b` is false | unknown |
+| `exists(x, a)` | `a` is true for one `x` | otherwise | never unknown |
+| `for_all(x, a)` | `a` is true for every `x` | `a` is false for one `x` | unknown |
+
+The order of the operands does not matter, and neither a comparison with a missing value nor
+its negation selects anything:
+
+```python
+heavy = robot.tool.weight > 5  # unknown for a robot whose tool is None
+
+entity(robot).where(or_(heavy, robot.battery > 50))  # selects a robot without a tool by its battery
+entity(robot).where(not_(heavy))                     # only robots with a light tool
+entity(robot).where(or_(not_(heavy), robot.tool == None))  # and the robots without a tool
+```
+
+`None` itself is a value: `robot.tool == None` is true for a robot without a tool, `not_(robot.battery == 5)` selects a
+robot whose battery is `None`, and `robot.battery > 5` raises Python's `TypeError` for it. A variable whose domain is
+empty has no rows at all, so a condition on it selects nothing.
+
+A match has no row where a value to select, to order by or to conclude from is missing:
+`entity(robot).ordered_by(variable=robot.tool.weight)` leaves out a robot without a tool.
+`entity(robot).distinct(robot.tool.weight)` keeps the first of them, since all rows without the value count as equal.
+
+A query translated to SQL differs in two ways. A `None` in a column is unknown there, not a value. And a condition that
+reads an attribute of a related object leaves out every row without that object, also inside `or_`.
+
+A quantifier only asks for which elements its condition is true, so an element it is unknown for does not count:
+`not_(exists(tool, tool.weight > 5))` keeps a robot of which one tool has no weight, if no other tool is heavy.
+`not_(for_all(x, a))` is `exists(x, not_(a))`: it asks for an element that `a` is false for. With an element that `a` is
+unknown for, and none it is false for, neither `for_all` nor its negation holds.
 
 ## Quantifiers (FOR ALL and EXISTS)
 

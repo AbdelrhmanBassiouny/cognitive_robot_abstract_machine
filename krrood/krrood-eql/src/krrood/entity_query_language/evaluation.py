@@ -153,7 +153,7 @@ class SatisfiedConditionTracker(EvaluationObserver):
         evaluation_context = get_evaluation_context()
         if not evaluation_context.active_conditions_root.has_condition:
             return
-        if result.is_false:
+        if not result.is_true:
             return
 
         evaluated = evaluation_context.evaluated_expression_ids
@@ -190,9 +190,13 @@ class InferenceRecorder(EvaluationObserver):
     """
 
     def on_result_yielded(self, *, expression, result):
+        """
+        Record the instance that *result* binds, if *expression* infers instances and
+        has one for these bindings.
+        """
         if not monitored.is_monitored(target=type(expression)):
             return
-        if expression._id_ not in result.bindings:
+        if expression._id_ not in result.bindings or result.is_unknown:
             return
         # Only record for InstantiatedVariable subclasses whose _evaluate__
         # delegates to _instantiate_using_child_variables_and_yield_results_ (that is,

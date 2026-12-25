@@ -9,6 +9,7 @@ stage stays single-responsibility and the query node itself stays thin and inspe
 
 from __future__ import annotations
 
+import itertools
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 
@@ -17,6 +18,7 @@ from typing_extensions import Any, Callable, Iterator, TYPE_CHECKING
 from krrood.entity_query_language.core.base_expressions import (
     OperationResult,
     Selectable,
+    UnknownValue,
 )
 
 if TYPE_CHECKING:
@@ -67,28 +69,34 @@ class Ordering(ResultTransformer):
     def transform(
         self, *, results: Iterator[OperationResult]
     ) -> Iterator[OperationResult]:
-        yield from sorted(
-            results,
-            key=lambda result: self._sort_key_(result=result),
+        rows_to_order = [
+            (ordering_value, result)
+            for result in results
+            for ordering_value in itertools.islice(
+                self._ordering_values_(result=result), 1
+            )
+        ]
+        rows_to_order.sort(
+            key=lambda row: self.key(row[0]) if self.key else row[0],
             reverse=self.descending,
         )
+        yield from (result for _, result in rows_to_order)
 
-    def _sort_key_(self, *, result: OperationResult) -> Any:
+    def _ordering_values_(self, *, result: OperationResult) -> Iterator[Any]:
         """
         :param result: A result row to order.
-        :return: The comparison key for *result*, resolving the ordering variable against the row's
-            bindings (evaluating it when not already bound) and applying the optional key function.
+        :return: The values the ordering variable has in the row, none where it is
+            missing.
         """
-        variable_id = self.variable._id_
-        if variable_id not in result.all_bindings:
-            ordering_value = next(
-                self.variable._evaluate_(
-                    sources=OperationResult(bindings=result.all_bindings)
-                )
-            ).value
-        else:
-            ordering_value = result.all_bindings[variable_id]
-        return self.key(ordering_value) if self.key else ordering_value
+        bindings = result.all_bindings
+        bound_value = bindings.get(self.variable._id_, UnknownValue.UNKNOWN)
+        if bound_value is not UnknownValue.UNKNOWN:
+            yield bound_value
+            return
+        for ordering_result in self.variable._evaluate_(
+            sources=OperationResult(bindings=bindings)
+        ):
+            yield ordering_result.value
 
 
 @dataclass(kw_only=True)

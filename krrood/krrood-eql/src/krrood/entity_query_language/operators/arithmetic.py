@@ -23,6 +23,7 @@ from krrood.entity_query_language.core.base_expressions import (
     Selectable,
     SymbolicExpression,
     UnaryExpression,
+    UnknownValue,
 )
 from krrood.entity_query_language.core.mapped_variable import CanBehaveLikeAVariable
 from krrood.entity_query_language.operators.math_operations import MathOperator
@@ -73,7 +74,9 @@ class ArithmeticOperation(
         """
         yield from (
             self._operation_result_(child_result=child_result)
-            for child_result in self._evaluate_product_(sources=sources)
+            for child_result in self._evaluate_product_(
+                sources=sources, includes_unknown=True
+            )
         )
 
     def _operation_result_(self, *, child_result: OperationResult) -> OperationResult:
@@ -81,13 +84,15 @@ class ArithmeticOperation(
         Compute the operation for one product result and bind its value.
 
         :param child_result: The result carrying the values of both operands.
-        :return: The result with this operation's value bound under its own id.
+        :return: The result with this operation's value bound under its own id, unknown
+            where an operand has no value.
         """
-        operands = (
+        if child_result.has_unknown_among(expressions=self._product_operands_):
+            return self._build_unknown_result_(child_result=child_result)
+        value = self.math_operator.function(
             self.left._process_result_(result=child_result),
             self.right._process_result_(result=child_result),
         )
-        value = self.math_operator.function(*operands)
         return self._build_operation_result_(
             bindings=child_result.bindings | {self._id_: value},
             child_result=child_result,
@@ -128,13 +133,18 @@ class UnaryArithmeticOperation(UnaryExpression, CanBehaveLikeAVariable[T]):
                 | {self._id_: self._operation_value_(child_result=child_result)},
                 child_result=child_result,
             )
-            for child_result in self._child_._evaluate_(sources=sources)
+            for child_result in self._child_._evaluate_(
+                sources=sources, includes_unknown=True
+            )
         )
 
     def _operation_value_(self, *, child_result: OperationResult) -> Any:
         """
         :param child_result: The result carrying the child's value.
-        :return: The operator applied to the child's value.
+        :return: The operator applied to the child's value, unknown where the child has
+            none.
         """
+        if child_result.is_unknown:
+            return UnknownValue.UNKNOWN
         value = self._child_._process_result_(result=child_result)
         return self.math_operator.function(value)

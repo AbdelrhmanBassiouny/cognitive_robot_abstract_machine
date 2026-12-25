@@ -167,7 +167,7 @@ class QuantifiedConditional(LogicalBinaryOperator, ABC):
             yield from self._evaluate_for_outer_binding_(sources=sources)
             return
         for outer_result in cartesian_product_while_passing_the_bindings_around(
-            outer_visible_variables, sources
+            outer_visible_variables, sources, includes_unknown=True
         ):
             yield from self._evaluate_for_outer_binding_(sources=outer_result)
 
@@ -181,6 +181,28 @@ class QuantifiedConditional(LogicalBinaryOperator, ABC):
         :param sources: The bindings, with every outer-visible variable bound.
         :return: The results of the quantifier under these bindings.
         """
+
+    @property
+    def _unknown_counts_as_false_(self) -> bool:
+        """
+        Overrides :attr:`LogicalOperator._unknown_counts_as_false_`: a quantifier only
+        asks for which values its condition is true, whatever it is part of.
+        """
+        return True
+
+    def _evaluate_child_as_condition_(
+        self, *, child: SymbolicExpression, sources: OperationResult | None
+    ) -> Iterator[OperationResult]:
+        """
+        Overrides :meth:`TruthValueOperator._evaluate_child_as_condition_`: a value for
+        which the condition is unknown does not satisfy it, as in the ``EXISTS`` of a
+        database, so a quantifier itself is always true or false.
+        """
+        for result in super()._evaluate_child_as_condition_(
+            child=child, sources=sources
+        ):
+            if not result.is_unknown:
+                yield result
 
     def _outer_visible_variables_(self) -> tuple[Selectable, ...]:
         """

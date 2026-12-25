@@ -219,7 +219,7 @@ class Refinement(LogicalBinaryOperator, ConclusionSelector):
         for left_value in self._evaluate_child_as_condition_(
             child=self.left, sources=sources
         ):
-            if left_value.is_false:
+            if not left_value.is_true:
                 yield from self.get_operation_result_and_clear_conclusion(
                     result=left_value
                 )
@@ -255,7 +255,12 @@ class Refinement(LogicalBinaryOperator, ConclusionSelector):
     def get_operation_result_and_clear_conclusion(
         self, *, result: OperationResult
     ) -> Iterable[OperationResult]:
-        left_branch_failed = result.operand is self.left and result.is_false
+        """
+        :param result: A result of one of the two branches.
+        :return: This refinement's result for it, carrying the conclusions of the branch
+            if it holds.
+        """
+        left_branch_failed = result.operand is self.left and not result.is_true
         if result.is_true:
             self._conclusions_.update(result.operand._conclusions_)
         yield self._build_operation_result_with_truth_(
@@ -392,7 +397,7 @@ class Alternative(OR, ConclusionSelector):
         for left_value in self._evaluate_child_as_condition_(
             child=self.left, sources=sources
         ):
-            if left_value.is_false:
+            if not left_value.is_true:
                 continue
             for combination in cartesian_product_while_passing_the_bindings_around(
                 shared_variables, left_value
@@ -404,7 +409,7 @@ class Alternative(OR, ConclusionSelector):
         for right_value in self._evaluate_child_as_condition_(
             child=self.right, sources=sources
         ):
-            if right_value.is_false:
+            if not right_value.is_true:
                 yield self._build_operation_result_with_truth_(
                     truth=False, bindings=right_value.bindings, child_result=right_value
                 )

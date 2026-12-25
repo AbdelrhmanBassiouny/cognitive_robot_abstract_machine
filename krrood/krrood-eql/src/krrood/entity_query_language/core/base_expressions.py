@@ -17,6 +17,7 @@ from collections import UserDict
 from contextlib import AbstractContextManager
 from copy import copy
 from dataclasses import dataclass, field, replace
+from enum import Enum, auto
 from functools import cached_property
 from types import EllipsisType
 from uuid import UUID
@@ -27,6 +28,7 @@ from typing_extensions import (
     Dict,
     Any,
     ClassVar,
+    Iterable,
     Iterator,
     Self,
     TYPE_CHECKING,
@@ -69,15 +71,30 @@ identifier to its value.
 """
 
 
+class UnknownValue(Enum):
+    """
+    What an expression is bound to where it has no value, such as an attribute of
+    ``None`` or an element of an empty collection, and a condition where it is neither
+    true nor false.
+    """
+
+    UNKNOWN = auto()
+
+    def __bool__(self) -> bool:
+        """
+        :return: ``False``, since what is unknown does not hold.
+        """
+        return False
+
+
 @dataclass(kw_only=True)
 class RuleTreeContext:
     """
     A ``with``-block anchor together with the parent edge its rule tree reaches it by.
 
-    A shared node has several parents, so which parent a rule-tree edit must happen above
-    is only defined relative to the branch that is asking. Recording that edge when the
-    block is entered keeps the answer independent of which parent happened to be attached
-    first.
+    A shared node has several parents, so which parent a rule-tree edit must happen
+    above depends on the branch that is asking. Recording that edge when the block is
+    entered keeps the answer independent of the order the parents were attached in.
     """
 
     condition: SymbolicExpression
@@ -87,8 +104,8 @@ class RuleTreeContext:
 
     owning_parent: SymbolicExpression | None
     """
-    The parent through which the asking rule tree reaches :attr:`condition`, kept current
-    by whoever splices a new node into that edge.
+    The parent through which the asking rule tree reaches :attr:`condition`, kept
+    current by whoever splices a new node into that edge.
     """
 
 
@@ -113,8 +130,8 @@ class HasExpression(ABC):
     ) -> None:
         """
         State, in every pattern this is or offers as an alternative, the fields it does
-        not state and that the generation generates; something that is no pattern
-        states none.
+        not state and that the generation generates; something that is no pattern states
+        none.
 
         :param generation: What generates the fields.
         """
@@ -122,8 +139,8 @@ class HasExpression(ABC):
 
 class Operand(ABC):
     """
-    Something that can stand where an expression is expected as an operand, which it does
-    by contributing the expression it stands for.
+    Something that can stand where an expression is expected as an operand, which it
+    does by contributing the expression it stands for.
     """
 
     @property
@@ -370,8 +387,8 @@ class SymbolicExpression(
         :param backend: Accepted for interface uniformity with ``Query``/``Match``; the
             base symbolic-expression engine always evaluates natively and ignores this
             argument.
-        :param state: What the evaluation reads the values of attributes, indexes,
-            calls and predicates from; their live values when omitted.
+        :param state: What the evaluation reads the values of attributes, indexes, calls
+            and predicates from; their live values when omitted.
         """
         return EvaluationContext.iterate_reading_from(
             term_reader=state, results=self._processed_results_()
@@ -561,6 +578,7 @@ class SymbolicExpression(
                 expression: value
                 for expression, value in bound_expressions
                 if not isinstance(expression, TruthValuedExpression)
+                and value is not UnknownValue.UNKNOWN
             }
         )
 
@@ -571,17 +589,20 @@ class SymbolicExpression(
         :param result: A result whose operand is this expression.
         :return: Whether the operation was not satisfied, derived from the binding this
             expression recorded: an empty collection or a falsy value is false. Having
-            recorded no binding is no truth claim, and therefore not false.
+            recorded no binding is no truth claim, and therefore not false, and neither
+            is an unknown value.
         """
         if self._id_ not in result.bindings:
             return False
         binding = result.bindings[self._id_]
+        if binding is UnknownValue.UNKNOWN:
+            return False
         return not (len(binding) > 0 if is_iterable(binding) else bool(binding))
 
     def _build_operation_result_with_truth_(
         self,
         *,
-        truth: bool,
+        truth: bool | UnknownValue,
         bindings: Bindings,
         child_result: OperationResult | None = None,
     ) -> OperationResult:
@@ -600,10 +621,24 @@ class SymbolicExpression(
             bindings=bindings, operand=self, previous_operation_result=child_result
         )
 
+    def _build_unknown_result_(
+        self, *, child_result: OperationResult
+    ) -> OperationResult:
+        """
+        :param child_result: A result under whose bindings this expression has no value.
+        :return: The result that says so.
+        """
+        return self._build_operation_result_with_truth_(
+            truth=UnknownValue.UNKNOWN,
+            bindings=child_result.bindings,
+            child_result=child_result,
+        )
+
     def _evaluate_(
         self,
         *,
         sources: OperationResult | None = None,
+        includes_unknown: bool = False,
     ):
         """
         Wrapper for ``SymbolicExpression._evaluate__`` that manages evaluation context
@@ -611,12 +646,16 @@ class SymbolicExpression(
 
         :param sources: The current OperationResult carrying bindings of variables, or
             None.
+        :param includes_unknown: Whether to yield the results this expression has no
+            value or truth for, which are left out otherwise.
         :return: An iterator of OperationResult instances.
         """
         evaluation_context = get_evaluation_context()
         if evaluation_context is not None:
             yield from self._evaluate_within_(
-                evaluation_context=evaluation_context, sources=sources
+                evaluation_context=evaluation_context,
+                sources=sources,
+                includes_unknown=includes_unknown,
             )
             return
 
@@ -642,7 +681,8 @@ class SymbolicExpression(
         )
 
         yield from self._evaluate_in_new_context_(
-            evaluation_context=create_default_evaluation_context(), sources=sources
+            evaluation_context=create_default_evaluation_context(),
+            sources=sources,
         )
 
     def _evaluate_in_new_context_(
@@ -664,7 +704,8 @@ class SymbolicExpression(
         )
         yield from evaluation_context.iterate_as_current(
             results=self._evaluate_within_(
-                evaluation_context=evaluation_context, sources=sources
+                evaluation_context=evaluation_context,
+                sources=sources,
             )
         )
 
@@ -673,6 +714,7 @@ class SymbolicExpression(
         *,
         evaluation_context: EvaluationContext,
         sources: OperationResult | None = None,
+        includes_unknown: bool = False,
     ) -> Iterator[OperationResult]:
         """
         Evaluate this expression within the given evaluation context, notifying its
@@ -682,6 +724,8 @@ class SymbolicExpression(
             of.
         :param sources: The current OperationResult carrying bindings of variables, or
             None.
+        :param includes_unknown: Whether to yield the results this expression has no
+            value or truth for, which are left out otherwise.
         :return: An iterator of OperationResult instances.
         """
         try:
@@ -701,10 +745,14 @@ class SymbolicExpression(
                     operand=self,
                     previous_operation_result=previous_result,
                 )
+                if not includes_unknown and result.is_unknown:
+                    return
                 evaluation_context.on_result_yielded(expression=self, result=result)
                 yield result
             else:
                 for current_result in self._evaluate__(sources=sources):
+                    if not includes_unknown and current_result.is_unknown:
+                        continue
                     for (
                         completed_result
                     ) in self._results_with_conclusion_variables_bound_(
@@ -739,12 +787,13 @@ class SymbolicExpression(
             variable._id_: variable
             for conclusion in self._conclusions_
             for variable in conclusion.variables_in_concluded_value
-            if variable._id_ not in current_result.bindings
+            if current_result.bindings.get(variable._id_, UnknownValue.UNKNOWN)
+            is UnknownValue.UNKNOWN
         }
         if (
             not unbound_variables
             or not evaluation_context.active_conditions_root.is_active_root(node=self)
-            or current_result.is_false
+            or not current_result.is_true
         ):
             yield current_result
             return
@@ -788,9 +837,10 @@ class SymbolicExpression(
         # same rule to their own work.
         if self._conclusions_ and current_result.is_true:
             for conclusion in self._conclusions_:
-                current_result.bindings = next(
-                    conclusion._evaluate_(sources=current_result)
-                ).bindings
+                for concluded in itertools.islice(
+                    conclusion._evaluate_(sources=current_result), 1
+                ):
+                    current_result.bindings = concluded.bindings
 
         if evaluation_context is not None:
             evaluation_context.on_conclusions_processed(
@@ -1415,6 +1465,14 @@ class TruthValueOperator(SymbolicExpression, ABC):
     results.
     """
 
+    @property
+    def _unknown_counts_as_false_(self) -> bool:
+        """
+        Whether an operand of which the truth is unknown has the same effect as a false
+        one, as where only what is true is kept.
+        """
+        return True
+
     def _evaluate_child_as_condition_(
         self, *, child: SymbolicExpression, sources: OperationResult | None
     ) -> Iterator[OperationResult]:
@@ -1436,7 +1494,7 @@ class TruthValueOperator(SymbolicExpression, ABC):
             evaluation_context.truth_value_operator_children.record(
                 expression_id=child._id_
             )
-        for result in child._evaluate_(sources=sources):
+        for result in child._evaluate_(sources=sources, includes_unknown=True):
             if result.has_value:
                 yield result._as_fresh_observation_()
             else:
@@ -1532,7 +1590,9 @@ class OperationResult:
 
     _is_false_: bool | None = field(default=None, init=False, repr=False)
     """
-    The truth read from the operand, once it has been read. See :attr:`is_false`.
+    The truth read from the operand, once it has been read.
+
+    See :attr:`is_false`.
     """
 
     @property
@@ -1604,8 +1664,38 @@ class OperationResult:
         return self._is_false_
 
     @property
+    def is_unknown(self) -> bool:
+        """
+        Whether the operand has no value under these bindings, and so no truth.
+        """
+        return (
+            self.operand is not None
+            and self.bindings.get(self.operand._id_) is UnknownValue.UNKNOWN
+        )
+
+    @property
     def is_true(self) -> bool:
-        return not self.is_false
+        """
+        Whether the operation was satisfied, which an unknown one is not.
+        """
+        return not self.is_false and not self.is_unknown
+
+    @property
+    def truth(self) -> bool | UnknownValue:
+        """
+        The truth of the operation: true, false or unknown.
+        """
+        return UnknownValue.UNKNOWN if self.is_unknown else not self.is_false
+
+    def has_unknown_among(self, *, expressions: Iterable[SymbolicExpression]) -> bool:
+        """
+        :param expressions: Expressions evaluated under these bindings.
+        :return: Whether one of them has no value.
+        """
+        for expression in expressions:
+            if self.bindings.get(expression._id_) is UnknownValue.UNKNOWN:
+                return True
+        return False
 
     @property
     def value(self) -> Any:
