@@ -233,7 +233,7 @@ class GroupedByBuilder(ExpressionBuilder):
         aggregators, non_aggregators = self.aggregators_and_non_aggregators
         where = self.query._where_expression_
         children = OrderedSet()
-        if where:
+        if where is not None:
             children.add(where)
         children.update(non_aggregators)
         children.update(self.variables_to_group_by)

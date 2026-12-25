@@ -39,7 +39,10 @@ from krrood.entity_query_language.evaluation_context import (
     EvaluationContext,
     get_evaluation_context,
 )
-from krrood.entity_query_language.exceptions import NoExpressionFoundForGivenID
+from krrood.entity_query_language.exceptions import (
+    ExpressionHasNoTruthValue,
+    NoExpressionFoundForGivenID,
+)
 from krrood.entity_query_language.utils import (
     T,
     cartesian_product_while_passing_the_bindings_around,
@@ -132,6 +135,14 @@ class Operand(ABC):
         """
         :return: The expression this contributes where an operand is expected.
         """
+
+    def __bool__(self) -> bool:
+        """
+        Refuse to be read as true or false, which only an evaluation can answer.
+
+        :raises ExpressionHasNoTruthValue: Always.
+        """
+        raise ExpressionHasNoTruthValue(expression=self)
 
     def _quantifier_operands_(
         self, *, condition: Any
@@ -575,8 +586,20 @@ class SymbolicExpression(
         """
         if self._id_ not in result.bindings:
             return False
-        binding = result.bindings[self._id_]
-        return not (len(binding) > 0 if is_iterable(binding) else bool(binding))
+        return not self._counts_as_true_(value=result.bindings[self._id_])
+
+    def _counts_as_true_(self, *, value: Any) -> bool:
+        """
+        :param value: A value this expression recorded in a row.
+        :return: Whether that value satisfies a condition: never when it is an empty
+            collection, always when it is itself an expression, as any other object
+            does, and otherwise as Python reads it.
+        """
+        if isinstance(value, Operand):
+            return True
+        if is_iterable(value) and len(value) == 0:
+            return False
+        return bool(value)
 
     def _build_operation_result_with_truth_(
         self,
@@ -1642,7 +1665,7 @@ class OperationResult:
         return (
             self.bindings == other.bindings
             and self.is_true == other.is_true
-            and self.operand == other.operand
+            and self.operand is other.operand
             and self.previous_operation_result == other.previous_operation_result
         )
 

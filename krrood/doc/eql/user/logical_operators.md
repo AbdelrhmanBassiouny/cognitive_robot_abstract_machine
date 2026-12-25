@@ -37,6 +37,18 @@ query = entity(r).where(and_(r.name == "R2D2", r.battery > 50))
 Using multiple arguments in `.where()` is generally cleaner for simple (unnested) conjunctions.
 ```
 
+### 3. Not with Python's `and`, `or`, `not` or a chained comparison
+Python itself decides those from the truth of their first part, and an expression has none before the query runs. They
+would silently drop a part of the condition, so they raise `ExpressionHasNoTruthValue`:
+
+```python
+# Raises, because Python reads it as (10 < r.battery) and (r.battery < 50)
+query = entity(r).where(10 < r.battery < 50)
+
+# Keeps both comparisons
+query = entity(r).where(10 < r.battery, r.battery < 50)
+```
+
 ## The Disjunction (OR)
 
 Use the `or_()` operator to specify that at least one of the conditions must be met.

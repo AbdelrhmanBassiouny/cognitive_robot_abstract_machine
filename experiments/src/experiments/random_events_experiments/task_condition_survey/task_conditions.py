@@ -449,8 +449,9 @@ class StatedProposition(ABC):
         :return: The proposition it states, or ``None`` when it composes others rather than
             stating one of its own.
         """
-        if isinstance(expression, Comparator) and MeasuredComparison.measure_of(
-            comparison=expression
+        if (
+            isinstance(expression, Comparator)
+            and MeasuredComparison.measure_of(comparison=expression) is not None
         ):
             return MeasuredComparison(expression=expression)
         if cls.applies(expression=expression, applied=StatedRelation):

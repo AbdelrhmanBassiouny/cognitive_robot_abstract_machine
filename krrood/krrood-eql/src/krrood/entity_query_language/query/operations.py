@@ -176,7 +176,7 @@ class GroupedBy(MultiArityExpressionThatPerformsACartesianProduct):
         groups, group_key_count = self.get_groups_and_group_key_count(sources=sources)
 
         for group_key, group in groups.items():
-            if self.count_occurrences_of_group_keys:
+            if self.count_occurrences_of_group_keys is not None:
                 group[self.count_occurrences_of_group_keys._id_] = group_key_count[
                     group_key
                 ]

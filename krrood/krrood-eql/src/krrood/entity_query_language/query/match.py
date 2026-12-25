@@ -567,7 +567,7 @@ class Match(
             provided, a new variable will be created.
         :param parent: The parent match if this is a nested match.
         """
-        parent = parent or self
+        parent = self if parent is None else parent
         self._update_fields_(variable=variable, parent=parent)
         for field_name, value in self._kwargs_.items():
             self._resolve_stated_value_(
@@ -1028,7 +1028,7 @@ class AttributeMatch(AbstractMatchExpression[T]):
         :return: The symbolic attribute this match stands for, which is the variable it
             assigns the matched value to.
         """
-        if not self._variable_:
+        if self._variable_ is None:
             self.resolve()
         return self._variable_
 
