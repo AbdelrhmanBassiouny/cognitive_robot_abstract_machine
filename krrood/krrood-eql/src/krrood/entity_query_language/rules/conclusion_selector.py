@@ -442,6 +442,8 @@ class Alternative(OR, ConclusionSelector):
         The variables in the concluded value of every conclusion of either branch, for
         whose values the branches are alternatives to each other, in the order the first
         conclusion's value names them.
+
+        A query is not one of them, since each branch concludes from all of its rows.
         """
         conclusions = [
             conclusion
@@ -458,7 +460,8 @@ class Alternative(OR, ConclusionSelector):
         return tuple(
             variable
             for variable in first_conclusion.variables_in_concluded_value
-            if all(
+            if isinstance(variable, Variable)
+            and all(
                 variable._id_ in variable_ids
                 for variable_ids in variable_ids_of_other_conclusions
             )

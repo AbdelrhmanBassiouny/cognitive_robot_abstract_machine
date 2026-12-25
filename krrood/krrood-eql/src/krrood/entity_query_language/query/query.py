@@ -8,6 +8,7 @@ quantification over symbolic expressions.
 
 from __future__ import annotations
 
+import itertools
 import uuid
 from abc import ABC
 from copy import copy
@@ -1039,6 +1040,17 @@ class Query(
         :return: ``True``, since the conditions of a query gate its own parts only.
         """
         return True
+
+    @property
+    def _has_inferences_(self) -> bool:
+        """
+        :return: Whether anything is concluded or built within this query, which its own
+            conditions then explain.
+        """
+        return self._subtree_contains_(expression_type=InstantiatedVariable) or any(
+            expression._conclusions_
+            for expression in itertools.chain([self], self._descendants_)
+        )
 
     @property
     def _filter_condition_(self) -> SymbolicExpression | None:

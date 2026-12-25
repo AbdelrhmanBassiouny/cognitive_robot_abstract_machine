@@ -16,6 +16,7 @@ from krrood.entity_query_language.factories import (
     alternative,
     an,
     and_,
+    count,
     deduced_variable,
     entity,
     exists,
@@ -30,8 +31,10 @@ from ...dataset.query_evaluated_during_another_evaluation import (
     KindConcludedOnIteration,
     NarrowOpeningKind,
     Opening,
+    OpeningCount,
     OpeningKind,
     RecordedOpeningKind,
+    WideOpeningCount,
     WideOpeningKind,
 )
 
@@ -236,6 +239,57 @@ def test_conclusion_is_reached_once_for_each_conclusion_of_the_query_it_ranges_o
     assert query.tolist() == [WideOpeningKind(opening=opening) for opening in openings]
 
 
+def test_alternative_concludes_from_the_query_the_first_rule_concludes_from():
+    """
+    An alternative is reached for each value the first rule does not hold for, also when
+    both rules conclude something from the same query.
+    """
+    openings = [Opening(width=width) for width in (1.0, 2.0, 3.0)]
+    opening = variable(Opening, domain=openings)
+    number_of_openings = an(entity(count(opening)))
+    concluded_count = deduced_variable(OpeningCount)
+    rule_tree = an(entity(concluded_count).where(opening.width > 2))
+    with rule_tree:
+        add(
+            concluded_count,
+            inference(WideOpeningCount)(number_of_openings=number_of_openings),
+        )
+        with alternative(opening.width > 0):
+            add(
+                concluded_count,
+                inference(OpeningCount)(number_of_openings=number_of_openings),
+            )
+
+    concluded_counts = rule_tree.tolist()
+
+    assert concluded_counts.count(WideOpeningCount(number_of_openings=3)) == 1
+    assert concluded_counts.count(OpeningCount(number_of_openings=3)) == 2
+
+
+def test_value_from_a_query_is_concluded_once_whatever_the_query_ranges_over():
+    """
+    A conclusion takes one value from each row of a query, not one for each object the
+    query counts, and none from a query without rows.
+    """
+    opening = variable(Opening, domain=[Opening(width=1.0)])
+    counted = variable(Opening, domain=[Opening(width=width) for width in (2.0, 3.0)])
+    concluded_counts = []
+    for number_of_openings in (
+        an(entity(count(counted))),
+        an(entity(counted.width).where(counted.width > 5)),
+    ):
+        concluded_count = deduced_variable(OpeningCount)
+        rule = an(entity(concluded_count).where(opening.width > 0))
+        with rule:
+            add(
+                concluded_count,
+                inference(OpeningCount)(number_of_openings=number_of_openings),
+            )
+        concluded_counts.append(rule.tolist())
+
+    assert concluded_counts == [[OpeningCount(number_of_openings=2)], []]
+
+
 def test_condition_shared_with_the_surrounding_query_concludes_only_in_its_own_query():
     """
     A condition two queries share reaches the conclusions of each query with that
@@ -328,6 +382,25 @@ def test_conclusions_of_a_surrounding_query_are_explained_by_its_own_condition(
     )
 
     [recorded_kind] = query.tolist()
+
+    assert set(explain_inference(recorded_kind).satisfied_condition_ids) == {
+        condition._id_
+    }
+
+
+def test_conclusions_of_a_query_are_explained_by_its_own_condition_within_another():
+    """
+    What a query infers is explained by its own condition, also when another query
+    ranges over it.
+    """
+    opening = variable(Opening, domain=[Opening(width=12.0)])
+    condition = opening.width > 10
+    inferring_query = an(
+        entity(inference(RecordedOpeningKind)(opening=opening)).where(condition)
+    )
+    kind = variable(RecordedOpeningKind, domain=inferring_query)
+
+    [recorded_kind] = an(entity(kind).where(kind.opening.width > 1)).tolist()
 
     assert set(explain_inference(recorded_kind).satisfied_condition_ids) == {
         condition._id_

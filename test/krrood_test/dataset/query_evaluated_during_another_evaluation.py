@@ -65,6 +65,25 @@ class RecordedOpeningKind(Symbol):
     """
 
 
+@dataclass(kw_only=True, unsafe_hash=True)
+class OpeningCount:
+    """
+    What a rule tree concludes about how many openings there are.
+    """
+
+    number_of_openings: int
+    """
+    How many openings there are.
+    """
+
+
+@dataclass(kw_only=True, unsafe_hash=True)
+class WideOpeningCount(OpeningCount):
+    """
+    The count concluded for a wide opening.
+    """
+
+
 # %% domain evaluated on iteration
 
 

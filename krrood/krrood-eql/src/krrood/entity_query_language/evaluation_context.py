@@ -465,10 +465,14 @@ class EvaluationContext:
         Iterate the rows of a query with its own conditions root as the active one, so
         that its conclusions are reached however deep it is within another query.
 
+        A query that infers nothing leaves the conditions around it active.
+
         :param query: The compiled query the rows belong to.
         :param rows: The rows of *query*, before they are mapped to its results.
         :return: The same rows.
         """
+        if self.active_conditions_root.has_condition and not query._has_inferences_:
+            return rows
         conditions_root = ActiveConditionsRoot()
         conditions_root.set_active_root_if_not_set(
             root=query._conditions_root_, has_condition=query._has_condition_
