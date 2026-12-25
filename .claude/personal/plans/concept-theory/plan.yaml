@@ -157,8 +157,6 @@ items:
     ChildChooser.failure_monitors_for; FAILS is read with observes_false since unknown reads
     false. Fills the post-condition overhaul Jonas announced in c91fcc427, and is the Achieve(goal)
     template eql-planning-robots needs.'
-  blockers:
-  - cramph has not landed upstream (cram2 #724 and its stack; Simon Stelter's fork PR 14 has changes requested).
 - id: giskard-tolerances-from-resolutions
   size: M
   kind: maintenance
