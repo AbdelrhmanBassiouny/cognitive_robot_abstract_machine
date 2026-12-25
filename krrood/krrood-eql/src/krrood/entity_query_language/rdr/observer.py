@@ -8,9 +8,10 @@ underspecified attribute.
 
 from __future__ import annotations
 
+from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass, field
 
-from typing_extensions import Any, List, Self, Tuple
+from typing_extensions import Any, Iterator, List, Self
 from uuid import UUID
 
 from ordered_set import OrderedSet
@@ -20,13 +21,15 @@ from krrood.entity_query_language.core.base_expressions import (
     SymbolicExpression,
 )
 from krrood.entity_query_language.core.mapped_variable import CanBehaveLikeAVariable
+from krrood.entity_query_language.core.variable import Variable
 from krrood.entity_query_language.rules.conclusion import Add
+from krrood.entity_query_language.rules.conclusion_selector import ConclusionSelector
 from krrood.entity_query_language.evaluation import (
     EvaluationContext,
     EvaluationObserver,
     EvaluationTracker,
     SatisfiedConditionTracker,
-    set_evaluation_context,
+    get_evaluation_context,
 )
 
 
@@ -152,17 +155,38 @@ class ConclusionObserver(EvaluationObserver):
         return seen
 
 
+@contextmanager
+def _keep_state_of_running_evaluation(
+    rule_tree_query: SymbolicExpression, case_variable: Variable
+) -> Iterator[None]:
+    """
+    Keep what a running evaluation holds in a rule tree while the rule tree is evaluated
+    for another case, since the running one may be of this very rule tree.
+
+    :param rule_tree_query: The root EQL query of the rule tree.
+    :param case_variable: The shared variable the rule tree ranges over.
+    """
+    with ExitStack() as kept_states:
+        if get_evaluation_context() is not None:
+            kept_states.enter_context(case_variable._keep_domain_())
+            for expression in rule_tree_query._all_expressions_:
+                if isinstance(expression, ConclusionSelector):
+                    kept_states.enter_context(expression._keep_conclusions_())
+        yield
+
+
 def _classify_case_with_context(
     rule_tree_query: SymbolicExpression,
     case_variable: CanBehaveLikeAVariable,
     conclusion_variable: CanBehaveLikeAVariable,
     case: Any,
-) -> Tuple[ConclusionObserver, EvaluationContext]:
+) -> tuple[ConclusionObserver, EvaluationContext]:
     """
     Evaluate ``rule_tree_query`` against the single ``case``, observing the conclusions
     it fires.
 
-    The case is bound by narrowing ``case_variable``'s domain to ``[case]``.
+    The case is bound by narrowing ``case_variable``'s domain to ``[case]``. An evaluation
+    this is called during goes on with its own context and its own case.
 
     :param rule_tree_query: The root EQL query of the rule tree.
     :param case_variable: The shared variable the rule tree ranges over.
@@ -170,16 +194,14 @@ def _classify_case_with_context(
     :param case: The single instance to classify.
     :return: The :class:`ConclusionObserver` and the :class:`EvaluationContext` used.
     """
-    case_variable._update_domain_(domain=[case])
     observer = ConclusionObserver(conclusion_variable=conclusion_variable)
     context = EvaluationContext(
         observers=[observer, EvaluationTracker(), SatisfiedConditionTracker()]
     )
-    set_evaluation_context(context)
-    try:
-        rule_tree_query.tolist()
-    finally:
-        set_evaluation_context(None)
+    with _keep_state_of_running_evaluation(rule_tree_query, case_variable):
+        case_variable._update_domain_(domain=[case])
+        with context.as_current():
+            rule_tree_query.tolist()
     return observer, context
 
 
