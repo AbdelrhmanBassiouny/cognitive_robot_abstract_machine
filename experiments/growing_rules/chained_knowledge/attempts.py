@@ -40,15 +40,23 @@ class Attempt(Generic[ResultT]):
         return f"{type(self.error).__name__}: {self.error}"
 
     @classmethod
-    def make(cls, *, work: Callable[[], ResultT]) -> Attempt[ResultT]:
+    def make(
+        cls,
+        *,
+        work: Callable[[], ResultT],
+        expected: type[BaseException] = BaseException,
+    ) -> Attempt[ResultT]:
         """
         :param work: What is to be done.
+        :param expected: What may go wrong; everything else is raised.
         :return: What came out of it, or what went wrong.
         """
         [found] = asyncio.run(cls.gather(work=work))
-        if isinstance(found, BaseException):
-            return cls(error=found)
-        return cls(result=found)
+        if not isinstance(found, BaseException):
+            return cls(result=found)
+        if not isinstance(found, expected):
+            raise found
+        return cls(error=found)
 
     @staticmethod
     async def gather(*, work: Callable[[], ResultT]) -> list[ResultT | BaseException]:

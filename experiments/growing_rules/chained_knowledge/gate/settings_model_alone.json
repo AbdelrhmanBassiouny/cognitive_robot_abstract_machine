@@ -1,0 +1,14 @@
+{
+ "best": null,
+ "tries": [
+  {
+   "changes": {},
+   "settings": {
+    "parts": 1,
+    "readings": 1
+   },
+   "dollars": 0.0,
+   "not_finished": "MoneySpentError: Nothing more is asked for settings of model_alone: a call has cost 1.73 dollars and should have cost at most 0.50\nSuggestion: report what is missing; the limits stand in the plan and do not change"
+  }
+ ]
+}

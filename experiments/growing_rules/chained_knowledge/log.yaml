@@ -110,6 +110,17 @@ changes:
       run records the version. Step 1 of the gate and all tests were done again with it.
     reason: >-
       The old version answers wrongly when it is asked about many objects at once. This test asks about one failure at a time, and all 59210 answers that were compared are the same with both versions, so nothing measured so far changes. But a finding about rules should not rest on an engine that is known to be faulty.
+  - about: the first paid call, which is spoiled
+    what: >-
+      On 25 December 2026 step 2 began with the model that reads everything as it came. Its first call cost 1.73 dollars where at most 0.50 was possible, and no answer was kept. The money limit closed the step. Nothing else was paid for. The step has no result and counts as not decided.
+    reason: >-
+      When a reply reaches its longest length, here 32000 tokens with the thinking, the command line program asks again by itself, up to three more times, and at the end throws everything away. Its public documentation does not mention this. It was found with a made-up service on this computer, for free. The price fits four replies of the
+      longest length; that this is what happened is worked out, not seen, since the program kept nothing.
+  - about: how often one call asks
+    what: >-
+      Each call now makes exactly one request (single_request.py, tested with the real program and the made-up service). A reply that reaches its longest length counts as no answer, for every solution alike, and is not asked for again. Each try of step 2 now also says how many interviews ended without an answer.
+    reason: >-
+      Without this no money limit holds. Asking again for a reply that was too long costs the same again, and the plan allows corrections only for answers that were given.
 left_out: []
 results: []
 evidence: []

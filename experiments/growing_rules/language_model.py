@@ -171,6 +171,12 @@ class LanguageModel:
             )
         return answer["result"]
 
+    def list_output_options(self) -> list[str]:
+        """
+        :return: What the command line program is told about how to answer.
+        """
+        return ["--output-format", "json"]
+
     def run_program(
         self, *, instructions: str, question: str
     ) -> subprocess.CompletedProcess[str]:
@@ -193,8 +199,7 @@ class LanguageModel:
             "--tools",
             "",
             "--no-session-persistence",
-            "--output-format",
-            "json",
+            *self.list_output_options(),
             "--system-prompt",
             instructions,
         ]

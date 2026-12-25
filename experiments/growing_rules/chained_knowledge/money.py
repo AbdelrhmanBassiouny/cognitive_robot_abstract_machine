@@ -17,8 +17,9 @@ from uuid import uuid4
 
 from typing_extensions import Any, TextIO
 
-from chained_exceptions import LedgerMissingError, MoneySpentError
-from language_model import LanguageModel
+from chained_exceptions import LedgerMissingError, MoneySpentError, NoReplyError
+from language_model import LanguageModel, Usage
+from single_request import SingleRequestProgram
 
 # %% what may be spent
 
@@ -389,6 +390,24 @@ class PaidLanguageModel(LanguageModel):
             )
         return done
 
+    def ask(self, *, instructions: str, question: str, usage: Usage) -> str:
+        """
+        As :meth:`LanguageModel.ask`.
+
+        :raises NoReplyError: When the reply says nothing.
+        """
+        said = super().ask(instructions=instructions, question=question, usage=usage)
+        if not said:
+            raise NoReplyError(most_output_tokens=self.most_output_tokens)
+        return said
+
+
+@dataclass(kw_only=True)
+class PaidProgram(PaidLanguageModel, SingleRequestProgram):
+    """
+    The command line program behind the limits on money.
+    """
+
 
 @dataclass(kw_only=True)
 class PaidModelMaker:
@@ -430,7 +449,7 @@ class PaidModelMaker:
             what :attr:`most_output_tokens` says.
         :return: The language model with the money for this purpose.
         """
-        return PaidLanguageModel(
+        return PaidProgram(
             name=self.name,
             effort=self.effort,
             most_dollars=purpose.most_dollars,

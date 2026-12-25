@@ -128,3 +128,24 @@ class OtherEngineError(DataclassException):
 
     def suggest_correction(self) -> str:
         return "install the version in engine.json; README.md says how"
+
+
+@dataclass(kw_only=True)
+class NoReplyError(DataclassException):
+    """
+    Raised when a language model was asked, was paid and said nothing.
+    """
+
+    most_output_tokens: int
+    """
+    How much the reply was allowed to write, its thinking included.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"The reply reached its longest length of {self.most_output_tokens} tokens "
+            "or was empty"
+        )
+
+    def suggest_correction(self) -> str:
+        return "ask for less at once; asking the same again costs the same again"

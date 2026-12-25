@@ -95,6 +95,11 @@ class GateKey(StrEnum):
     Why something was not finished.
     """
 
+    WITHOUT_ANSWER = "without_answer"
+    """
+    How many interviews ended without an answer.
+    """
+
     USAGE = "usage"
     """
     What each step of asking has cost.
@@ -376,6 +381,7 @@ class SettingsSearch:
         usages = {step: interviewer.add_up(steps={step}) for step in AskingStep}
         return described | {
             "outcome": found.result,
+            GateKey.WITHOUT_ANSWER: interviewer.count_without_answer(),
             GateKey.USAGE: {step: vars(one) for step, one in usages.items()},
         }
 
@@ -395,10 +401,7 @@ def finish_or_run_out(*, work: Callable[[], dict[str, Any]]) -> Attempt[dict[str
     :return: What came out, or that the money was not enough; everything else that goes
         wrong is raised.
     """
-    attempt = Attempt.make(work=work)
-    if attempt.error is not None and not isinstance(attempt.error, MoneySpentError):
-        raise attempt.error
-    return attempt
+    return Attempt.make(work=work, expected=MoneySpentError)
 
 
 # %% step 3

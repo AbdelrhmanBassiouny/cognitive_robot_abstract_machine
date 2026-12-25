@@ -11,6 +11,8 @@ from enum import StrEnum
 
 from typing_extensions import Any
 
+from attempts import Attempt
+from chained_exceptions import NoReplyError
 from interview import Interview
 from language_model import LanguageModel, Usage, read_json_object
 from notes_desk import OrderedNotes
@@ -104,7 +106,7 @@ class HeldInterview:
 
     reply: dict[str, Any] | None
     """
-    The last answer that could be read.
+    The last answer that could be read, ``None`` when there was none.
     """
 
 
@@ -154,7 +156,8 @@ class Interviewer:
         """
         :param step: What the task is for.
         :param task: The task.
-        :return: The interview about it.
+        :return: The interview about it; a reply that says nothing ends it, since asking
+            again would only cost the same once more.
         """
         interview = Interview(
             language_model=self.language_model,
@@ -164,8 +167,19 @@ class Interviewer:
             look_ups_left=task.look_ups,
             corrections_left=self.most_corrections,
         )
-        reply = interview.hold(find_fault=task.find_fault, read_reply=task.read_reply)
-        return HeldInterview(step=step, interview=interview, reply=reply)
+        held = Attempt.make(
+            work=lambda: interview.hold(
+                find_fault=task.find_fault, read_reply=task.read_reply
+            ),
+            expected=NoReplyError,
+        )
+        return HeldInterview(step=step, interview=interview, reply=held.result)
+
+    def count_without_answer(self) -> int:
+        """
+        :return: How many interviews ended without anything that could be read.
+        """
+        return sum(one.reply is None for one in self.held)
 
     def add_up(self, *, steps: set[AskingStep]) -> Usage:
         """
