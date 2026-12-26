@@ -442,19 +442,19 @@ class Mode(Extreme[T]):
 @dataclass(kw_only=True, eq=False, repr=False)
 class ChangedState(Aggregator[TermReader]):
     """
-    The state the child's changes, made simultaneously, make of the state the query is
-    evaluated in.
+    The state after all changes of the child are made to the state the query is evaluated
+    in. The changes are made at the same time, so no change sees the result of another.
     """
 
     _child_: Selectable[TermReaderChange]
     """
-    The changes, one per child result.
+    The changes to make.
     """
 
     _empty_change_: TermReaderChange
     """
-    The change that changes nothing, which the child's changes are merged into, so it
-    is what is made where there are none.
+    A change that changes nothing. It is the change that is made when the child has no
+    changes.
     """
 
     def _apply_aggregation_function_and_get_bindings_(

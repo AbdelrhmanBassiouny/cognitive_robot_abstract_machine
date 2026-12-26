@@ -820,10 +820,13 @@ def changed_state(
     changes: Selectable[TermReaderChange], *, empty_change: TermReaderChange
 ) -> TermReader | ChangedState:
     """
-    The state the changes make, all at once, of the state the query is evaluated in.
+    The state after all *changes* are made to the state the query is evaluated in.
 
-    :param changes: The changes, one per value.
-    :param empty_change: The change that changes nothing, made where there are none.
+    The changes are made at the same time, so no change sees the result of another.
+
+    :param changes: The changes to make.
+    :param empty_change: A change that changes nothing. It is the change that is made
+        when there are no *changes*.
     :return: A ChangedState object that can be evaluated to find the changed state.
     """
     return ChangedState(_child_=changes, _empty_change_=empty_change)

@@ -496,9 +496,10 @@ class InstantiatedVariable(
 
     def _update_child_variables_from_kwargs_(self) -> None:
         """
-        Set the child variables from the kwargs dictionary; a tuple, list, set,
-        frozenset or dict argument holding expressions becomes the expression that
-        builds it from their values.
+        Set the child variables from the kwargs dictionary.
+
+        A tuple, list, set, frozenset or dict that holds expressions becomes a
+        :class:`CollectionConstruction`.
         """
         for name, value in self._kwargs_.items():
             construction = CollectionConstruction.construction_expression(
@@ -601,8 +602,10 @@ The type of the collection a :class:`CollectionConstruction` builds.
 @dataclass(kw_only=True, eq=False, repr=False)
 class CollectionConstruction(InstantiatedVariable[ConstructedCollection]):
     """
-    A variable whose value, for each binding, is a new collection that holds the values
-    of its elements in order; a dict holds its key and value pairs.
+    A variable that builds a new collection for each binding.
+
+    The collection holds the values of the elements in order. The elements of a dict are
+    its key and value pairs.
     """
 
     @classproperty
@@ -618,9 +621,10 @@ class CollectionConstruction(InstantiatedVariable[ConstructedCollection]):
     ) -> CollectionConstruction | None:
         """
         :param collection: A value given where an expression is expected.
-        :return: The expression whose value, for each binding, is *collection* with
-            every expression in it, at any depth, replaced by its value; ``None`` when
-            *collection* is no such collection or holds no expression.
+        :return: The expression that builds *collection* with every expression in it
+            replaced by its value. Expressions in nested collections are replaced too.
+            ``None`` when there is no expression to replace or *collection* is not of
+            one of :attr:`constructed_types`.
         """
         if type(collection) not in cls.constructed_types:
             return None

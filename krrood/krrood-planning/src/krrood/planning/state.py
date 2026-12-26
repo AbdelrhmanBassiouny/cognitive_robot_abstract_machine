@@ -1,6 +1,8 @@
 """
-States that assign values to ground terms, and add and remove objects, without changing
-live objects, and the changes that make one state from another.
+States and the changes that make one state from another.
+
+A state assigns values to ground terms and adds and removes objects. It never changes
+live objects.
 """
 
 from __future__ import annotations
@@ -66,7 +68,9 @@ class ObjectExists(Predicate):
 
     checked_object: Any
     """
-    The object, which a literal names even where it does not exist.
+    The object to look for.
+
+    A literal can name an object that does not exist.
     """
 
     def __call__(self) -> bool:
@@ -122,8 +126,10 @@ class CollectionInsertion:
 @dataclass(kw_only=True, frozen=True)
 class StateChange(TermReaderChange):
     """
-    What one binding of an effect, or every change of an application merged, changes in
-    the state it is made to.
+    What changes in a state.
+
+    An effect makes one change for each of its bindings, and these can be merged into
+    one change.
     """
 
     assignments: dict[GroundTerm, Any] = field(default_factory=dict)
@@ -193,14 +199,15 @@ class StateChange(TermReaderChange):
         grouping_expressions: tuple[SymbolicExpression, ...] = (),
     ) -> Entity[StateChange]:
         """
-        :param change: The expression whose value, for one binding, is its change.
-        :param selected_expressions: The expressions whose values tell bindings apart.
+        :param change: The expression that gives the change of a binding.
+        :param selected_expressions: The expressions that tell bindings apart by their
+            values.
         :param condition: The condition a binding satisfies to make a change, or
             ``None`` for every binding.
-        :param grouping_expressions: The expressions the change aggregates over the
-            values of, or none where it aggregates nothing.
-        :return: The query whose results, evaluated in a state, are the change of each
-            distinct binding, or of each group, where *condition* holds.
+        :param grouping_expressions: The expressions to group the bindings by, for a
+            change that aggregates. Leave them out for a change that does not.
+        :return: The query of the changes. It has one change for each distinct binding
+            that satisfies *condition*, or one for each group of these bindings.
         """
         query = an(change)
         if condition is not None:
@@ -217,9 +224,9 @@ class StateChange(TermReaderChange):
         :param fact: The fact whose ground terms are assigned its value.
         :param condition: The condition a binding satisfies to be assigned, or ``None``
             for every binding.
-        :return: The query whose results, evaluated in a state, are the assignment of
-            each ground term *fact* reads there; an aggregate value is aggregated over
-            the bindings of each ground term.
+        :return: The query of the changes. Each assigns one ground term that *fact* reads
+            in the state the query is evaluated in. An aggregate value is computed for
+            each ground term from the bindings of that ground term.
         """
         value_aggregates = isinstance(fact.value, Aggregator)
         return cls.query_of_changes(
@@ -350,10 +357,9 @@ class State(TermReader):
         :param facts: Conditions that each fix the value of ground terms, as
             :meth:`~krrood.planning.fact.Fact.from_condition` reads them. A fact whose
             expression has variables fixes the ground term for every binding of them.
-        :return: A new state that assigns the values *facts* state on top of this
-            state's own assignments, a later value winning where two assign a ground term.
-            Each fact reads its bindings and values in the state the facts before it
-            build.
+        :return: A new state that adds the values of *facts* to the assignments of this
+            state. The facts are added one after the other. Each fact is read in the state
+            the facts before it made, and a later value replaces an earlier one.
         """
         state = self
         for condition in facts:
@@ -369,8 +375,9 @@ class State(TermReader):
     def apply_effects(cls, *effects: Effect) -> Entity[State]:
         """
         :param effects: The effects to apply.
-        :return: The query whose one result, evaluated in a state, is the state the
-            changes of every effect, read in that state and made at once, make of it.
+        :return: The query of the state after all *effects*. It has one result. Every
+            effect is read in the state the query is evaluated in, and all changes are
+            made to that state at the same time.
         :raises ConflictingAssignments: When evaluated, if two changes give a ground term
             different values.
         """
@@ -382,10 +389,10 @@ class State(TermReader):
     def apply_action(cls, *, action: AssertiveKnowledgeAction) -> Entity[State]:
         """
         :param action: A ground action.
-        :return: The query whose result, evaluated in a state, is the state
-            :meth:`apply_effects` makes of it with the effects of *action*; it has no
-            result where the precondition of *action* fails or an object a parameter of
-            *action* holds does not exist.
+        :return: The query of the state after *action*, which :meth:`apply_effects` makes
+            from the effects of *action*. It has no result when the precondition of
+            *action* fails, or when a parameter of *action* holds an object that does not
+            exist.
         """
         symbolic_action = action.to_symbolic()
         parameters_exist = (
@@ -401,9 +408,8 @@ class State(TermReader):
         cls, *, changes: tuple[Entity[StateChange], ...]
     ) -> Entity[State]:
         """
-        :param changes: The queries of the changes to make at once.
-        :return: The query whose one result, evaluated in a state, is the state the
-            results of *changes* make of it.
+        :param changes: The queries of the changes to make at the same time.
+        :return: The query of the state after *changes*. It has one result.
         """
         return an(
             entity(changed_state(concatenation(*changes), empty_change=StateChange()))
@@ -411,8 +417,9 @@ class State(TermReader):
 
     def apply_change(self, *, change: StateChange) -> State:
         """
-        :meth:`~krrood.entity_query_language.ground_term.TermReader.apply_change`, where
-        an assignment drops what this state inserted into its ground term.
+        :meth:`~krrood.entity_query_language.ground_term.TermReader.apply_change`.
+
+        An assignment also drops what this state inserted into the assigned ground term.
         """
         insertions = {
             term: insertion

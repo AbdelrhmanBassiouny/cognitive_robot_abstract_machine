@@ -136,8 +136,9 @@ class AssignedValueHasWrongType(DataclassException):
 @dataclass(kw_only=True)
 class ConflictingAssignments(DataclassException):
     """
-    Changes made at once, by one effect's bindings or by different effects of one
-    action, give a ground term two different values.
+    Two changes that are made at the same time give a ground term different values.
+
+    The changes may come from one effect or from two effects of one action.
     """
 
     term: GroundTerm

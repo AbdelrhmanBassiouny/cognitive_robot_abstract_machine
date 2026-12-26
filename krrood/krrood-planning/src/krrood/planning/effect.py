@@ -1,6 +1,8 @@
 """
-Effects - what applying an action changes in a state - and the queries of the changes
-they make.
+The effects of an action.
+
+An effect describes what applying the action changes in a state, and gives the query of
+these changes.
 """
 
 from __future__ import annotations
@@ -37,8 +39,9 @@ class Effect(ABC):
     @abstractmethod
     def get_change_to_state_query(self) -> Entity[StateChange]:
         """
-        :return: The query whose results, each evaluated in the state the action is
-            applied in, are the change of every binding where :attr:`condition` holds.
+        :return: The query of the changes this effect makes. It has one change for each
+            binding that satisfies :attr:`condition`. Evaluate it in the state the action
+            is applied in.
         """
 
 
@@ -48,8 +51,8 @@ class Assignment(Effect):
     Gives ground terms the value a fact states, read in the state the action is applied
     in.
 
-    A value that aggregates, such as a sum, is aggregated over the bindings of each
-    ground term.
+    The value may be an aggregate such as a sum. It is then computed for each ground
+    term from the bindings of that ground term.
     """
 
     fact: SymbolicExpression
@@ -67,10 +70,10 @@ class Assignment(Effect):
 @dataclass(kw_only=True)
 class ElementInsertion(Effect):
     """
-    Inserts an element into a collection, last where it is ordered.
+    Inserts an element into a collection.
 
-    Evaluating its query
-    raises what :meth:`~krrood.planning.state.StateChange.from_insertion` raises.
+    An ordered collection gets it as its last element. Evaluating the query of this
+    effect raises what :meth:`~krrood.planning.state.StateChange.from_insertion` raises.
     """
 
     collection: GroundTermExpression[GroundTerm, Collection[Any]]
@@ -114,8 +117,8 @@ class ObjectsEffect(Effect, ABC):
     @abstractmethod
     def change(self) -> InstantiatedVariable[StateChange]:
         """
-        :return: The expression whose value, for each binding, is the change of the
-            object :attr:`objects` holds for it.
+        :return: The expression that gives the change of each object of
+            :attr:`objects`.
         """
 
     def get_change_to_state_query(self) -> Entity[StateChange]:

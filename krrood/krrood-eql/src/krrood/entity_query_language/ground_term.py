@@ -365,8 +365,9 @@ class CallTerm(GroundTerm):
     def normalized_arguments(self) -> tuple[Hashable, ...]:
         """
         Passing an argument by position or by name, or leaving out one that has a
-        default, gives the same arguments; a tuple, list, set or dict argument is
-        compared by its type and contents.
+        default, gives the same arguments.
+
+        A tuple, list, set or dict argument is compared by its type and contents.
         """
         arguments = CallSignature.from_callable(callee=self.callee).bind(
             arguments=self.arguments
@@ -586,14 +587,16 @@ class CallResults(TermReader):
 
 class TermReaderChange(Interface):
     """
-    A change to what a :class:`TermReader` reads, made together with other changes.
+    A change to what a :class:`TermReader` reads.
+
+    It can be merged with other changes that are made at the same time.
     """
 
     @abstractmethod
     def merge_change(self, *, simultaneous_change: Self) -> Self:
         """
         :param simultaneous_change: A change made at the same time as this one.
-        :return: The change that makes both; neither is changed.
+        :return: One change that makes both. The two merged changes stay as they are.
         """
 
     @abstractmethod

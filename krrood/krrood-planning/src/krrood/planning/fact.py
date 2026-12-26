@@ -103,8 +103,8 @@ class Fact:
 
     def ground_terms(self) -> Entity[GroundTerm]:
         """
-        :return: The query whose results, evaluated in a state, are the ground terms
-            :attr:`expression` reads there, one for each binding of its operands.
+        :return: The query of the ground terms :attr:`expression` reads in the state the
+            query is evaluated in. There is one for each binding of its operands.
         """
         return an(self.bound_ground_term(expression=self.expression))
 
@@ -114,8 +114,8 @@ class Fact:
     ) -> InstantiatedVariable[GroundTerm]:
         """
         :param expression: An expression that reads ground terms.
-        :return: The expression whose value, for each binding of the operands of
-            *expression*, is the ground term *expression* reads for it.
+        :return: The expression that gives the ground term *expression* reads. It gives
+            one for each binding of the operands of *expression*.
         """
         return inference(expression._ground_term_)(
             operand_values=expression._ground_term_operands_
