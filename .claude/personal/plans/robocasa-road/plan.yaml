@@ -40,8 +40,10 @@ items:
   title: A run whose plan holds a touch check can be saved
   branch: robocasa-road/touch-check-record
   track: first-chain
+  pull_request_number: 751
+  session: session_018wfiv8K4hkuKYYbRc3t6MF
   depends_on: []
-  status: not_started
+  status: in progress
   difficulty: routine
   kind: bug
   notes: 'Now ClassNotSerializableError: LowerTheToolUntilTouchingAction (skills.py) keeps a method in the
