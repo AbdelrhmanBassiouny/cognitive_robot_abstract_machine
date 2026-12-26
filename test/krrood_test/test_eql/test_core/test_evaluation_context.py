@@ -175,3 +175,16 @@ def test_evaluated_expression_ids_snapshot_refreshes_after_growth():
 
     assert fresh_snapshot is not stale_snapshot
     assert len(fresh_snapshot) == 2
+
+
+def test_evaluated_expression_ids_snapshot_holds_no_id_recorded_later():
+    tracked = EvaluatedExpressionIds()
+    earlier_id, later_id = uuid.uuid4(), uuid.uuid4()
+    tracked.record(expression_id=earlier_id)
+    snapshot = tracked.snapshot()
+
+    tracked.record(expression_id=later_id)
+
+    assert list(snapshot) == [earlier_id]
+    assert earlier_id in snapshot
+    assert later_id not in snapshot
