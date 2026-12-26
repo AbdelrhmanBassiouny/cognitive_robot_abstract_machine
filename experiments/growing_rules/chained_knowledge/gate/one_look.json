@@ -1,0 +1,30 @@
+{
+ "verdict": "no answer",
+ "not_finished": null,
+ "measured": {
+  "main_measure": 0.0,
+  "faults_found": 0,
+  "false_alarms": 0,
+  "found_by_depth": {
+   "1": 0,
+   "2": 0,
+   "3": 0,
+   "4": 0
+  },
+  "planted_by_depth": {
+   "1": 8,
+   "2": 8,
+   "3": 8,
+   "4": 8
+  },
+  "found_of_100_at_depth_1": 0.0,
+  "found_of_100_at_depths_3_and_4": 0.0
+ },
+ "usage": {
+  "calls": 1,
+  "input_tokens": 144188,
+  "output_tokens": 128000,
+  "dollars": 1.856748,
+  "seconds": 720.99
+ }
+}

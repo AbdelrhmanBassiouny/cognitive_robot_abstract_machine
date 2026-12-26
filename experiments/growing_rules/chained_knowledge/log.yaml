@@ -156,6 +156,11 @@ changes:
       alarms raised. With 13 or fewer there is room, and the owner of the experiment decides what comes next. Without a readable answer nobody knows. Nothing is asked a second time.
     reason: >-
       With 500 entries this model found 23 of 24 faults of depths 2 to 4 for 0.47 dollars. If it does so with 2500, no money has to be spent on the other solutions. The limit is that of step 4, above 85 of 100. The yardstick of step 4 stays the notes; this call does not replace it. Our guess beforehand is too easy with a chance of 45 of 100.
+  - about: the one call after the gate stopped, which brought no answer
+    what: >-
+      Made on 26 December 2026. It was one request; it cost 1.86 dollars and reached the longest reply of 128000 tokens after 12 minutes. By the rule written before it nobody knows whether the task is too easy. It is not repeated. 16.41 of 35 dollars are spent. Nothing further has begun.
+    reason: >-
+      With 500 entries the model had needed 46061 tokens, so five times as many entries were likely to need more than the 128000 that one reply may have. This was not said clearly before the call. The program throws away what a too long reply holds, so it is not known whether a part of the answer was written.
 left_out: []
 results: []
 evidence: []

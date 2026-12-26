@@ -1,6 +1,6 @@
 # The deciding test: does the form of knowledge matter when entries build on each other?
 
-**This is a plan. No run has counted yet.** The programs are built and step 1 of the gate [is passed](#what-is-built-and-what-step-1-of-the-gate-showed). **[Step 2 ended "not decided"](#what-step-2-showed-not-decided): the notes used up their money before their first try was finished, so nothing further may begin.** 14.55 of the 35 dollars of the gate are spent. The conditions for winning and losing are in [plan.yaml](plan.yaml). This page says what the entries are, who decides what is true, what has to be shown before
+**This is a plan. No run has counted yet.** The programs are built and step 1 of the gate [is passed](#what-is-built-and-what-step-1-of-the-gate-showed). **[Step 2 ended "not decided"](#what-step-2-showed-not-decided): the notes used up their money before their first try was finished, so nothing further may begin.** [One more call](#one-call-after-step-2-is-the-task-too-easy) brought no answer. 16.41 of the 35 dollars of the gate are spent. The conditions for winning and losing are in [plan.yaml](plan.yaml). This page says what the entries are, who decides what is true, what has to be shown before
 anything counts, and what it costs. Total: at most 140 of the 145 dollars that were approved.
 
 The [two tests before](../trust_report.md) ended in a tie. Each fault lay within one or two entries of the same kind, so sorting made the task small. **We look further because of a tie.** We expect that depth separates notes from the two formal
@@ -178,7 +178,9 @@ On 25 December 2026 each solution tried its settings with the 500 practice entri
 
 ### One call after step 2: is the task too easy?
 
-**Written before the call; nothing has been asked yet.** The gate has stopped, so this is a new step and not a way around it. The model that reads everything gets all 2500 entries of practice lot 102 once, with the settings that step 2 found best for it. It is one request for at most 2.10 dollars, taken from step 5. Nothing is corrected and nothing is asked again (`one_look.py`).
+**What came out, on 26 December 2026: no answer, so nobody knows.** The reply reached its longest length, 128000 tokens, after 12 minutes. It cost 1.86 dollars. It was one request, and it is not repeated. More about it [below](#what-the-call-without-an-answer-says).
+
+**Everything from here to the guess was written before the call.** The gate has stopped, so this is a new step and not a way around it. The model that reads everything gets all 2500 entries of practice lot 102 once, with the settings that step 2 found best for it. It is one request for at most 2.10 dollars, taken from step 5. Nothing is corrected and nothing is asked again (`one_look.py`).
 
 | what comes back | what it means |
 |---|---|
@@ -189,6 +191,13 @@ On 25 December 2026 each solution tried its settings with the 500 practice entri
 - **The limit is not new.** Step 4 calls the task too easy above 85 of 100 deep faults; of 16 that is 14.
 - **What it cannot show.** It is one lot and one call, so chance plays a part. "Too easy" is about finding faults, not about proof: what a model finds by reading is never shown.
 - **Our guess beforehand:** too easy with a chance of 45 of 100.
+
+#### What the call without an answer says
+
+- **Nothing about whether the task is too easy.** The numbers 0 of 32 in [the result](gate/one_look.json) mean that there was no answer, not that nothing was found.
+- **We could have seen it coming.** With 500 entries the model needed 46061 tokens. Five times as many entries would need about 230000 if it grew in proportion, and one reply may have 128000. We allowed for this outcome but did not say how likely it was.
+- **A hint, seen once:** with this much thinking, this model cannot go through 2500 entries in one reply. In the runs that count it would then get no points at that size with the settings that step 2 chose. Reading in parts is no way out so far: in two halves of 500 entries it found 12 of 32 faults.
+- **A flaw of our program:** it keeps nothing of a reply that is too long. So we cannot say whether a part of the list was written already.
 
 ## What is built, and what step 1 of the gate showed
 
