@@ -24,7 +24,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import ColumnProperty, Session, aliased, sessionmaker
 from sqlalchemy.sql.elements import SQLCoreOperations
-from sqlalchemy.sql.expression import cast, type_coerce
+from sqlalchemy.sql.expression import FromClause, cast, type_coerce
 from sqlalchemy.types import Float, Integer, Numeric, TypeEngine
 
 from krrood.entity_query_language.query.query import (
@@ -196,6 +196,32 @@ class NonNumericOperandError(EQLTranslationError, TypeError):
         Name the two ways to get an answer.
         """
         return "Compute with numbers only, or evaluate the query in Python."
+
+
+@dataclass(kw_only=True)
+class SharedTableInArithmeticQueryError(EQLTranslationError, TypeError):
+    """
+    Raised when a query computes with numbers and reads two variables whose objects
+    share a table, because the translation would read both from one row.
+    """
+
+    variables: tuple[Variable, Variable]
+    """
+    The two variables.
+    """
+
+    def error_message(self) -> str:
+        first, second = self.variables
+        return (
+            f"The query contains arithmetic and reads two variables that share a table: "
+            f"{first._name_} and {second._name_}."
+        )
+
+    def suggest_correction(self) -> str:
+        """
+        Name the way to get an answer.
+        """
+        return "Evaluate the query in Python."
 
 
 @dataclass(kw_only=True)
@@ -786,7 +812,35 @@ class EQLTranslator:
             raise NoDAOFoundForTypeError(obj=domain_type)
         return dao_class
 
+    def _refuse_shared_tables_in_arithmetic_query(self) -> None:
+        """
+        Refuse a query that contains arithmetic and two variables sharing a table.
+
+        :raises SharedTableInArithmeticQueryError: If the query is such a one.
+        """
+        expressions = list(self.eql_query._descendants_)
+        if not any(
+            isinstance(expression, (ArithmeticOperation, UnaryArithmeticOperation))
+            for expression in expressions
+        ):
+            return
+        variable_by_table: dict[FromClause, Variable] = {}
+        for variable in expressions:
+            if not isinstance(variable, Variable) or isinstance(variable, Literal):
+                continue
+            dao_class = get_mapping_data_access_object_class(variable._type_)
+            if dao_class is None:
+                continue
+            for table in sqlalchemy.inspection.inspect(dao_class).tables:
+                other = variable_by_table.setdefault(table, variable)
+                if other is not variable:
+                    raise SharedTableInArithmeticQueryError(variables=(other, variable))
+
     def translate(self) -> None:
+        """
+        Build the SQL statement of the query.
+        """
+        self._refuse_shared_tables_in_arithmetic_query()
         if isinstance(self.eql_query, Entity):
             self._translate_entity()
         elif isinstance(self.eql_query, SetOf):

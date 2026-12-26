@@ -27,12 +27,13 @@ from krrood.entity_query_language.query.query import Query
 from krrood.ormatic.data_access_objects.helper import to_data_access_object
 from krrood.ormatic.eql_interface import (
     NonNumericOperandError,
+    SharedTableInArithmeticQueryError,
     UnsupportedMathOperatorError,
     eql_to_sql,
 )
 from krrood.ormatic.exceptions import NoDAOFoundForSelectionError
 
-from ..dataset.semantic_world_like_classes import Body, FixedConnection
+from ..dataset.semantic_world_like_classes import Body, FixedConnection, Handle
 
 # %% stored objects
 
@@ -200,3 +201,45 @@ def test_arithmetic_with_none_is_refused(session: Session) -> None:
 
     with pytest.raises(NonNumericOperandError):
         eql_to_sql(set_of(body.size + None), session)
+
+
+@pytest.mark.parametrize("other_class", [Body, Handle])
+@pytest.mark.parametrize(
+    "query",
+    [
+        lambda body, other: entity(body).where(body.size + 1 == other.size),
+        lambda body, other: set_of(body.size - other.size),
+        lambda body, other: set_of(body.size, other.size).where(body.size + 1 == 2),
+    ],
+)
+def test_arithmetic_beside_two_variables_of_one_table_is_refused(
+    session: Session, other_class: type[Body], query: Callable[[Any, Any], Query]
+) -> None:
+    body = variable(Body, domain=[])
+    other = variable(other_class, domain=[])
+
+    with pytest.raises(SharedTableInArithmeticQueryError) as error:
+        eql_to_sql(query(body, other), session)
+
+    assert set(error.value.variables) == {body, other}
+
+
+def test_arithmetic_on_variables_of_different_tables(
+    session: Session, stored_bodies: list[Body]
+) -> None:
+    """
+    An attribute of a related object is read from its own table.
+    """
+    small, medium, _ = stored_bodies
+    connection = FixedConnection(parent=small, child=medium)
+    session.add(to_data_access_object(source_object=connection))
+    session.commit()
+
+    def rows(query: Any) -> list[tuple]:
+        return [tuple(row.values()) for row in query.evaluate()]
+
+    def query(connections: list[FixedConnection]) -> Query:
+        connected = variable(FixedConnection, domain=connections)
+        return set_of(connected.parent.size + connected.child.size * 10)
+
+    assert rows(eql_to_sql(query([]), session)) == rows(query([connection]))
