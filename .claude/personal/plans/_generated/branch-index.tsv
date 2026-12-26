@@ -48,6 +48,7 @@ ccr-4d1fa182-9cvutk	eql-planning
 eql-planning/shared-attribute-diff	eql-planning
 eql-planning/typed-index-and-call-terms	eql-planning
 eql-planning/cheap-conditions-first	eql-planning
+eql-planning/query-with-fixed-variables	eql-planning
 eql-planning-robots/montessori-planning-domain	eql-planning-robots
 eql-planning-robots/planner-as-showcase-backend	eql-planning-robots
 eql-planning-robots/blocking-restores-world-state	eql-planning-robots

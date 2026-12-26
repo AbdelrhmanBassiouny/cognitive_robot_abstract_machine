@@ -81,9 +81,8 @@ items:
   notes: 'Test domains write each derived fact that passes the three-part rule (changes during
     a plan, used by a goal or precondition, relational) as an EQL body, not Python. PlanningBackend
     accepts state=, so a planner fills the QueryBackend slot cramph statements are grounded
-    through: https://claude.ai/artifact/Vv5dxWpA1gXJ2GFEGT8mMp . Answering a goal when some
-    of its variables already have a value (the need behind cram2#1074, closed without a merge)
-    comes in a later pull request.'
+    through: %s . Answering a goal when some
+    of its variables already have a value is the item query-with-fixed-variables.'
 - id: regression-and-explanation
   size: L
   kind: feature
@@ -209,9 +208,25 @@ items:
   - planning-backend-search
   status: not_started
   recommended_model: opus
-  notes: 'After the planning core. Pays off once preconditions include geometric attachments
-    and once coraplex grounds with SucceedsItsTrial (cram2#1074), the costliest predicate.
+  notes: 'After the planning core. Pays off once preconditions include geometric attachments.
+    coraplex''s ActionTrial is no predicate: it already runs after the query.
     Predicate migration in database terms. Design: https://claude.ai/artifact/Vv5dxWpA1gXJ2GFEGT8mMp'
+
+- id: query-with-fixed-variables
+  size: M
+  kind: feature
+  branch: eql-planning/query-with-fixed-variables
+  title: Every query backend answers a query when some of its variables already have a value
+  track: planning-core
+  depends_on:
+  - planning-backend-search
+  status: not_started
+  recommended_model: opus
+  notes: 'Example: an earlier step chose this milk, so the next query must answer for this
+    milk only. Used by plan search and by cramph-eql-semantics/grounding-groups-from-shared-variables.
+    The need behind cram2#1074, closed without a merge on 2026-12-23: before starting, ask
+    its author, ichumuh, why it was closed and whether a replacement is coming. The values
+    come from the statements around it in the plan, never from a scan of the whole statechart.'
 landed_item_count: 1
 
 focus: [phd]
