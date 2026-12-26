@@ -65,8 +65,10 @@ items:
   title: Pushing the oven rack in, with a measured success rate
   branch: robocasa-road/push-rack-in
   track: first-chain
+  pull_request_number: 755
+  session: session_018wfiv8K4hkuKYYbRc3t6MF
   depends_on: []
-  status: not_started
+  status: in progress
   difficulty: intricate
   kind: feature
   notes: SlideOvenRack can push, but no success rate is known. The measure is written down and pushed
