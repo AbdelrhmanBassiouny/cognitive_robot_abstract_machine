@@ -52,8 +52,10 @@ items:
   title: One kitchen that holds the oven jobs, with a start state set on purpose
   branch: robocasa-road/one-kitchen
   track: first-chain
+  pull_request_number: 754
+  session: session_018wfiv8K4hkuKYYbRc3t6MF
   depends_on: []
-  status: not_started
+  status: in progress
   difficulty: intricate
   kind: feature
   notes: 'Start: door open, rack out, food on the counter. Each job otherwise prepares the scene its own
