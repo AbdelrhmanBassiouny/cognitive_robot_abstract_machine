@@ -54,3 +54,13 @@ What would change the plan:
 | Every job is done in 4 or 5 of 5 | The chain is built next. |
 | A job fails every time with the same exception | First check if this machine or a version is the cause, before calling the job weak. |
 | `OpenOven` or `CloseOven` is done in 3 of 5 or less | This disagrees with the notes on the branch (40 of 40 trials, and seeds 0 to 4). The setup is compared with the original one before anything else is built. |
+
+## Extra runs, written down before they started
+
+All five runs of `PickPlaceCounterToOven` ended with exit code 1. The motions had ended
+without an exception, but then the run record could not be saved, and the program stopped
+before it printed RoboCasa's verdict. So the 20 runs do not say if this job works.
+
+To learn that, the job runs once more for seeds 0 to 4, with the same command but without
+`--database`. Nothing else changes and no code changes. These five runs are shown apart
+and never replace the five counted ones. The rules above hold for them too.
