@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
+from enum import StrEnum
 
 from experiment_videos.page import Alignment, Box, Ink, Page
 
@@ -79,7 +80,7 @@ class CardFigure(Figure):
     The sentence below, empty for none.
     """
 
-    text_size: int = 32
+    text_size: int = 36
     """
     The size of the letters in the cards.
     """
@@ -617,6 +618,376 @@ class LeadFigure(Figure):
                 size=28,
                 is_bold=True,
                 alignment=Alignment.RIGHT,
+            )
+        page.write(
+            text=self.footer, left=0, top=page.height - 40, size=28, ink=Ink.QUIET_TEXT
+        )
+
+
+# %% numbered or named rows
+
+
+@dataclass(kw_only=True, frozen=True)
+class NamedRow:
+    """
+    A short word in large letters and what belongs to it.
+    """
+
+    lead: str
+    """
+    The short word, such as a number of minutes.
+    """
+
+    heading: str
+    """
+    The row in a few words.
+    """
+
+    explanation: str = ""
+    """
+    More about it, empty for nothing.
+    """
+
+    color: str = Ink.TEXT
+    """
+    The colour of the short word.
+    """
+
+
+@dataclass(kw_only=True)
+class RowFigure(Figure):
+    """
+    Rows below each other, each with a short word at its left.
+    """
+
+    rows: list[NamedRow]
+    """
+    The rows.
+    """
+
+    footer: str = ""
+    """
+    The sentence below, empty for none.
+    """
+
+    lead_width: int = 300
+    """
+    How wide the short words are, in pixels.
+    """
+
+    heading_size: int = 42
+    """
+    The size of the letters of a heading.
+    """
+
+    explanation_size: int = 35
+    """
+    The size of the letters of an explanation.
+    """
+
+    def draw_on(self, *, page: Page) -> None:
+        room = page.height - (70 if self.footer else 0)
+        pitch = min(room / len(self.rows), 260)
+        for number, row in enumerate(self.rows):
+            box = Box(left=0, top=number * pitch, width=page.width, height=pitch - 18)
+            page.fill(box=box, ink=Ink.PANEL, corner=14)
+            page.write_rows(
+                text=row.lead,
+                box=Box(
+                    left=28, top=box.top + 26, width=self.lead_width - 40, height=100
+                ),
+                size=self.heading_size,
+                is_bold=True,
+                ink=row.color,
+            )
+            words = Box(
+                left=self.lead_width,
+                top=box.top + 26,
+                width=page.width - self.lead_width - 30,
+                height=box.height - 36,
+            )
+            top = page.write_rows(
+                text=row.heading, box=words, size=self.heading_size, is_bold=True
+            )
+            if row.explanation:
+                page.write_rows(
+                    text=row.explanation,
+                    box=Box(
+                        left=words.left,
+                        top=top + 6,
+                        width=words.width,
+                        height=words.bottom - top - 6,
+                    ),
+                    size=self.explanation_size,
+                )
+        if self.footer:
+            page.write(
+                text=self.footer,
+                left=0,
+                top=page.height - 42,
+                size=28,
+                ink=Ink.QUIET_TEXT,
+            )
+
+
+# %% every run as one cell
+
+
+class CellMeaning(StrEnum):
+    """
+    What a run counted as.
+    """
+
+    DONE = Ink.GOOD
+    NOT_DONE = Ink.BAD
+
+
+@dataclass(kw_only=True, frozen=True)
+class RunCell:
+    """
+    One run.
+    """
+
+    words: str
+    """
+    How it ended, in one or two words.
+    """
+
+    meaning: CellMeaning
+    """
+    What it counted as.
+    """
+
+
+@dataclass(kw_only=True, frozen=True)
+class RunRow:
+    """
+    The runs of one thing that was tried.
+    """
+
+    words: str
+    """
+    What was tried.
+    """
+
+    cells: tuple[RunCell, ...]
+    """
+    Its runs.
+    """
+
+    summary: str
+    """
+    How many were done, and the likely range.
+    """
+
+    is_extra: bool = False
+    """
+    Whether the runs were made in addition and do not count.
+    """
+
+
+@dataclass(kw_only=True)
+class RunGrid(Figure):
+    """
+    Every run as one cell, with those that do not count set apart.
+    """
+
+    rows: list[RunRow]
+    """
+    The rows, the ones that count first.
+    """
+
+    column_words: tuple[str, ...]
+    """
+    What each column is.
+    """
+
+    summary_words: str
+    """
+    What stands at the right end of a row.
+    """
+
+    extra_words: str
+    """
+    What the runs that do not count are.
+    """
+
+    footer: str
+    """
+    What the ranges are.
+    """
+
+    words_width: int = 480
+    """
+    How wide the names of the rows are, in pixels.
+    """
+
+    cell_width: int = 170
+    """
+    How wide a cell is, in pixels.
+    """
+
+    def draw_on(self, *, page: Page) -> None:
+        summary_left = self.words_width + len(self.column_words) * self.cell_width + 30
+        for number, words in enumerate(self.column_words):
+            page.write(
+                text=words,
+                left=self.words_width + (number + 0.5) * self.cell_width - 5,
+                top=4,
+                size=28,
+                ink=Ink.QUIET_TEXT,
+                alignment=Alignment.CENTER,
+            )
+        page.write(
+            text=self.summary_words,
+            left=summary_left,
+            top=4,
+            size=28,
+            ink=Ink.QUIET_TEXT,
+        )
+        top, height = 52.0, 88
+        extra_is_announced = False
+        for row in self.rows:
+            if row.is_extra and not extra_is_announced:
+                extra_is_announced = True
+                page.drawing.line(
+                    [(0, top + 10), (page.width, top + 10)], fill=Ink.TEXT, width=3
+                )
+                page.write(text=self.extra_words, left=0, top=top + 26, size=30)
+                top += 84
+            self.draw_row(page=page, row=row, top=top, summary_left=summary_left)
+            top += height + 12
+        page.write(
+            text=self.footer, left=0, top=page.height - 40, size=28, ink=Ink.QUIET_TEXT
+        )
+
+    def draw_row(
+        self, *, page: Page, row: RunRow, top: float, summary_left: float
+    ) -> None:
+        """
+        :param page: The page.
+        :param row: A row.
+        :param top: Its top.
+        :param summary_left: Where its summary starts.
+        """
+        page.write(
+            text=row.words,
+            left=0,
+            top=top + 26,
+            size=32,
+            is_bold=True,
+            room=self.words_width - 20,
+        )
+        for number, cell in enumerate(row.cells):
+            left = self.words_width + number * self.cell_width
+            page.fill(
+                box=Box(left=left, top=top, width=self.cell_width - 10, height=88),
+                ink=Ink.PAGE if row.is_extra else cell.meaning,
+                corner=8,
+                outline=cell.meaning,
+            )
+            page.write(
+                text=cell.words,
+                left=left + (self.cell_width - 10) / 2,
+                top=top + 27,
+                size=30,
+                is_bold=True,
+                ink=cell.meaning if row.is_extra else Ink.PAGE,
+                alignment=Alignment.CENTER,
+                room=self.cell_width - 16,
+            )
+        page.write(
+            text=row.summary, left=summary_left, top=top + 26, size=32, is_bold=True
+        )
+
+
+# %% values as bars
+
+
+@dataclass(kw_only=True, frozen=True)
+class ValueBar:
+    """
+    One value.
+    """
+
+    words: str
+    """
+    What was measured.
+    """
+
+    value: float
+    """
+    The value.
+    """
+
+    value_words: str
+    """
+    The value with its unit.
+    """
+
+    color: str
+    """
+    The colour of the bar.
+    """
+
+
+@dataclass(kw_only=True)
+class ValueBars(Figure):
+    """
+    Values of one kind as bars from zero.
+    """
+
+    bars: list[ValueBar]
+    """
+    The values, from top to bottom.
+    """
+
+    heading: str
+    """
+    What the bars are.
+    """
+
+    footer: str
+    """
+    How sure the values are.
+    """
+
+    words_width: int = 760
+    """
+    How wide the words are, in pixels.
+    """
+
+    value_width: int = 300
+    """
+    How much room the last value has right of its bar, in pixels.
+    """
+
+    def draw_on(self, *, page: Page) -> None:
+        page.write(text=self.heading, left=0, top=6, size=32, is_bold=True)
+        longest = max(bar.value for bar in self.bars)
+        room = page.width - self.words_width - self.value_width
+        pitch = min((page.height - 140) / len(self.bars), 150)
+        for number, bar in enumerate(self.bars):
+            top = 80 + number * pitch
+            page.write(
+                text=bar.words,
+                left=0,
+                top=top + 18,
+                size=32,
+                room=self.words_width - 20,
+            )
+            width = max(bar.value / longest * room, 4)
+            page.fill(
+                box=Box(left=self.words_width, top=top, width=width, height=72),
+                ink=bar.color,
+                corner=4,
+            )
+            page.write(
+                text=bar.value_words,
+                left=self.words_width + width + 18,
+                top=top + 18,
+                size=34,
+                is_bold=True,
             )
         page.write(
             text=self.footer, left=0, top=page.height - 40, size=28, ink=Ink.QUIET_TEXT

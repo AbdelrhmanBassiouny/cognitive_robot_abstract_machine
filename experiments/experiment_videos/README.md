@@ -1,5 +1,32 @@
 # A video and slides for an experiment
 
+## Any experiment, from its record
+
+Every video has the same nine parts, in this order: the question, what ran, what came out, what we learned, problems
+found, possible next steps, potential, recommendations, tasks for the owner. What a record does not cover is said to
+be missing.
+
+What is said about one experiment is a *telling*: a Python file that binds `telling` to an `ExperimentTelling`
+(`telling.py`). **This repository is public and the records are not. Keep tellings, records, videos and slides outside
+it.** From `experiments`, with the programs named below:
+
+    export PYTHONPATH=$PWD
+    python -m experiment_videos.make <telling.py> --output <a folder outside git> --only-pictures
+    python -m experiment_videos.make <telling.py> --output <a folder outside git>
+    python -m pytest --noconftest experiment_videos
+
+The first command draws every chapter in seconds, to look at before the slow voice and video are made. A telling is
+refused when a part is left out, when a text does not fit, or when a number stands in none of its sources and is not
+explained. The check of numbers cannot see a right number told about the wrong thing; a person has to read for that.
+
+* `record.py`: reads the records, saved as one JSON document in each line.
+* `drafting.py`: a first telling from the record alone. Records hold no reason why a question matters, no worked
+  example, no recommendation and no task, so a draft says so in four parts and needs a person before it is shown.
+* `evidence.py`: the check of numbers.
+* `moving.py`: real footage beside its steps, and a search drawn state by state.
+* `search_trace.py`, `worked_examples/`: a small real problem, run again and saved so that it can be drawn. The rule
+  that picks the problem is in the program.
+
 ## Which runs are shown (written and pushed before any case was drawn)
 
 A program picks the cases (`scene_choice.py`), nobody picks them by hand. Every counted case is in exactly one

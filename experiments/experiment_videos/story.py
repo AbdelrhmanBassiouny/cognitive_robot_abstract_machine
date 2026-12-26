@@ -35,6 +35,7 @@ from typing_extensions import Sequence
 from experiment_videos.exceptions import VideoOutOfBounds
 from experiment_videos.figures import Figure
 from experiment_videos.film import RunFilm, StagePage
+from experiment_videos.moving import MovingFigure
 from experiment_videos.page import Alignment, Ink, Page
 
 # %% subtitles
@@ -134,6 +135,19 @@ class Chapter(ABC):
     The last line of the slide.
     """
 
+    @property
+    def shown_texts(self) -> list[str]:
+        """
+        :return: Everything said or shown in the chapter.
+        """
+        return [
+            self.title,
+            self.subtitle,
+            self.take_away,
+            *(line.written for line in self.lines),
+            *self.draw_still().texts,
+        ]
+
     @abstractmethod
     def make_video(self) -> HeldSlide:
         """
@@ -190,9 +204,17 @@ class FigureChapter(Chapter):
     How long it is shown at least.
     """
 
+    badge: str = ""
+    """
+    A short remark at the right, empty for none.
+    """
+
     def make_video(self) -> HeldSlide:
         frame = StagePage.compose(
-            title=self.title, subtitle=self.subtitle, body=self.figure.draw()
+            title=self.title,
+            subtitle=self.subtitle,
+            badge=self.badge,
+            body=self.figure.draw(),
         )
         return SingleFrameSlide(
             picture=ColorImage(pixels=frame.pixels.copy()), held_for=self.shortest
@@ -218,6 +240,31 @@ class FilmChapter(Chapter):
 
     def draw_still(self) -> Page:
         return self.film.draw_page(second=self.film.playing_time)
+
+
+@dataclass(kw_only=True)
+class MovingChapter(Chapter):
+    """
+    A chapter with a figure that moves.
+    """
+
+    moving: MovingFigure
+    """
+    The figure.
+    """
+
+    @property
+    def shown_texts(self) -> list[str]:
+        """
+        As :attr:`Chapter.shown_texts`, with what is written before the last picture.
+        """
+        return [*super().shown_texts, *self.moving.shown_texts]
+
+    def make_video(self) -> HeldSlide:
+        return self.moving
+
+    def draw_still(self) -> Page:
+        return self.moving.draw_body(second=self.moving.playing_time)
 
 
 # %% the story

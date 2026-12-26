@@ -91,3 +91,74 @@ class VideoOutOfBounds(DataclassException):
 
     def suggest_correction(self) -> str:
         return "Say more or less, or change its bit rate."
+
+
+@dataclass(kw_only=True)
+class PartMissing(DataclassException):
+    """
+    Raised when a telling leaves out one of the parts every video has, so that nothing
+    the record does not cover is passed over in silence.
+    """
+
+    part_words: str
+    """
+    The name of the part.
+    """
+
+    def error_message(self) -> str:
+        return f"Nothing is told about {self.part_words!r}."
+
+    def suggest_correction(self) -> str:
+        return "Tell it, or say that the record does not cover it."
+
+
+# %% records and numbers
+
+
+@dataclass(kw_only=True)
+class ExperimentNotRecorded(DataclassException):
+    """
+    Raised when the saved records hold no experiment with an identifier.
+    """
+
+    identifier: str
+    """
+    The identifier.
+    """
+
+    def error_message(self) -> str:
+        return f"No experiment {self.identifier!r} is in the saved records."
+
+    def suggest_correction(self) -> str:
+        return "Save the records again, or check the identifier."
+
+
+@dataclass(kw_only=True)
+class NumbersWithoutSource(DataclassException):
+    """
+    Raised when a number is said or shown that stands in none of the sources.
+    """
+
+    numbers: list[str]
+    """
+    Each number with the text it stands in.
+    """
+
+    def error_message(self) -> str:
+        return "These numbers stand in no source: " + "; ".join(self.numbers)
+
+    def suggest_correction(self) -> str:
+        return "Correct them, or explain where they come from in explained_numbers."
+
+
+@dataclass(kw_only=True)
+class NoSuitableProblem(DataclassException):
+    """
+    Raised when no random problem is small enough and long enough to be shown.
+    """
+
+    def error_message(self) -> str:
+        return "No problem fits the rule for the one that is shown."
+
+    def suggest_correction(self) -> str:
+        return "Allow more states or fewer steps, and say so in the video."
