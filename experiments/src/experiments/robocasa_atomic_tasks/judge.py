@@ -18,9 +18,15 @@ from experiments.robocasa_atomic_tasks.robocasa_names import (
     RoboCasaRobotFrame,
 )
 from experiments.robocasa_atomic_tasks.simulation_mirror import RoboCasaSimulationMirror
+from semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat import (
+    robocasa_version_assertions_relaxed,
+)
 from semantic_digital_twin.robots.robot_parts import AbstractRobot, Arm
 from semantic_digital_twin.world import World
 from semantic_digital_twin.world_description.world_entity import Body
+
+with robocasa_version_assertions_relaxed():
+    from robocasa.environments.kitchen.kitchen import REGISTERED_KITCHEN_ENVS
 
 if TYPE_CHECKING:
     from robocasa.environments.kitchen.kitchen import Kitchen
@@ -285,14 +291,22 @@ class RoboCasaJudge:
             and model.jnt_bodyid[joint] not in robocasa_robot_bodies
         ]
 
-    def pass_judgement(self) -> Judgement:
+    def pass_judgement(self, *, robocasa_task_name: str | None = None) -> Judgement:
         """
+        :param robocasa_task_name: The name of the RoboCasa task whose check judges; the
+            one the environment was made for if it is not given. The environment has to
+            hold what the check of any other task reads.
         :return: RoboCasa's verdict on the world as it stands.
         """
         self.update_fixture_states()
         self.take_robocasas_robot_to_ours()
+        judging_task = (
+            type(self.environment)
+            if robocasa_task_name is None
+            else REGISTERED_KITCHEN_ENVS[robocasa_task_name]
+        )
         return Judgement(
-            accomplished=bool(self.environment._check_success()),
+            accomplished=bool(judging_task._check_success(self.environment)),
             judged_objects=self.judged_objects(),
             judged_joint_positions=self.judged_joint_positions(),
         )
