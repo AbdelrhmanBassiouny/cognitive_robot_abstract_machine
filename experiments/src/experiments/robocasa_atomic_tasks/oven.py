@@ -12,12 +12,14 @@ from experiments.robocasa_atomic_tasks.oven_rack import (
     OvenRack,
     PullTheOvenRackOutAction,
 )
+from experiments.robocasa_atomic_tasks.oven_rack_push import PushTheOvenRackInAction
 from experiments.robocasa_atomic_tasks.robocasa_names import FixtureJointRole
 from experiments.robocasa_atomic_tasks.tasks import (
     DoorShareTask,
     JointGoal,
     JointGoalTask,
 )
+from krrood_spatial_math.spatial_types_2_dimensional import Pose2Dimensional
 from semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat import (
     robocasa_version_assertions_relaxed,
 )
@@ -71,32 +73,56 @@ class SlideOvenRack(DoorShareTask):
 
     def solve(self, episode: RoboCasaEpisode) -> None:
         """
-        Differs from :meth:`DoorShareTask.solve` in pulling the rack out by
+        Differs from :meth:`DoorShareTask.solve` in moving the rack by the gripper
+        holding its front bar when the episode is simulated physically: by
         :class:`~experiments.robocasa_atomic_tasks.oven_rack.PullTheOvenRackOutAction`
-        when the episode is simulated physically and RoboCasa asks for the rack to come
-        out.
+        out and by :class:`~experiments.robocasa_atomic_tasks.oven_rack_push.
+        PushTheOvenRackInAction` in.
         """
-        if not (episode.physically_simulated and episode.environment.should_pull):
+        if not episode.physically_simulated:
             super().solve(episode)
             return
-        episode.run([self.rack_pull(episode=episode)]).raise_if_failed()
+        step = (
+            self.rack_pull(episode=episode)
+            if episode.environment.should_pull
+            else self.rack_push(episode=episode)
+        )
+        episode.run([step]).raise_if_failed()
+
+    def rack(self, *, episode: RoboCasaEpisode) -> OvenRack:
+        """
+        :param episode: The episode the task is performed in.
+        :return: The rack RoboCasa refers to.
+        """
+        joint_names = episode.environment.oven._joint_names
+        (rack_joint_name,) = self.joint_names(episode)
+        return OvenRack(
+            joint=episode.joints.connection(rack_joint_name),
+            door=episode.joints.connection(joint_names[FixtureJointRole.DOOR]).child,
+            temperature_knob=episode.joints.connection(
+                joint_names[FixtureJointRole.TEMPERATURE]
+            ).child,
+        )
 
     def rack_pull(self, *, episode: RoboCasaEpisode) -> PullTheOvenRackOutAction:
         """
         :param episode: The episode the task is performed in.
         :return: A new action pulling the oven's rack fully out in the episode.
         """
-        joint_names = episode.environment.oven._joint_names
-        (rack_joint_name,) = self.joint_names(episode)
         return PullTheOvenRackOutAction(
-            arm=episode.arm,
-            rack=OvenRack(
-                joint=episode.joints.connection(rack_joint_name),
-                door=episode.joints.connection(
-                    joint_names[FixtureJointRole.DOOR]
-                ).child,
-                temperature_knob=episode.joints.connection(
-                    joint_names[FixtureJointRole.TEMPERATURE]
-                ).child,
-            ),
+            arm=episode.arm, rack=self.rack(episode=episode)
+        )
+
+    def rack_push(self, *, episode: RoboCasaEpisode) -> PushTheOvenRackInAction:
+        """
+        :param episode: The episode the task is performed in.
+        :return: A new action pushing the oven's rack fully in in the episode, from the
+            best stand facing its front bar.
+        """
+        rack = self.rack(episode=episode)
+        world_T_rack = rack.body.global_pose.to_np()
+        front_bar = (world_T_rack @ rack.front_bar().origin.to_np())[:3, 3]
+        [stand, *_] = episode.stands.stands_facing(front_bar)
+        return PushTheOvenRackInAction(
+            arm=episode.arm, rack=rack, stand=Pose2Dimensional.from_pose(pose=stand)
         )
