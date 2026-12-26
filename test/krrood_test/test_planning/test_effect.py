@@ -25,6 +25,7 @@ from krrood.planning.state import CollectionInsertion, State
 
 from ..dataset.example_classes import KRROODPosition
 from ..dataset.stacking_blocks import StackingBlock, StackingTable, Surface, Tray
+from ..dataset.term_readers import RecordingReader
 
 # %% conditional effects
 
@@ -128,6 +129,28 @@ def test_applying_no_effects_leaves_the_state_as_it_is(stacking_world):
     """
     state = State().add_facts(literal(stacking_world.b).name == "named")
     assert State.apply_effects().first(state=state) == state
+
+
+def test_effects_applied_without_a_state_change_the_live_objects_values(stacking_world):
+    """
+    A query evaluated without a state reads the live objects, so the result holds
+    exactly the changes.
+    """
+    effect = Assignment(fact=literal(stacking_world.b).name == "named")
+    changed = State.apply_effects(effect).first()
+    assert changed == State().add_facts(literal(stacking_world.b).name == "named")
+
+
+def test_effects_apply_to_a_reader_the_planner_does_not_know(stacking_world):
+    """
+    A reader that wraps a state passes the change on to it.
+    """
+    state = State().add_facts(literal(stacking_world.b).name == "named")
+    effect = Assignment(fact=literal(stacking_world.c).name == "other")
+    changed = State.apply_effects(effect).first(
+        state=RecordingReader(recorded_reader=state)
+    )
+    assert changed == State.apply_effects(effect).first(state=state)
 
 
 # %% rejected changes

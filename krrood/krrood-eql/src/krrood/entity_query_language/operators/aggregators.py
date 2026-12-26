@@ -465,4 +465,4 @@ class ChangedState(Aggregator[TermReader]):
         for change in changes:
             merged_change = merged_change.merge_change(simultaneous_change=change)
         current_state = EvaluationContext.current_term_reader()
-        yield {self._id_: merged_change.apply_to(term_reader=current_state)}
+        yield {self._id_: current_state.apply_change(change=merged_change)}

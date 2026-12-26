@@ -14,12 +14,17 @@ from krrood.entity_query_language.factories import (
     inference,
     variable,
 )
-from krrood.entity_query_language.ground_term import AttributeTerm
+from krrood.entity_query_language.ground_term import (
+    AttributeTerm,
+    CallResults,
+    LiveTermReader,
+)
 from ...dataset.term_readers import (
     AssignedValueReader,
     AssignmentChange,
     DisagreeingAssignments,
     Gauge,
+    RecordingReader,
 )
 
 # %% helpers
@@ -71,7 +76,7 @@ def test_no_changes_leave_the_evaluation_s_state_as_the_empty_change_makes_it():
         state=state
     )
 
-    assert changed == AssignmentChange().apply_to(term_reader=state)
+    assert changed == state
 
 
 def test_changes_are_merged_as_simultaneous_changes():
@@ -87,3 +92,36 @@ def test_changes_are_merged_as_simultaneous_changes():
 
     with pytest.raises(DisagreeingAssignments):
         changed_state(disagreeing, empty_change=AssignmentChange()).tolist()
+
+
+# %% applying a change to each reader
+
+
+def test_change_to_the_live_objects_is_what_the_change_reads_by_itself():
+    term = AttributeTerm(instance=Gauge(reading=1), attribute_name="reading")
+    change = AssignmentChange(assigned_values={term: 2})
+
+    changed = LiveTermReader().apply_change(change=change)
+
+    assert changed == AssignedValueReader(assigned_values={term: 2})
+
+
+@pytest.mark.parametrize(
+    "wrap",
+    [
+        lambda reader: CallResults(term_reader=reader),
+        lambda reader: RecordingReader(recorded_reader=reader),
+    ],
+    ids=["call results", "recording"],
+)
+def test_reader_that_wraps_another_applies_a_change_to_the_reader_it_wraps(wrap):
+    first, second = (
+        AttributeTerm(instance=Gauge(reading=1), attribute_name="reading")
+        for _ in range(2)
+    )
+    wrapped = AssignedValueReader(assigned_values={first: 5})
+    change = AssignmentChange(assigned_values={second: 6})
+
+    changed = wrap(wrapped).apply_change(change=change)
+
+    assert changed == AssignedValueReader(assigned_values={first: 5, second: 6})

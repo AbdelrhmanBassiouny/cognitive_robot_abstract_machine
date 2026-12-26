@@ -9,7 +9,6 @@ from dataclasses import dataclass, field
 from typing_extensions import Any, Iterable, Iterator
 
 from krrood.entity_query_language.ground_term import (
-    CallResults,
     GroundTerm,
     LiveTermReader,
     TermReader,
@@ -43,6 +42,41 @@ class AssignedValueReader(TermReader):
 
     def added_instances_of(self, *, type_: type[T]) -> Iterator[T]:
         return iter(())
+
+    def apply_change(self, *, change: AssignmentChange) -> AssignedValueReader:
+        return AssignedValueReader(
+            assigned_values=self.assigned_values | change.assigned_values
+        )
+
+
+@dataclass(kw_only=True)
+class RecordingReader(TermReader):
+    """
+    Reads with another reader and records which ground terms were read.
+    """
+
+    recorded_reader: TermReader
+    """
+    What reads every ground term.
+    """
+
+    read_terms: list[GroundTerm] = field(default_factory=list)
+    """
+    The ground terms that were read, in order.
+    """
+
+    def value_of_term(self, *, term: GroundTerm) -> TermValue | None:
+        self.read_terms.append(term)
+        return self.recorded_reader.value_of_term(term=term)
+
+    def existing_values(self, *, values: Iterable[T]) -> Iterator[T]:
+        return self.recorded_reader.existing_values(values=values)
+
+    def added_instances_of(self, *, type_: type[T]) -> Iterator[T]:
+        return self.recorded_reader.added_instances_of(type_=type_)
+
+    def apply_change(self, *, change: TermReaderChange) -> TermReader:
+        return self.recorded_reader.apply_change(change=change)
 
 
 # %% changes
@@ -100,12 +134,5 @@ class AssignmentChange(TermReaderChange):
             assigned_values=self.assigned_values | simultaneous_change.assigned_values
         )
 
-    def apply_to(self, *, term_reader: TermReader) -> AssignedValueReader:
-        if isinstance(term_reader, CallResults):
-            return self.apply_to(term_reader=term_reader.term_reader)
-        earlier = (
-            term_reader.assigned_values
-            if isinstance(term_reader, AssignedValueReader)
-            else {}
-        )
-        return AssignedValueReader(assigned_values=earlier | self.assigned_values)
+    def to_term_reader(self) -> AssignedValueReader:
+        return AssignedValueReader(assigned_values=self.assigned_values)

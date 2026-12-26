@@ -24,10 +24,8 @@ from krrood.entity_query_language.factories import (
     inference,
 )
 from krrood.entity_query_language.ground_term import (
-    CallResults,
     FunctionKey,
     GroundTerm,
-    LiveTermReader,
     TermReader,
     TermReaderChange,
     TermValue,
@@ -46,7 +44,6 @@ from krrood.planning.exceptions import (
     AssignedValueHasWrongType,
     ConflictingAssignments,
     InsertedElementHasWrongType,
-    TermReaderIsNotAState,
     ValueIsNotACollection,
 )
 from krrood.planning.fact import Fact
@@ -265,18 +262,8 @@ class StateChange(TermReaderChange):
             ),
         )
 
-    def apply_to(self, *, term_reader: TermReader) -> State:
-        """
-        :raises TermReaderIsNotAState: If *term_reader* is neither a :class:`State` nor
-            the live objects.
-        """
-        if isinstance(term_reader, State):
-            return term_reader._apply_change_(change=self)
-        if isinstance(term_reader, CallResults):
-            return self.apply_to(term_reader=term_reader.term_reader)
-        if isinstance(term_reader, LiveTermReader):
-            return State()._apply_change_(change=self)
-        raise TermReaderIsNotAState(term_reader=term_reader)
+    def to_term_reader(self) -> State:
+        return State().apply_change(change=self)
 
 
 # %% states
@@ -422,11 +409,10 @@ class State(TermReader):
             entity(changed_state(concatenation(*changes), empty_change=StateChange()))
         )
 
-    def _apply_change_(self, *, change: StateChange) -> State:
+    def apply_change(self, *, change: StateChange) -> State:
         """
-        :param change: What an effect changes.
-        :return: A new state that makes *change* on top of this state; an assignment
-            drops what this state inserted into its ground term.
+        :meth:`~krrood.entity_query_language.ground_term.TermReader.apply_change`, where
+        an assignment drops what this state inserted into its ground term.
         """
         insertions = {
             term: insertion

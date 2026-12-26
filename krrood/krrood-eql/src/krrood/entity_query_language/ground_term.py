@@ -490,6 +490,14 @@ class TermReader(Interface):
             the live ones.
         """
 
+    @abstractmethod
+    def apply_change(self, *, change: TermReaderChange) -> TermReader:
+        """
+        :param change: The change to make to what this reader reads.
+        :return: A reader that reads the same with *change* made to it. This reader is
+            left unchanged.
+        """
+
 
 @dataclass(kw_only=True)
 class LiveTermReader(TermReader):
@@ -505,6 +513,9 @@ class LiveTermReader(TermReader):
 
     def added_instances_of(self, *, type_: type[T]) -> Iterator[T]:
         return iter(())
+
+    def apply_change(self, *, change: TermReaderChange) -> TermReader:
+        return change.to_term_reader()
 
 
 @dataclass(kw_only=True)
@@ -560,6 +571,15 @@ class CallResults(TermReader):
     def added_instances_of(self, *, type_: type[T]) -> Iterator[T]:
         return self.term_reader.added_instances_of(type_=type_)
 
+    def apply_change(self, *, change: TermReaderChange) -> TermReader:
+        """
+        Applies *change* to :attr:`term_reader`.
+
+        The values read so far are left behind, since *change* may give the calls other
+        values.
+        """
+        return self.term_reader.apply_change(change=change)
+
 
 # %% changing what is read
 
@@ -577,8 +597,8 @@ class TermReaderChange(Interface):
         """
 
     @abstractmethod
-    def apply_to(self, *, term_reader: TermReader) -> TermReader:
+    def to_term_reader(self) -> TermReader:
         """
-        :param term_reader: What the change is made to, which is left unchanged.
-        :return: What *term_reader* reads once this change is made.
+        :return: A reader that reads the live objects with this change made to them. The
+            live objects are left unchanged.
         """

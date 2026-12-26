@@ -8,7 +8,7 @@ from dataclasses import dataclass
 
 from typing_extensions import Any
 
-from krrood.entity_query_language.ground_term import GroundTerm, TermReader
+from krrood.entity_query_language.ground_term import GroundTerm
 from krrood.entity_query_language.operators.comparator import Comparator
 from krrood.exceptions import DataclassException
 
@@ -230,28 +230,3 @@ class ValueIsNotACollection(DataclassException):
             "Insert only into lists, tuples and sets; assign any other value with an "
             "assignment instead."
         )
-
-
-# %% states
-
-
-@dataclass(kw_only=True)
-class TermReaderIsNotAState(DataclassException):
-    """
-    Changes were made to what an evaluation reads that is neither a state nor the live
-    objects.
-    """
-
-    term_reader: TermReader
-    """
-    What the evaluation reads ground terms with.
-    """
-
-    def error_message(self) -> str:
-        return (
-            f"{type(self.term_reader).__name__} is neither a State nor the live "
-            "objects, so no state can be made from it."
-        )
-
-    def suggest_correction(self) -> str:
-        return "Evaluate queries of changed states with a State or without a state."
