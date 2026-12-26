@@ -88,13 +88,13 @@ The one failure (seed 7, room 55) ran out of tries. What most often found no pla
 
 They were seen in commit `2907c671cf` and not mended here.
 
-1. **With the MuJoCo that is pinned there (4.0.1), no RoboCasa task opens.** The newest robosuite allows only versions below 3.10 and stops at a comparison of joint types. **MuJoCo 3.9.0 works for both** (test 1), and 3.3.1 is too old for the loader. Whether a robot runs on 3.9.0 is not tested.
+1. **With the MuJoCo that is pinned there (4.0.1), no RoboCasa task opens.** The newest robosuite allows only versions below 3.10 and stops at a comparison of joint types. **MuJoCo 3.9.0 works for both** (test 1), and 3.3.1 is too old for the loader. Whether a robot runs on 3.9.0 is not tested. The README of sorinar329's fork is said to set up MuJoCo 4 with a branch of robosuite of its own; we have not tried it.
 2. **Lowering a kitchen works in only 8 of the 60 rooms** (1, 2, 50, 55, 57 to 60). `fixture_updates_for_counter_height` names furniture by its name, but many rooms use a name such as `counter_1` in several groups. 27 rooms then do not open, and in 25 at least one piece silently gets the numbers of another: in room 38 a counter of 3.86 m becomes 1.33 m long. Test 2 used the 8 rooms only.
 3. The tap and the microwave plate above.
 
 ### What is missing for an HSR to do the two jobs in a row
 
-**What there is already.** We were told that the public fork of sorinar329 has an HSR that does both jobs one at a time, in kitchens lowered to 90 %. We could not read it, so we do not know if it already does two in a row; that is the first thing to look up. Read by us: the demo `coraplex_hsr_mujoco_demo` in this repository, where an HSR carries a milk carton in physics, and the branch `robocasa-experiments`, by Tom Schierenbeck (tomsch420) and AbdelrhmanBassiouny, where a PR2 is to do the first of the two jobs and one pose is copied back; by its handover note the pick with collision avoidance still fails there. Neither does two jobs. We were also told of a diagnosis of failed plans by Narenvasant.
+**What there is already.** The public fork of sorinar329 has an HSR that does both jobs one at a time, in kitchens lowered to 90 %. This check could not read the fork; the following was read there for us afterwards. It runs one job per process and builds a new kitchen for each, always in room 1, which is one of the 8 rooms that are lowered correctly. A run of two jobs in a row was not found. Its check of success already uses the HSR's own hand, and it records every step, so both could be reused. Read by us: the demo `coraplex_hsr_mujoco_demo` in this repository, where an HSR carries a milk carton in physics, and the branch `robocasa-experiments`, by Tom Schierenbeck (tomsch420) and AbdelrhmanBassiouny, where a PR2 is to do the first of the two jobs and one pose is copied back; by its handover note the pick with collision avoidance still fails there. Neither does two jobs. We were also told of a diagnosis of failed plans by Narenvasant.
 
 | what | where |
 | --- | --- |
@@ -102,12 +102,12 @@ They were seen in commit `2907c671cf` and not mended here.
 | one plan a job: drive, pick, drive, place | the runner; the steps are those of the HSR demo. For the sink `placing_into_the_basin.py` on `robocasa-experiments`, written for the PR2 |
 | keep world and physics running between the jobs | the runner |
 | after each job copy all poses back and ask both checks, over a short time and not once | `load_into_world.py` has the copying |
-| **is the HSR's hand away from the thing?** The checks look at the benchmark's own robot, which stands outside, so this part always passes | the runner has to ask our world |
+| **is the HSR's hand away from the thing?** The checks look at the benchmark's own robot, which stands outside, so this part always passes | the runner has to ask our world, as the fork of sorinar329 is said to do |
 | record falls and forces | `Recorder` in `room.py` reads the benchmark's simulator; it has to read ours. `signs.py` stays |
 | a MuJoCo version for both | fault 1 above |
 | more than 8 lowered rooms | fault 2 above; not needed to begin |
 
-**ROS 2.** Loading needs none. Performing plans does: `coraplex/plans/executors.py` imports `rclpy.node` in line 12, only for a type hint and an optional node, and `coraplex/perception.py` imports `rclpy.action`. The HSR's model comes from the ROS package `hsr_description`. So it runs in the container of the test machines (`.github/docker/Dockerfile`, ROS 2 Jazzy, with that package) with RoboCasa and its 3D models added, or on a computer set up like that.
+**ROS 2.** Loading needs none. Performing plans does: `coraplex/plans/executors.py` imports `rclpy.node` in line 12, only for a type hint and an optional node, and `coraplex/perception.py` imports `rclpy.action`. The HSR's model comes from the ROS package `hsr_description`. So it runs in the container of the test machines (`.github/docker/Dockerfile`, ROS 2 Jazzy, with that package) with RoboCasa and its 3D models added, or on a computer set up like that. The cloud machine used here looks possible too: it is Ubuntu 24.04, which ROS 2 Jazzy is made for, had 26 GB of free disk at the last look, and reaches the ROS package server over http, though not over https. Installing it was not tried.
 
 ## Neighbours
 
