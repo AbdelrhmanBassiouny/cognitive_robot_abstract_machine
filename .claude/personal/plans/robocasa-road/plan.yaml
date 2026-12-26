@@ -178,3 +178,5 @@ items:
   difficulty: open-ended
   kind: feature
   notes: Simulation hides problems such as poor perception and people walking in.
+
+tracking_issue: 750
