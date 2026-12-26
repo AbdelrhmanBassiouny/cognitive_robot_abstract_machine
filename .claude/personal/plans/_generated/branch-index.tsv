@@ -165,4 +165,9 @@ D-ui-rendering	rdr-interface-and-decorator
 D-ui	rdr-interface-and-decorator
 D-store	rdr-interface-and-decorator
 D-deco	rdr-interface-and-decorator
+robocasa-road/touch-check-record	robocasa-road
+robocasa-road/one-kitchen	robocasa-road
+robocasa-road/push-rack-in	robocasa-road
+robocasa-road/damage-check	robocasa-road
+robocasa-road/first-chain	robocasa-road
 claude/mcrdr-stop-only-flaky-skip	test-suite-fixes

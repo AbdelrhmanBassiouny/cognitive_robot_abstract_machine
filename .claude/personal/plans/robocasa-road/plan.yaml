@@ -1,0 +1,180 @@
+schema_version: 1
+id: robocasa-road
+title: 'RoboCasa road: chains of kitchen jobs that show which problems are hard'
+description: >-
+  Do as well as possible in RoboCasa, aiming at robots that work safely and reliably in a home for a
+  long time, and record which problems come up on the way, so that the hard research problems are found
+  instead of assumed. Run chains of jobs, push them to their limits, find what fails and why, then
+  choose one problem. Already done: the four oven jobs run alone (branch
+  experiment/oven-jobs-in-one-kitchen). All dates are proposals of the planning session, not promises.
+default_repository: AbdelrhmanBassiouny/cognitive_robot_abstract_machine
+waves:
+- id: run
+  name: Run
+  description: The first chain, from an open oven door and a rack that is out. Proposed date 4 January.
+- id: limits
+  name: Limits
+  description: Harder and longer chains, to see where they break. Proposed date 15 January.
+- id: find
+  name: Find
+  description: Sort the failures, and look up how others and our own work deal with them.
+- id: choose
+  name: Choose
+  description: The owner chooses one problem by 24 January; the comparison is done before 1 March.
+tracks:
+- id: first-chain
+  name: The first oven chain
+  wave: run
+- id: harder-chains
+  name: Harder and longer chains
+  wave: limits
+- id: problems
+  name: Problems found
+  wave: find
+- id: one-problem
+  name: One research problem
+  wave: choose
+landed_item_count: 1
+items:
+- id: touch-check-record
+  title: A run whose plan holds a touch check can be saved
+  branch: robocasa-road/touch-check-record
+  track: first-chain
+  depends_on: []
+  status: not_started
+  difficulty: routine
+  kind: bug
+  notes: 'Now ClassNotSerializableError: LowerTheToolUntilTouchingAction (skills.py) keeps a method in the
+    field function of its monitor, and the serializer cannot write a method. Failing test first.'
+- id: one-kitchen
+  title: One kitchen that holds the oven jobs, with a start state set on purpose
+  branch: robocasa-road/one-kitchen
+  track: first-chain
+  depends_on: []
+  status: not_started
+  difficulty: intricate
+  kind: feature
+  notes: 'Start: door open, rack out, food on the counter. Each job otherwise prepares the scene its own
+    way and puts its own tray in the oven. Start from shared_kitchen.py of the branch
+    experiment/five-jobs-one-kitchen.'
+- id: push-rack-in
+  title: Pushing the oven rack in, with a measured success rate
+  branch: robocasa-road/push-rack-in
+  track: first-chain
+  depends_on: []
+  status: not_started
+  difficulty: intricate
+  kind: feature
+  notes: SlideOvenRack can push, but no success rate is known. The measure is written down and pushed
+    before the first counted run. Measured alone, before the chain.
+- id: damage-check
+  title: The damage check on this simulation
+  branch: robocasa-road/damage-check
+  track: first-chain
+  depends_on: []
+  status: not_started
+  difficulty: intricate
+  kind: feature
+  notes: 'Builds on room.py and signs.py of experiment/five-jobs-one-kitchen. Watch every physics step without
+    changing the jobs. To solve: names differ from RoboCasa''s, split parts count as their old part, and
+    the parts a job is meant to move are excused.'
+- id: first-chain
+  title: The first chain, from door open and rack out, compared with the same jobs alone
+  branch: robocasa-road/first-chain
+  track: first-chain
+  depends_on: [touch-check-record, one-kitchen, push-rack-in, damage-check]
+  status: not_started
+  difficulty: intricate
+  kind: feature
+  experiment:
+  - Does a job fail more often in a chain than alone, and does the chain damage anything?
+  notes: 'Proposed date 4 January. Food on the tray, push the rack in, close the door, turn the oven on.
+    Seeds 0 to 4, every job checked by RoboCasa''s own check, damage and the cause of every failure
+    recorded. The success rule is pushed before the first counted run. Say what the simulation tells the
+    robot.'
+- id: pull-rack-out
+  title: 'Pulling the oven rack out: learn why it fails, then change it'
+  track: harder-chains
+  depends_on: []
+  status: not_started
+  difficulty: open-ended
+  kind: feature
+  experiment:
+  - What limits pulling the rack out?
+  notes: 'Proposed date 12 January. The commit notes report 6 of 64 tries as one plan and 29 of 64 step by
+    step. Measure first and sort the causes: reaching, grasping, contact, the simulated rack itself,
+    choosing where to stand, noticing and recovering from a failure. The goal is to learn what the limit
+    is, not only a higher number.'
+- id: closed-oven-chain
+  title: The full chain from a closed oven
+  track: harder-chains
+  depends_on: [first-chain, pull-rack-out]
+  status: not_started
+  difficulty: intricate
+  kind: feature
+  notes: Open the door, pull the rack out, then the first chain.
+- id: ten-jobs
+  title: About ten jobs in a row, also in rooms nobody tuned for
+  track: harder-chains
+  depends_on: [first-chain]
+  status: not_started
+  difficulty: design
+  kind: feature
+  experiment:
+  - How does success change with the length of the chain and with rooms nobody tuned for?
+  notes: Proposed date 15 January. Uses the closed-oven chain only if that one is ready.
+- id: failure-records
+  title: 'Every failure recorded as data: what happened, the cause, how often'
+  track: problems
+  depends_on: [first-chain]
+  status: not_started
+  difficulty: design
+  kind: feature
+  notes: Starts with the first chain and grows with every later run.
+- id: written-down-failures
+  title: The failures already written down in colleagues' public RoboCasa branches, sorted the same way
+  track: problems
+  depends_on: [failure-records]
+  status: not_started
+  difficulty: intricate
+  kind: feature
+  notes: Read only. Nothing is pushed to, opened in or commented on a colleague's repository.
+- id: how-others-solve-it
+  title: 'For the most frequent problems: how the literature solves them'
+  track: problems
+  depends_on: [failure-records, written-down-failures]
+  status: not_started
+  difficulty: open-ended
+  kind: feature
+- id: our-work-beside-it
+  title: 'Our own work beside each problem: what helps, what must change, what does not help'
+  track: problems
+  depends_on: [how-others-solve-it]
+  status: not_started
+  difficulty: open-ended
+  kind: feature
+  notes: The planning work stays in the plan eql-planning-robots; this item only compares.
+- id: choose-problem
+  title: The owner chooses one research problem and the main experiment
+  track: one-problem
+  depends_on: [our-work-beside-it, pull-rack-out, ten-jobs]
+  status: not_started
+  difficulty: open-ended
+  kind: feature
+  notes: Proposed date 24 January. The choice is the owner's; a session only prepares it.
+- id: compare-with-best
+  title: Change the approach and compare it with the best other solution on the same jobs
+  track: one-problem
+  depends_on: [choose-problem]
+  status: not_started
+  difficulty: open-ended
+  kind: feature
+  notes: Before 1 March.
+- id: real-kitchen
+  title: A few of the jobs on a real robot in the lab kitchen
+  track: one-problem
+  depends_on: [choose-problem]
+  status: not_started
+  difficulty: open-ended
+  kind: feature
+  notes: Simulation hides problems such as poor perception and people walking in.
