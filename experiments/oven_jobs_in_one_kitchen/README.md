@@ -134,6 +134,8 @@ missing rack jobs described below, and pulling the rack out is the weak point.
 **Where the data is.** `results/run_logs_and_kitchens.tar.gz` holds the log, the ending
 and the kitchen of all 25 runs. The run databases (867 MB together) are only on the cloud
 machine and are lost when it ends. A new run makes them again.
+`results/pick_place_counter_to_oven_seed_0.mp4` shows one more run of this job, about one
+minute long. It also succeeded, and it is in neither table.
 
 ## The set-up
 
