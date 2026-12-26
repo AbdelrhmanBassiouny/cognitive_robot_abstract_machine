@@ -8,7 +8,7 @@ from __future__ import annotations
 import collections.abc
 import copy
 from dataclasses import dataclass, field
-from functools import cached_property, reduce
+from functools import cached_property
 
 from typing_extensions import TYPE_CHECKING, Any, Iterable, Iterator
 
@@ -368,17 +368,15 @@ class State(TermReader):
             Each fact reads its bindings and values in the state the facts before it
             build.
         """
-        return reduce(
-            lambda state, fact: State._query_of_changed_state_(
-                changes=(
-                    StateChange.query_of_assignments(
-                        fact=Fact.from_condition(condition=fact)
-                    ),
-                )
-            ).first(state=state),
-            facts,
-            self,
-        )
+        state = self
+        for condition in facts:
+            assignments = StateChange.query_of_assignments(
+                fact=Fact.from_condition(condition=condition)
+            )
+            state = State._query_of_changed_state_(changes=(assignments,)).first(
+                state=state
+            )
+        return state
 
     @classmethod
     def apply_effects(cls, *effects: Effect) -> Entity[State]:

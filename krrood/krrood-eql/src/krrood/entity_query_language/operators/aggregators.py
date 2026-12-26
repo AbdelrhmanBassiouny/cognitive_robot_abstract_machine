@@ -33,8 +33,6 @@ from krrood.entity_query_language.exceptions import (
     NestedAggregationError,
     InvalidChildType,
 )
-from functools import reduce
-
 from krrood.entity_query_language.evaluation_context import EvaluationContext
 from krrood.entity_query_language.ground_term import TermReader, TermReaderChange
 from krrood.entity_query_language.utils import T
@@ -463,12 +461,8 @@ class ChangedState(Aggregator[TermReader]):
         self, *, child_result: OperationResult
     ) -> Iterator[Bindings]:
         changes = child_result.value if child_result.has_value else ()
-        change = reduce(
-            lambda merged, simultaneous_change: merged.merge_change(
-                simultaneous_change=simultaneous_change
-            ),
-            changes,
-            self._empty_change_,
-        )
+        merged_change = self._empty_change_
+        for change in changes:
+            merged_change = merged_change.merge_change(simultaneous_change=change)
         current_state = EvaluationContext.current_term_reader()
-        yield {self._id_: change.apply_to(term_reader=current_state)}
+        yield {self._id_: merged_change.apply_to(term_reader=current_state)}
