@@ -1,0 +1,158 @@
+"""
+Tests of translating arithmetic in entity queries into SQL.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+
+import pytest
+from sqlalchemy.orm import Session
+from typing_extensions import Any
+
+from krrood.entity_query_language.factories import (
+    entity,
+    in_,
+    not_,
+    or_,
+    set_of,
+    sum,
+    variable,
+)
+from krrood.entity_query_language.operators.math_operations import MathOperator
+from krrood.entity_query_language.query.query import Query
+from krrood.ormatic.data_access_objects.helper import to_data_access_object
+from krrood.ormatic.eql_interface import (
+    NonNumericOperandError,
+    UnsupportedMathOperatorError,
+    eql_to_sql,
+)
+
+from ..dataset.semantic_world_like_classes import Body
+
+# %% stored objects
+
+
+@pytest.fixture
+def stored_bodies(session: Session, database: None) -> list[Body]:
+    """
+    :return: Three bodies of different sizes, which the database holds as well.
+    """
+    bodies = [
+        Body(name="small", size=1),
+        Body(name="medium", size=2),
+        Body(name="large", size=3),
+    ]
+    session.add_all([to_data_access_object(source_object=body) for body in bodies])
+    session.commit()
+    return bodies
+
+
+# %% the same answers as in Python
+
+
+@pytest.mark.parametrize(
+    "condition",
+    [
+        lambda body: body.size + 1 == 3,
+        lambda body: 3 == 1 + body.size,
+        lambda body: 3 - body.size > 0,
+        lambda body: -body.size < -1,
+        lambda body: (body.size + 1) * 2 - body.size >= 5,
+        lambda body: body.size * body.size > body.size + 1,
+        lambda body: body.size / 2 == 1.5,
+        lambda body: in_(body.size + 1, [2, 4]),
+        lambda body: not_(body.size + 1 == 3),
+        lambda body: or_(body.size - 1 == 0, body.size * 2 == 6),
+    ],
+)
+def test_a_condition_with_arithmetic_selects_the_same_objects(
+    session: Session, stored_bodies: list[Body], condition: Callable[[Any], Any]
+) -> None:
+    def query(body: Any) -> Query:
+        return entity(body).where(condition(body))
+
+    expected = {
+        body.name for body in query(variable(Body, domain=stored_bodies)).evaluate()
+    }
+
+    selected = eql_to_sql(query(variable(Body, domain=[])), session).evaluate()
+
+    assert expected
+    assert {body.name for body in selected} == expected
+
+
+@pytest.mark.parametrize(
+    "selection",
+    [
+        lambda body: (body.name, body.size + 1),
+        lambda body: (body.size * 0.5,),
+        lambda body: (body.size / 2, 6 / body.size),
+        lambda body: (body.size - body.size, -body.size),
+        lambda body: (sum(body.size * 2),),
+    ],
+)
+def test_selected_arithmetic_has_the_same_values_and_types(
+    session: Session, stored_bodies: list[Body], selection: Callable[[Any], tuple]
+) -> None:
+    def rows(query: Any) -> list[list[tuple[type, Any]]]:
+        return sorted(
+            (
+                [(type(value), value) for value in row.values()]
+                for row in query.evaluate()
+            ),
+            key=repr,
+        )
+
+    in_python = rows(set_of(*selection(variable(Body, domain=stored_bodies))))
+    in_database = rows(
+        eql_to_sql(set_of(*selection(variable(Body, domain=[]))), session)
+    )
+
+    assert in_python
+    assert in_database == in_python
+
+
+def test_objects_are_ordered_by_arithmetic(
+    session: Session, stored_bodies: list[Body]
+) -> None:
+    body = variable(Body, domain=[])
+
+    ordered = eql_to_sql(entity(body).ordered_by(variable=-body.size), session)
+
+    assert [body.name for body in ordered.evaluate()] == [
+        body.name for body in reversed(stored_bodies)
+    ]
+
+
+# %% arithmetic SQL would compute differently
+
+
+@pytest.mark.parametrize(
+    ("condition", "math_operator"),
+    [
+        (lambda body: body.size // 2 == 1, MathOperator.FLOOR_DIVIDE),
+        (lambda body: body.size % 2 == 1, MathOperator.MODULO),
+        (lambda body: body.size**2 == 4, MathOperator.POWER),
+    ],
+)
+def test_an_operator_that_sql_computes_differently_is_refused(
+    session: Session,
+    condition: Callable[[Any], Any],
+    math_operator: MathOperator,
+) -> None:
+    body = variable(Body, domain=[])
+
+    with pytest.raises(UnsupportedMathOperatorError) as error:
+        eql_to_sql(entity(body).where(condition(body)), session)
+
+    assert error.value.math_operator is math_operator
+
+
+def test_arithmetic_on_a_text_is_refused(session: Session) -> None:
+    body = variable(Body, domain=[])
+
+    with pytest.raises(NonNumericOperandError) as error:
+        eql_to_sql(set_of(body.name * 2), session)
+
+    assert error.value.math_operator is MathOperator.MULTIPLY

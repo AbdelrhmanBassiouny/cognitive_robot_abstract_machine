@@ -23,6 +23,9 @@ from sqlalchemy import (
     ColumnElement,
 )
 from sqlalchemy.orm import ColumnProperty, Session, aliased, sessionmaker
+from sqlalchemy.sql.elements import SQLCoreOperations
+from sqlalchemy.sql.expression import cast
+from sqlalchemy.types import Float, Integer, NullType, Numeric, TypeEngine
 
 from krrood.entity_query_language.query.query import (
     Query,
@@ -43,6 +46,11 @@ from krrood.entity_query_language.core.base_expressions import (
 )
 from krrood.entity_query_language.core.variable import Variable, Literal
 from krrood.entity_query_language.core.mapped_variable import Attribute
+from krrood.entity_query_language.operators.arithmetic import (
+    ArithmeticOperation,
+    UnaryArithmeticOperation,
+)
+from krrood.entity_query_language.operators.math_operations import MathOperator
 from krrood.entity_query_language.operators.comparator import Comparator
 from krrood.entity_query_language.operators.aggregators import (
     Aggregator,
@@ -136,6 +144,58 @@ class UnsupportedNestedQueryError(EQLTranslationError, TypeError):
         to the outer query.
         """
         return "State these modifiers on the outer query instead of the selected one."
+
+
+@dataclass(kw_only=True)
+class UnsupportedMathOperatorError(EQLTranslationError, TypeError):
+    """
+    Raised when SQL has no operator that computes what an arithmetic operator computes
+    in Python, such as ``//``, which SQL rounds towards zero.
+    """
+
+    math_operator: MathOperator
+    """
+    The operator that has no translation.
+    """
+
+    def error_message(self) -> str:
+        return f"The operator {self.math_operator.symbol} cannot be translated to SQL."
+
+    def suggest_correction(self) -> str:
+        """
+        Name the operators that are translated.
+        """
+        return "Use +, -, * or /, or evaluate the query in Python."
+
+
+@dataclass(kw_only=True)
+class NonNumericOperandError(EQLTranslationError, TypeError):
+    """
+    Raised when an operand of an arithmetic operator is not stored as a number, such as
+    a text.
+    """
+
+    math_operator: MathOperator
+    """
+    The operator the operand is given to.
+    """
+
+    operand_type: TypeEngine
+    """
+    The SQL type of the operand.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"The operator {self.math_operator.symbol} is translated to SQL for "
+            f"numbers only, and one of its operands is stored as {self.operand_type!r}."
+        )
+
+    def suggest_correction(self) -> str:
+        """
+        Name the two ways to get an answer.
+        """
+        return "Compute with numbers only, or evaluate the query in Python."
 
 
 @dataclass(kw_only=True)
@@ -496,6 +556,41 @@ class OperatorMapper:
 
         return sa_not(expression) if is_negated else expression
 
+    def map_math_operator(
+        self, *, math_operator: MathOperator, operands: tuple[Any, ...]
+    ) -> ColumnElement:
+        """
+        Map an arithmetic operator to a SQLAlchemy expression.
+
+        :param math_operator: The operator.
+        :param operands: Its translated operands, SQL expressions or plain values.
+        :raises UnsupportedMathOperatorError: If SQL computes the operator differently.
+        :raises NonNumericOperandError: If an operand is not a number.
+        """
+        expressions = [
+            operand if isinstance(operand, SQLCoreOperations) else literal(operand)
+            for operand in operands
+        ]
+        for expression in expressions:
+            # the type of an average is not known to SQLAlchemy
+            if not isinstance(expression.type, (Integer, Numeric, Float, NullType)):
+                raise NonNumericOperandError(
+                    math_operator=math_operator, operand_type=expression.type
+                )
+        match math_operator:
+            case MathOperator.DIVIDE:
+                dividend, divisor = expressions
+                return cast(dividend, Float) / divisor
+            case (
+                MathOperator.ADD
+                | MathOperator.SUBTRACT
+                | MathOperator.MULTIPLY
+                | MathOperator.NEGATE
+            ):
+                return math_operator.function(*expressions)
+            case _:
+                raise UnsupportedMathOperatorError(math_operator=math_operator)
+
 
 @dataclass(kw_only=True)
 class DomainValueExtractor:
@@ -848,8 +943,10 @@ class EQLTranslator:
         """
         Extract the base DAO class from an expression node.
 
-        Handles Attribute chains and CaseWhen nodes.
+        Handles Attribute chains, arithmetic and CaseWhen nodes.
         """
+        if isinstance(expression, (ArithmeticOperation, UnaryArithmeticOperation)):
+            return self._find_dao_in_expression(expression=expression)
         if isinstance(expression, Attribute):
             resolver = AttributeChainResolver()
             return resolver.extract_base_dao(attribute=expression)
@@ -1130,6 +1227,8 @@ class EQLTranslator:
                 return self.translate_query(query=query.condition)
             case CaseWhen():
                 return self.translate_case_when(query=query)
+            case ArithmeticOperation() | UnaryArithmeticOperation():
+                return self._translate_arithmetic(operation=query)
             case Variable():
                 return None
             case _:
@@ -1148,6 +1247,27 @@ class EQLTranslator:
             compiled_else = self._translate_comparator_operand(operand=query.else_value)
 
         return case((compiled_condition, compiled_then), else_=compiled_else)
+
+    def _translate_arithmetic(
+        self, *, operation: ArithmeticOperation | UnaryArithmeticOperation
+    ) -> ColumnElement:
+        """
+        Translate an arithmetic operation and its operands into a SQL expression.
+
+        :param operation: The operation to translate.
+        """
+        match operation:
+            case ArithmeticOperation():
+                operands = (operation.left, operation.right)
+            case UnaryArithmeticOperation():
+                operands = (operation._child_,)
+        return OperatorMapper().map_math_operator(
+            math_operator=operation.math_operator,
+            operands=tuple(
+                self._translate_comparator_operand(operand=operand)
+                for operand in operands
+            ),
+        )
 
     def translate_and(self, *, query: AND) -> Any | None:
         """
@@ -1415,6 +1535,9 @@ class EQLTranslator:
         if isinstance(operand, Sum):
             col = self.translate_query(query=operand._child_)
             return func.sum(col)
+
+        if isinstance(operand, (ArithmeticOperation, UnaryArithmeticOperation)):
+            return self._translate_arithmetic(operation=operand)
 
         if isinstance(operand, CaseWhen):
             condition = self.translate_query(query=operand.condition)
