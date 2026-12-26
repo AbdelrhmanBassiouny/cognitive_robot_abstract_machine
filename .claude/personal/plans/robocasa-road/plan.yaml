@@ -77,13 +77,20 @@ items:
   title: The damage check on this simulation
   branch: robocasa-road/damage-check
   track: first-chain
+  pull_request_number: 753
+  session: session_018wfiv8K4hkuKYYbRc3t6MF
   depends_on: []
-  status: not_started
+  status: in progress
   difficulty: intricate
   kind: feature
-  notes: 'Builds on room.py and signs.py of experiment/five-jobs-one-kitchen. Watch every physics step without
-    changing the jobs. To solve: names differ from RoboCasa''s, split parts count as their old part, and
-    the parts a job is meant to move are excused.'
+  notes: >
+    Builds on room.py and signs.py of experiment/five-jobs-one-kitchen. Watch every physics step
+    without changing the jobs. To solve: names differ from RoboCasa's, split parts count as their
+    old part, and the parts a job is meant to move are excused.
+
+    Two stacked drafts, to keep each small: #752 (body-loads: what a loose thing goes through) and
+    #753 (damage-check: from where on that is damage). Limits are chosen, not measured. Force counts
+    the strongest single body, so it is not comparable with the earlier five-jobs experiment.
 - id: first-chain
   title: The first chain, from door open and rack out, compared with the same jobs alone
   branch: robocasa-road/first-chain
