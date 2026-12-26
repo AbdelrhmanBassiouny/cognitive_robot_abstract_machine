@@ -17,6 +17,7 @@ from krrood.ormatic.utils import classes_of_module
 import experiments.control_loop_experiments.control_loop_profiler
 from experiments.grasp_learning.category_models import CategoryGraspModels
 from experiments.grasp_learning.database import GraspDatabase
+from experiments.robocasa_atomic_tasks.body_loads import BodyLoadWatch
 from experiments.robocasa_atomic_tasks.close_oven_door_trials import (
     CloseOvenDoorPerformer,
     CloseOvenDoorSetup,
@@ -38,6 +39,7 @@ from experiments.robocasa_atomic_tasks.counter_to_oven_trials import (
     CounterToOvenSpace,
     CounterToOvenTrialsInADatabase,
 )
+from experiments.robocasa_atomic_tasks.damage import DamageCheck
 from experiments.robocasa_atomic_tasks.let_down_doors import StandOnTheFloor
 from experiments.robocasa_atomic_tasks.oven_rack_trials import (
     OvenRackPerformer,
@@ -73,6 +75,7 @@ ignored_classes |= set(
 # the interface import the modules that import it
 ignored_classes |= {
     GraspDatabase,
+    BodyLoadWatch,
     CategoryGraspModels,
     CloseOvenDoorPerformer,
     CloseOvenDoorSetup,
@@ -82,6 +85,7 @@ ignored_classes |= {
     CounterToOvenSetup,
     CounterToOvenSpace,
     CounterToOvenTrialsInADatabase,
+    DamageCheck,
     MoveFromTheCounterOntoTheOvenTray,
     OpenOvenDoorPerformer,
     OpenOvenDoorSetup,
