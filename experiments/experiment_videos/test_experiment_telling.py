@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 
 import pytest
+from krrollywood.deck.elements import TextFrame
 from typing_extensions import Any
 
 from experiment_videos.drafting import RecordDraft
@@ -176,6 +177,24 @@ def test_a_draft_says_what_its_subtitles_say(cup_draft: RecordDraft) -> None:
         chapter for part in cup_draft.tell().chapters.values() for chapter in part
     ]
     assert SpokenDifference.find_all(chapters=chapters) == []
+
+
+def test_a_slide_holds_the_remark_and_subtitle_of_the_video(
+    cup_draft: RecordDraft, tmp_path: Path
+) -> None:
+    """
+    What qualifies a picture must not be left out of the slides.
+    """
+    [chapter] = cup_draft.tell().chapters[Part.RESULT]
+    chapter.badge = Part.RESULT
+    slide = chapter.make_slide(picture_path=tmp_path / "picture.png")
+    texts = [
+        paragraph.text
+        for item in slide.items
+        if isinstance(item, TextFrame)
+        for paragraph in item.paragraphs
+    ]
+    assert texts == [f"{Part.RESULT} · {chapter.subtitle}"]
 
 
 # %% a saved search

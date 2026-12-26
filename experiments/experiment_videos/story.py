@@ -135,6 +135,11 @@ class Chapter(ABC):
     The last line of the slide.
     """
 
+    badge: str = ""
+    """
+    A short remark, such as the part it belongs to; empty for none.
+    """
+
     @property
     def shown_texts(self) -> list[str]:
         """
@@ -176,11 +181,17 @@ class Chapter(ABC):
         :return: The slide.
         """
         self.draw_still().image.save(picture_path)
+        remark = " · ".join(text for text in (self.badge, self.subtitle) if text)
         return ContentSlide(
             title=self.title,
             items=[
+                TextFrame(
+                    area=Rectangle(left=0.4, top=0.78, width=12.5, height=0.4),
+                    paragraphs=[Paragraph(text=remark)],
+                    font_size=14,
+                ),
                 Picture(
-                    path=picture_path, position=Position(x=0.72, y=1.05), width=11.9
+                    path=picture_path, position=Position(x=0.72, y=1.25), width=11.7
                 ),
                 TakeAway(text=self.take_away),
             ],
@@ -202,11 +213,6 @@ class FigureChapter(Chapter):
     shortest: timedelta = timedelta(seconds=4)
     """
     How long it is shown at least.
-    """
-
-    badge: str = ""
-    """
-    A short remark at the right, empty for none.
     """
 
     def make_video(self) -> HeldSlide:

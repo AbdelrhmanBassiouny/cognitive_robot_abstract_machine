@@ -11,11 +11,11 @@ What is said about one experiment is a *telling*: a Python file that binds `tell
 it.** From `experiments`, with the programs named below:
 
     export PYTHONPATH=$PWD
-    python -m experiment_videos.make <telling.py> --output <a folder outside git> --only-pictures
+    python -m experiment_videos.make <telling.py> --output <a folder outside git> --without-video
     python -m experiment_videos.make <telling.py> --output <a folder outside git>
     python -m pytest --noconftest experiment_videos
 
-The first command draws every chapter in seconds, to look at before the slow voice and video are made. A telling is
+The first command draws every chapter and the slides in seconds, to look at before the slow voice and video are made. A telling is
 refused when a part is left out, when a text does not fit, or when a number stands in none of its sources and is not
 explained. The check of numbers cannot see a right number told about the wrong thing; a person has to read for that.
 
