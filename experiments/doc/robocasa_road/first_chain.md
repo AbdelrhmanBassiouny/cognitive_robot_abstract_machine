@@ -90,7 +90,7 @@ The cause, found by replaying:
 - After the food the robot's torso is still raised, by 11 cm on seed 2 and 29 cm on seed 3. Folding the arm does not lower it.
 - With the torso up, a standing place 10 cm nearer to the oven counts as free. Alone, that place counts as too tight, and the robot stands further back. The push was built for that further place.
 - Test: the push alone on seed 0, but from the nearer place, also leaves the rack 18 cm out, without an error.
-- Test the other way round: the chain with folding on seed 2, but pushing from the further place. The rack went in without an error, and the door shut. In the counted run the rack stopped half-way. These tests are one run each and are not counted.
+- Test the other way round: the chain with folding on seed 2, but pushing from the further place. All four jobs were done, at their turn and at the end. In the counted run the rack stopped half-way. These two tests are one run each and are not counted. They do not show how often the change would help.
 
 **2. Turning the oven on opened the door again (both chains in a row that got that far).** On seed 1 each job was done at its turn. Only the question at the end shows that the oven is on with its door wide open. It did not happen in the six runs with folding that got that far. How the arm catches the door was not looked into.
 
