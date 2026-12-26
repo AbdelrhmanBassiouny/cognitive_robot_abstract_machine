@@ -18,3 +18,15 @@ def test_the_panda_omron_pulls_the_oven_rack_out_in_physics():
     task = SlideOvenRack(robot=RobotModel.PANDA_OMRON, physics=True)
 
     assert task.run()
+
+
+# %% pushing the rack in
+
+
+def test_the_panda_omron_pushes_the_oven_rack_in_in_physics():
+    task = SlideOvenRack(robot=RobotModel.PANDA_OMRON, physics=True, seed=101)
+
+    accomplished = task.run()
+
+    assert not task.episode.environment.should_pull
+    assert accomplished
