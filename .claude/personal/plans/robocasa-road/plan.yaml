@@ -96,16 +96,19 @@ items:
   branch: robocasa-road/first-chain
   track: first-chain
   session: session_018wfiv8K4hkuKYYbRc3t6MF
+  pull_request_number: 756
   depends_on: [touch-check-record, one-kitchen, push-rack-in, damage-check]
   status: in progress
   difficulty: intricate
   kind: feature
   experiment:
   - Does a job fail more often in a chain than alone, and does the chain damage anything?
-  notes: 'Proposed date 4 January. Food on the tray, push the rack in, close the door, turn the oven on.
-    Seeds 0 to 4, every job checked by RoboCasa''s own check, damage and the cause of every failure
-    recorded. The success rule is pushed before the first counted run. Say what the simulation tells the
-    robot.'
+  notes: >
+    Counted: each job alone 20 of 20, whole chain 0 of 15 (seeds 0-4 in a row, 0-4 with the arm
+    folded between jobs, fresh 30-34). Main cause: the food job leaves the torso raised, so the
+    robot stands 10 cm too near for the push. Follow-up: the oven door has no solid glass once its
+    handle is split off, so it shuts through a rack that sticks out. Results in
+    experiments/doc/robocasa_road/first_chain.md.
 - id: pull-rack-out
   title: 'Pulling the oven rack out: learn why it fails, then change it'
   track: harder-chains
