@@ -103,8 +103,7 @@ items:
   notes: 'Owner decided (Oct 30): an attachment declares the terms it reads (coarse at first,
     e.g. the joint positions of these bodies). SemDT meets it by putting its world into the
     state inside the attachment, scoped, restored and without notifying observers. 27 geometric
-    bodies, inventory in the design. coraplex''s SucceedsItsTrial (cram2#1074) is opaque code
-    too, so it declares the inputs it reads under the same contract.'
+    bodies, inventory in the design.'
 - id: coraplex-action-effects
   size: L
   kind: feature
@@ -132,8 +131,8 @@ items:
   - eql-planning/planning-backend-search
   - eql-planning/regression-and-explanation
   notes: 'Build Achieve as a CompositeNodeChoosingItsChild whose ChildChooser asks a PlanningBackend,
-    the slot StatementNode is grounded through (cram2#1074); design it with eql-performatives/plannode-performable.
-    If #1074 has not landed, build on main''s StatementNode and say so in the PR. Design: https://claude.ai/artifact/Vv5dxWpA1gXJ2GFEGT8mMp'
+    the slot StatementNode on main is grounded through; design it with eql-performatives/plannode-performable.
+    Design: https://claude.ai/artifact/Vv5dxWpA1gXJ2GFEGT8mMp'
 - id: robocasa-goals
   size: L
   kind: feature
@@ -173,7 +172,7 @@ items:
   size: M
   kind: feature
   branch: eql-planning-robots/symbolic-check-before-trial
-  title: Check a candidate's EQL precondition in the predicted State before SucceedsItsTrial
+  title: Check a candidate's EQL precondition in the predicted State before ActionTrial
     simulates it
   track: cram-robocasa
   depends_on:
@@ -182,7 +181,8 @@ items:
   status: not_started
   recommended_model: sonnet
   notes: 'After the planning core. A candidate whose precondition fails symbolically never
-    reaches the physics trial in the world copy (cram2#1074). Design: https://claude.ai/artifact/Vv5dxWpA1gXJ2GFEGT8mMp'
+    reaches the physics trial in the world copy: UnderspecifiedChildChooser checks it before
+    ActionTrial.succeeds. Design: https://claude.ai/artifact/Vv5dxWpA1gXJ2GFEGT8mMp'
 
 - id: execution-monitoring
   size: L
