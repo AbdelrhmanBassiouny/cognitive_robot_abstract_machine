@@ -4,7 +4,7 @@ title: 'cramph-EQL semantics: grounding by shared variables, EQL in ticks, agree
 description: 'Give cramph''s plan language a stated semantics over EQL: statements grounded
   together when they share variables, EQL conditions inside statechart ticks (compiled,
   or re-evaluated on change), and tests that cramph and EQL agree. Starts after eql-planning''s
-  planning core; builds on cram2#1074. Analysis: https://claude.ai/artifact/Vv5dxWpA1gXJ2GFEGT8mMp'
+  planning core; builds on main''s joint grounding. Analysis: https://claude.ai/artifact/Vv5dxWpA1gXJ2GFEGT8mMp'
 default_repository: AbdelrhmanBassiouny/cognitive_robot_abstract_machine
 tracking_issue: 623
 waves:
@@ -20,18 +20,21 @@ tracks:
   wave: after-planning-core
 items:
 - id: grounding-groups-from-shared-variables
-  size: M
+  size: L
   kind: bug
   branch: cramph-eql-semantics/grounding-groups-from-shared-variables
   title: Statements are grounded together when they share variables, not when they start
     with a parallel
   track: grounding-and-semantics
   depends_on:
-  - eql-planning/planning-backend-search
+  - eql-planning/query-with-fixed-variables
   status: not_started
   recommended_model: sonnet
-  notes: UnderspecifiedChildChooser.statements_grounded_with groups statements with EQL's
-    groups_sharing_variables. Waits for cram2#1074, which adds that grouping and joint grounding.
+  notes: 'Main grounds together the statements that start with one parallel (UnderspecifiedChildChooser.statements_grounded_with,
+    StatementsGroundedTogether), but each from its own candidates, so two statements over
+    one variable can give it different values. This item adds to EQL the grouping of statements
+    by shared variables, uses it in statements_grounded_with, and gives a shared variable
+    one value in every combination. cram2#1074 had both and was closed without a merge.'
 - id: plan-language-semantics
   size: L
   kind: feature
