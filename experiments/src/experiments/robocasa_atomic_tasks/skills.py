@@ -42,8 +42,13 @@ from coraplex.robot_plans.mixins import (
 from cramph.composites import Parallel
 from cramph.data_types import ObservationStateValue
 from cramph.monitors import CountSimulationTimeSeconds
-from cramph.node import CompositeNode, EndedByOwner, NodeArtifacts, StatechartNode
-from cramph.threaded_nodes import FunctionCall
+from cramph.node import (
+    CompositeNode,
+    EndedByOwner,
+    NodeArtifacts,
+    StatechartNode,
+    SucceedsOnObservingTrue,
+)
 from experiments.robocasa_atomic_tasks.exceptions import NothingTouched
 from experiments.robocasa_atomic_tasks.free_space import FreeSpacePathPlanner
 from experiments.robocasa_atomic_tasks.geometry import ApproachFrame, BodyBounds
@@ -1656,9 +1661,9 @@ class BodyContacts:
 
 
 @dataclass(eq=False, repr=False, kw_only=True)
-class BodiesTouch(EndedByOwner, StatechartNode):
+class BodyContactNode(StatechartNode, ABC):
     """
-    Observes whether a body of one group touches a body of another, as
+    A node looking at whether a body of one group touches a body of another, as
     :class:`BodyContacts` tells it in the world the node runs in.
     """
 
@@ -1673,10 +1678,50 @@ class BodiesTouch(EndedByOwner, StatechartNode):
     The bodies of the other group.
     """
 
+    def is_touching(self) -> bool:
+        """
+        :return: Whether one of :attr:`bodies` touches one of :attr:`others` right now.
+        """
+        return BodyContacts(world=self.context.world).touch(self.bodies, self.others)
+
+
+@dataclass(eq=False, repr=False, kw_only=True)
+class BodiesTouch(EndedByOwner, BodyContactNode):
+    """
+    Observes whether a body of one group touches a body of another.
+    """
+
     def on_tick(self) -> ObservationStateValue:
-        if BodyContacts(world=self.context.world).touch(self.bodies, self.others):
+        if self.is_touching():
             return ObservationStateValue.TRUE
         return ObservationStateValue.FALSE
+
+
+@dataclass(eq=False, repr=False, kw_only=True)
+class TouchCheckAfterLowering(SucceedsOnObservingTrue, BodyContactNode):
+    """
+    Succeeds if a body of one group touches a body of another once the tool was lowered,
+    and otherwise fails the plan with
+    :class:`~experiments.robocasa_atomic_tasks.exceptions.NothingTouched`.
+    """
+
+    distance: float
+    """
+    How far the tool frame was lowered at most, in metres.
+    """
+
+    def on_tick(self) -> ObservationStateValue:
+        """
+        :raises NothingTouched: If no body of :attr:`bodies` touches one of
+            :attr:`others`.
+        """
+        if self.is_touching():
+            return ObservationStateValue.TRUE
+        raise NothingTouched(
+            body_names=[body.name.name for body in self.bodies],
+            other_names=[body.name.name for body in self.others],
+            distance=self.distance,
+        )
 
 
 # %% moving the tool straight up or down
@@ -1818,24 +1863,13 @@ class LowerTheToolUntilTouchingAction(MovesTheToolVertically, SequentialAction):
                 ],
                 minimum_success=1,
             ),
-            FunctionCall(
+            TouchCheckAfterLowering(
                 name="check the bodies touch",
-                function=self.raise_unless_the_bodies_touch,
+                bodies=self.bodies,
+                others=self.others,
+                distance=self.distance,
             ),
         ]
-
-    def raise_unless_the_bodies_touch(self) -> None:
-        """
-        :raises NothingTouched: If no body of :attr:`bodies` touches one of
-            :attr:`others`.
-        """
-        if BodyContacts(world=self.world).touch(self.bodies, self.others):
-            return
-        raise NothingTouched(
-            body_names=[body.name.name for body in self.bodies],
-            other_names=[body.name.name for body in self.others],
-            distance=self.distance,
-        )
 
 
 # %% carrying an object through free space
