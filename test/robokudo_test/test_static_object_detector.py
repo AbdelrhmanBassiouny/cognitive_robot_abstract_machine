@@ -10,17 +10,18 @@ from dataclasses import dataclass
 import numpy as np
 import open3d
 import pytest
-from typing_extensions import TYPE_CHECKING
-
+from krrood_spatial_math.spatial_types import (
+    HomogeneousTransformationMatrix3Dimensional,
+)
+from krrood_spatial_math.spatial_types_2_dimensional import Point2Dimensional
 from robokudo.annotators.outputs import AnnotatorOutputPerPipelineMap
 from robokudo.annotators.static_object_detector import StaticObjectDetectorAnnotator
 from robokudo.cas import CASViews
 from robokudo.pipeline import Pipeline
-from robokudo.types.cv import ColorToDepthRatio
 from robokudo.types.annotation import BoundingBox3DAnnotation, PoseAnnotation
 from robokudo.types.camera import CameraObservation
+from robokudo.types.cv import ColorToDepthRatio
 from robokudo.types.scene import ObjectHypothesis
-from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix, Point2
 from semantic_digital_twin.datastructures.camera_model import PinholeCameraModel
 from semantic_digital_twin.datastructures.camera_resolution import CameraResolution
 from semantic_digital_twin.datastructures.prefixed_name import PrefixedName
@@ -29,6 +30,7 @@ from semantic_digital_twin.world_description.connections import FixedConnection
 from semantic_digital_twin.world_description.geometry import Box, Scale
 from semantic_digital_twin.world_description.shape_collection import ShapeCollection
 from semantic_digital_twin.world_description.world_entity import Body
+from typing_extensions import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from semantic_digital_twin.world import World
@@ -57,7 +59,7 @@ def detector_on_half_resolution_depth(
         image_resolution=CameraResolution(width=depth_width, height=depth_height),
         focal_length_x=50.0,
         focal_length_y=50.0,
-        principal_point=Point2(x=depth_width / 2, y=depth_height / 2),
+        principal_point=Point2Dimensional(x=depth_width / 2, y=depth_height / 2),
     )
     return detector
 
@@ -108,7 +110,7 @@ class ObservedOffsetBody:
     The box of the body, offset from the body's origin.
     """
 
-    world_T_camera: HomogeneousTransformationMatrix
+    world_T_camera: HomogeneousTransformationMatrix3Dimensional
     """
     The pose of the camera's optical frame in the world.
     """
@@ -125,29 +127,29 @@ def observed_offset_body(
     detector = detector_on_half_resolution_depth
     world, root, body = world_with_two_bodies
     shape = Box(
-        origin=HomogeneousTransformationMatrix.from_xyz_rpy(
+        origin=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
             x=1.0, reference_frame=body
         ),
         scale=Scale(x=0.4, y=0.8, z=1.2),
     )
-    body.collision = ShapeCollection([shape], reference_frame=body)
+    body.collision = ShapeCollection(shapes=[shape], reference_frame=body)
     with world.modify_world():
         world.add_connection(
-            FixedConnection(
+            connection=FixedConnection(
                 parent=root,
                 child=body,
-                parent_T_connection_expression=HomogeneousTransformationMatrix.from_xyz_rpy(
+                parent_T_connection_expression=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
                     x=4.0, y=3.0, z=6.0, yaw=np.pi
                 ),
             )
         )
     camera_model = detector.camera_model.scaled(scale_x=2.0, scale_y=2.0)
     camera = Camera(
-        name=PrefixedName("camera"),
-        root=Body(name=PrefixedName("optical_frame")),
+        name=PrefixedName(name="camera"),
+        root=Body(name=PrefixedName(name="optical_frame")),
         camera_model=camera_model,
     )
-    world_T_camera = HomogeneousTransformationMatrix.from_xyz_rpy(
+    world_T_camera = HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
         x=2.0,
         y=2.0,
         yaw=np.pi / 2,

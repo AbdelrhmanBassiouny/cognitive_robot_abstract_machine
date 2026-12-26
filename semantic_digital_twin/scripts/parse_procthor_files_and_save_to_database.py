@@ -14,7 +14,7 @@ import tqdm
 from sqlalchemy.orm import Session
 
 from krrood.symbol_graph.symbol_graph import SymbolGraph
-from krrood.ormatic.data_access_objects.helper import to_dao
+from krrood.ormatic.data_access_objects.helper import to_data_access_object
 from krrood.ormatic.utils import drop_database, create_engine
 from krrood.utils import recursive_subclasses
 from semantic_digital_twin.world import World
@@ -63,7 +63,9 @@ def remove_root_and_move_children_into_new_worlds(world: World) -> list[World]:
     ]
 
     with world.modify_world():
-        worlds = [world.move_branch_to_new_world(child) for child in root_children]
+        worlds = [
+            world.move_branch_to_new_world(new_root=child) for child in root_children
+        ]
         for world in worlds:
             if world.root is None:
                 ...
@@ -85,7 +87,7 @@ def replace_dresser_meshes_with_factories(
     :return: List of World objects with dresser meshes replaced by factories.
     """
     procthor_replace_pipeline = Pipeline(
-        [
+        steps=[
             BodyFactoryReplace(
                 body_condition=lambda b: (
                     bool(dresser_pattern.fullmatch(b.name.name))
@@ -97,7 +99,7 @@ def replace_dresser_meshes_with_factories(
             )
         ]
     )
-    worlds = [procthor_replace_pipeline.apply(w) for w in worlds]
+    worlds = [procthor_replace_pipeline.apply(world=w) for w in worlds]
     return worlds
 
 
@@ -108,28 +110,30 @@ def parse_fbx_file_to_world_mapping_daos(fbx_file_path: str) -> list[WorldMappin
     dresser_pattern = re.compile(r"^.*dresser_(?!drawer\b).*$", re.IGNORECASE)
 
     pipeline = Pipeline(
-        [
+        steps=[
             CenterLocalGeometryAndPreserveWorldPose(),
-            BodyFilter(lambda x: not x.name.name.startswith("PS_")),
-            BodyFilter(lambda x: not x.name.name.endswith("slice")),
+            BodyFilter(condition=lambda x: not x.name.name.startswith("PS_")),
+            BodyFilter(condition=lambda x: not x.name.name.endswith("slice")),
         ]
     )
 
-    parser = FBXParser(fbx_file_path)
+    parser = FBXParser(file_path=fbx_file_path)
     world = parser.create_world()
-    world = pipeline.apply(world)
+    world = pipeline.apply(world=world)
 
     worlds = remove_root_and_move_children_into_new_worlds(world)
 
     worlds = replace_dresser_meshes_with_factories(worlds, dresser_pattern)
-    resolver = ProcthorResolver(*[recursive_subclasses(HasRootBody)])
+    resolver = ProcthorResolver(classes=recursive_subclasses(HasRootBody))
     for world in worlds:
-        resolved = resolver.resolve(world.name)
+        resolved = resolver.resolve(name=world.name)
         if resolved:
             with world.modify_world():
-                world.add_semantic_annotation(resolved(root=world.root))
+                world.add_semantic_annotation(
+                    semantic_annotation=resolved(root=world.root)
+                )
 
-    return [to_dao(world) for world in worlds]
+    return [to_data_access_object(source_object=world) for world in worlds]
 
 
 def parse_procthor_files_and_save_to_database(

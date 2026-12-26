@@ -4,7 +4,12 @@ import numpy as np
 import pytest
 from typing_extensions import Callable
 
-from krrood_spatial_math.spatial_types import AxisAngle, Point3, RotationMatrix, Vector3
+from krrood_spatial_math.spatial_types import (
+    AxisAngle,
+    Point3Dimensional,
+    RotationMatrix,
+    Vector3Dimensional,
+)
 
 from giskardpy.motion_statechart.constraint_builders import GeometricConstraintBuilder
 from giskardpy.motion_statechart.graph_node import MotionNodeArtifacts
@@ -52,8 +57,8 @@ def test_point_goal_writes_three_equality_constraints():
     collection = ConstraintCollection()
     builder = GeometricConstraintBuilder(collection=collection)
     builder.add_point_goal_constraints(
-        frame_P_current=Point3(0.0, 0.0, 0.0),
-        frame_P_goal=Point3(1.0, 2.0, 3.0),
+        frame_P_current=Point3Dimensional(0.0, 0.0, 0.0),
+        frame_P_goal=Point3Dimensional(1.0, 2.0, 3.0),
         cruise_velocity=0.1,
         quadratic_weight=1.0,
         name="goal",
@@ -66,8 +71,8 @@ def test_point_goal_caps_the_length_of_its_error_and_keeps_its_direction():
     error = np.array([1.0, 0.3, 0.0])
     collection = ConstraintCollection()
     GeometricConstraintBuilder(collection=collection).add_point_goal_constraints(
-        frame_P_current=Point3(0.0, 0.0, 0.0),
-        frame_P_goal=Point3(*error),
+        frame_P_current=Point3Dimensional(0.0, 0.0, 0.0),
+        frame_P_goal=Point3Dimensional(*error),
         cruise_velocity=0.1,
         quadratic_weight=1.0,
     )
@@ -83,7 +88,9 @@ def test_rotation_goal_writes_three_equality_constraints():
     builder = GeometricConstraintBuilder(collection=collection)
     builder.add_rotation_goal_constraints(
         frame_R_current=RotationMatrix(),
-        frame_R_goal=RotationMatrix.from_axis_angle(AxisAngle(Vector3.Z(), 0.5)),
+        frame_R_goal=RotationMatrix.from_axis_angle(
+            axis_angle=AxisAngle(Vector3Dimensional.Z(), 0.5)
+        ),
         cruise_velocity=0.1,
         quadratic_weight=1.0,
         name="goal",
@@ -106,21 +113,6 @@ def test_yaw_goal_writes_one_equality_constraint():
     assert len(collection.inequality_constraints) == 0
 
 
-@pytest.fixture(
-    params=[
-        GeometricConstraintBuilder.add_rotation_goal_constraints,
-        GeometricConstraintBuilder.add_yaw_goal_constraint,
-    ],
-    ids=["rotation", "yaw"],
-)
-def add_rotation_goal(request: pytest.FixtureRequest) -> Callable[..., None]:
-    """
-    :return: A method of :class:`GeometricConstraintBuilder` adding the constraints of a
-        rotation goal.
-    """
-    return request.param
-
-
 def rotation_goal_bounds(
     add_rotation_goal: Callable[..., None], angle: float
 ) -> tuple[np.ndarray, np.ndarray, float]:
@@ -136,7 +128,9 @@ def rotation_goal_bounds(
     add_rotation_goal(
         GeometricConstraintBuilder(collection=collection),
         frame_R_current=RotationMatrix(),
-        frame_R_goal=RotationMatrix.from_axis_angle(AxisAngle(Vector3.Z(), angle)),
+        frame_R_goal=RotationMatrix.from_axis_angle(
+            axis_angle=AxisAngle(Vector3Dimensional.Z(), angle)
+        ),
         cruise_velocity=ROTATION_CRUISE_VELOCITY,
         quadratic_weight=1.0,
     )
@@ -147,16 +141,14 @@ def rotation_goal_bounds(
     return uncapped, capped, reachable_change
 
 
-def test_rotation_goal_caps_the_angle_it_demands(
-    add_rotation_goal: Callable[..., None],
-):
+def test_rotation_goal_caps_the_angle_it_demands():
     """
     The bounds are in units of the half angle, so the cap is applied to the angle:
 
     a far away goal demands a rotation of exactly twice the reachable change.
     """
     uncapped, capped, reachable_change = rotation_goal_bounds(
-        add_rotation_goal, np.pi / 2
+        GeometricConstraintBuilder.add_rotation_goal_constraints, np.pi / 2
     )
     half_angle = np.arcsin(np.linalg.norm(uncapped))
 
@@ -165,14 +157,14 @@ def test_rotation_goal_caps_the_angle_it_demands(
     assert remaining_half_angle == pytest.approx(half_angle - reachable_change)
 
 
-def test_rotation_goal_demands_the_angle_its_cruise_velocity_executes(
-    add_rotation_goal: Callable[..., None],
-):
+def test_rotation_goal_demands_the_angle_its_cruise_velocity_executes():
     """
     A far away goal demands the rotation that the robot executes at the reference
     velocity within the control horizon.
     """
-    uncapped, capped, _ = rotation_goal_bounds(add_rotation_goal, np.pi / 2)
+    uncapped, capped, _ = rotation_goal_bounds(
+        GeometricConstraintBuilder.add_rotation_goal_constraints, np.pi / 2
+    )
     half_angle = np.arcsin(np.linalg.norm(uncapped))
     remaining_half_angle = np.arcsin(np.linalg.norm(uncapped) - np.linalg.norm(capped))
     config = controller_config()
@@ -185,20 +177,92 @@ def test_rotation_goal_demands_the_angle_its_cruise_velocity_executes(
     )
 
 
-def test_rotation_goal_within_reach_is_not_capped(
-    add_rotation_goal: Callable[..., None],
-):
-    uncapped, capped, reachable_change = rotation_goal_bounds(add_rotation_goal, 0.01)
+def test_rotation_goal_within_reach_is_not_capped():
+    uncapped, capped, reachable_change = rotation_goal_bounds(
+        GeometricConstraintBuilder.add_rotation_goal_constraints, 0.01
+    )
 
     assert 0.01 < 2 * reachable_change
     assert np.allclose(capped, uncapped)
 
 
+# %% yaw goal bounds
+
+
+def test_yaw_goal_demands_the_angle_to_the_goal_the_shorter_way_round():
+    """
+    A goal three quarters of a turn away counterclockwise demands a quarter turn
+    clockwise.
+    """
+    uncapped, _, _ = rotation_goal_bounds(
+        GeometricConstraintBuilder.add_yaw_goal_constraint, 3 * np.pi / 2
+    )
+
+    assert uncapped == pytest.approx([-np.pi / 2])
+
+
+def test_yaw_goal_caps_the_angle_it_demands_to_the_reachable_change():
+    """
+    A far away goal demands the angle that the robot turns at its cruise velocity within
+    the control horizon, which is the reachable change of the constraint.
+    """
+    _, capped, reachable_change = rotation_goal_bounds(
+        GeometricConstraintBuilder.add_yaw_goal_constraint, np.pi / 2
+    )
+
+    assert capped == pytest.approx([reachable_change])
+
+
+def test_yaw_goal_half_a_turn_away_demands_as_much_as_a_closer_one():
+    """
+    A goal just short of half a turn away, where the shorter way round is about to
+    change sides, demands the same capped angle as a quarter turn.
+    """
+    _, close, _ = rotation_goal_bounds(
+        GeometricConstraintBuilder.add_yaw_goal_constraint, np.pi / 2
+    )
+    _, half_a_turn, _ = rotation_goal_bounds(
+        GeometricConstraintBuilder.add_yaw_goal_constraint, np.pi - 0.001
+    )
+
+    assert half_a_turn == pytest.approx(close)
+
+
+def test_yaw_goal_within_reach_is_not_capped():
+    """
+    A goal closer than the reachable change demands exactly the angle to it.
+    """
+    uncapped, capped, reachable_change = rotation_goal_bounds(
+        GeometricConstraintBuilder.add_yaw_goal_constraint, 0.01
+    )
+
+    assert 0.01 < reachable_change
+    assert np.allclose(capped, uncapped)
+
+
+def test_yaw_goal_is_scaled_like_an_angle():
+    """
+    The error of a yaw goal is the angle itself, so its velocity scale is that of a
+    rotation, not of a quaternion error.
+    """
+    collection = ConstraintCollection()
+    GeometricConstraintBuilder(collection=collection).add_yaw_goal_constraint(
+        frame_R_current=RotationMatrix(),
+        frame_R_goal=RotationMatrix.from_rpy(yaw=0.5),
+        cruise_velocity=ROTATION_CRUISE_VELOCITY,
+        quadratic_weight=1.0,
+    )
+
+    assert collection.equality_constraints[0].velocity_scale == pytest.approx(
+        VelocityScale.ROTATION
+    )
+
+
 def test_node_artifacts_geometry_writes_into_its_constraints():
     artifacts = MotionNodeArtifacts()
     artifacts.geometry.add_point_goal_constraints(
-        frame_P_current=Point3(0.0, 0.0, 0.0),
-        frame_P_goal=Point3(1.0, 2.0, 3.0),
+        frame_P_current=Point3Dimensional(0.0, 0.0, 0.0),
+        frame_P_goal=Point3Dimensional(1.0, 2.0, 3.0),
         cruise_velocity=0.1,
         quadratic_weight=1.0,
         name="goal",
@@ -266,23 +330,23 @@ def enforced_goal(
     """
     current_and_goal = {
         GeometricConstraintBuilder.add_point_goal_constraints: dict(
-            frame_P_current=Point3(0.0, 0.0, 0.0),
-            frame_P_goal=Point3(distance, 0.0, 0.0),
+            frame_P_current=Point3Dimensional(0.0, 0.0, 0.0),
+            frame_P_goal=Point3Dimensional(distance, 0.0, 0.0),
         ),
         GeometricConstraintBuilder.add_vector_goal_constraints: dict(
-            frame_V_current=Vector3.X(),
-            frame_V_goal=Vector3(np.cos(distance), np.sin(distance), 0.0),
+            frame_V_current=Vector3Dimensional.X(),
+            frame_V_goal=Vector3Dimensional(np.cos(distance), np.sin(distance), 0.0),
         ),
         GeometricConstraintBuilder.add_rotation_goal_constraints: dict(
             frame_R_current=RotationMatrix(),
             frame_R_goal=RotationMatrix.from_axis_angle(
-                AxisAngle(Vector3.Z(), distance)
+                axis_angle=AxisAngle(Vector3Dimensional.Z(), distance)
             ),
         ),
         GeometricConstraintBuilder.add_yaw_goal_constraint: dict(
             frame_R_current=RotationMatrix(),
             frame_R_goal=RotationMatrix.from_axis_angle(
-                AxisAngle(Vector3.Z(), distance)
+                axis_angle=AxisAngle(Vector3Dimensional.Z(), distance)
             ),
         ),
     }
@@ -318,14 +382,17 @@ def test_slowing_down_a_goal_out_of_reach_does_not_change_how_hard_it_pulls(add_
     assert np.allclose(slow.pull, fast.pull)
 
 
-def test_a_quaternion_error_is_normalized_by_how_fast_it_changes_with_the_angle(
-    add_rotation_goal,
-):
+def test_a_quaternion_error_is_normalized_by_how_fast_it_changes_with_the_angle():
+    """
+    Each quaternion error of a rotation goal has the velocity scale of a rotation,
+    converted by how much the error changes per radian turned.
+    """
     collection = ConstraintCollection()
-    add_rotation_goal(
-        GeometricConstraintBuilder(collection=collection),
+    GeometricConstraintBuilder(collection=collection).add_rotation_goal_constraints(
         frame_R_current=RotationMatrix(),
-        frame_R_goal=RotationMatrix.from_axis_angle(AxisAngle(Vector3.Z(), 0.5)),
+        frame_R_goal=RotationMatrix.from_axis_angle(
+            axis_angle=AxisAngle(Vector3Dimensional.Z(), 0.5)
+        ),
         cruise_velocity=ROTATION_CRUISE_VELOCITY,
         quadratic_weight=1.0,
     )

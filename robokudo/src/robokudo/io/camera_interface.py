@@ -34,37 +34,16 @@ import cv2
 import message_filters
 import numpy as np
 import rclpy
+from geometry_msgs.msg import TransformStamped
+from krrood.patterns.called_positionally import called_positionally
+from krrood.patterns.classproperty import classproperty
+from krrood_spatial_math.spatial_types import (
+    HomogeneousTransformationMatrix3Dimensional,
+)
 from message_filters import ApproximateTimeSynchronizer, Subscriber
 from rclpy.duration import Duration
 from rclpy.node import Node
 from rclpy.time import Time
-from geometry_msgs.msg import TransformStamped
-from sensor_msgs.msg import CompressedImage, CameraInfo, Image
-from typing_extensions import Any, TYPE_CHECKING
-
-from krrood.patterns.called_positionally import called_positionally
-from krrood.patterns.classproperty import classproperty
-from robokudo.cas import CASViews, CAS
-from robokudo.datastructures.ros_image_encoding import ROSImageEncoding
-from robokudo.descriptors.camera_configs.components import TfComponent
-from robokudo.exceptions import (
-    CameraDataMissing,
-    CameraPoseMissing,
-    InvalidCameraObservation,
-    UnknownWorldFrameError,
-)
-from robokudo.io.exceptions import (
-    CameraAnnotationAmbiguous,
-    CameraFrameIsReferenceFrame,
-    FrameNamesSeveralBodies,
-    CompressedDepthDecodingFailed,
-    UnsupportedDepthCompression,
-    UnsupportedDepthEncoding,
-)
-from robokudo.io.camera_model_adapters import RosCameraModelAdapter
-from robokudo.types.camera import CameraObservation
-from robokudo.utils.cv_bridge_workaround import CVBridgeWorkaround
-from robokudo.utils.ros_frames import find_bodies_for_ros_frame, normalize_ros_frame_id
 from semantic_digital_twin.adapters.ros.node_registry import ROSNodeRegistry
 from semantic_digital_twin.adapters.ros.ros2_to_semdt_converters import (
     TransformToSemDTConverter,
@@ -77,10 +56,34 @@ from semantic_digital_twin.datastructures.camera_model import (
 )
 from semantic_digital_twin.datastructures.prefixed_name import PrefixedName
 from semantic_digital_twin.robots.robot_parts import Camera
-from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix
 from semantic_digital_twin.world import World
 from semantic_digital_twin.world_description.connections import Connection6DoF
 from semantic_digital_twin.world_description.world_entity import Body
+from sensor_msgs.msg import CameraInfo, CompressedImage, Image
+from typing_extensions import TYPE_CHECKING, Any
+
+from robokudo.cas import CAS, CASViews
+from robokudo.datastructures.ros_image_encoding import ROSImageEncoding
+from robokudo.descriptors.camera_configs.components import TfComponent
+from robokudo.exceptions import (
+    CameraDataMissing,
+    CameraPoseMissing,
+    InvalidCameraObservation,
+    UnknownWorldFrameError,
+)
+from robokudo.io.camera_model_adapters import RosCameraModelAdapter
+from robokudo.io.exceptions import (
+    CameraAnnotationAmbiguous,
+    CameraFrameIsReferenceFrame,
+    CompressedDepthDecodingFailed,
+    FrameNamesSeveralBodies,
+    UnsupportedDepthCompression,
+    UnsupportedDepthEncoding,
+)
+from robokudo.io.frame_not_read import FrameNotRead
+from robokudo.types.camera import CameraObservation
+from robokudo.utils.cv_bridge_workaround import CVBridgeWorkaround
+from robokudo.utils.ros_frames import find_bodies_for_ros_frame, normalize_ros_frame_id
 
 if TYPE_CHECKING:
     import numpy.typing as npt
@@ -108,17 +111,17 @@ class CameraInterface(object):
         """
         return "robokudo_camera_mount_"
 
-    def __init__(self, camera_config: Any) -> None:
+    def __init__(self, camera_configuration: Any) -> None:
         """
         Initialize the camera interface.
 
-        :param camera_config: Configuration for the camera
+        :param camera_configuration: Configuration for the camera
         """
         self._has_new_data: bool = False
         """
         Whether new data is available.
         """
-        self.camera_config: Any = camera_config
+        self.camera_configuration: Any = camera_configuration
         """
         Camera configuration object.
         """
@@ -146,8 +149,8 @@ class CameraInterface(object):
         world: World,
         reference_frame: str,
         camera_frame: str,
-        world_T_camera: HomogeneousTransformationMatrix,
-    ) -> HomogeneousTransformationMatrix:
+        world_T_camera: HomogeneousTransformationMatrix3Dimensional,
+    ) -> HomogeneousTransformationMatrix3Dimensional:
         """
         Bind a sampled camera pose to the bodies of ``world``.
 
@@ -180,7 +183,7 @@ class CameraInterface(object):
         ):
             raise UnknownWorldFrameError(world_frame=reference_frame)
         if camera_body is None and not self.adds_missing_camera(world=world):
-            return HomogeneousTransformationMatrix(
+            return HomogeneousTransformationMatrix3Dimensional(
                 data=world_T_camera, reference_frame=reference_body
             )
 
@@ -192,12 +195,12 @@ class CameraInterface(object):
             camera_body=camera_body,
         )
         if mount is None:
-            return HomogeneousTransformationMatrix(
+            return HomogeneousTransformationMatrix3Dimensional(
                 data=world_T_camera,
                 reference_frame=reference_body,
                 child_frame=camera_body,
             )
-        bound_world_T_camera = HomogeneousTransformationMatrix(
+        bound_world_T_camera = HomogeneousTransformationMatrix3Dimensional(
             data=world_T_camera, reference_frame=mount.parent, child_frame=mount.child
         )
         with world.modify_world():
@@ -252,17 +255,17 @@ class CameraInterface(object):
         with world.modify_world():
             if reference_body is None:
                 reference_body = Body(name=PrefixedName(name=reference_frame))
-                world.add_body(reference_body)
+                world.add_body(body=reference_body)
             if camera_body is None:
                 camera_body = Body(name=PrefixedName(name=camera_frame))
-                world.add_body(camera_body)
+                world.add_body(body=camera_body)
             mount = Connection6DoF.create_with_dofs(
                 parent=reference_body,
                 child=camera_body,
                 world=world,
                 name=self._standalone_mount_name(camera_body=camera_body),
             )
-            world.add_connection(mount)
+            world.add_connection(connection=mount)
         return mount
 
     @classmethod
@@ -288,7 +291,7 @@ class CameraInterface(object):
 
     def static_world_T_camera_if_configured(
         self, *, world: World, camera_frame: str
-    ) -> HomogeneousTransformationMatrix | None:
+    ) -> HomogeneousTransformationMatrix3Dimensional | None:
         """
         Return the configured static camera pose bound to ``world``.
 
@@ -296,14 +299,14 @@ class CameraInterface(object):
         :param camera_frame: Optical frame identifying the camera in ``world``.
         :return: Camera pose in the configured world frame, or ``None`` if disabled.
         """
-        if not self.camera_config.static_camera_transform_enabled:
+        if not self.camera_configuration.static_camera_transform_enabled:
             return None
 
         return self.bind_world_T_camera(
             world=world,
-            reference_frame=self.camera_config.static_world_frame,
+            reference_frame=self.camera_configuration.static_world_frame,
             camera_frame=camera_frame,
-            world_T_camera=self.camera_config.static_world_T_camera,
+            world_T_camera=self.camera_configuration.static_world_T_camera,
         )
 
     def store_camera_observation(
@@ -315,7 +318,7 @@ class CameraInterface(object):
         camera_frame: str,
         timestamp_nanoseconds: int,
         modalities: tuple[CameraModality, ...],
-        world_T_camera: HomogeneousTransformationMatrix | None,
+        world_T_camera: HomogeneousTransformationMatrix3Dimensional | None,
     ) -> None:
         """
         Store semantic identity and effective calibration for a camera frame.
@@ -345,7 +348,7 @@ class CameraInterface(object):
         )
         if world_T_camera is not None and world_T_camera.child_frame is not camera.root:
             observation = observation.copy_with_world_T_camera(
-                world_T_camera=HomogeneousTransformationMatrix(
+                world_T_camera=HomogeneousTransformationMatrix3Dimensional(
                     data=world_T_camera,
                     reference_frame=world_T_camera.reference_frame,
                     child_frame=camera.root,
@@ -382,7 +385,9 @@ class CameraInterface(object):
             camera_body = Body(name=PrefixedName(name=camera_frame))
         body_cameras = [
             camera
-            for camera in world.get_semantic_annotations_by_type(Camera)
+            for camera in world.get_semantic_annotations_by_type(
+                semantic_annotation_type=Camera
+            )
             if camera.root is camera_body
         ]
         if len(body_cameras) > 1:
@@ -407,7 +412,7 @@ class CameraInterface(object):
         :param world: The world perception perceives into.
         :param camera: Semantic camera whose observation has passed frame validation.
         """
-        if world.find_world_entity_with_id(camera.id) is camera:
+        if world.find_world_entity_with_id(entity_id=camera.id) is camera:
             return
         if not self.adds_missing_camera(world=world):
             return
@@ -415,19 +420,19 @@ class CameraInterface(object):
         camera_body = camera.root
         with world.modify_world():
             if camera_body._world is None:
-                world.add_body(camera_body)
+                world.add_body(body=camera_body)
                 if existing_root is not None:
                     # An unconstrained mount keeps the world connected without
                     # representing an observed camera pose.
                     world.add_connection(
-                        Connection6DoF.create_with_dofs(
+                        connection=Connection6DoF.create_with_dofs(
                             parent=existing_root,
                             child=camera_body,
                             world=world,
                             name=self._standalone_mount_name(camera_body=camera_body),
                         )
                     )
-            world.add_semantic_annotation(camera)
+            world.add_semantic_annotation(semantic_annotation=camera)
 
     def set_data(self, *, cas: CAS, world: World) -> bool | None:
         """
@@ -441,6 +446,21 @@ class CameraInterface(object):
         """
         raise NotImplementedError
 
+    def read_new_frame(self, *, world: World) -> CAS | FrameNotRead:
+        """
+        Read the frame this camera holds that no read has taken yet into a fresh CAS,
+        placing the camera in `world`.
+
+        :param world: The world perception perceives into.
+        :return: The CAS holding the frame, or why no frame was read.
+        """
+        if not self.has_new_data():
+            return FrameNotRead.NOTHING_NEW
+        cas = CAS()
+        if self.set_data(cas=cas, world=world) is False:
+            return FrameNotRead.REJECTED
+        return cas
+
 
 class ROSCameraInterface(CameraInterface):
     """
@@ -450,35 +470,37 @@ class ROSCameraInterface(CameraInterface):
     transform lookups and camera intrinsics handling.
     """
 
-    def __init__(self, camera_config: TfComponent, node: Node | None = None) -> None:
+    def __init__(
+        self, camera_configuration: TfComponent, node: Node | None = None
+    ) -> None:
         """
         Initialize the ROS camera interface.
 
-        :param camera_config: Configuration for the ROS camera
+        :param camera_configuration: Configuration for the ROS camera
         :param node: A ROS node for transform lookups
         """
-        super().__init__(camera_config)
+        super().__init__(camera_configuration)
 
         self.node = node if node is not None else ROSNodeRegistry().get()
         """
         ROS node for communication with ROS.
         """
-        self.lookup_viewpoint: bool = camera_config.lookup_viewpoint
+        self.lookup_viewpoint: bool = camera_configuration.lookup_viewpoint
         """
         Whether the camera pose is looked up through TF.
         """
         self.tf_from: str = (
-            normalize_ros_frame_id(camera_config.tf_from)
+            normalize_ros_frame_id(camera_configuration.tf_from)
             if self.lookup_viewpoint
-            else camera_config.tf_from
+            else camera_configuration.tf_from
         )
         """
         Transform source frame.
         """
         self.tf_to: str = (
-            normalize_ros_frame_id(camera_config.tf_to)
+            normalize_ros_frame_id(camera_configuration.tf_to)
             if self.lookup_viewpoint
-            else camera_config.tf_to
+            else camera_configuration.tf_to
         )
         """
         Transform target frame.
@@ -535,7 +557,7 @@ class ROSCameraInterface(CameraInterface):
         """
         return not (
             self.lookup_viewpoint
-            and WorldSynchronizer.all_callbacks_of_this_type_from_world(world)
+            and WorldSynchronizer.all_callbacks_of_this_type_from_world(world=world)
         )
 
     def lookup_transform(self, *, timestamp: Time | None = None) -> bool:
@@ -554,7 +576,7 @@ class ROSCameraInterface(CameraInterface):
             source_frame=self.tf_from,
             time=timestamp,
             timeout=Duration(
-                seconds=self.camera_config.camera_pose_timeout.total_seconds()
+                seconds=self.camera_configuration.camera_pose_timeout.total_seconds()
             ),
         ):
             return False
@@ -565,7 +587,7 @@ class ROSCameraInterface(CameraInterface):
 
     def world_T_camera_from_tf(
         self, *, world: World, timestamp: builtin_interfaces.msg.Time
-    ) -> HomogeneousTransformationMatrix | None:
+    ) -> HomogeneousTransformationMatrix3Dimensional | None:
         """
         Return the camera pose TF provides at ``timestamp``, bound to ``world``.
 
@@ -593,7 +615,10 @@ class ROSCameraInterface(CameraInterface):
         return world_T_camera
 
     def warn_if_world_disagrees_with_tf(
-        self, *, world: World, world_T_camera: HomogeneousTransformationMatrix
+        self,
+        *,
+        world: World,
+        world_T_camera: HomogeneousTransformationMatrix3Dimensional,
     ) -> None:
         """
         Log a warning if the world currently places a camera another process attached
@@ -615,7 +640,7 @@ class ROSCameraInterface(CameraInterface):
             ).transform,
             world=world,
         )
-        disagreement = HomogeneousTransformationMatrix(
+        disagreement = HomogeneousTransformationMatrix3Dimensional(
             data=np.linalg.inv(latest_world_T_camera.to_np())
             @ np.linalg.inv(world_T_camera.reference_frame.global_transform.to_np())
             @ camera_body.global_transform.to_np()
@@ -623,8 +648,8 @@ class ROSCameraInterface(CameraInterface):
         distance = float(disagreement.position.norm())
         angle = float(disagreement.axis_angle.angle)
         if (
-            distance <= self.camera_config.tolerated_camera_pose_distance
-            and angle <= self.camera_config.tolerated_camera_pose_angle
+            distance <= self.camera_configuration.tolerated_camera_pose_distance
+            and angle <= self.camera_configuration.tolerated_camera_pose_angle
         ):
             return
         logger.warning(
@@ -647,7 +672,9 @@ class ROSCameraInterface(CameraInterface):
             time.
         """
         frame = self.latest_frame
-        camera_frame = frame.camera_info.header.frame_id or self.camera_config.tf_from
+        camera_frame = (
+            frame.camera_info.header.frame_id or self.camera_configuration.tf_from
+        )
         self.validate_camera_frame_for_tf(camera_frame=camera_frame)
         self.store_camera_observation(
             cas=cas,
@@ -814,21 +841,21 @@ class KinectCameraInterface(ROSCameraInterface):
     depth images through ROS topics. It supports both raw and compressed image formats.
     """
 
-    def __init__(self, camera_config: Any) -> None:
+    def __init__(self, camera_configuration: Any) -> None:
         """
         Initialize the Kinect camera interface.
 
         Sets up ROS subscribers and synchronization for color, depth, and camera info
         topics.
 
-        :param camera_config: Configuration for the Kinect camera
+        :param camera_configuration: Configuration for the Kinect camera
         """
-        super().__init__(camera_config)
+        super().__init__(camera_configuration)
 
         self.color_subscriber: message_filters.Subscriber = Subscriber(
             self.node,
             CompressedImage if self.compressed_color_configured() else Image,
-            camera_config.topic_color,
+            camera_configuration.topic_color,
         )
         """
         Color image subscriber.
@@ -836,13 +863,13 @@ class KinectCameraInterface(ROSCameraInterface):
         self.depth_subscriber: message_filters.Subscriber = Subscriber(
             self.node,
             CompressedImage if self.compressed_depth_configured() else Image,
-            camera_config.topic_depth,
+            camera_configuration.topic_depth,
         )
         """
         Depth image subscriber.
         """
         self.camera_info_subscriber: message_filters.Subscriber = Subscriber(
-            self.node, CameraInfo, camera_config.topic_camera_info
+            self.node, CameraInfo, camera_configuration.topic_camera_info
         )
         """
         Camera info subscriber.
@@ -855,9 +882,9 @@ class KinectCameraInterface(ROSCameraInterface):
         ts.registerCallback(self.callback)
 
         logger.info("Subscribed to: ")
-        logger.info(f"  {camera_config.topic_color}")
-        logger.info(f"  {camera_config.topic_depth}")
-        logger.info(f"  {camera_config.topic_camera_info}")
+        logger.info(f"  {camera_configuration.topic_color}")
+        logger.info(f"  {camera_configuration.topic_depth}")
+        logger.info(f"  {camera_configuration.topic_camera_info}")
 
         self.color_to_depth_ratio: ColorToDepthRatio | None = None
         """
@@ -871,8 +898,8 @@ class KinectCameraInterface(ROSCameraInterface):
         :return: True if compressed depth is configured, False otherwise
         """
         return (
-            hasattr(self.camera_config, "depth_hints")
-            and self.camera_config.depth_hints == "compressedDepth"
+            hasattr(self.camera_configuration, "depth_hints")
+            and self.camera_configuration.depth_hints == "compressedDepth"
         )
 
     def compressed_color_configured(self) -> bool:
@@ -882,8 +909,8 @@ class KinectCameraInterface(ROSCameraInterface):
         :return: True if compressed color is configured, False otherwise
         """
         return (
-            hasattr(self.camera_config, "color_hints")
-            and self.camera_config.color_hints == "compressed"
+            hasattr(self.camera_configuration, "color_hints")
+            and self.camera_configuration.color_hints == "compressed"
         )
 
     def get_node(self) -> rclpy.node.Node:
@@ -960,11 +987,11 @@ class KinectCameraInterface(ROSCameraInterface):
                 return
             frame = self.latest_frame
             color_image = frame.color_image
-            if self.camera_config.hi_res_mode:
+            if self.camera_configuration.high_resolution_mode:
                 color_image = color_image[0:960, 0:1280]
                 frame.camera_info.height = 960
 
-            self.color_to_depth_ratio = self.camera_config.color_to_depth_ratio
+            self.color_to_depth_ratio = self.camera_configuration.color_to_depth_ratio
 
             cas.set(view_name=CASViews.COLOR_IMAGE, value=color_image)
             cas.set(view_name=CASViews.DEPTH_IMAGE, value=frame.depth_image)

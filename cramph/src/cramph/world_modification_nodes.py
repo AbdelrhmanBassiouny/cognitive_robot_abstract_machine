@@ -10,6 +10,7 @@ import krrood.symbolic_math.symbolic_math as sm
 from cramph.node import SucceedsOnObservingTrue
 from cramph.node import NodeArtifacts, StatechartNode
 from cramph.world_access import WorldAccess
+from krrood.patterns.classproperty import classproperty
 from semantic_digital_twin.world_description.world_entity import (
     KinematicStructureEntity,
 )
@@ -24,7 +25,8 @@ class MoveBranch(SucceedsOnObservingTrue, StatechartNode):
     :meth:`~semantic_digital_twin.world.World.move_branch`, and succeeds once it did.
 
     The statechart then builds every node again, so that nodes reading the moved branch
-    follow its new parent.
+    follow its new parent. Any framework can move a branch, so a statechart shared by
+    several frameworks names the one that does on the node.
     """
 
     branch_root: KinematicStructureEntity
@@ -37,11 +39,24 @@ class MoveBranch(SucceedsOnObservingTrue, StatechartNode):
     The entity the branch is moved under.
     """
 
+    @classproperty
+    def inherits_ticking_framework(cls) -> bool:
+        """
+        Never, since any framework can move a branch, see
+        :attr:`~cramph.node.StatechartNode.inherits_ticking_framework`.
+        """
+        return False
+
     def build_artifacts(self) -> NodeArtifacts:
         return NodeArtifacts(observation=sm.Scalar.const_true())
 
     def on_start(self) -> None:
-        self.context.world.move_branch(self.branch_root, self.new_parent)
+        """
+        Moves :attr:`branch_root` below :attr:`new_parent`.
+        """
+        self.context.world.move_branch(
+            branch_root=self.branch_root, new_parent=self.new_parent
+        )
 
     def compute_world_access(self) -> WorldAccess:
         """

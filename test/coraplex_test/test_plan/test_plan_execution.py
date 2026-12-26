@@ -39,7 +39,7 @@ from cramph.data_types import LifeCycleValue, ObservationStateValue
 from cramph.executor import Pacer, StatechartExecutor
 from cramph.node import CancelStatechart
 from cramph.nodes_for_testing import NodeFailingOnObservingFalse
-from krrood.ormatic.data_access_objects.helper import to_dao
+from krrood.ormatic.data_access_objects.helper import to_data_access_object
 from sqlalchemy import select
 from giskardpy.motion_control import MotionControl
 from giskardpy.motion_statechart.exceptions import CollisionViolatedError
@@ -56,7 +56,9 @@ from semantic_digital_twin.robots.pr2 import PR2Joint
 from semantic_digital_twin.robots.stretch import Stretch
 from semantic_digital_twin.robots.tiago import Tiago
 from semantic_digital_twin.semantic_annotations.semantic_annotations import Milk
-from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix
+from krrood_spatial_math.spatial_types import (
+    HomogeneousTransformationMatrix3Dimensional,
+)
 from semantic_digital_twin.specifications.robots import RobotSpecification
 from semantic_digital_twin.world import World
 from ..conftest import physically_simulated_executor
@@ -135,7 +137,7 @@ def test_a_plan_that_fails_raises_motion_did_not_finish(pr2_apartment_context) -
 
 def test_preparing_a_plan_does_not_move_the_robot(pr2_apartment_context) -> None:
     world, robot_view, extensions = pr2_apartment_context
-    torso = world.get_degree_of_freedom_by_name(PR2Joint.TORSO_LIFT).id
+    torso = world.get_degree_of_freedom_by_name(name=PR2Joint.TORSO_LIFT).id
     position_before = world.state[torso].position
     executor = simulated_executor(extensions)
 
@@ -184,6 +186,34 @@ def test_a_statechart_of_another_context_is_refused(pr2_apartment_context) -> No
         simulated_executor(extensions).compile(statechart=statechart)
 
 
+def test_a_sequence_leaves_the_torso_where_its_last_motion_puts_it(
+    pr2_apartment_context,
+) -> None:
+    """
+    The torso ends at the target of the last motion of a sequence.
+
+    The robot starts with the torso lowered, so ending raised shows the second motion
+    ran.
+    """
+    world, robot_view, extensions = pr2_apartment_context
+    torso = world.get_degree_of_freedom_by_name(name=PR2Joint.TORSO_LIFT).id
+    [raised] = (
+        robot_view.get_torso()
+        .get_joint_state_by_type(state_type=TorsoState.HIGH)
+        .target_values
+    )
+    plan = Sequence(
+        nodes=[
+            MoveTorsoAction(torso_state=TorsoState.LOW),
+            MoveTorsoAction(torso_state=TorsoState.HIGH),
+        ]
+    )
+
+    run_plan(plan, extensions)
+
+    assert world.state[torso].position == pytest.approx(raised, abs=0.05)
+
+
 # %% how long a plan may take
 
 
@@ -212,9 +242,11 @@ def executor_reaching_out_of_range(
         arm cannot close on.
     """
     world, robot_view, extensions = pr2_apartment_context
-    milk = world.get_semantic_annotations_by_type(Milk)[0]
-    milk.root.parent_connection.origin = HomogeneousTransformationMatrix.from_xyz_rpy(
-        2, 1.5, 50, reference_frame=milk.root.parent_connection.parent
+    milk = world.get_semantic_annotations_by_type(semantic_annotation_type=Milk)[0]
+    milk.root.parent_connection.origin = (
+        HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
+            x=2, y=1.5, z=50, reference_frame=milk.root.parent_connection.parent
+        )
     )
     plan = ReachAction(
         grasp_candidate=GraspCandidate.from_body_origin(graspable=milk),
@@ -253,11 +285,13 @@ def test_a_plan_given_up_on_keeps_the_stalled_tasks_in_its_stored_history(
         executor_reaching_out_of_range.execute()
     statechart = executor_reaching_out_of_range.statechart
 
-    coraplex_testing_session.add(to_dao(statechart))
+    coraplex_testing_session.add(to_data_access_object(source_object=statechart))
     coraplex_testing_session.commit()
     coraplex_testing_session.expunge_all()
     statechart_read_back = (
-        coraplex_testing_session.scalars(select(StatechartMappingDAO)).one().from_dao()
+        coraplex_testing_session.scalars(select(StatechartMappingDAO))
+        .one()
+        .from_data_access_object()
     )
     read_back = statechart_read_back.state_history.latest_item.cancellation_error
 
@@ -468,15 +502,18 @@ def tiago_world_with_a_stretch(_tiago_world_setup) -> World:
     """
     world = deepcopy(_tiago_world_setup)
     RobotSpecification(
-        Stretch, localization_pose=HomogeneousTransformationMatrix.from_xyz_rpy(x=3)
-    ).spawn(world)
+        semantic_annotation_type=Stretch,
+        localization_pose=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(x=3),
+    ).spawn(world=world)
     return world
 
 
 def test_collision_avoidance_is_compiled_for_the_robot_performing_the_plan(
     tiago_world_with_a_stretch,
 ) -> None:
-    [tiago] = tiago_world_with_a_stretch.get_semantic_annotations_by_type(Tiago)
+    [tiago] = tiago_world_with_a_stretch.get_semantic_annotations_by_type(
+        semantic_annotation_type=Tiago
+    )
     plan = MoveTorsoAction(torso_state=TorsoState.HIGH)
     executor = simulated_executor(robot_extensions(tiago), collision_avoidance=True)
 
@@ -496,7 +533,9 @@ def test_collision_avoidance_is_compiled_for_the_robot_performing_the_plan(
 def test_a_plan_avoiding_collisions_succeeds_in_a_world_with_another_robot(
     tiago_world_with_a_stretch,
 ) -> None:
-    [tiago] = tiago_world_with_a_stretch.get_semantic_annotations_by_type(Tiago)
+    [tiago] = tiago_world_with_a_stretch.get_semantic_annotations_by_type(
+        semantic_annotation_type=Tiago
+    )
     plan = MoveTorsoAction(torso_state=TorsoState.HIGH)
     executor = simulated_executor(robot_extensions(tiago), collision_avoidance=True)
 

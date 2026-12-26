@@ -20,17 +20,15 @@ The module is primarily used for:
 
 from __future__ import annotations
 
-import logging
-from krrood.patterns.classproperty import classproperty
-
 # %% Imports
 import json
+import logging
 from dataclasses import dataclass
 from datetime import timedelta
 from time import perf_counter
-from typing_extensions import Any, TYPE_CHECKING
 from uuid import UUID
 
+from krrood.patterns.classproperty import classproperty
 from semantic_digital_twin.adapters.ros.messages import WorldModelSnapshot
 from semantic_digital_twin.adapters.ros.world_synchronizer import WorldSynchronizer
 from semantic_digital_twin.adapters.world_entity_kwargs_tracker import (
@@ -38,14 +36,13 @@ from semantic_digital_twin.adapters.world_entity_kwargs_tracker import (
 )
 from semantic_digital_twin.robots.robot_parts import Camera
 from semantic_digital_twin.world import World
+from typing_extensions import TYPE_CHECKING, Any
 
 from robokudo.cas import CAS, CASViews
 from robokudo.descriptors.camera_configs.config_mongodb_playback import (
     MongoCameraConfig,
     MongoReplayMode,
 )
-
-from robokudo.annotator_parameters import AnnotatorPredefinedParameters
 from robokudo.exceptions import (
     CameraObservationMissing,
     InvalidCameraObservation,
@@ -108,21 +105,23 @@ class StorageReaderInterface(CameraInterface):
             }
         )
 
-    def __init__(self, camera_config: MongoCameraConfig) -> None:
+    def __init__(self, camera_configuration: MongoCameraConfig) -> None:
         """
         Initialize the storage reader interface.
 
         Sets up MongoDB connection and creates a list reader for the specified database.
 
-        :param camera_config: Configuration containing database settings
+        :param camera_configuration: Configuration containing database settings
         """
-        super().__init__(camera_config)
+        super().__init__(camera_configuration)
 
-        self.storage: Storage = Storage(camera_config.db_name)
+        self.storage: Storage = Storage(camera_configuration.database_name)
         """
         MongoDB storage interface.
         """
-        self.reader: Storage.ListReader = self.storage.ListReader(camera_config.db_name)
+        self.reader: Storage.ListReader = self.storage.ListReader(
+            camera_configuration.database_name
+        )
         """
         List-based reader for MongoDB data.
         """
@@ -191,19 +190,21 @@ class StorageReaderInterface(CameraInterface):
             if observation.pose_child is not observation.camera.root:
                 recorded_entities.append(observation.pose_child)
         if any(
-            reasoning_world.find_world_entity_with_id(entity.id) is not None
+            reasoning_world.find_world_entity_with_id(entity_id=entity.id) is not None
             for entity in recorded_entities
         ):
             raise InvalidCameraObservation(
                 reason="recorded sensor entity already exists in the reasoning world"
             )
         if any(
-            reasoning_world.get_bodies_by_name(entity.name)
+            reasoning_world.get_bodies_by_name(name=entity.name)
             for entity in recorded_entities
             if entity is not observation.camera
         ) or any(
             camera.name == observation.camera.name
-            for camera in reasoning_world.get_semantic_annotations_by_type(Camera)
+            for camera in reasoning_world.get_semantic_annotations_by_type(
+                semantic_annotation_type=Camera
+            )
         ):
             raise InvalidCameraObservation(
                 reason="recorded sensor name already exists in the reasoning world"
@@ -219,9 +220,11 @@ class StorageReaderInterface(CameraInterface):
         :return: Entity tracker and elapsed duration of the restoration.
         """
         started = perf_counter()
-        tracker = WorldEntityWithIDKwargsTracker.from_world(target_world)
+        tracker = WorldEntityWithIDKwargsTracker.from_world(world=target_world)
         WorldModelSnapshot.apply_to_json_snapshot_to_world(
-            target_world, json.loads(snapshot), **tracker.create_kwargs()
+            world=target_world,
+            json_data=json.loads(snapshot),
+            **tracker.create_kwargs(),
         )
         return RestoredWorld(
             tracker=tracker, duration=timedelta(seconds=perf_counter() - started)
@@ -253,7 +256,7 @@ class StorageReaderInterface(CameraInterface):
         :return: True if more data is available, False otherwise
         """
         # Check if we have to reinitialize the cursor after we hit the end of the recorded data
-        if self.camera_config.loop and not self.reader.cursor_has_frames():
+        if self.camera_configuration.loop and not self.reader.cursor_has_frames():
             self.reader.reset_cursor()
 
         return self.reader.cursor_has_frames()
@@ -268,23 +271,23 @@ class StorageReaderInterface(CameraInterface):
             replayed into
         :raises ReplayWorldShared: If other processes share ``world``.
         """
-        if WorldSynchronizer.all_callbacks_of_this_type_from_world(world):
+        if WorldSynchronizer.all_callbacks_of_this_type_from_world(world=world):
             raise ReplayWorldShared()
         cas_frame = self.reader.get_next_frame()
         if cas_frame is None:
             logger.debug("Reader has no next frame")
             return
 
-        if self.camera_config.replay_mode == MongoReplayMode.SENSOR_CONTEXT:
+        if self.camera_configuration.replay_mode == MongoReplayMode.SENSOR_CONTEXT:
             if self._recorded_camera_id is None:
                 self._restore_sensor_world(cas_frame=cas_frame, world=world)
             included_views = set(self.SENSOR_VIEW_NAMES)
-        elif self.camera_config.replay_mode == MongoReplayMode.FULL_WORLD:
+        elif self.camera_configuration.replay_mode == MongoReplayMode.FULL_WORLD:
             self._restore_full_world(cas_frame=cas_frame, world=world)
             included_views = None
         else:
             raise UnknownMode(
-                mode=self.camera_config.replay_mode, context="Mongo replay"
+                mode=self.camera_configuration.replay_mode, context="Mongo replay"
             )
         cas_frame[StorageDocumentField.VIEWS] = {}
         self.storage.load_views_from_mongo_in_cas(
@@ -298,7 +301,7 @@ class StorageReaderInterface(CameraInterface):
             else:
                 cas.set(view_name=view_name, value=view_content)
         observation = cas.require_camera_observation()
-        if self.camera_config.replay_mode == MongoReplayMode.SENSOR_CONTEXT:
+        if self.camera_configuration.replay_mode == MongoReplayMode.SENSOR_CONTEXT:
             if observation.camera.id != self._recorded_camera_id:
                 raise InvalidCameraObservation(
                     reason="recorded camera identity changed during playback"
@@ -306,11 +309,7 @@ class StorageReaderInterface(CameraInterface):
             RecordedCameraWorld.apply_pose(world=world, observation=observation)
 
         # Restore annotations
-        if self.camera_config.restore_annotations:
+        if self.camera_configuration.restore_annotations:
             self.storage.load_annotations_from_mongo_in_cas(
                 cas_document=cas_frame, cas=cas, world=world
             )
-
-        if cas.depth_image is None:
-            # no depth image available
-            AnnotatorPredefinedParameters.global_with_depth = False

@@ -6,7 +6,7 @@ import pytest
 
 from krrood.ormatic.data_access_objects.helper import (
     get_data_access_object_class,
-    to_dao,
+    to_data_access_object,
 )
 from sqlalchemy import select
 from krrood.ormatic.exceptions import QueryCannotBePersisted
@@ -21,7 +21,8 @@ from coraplex.robot_plans.actions.core.robot_body import MoveTorsoAction, ParkAr
 from cramph.composites import Sequence
 from cramph.node import StatechartNode
 from semantic_digital_twin.datastructures.definitions import TorsoState
-from krrood_spatial_math.spatial_types import Pose, Pose2D
+from krrood_spatial_math.spatial_types import Pose3Dimensional
+from krrood_spatial_math.spatial_types_2_dimensional import Pose2Dimensional
 from semantic_digital_twin.semantic_annotations.semantic_annotations import Milk
 from ...plan_running import context_of, simulated_executor, statechart_of
 from cramph.context import ContextExtension
@@ -38,8 +39,8 @@ def simple_plan(pr2_apartment_context):
     plan = Sequence(
         nodes=[
             NavigateAction(
-                planar_goal_pose=Pose2D.from_xy_yaw(
-                    1.6, 1.9, reference_frame=world.root
+                planar_goal_pose=Pose2Dimensional.from_xy_yaw(
+                    x=1.6, y=1.9, reference_frame=world.root
                 )
             ),
             MoveTorsoAction(torso_state=TorsoState.HIGH),
@@ -53,12 +54,12 @@ def _stored_and_loaded(session, plan: StatechartNode) -> StatechartNode:
     """
     :return: `plan`, written to the database and read back.
     """
-    dao = to_dao(plan)
+    dao = to_data_access_object(source_object=plan)
     session.add(dao)
     session.commit()
     database_id = dao.database_id
     session.expunge_all()
-    return session.get(type(dao), database_id).from_dao()
+    return session.get(type(dao), database_id).from_data_access_object()
 
 
 def _executed(plan: StatechartNode, extensions: list[ContextExtension]) -> None:
@@ -112,23 +113,30 @@ def complex_plan(pr2_apartment_context):
     the transport described by queries grounds its steps to.
     """
     world, robot_view, extensions = pr2_apartment_context
-    milk = world.get_semantic_annotations_by_type(Milk)[0]
+    milk = world.get_semantic_annotations_by_type(semantic_annotation_type=Milk)[0]
 
     plan = TransportAction(
         pick_up=MoveAndPickUpAction.from_standing_position(
-            standing_position=Pose2D.from_xy_yaw(
+            standing_position=Pose2Dimensional.from_xy_yaw(
                 x=1.63, y=1.98, reference_frame=world.root
             ),
             grasp=milk.grasp_candidates()[0],
             arm=robot_view.left_arm,
         ),
         place=MoveAndPlaceAction.from_standing_position(
-            standing_position=Pose2D.from_xy_yaw(
+            standing_position=Pose2Dimensional.from_xy_yaw(
                 x=1.8, y=2.54, reference_frame=world.root
             ),
             graspable=milk,
-            goal_pose=Pose.from_xyz_quaternion(
-                2.4, 2.8, 1, 0, 0, 0, 1, reference_frame=world.root
+            goal_pose=Pose3Dimensional.from_xyz_quaternion(
+                pos_x=2.4,
+                pos_y=2.8,
+                pos_z=1,
+                quat_x=0,
+                quat_y=0,
+                quat_z=0,
+                quat_w=1,
+                reference_frame=world.root,
             ),
             arm=robot_view.left_arm,
         ),
@@ -162,15 +170,24 @@ def test_a_plan_whose_transport_still_holds_queries_cannot_be_stored(
     """
     world, robot_view, extensions = pr2_apartment_context
     transport = TransportAction.from_graspable_by_closest_grasps(
-        graspable=world.get_semantic_annotations_by_type(Milk)[0],
-        goal_pose=Pose.from_xyz_quaternion(
-            2.4, 2.8, 1, 0, 0, 0, 1, reference_frame=world.root
+        graspable=world.get_semantic_annotations_by_type(semantic_annotation_type=Milk)[
+            0
+        ],
+        goal_pose=Pose3Dimensional.from_xyz_quaternion(
+            pos_x=2.4,
+            pos_y=2.8,
+            pos_z=1,
+            quat_x=0,
+            quat_y=0,
+            quat_z=0,
+            quat_w=1,
+            reference_frame=world.root,
         ),
         arm=robot_view.left_arm,
         context=context_of(extensions),
     )
 
     with pytest.raises(QueryCannotBePersisted) as failure:
-        to_dao(transport)
+        to_data_access_object(source_object=transport)
 
     assert failure.value.query in (transport.pick_up, transport.place)

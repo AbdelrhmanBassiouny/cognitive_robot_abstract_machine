@@ -1,6 +1,8 @@
 import datetime
 import time
 from pathlib import Path
+
+import numpy as np
 import pytest
 import segmind
 from cramph.context import StatechartContext
@@ -9,7 +11,7 @@ from segmind.episode_segmenter import EpisodeSceneLoader, EpisodeSegmentation
 from segmind.players.csv_player import CSVEpisodePlayer
 from semantic_digital_twin.adapters.package_resolver import FileUriResolver
 from semantic_digital_twin.datastructures.prefixed_name import PrefixedName
-from krrood_spatial_math.spatial_types import Vector3
+from krrood_spatial_math.spatial_types import Vector3Dimensional
 from semantic_digital_twin.world import World
 from semantic_digital_twin.world_description.world_entity import Body
 
@@ -19,7 +21,7 @@ def test_csv_player_context():
     world = World()
     root = Body(name=PrefixedName(name="root", prefix="world"))
     with world.modify_world():
-        world.add_kinematic_structure_entity(root)
+        world.add_kinematic_structure_entity(kinematic_structure_entity=root)
 
     multiverse_episodes_dir = (
         f"{Path(segmind.__file__).parent.parent.parent}/resources/multiverse_episodes"
@@ -29,7 +31,7 @@ def test_csv_player_context():
         file_path=f"{multiverse_episodes_dir}/icub_montessori_no_hands/data.csv",
         world=world,
         time_between_frames=datetime.timedelta(milliseconds=1),
-        position_shift=Vector3(0, 0, 0),
+        position_shift=Vector3Dimensional(0, 0, 0),
     )
     context = StatechartContext(world=world)
     episode_executor = StatechartExecutor(
@@ -56,7 +58,7 @@ def test_replay_episode(test_csv_player_context):
     obj = episode_executor.context.world.bodies_with_collision[0]
     frozen_pose = obj.global_pose
     time.sleep(0.5)
-    assert obj.global_pose != frozen_pose
+    assert not np.allclose(obj.global_pose, frozen_pose)
     file_player.stop()
     time.sleep(0.5)
     assert len(episode_executor.context.world.bodies_with_collision) == 18

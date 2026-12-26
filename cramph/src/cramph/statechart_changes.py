@@ -61,6 +61,11 @@ class StatechartChangeJSONKey(StrEnum):
     The changes of a block, in the order they are applied.
     """
 
+    RAN_OUT_OF_CHILDREN = "ran_out_of_children"
+    """
+    Whether a node choosing its child was told that no child is left.
+    """
+
 
 class ChangeApplicationOrder(IntEnum):
     """
@@ -388,9 +393,35 @@ class ChosenChildrenChange(ChangeNamingChildren):
     leaves the stand-in as it is, since a stand-in chooses nothing.
     """
 
+    ran_out_of_children: bool = False
+    """
+    Whether the node was told that no child is left, see
+    :meth:`~cramph.composites.CompositeNodeChoosingItsChild.give_up`.
+    """
+
     @classproperty
     def application_order(cls) -> ChangeApplicationOrder:
         return ChangeApplicationOrder.CHOSEN_CHILDREN_CHANGE
+
+    def to_json(self, **kwargs: Any) -> dict[str, Any]:
+        """
+        Also writes whether the node ran out of children, see
+        :meth:`ChangeNamingChildren.to_json`.
+        """
+        return {
+            **super().to_json(**kwargs),
+            StatechartChangeJSONKey.RAN_OUT_OF_CHILDREN: self.ran_out_of_children,
+        }
+
+    @classmethod
+    def _from_json(cls, *, data: dict[str, Any], **kwargs: Any) -> Self:
+        """
+        Also reads whether the node ran out of children, see
+        :meth:`ChangeNamingChildren._from_json`.
+        """
+        change = super()._from_json(data=data, **kwargs)
+        change.ran_out_of_children = data[StatechartChangeJSONKey.RAN_OUT_OF_CHILDREN]
+        return change
 
     @classproperty
     def is_kept_in_structure_copies(cls) -> bool:
@@ -402,7 +433,9 @@ class ChosenChildrenChange(ChangeNamingChildren):
     def apply(self, *, statechart: Statechart) -> None:
         if not isinstance(self.node, CompositeNodeChoosingItsChild):
             return
-        self.node.restore_chosen_children(children=self.children)
+        self.node.restore_chosen_children(
+            children=self.children, ran_out_of_children=self.ran_out_of_children
+        )
 
 
 @dataclass(kw_only=True)
@@ -550,7 +583,7 @@ class PendingChildrenChange(PendingChange):
 @dataclass(kw_only=True, eq=False)
 class PendingChosenChildrenChange(PendingChange):
     """
-    A node choosing its child chose another child.
+    A node choosing its child chose another child, or ran out of them.
     """
 
     node: CompositeNodeChoosingItsChild
@@ -563,7 +596,11 @@ class PendingChosenChildrenChange(PendingChange):
         return self.node.chosen_children
 
     def create_change(self) -> ChosenChildrenChange:
-        return ChosenChildrenChange(node=self.node, children=self.node.chosen_children)
+        return ChosenChildrenChange(
+            node=self.node,
+            children=self.node.chosen_children,
+            ran_out_of_children=self.node.ran_out_of_children,
+        )
 
 
 @dataclass(kw_only=True, eq=False)
@@ -620,6 +657,12 @@ class StatechartChangeBlock(SubclassJSONSerializer):
     order they were recorded in.
     """
 
+    was_received: bool = field(default=False, init=False)
+    """
+    Whether the statechart received these changes from another copy of it rather than
+    made them, so that only the copy that made them publishes them.
+    """
+
     _structure_counterparts: StructureCounterparts | None = field(
         default=None, init=False, repr=False
     )
@@ -634,12 +677,19 @@ class StatechartChangeBlock(SubclassJSONSerializer):
         Makes the same changes to `statechart`, in one
         :meth:`~cramph.statechart.Statechart.modify` block, without expanding any node.
 
+        The block the changes close into on `statechart` :attr:`was_received`, unless a
+        :meth:`~cramph.statechart.Statechart.modify` block open around this call takes
+        them in with changes of its own.
+
         :param statechart: A statechart holding the same nodes as the one the changes
             were made to, before they were made.
         """
+        takes_them_in_alone = statechart._open_modifications == 0
         with statechart.modify():
             for change in self.changes:
                 change.apply(statechart=statechart)
+            if takes_them_in_alone:
+                statechart.structure_change_recorder.mark_open_block_received()
 
     def create_structure_copy(self) -> StatechartChangeBlock:
         """
@@ -736,6 +786,20 @@ class StructureChangeRecorderInStatechart(StructureChangeRecorder):
     with every change, also with one that repeats a pending change.
     """
 
+    receives_open_block: bool = field(default=False, init=False, repr=False)
+    """
+    Whether the block the changes recorded now close into was received from another
+    copy, see :meth:`mark_open_block_received`.
+    """
+
+    def mark_open_block_received(self) -> None:
+        """
+        Mark the block the changes of the open
+        :meth:`~cramph.statechart.Statechart.modify` block close into as received from
+        another copy, so that this copy does not publish it.
+        """
+        self.receives_open_block = True
+
     def record_change(self, *, change: StatechartChange) -> None:
         """
         Records `change` for the next block.
@@ -791,7 +855,8 @@ class StructureChangeRecorderInStatechart(StructureChangeRecorder):
     def close_change_block(self) -> None:
         """
         Appends the changes made since the latest block to :attr:`change_blocks`, as one
-        block, unless there are none.
+        block, unless there are none; the block was received if it was marked so, see
+        :meth:`mark_open_block_received`.
 
         Children and conditions are written as they are now, once every node they name
         belongs to :attr:`statechart`; until then they wait for a later block.
@@ -803,10 +868,14 @@ class StructureChangeRecorderInStatechart(StructureChangeRecorder):
         self.statechart.check_not_broken()
         changes = [*self.recorded_changes, *self._take_ready_changes()]
         self.recorded_changes = []
+        was_received = self.receives_open_block
+        self.receives_open_block = False
         if not changes:
             return
         changes.sort(key=lambda change: change.application_order)
-        self.change_blocks.append(StatechartChangeBlock(changes=changes))
+        block = StatechartChangeBlock(changes=changes)
+        block.was_received = was_received
+        self.change_blocks.append(block)
 
     def _take_ready_changes(self) -> list[StatechartChange]:
         """

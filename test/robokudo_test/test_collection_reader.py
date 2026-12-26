@@ -6,13 +6,31 @@ from __future__ import annotations
 
 # %% Imports
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from functools import partial
+from inspect import Parameter, signature
 from unittest.mock import Mock
 
 import numpy as np
 import pytest
-from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix
+from krrood_spatial_math.spatial_types import (
+    HomogeneousTransformationMatrix3Dimensional,
+)
 from py_trees.common import Status
+from robokudo.annotators.collection_reader import (
+    CollectionReaderAnnotator,
+    CollectionReaderParameters,
+)
+from robokudo.annotators.exceptions import InvalidCollectionReaderParent
+from robokudo.cas import CAS, CASViews
+from robokudo.descriptors.camera_configs.base_camera_config import BaseCameraConfig
+from robokudo.descriptors.camera_configs.config_filereader_playback import (
+    FileReaderCameraConfig,
+)
+from robokudo.exceptions import UnknownWorldFrameError
+from robokudo.io.camera_interface import CameraInterface
+from robokudo.pipeline import Pipeline
+from robokudo.types.core import Query
 from semantic_digital_twin.datastructures.camera_model import (
     CameraModality,
     PinholeCameraModel,
@@ -23,19 +41,9 @@ from semantic_digital_twin.datastructures.prefixed_name import PrefixedName
 from semantic_digital_twin.world import World
 from semantic_digital_twin.world_description.world_entity import Body
 
-from robokudo.annotators.collection_reader import CollectionReaderAnnotator
-from robokudo.annotators.exceptions import InvalidCollectionReaderParent
-from robokudo.cas import CAS
-from robokudo.descriptors.camera_configs.base_camera_config import BaseCameraConfig
-from robokudo.descriptors.camera_configs.config_filereader_playback import (
-    FileReaderCameraConfig,
-)
-from robokudo.exceptions import UnknownWorldFrameError
-from robokudo.io.camera_interface import CameraInterface
-from robokudo.pipeline import Pipeline
-from robokudo.types.core import Query
-
-from ._perception_world import FrameName, camera_pose
+from ._perception_world import FrameName
+from ._perception_world import camera_pose as camera_pose
+from .dataset.generic_annotators import DeclarativeCollectionReader
 
 
 # %% Acquisition fixture
@@ -67,11 +75,18 @@ def reader_pipeline() -> ReaderPipeline:
     Construct a single-reader pipeline without external camera services.
     """
     camera_interface = Mock(spec=CameraInterface)
-    descriptor = CollectionReaderAnnotator.Descriptor(
-        camera_config=BaseCameraConfig(interface_type="test"),
-        camera_interface=camera_interface,
+    camera_interface.read_new_frame.side_effect = partial(
+        CameraInterface.read_new_frame, camera_interface
     )
-    reader = CollectionReaderAnnotator(descriptor)
+    descriptor = CollectionReaderAnnotator.descriptor_type(
+        parameters=CollectionReaderParameters.from_defaults(
+            camera_configuration=BaseCameraConfig(interface_type="test"),
+            camera_interface_type=CameraInterface,
+        ),
+    )
+    reader = CollectionReaderAnnotator(
+        descriptor=descriptor, camera_interface=camera_interface
+    )
     pipeline = Pipeline(children=[reader])
     return ReaderPipeline(
         reader=reader, pipeline=pipeline, camera_interface=camera_interface
@@ -81,14 +96,77 @@ def reader_pipeline() -> ReaderPipeline:
 # %% Single-reader configuration
 
 
-def test_collection_reader_descriptor_uses_configured_camera_interface(
+def test_collection_reader_requires_a_descriptor_argument() -> None:
+    """
+    Camera selection remains mandatory in the generated constructor signature.
+    """
+    assert (
+        signature(CollectionReaderAnnotator).parameters["descriptor"].default
+        is Parameter.empty
+    )
+
+
+def test_declarative_reader_initializes_acquisition_state(
     reader_pipeline: ReaderPipeline,
 ) -> None:
     """
-    The reader parameters retain the configured camera interface.
+    A reader with a generated constructor obtains the shared runtime defaults.
     """
-    parameters = reader_pipeline.reader.descriptor.parameters
-    assert parameters.camera_interface is reader_pipeline.camera_interface
+    reader = DeclarativeCollectionReader(
+        descriptor=reader_pipeline.reader.descriptor,
+        camera_interface=reader_pipeline.camera_interface,
+    )
+
+    assert reader.start_timer is None
+    assert reader.iterations_since_last_data == 0
+    assert (
+        reader.iterations_since_last_data_warning_threshold
+        == reader_pipeline.reader.iterations_since_last_data_warning_threshold
+    )
+
+
+def test_collection_reader_uses_configured_camera_interface(
+    reader_pipeline: ReaderPipeline,
+) -> None:
+    """
+    The reader retains the explicitly supplied acquisition implementation.
+    """
+    assert reader_pipeline.reader.camera_interface is reader_pipeline.camera_interface
+
+
+def test_collection_reader_defaults_to_its_qualified_class_name(
+    reader_pipeline: ReaderPipeline,
+) -> None:
+    """
+    The generated constructor uses the shared annotator naming rule.
+    """
+    reader = reader_pipeline.reader
+
+    assert reader.name == type(reader).__qualname__
+    assert reader.qualified_name == f"{type(reader).__qualname__}/{reader.name}"
+
+
+@pytest.mark.parametrize("configured_name", ["CameraForAE", ""])
+def test_collection_reader_preserves_explicit_name(
+    reader_pipeline: ReaderPipeline,
+    configured_name: str,
+) -> None:
+    """
+    Explicit reader labels survive initialization and dataclass copying.
+    """
+    original = reader_pipeline.reader
+    reader = CollectionReaderAnnotator(
+        descriptor=original.descriptor,
+        name=configured_name,
+        camera_interface=original.camera_interface,
+    )
+    copied = replace(reader)
+
+    assert reader.name == configured_name
+    assert reader.qualified_name == f"{type(reader).__qualname__}/{configured_name}"
+    assert copied.name == configured_name
+    assert copied.camera_interface is reader.camera_interface
+    assert copied.id != reader.id
 
 
 # %% Acquisition lifecycle
@@ -198,7 +276,7 @@ def test_collection_reader_reports_wait_threshold(
     Reaching the wait threshold emits a warning and resets the counter.
     """
     reader_pipeline.camera_interface.has_new_data.return_value = False
-    reader_pipeline.reader.iterations_since_last_data_warn_threshold = 1
+    reader_pipeline.reader.iterations_since_last_data_warning_threshold = 1
     with caplog.at_level(logging.WARNING):
         assert reader_pipeline.reader.update() == Status.RUNNING
     assert reader_pipeline.reader.iterations_since_last_data == 0
@@ -208,14 +286,45 @@ def test_collection_reader_reports_wait_threshold(
     ]
 
 
+def test_collection_reader_does_not_count_a_rejected_frame_as_missing_data(
+    reader_pipeline: ReaderPipeline,
+) -> None:
+    """
+    A frame the camera rejected arrived, so it does not bring the warning about missing
+    sensor data closer.
+    """
+    reader_pipeline.camera_interface.has_new_data.return_value = True
+    reader_pipeline.camera_interface.set_data.return_value = False
+
+    assert reader_pipeline.reader.update() == Status.RUNNING
+
+    assert reader_pipeline.reader.iterations_since_last_data == 0
+
+
 def test_collection_reader_requires_pipeline(reader_pipeline: ReaderPipeline) -> None:
     """
-    Acquisition without an owning pipeline fails before writing sensor data.
+    Acquisition without an owning pipeline fails without asking the camera for data.
     """
     reader_pipeline.camera_interface.has_new_data.return_value = True
     reader_pipeline.pipeline.remove_child(reader_pipeline.reader)
     assert reader_pipeline.reader.update() == Status.FAILURE
-    reader_pipeline.camera_interface.set_data.assert_not_called()
+    reader_pipeline.camera_interface.read_new_frame.assert_not_called()
+
+
+def test_collection_reader_keeps_the_query_of_its_acquisition(
+    reader_pipeline: ReaderPipeline,
+) -> None:
+    """
+    A query the acquisition brought, such as a replayed one, wins over the current one.
+    """
+    acquired_query = Query()
+    reader_pipeline.camera_interface.has_new_data.return_value = True
+    reader_pipeline.camera_interface.set_data.side_effect = lambda cas, world: (
+        cas.set_ref(view_name=CASViews.QUERY, value=acquired_query)
+    )
+    reader_pipeline.pipeline.cas.query = Query()
+    assert reader_pipeline.reader.update() == Status.SUCCESS
+    assert reader_pipeline.pipeline.cas.query is acquired_query
 
 
 # %% Behavior-tree initialization
@@ -271,14 +380,16 @@ class PlacesItsFixedCamera(CameraInterface):
         )
 
 
-def fixed_camera_at(world_T_camera: HomogeneousTransformationMatrix) -> CameraInterface:
+def fixed_camera_at(
+    world_T_camera: HomogeneousTransformationMatrix3Dimensional,
+) -> CameraInterface:
     """
     :param world_T_camera: The pose of the camera in the world frame.
     :return: A camera interface whose configuration fixes its camera at
         ``world_T_camera`` against the test frames.
     """
     return PlacesItsFixedCamera(
-        camera_config=FileReaderCameraConfig(
+        camera_configuration=FileReaderCameraConfig(
             static_camera_transform_enabled=True,
             static_world_frame=FrameName.WORLD,
             static_world_T_camera=world_T_camera,
@@ -294,10 +405,13 @@ def pipeline_reading(camera_interface: CameraInterface) -> Pipeline:
     pipeline = Pipeline("Pipeline")
     pipeline.add_child(
         CollectionReaderAnnotator(
-            descriptor=CollectionReaderAnnotator.Descriptor(
-                camera_config=camera_interface.camera_config,
-                camera_interface=camera_interface,
-            )
+            descriptor=CollectionReaderAnnotator.descriptor_type(
+                parameters=CollectionReaderParameters.from_defaults(
+                    camera_configuration=camera_interface.camera_configuration,
+                    camera_interface_type=type(camera_interface),
+                ),
+            ),
+            camera_interface=camera_interface,
         )
     )
     return pipeline
@@ -317,11 +431,11 @@ class TestCameraPoseOfAFrame:
 
         world_T_camera = pipeline.cas.camera_observation.world_T_camera
         assert world_T_camera.child_frame is pipeline.world.get_body_by_name(
-            FrameName.CAMERA
+            name=FrameName.CAMERA
         )
         assert np.allclose(
             world_T_camera.to_np(),
-            camera_interface.camera_config.static_world_T_camera.to_np(),
+            camera_interface.camera_configuration.static_world_T_camera.to_np(),
         )
 
     def test_camera_measured_against_a_frame_the_world_lacks_is_not_placed(
@@ -329,7 +443,7 @@ class TestCameraPoseOfAFrame:
     ) -> None:
         world = World()
         with world.modify_world():
-            world.add_body(Body(name=PrefixedName("root_of_another_world")))
+            world.add_body(body=Body(name=PrefixedName(name="root_of_another_world")))
         pipeline = pipeline_reading(fixed_camera_at(camera_pose()))
         pipeline.world = world
         [reader] = pipeline.children
@@ -344,7 +458,9 @@ class TestCameraWithoutAFixedPose:
     """
 
     def test_camera_whose_configuration_fixes_no_pose_has_no_pose(self) -> None:
-        camera_interface = PlacesItsFixedCamera(camera_config=FileReaderCameraConfig())
+        camera_interface = PlacesItsFixedCamera(
+            camera_configuration=FileReaderCameraConfig()
+        )
         cas = CAS()
 
         camera_interface.set_data(cas=cas, world=World())

@@ -10,7 +10,9 @@ import functools
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 
+import array_api_compat
 import numpy as np
+from array_api_compat import array_namespace
 from scipy.sparse import csc_array, csr_array, vstack
 from typing_extensions import TYPE_CHECKING, Generic, Self, TypeVar
 
@@ -30,6 +32,9 @@ from krrood.probabilistic_models.probabilistic_circuit.tensorized.array_types im
     StateMask,
     StateValues,
     TableEntryValues,
+)
+from krrood.probabilistic_models.probabilistic_circuit.tensorized.entry_lookup import (
+    EntryLookup,
 )
 from krrood.probabilistic_models.probabilistic_circuit.tensorized.inner_layer.edge_matrix import (
     RowReduction,
@@ -68,6 +73,7 @@ class ProbabilityTable(HasParameterArrays, Generic[StoredLogProbabilities], ABC)
     @abstractmethod
     def from_entries(
         cls,
+        *,
         rows: NodeIndices,
         columns: StateIndices,
         probabilities: TableEntryValues,
@@ -97,7 +103,10 @@ class ProbabilityTable(HasParameterArrays, Generic[StoredLogProbabilities], ABC)
         :param table: A table of any type.
         :return: A table of this type with the same probabilities.
         """
-        return cls.from_entries(*table.entries(), table.shape)
+        rows, columns, probabilities = table.entries()
+        return cls.from_entries(
+            rows=rows, columns=columns, probabilities=probabilities, shape=table.shape
+        )
 
     # %% shape
 
@@ -135,6 +144,22 @@ class ProbabilityTable(HasParameterArrays, Generic[StoredLogProbabilities], ABC)
         )
 
     @property
+    def no_state_column(self) -> int:
+        """
+        :return: The column a value that is no state reads, of probability zero, after
+            the columns of the states.
+        """
+        return self.number_of_states
+
+    @property
+    def unknown_value_column(self) -> int:
+        """
+        :return: The column an unknown value reads, of probability one, as integrating
+            the variable out gives, after :attr:`no_state_column`.
+        """
+        return self.number_of_states + 1
+
+    @property
     @abstractmethod
     def number_of_stored_entries(self) -> int:
         """
@@ -145,20 +170,44 @@ class ProbabilityTable(HasParameterArrays, Generic[StoredLogProbabilities], ABC)
     # %% queries
 
     @abstractmethod
-    def log_probabilities_of_states(
-        self, *, indices: LeafStateIndices
+    def log_probabilities_of_columns(
+        self, *, columns: LeafStateIndices
     ) -> SampleNodeValues:
         """
-        :param indices: One state index per value for every node, shape (#values,), or
-            one per value and node, shape (#values, #nodes), ``-1`` for a value that is
-            not a state.
+        :param columns: The column every value reads for every node, shape (#values,),
+            or for every value and node, shape (#values, #nodes): the index of its state,
+            :attr:`no_state_column` or :attr:`unknown_value_column`.
         :return: The log-probability of every value under every node, with shape
             (#values, #nodes).
         """
         raise NotImplementedError
 
+    def log_probabilities_of_groups(
+        self, *, columns: LeafStateIndices
+    ) -> SampleNodeValues:
+        """
+        :param columns: The column every value reads for every group of nodes, shape
+            (#values, #groups), as :meth:`log_probabilities_of_columns` takes them; the
+            groups are equally many nodes each, one group after another.
+        :return: The log-probability of every value under every node, with shape
+            (#values, #nodes).
+        """
+        return self.log_probabilities_of_columns(
+            columns=array_namespace(columns).repeat(
+                columns, self.number_of_nodes // columns.shape[1], axis=1
+            )
+        )
+
+    def log_probabilities_of_all_columns(self) -> NodeStateValues | None:
+        """
+        :return: The log-probability of every column under every node, those of
+            :attr:`no_state_column` and :attr:`unknown_value_column` last, ``None`` if
+            this table does not hold them as one array.
+        """
+        return None
+
     @abstractmethod
-    def probability_of_states(self, selected: StateMask) -> NodeValues:
+    def probability_of_states(self, *, selected: StateMask) -> NodeValues:
         """
         :param selected: The states to sum over.
         :return: The probability of the selected states under every node.
@@ -166,7 +215,7 @@ class ProbabilityTable(HasParameterArrays, Generic[StoredLogProbabilities], ABC)
         raise NotImplementedError
 
     @abstractmethod
-    def dot(self, values: StateValues) -> NodeValues:
+    def dot(self, *, values: StateValues) -> NodeValues:
         """
         :param values: The values of the states.
         :return: The product of the table with the values, the expectation of the
@@ -176,7 +225,9 @@ class ProbabilityTable(HasParameterArrays, Generic[StoredLogProbabilities], ABC)
         raise NotImplementedError
 
     @abstractmethod
-    def probabilities_of_node(self, node: int) -> tuple[StateIndices, TableEntryValues]:
+    def probabilities_of_node(
+        self, *, node: int
+    ) -> tuple[StateIndices, TableEntryValues]:
         """
         :param node: The index of a node.
         :return: The states with a non-zero probability under the node, ascending, and
@@ -194,7 +245,7 @@ class ProbabilityTable(HasParameterArrays, Generic[StoredLogProbabilities], ABC)
     # %% new tables
 
     @abstractmethod
-    def restricted_to(self, selected: StateMask) -> Self:
+    def restricted_to(self, *, selected: StateMask) -> Self:
         """
         :param selected: The states to keep.
         :return: The table with the probability of every other state set to zero,
@@ -220,7 +271,7 @@ class ProbabilityTable(HasParameterArrays, Generic[StoredLogProbabilities], ABC)
 
     @classmethod
     @abstractmethod
-    def concatenate(cls, tables: list[Self]) -> Self:
+    def concatenate(cls, *, tables: list[Self]) -> Self:
         """
         :param tables: Tables with the same states.
         :return: One table with the nodes of all tables, in order.
@@ -235,7 +286,7 @@ class ProbabilityTable(HasParameterArrays, Generic[StoredLogProbabilities], ABC)
         raise NotImplementedError
 
     @abstractmethod
-    def has_equal_probabilities(self, other: Self) -> bool:
+    def has_equal_probabilities(self, *, other: Self) -> bool:
         """
         :param other: A table of the same type and shape.
         :return: Whether both tables hold the same probabilities.
@@ -267,7 +318,7 @@ class ProbabilityTable(HasParameterArrays, Generic[StoredLogProbabilities], ABC)
         )
         return rows, columns, cumulative_within_row / totals[rows]
 
-    def sample_state_indices(self, nodes: NodeIndices) -> StateIndices:
+    def sample_state_indices(self, *, nodes: NodeIndices) -> StateIndices:
         """
         Draw one state per entry of ``nodes`` from the node of the entry, all at once.
 
@@ -296,7 +347,7 @@ class ProbabilityTable(HasParameterArrays, Generic[StoredLogProbabilities], ABC)
         return np.where(has_mass, columns[np.maximum(entry, 0)], -1)
 
 
-@dataclass(eq=False)
+@dataclass(eq=False, kw_only=True)
 class DenseProbabilityTable(ProbabilityTable[NodeStateValues]):
     """
     A probability table stored as one dense array of log-probabilities.
@@ -330,7 +381,9 @@ class DenseProbabilityTable(ProbabilityTable[NodeStateValues]):
         (log_probabilities,) = parameters
         namespace = self.namespace
         normalization = namespace.expand_dims(
-            RowReduction.LOG_SUM_EXP.reduce_last_axis(namespace, log_probabilities),
+            RowReduction.LOG_SUM_EXP.reduce_last_axis(
+                namespace=namespace, values=log_probabilities
+            ),
             axis=1,
         )
         return [
@@ -354,6 +407,7 @@ class DenseProbabilityTable(ProbabilityTable[NodeStateValues]):
     @classmethod
     def from_entries(
         cls,
+        *,
         rows: NodeIndices,
         columns: StateIndices,
         probabilities: TableEntryValues,
@@ -362,7 +416,7 @@ class DenseProbabilityTable(ProbabilityTable[NodeStateValues]):
         dense = np.zeros(shape.to_tuple())
         dense[rows, columns] = probabilities
         with np.errstate(divide="ignore"):
-            return cls(np.log(dense))
+            return cls(log_probabilities=np.log(dense))
 
     def entries(self) -> tuple[NodeIndices, StateIndices, TableEntryValues]:
         rows, columns = np.nonzero(np.isfinite(self.log_probabilities))
@@ -385,44 +439,69 @@ class DenseProbabilityTable(ProbabilityTable[NodeStateValues]):
 
     @property
     def number_of_stored_entries(self) -> int:
-        return int(self.log_probabilities.size)
+        return int(array_api_compat.size(self.log_probabilities))
 
-    def log_probabilities_of_states(
-        self, *, indices: LeafStateIndices
+    def log_probabilities_of_columns(
+        self, *, columns: LeafStateIndices
+    ) -> SampleNodeValues:
+        padded = self.log_probabilities_of_all_columns()
+        if columns.ndim == 1:
+            return self.namespace.take(padded, columns, axis=1).T
+        return EntryLookup.from_arrays(arrays=[padded]).entries_at_rows(
+            matrix=padded.T, rows=columns
+        )
+
+    def log_probabilities_of_groups(
+        self, *, columns: LeafStateIndices
     ) -> SampleNodeValues:
         """
-        :meth:`ProbabilityTable.log_probabilities_of_states` read from the log-
-        probabilities normalized per node, so that their gradient lowers the other
-        states of a node wherever it raises one.
+        :meth:`ProbabilityTable.log_probabilities_of_groups`, which copies the log-
+        probabilities of a column under the nodes of a group as one slice.
+        """
+        namespace = self.namespace
+        number_of_groups = columns.shape[1]
+        nodes_per_group = self.number_of_nodes // number_of_groups
+        number_of_columns = self.unknown_value_column + 1
+        slices = namespace.reshape(
+            namespace.permute_dims(
+                namespace.reshape(
+                    self.log_probabilities_of_all_columns(),
+                    (number_of_groups, nodes_per_group, number_of_columns),
+                ),
+                (0, 2, 1),
+            ),
+            (number_of_groups * number_of_columns, nodes_per_group),
+        )
+        first_slices = (
+            namespace.arange(number_of_groups, device=self.device) * number_of_columns
+        )
+        return namespace.reshape(
+            namespace.take(
+                slices, namespace.reshape(columns + first_slices, (-1,)), axis=0
+            ),
+            (columns.shape[0], self.number_of_nodes),
+        )
+
+    def log_probabilities_of_all_columns(self) -> NodeStateValues:
+        """
+        :return: The log-probability of every column under every node, those of
+            :attr:`no_state_column` and :attr:`unknown_value_column` last, normalized
+            per node, so that their gradient lowers the other states of a node wherever
+            it raises one.
         """
         (normalized,) = self.projected_parameters(parameters=[self.log_probabilities])
-        # an unknown state reads the appended column of probability zero
-        padded = self.namespace.concat(
+        dtype = self.log_probabilities.dtype
+        shape = (self.number_of_nodes, 1)
+        return self.namespace.concat(
             [
                 normalized,
-                self.namespace.full(
-                    (self.number_of_nodes, 1),
-                    -np.inf,
-                    dtype=self.log_probabilities.dtype,
-                    device=self.device,
-                ),
+                self.namespace.full(shape, -np.inf, dtype=dtype, device=self.device),
+                self.namespace.zeros(shape, dtype=dtype, device=self.device),
             ],
             axis=1,
         )
-        columns = self.namespace.where(indices >= 0, indices, self.number_of_states)
-        if columns.ndim == 1:
-            return self.namespace.take(padded, columns, axis=1).T
-        # the entry of node n and column c sits at n * (#states + 1) + c of the flat table
-        node_offsets = self.namespace.arange(
-            self.number_of_nodes, dtype=columns.dtype, device=self.device
-        ) * (self.number_of_states + 1)
-        flat = self.namespace.take(
-            self.namespace.reshape(padded, (-1,)),
-            self.namespace.reshape(columns + node_offsets, (-1,)),
-        )
-        return self.namespace.reshape(flat, columns.shape)
 
-    def probability_of_states(self, selected: StateMask) -> NodeValues:
+    def probability_of_states(self, *, selected: StateMask) -> NodeValues:
         columns = self.namespace.asarray(np.flatnonzero(selected), device=self.device)
         return self.namespace.sum(
             self.namespace.exp(
@@ -431,21 +510,25 @@ class DenseProbabilityTable(ProbabilityTable[NodeStateValues]):
             axis=1,
         )
 
-    def dot(self, values: StateValues) -> NodeValues:
+    def dot(self, *, values: StateValues) -> NodeValues:
         return self.namespace.matmul(
             self.namespace.exp(self.log_probabilities),
             self.namespace.asarray(values, device=self.device),
         )
 
-    def probabilities_of_node(self, node: int) -> tuple[StateIndices, TableEntryValues]:
+    def probabilities_of_node(
+        self, *, node: int
+    ) -> tuple[StateIndices, TableEntryValues]:
         [states] = np.nonzero(np.isfinite(self.log_probabilities[node]))
         return states, np.exp(self.log_probabilities[node, states])
 
     def dense_probabilities(self) -> NodeStateValues:
         return np.exp(self.log_probabilities)
 
-    def restricted_to(self, selected: StateMask) -> Self:
-        return self.__class__(np.where(selected, self.log_probabilities, -np.inf))
+    def restricted_to(self, *, selected: StateMask) -> Self:
+        return self.__class__(
+            log_probabilities=np.where(selected, self.log_probabilities, -np.inf)
+        )
 
     def normalized(self) -> Self:
         # divide in linear space, like the scalar distributions do, so that both agree
@@ -459,23 +542,27 @@ class DenseProbabilityTable(ProbabilityTable[NodeStateValues]):
             where=totals > 0,
         )
         with np.errstate(divide="ignore"):
-            return self.__class__(np.log(normalized))
+            return self.__class__(log_probabilities=np.log(normalized))
 
     def select_nodes(self, *, mask: NodeMask) -> Self:
-        return self.__class__(self.log_probabilities[mask])
+        return self.__class__(log_probabilities=self.log_probabilities[mask])
 
     @classmethod
-    def concatenate(cls, tables: list[Self]) -> Self:
-        return cls(np.concatenate([table.log_probabilities for table in tables]))
+    def concatenate(cls, *, tables: list[Self]) -> Self:
+        return cls(
+            log_probabilities=np.concatenate(
+                [table.log_probabilities for table in tables]
+            )
+        )
 
     def copy(self) -> Self:
-        return self.__class__(self.log_probabilities.copy())
+        return self.__class__(log_probabilities=self.log_probabilities.copy())
 
-    def has_equal_probabilities(self, other: Self) -> bool:
+    def has_equal_probabilities(self, *, other: Self) -> bool:
         return np.array_equal(self.log_probabilities, other.log_probabilities)
 
 
-@dataclass(eq=False)
+@dataclass(eq=False, kw_only=True)
 class SparseProbabilityTable(ProbabilityTable[csr_array]):
     """
     A probability table that stores only the non-zero probabilities, row by row.
@@ -510,12 +597,13 @@ class SparseProbabilityTable(ProbabilityTable[csr_array]):
         """
         (log_probabilities,) = parameters
         table = self.log_probabilities.copy()
-        table.data = self.host_copy(log_probabilities)
+        table.data = self.host_copy(array=log_probabilities)
         return dataclasses.replace(self, log_probabilities=table)
 
     @classmethod
     def from_entries(
         cls,
+        *,
         rows: NodeIndices,
         columns: StateIndices,
         probabilities: TableEntryValues,
@@ -529,7 +617,7 @@ class SparseProbabilityTable(ProbabilityTable[csr_array]):
         table.sum_duplicates()
         table.sort_indices()
         return cls(
-            csr_array(
+            log_probabilities=csr_array(
                 (np.log(table.data), table.indices, table.indptr), shape.to_tuple()
             )
         )
@@ -583,29 +671,30 @@ class SparseProbabilityTable(ProbabilityTable[csr_array]):
     def number_of_stored_entries(self) -> int:
         return int(self.log_probabilities.nnz)
 
-    def log_probabilities_of_states(
-        self, *, indices: LeafStateIndices
+    def log_probabilities_of_columns(
+        self, *, columns: LeafStateIndices
     ) -> SampleNodeValues:
-        if indices.ndim == 2:
-            nodes = np.broadcast_to(np.arange(self.number_of_nodes), indices.shape)
-            known = indices >= 0
-            probabilities = np.zeros(indices.shape)
+        known = columns < self.number_of_states
+        if columns.ndim == 2:
+            nodes = np.broadcast_to(np.arange(self.number_of_nodes), columns.shape)
+            probabilities = np.zeros(columns.shape)
             probabilities[known] = np.asarray(
-                self.probabilities[nodes[known], indices[known]]
+                self.probabilities[nodes[known], columns[known]]
             ).ravel()
+            probabilities[columns == self.unknown_value_column] = 1.0
             with np.errstate(divide="ignore"):
                 return np.log(probabilities)
-        result = np.full((len(indices), self.number_of_nodes), -np.inf)
-        known = indices >= 0
+        result = np.full((len(columns), self.number_of_nodes), -np.inf)
+        result[columns == self.unknown_value_column] = 0.0
         if known.any():
             # densify only the columns of the states that occur, once per state
-            states, positions = np.unique(indices[known], return_inverse=True)
+            states, positions = np.unique(columns[known], return_inverse=True)
             with np.errstate(divide="ignore"):
-                columns = np.log(self.by_column[:, states].toarray())
-            result[known] = columns[:, positions].T
+                densified = np.log(self.by_column[:, states].toarray())
+            result[known] = densified[:, positions].T
         return result
 
-    def probability_of_states(self, selected: StateMask) -> NodeValues:
+    def probability_of_states(self, *, selected: StateMask) -> NodeValues:
         rows, columns, probabilities = self.entries()
         return np.bincount(
             rows,
@@ -613,10 +702,12 @@ class SparseProbabilityTable(ProbabilityTable[csr_array]):
             minlength=self.number_of_nodes,
         )
 
-    def dot(self, values: StateValues) -> NodeValues:
+    def dot(self, *, values: StateValues) -> NodeValues:
         return self.probabilities @ values
 
-    def probabilities_of_node(self, node: int) -> tuple[StateIndices, TableEntryValues]:
+    def probabilities_of_node(
+        self, *, node: int
+    ) -> tuple[StateIndices, TableEntryValues]:
         start, end = self.probabilities.indptr[node : node + 2]
         return (
             self.probabilities.indices[start:end].astype(np.int64),
@@ -626,11 +717,14 @@ class SparseProbabilityTable(ProbabilityTable[csr_array]):
     def dense_probabilities(self) -> NodeStateValues:
         return self.probabilities.toarray()
 
-    def restricted_to(self, selected: StateMask) -> Self:
+    def restricted_to(self, *, selected: StateMask) -> Self:
         rows, columns, probabilities = self.entries()
         kept = selected[columns]
         return self.from_entries(
-            rows[kept], columns[kept], probabilities[kept], self.shape
+            rows=rows[kept],
+            columns=columns[kept],
+            probabilities=probabilities[kept],
+            shape=self.shape,
         )
 
     def normalized(self) -> Self:
@@ -639,18 +733,27 @@ class SparseProbabilityTable(ProbabilityTable[csr_array]):
             rows, weights=probabilities, minlength=self.number_of_nodes
         )
         return self.from_entries(
-            rows, columns, probabilities / totals[rows], self.shape
+            rows=rows,
+            columns=columns,
+            probabilities=probabilities / totals[rows],
+            shape=self.shape,
         )
 
     def select_nodes(self, *, mask: NodeMask) -> Self:
-        return self.__class__(csr_array(self.log_probabilities[np.flatnonzero(mask)]))
+        return self.__class__(
+            log_probabilities=csr_array(self.log_probabilities[np.flatnonzero(mask)])
+        )
 
     @classmethod
-    def concatenate(cls, tables: list[Self]) -> Self:
-        return cls(csr_array(vstack([table.log_probabilities for table in tables])))
+    def concatenate(cls, *, tables: list[Self]) -> Self:
+        return cls(
+            log_probabilities=csr_array(
+                vstack([table.log_probabilities for table in tables])
+            )
+        )
 
     def copy(self) -> Self:
-        return self.__class__(self.log_probabilities.copy())
+        return self.__class__(log_probabilities=self.log_probabilities.copy())
 
-    def has_equal_probabilities(self, other: Self) -> bool:
+    def has_equal_probabilities(self, *, other: Self) -> bool:
         return (self.log_probabilities != other.log_probabilities).nnz == 0

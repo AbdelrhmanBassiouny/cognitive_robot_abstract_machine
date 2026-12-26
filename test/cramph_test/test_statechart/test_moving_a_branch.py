@@ -5,8 +5,10 @@ from dataclasses import dataclass, field
 import pytest
 
 from cramph.node import EndedByOwner
+from cramph.composites import Sequence
 from cramph.context import StatechartContext
-from cramph.data_types import LifeCycleValue, ObservationStateValue
+from cramph.data_types import Framework, LifeCycleValue, ObservationStateValue
+from cramph.exceptions import NodeWithoutTickingFrameworkError
 from cramph.executor import StatechartExecutor, TickingExecutorExtension
 from cramph.node import EndStatechart, NodeArtifacts, StatechartNode
 from cramph.statechart import Statechart
@@ -89,7 +91,7 @@ class NodeObservingABodyPastAPosition(EndedByOwner, StatechartNode):
 
     def build_artifacts(self) -> NodeArtifacts:
         root_T_body = self.context.world.compose_forward_kinematics_expression(
-            self.context.world.root, self.body
+            root=self.context.world.root, tip=self.body
         )
         return NodeArtifacts(observation=root_T_body.position.x >= self.position)
 
@@ -152,6 +154,64 @@ def test_a_node_moving_a_branch_has_the_chart_rebuilt_on_the_next_tick(
     assert (builds_in_the_moving_tick, counting.build_count) == (1, 2)
 
 
+# %% the framework moving a branch
+
+
+def test_a_node_moving_a_branch_takes_no_ticking_framework_from_its_parent(
+    sliding_world: SlidingWorld,
+) -> None:
+    """
+    Every framework can move a branch, so whoever adds the node names the one that does.
+    """
+    move = MoveBranch(branch_root=sliding_world.box, new_parent=sliding_world.slider)
+    statechart = Statechart(context=StatechartContext(world=sliding_world.world))
+    statechart.add_node(node=Sequence(name="steps", nodes=[move]))
+
+    statechart.name_ticking_framework(framework=Framework.CORAPLEX)
+
+    assert move.ticking_framework is None
+
+
+def test_a_framework_compiling_a_node_moving_a_branch_that_names_no_framework_fails(
+    sliding_world: SlidingWorld,
+) -> None:
+    statechart = Statechart(
+        context=StatechartContext(
+            world=sliding_world.world, framework=Framework.CORAPLEX
+        )
+    )
+    statechart.add_node(
+        node=MoveBranch(branch_root=sliding_world.box, new_parent=sliding_world.slider)
+    )
+
+    with pytest.raises(NodeWithoutTickingFrameworkError):
+        StatechartExecutor(context=statechart.context).compile(statechart=statechart)
+
+
+def test_a_framework_leaves_a_branch_another_framework_moves_where_it_is(
+    sliding_world: SlidingWorld,
+) -> None:
+    statechart = Statechart(
+        context=StatechartContext(
+            world=sliding_world.world, framework=Framework.CORAPLEX
+        )
+    )
+    move = MoveBranch(
+        branch_root=sliding_world.box,
+        new_parent=sliding_world.slider,
+        ticking_framework=Framework.GISKARDPY,
+    )
+    parent_before = sliding_world.box.parent_connection.parent
+    statechart.add_node(node=move)
+    executor = StatechartExecutor(context=statechart.context)
+    executor.compile(statechart=statechart)
+
+    for _ in range(3):
+        executor.tick()
+
+    assert sliding_world.box.parent_connection.parent is parent_before
+
+
 # %% following the world's structure
 
 
@@ -163,7 +223,9 @@ def test_a_node_reading_a_moved_body_reads_it_below_its_new_parent(
     )
     _compile(sliding_executor, observer)
 
-    sliding_world.world.move_branch(sliding_world.box, sliding_world.slider)
+    sliding_world.world.move_branch(
+        branch_root=sliding_world.box, new_parent=sliding_world.slider
+    )
     sliding_world.slider_connection.position = 1.0
     sliding_executor.tick()
 
@@ -176,7 +238,9 @@ def test_every_node_is_built_again_once_the_world_structure_changed(
     counting = NodeCountingItsBuilds(name="counting")
     _compile(sliding_executor, counting)
 
-    sliding_world.world.move_branch(sliding_world.box, sliding_world.slider)
+    sliding_world.world.move_branch(
+        branch_root=sliding_world.box, new_parent=sliding_world.slider
+    )
     sliding_executor.tick()
 
     assert counting.build_count == 2
@@ -188,7 +252,9 @@ def test_a_node_is_set_up_once_however_often_it_is_built(
     counting = NodeCountingItsBuilds(name="counting")
     _compile(sliding_executor, counting)
 
-    sliding_world.world.move_branch(sliding_world.box, sliding_world.slider)
+    sliding_world.world.move_branch(
+        branch_root=sliding_world.box, new_parent=sliding_world.slider
+    )
     sliding_executor.tick()
 
     assert counting.set_up_count == 1
@@ -203,7 +269,9 @@ def test_a_running_node_keeps_running_and_the_history_goes_on_across_a_rebuild(
     ticks_before = sliding_executor.tick_count
     history_before = list(statechart.state_history.items)
 
-    sliding_world.world.move_branch(sliding_world.box, sliding_world.slider)
+    sliding_world.world.move_branch(
+        branch_root=sliding_world.box, new_parent=sliding_world.slider
+    )
     sliding_executor.tick()
 
     assert counting.life_cycle_state == LifeCycleValue.RUNNING
@@ -219,7 +287,9 @@ def test_extensions_are_told_before_and_after_a_rebuild(
     _compile(recording_executor, NodeCountingItsBuilds(name="counting"))
     recording.events.clear()
 
-    sliding_world.world.move_branch(sliding_world.box, sliding_world.slider)
+    sliding_world.world.move_branch(
+        branch_root=sliding_world.box, new_parent=sliding_world.slider
+    )
     recording_executor.tick()
 
     assert recording.events == [
@@ -245,7 +315,9 @@ def test_nodes_joining_after_the_world_structure_changed_have_every_node_built_a
     counting = NodeCountingItsBuilds(name="counting")
     statechart = _compile(sliding_executor, counting)
 
-    sliding_world.world.move_branch(sliding_world.box, sliding_world.slider)
+    sliding_world.world.move_branch(
+        branch_root=sliding_world.box, new_parent=sliding_world.slider
+    )
     with statechart.modify():
         statechart.add_node(node=NodeCountingItsBuilds(name="joining"))
 

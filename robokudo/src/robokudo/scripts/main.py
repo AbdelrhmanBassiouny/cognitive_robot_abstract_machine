@@ -1,13 +1,8 @@
-#!/usr/bin/env python3
-
 """
-The command line program that runs a RoboKudo analysis engine as a ROS node.
+Run the selected RoboKudo analysis engine with ROS and visualization services.
 """
 
 from __future__ import annotations
-
-# %% Imports
-from semantic_digital_twin.adapters.ros.node_registry import ROSNodeRegistry
 
 import argparse
 import logging
@@ -22,6 +17,9 @@ import rclpy.logging
 from py_trees.blackboard import Blackboard
 from rclpy.executors import MultiThreadedExecutor
 from rclpy.parameter import Parameter
+
+# %% Imports
+from semantic_digital_twin.adapters.ros.node_registry import ROSNodeRegistry
 
 # RoboKudo imports
 from robokudo.annotators.query import QueryActionServer
@@ -149,7 +147,7 @@ def main() -> None:
             ),
         ],
     )
-    node_registry.register(node1)
+    node_registry.register(node=node1)
     logger.info(f"Created node: {node_name}")
 
     # 5. Create any action servers or supporting nodes
@@ -179,7 +177,7 @@ def main() -> None:
     # 7. Dynamically load the requested Analysis Engine (AE) using the **refactored** ModuleLoader
     loader = ModuleLoader()
     logger.info(f"Loading AE '{args.ae}' from package '{args.ros_pkg}'...")
-    loaded_ae = loader.load_ae(ros_pkg_name=args.ros_pkg, module_name=args.ae)
+    loaded_ae = loader.load_ae(ros_package_name=args.ros_pkg, module_name=args.ae)
 
     # 8. Create RoboKudo, which serves the main node and joins the world another
     #    process shares if one does
@@ -216,7 +214,7 @@ def main() -> None:
         thread_asrv.join()
 
         # 13. Clean up nodes
-        node_registry.clear(node1)
+        node_registry.clear(expected_node=node1)
         node1.destroy_node()
         query_action_server.destroy_node()
 

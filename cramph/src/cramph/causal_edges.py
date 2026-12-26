@@ -14,7 +14,7 @@ from uuid import UUID
 from typing_extensions import Iterable
 
 from cramph.data_types import TransitionKind
-from cramph.node import StatechartNode
+from cramph.node import NodeStateVariable, StatechartNode
 from cramph.node_runs import StatechartRuns
 from cramph.state_history import NodeRun
 from cramph.world_access import WorldAccess
@@ -30,6 +30,9 @@ from semantic_digital_twin.world_description.world_entity import (
 class WorldAccessOfNodes:
     """
     What each node that ran does to the world, as it declares it.
+
+    .. note:: A copy of the statechart knows this only of the nodes it built, see
+        :attr:`~cramph.node.StatechartNode.is_built`.
     """
 
     runs: StatechartRuns
@@ -40,18 +43,19 @@ class WorldAccessOfNodes:
     @cached_property
     def world_access_of_each_node(self) -> dict[StatechartNode, WorldAccess]:
         """
-        :return: What each node that ran does to the world.
+        :return: What each node that ran and was built does to the world.
         """
         return {
             node: node.compute_world_access()
             for node, runs in self.runs.runs_by_node.items()
-            if runs
+            if runs and node.is_built
         }
 
     def __getitem__(self, node: StatechartNode) -> WorldAccess:
         """
         :param node: A node of the statechart.
-        :return: What it does to the world, nothing for a node that never ran.
+        :return: What it does to the world, nothing for a node that never ran or was
+            not built.
         """
         return self.world_access_of_each_node.get(node, WorldAccess())
 
@@ -115,6 +119,16 @@ class ConditionEdge(CausalEdge):
 
     def describe_relation(self) -> str:
         return f"is read by the {self.transition_kind.name.lower()} condition of"
+
+
+@dataclass(frozen=True, kw_only=True)
+class ObservationEdge(CausalEdge):
+    """
+    The observation of the effect reads the state of the cause.
+    """
+
+    def describe_relation(self) -> str:
+        return "is read by the observation of"
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -214,6 +228,41 @@ class ConditionEdges(CausalEdgeFinder):
                                     transition_kind=condition.kind,
                                 )
                             )
+        return edges
+
+
+@dataclass(kw_only=True)
+class ObservationEdges(CausalEdgeFinder):
+    """
+    Each run of a node is acted on by the runs of the other nodes whose state its
+    observation reads, any part of it, except the nodes it holds or is held by: those
+    that had started when it ended.
+
+    .. note:: Only the observations of built nodes are read, see
+        :attr:`~cramph.node.StatechartNode.is_built`.
+    """
+
+    def find_edges(
+        self, *, runs: StatechartRuns, access: WorldAccessOfNodes
+    ) -> list[CausalEdge]:
+        edges = []
+        for node, node_runs in runs.runs_by_node.items():
+            if not node_runs or not node.is_built or node.artifacts.observation is None:
+                continue
+            read_nodes = {
+                variable.statechart_node
+                for variable in node.artifacts.observation.free_variables()
+                if isinstance(variable, NodeStateVariable)
+            }
+            for read_node in read_nodes:
+                if node.is_ancestor_or_descendant_of(other=read_node):
+                    continue
+                for run in node_runs:
+                    read_run = runs.latest_run_started_at_or_before(
+                        node=read_node, tick=run.last_tick
+                    )
+                    if read_run is not None:
+                        edges.append(ObservationEdge(cause=read_run, effect=run))
         return edges
 
 

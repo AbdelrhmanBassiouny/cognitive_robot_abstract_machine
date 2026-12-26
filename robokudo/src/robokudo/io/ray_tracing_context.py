@@ -7,9 +7,16 @@ from __future__ import annotations
 # %% Imports
 from dataclasses import dataclass, field
 
+from krrood_spatial_math.spatial_types import (
+    HomogeneousTransformationMatrix3Dimensional,
+)
+from semantic_digital_twin.robots.robot_parts import AbstractRobot, Camera
+from semantic_digital_twin.world import World
+from semantic_digital_twin.world_description.connections import Connection6DoF
+
 from robokudo.descriptors.camera_configs.config_ray_tracing import (
-    RuntimeRobotWorldSource,
     RayTracingCameraConfiguration,
+    RuntimeRobotWorldSource,
     WorldDescriptorSource,
 )
 from robokudo.io.exceptions import (
@@ -20,10 +27,6 @@ from robokudo.io.exceptions import (
     RobotAnnotationMissing,
 )
 from robokudo.utils.module_loader import ModuleLoader
-from semantic_digital_twin.robots.robot_parts import AbstractRobot, Camera
-from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix
-from semantic_digital_twin.world import World
-from semantic_digital_twin.world_description.connections import Connection6DoF
 
 # %% Resolved camera context
 
@@ -54,7 +57,7 @@ class RayTracingContextResolver:
     Resolve and cache a ray-tracing context from a configured world source.
     """
 
-    camera_config: RayTracingCameraConfiguration
+    camera_configuration: RayTracingCameraConfiguration
     """
     Camera configuration whose source is resolved.
     """
@@ -83,7 +86,7 @@ class RayTracingContextResolver:
         if self._context is not None:
             return self._context
 
-        source = self.camera_config.source
+        source = self.camera_configuration.source
         if isinstance(source, WorldDescriptorSource):
             world = self._load_descriptor_world(source=source)
             camera = self._select_descriptor_camera(world=world, source=source)
@@ -102,7 +105,7 @@ class RayTracingContextResolver:
         *,
         world: World,
         camera: Camera,
-        camera_pose: HomogeneousTransformationMatrix,
+        camera_pose: HomogeneousTransformationMatrix3Dimensional,
     ) -> None:
         """
         Apply the configured initial camera pose.
@@ -124,7 +127,7 @@ class RayTracingContextResolver:
             )
 
         reference_frame = camera_pose.reference_frame or parent_connection.parent
-        reference_T_camera = HomogeneousTransformationMatrix(
+        reference_T_camera = HomogeneousTransformationMatrix3Dimensional(
             data=camera_pose,
             reference_frame=reference_frame,
             child_frame=camera.root,
@@ -147,7 +150,9 @@ class RayTracingContextResolver:
         :raises CameraAnnotationMissing: If a configured camera does not exist.
         :raises CameraAnnotationAmbiguous: If automatic selection is ambiguous.
         """
-        cameras = world.get_semantic_annotations_by_type(Camera)
+        cameras = world.get_semantic_annotations_by_type(
+            semantic_annotation_type=Camera
+        )
         camera_name = source.camera_name
         if camera_name is not None:
             named_cameras = [camera for camera in cameras if camera.name == camera_name]
@@ -175,7 +180,7 @@ class RayTracingContextResolver:
         :return: Newly constructed descriptor world.
         """
         world_descriptor = self.module_loader.load_world_descriptor(
-            ros_pkg_name=source.ros_package,
+            ros_package_name=source.ros_package,
             module_name=source.descriptor_name,
         )
         return world_descriptor.world
@@ -193,7 +198,9 @@ class RayTracingContextResolver:
         :param source: Runtime source carrying the optional exact robot name.
         :return: Default camera selected through the robot's Coraplex-compatible API.
         """
-        robots = world.get_semantic_annotations_by_type(AbstractRobot)
+        robots = world.get_semantic_annotations_by_type(
+            semantic_annotation_type=AbstractRobot
+        )
         robot_name = source.robot_name
         if robot_name is not None:
             robots = [robot for robot in robots if robot.name == robot_name]

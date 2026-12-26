@@ -8,11 +8,15 @@ from dataclasses import dataclass
 
 from typing_extensions import TYPE_CHECKING
 
+from coraplex.plans.failures import PlanFailure
 from krrood.exceptions import DataclassException
 
 if TYPE_CHECKING:
     from coraplex.robot_plans.actions.core.misc import DetectAction
+    from krrood_spatial_math.spatial_types_2_dimensional import Pose2Dimensional
     from semantic_digital_twin.robots.robot_part_mixins import HasTwoFingers
+    from semantic_digital_twin.semantic_annotations.mixins import IsGraspable
+    from semantic_digital_twin.world_description.world_entity import Body
 
 # %% detecting
 
@@ -67,3 +71,109 @@ class WidthBeyondGripperOpening(DataclassException):
             "grasp the object across a side narrower than the gripper opens, or with a "
             "gripper that opens wider."
         )
+
+
+# %% driving along a planned path
+
+
+@dataclass(kw_only=True)
+class NavigationGoalOutsideFreeSpace(PlanFailure):
+    """
+    Raised when a drive along a planned path is sent to a goal its base cannot stand on,
+    because furniture or a wall is too close to it or it lies beyond the floor the robot
+    drives on.
+    """
+
+    goal: Pose2Dimensional
+    """
+    The goal the drive was sent to.
+    """
+
+    def error_message(self) -> str:
+        """
+        :return: Where the goal lies, in place of the generic message of
+            :meth:`~coraplex.plans.failures.PlanFailure.error_message`.
+        """
+        return (
+            f"The navigation goal at {self.goal.position} lies outside the free space "
+            f"the robot's base can stand in."
+        )
+
+    def suggest_correction(self) -> str:
+        """
+        :return: How to choose a goal the base can stand at, where
+            :meth:`~coraplex.plans.failures.PlanFailure.suggest_correction` suggests
+            nothing.
+        """
+        return (
+            "choose a goal farther from furniture and walls, or a smaller obstacle "
+            "clearance."
+        )
+
+
+# %% screwing
+
+
+@dataclass(kw_only=True)
+class MissingHelicalScrewConnection(DataclassException):
+    """
+    Raised when a screw body has no helical
+    :class:`~semantic_digital_twin.world_description.connections.ScrewAxisConnection`
+    ancestor to drive.
+    """
+
+    body: Body
+    """
+    The body expected to hang from a helical
+    :class:`~semantic_digital_twin.world_description.connections.ScrewAxisConnection`.
+    """
+
+    def error_message(self) -> str:
+        return f"{self.body.name} has no helical ScrewAxisConnection ancestor to drive."
+
+    def suggest_correction(self) -> str:
+        return (
+            "connect the screw body to its counterpart with a helical "
+            "ScrewAxisConnection."
+        )
+
+
+@dataclass(kw_only=True)
+class NegativeScrewTurns(DataclassException):
+    """
+    Raised when a non-negative revolution count for screwing inwards is given as
+    negative.
+    """
+
+    turns: float
+    """
+    The negative revolution count that was given.
+    """
+
+    def error_message(self) -> str:
+        return f"turns must not be negative, got {self.turns}."
+
+    def suggest_correction(self) -> str:
+        return "pass non-negative turns, or pass a signed travel_distance."
+
+
+@dataclass(kw_only=True)
+class NonToolGraspForScrewing(DataclassException):
+    """
+    Raised when a screwing action receives a tool grasp whose graspable is not a
+    :class:`~semantic_digital_twin.semantic_annotations.semantic_annotations.Tool`.
+    """
+
+    graspable: IsGraspable
+    """
+    The graspable passed as the held tool.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"Expected tool_grasp.graspable to be a Tool, got "
+            f"{type(self.graspable).__name__}."
+        )
+
+    def suggest_correction(self) -> str:
+        return "pass a GraspCandidate on a Tool such as a Screwdriver."

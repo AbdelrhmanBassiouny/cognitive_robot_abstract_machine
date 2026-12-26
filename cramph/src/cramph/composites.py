@@ -9,6 +9,7 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from functools import partial
 from itertools import combinations, takewhile
+from weakref import WeakSet
 
 from typing_extensions import Any, Generator, Generic, Iterator, Self, TypeVar
 
@@ -320,6 +321,20 @@ class ControlStructureNode(CompositeNode, ABC):
         if self.statechart.compiler.latest_compile_covers(node=self):
             self.statechart.request_rebuild(node=self)
 
+    def rebuilt_by(self, *, rebuild: NodeRebuild) -> Self | None:
+        """
+        Differs from :meth:`~cramph.node.StatechartNode.rebuilt_by` in copying the
+        structure this node has now instead of expanding again: the node built anew
+        holds every child of this one, built anew, those :meth:`expand` created and
+        those added to it since, and does not expand.
+        """
+        rebuilt = super().rebuilt_by(rebuild=rebuild)
+        if rebuilt is None:
+            return None
+        rebuilt.nodes = rebuild.rebuilt_children(owner=self, children=self.nodes)
+        rebuilt.expansion_copied = True
+        return rebuilt
+
 
 @dataclass(repr=False, eq=False, kw_only=True)
 class ControlStructureNodeRunningItsChildrenInTurn(
@@ -505,7 +520,8 @@ class Parallel(EndedByOwner, ControlStructureNode):
 
     def build_artifacts(self) -> NodeArtifacts:
         """
-        Count the nodes that are at their goals against :attr:`required_successes`.
+        Count the nodes that are at their goals against
+        :attr:`required_successes`.
 
         This goal ends none of its nodes, so a node that keeps running is counted by
         what it observes now and stops counting once it observes False again. A node that
@@ -1262,14 +1278,18 @@ class CompositeNodeChoosingItsChild(SucceedsOnObservingTrue, CompositeNode):
         self.success_condition = logic_or(self.success_condition, child.is_succeeded)
         self.statechart.request_rebuild(node=self)
 
-    def restore_chosen_children(self, *, children: list[StatechartNode]) -> None:
+    def restore_chosen_children(
+        self, *, children: list[StatechartNode], ran_out_of_children: bool
+    ) -> None:
         """
         Take `children` as the children this node chose, as written by the statechart it
         was sent from, whose conditions already wire them.
 
         :param children: Children of this node, in the order they were chosen.
+        :param ran_out_of_children: Whether the node was told that no child is left.
         """
         self._chosen_children = list(children)
+        self._out_of_children = ran_out_of_children
         self._structure_change_recorder._record_changed_chosen_children(node=self)
 
     def _record_structure(self, *, recorder: StructureChangeRecorder) -> None:
@@ -1305,8 +1325,14 @@ class CompositeNodeChoosingItsChild(SucceedsOnObservingTrue, CompositeNode):
     def give_up(self) -> None:
         """
         Fail, because no child is left to run.
+
+        :raises ChildrenOwnedByAnotherFrameworkError: If the framework running the
+            statechart may not change the children of this node, see
+            :attr:`~cramph.node.CompositeNode.may_change_children`.
         """
+        self.check_may_change_children()
         self._out_of_children = True
+        self._structure_change_recorder._record_changed_chosen_children(node=self)
         self.statechart.request_rebuild(node=self)
 
     def on_reset(self) -> None:
@@ -1328,6 +1354,7 @@ class CompositeNodeChoosingItsChild(SucceedsOnObservingTrue, CompositeNode):
             self._children_of_earlier_runs = len(self.nodes)
             self._chosen_before_latest_reset = len(self._chosen_children)
             self._out_of_children = False
+            self._structure_change_recorder._record_changed_chosen_children(node=self)
             self.statechart.request_rebuild(node=self)
 
     def build_artifacts(self) -> NodeArtifacts:
@@ -1383,6 +1410,14 @@ class StatementNode(CompositeNodeChoosingItsChild):
     How many candidates the current run through the statement has yielded.
     """
 
+    _yielded_candidates: WeakSet[StatechartNode] = field(
+        default_factory=WeakSet, init=False, repr=False
+    )
+    """
+    The candidates the statement yielded that are still in use, which tell the candidate
+    a chosen child holds apart from the nodes holding it.
+    """
+
     @property
     def reached_candidate_limit(self) -> bool:
         """
@@ -1421,6 +1456,7 @@ class StatementNode(CompositeNodeChoosingItsChild):
             self._candidates = None
             return None
         self._candidates_pulled += 1
+        self._yielded_candidates.add(candidate)
         return candidate
 
     def go_on_after(self, *, read: list[Any], taken: Any) -> None:
@@ -1470,14 +1506,14 @@ class StatementNode(CompositeNodeChoosingItsChild):
     @property
     def grounded_nodes(self) -> list[StatechartNode]:
         """
-        :return: The node of the statement's type each child chosen so far holds, in
-            the order they were chosen, each found below whatever holds it.
+        :return: The candidate each child chosen so far is or holds, in the order they
+            were chosen, each found below whatever holds it.
         """
         return [
             next(
                 node
                 for node in [child, *child.descendants]
-                if isinstance(node, self.statement._type_)
+                if node in self._yielded_candidates
             )
             for child in self.chosen_children
         ]

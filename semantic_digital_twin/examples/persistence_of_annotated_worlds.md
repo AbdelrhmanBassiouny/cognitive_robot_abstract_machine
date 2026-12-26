@@ -34,7 +34,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from krrood.ormatic.utils import create_engine
-from krrood.ormatic.data_access_objects.helper import to_dao
+from krrood.ormatic.data_access_objects.helper import to_data_access_object
 
 from semantic_digital_twin.adapters.urdf import URDFParser
 from semantic_digital_twin.orm.ormatic_interface import *
@@ -49,7 +49,7 @@ Base.metadata.create_all(bind=session.bind)
 
 # load the table world from urdf
 table = "package://iai_objects/urdf/table.urdf"
-world = URDFParser.from_file(table).create_world()
+world = URDFParser.from_file(file_path=table).create_world()
 ```
 
 Next, we create a semantic annotation that describes the table.
@@ -57,14 +57,14 @@ Next, we create a semantic annotation that describes the table.
 ```{code-cell} ipython3
 table_semantic_annotation = Table(root=[b for b in world.bodies if "top" in str(b.name)][0])
 with world.modify_world():
-    world.add_semantic_annotation(table_semantic_annotation)
+    world.add_semantic_annotation(semantic_annotation=table_semantic_annotation)
 print(table_semantic_annotation)
 ```
 
 Now, let's store the world to a database. For that, we need to convert it to its data access object which than can be stored in the database.
 
 ```{code-cell} ipython3
-dao = to_dao(world)
+dao = to_data_access_object(source_object=world)
 session.add(dao)
 session.commit()
 ```
@@ -73,7 +73,7 @@ We can now query the database about the world and reconstruct it to the original
 
 ```{code-cell} ipython3
 queried_world = session.scalars(select(WorldMappingDAO)).one()
-reconstructed_world = queried_world.from_dao()
+reconstructed_world = queried_world.from_data_access_object()
 table = [semantic_annotation for semantic_annotation in reconstructed_world.semantic_annotations if isinstance(semantic_annotation, Table)][0]
 print(table)
 print(table.sample_points_from_surface(amount=2))

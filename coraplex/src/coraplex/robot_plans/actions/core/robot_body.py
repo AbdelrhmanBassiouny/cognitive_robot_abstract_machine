@@ -12,8 +12,9 @@ from semantic_digital_twin.collision_checking.collision_rules import (
     AllowCollisionForEndEffector,
 )
 from semantic_digital_twin.robots.robot_parts import Arm
-from krrood_spatial_math.spatial_types import Pose
+from krrood_spatial_math.spatial_types import Pose3Dimensional
 
+from coraplex.datastructures.enums import GraspOutcome
 from coraplex.datastructures.trajectory import PoseTrajectory
 from coraplex.robot_plans.actions.base import (
     GoalAction,
@@ -30,6 +31,10 @@ from coraplex.robot_plans.mixins import (
     OperatesGripper,
 )
 from cramph.composites import Sequence
+from krrood.class_diagrams.class_diagram import ClassDiagram
+from krrood.entity_query_language.factories import variable
+from krrood.parametrization.causal_relation import CausalRelation
+from krrood.patterns.classproperty import classproperty
 from cramph.node import StatechartNode
 from giskardpy.motion_statechart.binding_policy import GoalBindingPolicy
 from giskardpy.motion_statechart.mixins import (
@@ -59,7 +64,9 @@ class MoveTorsoAction(SequentialAction, HasTorsoStateParameter):
     """
 
     def create_steps(self) -> list[StatechartNode]:
-        joint_state = self.robot.get_torso().get_joint_state_by_type(self.torso_state)
+        joint_state = self.robot.get_torso().get_joint_state_by_type(
+            state_type=self.torso_state
+        )
         return [JointPositionList(goal_state=joint_state)]
 
 
@@ -106,6 +113,20 @@ class MoveFingersToWidthAction(
     How close, in metres, the fingertips have to come to the goal for the action to
     count as done: well under a squeeze, so the squeeze is not lost to the tolerance.
     """
+
+    @classproperty
+    def causal_relations(cls) -> list[CausalRelation]:
+        """
+        :return: That :attr:`squeeze`, how hard the fingers press into the object, decides
+            whether they hold it.
+        """
+        return [
+            CausalRelation.between(
+                class_diagram=ClassDiagram(classes=[cls]),
+                cause=variable(cls, []).squeeze,
+                effect=GraspOutcome.OBJECT_HELD,
+            )
+        ]
 
     def create_goal(self) -> StatechartNode:
         """
@@ -157,7 +178,7 @@ class ParkArmsAction(ParallelAction, HasMaxJointVelocityParameter):
         connections = []
         target_values = []
         for arm in self.arms:
-            joint_state = arm.get_joint_state_by_type(StaticJointState.PARK)
+            joint_state = arm.get_joint_state_by_type(state_type=StaticJointState.PARK)
             connections.extend(joint_state.connections)
             target_values.extend(joint_state.target_values)
         return JointState(connections=connections, target_values=target_values)
@@ -195,7 +216,7 @@ class FollowToolCenterPointPathAction(
         )
         return [waypoints, *self.keep_base_still()]
 
-    def _waypoint_goal(self, *, target: Pose) -> CartesianPose:
+    def _waypoint_goal(self, *, target: Pose3Dimensional) -> CartesianPose:
         """
         :param target: The waypoint the tool center point passes through.
         :return: The task reaching that waypoint.

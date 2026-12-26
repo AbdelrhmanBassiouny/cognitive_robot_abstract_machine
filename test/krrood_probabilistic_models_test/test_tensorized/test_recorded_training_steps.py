@@ -12,9 +12,16 @@ import weakref
 from collections.abc import Iterator
 
 import numpy as np
+from krrood.probabilistic_models.seed_sequence import ComparableSeedSequence
 import pytest
 from array_api_compat import array_namespace
 
+from krrood.probabilistic_models.learning.parameters.tractable_regularization.data_softening import (
+    DataSoftening,
+)
+from krrood.probabilistic_models.learning.parameters.tractable_regularization.entropy_regularization import (
+    EntropyRegularization,
+)
 from krrood.probabilistic_models.learning.parameters.training_schedule import (
     MiniBatches,
 )
@@ -22,9 +29,13 @@ from krrood.probabilistic_models.probabilistic_circuit.tensorized.inner_layer.ed
     BlockEdgeMatrix,
 )
 
+from ..test_learning.test_tractable_regularization.regularization_circuits import (
+    SharedProductsCase,
+)
+
 torch = pytest.importorskip("torch")
-torch_circuit_parameter_learning = pytest.importorskip(
-    "krrood.probabilistic_models.learning.parameters.torch_circuit_parameter_learning"
+torch_recorded_computation = pytest.importorskip(
+    "krrood.probabilistic_models.torch_recorded_computation"
 )
 torch_expectation_maximization = pytest.importorskip(
     "krrood.probabilistic_models.learning.parameters.expectation_maximization.torch_expectation_maximization"
@@ -83,14 +94,18 @@ def test_a_training_that_records_its_steps_is_freed_without_the_garbage_collecto
     referenced, so that its recorded graphs never wait for a collection.
     """
     np.random.seed(0)
-    host = mixture_of_products_case.circuit(np, BlockEdgeMatrix)
+    host = mixture_of_products_case.circuit(
+        namespace=np, edge_matrix_type=BlockEdgeMatrix
+    )
     namespace = array_namespace(torch.zeros(0))
-    circuit = host.to_namespace(namespace, device=cuda_device)
+    circuit = host.to_namespace(namespace=namespace, device=cuda_device)
     training = torch_expectation_maximization.TorchExpectationMaximization(
         layer=circuit.root, batches_per_update=1, records_cuda_graphs=True
     ).start_training(
-        arguments=(namespace.asarray(host.sample(400), device=cuda_device),),
-        mini_batches=MiniBatches(batch_size=100, seed=0),
+        arguments=(namespace.asarray(host.sample(amount=400), device=cuda_device),),
+        mini_batches=MiniBatches(
+            batch_size=100, seed_sequence=ComparableSeedSequence(entropy=(0,))
+        ),
     )
     for _ in range(2):
         training.train_one_epoch()
@@ -112,23 +127,23 @@ def test_recording_a_step_survives_a_collection_that_frees_another_recorded_step
     """
     batch = (torch.ones(1024, device=cuda_device),)
 
-    def doubled_sum(*, batch: tuple[torch.Tensor, ...]) -> torch.Tensor:
+    def doubled_sum(*, arguments: tuple[torch.Tensor, ...]) -> torch.Tensor:
         """
-        :return: The sum of the doubled first array of the batch.
+        :return: The sum of the doubled first array of the arguments.
         """
-        return (batch[0] * 2).sum()
+        return (arguments[0] * 2).sum()
 
     recorded_before, recording = (
-        torch_circuit_parameter_learning.RecordedTrainingStep() for _ in range(2)
+        torch_recorded_computation.RecordedComputation() for _ in range(2)
     )
     for recorded_step in (recorded_before, recording):
-        recorded_step.take_on_side_stream(step=doubled_sum, batch=batch)
-    recorded_before.record(step=doubled_sum, batch=batch)
+        recorded_step.compute_on_side_stream(computation=doubled_sum, arguments=batch)
+    recorded_before.record(computation=doubled_sum, arguments=batch)
     referenced_until_recording = [recorded_before]
     del recorded_before
 
     def drop_into_cycle_and_allocate(
-        *, batch: tuple[torch.Tensor, ...]
+        *, arguments: tuple[torch.Tensor, ...]
     ) -> torch.Tensor:
         """
         Move the last reference to the step recorded before into a new reference cycle,
@@ -138,8 +153,65 @@ def test_recording_a_step_survives_a_collection_that_frees_another_recorded_step
         garbage_in_cycle.append(garbage_in_cycle)
         del garbage_in_cycle
         [[] for _ in range(100)]
-        return doubled_sum(batch=batch)
+        return doubled_sum(arguments=arguments)
 
-    recording.record(step=drop_into_cycle_and_allocate, batch=batch)
+    recording.record(computation=drop_into_cycle_and_allocate, arguments=batch)
     recording.graph.replay()
-    assert recording.loss.item() == 2 * batch[0].shape[0]
+    assert recording.result.item() == 2 * batch[0].shape[0]
+
+
+# %% recording a regularized step
+
+
+def train_regularized_shared_products(
+    *, records_cuda_graphs: bool, device: str
+) -> tuple[np.ndarray, ...]:
+    """
+    Train the shared products circuit on its rows for three epochs of mini-batches with
+    softened rows and entropy regularization.
+
+    :param records_cuda_graphs: Whether the steps are recorded and replayed.
+    :param device: The device the circuit trains on.
+    :return: The trained parameters, on the host.
+    """
+    case = SharedProductsCase()
+    namespace = array_namespace(torch.zeros(0))
+    circuit = case.circuit(namespace=np).to_namespace(
+        namespace=namespace, device=device
+    )
+    training = torch_expectation_maximization.TorchExpectationMaximization(
+        layer=circuit.root,
+        batches_per_update=1,
+        step_size=0.5,
+        data_softening=DataSoftening(keep_probability=0.9),
+        entropy_regularization=EntropyRegularization(strength=0.1),
+        records_cuda_graphs=records_cuda_graphs,
+    ).start_training(
+        arguments=(namespace.asarray(case.rows(), device=device),),
+        mini_batches=MiniBatches(
+            batch_size=4, seed_sequence=ComparableSeedSequence(entropy=(0,))
+        ),
+    )
+    for _ in range(3):
+        training.train_one_epoch()
+    assert training.replays_recorded_steps == records_cuda_graphs
+    return tuple(
+        parameter.detach().cpu().numpy()
+        for parameter in training.trained_root().circuit_parameters
+    )
+
+
+def test_a_step_on_softened_rows_with_entropy_regularization_is_recorded(cuda_device):
+    """
+    A step of expectation maximization on softened rows with entropy regularization is
+    recorded as a CUDA graph and its replay trains as taking it operation by operation
+    does.
+    """
+    replayed = train_regularized_shared_products(
+        records_cuda_graphs=True, device=cuda_device
+    )
+    taken = train_regularized_shared_products(
+        records_cuda_graphs=False, device=cuda_device
+    )
+    for replayed_parameter, taken_parameter in zip(replayed, taken):
+        np.testing.assert_allclose(replayed_parameter, taken_parameter, rtol=1e-10)

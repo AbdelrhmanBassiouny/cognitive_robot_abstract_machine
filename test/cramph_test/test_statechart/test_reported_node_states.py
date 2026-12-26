@@ -11,20 +11,15 @@ from dataclasses import dataclass, field
 import pytest
 
 from cramph.context import StatechartContext
-from cramph.data_types import LifeCycleValue
+from cramph.data_types import LifeCycleValue, ObservationStateValue
 from cramph.exceptions import ReportedNodeNotInStatechartError
 from cramph.executor import StatechartExecutor
 from cramph.monitors import CountTicks
-from cramph.reported_statechart import (
-    NodeStatesPublisher,
-    NodeStatesReceiver,
-    ReportedNodeStates,
-    StatechartPayloadKey,
-)
+from cramph.reported_statechart import ReportedNodeStates
 from cramph.state_history import StateHistory, StateHistoryObserver
 from cramph.statechart import Statechart
 from krrood.adapters.json_serializer import from_json, to_json
-from krrood_synchronization.messages import Sender
+from krrood_synchronization.messages import MessageOrigin, Sender, StreamPosition
 from semantic_digital_twin.world import World
 
 from .test_growing_a_compiled_statechart import ModificationDeliberatelyFailed
@@ -63,13 +58,13 @@ class ServerAndCopy:
     The receiver's copy, read from the structure of the server's statechart.
     """
 
-    publisher: NodeStatesPublisher = field(
-        default_factory=lambda: NodeStatesPublisher(
+    publisher: MessageOrigin = field(
+        default_factory=lambda: MessageOrigin(
             sender=Sender(node_name="server", process_id=0)
         )
     )
     """
-    Numbers the reports of the server.
+    The publisher of the reports of the server.
     """
 
     @property
@@ -79,13 +74,19 @@ class ServerAndCopy:
         """
         return self.server_executor.statechart
 
-    def report(self) -> ReportedNodeStates:
+    def report(self, *, tick_count: int | None = None) -> ReportedNodeStates:
         """
+        :param tick_count: The tick the states are reported at; the tick of the server
+            if not given.
         :return: The states the server reports now, after a trip through a JSON string.
         """
-        reported = self.publisher.report(
+        reported = ReportedNodeStates.from_statechart(
             statechart=self.server_statechart,
-            tick_count=self.server_executor.tick_count,
+            tick_count=(
+                self.server_executor.tick_count if tick_count is None else tick_count
+            ),
+            position=StreamPosition(origin=self.publisher),
+            ticking_framework=None,
         )
         return from_json(json.loads(json.dumps(to_json(reported))))
 
@@ -151,7 +152,7 @@ def test_the_reported_states_reach_the_nodes_of_the_copy(
     """
     tick(executor=server_and_copy.server_executor, ticks=2)
 
-    server_and_copy.report().apply_to(statechart=server_and_copy.copy)
+    server_and_copy.report().apply(statechart=server_and_copy.copy)
 
     assert server_and_copy.copy.life_cycle_state == (
         server_and_copy.server_statechart.life_cycle_state
@@ -184,7 +185,7 @@ def test_a_node_at_another_index_on_the_server_takes_over_its_own_state(
     statechart_executor.compile(statechart=statechart)
     tick(executor=statechart_executor, ticks=2)
 
-    server_and_copy.report().apply_to(statechart=server_and_copy.copy)
+    server_and_copy.report().apply(statechart=server_and_copy.copy)
 
     assert (
         server_and_copy.copied_node(name="removed").life_cycle_state,
@@ -201,7 +202,7 @@ def test_a_node_the_server_does_not_report_keeps_its_state(
     server_and_copy.copy.add_node(node=(added := CountTicks(name="added", ticks=1)))
     tick(executor=server_and_copy.server_executor, ticks=2)
 
-    server_and_copy.report().apply_to(statechart=server_and_copy.copy)
+    server_and_copy.report().apply(statechart=server_and_copy.copy)
 
     assert added.life_cycle_state == LifeCycleValue.NOT_STARTED
 
@@ -215,7 +216,7 @@ def test_a_reported_node_the_copy_does_not_hold_is_rejected(
     server_and_copy.server_statechart.add_node(node=CountTicks(name="new", ticks=1))
 
     with pytest.raises(ReportedNodeNotInStatechartError):
-        server_and_copy.report().apply_to(statechart=server_and_copy.copy)
+        server_and_copy.report().apply(statechart=server_and_copy.copy)
 
 
 def test_a_broken_statechart_reports_no_node(
@@ -234,6 +235,37 @@ def test_a_broken_statechart_reports_no_node(
     assert server_and_copy.report().node_ids == []
 
 
+# %% comparing reports
+
+
+def test_reports_of_unchanged_states_at_two_ticks_report_the_same_states(
+    server_and_copy: ServerAndCopy,
+) -> None:
+    earlier = server_and_copy.report(tick_count=1)
+
+    later = server_and_copy.report(tick_count=2)
+
+    assert later.reports_same_states_as(other=earlier)
+
+
+def test_a_changed_last_observation_is_a_change_of_the_reported_states(
+    server_and_copy: ServerAndCopy,
+) -> None:
+    """
+    The history of a statechart does not record the last observations, so a report must
+    not be compared through it.
+    """
+    statechart = server_and_copy.server_statechart
+    earlier = server_and_copy.report(tick_count=0)
+    first = statechart.nodes[0]
+
+    statechart.last_observation_state[first] = ObservationStateValue.TRUE
+
+    assert not server_and_copy.report(tick_count=0).reports_same_states_as(
+        other=earlier
+    )
+
+
 # %% the history of the copy
 
 
@@ -248,7 +280,7 @@ def test_the_observers_of_the_copy_learn_the_reported_tick(
     tick(executor=server_and_copy.server_executor, ticks=3)
     report = server_and_copy.report()
 
-    report.apply_to(statechart=server_and_copy.copy)
+    report.apply(statechart=server_and_copy.copy)
 
     assert observer.ticks == [report.tick_count]
 
@@ -261,79 +293,7 @@ def test_the_same_states_reported_twice_are_recorded_once(
     """
     tick(executor=server_and_copy.server_executor, ticks=3)
 
-    server_and_copy.report().apply_to(statechart=server_and_copy.copy)
-    server_and_copy.report().apply_to(statechart=server_and_copy.copy)
+    server_and_copy.report().apply(statechart=server_and_copy.copy)
+    server_and_copy.report().apply(statechart=server_and_copy.copy)
 
     assert len(server_and_copy.copy.state_history.items) == 1
-
-
-# %% the order of the reports
-
-
-def test_a_report_older_than_one_taken_over_is_skipped(
-    server_and_copy: ServerAndCopy,
-) -> None:
-    """
-    A report that arrives late, such as feedback overtaken by the result of a goal, does
-    not undo the states of the later report.
-    """
-    receiver = NodeStatesReceiver()
-    older = server_and_copy.report()
-    tick(executor=server_and_copy.server_executor, ticks=3)
-    later = server_and_copy.report()
-
-    receiver.take_over(report=later, statechart=server_and_copy.copy)
-    receiver.take_over(report=older, statechart=server_and_copy.copy)
-
-    assert server_and_copy.copy.life_cycle_state.data.tolist() == (
-        later.life_cycle_values
-    )
-
-
-def test_a_report_taken_over_twice_is_recorded_once(
-    server_and_copy: ServerAndCopy,
-) -> None:
-    """
-    The receiver takes over a report it already holds no second time.
-    """
-    receiver = NodeStatesReceiver()
-    observer = ObserverRecordingTicks()
-    server_and_copy.copy.state_history.add_observer(observer=observer)
-    tick(executor=server_and_copy.server_executor, ticks=3)
-    report = server_and_copy.report()
-
-    receiver.take_over(report=report, statechart=server_and_copy.copy)
-    receiver.take_over(report=report, statechart=server_and_copy.copy)
-
-    assert observer.ticks == [report.tick_count]
-
-
-def test_the_node_states_of_a_payload_are_taken_over(
-    server_and_copy: ServerAndCopy,
-) -> None:
-    """
-    The receiver reads the report a payload carries and takes it over.
-    """
-    tick(executor=server_and_copy.server_executor, ticks=3)
-    report = server_and_copy.report()
-
-    NodeStatesReceiver().take_over_node_states(
-        payload={StatechartPayloadKey.NODE_STATES: to_json(report)},
-        statechart=server_and_copy.copy,
-    )
-
-    assert server_and_copy.copy.life_cycle_state.data.tolist() == (
-        report.life_cycle_values
-    )
-
-
-def test_every_report_of_a_publisher_takes_the_next_position(
-    server_and_copy: ServerAndCopy,
-) -> None:
-    """
-    The receiver tells a later report from an older one by its position.
-    """
-    first = server_and_copy.report()
-    second = server_and_copy.report()
-
-    assert second.position.sequence_number == first.position.sequence_number + 1

@@ -139,12 +139,23 @@ def mock_robot(
 # %% discovering the controllers
 
 
+def create_giskard_without_markers_or_tf_wait() -> Giskard:
+    """
+    :return: The Giskard of the tutorial on the background node, without the
+        visualization markers and the wait for frames already on tf that no test needs.
+    """
+    giskard = create_giskard(background_node.get_node())
+    giskard.publishes_visualization_markers = False
+    giskard.existing_tf_waiting_time = 0
+    return giskard
+
+
 @pytest.fixture()
 def connected_giskard(mock_robot) -> Iterator[Giskard]:
     """
     A Giskard that discovered the controllers of the mock robot.
     """
-    giskard = create_giskard(background_node.get_node())
+    giskard = create_giskard_without_markers_or_tf_wait()
     giskard.setup()
     yield giskard
     giskard.close_world_model_ros_interface()
@@ -181,7 +192,7 @@ class ControllerManagerRobotTester(GiskardTester):
     """
 
     def setup_giskard(self) -> Giskard:
-        return create_giskard(background_node.get_node())
+        return create_giskard_without_markers_or_tf_wait()
 
 
 @pytest.fixture()
@@ -197,15 +208,17 @@ def test_a_joint_goal_moves_the_mock_robot(robot: ControllerManagerRobotTester) 
     only arrives if the commands reached the hardware and its state came back.
     """
     shoulder_pan_goal = 0.5
-    shoulder_pan = robot.world.get_connection_by_name(UniversalRobotJoint.SHOULDER_PAN)
+    shoulder_pan = robot.world.get_connection_by_name(
+        name=UniversalRobotJoint.SHOULDER_PAN
+    )
 
     motion_statechart = Statechart(context=robot.api.context)
     motion_statechart.add_node(
         node=(
             joint_goal := JointPositionList(
                 goal_state=JointState.from_str_dict(
-                    {UniversalRobotJoint.SHOULDER_PAN: shoulder_pan_goal},
-                    robot.api.world,
+                    mapping={UniversalRobotJoint.SHOULDER_PAN: shoulder_pan_goal},
+                    world=robot.client_world,
                 )
             )
         )

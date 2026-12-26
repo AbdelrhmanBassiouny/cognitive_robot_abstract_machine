@@ -25,7 +25,9 @@ from typing_extensions import TYPE_CHECKING, Sequence
 
 from experiments.experiment_definitions import VolumeBound
 from semantic_digital_twin.pipeline.mesh_decomposition.vhacd import VHACDMeshDecomposer
-from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix
+from krrood_spatial_math.spatial_types import (
+    HomogeneousTransformationMatrix3Dimensional,
+)
 from semantic_digital_twin.world_description.geometry import (
     VolumetricBoundingBox,
     Shape,
@@ -52,7 +54,7 @@ def _default_mesh_decomposer() -> VHACDMeshDecomposer:
 # %% obstacle containment
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ObstacleContainmentChecker:
     """
     Checks whether world-frame points fall inside a single obstacle shape.
@@ -81,8 +83,9 @@ class ObstacleContainmentChecker:
     """
 
     @classmethod
-    def for_shape(
+    def from_shape(
         cls,
+        *,
         shape: Shape,
         target_frame: KinematicStructureEntity,
         mesh_decomposer: MeshDecomposer | None = None,
@@ -97,20 +100,22 @@ class ObstacleContainmentChecker:
             watertight; defaults to a VHACD decomposer tuned for speed.
         """
         world_bounding_box = shape.local_frame_bounding_box.transform_to_origin(
-            HomogeneousTransformationMatrix(reference_frame=target_frame)
+            reference_T_new_origin=HomogeneousTransformationMatrix3Dimensional(
+                reference_frame=target_frame
+            )
         )
-        world_mesh = shape.mesh_in_frame(target_frame)
+        world_mesh = shape.mesh_in_frame(target_frame=target_frame)
         if world_mesh.is_watertight:
-            return cls([world_mesh], world_bounding_box)
+            return cls(world_meshes=[world_mesh], world_bounding_box=world_bounding_box)
 
         decomposer = mesh_decomposer or _default_mesh_decomposer()
         world_meshes = [
-            piece.mesh_in_frame(target_frame)
-            for piece in decomposer.apply_to_shape(shape)
+            piece.mesh_in_frame(target_frame=target_frame)
+            for piece in decomposer.apply_to_shape(shape=shape)
         ]
-        return cls(world_meshes, world_bounding_box)
+        return cls(world_meshes=world_meshes, world_bounding_box=world_bounding_box)
 
-    def contains(self, points: np.ndarray) -> np.ndarray:
+    def contains(self, *, points: np.ndarray) -> np.ndarray:
         """
         :param points: An ``(N, 3)`` array of points expressed in the target frame.
         :return: A boolean ``(N,)`` array, ``True`` where the obstacle contains the
@@ -129,7 +134,7 @@ class ObstacleContainmentChecker:
 # %% Monte Carlo sampling
 
 
-@dataclass
+@dataclass(kw_only=True)
 class MonteCarloFreeSpaceSampler:
     """
     Estimates free-space volume by uniformly sampling points inside a search-space
@@ -173,8 +178,9 @@ class MonteCarloFreeSpaceSampler:
     """
 
     @classmethod
-    def for_obstacle_shapes(
+    def from_obstacle_shapes(
         cls,
+        *,
         search_space_bounding_box: VolumetricBoundingBox,
         obstacle_shapes: Sequence[Shape],
         target_frame: KinematicStructureEntity,
@@ -198,7 +204,9 @@ class MonteCarloFreeSpaceSampler:
         return cls(
             search_space_bounding_box=search_space_bounding_box,
             obstacle_containment_checkers=[
-                ObstacleContainmentChecker.for_shape(shape, target_frame)
+                ObstacleContainmentChecker.from_shape(
+                    shape=shape, target_frame=target_frame
+                )
                 for shape in obstacle_shapes
             ],
             sample_count=sample_count,
@@ -234,7 +242,7 @@ class MonteCarloFreeSpaceSampler:
         points = self.sample_points
         occupied = np.zeros(len(points), dtype=bool)
         for containment_checker in self.obstacle_containment_checkers:
-            occupied |= containment_checker.contains(points)
+            occupied |= containment_checker.contains(points=points)
         return occupied
 
     def free_volume_bound(self) -> VolumeBound:
@@ -243,9 +251,9 @@ class MonteCarloFreeSpaceSampler:
             fraction of sample points that fell outside every obstacle.
         """
         free_count = int(np.count_nonzero(~self.occupied_mask))
-        return self._volume_bound_for_count(free_count)
+        return self._volume_bound_for_count(success_count=free_count)
 
-    def region_coverage_bound(self, regions: Sequence[HPolyhedron]) -> VolumeBound:
+    def region_coverage_bound(self, *, regions: Sequence[HPolyhedron]) -> VolumeBound:
         """
         :param regions: Convex regions to test sample points against.
         :return: A confidence-interval bound on the volume covered by the union of
@@ -256,11 +264,17 @@ class MonteCarloFreeSpaceSampler:
             for point in self.sample_points
             if any(region.PointInSet(point) for region in regions)
         )
-        return self._volume_bound_for_count(covered_count)
+        return self._volume_bound_for_count(success_count=covered_count)
 
-    def _volume_bound_for_count(self, success_count: int) -> VolumeBound:
+    def _volume_bound_for_count(self, *, success_count: int) -> VolumeBound:
+        """
+        :param success_count: How many of the sample points were covered.
+        :return: The covered volume within the Wilson score interval of that count.
+        """
         lower_fraction, upper_fraction = self.wilson_score_interval(
-            success_count, self.sample_count, self.confidence_level
+            success_count=success_count,
+            total=self.sample_count,
+            confidence_level=self.confidence_level,
         )
         return VolumeBound(
             lower=lower_fraction * self.search_space_volume,
@@ -269,7 +283,7 @@ class MonteCarloFreeSpaceSampler:
 
     @staticmethod
     def wilson_score_interval(
-        success_count: int, total: int, confidence_level: float
+        *, success_count: int, total: int, confidence_level: float
     ) -> tuple[float, float]:
         """
         Wilson score confidence interval for the true proportion of successes among

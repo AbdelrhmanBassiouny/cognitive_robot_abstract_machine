@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from typing_extensions import Any, Iterable, Iterator
 
 from krrood.entity_query_language.ground_term import (
+    CallResults,
     GroundTerm,
     LiveTermReader,
     TermReader,
@@ -98,6 +99,8 @@ class AssignmentChange(TermReaderChange):
         )
 
     def apply_to(self, *, term_reader: TermReader) -> AssignedValueReader:
+        if isinstance(term_reader, CallResults):
+            return self.apply_to(term_reader=term_reader.term_reader)
         earlier = (
             term_reader.assigned_values
             if isinstance(term_reader, AssignedValueReader)

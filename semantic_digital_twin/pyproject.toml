@@ -39,10 +39,11 @@ dependencies = [
     "embreex",  # Hardware acceleration for trimesh raycasting
     "rtree",  # For spatial indexing in trimesh
     "xxhash",  # Fast hashing for trimesh, which hashes meshes to check its caches
-    "krrood-random-events>=26.11.0",
+    "fast_simplification",  # trimesh's decimation, for meshes over MuJoCo's face limit
+    "krrood-random-events>=26.12.1",
     "plotly",
     "pathlib",
-    "krrood-probabilistic-models>=26.11.0",
+    "krrood-probabilistic-models>=26.12.1",
     "python-fcl",
     "manifold3d",
     "polytope",
@@ -56,23 +57,24 @@ dependencies = [
     "plyfile",
     "huggingface-hub",
     "vhacdx",
-    "rerun-sdk[datafusion]",
+    "rerun-sdk[catalog]>=0.35",
     "imageio",
     "imageio-ffmpeg",
     "psutil~=5.9.0",
-    "giskardpy_bullet_bindings==1.0.1",
-    "krrood-core>=26.11.0",
-    "krrood-eql>=26.11.0",
-    "krrood-ormatic>=26.11.0",
-    "krrood-probabilistic>=26.11.0",
-    "krrood-rdr>=26.11.0",
-    "krrood-serialization>=26.11.0",
-    "krrood-symbolic-math>=26.11.0",
+    "giskardpy_bullet_bindings==1.1.0",
+    "krrood-core>=26.12.1",
+    "krrood-eql>=26.12.1",
+    "krrood-ormatic>=26.12.1",
+    "krrood-probabilistic>=26.12.1",
+    "krrood-rdr>=26.12.1",
+    "krrood-serialization>=26.12.1",
+    "krrood-symbolic-math>=26.12.1",
     "krrood_spatial_math[casadi]>=26.11.0",
+    "krrood_image>=26.11.0",
     "krrood_synchronization>=26.11.0",
     "physics_simulators>=26.11.0",
 ]
-license = "LGPL-3.0-only"
+license = "BSD-3-Clause"
 
 [project.urls]
 "Source" = 'https://github.com/cram2/semantic_digital_twin'
@@ -95,6 +97,7 @@ version = {attr = "semantic_digital_twin._version.__version__"}
 [dependency-groups]
 workspace = [
     "krrood",
+    "krrood_image",
     "krrood_spatial_math",
     "krrood_synchronization",
     "physics_simulators",
@@ -107,7 +110,8 @@ gui = [
     "ripple_down_rules[gui]",
 ]
 iris = [
-    "drake",
+    # shortcut: drake 1.59 logs records with lineno=None, which breaks pytest's log capture; lift once drake fixes it
+    "drake<1.59",
 ]
 vision = [
     # Install torch for your GPU's CUDA version first, see doc/part_finding.md

@@ -52,7 +52,9 @@ from krrood.entity_query_language.verbalization.morphology import present_partic
 from semantic_digital_twin.datastructures.definitions import GripperState
 from semantic_digital_twin.robots.daisy import DAiSy
 from semantic_digital_twin.robots.robot_parts import EndEffector
-from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix
+from krrood_spatial_math.spatial_types import (
+    HomogeneousTransformationMatrix3Dimensional,
+)
 from semantic_digital_twin.specifications.robots import RobotSpecification
 from semantic_digital_twin.specifications.worlds import WorldSpecification
 from semantic_digital_twin.world import World
@@ -125,7 +127,9 @@ class DAiSyGripperDemonstration(RobotDemonstration):
         """
         return RobotSpecification(
             semantic_annotation_type=self.used_robot,
-            localization_pose=HomogeneousTransformationMatrix.from_xyz_rpy(1, 1),
+            localization_pose=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
+                x=1, y=1
+            ),
         )
 
     def is_scene_populated(self, *, world: World) -> bool:
@@ -137,7 +141,9 @@ class DAiSyGripperDemonstration(RobotDemonstration):
         """
         return [
             RobotAccess(
-                robot=world.get_semantic_annotations_by_type(self.used_robot)[0]
+                robot=world.get_semantic_annotations_by_type(
+                    semantic_annotation_type=self.used_robot
+                )[0]
             )
         ]
 
@@ -159,11 +165,17 @@ class DAiSyGripperDemonstration(RobotDemonstration):
                 ("the right gripper", right_gripper),
             ):
                 for state in (opening, closing):
-                    steps.extend(self.create_steps_moving(subject, [gripper], state))
+                    steps.extend(
+                        self.create_steps_moving(
+                            subject=subject, grippers=[gripper], state=state
+                        )
+                    )
             for state in (opening, closing):
                 steps.extend(
                     self.create_steps_moving(
-                        "both grippers", [left_gripper, right_gripper], state
+                        subject="both grippers",
+                        grippers=[left_gripper, right_gripper],
+                        state=state,
                     )
                 )
         statechart = Statechart(context=context)
@@ -171,7 +183,7 @@ class DAiSyGripperDemonstration(RobotDemonstration):
         return statechart
 
     def create_steps_moving(
-        self, subject: str, grippers: list[EndEffector], state: GripperState
+        self, *, subject: str, grippers: list[EndEffector], state: GripperState
     ) -> list[StatechartNode]:
         """
         :param subject: How the announcement names `grippers`.
@@ -181,17 +193,19 @@ class DAiSyGripperDemonstration(RobotDemonstration):
             configuration of `state`, and waiting :attr:`pause_after_motion` after it.
         """
         moves = [
-            SetGripperAction(gripper_configuration=gripper.default_configuration(state))
+            SetGripperAction(
+                gripper_configuration=gripper.default_configuration(state_type=state)
+            )
             for gripper in grippers
         ]
         return [
-            Print(message=self.announcement(subject, state)),
+            Print(message=self.announcement(subject=subject, state=state)),
             moves[0] if len(moves) == 1 else Parallel(nodes=moves),
             CountSimulationTimeSeconds(seconds=self.pause_after_motion.total_seconds()),
         ]
 
     @staticmethod
-    def announcement(subject: str, state: GripperState) -> str:
+    def announcement(*, subject: str, state: GripperState) -> str:
         """
         :param subject: How the announcement names the grippers the motion moves.
         :param state: The state the announced motion brings them into.

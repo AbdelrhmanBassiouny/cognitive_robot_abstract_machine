@@ -10,10 +10,13 @@ state -- and the only one that notices when the demonstration's own spatial para
 stop being feasible.
 """
 
+from dataclasses import fields
+
 import numpy as np
 import pytest
 
 from coraplex.plans.executors import RealRobotPlanExecutor
+from coraplex.robot_plans.plan_transformations import WatchThatTheGraspHoldsItsObject
 from experiments.real_stretch_apartment_demo.demo import (
     CEREAL_NAME,
     CEREAL_SHELF_LAYER_NAME,
@@ -52,23 +55,36 @@ def test_demonstration_runs_against_a_controller_in_another_process(
     world rather than still hanging off the shelf it was spawned under or off the
     gripper.
     """
+    [real_robot_adaptations] = [
+        executor_field.default_factory()
+        for executor_field in fields(RealRobotPlanExecutor)
+        if executor_field.name == "plan_adaptations"
+    ]
     StretchApartmentDemonstration(
-        executor_type=RealRobotPlanExecutor, used_robot=Stretch
+        executor_type=RealRobotPlanExecutor,
+        used_robot=Stretch,
+        # the controller only simulates the robot kinematically, so its fingers close
+        # through what they grasp
+        plan_adaptations=[
+            adaptation
+            for adaptation in real_robot_adaptations
+            if not isinstance(adaptation, WatchThatTheGraspHoldsItsObject)
+        ],
     ).run()
 
     controller_world = stretch_controller_process.session.fetch_world(
         timeout_seconds=RESULT_FETCH_TIMEOUT_SECONDS
     )
 
-    cereal = controller_world.get_body_by_name(CEREAL_NAME)
-    shelf_layer = controller_world.get_body_by_name(CEREAL_SHELF_LAYER_NAME)
+    cereal = controller_world.get_body_by_name(name=CEREAL_NAME)
+    shelf_layer = controller_world.get_body_by_name(name=CEREAL_SHELF_LAYER_NAME)
     assert cereal.parent_connection.parent is controller_world.root
 
     root_T_shelf_layer = controller_world.compute_forward_kinematics(
-        controller_world.root, shelf_layer
+        root=controller_world.root, tip=shelf_layer
     ).to_np()
     root_T_cereal = controller_world.compute_forward_kinematics(
-        controller_world.root, cereal
+        root=controller_world.root, tip=cereal
     ).to_np()
     np.testing.assert_allclose(
         root_T_cereal[:2, 3],

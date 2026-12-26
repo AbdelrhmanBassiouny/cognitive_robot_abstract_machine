@@ -41,7 +41,11 @@ from semantic_digital_twin.robots.hsrb import HSRB
 from semantic_digital_twin.robots.robot_parts import Arm
 from semantic_digital_twin.semantic_annotations.mixins import HasRootBody
 from semantic_digital_twin.semantic_annotations.mixins import IsGraspable
-from krrood_spatial_math.spatial_types import Point3, Pose, Vector3
+from krrood_spatial_math.spatial_types import (
+    Point3Dimensional,
+    Pose3Dimensional,
+    Vector3Dimensional,
+)
 from krrood.symbolic_math.symbolic_math import Scalar
 from semantic_digital_twin.world import World
 from semantic_digital_twin.world_description.world_entity import Body
@@ -49,7 +53,7 @@ from cramph.composites import Sequence
 from cramph.node import StatechartNode
 
 
-@dataclass
+@dataclass(kw_only=True)
 class Sage10kAbstractDemoHSRB:
     """
     Base class for all Sage10k demos with the HSRB robot.
@@ -97,17 +101,24 @@ class Sage10kAbstractDemoHSRB:
         obstacles_of_main_entrance = an(
             entity(v).where(
                 compute_euclidean_planar_distance(
-                    v.root, self.main_entrance.root, Vector3.Z()
+                    v.root, self.main_entrance.root, Vector3Dimensional.Z()
                 )
                 < 0.9
             )
         )
 
-        self.remove_rooted_annotations(obstacles_of_main_entrance.evaluate())
+        self.remove_rooted_annotations(
+            semantic_annotations=obstacles_of_main_entrance.evaluate()
+        )
 
     @cached_property
     def robot(self) -> HSRB:
-        return self.world.get_semantic_annotations_by_type(HSRB)[0]
+        """
+        :return: The HSRB of this demo's world.
+        """
+        return self.world.get_semantic_annotations_by_type(
+            semantic_annotation_type=HSRB
+        )[0]
 
     @property
     def arm(self) -> Arm:
@@ -116,7 +127,9 @@ class Sage10kAbstractDemoHSRB:
         """
         return self.robot.all_arms[0]
 
-    def remove_rooted_annotations(self, semantic_annotations: Iterable[HasRootBody]):
+    def remove_rooted_annotations(
+        self, *, semantic_annotations: Iterable[HasRootBody]
+    ) -> None:
         """
         Remove the given semantic annotations and their root bodies from the world.
         Updated self.world `in-place`.
@@ -125,11 +138,16 @@ class Sage10kAbstractDemoHSRB:
         """
         with self.world.modify_world():
             for annotation in semantic_annotations:
-                self.world.remove_kinematic_structure_entity(annotation.root)
-                self.world.remove_semantic_annotation(annotation)
+                self.world.remove_kinematic_structure_entity(
+                    kinematic_structure_entity=annotation.root
+                )
+                self.world.remove_semantic_annotation(semantic_annotation=annotation)
 
     @property
-    def robot_starting_pose(self) -> Pose:
+    def robot_starting_pose(self) -> Pose3Dimensional:
+        """
+        The pose the robot starts the demo from.
+        """
         raise NotImplementedError
 
     @cached_property
@@ -146,7 +164,9 @@ class Sage10kAbstractDemoHSRB:
         """
         return [
             RobotAccess(
-                robot=self.world.get_semantic_annotations_by_type(AbstractRobot)[0]
+                robot=self.world.get_semantic_annotations_by_type(
+                    semantic_annotation_type=AbstractRobot
+                )[0]
             ),
             StatementGrounding(query_backend=ProbabilisticBackend()),
         ]
@@ -159,7 +179,7 @@ class Sage10kAbstractDemoHSRB:
         raise NotImplementedError
 
 
-@dataclass
+@dataclass(kw_only=True)
 class Sage10kGymDemo(Sage10kAbstractDemoHSRB):
     """
     Collect a bottle from the bench and put it in the bin.
@@ -168,34 +188,42 @@ class Sage10kGymDemo(Sage10kAbstractDemoHSRB):
     scene_url: ClassVar[str] = Sage10kActionableScenes.GYM
 
     @property
-    def robot_starting_pose(self) -> Pose:
-        return Pose.from_xyz_rpy(x=3, y=-7, z=0, reference_frame=self.world.root)
+    def robot_starting_pose(self) -> Pose3Dimensional:
+        """
+        The pose the robot starts the demo from.
+        """
+        return Pose3Dimensional.from_xyz_rpy(
+            x=3, y=-7, z=0, reference_frame=self.world.root
+        )
 
     @property
-    def world_P_object_of_interest(self) -> Point3:
-        return Point3(1.03, -0.716, 0.203, reference_frame=self.world.root)
+    def world_P_object_of_interest(self) -> Point3Dimensional:
+        return Point3Dimensional(1.03, -0.716, 0.203, reference_frame=self.world.root)
 
     @property
-    def pickup_navigation_pose(self) -> Pose2D:
+    def pickup_navigation_pose(self) -> Pose2Dimensional:
         """
         Where the robot stands to pick up the object of interest.
         """
-        return Pose2D.from_xy_yaw(
+        return Pose2Dimensional.from_xy_yaw(
             x=0.94, y=0.2, yaw=-np.pi / 2, reference_frame=self.world.root
         )
 
     @property
-    def place_pose(self) -> Pose:
-        return Pose.from_xyz_rpy(
-            -0.15, 4.55, 0.865, yaw=np.pi / 2, reference_frame=self.world.root
+    def place_pose(self) -> Pose3Dimensional:
+        """
+        The pose at which the demo places the object.
+        """
+        return Pose3Dimensional.from_xyz_rpy(
+            x=-0.15, y=4.55, z=0.865, yaw=np.pi / 2, reference_frame=self.world.root
         )
 
     @property
-    def place_navigation_pose(self) -> Pose2D:
+    def place_navigation_pose(self) -> Pose2Dimensional:
         """
         Where the robot stands to put the object down at :attr:`place_pose`.
         """
-        return Pose2D.from_xy_yaw(
+        return Pose2Dimensional.from_xy_yaw(
             x=-0.12, y=4, yaw=np.pi / 2, reference_frame=self.world.root
         )
 
@@ -220,7 +248,7 @@ class Sage10kGymDemo(Sage10kAbstractDemoHSRB):
         open_door = Sage10kOpenDoor(door=self.main_entrance)
 
         [body] = self.world.get_bodies_by_global_position(
-            self.world_P_object_of_interest, 0.1
+            world_P_body=self.world_P_object_of_interest, maximum_distance=0.1
         )
         object_of_interest = an(
             entity(
@@ -235,17 +263,17 @@ class Sage10kGymDemo(Sage10kAbstractDemoHSRB):
                 open_door,
                 ParkArmsAction(arms=self.robot.all_arms),
                 NavigateAction(
-                    planar_goal_pose=Pose2D.from_xy_yaw(
+                    planar_goal_pose=Pose2Dimensional.from_xy_yaw(
                         x=2.81, y=-3.76, reference_frame=self.world.root
                     )
                 ),
                 NavigateAction(
-                    planar_goal_pose=Pose2D.from_xy_yaw(
+                    planar_goal_pose=Pose2Dimensional.from_xy_yaw(
                         x=-0.75, y=-3.33, reference_frame=self.world.root
                     )
                 ),
                 NavigateAction(
-                    planar_goal_pose=Pose2D.from_xy_yaw(
+                    planar_goal_pose=Pose2Dimensional.from_xy_yaw(
                         x=0, y=0.8, reference_frame=self.world.root
                     )
                 ),
@@ -266,7 +294,7 @@ class Sage10kGymDemo(Sage10kAbstractDemoHSRB):
         return plan
 
 
-@dataclass
+@dataclass(kw_only=True)
 class Sage10kTVStudioDemo(Sage10kAbstractDemoHSRB):
     """
     Get the book from the table and present it to the audience.
@@ -275,14 +303,29 @@ class Sage10kTVStudioDemo(Sage10kAbstractDemoHSRB):
     scene_url: ClassVar[str] = Sage10kActionableScenes.TV_STUDIO
 
     @property
-    def robot_starting_pose(self) -> Pose:
-        return Pose.from_xyz_rpy(x=12.5, y=3, z=0, reference_frame=self.world.root)
+    def robot_starting_pose(self) -> Pose3Dimensional:
+        """
+        The pose the robot starts the demo from.
+        """
+        return Pose3Dimensional.from_xyz_rpy(
+            x=12.5, y=3, z=0, reference_frame=self.world.root
+        )
 
     @property
     def book_to_pick(self) -> NaturalLanguageWithTypeDescription:
+        """
+        :return: The book on the coffee table with the smallest y coordinate in the table's
+            frame.
+        """
+
         @symbolic_function
         def closes_to_border(target) -> float:
-            return self.world.transform(target.global_pose, couch_table.root).y
+            """
+            :return: The y coordinate of ``target``'s global pose in the coffee table's frame.
+            """
+            return self.world.transform(
+                spatial_object=target.global_pose, target_frame=couch_table.root
+            ).y
 
         v = variable(
             NaturalLanguageWithTypeDescription,
@@ -320,20 +363,20 @@ class Sage10kTVStudioDemo(Sage10kAbstractDemoHSRB):
         """
         open_door = Sage10kOpenDoor(door=self.main_entrance)
         mpa = MoveAndPickUpAction.from_standing_position(
-            standing_position=Pose2D.from_xy_yaw(
+            standing_position=Pose2Dimensional.from_xy_yaw(
                 x=6.83, y=5.38, yaw=1.78, reference_frame=self.world.root
             ),
             grasp=self.book_to_pick.grasp_candidates()[0],
             arm=self.arm,
         )
         present_book = NavigateAction(
-            planar_goal_pose=Pose2D.from_pose(self.robot_starting_pose)
+            planar_goal_pose=Pose2Dimensional.from_pose(pose=self.robot_starting_pose)
         )
 
         return Sequence(nodes=[open_door, mpa, present_book])
 
 
-@dataclass
+@dataclass(kw_only=True)
 class Sage10kCraftsmanLobbyDemo(Sage10kAbstractDemoHSRB):
     """
     Put something to read next to the clean couch.
@@ -342,23 +385,38 @@ class Sage10kCraftsmanLobbyDemo(Sage10kAbstractDemoHSRB):
     scene_url: ClassVar[str] = Sage10kActionableScenes.CRAFTSMAN_LOBBY
 
     @property
-    def robot_starting_pose(self) -> Pose:
-        return Pose.from_xyz_rpy(x=14, y=6, z=0, reference_frame=self.world.root)
+    def robot_starting_pose(self) -> Pose3Dimensional:
+        """
+        The pose the robot starts the demo from.
+        """
+        return Pose3Dimensional.from_xyz_rpy(
+            x=14, y=6, z=0, reference_frame=self.world.root
+        )
 
     @property
-    def pickup_navigation_pose(self) -> Pose2D:
+    def pickup_navigation_pose(self) -> Pose2Dimensional:
         """
         Where the robot stands to pick up the object of interest.
         """
-        return Pose2D.from_xy_yaw(
+        return Pose2Dimensional.from_xy_yaw(
             x=6.83, y=5.38, yaw=1.78, reference_frame=self.world.root
         )
 
     @property
     def book_to_pick(self) -> NaturalLanguageWithTypeDescription:
+        """
+        :return: The book on the coffee table with the smallest y coordinate in the table's
+            frame.
+        """
+
         @symbolic_function
         def closes_to_border(target) -> float:
-            return self.world.transform(target.global_pose, couch_table.root).y
+            """
+            :return: The y coordinate of ``target``'s global pose in the coffee table's frame.
+            """
+            return self.world.transform(
+                spatial_object=target.global_pose, target_frame=couch_table.root
+            ).y
 
         v = variable(
             NaturalLanguageWithTypeDescription,
@@ -393,7 +451,7 @@ class Sage10kCraftsmanLobbyDemo(Sage10kAbstractDemoHSRB):
         """
         Opens the main entrance, picks the book up and places it next to the couch.
         """
-        target_pose = Pose.from_xyz_rpy(
+        target_pose = Pose3Dimensional.from_xyz_rpy(
             x=5.48, y=7.46, z=0.8, yaw=-np.pi / 2, reference_frame=self.world.root
         )
         open_door = Sage10kOpenDoor(door=self.main_entrance)
@@ -404,7 +462,7 @@ class Sage10kCraftsmanLobbyDemo(Sage10kAbstractDemoHSRB):
         )
         mpp = MoveAndPlaceAction.from_standing_position(
             graspable=self.book_to_pick,
-            standing_position=Pose2D.from_xy_yaw(
+            standing_position=Pose2Dimensional.from_xy_yaw(
                 x=5.48, y=6.96, reference_frame=self.world.root
             ),
             goal_pose=target_pose,
@@ -414,7 +472,7 @@ class Sage10kCraftsmanLobbyDemo(Sage10kAbstractDemoHSRB):
         return Sequence(nodes=[open_door, mpu, mpp])
 
 
-@dataclass
+@dataclass(kw_only=True)
 class Sage10kTropicalWarehouse(Sage10kAbstractDemoHSRB):
     """
     Fetch me a cup from the warehouse.
@@ -423,15 +481,20 @@ class Sage10kTropicalWarehouse(Sage10kAbstractDemoHSRB):
     scene_url: ClassVar[str] = Sage10kActionableScenes.TROPICAL_WAREHOUSE
 
     @property
-    def robot_starting_pose(self) -> Pose:
-        return Pose.from_xyz_rpy(x=14, y=4.5, z=0, reference_frame=self.world.root)
+    def robot_starting_pose(self) -> Pose3Dimensional:
+        """
+        The pose the robot starts the demo from.
+        """
+        return Pose3Dimensional.from_xyz_rpy(
+            x=14, y=4.5, z=0, reference_frame=self.world.root
+        )
 
     @property
-    def pickup_navigation_pose(self) -> Pose2D:
+    def pickup_navigation_pose(self) -> Pose2Dimensional:
         """
         Where the robot stands to pick up the object of interest.
         """
-        return Pose2D.from_xy_yaw(
+        return Pose2Dimensional.from_xy_yaw(
             x=2.45265, y=7.28, yaw=2.16, reference_frame=self.world.root
         )
 
@@ -439,10 +502,15 @@ class Sage10kTropicalWarehouse(Sage10kAbstractDemoHSRB):
     def target_to_pick(self) -> NaturalLanguageWithTypeDescription:
 
         @symbolic_function
-        def planar_distance(point1: Point3, point2: Point3) -> Scalar:
-            return point1.euclidean_distance(point2)
+        def planar_distance(
+            point1: Point3Dimensional, point2: Point3Dimensional
+        ) -> Scalar:
+            """
+            :return: The straight-line distance between the two points.
+            """
+            return point1.euclidean_distance(other=point2)
 
-        point_guess = Pose.from_xyz_rpy(
+        point_guess = Pose3Dimensional.from_xyz_rpy(
             x=2.19, y=7.64, z=0.35, reference_frame=self.world.root
         ).position
         target_v = variable(
@@ -467,12 +535,12 @@ class Sage10kTropicalWarehouse(Sage10kAbstractDemoHSRB):
         with the arm parked, and brings it back to :attr:`robot_starting_pose`.
         """
         navigate1 = NavigateAction(
-            planar_goal_pose=Pose2D.from_xy_yaw(
+            planar_goal_pose=Pose2Dimensional.from_xy_yaw(
                 x=2.86, y=5.89, reference_frame=self.world.root
             )
         )
         navigate2 = NavigateAction(
-            planar_goal_pose=Pose2D.from_xy_yaw(
+            planar_goal_pose=Pose2Dimensional.from_xy_yaw(
                 x=2.86, y=5.89, reference_frame=self.world.root
             )
         )
@@ -485,7 +553,7 @@ class Sage10kTropicalWarehouse(Sage10kAbstractDemoHSRB):
         open_door = Sage10kOpenDoor(door=self.main_entrance)
         park_arms = ParkArmsAction(arms=[self.arm])
         present = NavigateAction(
-            planar_goal_pose=Pose2D.from_pose(self.robot_starting_pose)
+            planar_goal_pose=Pose2Dimensional.from_pose(pose=self.robot_starting_pose)
         )
 
         return Sequence(
@@ -493,7 +561,7 @@ class Sage10kTropicalWarehouse(Sage10kAbstractDemoHSRB):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class Sage10kVaporwave(Sage10kAbstractDemoHSRB):
     """
     Fetch me a cup from the warehouse.
@@ -502,15 +570,20 @@ class Sage10kVaporwave(Sage10kAbstractDemoHSRB):
     scene_url: ClassVar[str] = Sage10kActionableScenes.VAPORWAVE
 
     @property
-    def robot_starting_pose(self) -> Pose:
-        return Pose.from_xyz_rpy(x=4.4, y=10, z=0, reference_frame=self.world.root)
+    def robot_starting_pose(self) -> Pose3Dimensional:
+        """
+        The pose the robot starts the demo from.
+        """
+        return Pose3Dimensional.from_xyz_rpy(
+            x=4.4, y=10, z=0, reference_frame=self.world.root
+        )
 
     @property
-    def pickup_navigation_pose(self) -> Pose2D:
+    def pickup_navigation_pose(self) -> Pose2Dimensional:
         """
         Where the robot stands to pick up the object of interest.
         """
-        return Pose2D.from_xy_yaw(
+        return Pose2Dimensional.from_xy_yaw(
             x=0.93235, y=4.74108, yaw=2.90782, reference_frame=self.world.root
         )
 
@@ -518,10 +591,15 @@ class Sage10kVaporwave(Sage10kAbstractDemoHSRB):
     def target_to_pick(self) -> NaturalLanguageWithTypeDescription:
 
         @symbolic_function
-        def planar_distance(point1: Point3, point2: Point3) -> Scalar:
-            return point1.euclidean_distance(point2)
+        def planar_distance(
+            point1: Point3Dimensional, point2: Point3Dimensional
+        ) -> Scalar:
+            """
+            :return: The straight-line distance between the two points.
+            """
+            return point1.euclidean_distance(other=point2)
 
-        point_guess = Pose.from_xyz_rpy(
+        point_guess = Pose3Dimensional.from_xyz_rpy(
             x=0.468, y=4.87, z=0.528, reference_frame=self.world.root
         ).position
         target_v = variable(
@@ -552,12 +630,12 @@ class Sage10kVaporwave(Sage10kAbstractDemoHSRB):
 
         open_door = Sage10kOpenDoor(door=self.main_entrance)
         park_arms = ParkArmsAction(arms=[self.arm])
-        place_target_pose = Pose.from_xyz_rpy(
+        place_target_pose = Pose3Dimensional.from_xyz_rpy(
             x=0.605, y=1.615, z=0.66, reference_frame=self.world.root
         )
         mpp = MoveAndPlaceAction.from_standing_position(
             graspable=self.target_to_pick,
-            standing_position=Pose2D.from_xy_yaw(
+            standing_position=Pose2Dimensional.from_xy_yaw(
                 x=0.605, y=2.115, yaw=-1.5708, reference_frame=self.world.root
             ),
             goal_pose=place_target_pose,
@@ -569,7 +647,7 @@ class Sage10kVaporwave(Sage10kAbstractDemoHSRB):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class Sage10kEclecticResidence(Sage10kAbstractDemoHSRB):
     """
     Fetch me a cup from the warehouse.
@@ -578,17 +656,20 @@ class Sage10kEclecticResidence(Sage10kAbstractDemoHSRB):
     scene_url: ClassVar[str] = Sage10kActionableScenes.ECLECTIC_RESIDENCE
 
     @property
-    def robot_starting_pose(self) -> Pose:
-        return Pose.from_xyz_rpy(
+    def robot_starting_pose(self) -> Pose3Dimensional:
+        """
+        The pose the robot starts the demo from.
+        """
+        return Pose3Dimensional.from_xyz_rpy(
             x=1.5, y=8, z=0, yaw=np.pi / 2, reference_frame=self.world.root
         )
 
     @property
-    def pickup_navigation_pose(self) -> Pose2D:
+    def pickup_navigation_pose(self) -> Pose2Dimensional:
         """
         Where the robot stands to pick up the object of interest.
         """
-        return Pose2D.from_xy_yaw(
+        return Pose2Dimensional.from_xy_yaw(
             x=2.7337, y=4.60152, yaw=-1.79685, reference_frame=self.world.root
         )
 
@@ -596,10 +677,15 @@ class Sage10kEclecticResidence(Sage10kAbstractDemoHSRB):
     def target_to_pick(self) -> NaturalLanguageWithTypeDescription:
 
         @symbolic_function
-        def planar_distance(point1: Point3, point2: Point3) -> Scalar:
-            return point1.euclidean_distance(point2)
+        def planar_distance(
+            point1: Point3Dimensional, point2: Point3Dimensional
+        ) -> Scalar:
+            """
+            :return: The straight-line distance between the two points.
+            """
+            return point1.euclidean_distance(other=point2)
 
-        point_guess = Pose.from_xyz_rpy(
+        point_guess = Pose3Dimensional.from_xyz_rpy(
             x=2.66, y=4.35, z=0.442, reference_frame=self.world.root
         ).position
         target_v = variable(
@@ -624,12 +710,12 @@ class Sage10kEclecticResidence(Sage10kAbstractDemoHSRB):
         with the arm parked, and brings it back to :attr:`robot_starting_pose`.
         """
         navigate1 = NavigateAction(
-            planar_goal_pose=Pose2D.from_xy_yaw(
+            planar_goal_pose=Pose2Dimensional.from_xy_yaw(
                 x=1.27, y=4.45, reference_frame=self.world.root
             )
         )
         navigate2 = NavigateAction(
-            planar_goal_pose=Pose2D.from_xy_yaw(
+            planar_goal_pose=Pose2Dimensional.from_xy_yaw(
                 x=1.27, y=4.45, reference_frame=self.world.root
             )
         )
@@ -642,7 +728,7 @@ class Sage10kEclecticResidence(Sage10kAbstractDemoHSRB):
         open_door = Sage10kOpenDoor(door=self.main_entrance)
         park_arms = ParkArmsAction(arms=[self.arm])
         present = NavigateAction(
-            planar_goal_pose=Pose2D.from_pose(self.robot_starting_pose)
+            planar_goal_pose=Pose2Dimensional.from_pose(pose=self.robot_starting_pose)
         )
 
         return Sequence(
@@ -658,7 +744,7 @@ class Sage10kEclecticResidence(Sage10kAbstractDemoHSRB):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class Sage10kSouthwesternStoreDemo(Sage10kAbstractDemoHSRB):
     """
     Moves an object from one place to another in the southwestern store scene.
@@ -679,7 +765,7 @@ class Sage10kSouthwesternStoreDemo(Sage10kAbstractDemoHSRB):
                 open_door,
                 ParkArmsAction(arms=self.robot.all_arms),
                 NavigateAction(
-                    planar_goal_pose=Pose2D.from_xy_yaw(
+                    planar_goal_pose=Pose2Dimensional.from_xy_yaw(
                         x=0.81, y=4.81, reference_frame=self.world.root
                     )
                 ),
@@ -690,7 +776,7 @@ class Sage10kSouthwesternStoreDemo(Sage10kAbstractDemoHSRB):
                 ),
                 ParkArmsAction(arms=self.robot.all_arms),
                 NavigateAction(
-                    planar_goal_pose=Pose2D.from_xy_yaw(
+                    planar_goal_pose=Pose2Dimensional.from_xy_yaw(
                         x=0.81, y=4.81, reference_frame=self.world.root
                     )
                 ),
@@ -702,7 +788,7 @@ class Sage10kSouthwesternStoreDemo(Sage10kAbstractDemoHSRB):
                 ),
                 ParkArmsAction(arms=self.robot.all_arms),
                 NavigateAction(
-                    planar_goal_pose=Pose2D.from_xy_yaw(
+                    planar_goal_pose=Pose2Dimensional.from_xy_yaw(
                         x=0.48, y=4.81, reference_frame=self.world.root
                     )
                 ),
@@ -713,10 +799,15 @@ class Sage10kSouthwesternStoreDemo(Sage10kAbstractDemoHSRB):
     @property
     def object_of_interest(self) -> NaturalLanguageWithTypeDescription:
         @symbolic_function
-        def planar_distance(point1: Point3, point2: Point3) -> Scalar:
-            return point1.euclidean_distance(point2)
+        def planar_distance(
+            point1: Point3Dimensional, point2: Point3Dimensional
+        ) -> Scalar:
+            """
+            :return: The straight-line distance between the two points.
+            """
+            return point1.euclidean_distance(other=point2)
 
-        near_pose = Pose.from_xyz_rpy(
+        near_pose = Pose3Dimensional.from_xyz_rpy(
             x=1.7, y=0.49, z=1.17, reference_frame=self.world.root
         )
         v_final = variable(
@@ -735,27 +826,37 @@ class Sage10kSouthwesternStoreDemo(Sage10kAbstractDemoHSRB):
 
     @property
     def robot_starting_pose(self):
-        return Pose.from_xyz_rpy(3.8, 6.5)
+        """
+        The pose the robot starts the demo from.
+        """
+        return Pose3Dimensional.from_xyz_rpy(x=3.8, y=6.5)
 
     @property
-    def pickup_navigation_pose(self) -> Pose2D:
+    def pickup_navigation_pose(self) -> Pose2Dimensional:
         """
         Where the robot stands to pick up the object of interest.
         """
-        return Pose2D.from_xy_yaw(
+        return Pose2Dimensional.from_xy_yaw(
             x=0.63, y=0.7, yaw=np.pi / 2, reference_frame=self.world.root
         )
 
     @property
-    def place_pose(self) -> Pose:
-        return Pose.from_xyz_rpy(4.41, 4.46, z=0.368, reference_frame=self.world.root)
+    def place_pose(self) -> Pose3Dimensional:
+        """
+        The pose at which the demo places the object.
+        """
+        return Pose3Dimensional.from_xyz_rpy(
+            x=4.41, y=4.46, z=0.368, reference_frame=self.world.root
+        )
 
     @property
-    def place_navigation_pose(self) -> Pose2D:
+    def place_navigation_pose(self) -> Pose2Dimensional:
         """
         Where the robot stands to put the object down at :attr:`place_pose`.
         """
-        return Pose2D.from_xy_yaw(x=3.99, y=4.66, reference_frame=self.world.root)
+        return Pose2Dimensional.from_xy_yaw(
+            x=3.99, y=4.66, reference_frame=self.world.root
+        )
 
     @cached_property
     def main_entrance(self):
@@ -768,7 +869,10 @@ class Sage10kSouthwesternStoreDemo(Sage10kAbstractDemoHSRB):
         ).first()
         return main_entrance
 
-    def preprocess_world(self):
+    def preprocess_world(self) -> None:
+        """
+        Also remove the benches, see :meth:`Sage10kAbstractDemoHSRB.preprocess_world`.
+        """
         super().preprocess_world()
         v = variable(
             NaturalLanguageWithTypeDescription,
@@ -777,17 +881,19 @@ class Sage10kSouthwesternStoreDemo(Sage10kAbstractDemoHSRB):
         obstacles_of_main_entrance = an(
             entity(v).where(
                 compute_euclidean_planar_distance(
-                    v.root, self.main_entrance.root, Vector3.Z()
+                    v.root, self.main_entrance.root, Vector3Dimensional.Z()
                 )
                 < 0.9
             )
         )
         benches = an(entity(v).where(contains(v.type_description, "bench")))
-        self.remove_rooted_annotations(obstacles_of_main_entrance.evaluate())
-        self.remove_rooted_annotations(benches.evaluate())
+        self.remove_rooted_annotations(
+            semantic_annotations=obstacles_of_main_entrance.evaluate()
+        )
+        self.remove_rooted_annotations(semantic_annotations=benches.evaluate())
 
 
-@dataclass
+@dataclass(kw_only=True)
 class Sage10kBrutalistStoreDemo(Sage10kAbstractDemoHSRB):
     """
     Moves an object from one place to another in the brutalist store scene.
@@ -808,7 +914,7 @@ class Sage10kBrutalistStoreDemo(Sage10kAbstractDemoHSRB):
                 open_door,
                 ParkArmsAction(arms=self.robot.all_arms),
                 NavigateAction(
-                    planar_goal_pose=Pose2D.from_xy_yaw(
+                    planar_goal_pose=Pose2Dimensional.from_xy_yaw(
                         x=12, y=8.13, reference_frame=self.world.root
                     )
                 ),
@@ -825,7 +931,7 @@ class Sage10kBrutalistStoreDemo(Sage10kAbstractDemoHSRB):
                     goal_pose=self.place_pose,
                 ),
                 NavigateAction(
-                    planar_goal_pose=Pose2D.from_xy_yaw(
+                    planar_goal_pose=Pose2Dimensional.from_xy_yaw(
                         x=12, y=8.13, reference_frame=self.world.root
                     )
                 ),
@@ -836,10 +942,15 @@ class Sage10kBrutalistStoreDemo(Sage10kAbstractDemoHSRB):
     @property
     def object_of_interest(self) -> NaturalLanguageWithTypeDescription:
         @symbolic_function
-        def planar_distance(point1: Point3, point2: Point3) -> Scalar:
-            return point1.euclidean_distance(point2)
+        def planar_distance(
+            point1: Point3Dimensional, point2: Point3Dimensional
+        ) -> Scalar:
+            """
+            :return: The straight-line distance between the two points.
+            """
+            return point1.euclidean_distance(other=point2)
 
-        near_pose = Pose.from_xyz_rpy(
+        near_pose = Pose3Dimensional.from_xyz_rpy(
             x=8.28, y=0.35, z=0.69, reference_frame=self.world.root
         )
         v_final = variable(
@@ -858,29 +969,35 @@ class Sage10kBrutalistStoreDemo(Sage10kAbstractDemoHSRB):
 
     @property
     def robot_starting_pose(self):
-        return Pose.from_xyz_rpy(18.5, 8)
+        """
+        The pose the robot starts the demo from.
+        """
+        return Pose3Dimensional.from_xyz_rpy(x=18.5, y=8)
 
     @property
-    def pickup_navigation_pose(self) -> Pose2D:
+    def pickup_navigation_pose(self) -> Pose2Dimensional:
         """
         Where the robot stands to pick up the object of interest.
         """
-        return Pose2D.from_xy_yaw(
+        return Pose2Dimensional.from_xy_yaw(
             x=8.31, y=0.82, yaw=np.pi, reference_frame=self.world.root
         )
 
     @property
-    def place_pose(self) -> Pose:
-        return Pose.from_xyz_rpy(
-            0.32, 5.81, 0.588, yaw=np.pi / 2, reference_frame=self.world.root
+    def place_pose(self) -> Pose3Dimensional:
+        """
+        The pose at which the demo places the object.
+        """
+        return Pose3Dimensional.from_xyz_rpy(
+            x=0.32, y=5.81, z=0.588, yaw=np.pi / 2, reference_frame=self.world.root
         )
 
     @property
-    def place_navigation_pose(self) -> Pose2D:
+    def place_navigation_pose(self) -> Pose2Dimensional:
         """
         Where the robot stands to put the object down at :attr:`place_pose`.
         """
-        return Pose2D.from_xy_yaw(
+        return Pose2Dimensional.from_xy_yaw(
             x=0.66, y=5.81, yaw=np.pi / 2, reference_frame=self.world.root
         )
 
@@ -898,7 +1015,7 @@ class Sage10kBrutalistStoreDemo(Sage10kAbstractDemoHSRB):
         return main_entrance
 
 
-@dataclass
+@dataclass(kw_only=True)
 class Sage10kAmericanBuffetDemo(Sage10kAbstractDemoHSRB):
     """
     Moves an object from one place to another in the American buffet restaurant scene.
@@ -913,7 +1030,9 @@ class Sage10kAmericanBuffetDemo(Sage10kAbstractDemoHSRB):
         """
         arm = self.arm
         open_door = Sage10kOpenDoor(door=self.main_entrance)
-        navigate = Pose2D.from_xy_yaw(x=5.14, y=2.85, reference_frame=self.world.root)
+        navigate = Pose2Dimensional.from_xy_yaw(
+            x=5.14, y=2.85, reference_frame=self.world.root
+        )
 
         plan = Sequence(
             nodes=[
@@ -938,15 +1057,27 @@ class Sage10kAmericanBuffetDemo(Sage10kAbstractDemoHSRB):
 
     @property
     def robot_starting_pose(self):
-        return Pose.from_xyz_rpy(5.45, 13.00, reference_frame=self.world.root)
+        """
+        The pose the robot starts the demo from.
+        """
+        return Pose3Dimensional.from_xyz_rpy(
+            x=5.45, y=13.00, reference_frame=self.world.root
+        )
 
     @property
     def object_of_interest(self) -> NaturalLanguageWithTypeDescription:
         @symbolic_function
-        def planar_distance(point1: Point3, point2: Point3) -> Scalar:
-            return point1.euclidean_distance(point2)
+        def planar_distance(
+            point1: Point3Dimensional, point2: Point3Dimensional
+        ) -> Scalar:
+            """
+            :return: The straight-line distance between the two points.
+            """
+            return point1.euclidean_distance(other=point2)
 
-        pose = Pose.from_xyz_rpy(x=4.06, y=8.64, reference_frame=self.world.root)
+        pose = Pose3Dimensional.from_xyz_rpy(
+            x=4.06, y=8.64, reference_frame=self.world.root
+        )
         v_table = variable(
             NaturalLanguageWithTypeDescription,
             self.world.semantic_annotations,
@@ -973,26 +1104,29 @@ class Sage10kAmericanBuffetDemo(Sage10kAbstractDemoHSRB):
         return cup
 
     @property
-    def pickup_navigation_pose(self) -> Pose2D:
+    def pickup_navigation_pose(self) -> Pose2Dimensional:
         """
         Where the robot stands to pick up the object of interest.
         """
-        return Pose2D.from_xy_yaw(
+        return Pose2Dimensional.from_xy_yaw(
             x=4.66, y=8.62, yaw=0, reference_frame=self.world.root
         )
 
     @property
-    def place_pose(self) -> Pose:
-        return Pose.from_xyz_rpy(
-            7.61, 0.997, 0.6, yaw=np.pi / 2, reference_frame=self.world.root
+    def place_pose(self) -> Pose3Dimensional:
+        """
+        The pose at which the demo places the object.
+        """
+        return Pose3Dimensional.from_xyz_rpy(
+            x=7.61, y=0.997, z=0.6, yaw=np.pi / 2, reference_frame=self.world.root
         )
 
     @property
-    def place_navigation_pose(self) -> Pose2D:
+    def place_navigation_pose(self) -> Pose2Dimensional:
         """
         Where the robot stands to put the object down at :attr:`place_pose`.
         """
-        return Pose2D.from_xy_yaw(
+        return Pose2Dimensional.from_xy_yaw(
             x=7.23, y=1.16, yaw=np.pi / 2, reference_frame=self.world.root
         )
 

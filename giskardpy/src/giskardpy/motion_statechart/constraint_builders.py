@@ -14,9 +14,9 @@ from giskardpy.qp.bound_cap import RotationBoundCap, VectorBoundCap
 from giskardpy.qp.constraint_collection import ConstraintCollection
 from krrood_spatial_math.spatial_types import (
     AxisAngle,
-    Point3,
+    Point3Dimensional,
     Quaternion,
-    Vector3,
+    Vector3Dimensional,
     RotationMatrix,
 )
 
@@ -55,8 +55,8 @@ class GeometricConstraintBuilder:
     def add_point_goal_constraints(
         self,
         *,
-        frame_P_current: Point3,
-        frame_P_goal: Point3,
+        frame_P_current: Point3Dimensional,
+        frame_P_goal: Point3Dimensional,
         cruise_velocity: sm.ScalarData,
         quadratic_weight: sm.ScalarData,
         name: str | None = None,
@@ -123,8 +123,8 @@ class GeometricConstraintBuilder:
     def add_vector_goal_constraints(
         self,
         *,
-        frame_V_current: Vector3,
-        frame_V_goal: Vector3,
+        frame_V_current: Vector3Dimensional,
+        frame_V_goal: Vector3Dimensional,
         cruise_velocity: sm.ScalarData,
         quadratic_weight: sm.ScalarData = DefaultWeights.WEIGHT_BELOW_COLLISION_AVOIDANCE,
         name: str | None = None,
@@ -139,13 +139,13 @@ class GeometricConstraintBuilder:
         :param frame_V_goal: a vector describing a 3D vector
         :param cruise_velocity: rad/s
         """
-        angle = sm.safe_acos(frame_V_current.dot(frame_V_goal))
+        angle = sm.safe_acos(frame_V_current.dot(other=frame_V_goal))
         # step at most VelocityScale.ROTATION, read as an angle, towards the goal,
         # so the error stays tangential and away from the singularity at pi
         angle_limited = sm.min(angle, VelocityScale.ROTATION)
         angle_limited = angle_limited.safe_division(other=angle)
         root_V_goal_normal_intermediate = frame_V_current.slerp(
-            frame_V_goal, angle_limited
+            other=frame_V_goal, t=angle_limited
         )
 
         error = root_V_goal_normal_intermediate - frame_V_current
@@ -208,33 +208,25 @@ class GeometricConstraintBuilder:
         name: str | None = None,
     ) -> None:
         """
-        Adds one constraint turning frame_R_current about the z-axis of the frame until
-        it faces the way frame_R_goal does, for a rotation that can only turn about that
-        axis.
+        Adds one constraint closing the angle about the z-axis between frame_R_current
+        and frame_R_goal, the shorter way round. A goal yaw depending on active dofs is
+        closed by moving them too. Express both relative to the same frame.
 
-        Make sure that both are expressed relative to the same frame.
         :param frame_R_current: current rotation, turned only about the z-axis of the
             frame. It should depend on active dofs.
         :param frame_R_goal: goal rotation, of which only the yaw is reached
         :param cruise_velocity: rad/s
         """
-        frame_R_goal_yaw = RotationMatrix.from_rpy(
-            yaw=frame_R_goal.rpy[2], reference_frame=frame_R_goal.reference_frame
-        )
-        quaternion_error = self._quaternion_error(
-            frame_R_current=frame_R_current, frame_R_goal=frame_R_goal_yaw
+        angle_to_goal = sm.shortest_angular_distance(
+            frame_R_current.rpy[2], frame_R_goal.rpy[2]
         )
         self.collection.add_equality_constraint(
-            task_expression=quaternion_error.z,
-            equality_bound=-quaternion_error.z,
+            task_expression=-angle_to_goal,
+            equality_bound=angle_to_goal,
             quadratic_weight=quadratic_weight,
-            cruise_velocity=sm.Scalar(cruise_velocity)
-            * self.quaternion_error_per_radian,
+            cruise_velocity=cruise_velocity,
             name=name,
-            bound_cap=RotationBoundCap(
-                quaternion_error_bounds=sm.Vector([-quaternion_error.z])
-            ),
-            velocity_scale=VelocityScale.ROTATION * self.quaternion_error_per_radian,
+            velocity_scale=VelocityScale.ROTATION,
         )
 
     @staticmethod
@@ -248,14 +240,16 @@ class GeometricConstraintBuilder:
         # avoid singularity
         # the sign determines in which direction the robot moves when in singularity.
         # -0.0001 preserves the old behavior from before this goal was refactored
-        hack = RotationMatrix.from_axis_angle(AxisAngle(Vector3.Z(), -0.0001))
-        frame_R_current = frame_R_current.dot(hack)
+        hack = RotationMatrix.from_axis_angle(
+            axis_angle=AxisAngle(Vector3Dimensional.Z(), -0.0001)
+        )
+        frame_R_current = frame_R_current.to_coordinate_change() @ hack
         current_quaternion = frame_R_current.quaternion
         goal_quaternion = frame_R_goal.quaternion
         goal_quaternion = sm.if_less(
-            goal_quaternion.dot(current_quaternion),
+            goal_quaternion.dot(other=current_quaternion),
             0,
             -goal_quaternion,
             goal_quaternion,
         )
-        return current_quaternion.diff(goal_quaternion)
+        return current_quaternion.diff(q=goal_quaternion)

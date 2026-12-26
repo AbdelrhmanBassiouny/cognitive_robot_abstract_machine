@@ -13,7 +13,7 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
-from krrood.ormatic.data_access_objects.helper import to_dao
+from krrood.ormatic.data_access_objects.helper import to_data_access_object
 from semantic_digital_twin.semantic_annotations.mixins import HasRootBody
 from semantic_digital_twin.semantic_annotations.qualities.quality import (
     MassDensity,
@@ -31,6 +31,8 @@ from semantic_digital_twin.semantic_annotations.semantic_annotations import (
     Egg,
     EggShell,
     Flesh,
+    Milk,
+    MilkCarton,
     Peel,
     Yolk,
     Albumen,
@@ -112,7 +114,7 @@ def test_a_new_annotation_has_the_defaults_of_its_kind(
     A new annotation starts with the defaults of its quality fields, each of which lies
     on the scale of its quality.
     """
-    world = World.create_with_root_body("root")
+    world = World.create_with_root_body(root_body_name="root")
     with world.modify_world():
         annotation = annotation_type.create_with_new_body_in_world(
             name="annotation", world=world
@@ -127,7 +129,7 @@ def test_two_annotations_share_no_default_quality() -> None:
     """
     Every annotation gets its own default qualities, so changing one changes no other.
     """
-    world = World.create_with_root_body("root")
+    world = World.create_with_root_body(root_body_name="root")
     with world.modify_world():
         first = Apple.create_with_new_body_in_world(name="first", world=world)
         second = Apple.create_with_new_body_in_world(name="second", world=world)
@@ -141,7 +143,7 @@ def test_an_annotation_without_defaults_starts_without_qualities() -> None:
     A kind of annotation whose qualities were not measured, such as a box of cereal,
     starts without qualities.
     """
-    world = World.create_with_root_body("root")
+    world = World.create_with_root_body(root_body_name="root")
     with world.modify_world():
         cereal = Cereal.create_with_new_body_in_world(name="cereal", world=world)
 
@@ -154,7 +156,7 @@ def test_a_perceived_quality_replaces_the_default() -> None:
     since it is fresher.
     """
     perceived = MassDensity(value=Quality.closed_range(lower=950.0, upper=950.0))
-    world = World.create_with_root_body("root")
+    world = World.create_with_root_body(root_body_name="root")
     with world.modify_world():
         apple = Apple.create_with_new_body_in_world(name="apple", world=world)
         apple.set_quality(quality=perceived)
@@ -177,7 +179,7 @@ def test_the_part_of_an_apple_has_defaults_a_generic_part_does_not(
     A peel serves many fruits and has no defaults, while an apple's peel has those
     measured on apples, and either can be added to an apple.
     """
-    world = World.create_with_root_body("root")
+    world = World.create_with_root_body(root_body_name="root")
     with world.modify_world():
         apple = Apple.create_with_new_body_in_world(name="apple", world=world)
         part = part_type.create_with_new_body_in_world(name="part", world=world)
@@ -186,6 +188,27 @@ def test_the_part_of_an_apple_has_defaults_a_generic_part_does_not(
     assert issubclass(part_type, generic_part_type)
     assert default_qualities_of(generic_part_type) == []
     assert by_type(part.qualities) == by_type(default_qualities_of(part_type))
+
+
+def test_a_milk_carton_has_the_density_of_the_milk_it_holds() -> None:
+    """
+    The milk inside makes up nearly all of a full carton's mass.
+    """
+    world = World.create_with_root_body(root_body_name="root")
+    with world.modify_world():
+        carton = MilkCarton.create_with_new_body_in_world(name="carton", world=world)
+        milk = Milk(root=carton.root, carton=carton)
+        world.add_semantic_annotation(semantic_annotation=milk)
+
+    assert carton.mass_density == milk.mass_density
+
+
+def test_a_milk_carton_is_as_elastic_as_the_paperboard_it_is_folded_from() -> None:
+    world = World.create_with_root_body(root_body_name="root")
+    with world.modify_world():
+        carton = MilkCarton.create_with_new_body_in_world(name="carton", world=world)
+
+    assert carton.material_elasticity == MaterialElasticity.paperboard
 
 
 # %% Materials
@@ -201,6 +224,7 @@ def test_the_part_of_an_apple_has_defaults_a_generic_part_does_not(
         lambda: MassDensity.cardboard,
         lambda: MaterialElasticity.steel,
         lambda: MaterialElasticity.glass,
+        lambda: MaterialElasticity.paperboard,
     ],
     ids=[
         "density of steel",
@@ -210,6 +234,7 @@ def test_the_part_of_an_apple_has_defaults_a_generic_part_does_not(
         "density of cardboard",
         "elasticity of steel",
         "elasticity of glass",
+        "elasticity of paperboard",
     ],
 )
 def test_a_material_gives_a_new_quality_on_each_access(material) -> None:
@@ -240,7 +265,7 @@ def test_the_defaults_of_a_whole_and_its_parts_survive_the_database(
     The default qualities of a whole and of its parts survive storing the world and
     loading it back, up to the single precision the interval ends are stored in.
     """
-    world = World.create_with_root_body("root")
+    world = World.create_with_root_body(root_body_name="root")
     with world.modify_world():
         whole = whole_type.create_with_new_body_in_world(name="whole", world=world)
         for part_type in part_types:
@@ -249,13 +274,17 @@ def test_the_defaults_of_a_whole_and_its_parts_survive_the_database(
                     name=part_type.__name__, world=world
                 )
             )
-    stored_world = to_dao(world)
+    stored_world = to_data_access_object(source_object=world)
     with in_memory_session_maker() as session:
         session.add(stored_world)
         session.commit()
         session.expunge_all()
-        loaded_world = session.scalar(select(type(stored_world))).from_dao()
-    [loaded_whole] = loaded_world.get_semantic_annotations_by_type(whole_type)
+        loaded_world = session.scalar(
+            select(type(stored_world))
+        ).from_data_access_object()
+    [loaded_whole] = loaded_world.get_semantic_annotations_by_type(
+        semantic_annotation_type=whole_type
+    )
     loaded_parts = {type(part): part for part in loaded_whole.parts}
 
     for loaded, stored in [(loaded_whole, whole)] + [

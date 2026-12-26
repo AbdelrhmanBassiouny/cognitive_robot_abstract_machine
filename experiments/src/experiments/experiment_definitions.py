@@ -1,13 +1,30 @@
+"""
+Results of experiments, the units their measurements are given in, and the tables they
+are presented in.
+"""
+
 from __future__ import annotations
 
 import enum
 import json
 import pathlib
 import statistics
-from dataclasses import asdict, dataclass, is_dataclass
+from dataclasses import asdict, dataclass, field, is_dataclass
 from enum import StrEnum
 
-from typing_extensions import Any
+from datetime import timedelta
+from pathlib import Path
+
+from krrood.entity_query_language.factories import an, entity, variable
+from krrood.ormatic.data_access_objects.helper import to_data_access_object
+from krrood.ormatic.eql_interface import eql_to_sql
+from krrood.ormatic.utils import create_engine
+import sqlalchemy
+from krrood.ormatic.data_access_objects.helper import get_data_access_object_class
+from sqlalchemy import Table
+from sqlalchemy.orm import sessionmaker
+from typing_extensions import Any, TypeVar
+
 
 from krrood.class_diagrams.utils import get_type_hints_of_object
 from krrood.exceptions import DataclassException
@@ -21,6 +38,12 @@ from krrood.class_diagrams.attribute_introspector import (
 )
 
 
+RecordType = TypeVar("RecordType")
+"""
+A class the ORM of the experiments maps.
+"""
+
+
 class Unit(StrEnum):
     """
     The physical unit a :class:`MeanAndStandardDeviation` is expressed in.
@@ -29,15 +52,34 @@ class Unit(StrEnum):
     NONE = ""
     SECONDS = "s"
     MILLISECONDS = "ms"
+    MICROSECONDS = "µs"
+
+    @property
+    def seconds(self) -> float | None:
+        """
+        How many seconds one of this unit is; ``None`` for a unit that is no duration.
+        """
+        return {
+            Unit.SECONDS: 1.0,
+            Unit.MILLISECONDS: 0.001,
+            Unit.MICROSECONDS: 0.000001,
+        }.get(self)
 
 
-_SECONDS_PER_UNIT: dict[Unit, float] = {
-    Unit.SECONDS: 1.0,
-    Unit.MILLISECONDS: 0.001,
-}
+class RunStatus(StrEnum):
+    """
+    How a run ended.
+    """
+
+    FINISHED = "finished"
+    FAILED = "failed"
+    TIMED_OUT = "timed_out"
+    OUT_OF_MEMORY = "out_of_memory"
+    SKIPPED = "skipped"
+    REFUSED = "refused"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class IncompatibleUnitConversionError(DataclassException):
     """
     Raised when a :class:`MeanAndStandardDeviation` is converted to or from a unit that
@@ -61,10 +103,10 @@ class IncompatibleUnitConversionError(DataclassException):
         )
 
     def suggest_correction(self) -> str:
-        return "Only convert between units that are both listed in _SECONDS_PER_UNIT."
+        return "Only convert between units that are both durations, with Unit.seconds."
 
 
-@dataclass
+@dataclass(kw_only=True)
 class MeanAndStandardDeviation:
     """
     Class that represents a mean and standard deviation for tables that will be directly
@@ -94,8 +136,13 @@ class MeanAndStandardDeviation:
 
     @classmethod
     def from_measurements(
-        cls, measurements: list[float], unit: Unit = Unit.NONE
+        cls, *, measurements: list[float], unit: Unit = Unit.NONE
     ) -> MeanAndStandardDeviation:
+        """
+        :param measurements: The measured values; a single one has no spread.
+        :param unit: The unit the measurements are expressed in.
+        :return: Their mean, rounded to 2 decimals, and standard deviation, rounded to 4.
+        """
         std = 0.0 if len(measurements) < 2 else statistics.stdev(measurements)
         return cls(
             mean=round(statistics.mean(measurements), 2),
@@ -103,7 +150,7 @@ class MeanAndStandardDeviation:
             unit=unit,
         )
 
-    def to(self, unit: Unit) -> MeanAndStandardDeviation:
+    def to(self, *, unit: Unit) -> MeanAndStandardDeviation:
         """
         Convert this value to another unit.
 
@@ -111,11 +158,11 @@ class MeanAndStandardDeviation:
         :raises IncompatibleUnitConversionError: If either the current or the requested
             unit has no known conversion factor.
         """
-        if self.unit not in _SECONDS_PER_UNIT or unit not in _SECONDS_PER_UNIT:
+        if self.unit.seconds is None or unit.seconds is None:
             raise IncompatibleUnitConversionError(
                 source_unit=self.unit, target_unit=unit
             )
-        factor = _SECONDS_PER_UNIT[self.unit] / _SECONDS_PER_UNIT[unit]
+        factor = self.unit.seconds / unit.seconds
         return MeanAndStandardDeviation(
             mean=round(self.mean * factor, 2),
             standard_deviation=round(self.standard_deviation * factor, 4),
@@ -123,7 +170,7 @@ class MeanAndStandardDeviation:
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class VolumeBound(Bounds[float]):
     """
     A :class:`Bounds` interval known to contain some volume, for tables that report a
@@ -137,7 +184,7 @@ class VolumeBound(Bounds[float]):
         return f"[{round(self.lower, 4)}, {round(self.upper, 4)}]"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PercentageBound(Bounds[float]):
     """
     A :class:`Bounds` interval, in percent, bounding the ratio of two
@@ -153,7 +200,7 @@ class PercentageBound(Bounds[float]):
 
     @classmethod
     def ratio_of(
-        cls, numerator: VolumeBound, denominator: VolumeBound
+        cls, *, numerator: VolumeBound, denominator: VolumeBound
     ) -> PercentageBound:
         """
         :param numerator: Bound on the covered quantity.
@@ -170,7 +217,7 @@ class PercentageBound(Bounds[float]):
         return cls(lower=lower, upper=upper)
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ExperimentResult:
     """
     Class for results from experiments.
@@ -251,7 +298,7 @@ class RowIsNotAnExperimentResult(Exception):
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ExperimentsTable:
     """
     A collection of experiments ready to be presented as a table in a scientific
@@ -288,7 +335,7 @@ class ExperimentsTable:
         return type(self.experiments[0])
 
     def write_manifest(
-        self, output_directory: pathlib.Path, file_name: str
+        self, *, output_directory: pathlib.Path, file_name: str
     ) -> pathlib.Path:
         """
         Records the rows as JSON alongside the table presenting them.
@@ -298,17 +345,17 @@ class ExperimentsTable:
         :return: Path the manifest was written to.
         """
         manifest_path = output_directory / file_name
-        manifest_path.write_text(json.dumps(self.as_json_rows(), indent=2))
+        manifest_path.write_text(json.dumps(self.to_json_rows(), indent=2))
         return manifest_path
 
-    def as_json_rows(self) -> list[dict[str, Any]]:
+    def to_json_rows(self) -> list[dict[str, Any]]:
         """
         :return: One entry per row, holding the same columns the table presents, so that a
             result reported within another is recorded flat rather than nested.
         """
         return [
             {
-                field_.field.name: self.as_json_value(value)
+                field_.field.name: self.to_json_value(value=value)
                 for field_, value in zip(
                     row.recursive_fields(), row.get_column_values()
                 )
@@ -317,7 +364,7 @@ class ExperimentsTable:
         ]
 
     @classmethod
-    def as_json_value(cls, value: Any) -> Any:
+    def to_json_value(cls, *, value: Any) -> Any:
         """
         :param value: A value that may contain enum members or nested results, neither of
             which :mod:`json` can serialise on its own.
@@ -327,15 +374,15 @@ class ExperimentsTable:
         if isinstance(value, enum.Enum):
             return value.name
         if isinstance(value, dict):
-            return {key: cls.as_json_value(entry) for key, entry in value.items()}
+            return {key: cls.to_json_value(value=entry) for key, entry in value.items()}
         if isinstance(value, (list, tuple)):
-            return [cls.as_json_value(entry) for entry in value]
+            return [cls.to_json_value(value=entry) for entry in value]
         if is_dataclass(value) and not isinstance(value, type):
-            return cls.as_json_value(asdict(value))
+            return cls.to_json_value(value=asdict(value))
         return value
 
 
-@dataclass
+@dataclass(kw_only=True)
 class TypstRenderer:
     """
     Represents a renderer for converting an ExperimentsTable into Typst markup.
@@ -356,7 +403,7 @@ class TypstRenderer:
     What is written where an experiment established no value.
     """
 
-    def render_cell(self, value: Any) -> str:
+    def render_cell(self, *, value: Any) -> str:
         """
         Renders a single value as a reader of the table should see it.
 
@@ -375,12 +422,12 @@ class TypstRenderer:
             return f"{value:.{self.reported_decimals}f}"
         return str(value)
 
-    def render_row(self, row: ExperimentResult) -> str:
+    def render_row(self, *, row: ExperimentResult) -> str:
         """
         Renders the cells of a single row in Typst format.
         """
         return ", ".join(
-            [f"[{self.render_cell(value)}]" for value in row.get_column_values()]
+            [f"[{self.render_cell(value=value)}]" for value in row.get_column_values()]
         )
 
     def render_table(self) -> str:
@@ -405,7 +452,7 @@ class TypstRenderer:
         # 3. Build the rows content
         rows_content = []
         for row in self.experiments_table.experiments:
-            rows_content.append(self.render_row(row))
+            rows_content.append(self.render_row(row=row))
 
         all_cells = header_cells
         if rows_content:
@@ -421,7 +468,7 @@ class TypstRenderer:
         )
         return typst_markup
 
-    def render_figure(self, caption: str) -> str:
+    def render_figure(self, *, caption: str) -> str:
         """
         Renders the table wrapped in a Typst #figure with a caption.
 
@@ -431,4 +478,93 @@ class TypstRenderer:
         :param caption: Caption text describing what the table shows.
         :return: Typst markup for a captioned figure.
         """
-        return f"#figure(\n{self.render_table()},\n  caption: [{caption}]\n)"
+        return f"#figure(\n[{self.render_table()}],\n  caption: [{caption}]\n)"
+
+
+@dataclass(kw_only=True)
+class ExperimentDatabase:
+    """
+    An SQLite database of the rows and records of one experiment, shared by every
+    process of a run, through the ORM interface of the experiments.
+    """
+
+    path: Path
+    """
+    The file of the database, created with its tables on first use.
+    """
+
+    lock_timeout: timedelta = timedelta(minutes=10)
+    """
+    How long a process waits for another one to finish writing.
+    """
+
+    record_types: list[type] | None = None
+    """
+    The classes whose objects the database keeps, whose tables alone it creates;
+    ``None`` for every table of the ORM interface of the experiments.
+    """
+
+    session_maker: sessionmaker = field(init=False)
+    """
+    The maker of the sessions on the database.
+    """
+
+    def __post_init__(self) -> None:
+        """
+        Create the tables that do not exist yet.
+        """
+        # the interface maps the classes of this package, so it only exists after them
+        from experiments.orm.ormatic_interface import Base
+
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        engine = create_engine(
+            f"sqlite:///{self.path}",
+            connect_args={"timeout": self.lock_timeout.total_seconds()},
+        )
+        Base.metadata.create_all(
+            bind=engine,
+            tables=None if self.record_types is None else self.tables_of_record_types(),
+        )
+        self.session_maker = sessionmaker(engine)
+
+    def tables_of_record_types(self) -> list[Table]:
+        """
+        :return: The tables the objects of :attr:`record_types` are stored in, with
+            every table these refer to.
+        """
+        pending = [
+            get_data_access_object_class(record_type).__table__
+            for record_type in self.record_types
+        ]
+        tables = []
+        while pending:
+            table = pending.pop()
+            if table in tables:
+                continue
+            tables.append(table)
+            pending.extend(key.column.table for key in table.foreign_keys)
+        return tables
+
+    def store(self, *, records: list[Any]) -> None:
+        """
+        :param records: Objects the ORM of the experiments maps, written in one
+            transaction.
+        """
+        with self.session_maker() as session:
+            session.add_all(
+                [to_data_access_object(source_object=record) for record in records]
+            )
+            session.commit()
+
+    def stored(self, *, record_type: type[RecordType]) -> list[RecordType]:
+        """
+        :param record_type: A class the ORM of the experiments maps.
+        :return: Every stored object of the class, in the order they were stored.
+        """
+        record = variable(record_type, domain=None)
+        with self.session_maker() as session:
+            stored = eql_to_sql(an(entity(record)), session).evaluate()
+            return [
+                dao.from_data_access_object()
+                for dao in sorted(stored, key=lambda dao: dao.database_id)
+            ]

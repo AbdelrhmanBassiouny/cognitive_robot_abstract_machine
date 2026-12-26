@@ -24,6 +24,7 @@ from krrood.entity_query_language.factories import (
     inference,
 )
 from krrood.entity_query_language.ground_term import (
+    CallResults,
     FunctionKey,
     GroundTerm,
     LiveTermReader,
@@ -268,6 +269,8 @@ class StateChange(TermReaderChange):
         """
         if isinstance(term_reader, State):
             return term_reader._apply_change_(change=self)
+        if isinstance(term_reader, CallResults):
+            return self.apply_to(term_reader=term_reader.term_reader)
         if isinstance(term_reader, LiveTermReader):
             return State()._apply_change_(change=self)
         raise TermReaderIsNotAState(term_reader=term_reader)

@@ -1,3 +1,7 @@
+"""
+The record of detected events and the callbacks run when they happen.
+"""
+
 from __future__ import annotations
 
 import logging
@@ -10,6 +14,7 @@ from datetime import datetime, timedelta
 from os.path import dirname, abspath
 from threading import RLock
 
+from krrood.utils import recursive_subclasses
 from segmind.datastructures.event_plotter import EventPlotter
 from segmind.datastructures.events import DetectionEvent, EventWithTrackedObjects
 from segmind.datastructures.object_tracker import ObjectTrackerFactory
@@ -24,24 +29,30 @@ CallbackFunction = Callable[[DetectionEvent], None]
 
 class EventCallbacks(UserDict):
     """
-    A dictionary that maps event types to a list of tuples each has a condition and a callback, the callback will be called when the event occurs and the condition is met.
-    This modifies the setitem such that if a class or its subclass is added, the callback is also added to the subclass.
+    The conditions and callbacks registered for each kind of event.
+
+    Assigning to a kind adds to the callbacks of that kind and of every kind derived from
+    it. A callback is called when an event occurs and its condition is met.
     """
 
     def __setitem__(
         self,
         key: type[DetectionEvent],
         value: list[tuple[ConditionFunction, CallbackFunction]],
-    ):
-        if key not in self:
-            super().__setitem__(key, value)
-        else:
-            self[key].extend(value)
-        for subclass in key.__subclasses__():
-            self.__setitem__(subclass, value)
+    ) -> None:
+        """
+        Overrides :meth:`UserDict.__setitem__`: adds to the callbacks already registered
+        instead of replacing them, once for each kind however many ways it derives from
+        ``key``.
+
+        :param key: The kind of event the callbacks are registered for.
+        :param value: The conditions and callbacks to add.
+        """
+        for event_type in {key, *recursive_subclasses(key)}:
+            self.data.setdefault(event_type, []).extend(value)
 
 
-@dataclass
+@dataclass(kw_only=True)
 class EventLogger:
     """
     A class that logs events that are happening in the simulation.
@@ -101,6 +112,7 @@ class EventLogger:
 
     def add_callback(
         self,
+        *,
         event_type: type[DetectionEvent],
         callback: CallbackFunction,
         condition: ConditionFunction | None = None,
@@ -116,7 +128,9 @@ class EventLogger:
         with self.event_callbacks_lock:
             self.event_callbacks[event_type] = [(condition, callback)]
 
-    def log_event(self, event: DetectionEvent, factory: ObjectTrackerFactory):
+    def log_event(
+        self, *, event: DetectionEvent, factory: ObjectTrackerFactory
+    ) -> None:
         """
         Log an event, ignoring it if it is already in the timeline.
 
@@ -127,12 +141,12 @@ class EventLogger:
             if event in self.timeline:
                 return
             self.timeline.append(event)
-        self.update_object_trackers_with_event(event, factory)
+        self.update_object_trackers_with_event(event=event, factory=factory)
         self.event_queue.put(event)
-        self.annotate_scene_with_event(event)
-        self.call_event_callbacks(event)
+        self.annotate_scene_with_event(event=event)
+        self.call_event_callbacks(event=event)
 
-    def call_event_callbacks(self, event: DetectionEvent) -> None:
+    def call_event_callbacks(self, *, event: DetectionEvent) -> None:
         """
         Call the callbacks that are registered for the event type.
 
@@ -144,7 +158,7 @@ class EventLogger:
                     if condition(event):
                         callback(event)
 
-    def annotate_scene_with_event(self, event: DetectionEvent) -> None:
+    def annotate_scene_with_event(self, *, event: DetectionEvent) -> None:
         """
         Annotate the scene with the event.
 
@@ -160,7 +174,7 @@ class EventLogger:
 
     @staticmethod
     def update_object_trackers_with_event(
-        event: DetectionEvent, factory: ObjectTrackerFactory
+        *, event: DetectionEvent, factory: ObjectTrackerFactory
     ) -> None:
         """
         Update the event object trackers with the event.
@@ -169,14 +183,14 @@ class EventLogger:
         :param factory: The object tracker factory.
         """
         if isinstance(event, EventWithTrackedObjects):
-            event.update_object_trackers_with_event(factory)
+            event.update_object_trackers_with_event(factory=factory)
 
-    def plot_events(self, show: bool = True, save_path: str | None = None):
+    def plot_events(self, *, show: bool = True, save_path: str | None = None) -> None:
         """
         Plot all events that have been logged in a timeline.
         """
         plotter = EventPlotter()
-        plotter.plot(self.get_events(), show=show, save_path=save_path)
+        plotter.plot(events=self.get_events(), show=show, save_path=save_path)
 
     def print_events(self):
         """

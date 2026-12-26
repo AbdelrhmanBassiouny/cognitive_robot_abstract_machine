@@ -8,18 +8,15 @@ from __future__ import annotations
 # %% imports
 import numpy as np
 import pytest
+from krrood_compute_resources.devices import Device
 
-from experiments.circuit_learning.datasets import BenchmarkDataset
-from experiments.circuit_learning.methods import (
-    JointProbabilityTreeBaseline,
-    TrainingContext,
-)
 from experiments.circuit_learning.settings import (
     ComputationSetting,
     EdgeRepresentation,
 )
-from krrood.probabilistic_models.learning.parameters.training_schedule import (
-    Convergence,
+from krrood.probabilistic_models.probabilistic_circuit.tensorized.array_storage import (
+    ArrayLibrary,
+    FloatingPointType,
 )
 from krrood.probabilistic_models.probabilistic_circuit.tensorized.folding import (
     LayerFolding,
@@ -30,33 +27,9 @@ from krrood.probabilistic_models.probabilistic_circuit.tensorized.inner_layer.ba
 from krrood.probabilistic_models.probabilistic_circuit.tensorized.inner_layer.edge_matrix import (
     BlockEdgeMatrix,
 )
-from krrood.probabilistic_models.probabilistic_circuit.tensorized.layered_probabilistic_circuit import (
-    LayeredProbabilisticCircuit,
-)
 from krrood.probabilistic_models.probabilistic_circuit.tensorized.inner_layer.sum_layer import (
     SumLayer,
 )
-
-# %% fixtures
-
-
-@pytest.fixture
-def tree_circuit(dataset: BenchmarkDataset) -> LayeredProbabilisticCircuit:
-    """
-    :return: The layered circuit of a joint probability tree learned on the dataset.
-    """
-    return (
-        JointProbabilityTreeBaseline(minimum_samples_per_leaf=0.2)
-        .learn(
-            dataset=dataset,
-            setting=ComputationSetting.host(),
-            context=TrainingContext(
-                convergence=Convergence(maximum_epochs=1), memory_budget_bytes=2**30
-            ),
-        )
-        .circuit
-    )
-
 
 # %% placing
 
@@ -84,18 +57,33 @@ def test_placing_keeps_the_likelihood(tree_circuit, dataset):
     )
 
 
-def test_block_edges_are_stored_as_block_edge_matrices(tree_circuit):
+# %% edges of the benchmark
+
+
+def test_the_grid_stores_block_edges_only():
     """
-    A setting with block edges stores the edges of every inner layer as a block edge
-    matrix.
+    Every setting of the grid keeps the block edges of a folded circuit.
     """
-    setting = ComputationSetting(
-        array_library=ComputationSetting.host().array_library,
-        device=ComputationSetting.host().device,
-        floating_point_type=ComputationSetting.host().floating_point_type,
-        edge_representation=EdgeRepresentation.BLOCK,
-    )
-    placed = setting.placed(circuit=tree_circuit)
+    grid = ComputationSetting.grid(array_libraries=tuple(ArrayLibrary))
+    assert {setting.edge_representation for setting in grid} == {
+        EdgeRepresentation.BLOCK
+    }
+
+
+def test_the_grid_has_one_setting_per_library_device_and_floating_point_type():
+    """
+    The grid holds each combination of array library, device and floating point type
+    once.
+    """
+    grid = ComputationSetting.grid(array_libraries=tuple(ArrayLibrary))
+    assert len(grid) == len(ArrayLibrary) * len(Device) * len(FloatingPointType)
+
+
+def test_the_host_stores_block_edges(tree_circuit):
+    """
+    The host setting stores the edges of every inner layer as a block edge matrix.
+    """
+    placed = ComputationSetting.host().placed(circuit=tree_circuit)
     inner_layers = [layer for layer in placed.layers if isinstance(layer, InnerLayer)]
     assert any(isinstance(layer, SumLayer) for layer in inner_layers)
     assert all(isinstance(layer.edges, BlockEdgeMatrix) for layer in inner_layers)

@@ -10,6 +10,9 @@ import pytest
 from krrood.random_events.variable import Integer
 
 from krrood.probabilistic_models.causal_structure.ancestral_graph import AncestralGraph
+from krrood.probabilistic_models.causal_structure.hidden_variable_graph import (
+    DirectedGraphWithHiddenNodes,
+)
 from krrood.probabilistic_models.causal_structure.domain_causal_knowledge import (
     DeterministicCopy,
     DomainCausalKnowledge,
@@ -33,7 +36,7 @@ from krrood.probabilistic_models.causal_structure.learning import (
 from krrood.probabilistic_models.causal_structure import learning
 
 from . import ancestral_graphs, structural_causal_models
-from .test_ancestral_graph import ancestral_graph_of, causal_learn_graph_of
+from .test_ancestral_graph import ancestral_graph_of
 
 # %% learning from one table
 
@@ -51,7 +54,9 @@ def learned_graph(
         for name in rows.columns
     ]
     return FastCausalInferenceStructureLearner().learn(
-        rows, nodes, domain_knowledge or DomainCausalKnowledge()
+        rows=rows,
+        nodes=nodes,
+        domain_knowledge=domain_knowledge or DomainCausalKnowledge(),
     )
 
 
@@ -90,7 +95,7 @@ def marks_of(graph: EdgeMarkedGraph) -> set[frozenset[tuple[str, EdgeMark]]]:
     ],
 )
 def test_the_learned_graph_is_the_partial_ancestral_graph_of_the_truth(
-    rows: pd.DataFrame, truth: ancestral_graphs.TrueGraph
+    rows: pd.DataFrame, truth: DirectedGraphWithHiddenNodes
 ):
     """
     The learned graph is the partial ancestral graph of the truth.
@@ -108,7 +113,7 @@ def test_pure_hidden_confounding_is_learned_with_circles_at_both_causes():
     Pure hidden confounding is learned with circles at both causes.
     """
     graph = learned_graph(structural_causal_models.pure_hidden_confounding())
-    w, x, y = (graph.node(name) for name in "WXY")
+    w, x, y = (graph.node(name=name) for name in "WXY")
 
     assert marks_of(graph) == marks_of(
         AncestralGraph.from_edges(
@@ -140,7 +145,7 @@ def test_an_arrow_the_learned_directed_paths_contradict_is_learned_as_a_circle(
         ("B", EdgeMark.TAIL, EdgeMark.ARROW, "C"),
         ("A", EdgeMark.ARROW, EdgeMark.ARROW, "C"),
     )
-    returned, _ = causal_learn_graph_of(contradicting)
+    returned = contradicting.to_causal_learn_graph()
     monkeypatch.setattr(
         learning, "fast_causal_inference", lambda *args, **kwargs: (returned, [])
     )
@@ -187,8 +192,10 @@ def test_a_required_edge_is_learned_directed():
         DomainCausalKnowledge(required_edges=[KnownEdge(parent="V", child="X")]),
     )
 
-    assert graph.edge_between(graph.node("V"), graph.node("X")) == (
-        GraphEdge.directed_edge(graph.node("V"), graph.node("X"))
+    assert graph.edge_between(
+        first=graph.node(name="V"), second=graph.node(name="X")
+    ) == (
+        GraphEdge.directed_edge(parent=graph.node(name="V"), child=graph.node(name="X"))
     )
 
 
@@ -206,5 +213,7 @@ def test_a_deterministic_copy_is_restored_as_a_directed_leaf():
         ),
     )
 
-    copy = graph.node("X_copy")
-    assert graph.edges_at(node=copy) == [GraphEdge.directed_edge(graph.node("X"), copy)]
+    copy = graph.node(name="X_copy")
+    assert graph.edges_at(node=copy) == [
+        GraphEdge.directed_edge(parent=graph.node(name="X"), child=copy)
+    ]

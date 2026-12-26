@@ -5,6 +5,7 @@ Exceptions of the ROS 2 adapters of semantic digital twin.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from datetime import timedelta
 from uuid import UUID
 
 from krrood.exceptions import DataclassException
@@ -13,14 +14,14 @@ from semantic_digital_twin.datastructures.prefixed_name import PrefixedName
 from semantic_digital_twin.exceptions import UsageError
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ROS2ConversionError(DataclassException):
     """
     Base class for errors that occur during ROS2 message conversion.
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class CannotConvertSemDTToRos2Error(ROS2ConversionError):
     """
     Raised when a semDT object cannot be converted to a ROS2 message.
@@ -38,7 +39,7 @@ class CannotConvertSemDTToRos2Error(ROS2ConversionError):
         return ""
 
 
-@dataclass
+@dataclass(kw_only=True)
 class CannotConvertRos2ToSemDTError(ROS2ConversionError):
     """
     Raised when a ROS2 message cannot be converted to a semDT object.
@@ -56,7 +57,7 @@ class CannotConvertRos2ToSemDTError(ROS2ConversionError):
         return ""
 
 
-@dataclass
+@dataclass(kw_only=True)
 class LaserScanBeamCountMismatch(ROS2ConversionError):
     """
     Raised when a laser scan holds a different number of measurements than the beams its
@@ -129,7 +130,7 @@ class WorldUpdateReferencesUnknownEntityError(UsageError):
 # %% services
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ServiceUnavailableError(DataclassException):
     """
     Raised when a service does not become available in time.
@@ -147,10 +148,41 @@ class ServiceUnavailableError(DataclassException):
         return "Make sure the node offering the service is running."
 
 
+@dataclass(kw_only=True)
+class ServiceNotAnsweredError(DataclassException):
+    """
+    Raised when a service answers none of the requests sent to it in time.
+    """
+
+    service_name: str
+    """
+    The service that was called.
+    """
+
+    attempts: int
+    """
+    How often the request was sent.
+    """
+
+    response_timeout: timedelta
+    """
+    How long each request waited for its response.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f'The service "{self.service_name}" answered none of {self.attempts} '
+            f"requests within {self.response_timeout.total_seconds()}s each."
+        )
+
+    def suggest_correction(self) -> str:
+        return "Make sure the node offering the service spins and answers its requests."
+
+
 # %% topics and messages
 
 
-@dataclass
+@dataclass(kw_only=True)
 class TopicNotFoundError(DataclassException):
     """
     Raised when no topic of a message type is found on the ROS 2 graph.
@@ -182,7 +214,7 @@ class TopicNotFoundError(DataclassException):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class AmbiguousTopicError(DataclassException):
     """
     Raised when a single topic of a message type was expected but several were found.
@@ -209,7 +241,7 @@ class AmbiguousTopicError(DataclassException):
         return "Name the topic explicitly."
 
 
-@dataclass
+@dataclass(kw_only=True)
 class NoMessageReceivedError(DataclassException):
     """
     Raised when no message arrives on a topic in time.

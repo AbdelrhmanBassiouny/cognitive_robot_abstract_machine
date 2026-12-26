@@ -9,12 +9,11 @@ import cv2
 import numpy
 import pytest
 import torch
+from krrood_image.color import Color, NamedColor
 from py_trees.common import Status
-from semantic_digital_twin.world_description.geometry import Color
-
-from robokudo.types.cv import ColorToDepthRatio
 from robokudo.annotators.open_vocabulary_object_detection_annotator import (
     DetectionResultField,
+    FixedClassOwlv2,
     OpenVocabularyObjectDetectionAnnotator,
     Owlv2ForObjectDetection,
     Owlv2Processor,
@@ -22,8 +21,10 @@ from robokudo.annotators.open_vocabulary_object_detection_annotator import (
 from robokudo.cas import CASViews
 from robokudo.pipeline import Pipeline
 from robokudo.types.annotation import Classification
+from robokudo.types.cv import ColorToDepthRatio
 from robokudo.types.scene import ObjectHypothesis
 from robokudo.utils.cv_helper import crop_image_roi
+from transformers import Owlv2Config
 
 # %% NumPy image inputs
 
@@ -49,8 +50,8 @@ def numpy_image_annotator(
     monkeypatch.setattr(
         Owlv2ForObjectDetection, "from_pretrained", MagicMock(return_value=MagicMock())
     )
-    descriptor = OpenVocabularyObjectDetectionAnnotator.Descriptor()
-    descriptor.parameters = descriptor.Parameters()
+    descriptor = OpenVocabularyObjectDetectionAnnotator.descriptor_type()
+    descriptor.parameters = descriptor.parameters_type()
     descriptor.parameters.global_with_depth = False
     annotator = OpenVocabularyObjectDetectionAnnotator(descriptor=descriptor)
     monkeypatch.setattr(annotator, "get_annotator_output_struct", MagicMock())
@@ -286,12 +287,12 @@ def test_predict_mask_returns_full_color_resolution_byte_mask(
     list(
         enumerate(
             (
-                Color.BLUE(),
-                Color.GREEN(),
-                Color.RED(),
-                Color.MAGENTA(),
-                Color.CYAN(),
-                Color.BLUE(),
+                NamedColor.BLUE.color,
+                NamedColor.GREEN.color,
+                NamedColor.RED.color,
+                NamedColor.MAGENTA.color,
+                NamedColor.CYAN.color,
+                NamedColor.BLUE.color,
             )
         )
     ),
@@ -318,7 +319,9 @@ def test_visualize_objects_draws_roi_mask_without_mutating_source(
     image_region = crop_image_roi(visualization, object_hypothesis.roi)
     numpy.testing.assert_array_equal(
         image_region[foreground] / numpy.iinfo(numpy.uint8).max,
-        numpy.broadcast_to(color.to_rgb()[::-1], image_region[foreground].shape),
+        numpy.broadcast_to(
+            color.to_red_green_blue()[::-1], image_region[foreground].shape
+        ),
     )
     numpy.testing.assert_array_equal(image, original_image)
 
@@ -391,7 +394,7 @@ def test_precision_mode_loads_segmentation_model(
         "robokudo.annotators.open_vocabulary_object_detection_annotator.SegmentAnythingModel",
         constructor,
     )
-    descriptor = OpenVocabularyObjectDetectionAnnotator.Descriptor()
+    descriptor = OpenVocabularyObjectDetectionAnnotator.descriptor_type()
     descriptor.parameters.precision_mode = True
     annotator = OpenVocabularyObjectDetectionAnnotator(
         name=numpy_image_annotator.name, descriptor=descriptor
@@ -401,4 +404,77 @@ def test_precision_mode_loads_segmentation_model(
     assert annotator.segment_anything_model is constructor.return_value
     constructor.assert_called_once_with(
         descriptor.parameters.segment_anything_model_path
+    )
+
+
+# %% Precomputed classes
+
+
+@pytest.fixture
+def small_detection_configuration() -> Owlv2Config:
+    """
+    :return: The configuration of an OWLv2 model small enough to run in a test.
+    """
+    layers = {
+        "hidden_size": 32,
+        "intermediate_size": 64,
+        "num_hidden_layers": 2,
+        "num_attention_heads": 2,
+    }
+    return Owlv2Config(
+        text_config={**layers, "vocab_size": 100, "max_position_embeddings": 16},
+        vision_config={**layers, "image_size": 64, "patch_size": 16},
+        projection_dim=32,
+    )
+
+
+def test_precomputed_classes_give_the_detections_of_the_original_model(
+    small_detection_configuration: Owlv2Config,
+) -> None:
+    """
+    Encoding the text of the classes once changes neither the boxes nor the scores.
+    """
+    torch.manual_seed(0)
+    original = Owlv2ForObjectDetection(small_detection_configuration).eval()
+    model = FixedClassOwlv2(small_detection_configuration).eval()
+    model.load_state_dict(original.state_dict())
+    class_count, token_count = 3, 16
+    input_ids = torch.randint(1, 99, (class_count, token_count))
+    attention_mask = torch.ones_like(input_ids)
+    pixel_values = torch.randn(2, 3, 64, 64)
+    model.set_classes(input_ids=input_ids, attention_mask=attention_mask)
+
+    with torch.no_grad():
+        expected = original(
+            input_ids=input_ids.repeat(2, 1),
+            pixel_values=pixel_values,
+            attention_mask=attention_mask.repeat(2, 1),
+        )
+        detections = model(pixel_values=pixel_values)
+
+    torch.testing.assert_close(detections.logits, expected.logits)
+    torch.testing.assert_close(detections.pred_boxes, expected.pred_boxes)
+
+
+def test_all_objects_of_an_image_are_segmented_together(
+    precision_mask_annotator: OpenVocabularyObjectDetectionAnnotator,
+) -> None:
+    """
+    Every box gets its own mask out of a single prediction.
+    """
+    annotator = precision_mask_annotator
+    image = annotator.get_cas().get(view_name=CASViews.COLOR_IMAGE)
+    height, width = image.shape[:2]
+    boxes = [[0.0, 0.0, 2.0, 2.0], [1.0, 1.0, width - 1.0, height - 1.0]]
+    masks = numpy.stack([numpy.zeros((height, width)), numpy.ones((height, width))])
+    annotator.segment_anything_model.predict.return_value[
+        0
+    ].masks.data.cpu.return_value.numpy.return_value = masks
+
+    predicted_masks = annotator.predict_masks(image=image, boxes=boxes)
+
+    annotator.segment_anything_model.predict.assert_called_once()
+    assert annotator.segment_anything_model.predict.call_args.kwargs["bboxes"] == boxes
+    numpy.testing.assert_array_equal(
+        predicted_masks, masks * numpy.iinfo(numpy.uint8).max
     )

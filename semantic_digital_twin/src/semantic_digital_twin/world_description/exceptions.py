@@ -10,27 +10,14 @@ from dataclasses import dataclass
 
 import numpy as np
 from numpy.typing import NDArray
+from typing_extensions import TYPE_CHECKING
 
 from krrood.exceptions import DataclassException
+from semantic_digital_twin.datastructures.prefixed_name import PrefixedName
+from semantic_digital_twin.exceptions import UsageError
 
-# %% Color channels
-
-
-@dataclass
-class InvalidColorChannelCount(DataclassException, ValueError):
-    """
-    A channel sequence cannot describe an RGB or RGBA color.
-    """
-
-    channel_count: int
-    """Number of supplied color channels."""
-
-    def error_message(self) -> str:
-        return f"A color cannot be constructed from {self.channel_count} channels."
-
-    def suggest_correction(self) -> str:
-        return "Supply three RGB channels or four RGBA channels."
-
+if TYPE_CHECKING:
+    from semantic_digital_twin.world_description.geometry import Shape
 
 # %% Inertial properties
 
@@ -92,6 +79,95 @@ class AsymmetricInertiaTensorError(DataclassException, ValueError):
 
     def suggest_correction(self) -> str:
         return "Give equal products of inertia above and below the diagonal."
+
+
+@dataclass(kw_only=True)
+class ShapesEncloseNoVolume(DataclassException, ValueError):
+    """
+    Shapes to be filled with a material whose combined mesh encloses no volume, being
+    open or degenerate, so no inertia follows from it.
+    """
+
+    mesh_volume: float
+    """
+    The volume the combined mesh encloses, in cubic metres.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"The shapes' combined mesh encloses a volume of {self.mesh_volume} m³, so "
+            "filling them with a material gives no inertia."
+        )
+
+    def suggest_correction(self) -> str:
+        return "Give the body closed collision meshes, or an inertial of its own."
+
+
+# %% Geometry
+
+
+@dataclass(kw_only=True)
+class TooFewRegionPointsError(UsageError):
+    """
+    Raised when a region is built from fewer unique points than span an area.
+    """
+
+    unique_point_count: int
+    """
+    How many unique points were given.
+    """
+
+    minimum_point_count: int
+    """
+    How many unique points a region needs at least.
+    """
+
+    def error_message(self) -> str:
+        return f"A region needs at least {self.minimum_point_count} unique points, got {self.unique_point_count}."
+
+    def suggest_correction(self) -> str:
+        return f"Give at least {self.minimum_point_count} distinct points."
+
+
+@dataclass(kw_only=True)
+class CollisionShapeIsNotASphereError(UsageError):
+    """
+    Raised when a body is given a collision sphere that is another kind of shape.
+    """
+
+    shape: Shape
+    """
+    The shape that is not a sphere.
+    """
+
+    def error_message(self) -> str:
+        return f"Collision spheres must be spheres, got a {type(self.shape).__name__}."
+
+    def suggest_correction(self) -> str:
+        return "Approximate the shape by spheres, or give it to the body's collision shapes instead."
+
+
+# %% Fill levels
+
+
+@dataclass(kw_only=True)
+class MissingFillLevelLimitsError(UsageError):
+    """
+    Raised when a fill-level connection's fill degree of freedom has no position limits,
+    so the integrated fill level cannot be clamped.
+    """
+
+    connection_name: PrefixedName
+    """
+    The name of the fill-level connection whose fill degree of freedom lacks position
+    limits.
+    """
+
+    def error_message(self) -> str:
+        return f"The fill degree of freedom of {self.connection_name} has no position limits to clamp the fill level to."
+
+    def suggest_correction(self) -> str:
+        return "create the connection via initialize_fill_level, or give its degree of freedom lower and upper position limits."
 
 
 # %% Mesh files

@@ -5,11 +5,11 @@ Topic defaults shared by ZED Mini and ZED 2i ROS 2 wrappers.
 from __future__ import annotations
 
 # %% Imports
-
 from dataclasses import dataclass
 from enum import StrEnum
 
 from krrood.patterns.classproperty import classproperty
+
 from robokudo.descriptors.camera_configs.config_stereo import StereoCameraConfig
 
 # %% ZED source
@@ -44,7 +44,7 @@ class ZedCameraConfig(StereoCameraConfig):
     SDK depth aligned to the left image; configure float32 meters.
     """
 
-    tf_from: str = "zed_left_camera_optical_frame"
+    tf_from: str = "zed_left_camera_frame_optical"
     """
     Left optical frame for the default camera name; override when renamed.
     """

@@ -41,11 +41,11 @@ def graph_of(
     return CausalGraph.from_edges(
         nodes=node_of.values(),
         edges=[
-            GraphEdge.directed_edge(node_of[parent], node_of[child])
+            GraphEdge.directed_edge(parent=node_of[parent], child=node_of[child])
             for parent, child in directed
         ]
         + [
-            GraphEdge.undirected_edge(node_of[first], node_of[second])
+            GraphEdge.undirected_edge(first=node_of[first], second=node_of[second])
             for first, second in undirected
         ],
     )
@@ -134,6 +134,14 @@ def without_member_graphs() -> CausalGraph:
         A → B → C → D → A, and C → B adds the collider A → B ← C.
     """
     return graph_of([("A", "B"), ("C", "D"), ("D", "A")], [("B", "C")])
+
+
+def directed_cycle() -> CausalGraph:
+    """
+    :return: A → B → C → A, every edge directed, as a structure learned from a finite
+        sample can orient them.
+    """
+    return graph_of([("A", "B"), ("B", "C"), ("C", "A")], [])
 
 
 def undirected_chain(length: int) -> CausalGraph:

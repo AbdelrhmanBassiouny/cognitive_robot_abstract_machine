@@ -38,7 +38,9 @@ class InterruptedWhileIdleInterface(StandAloneRobotInterfaceConfig):
     """
 
     def connect(self) -> None:
-        self.motion_server.inputs.add_input(InterruptingInput(world=self.world))
+        self.motion_server.inputs.add_input(
+            synchronizer=InterruptingInput(world=self.world)
+        )
 
 
 @dataclass(kw_only=True)
@@ -53,7 +55,7 @@ class WorldWithMinimalRobot(WorldSource):
     """
 
     def create_world(self) -> World:
-        MinimalRobot.from_world(self.world)
+        MinimalRobot.from_world(world=self.world)
         return self.world
 
 
@@ -64,6 +66,8 @@ def test_an_interrupt_while_waiting_for_goals_shuts_ros_down(
         world_source=WorldWithMinimalRobot(world=mini_world),
         robot_interface_config=InterruptedWhileIdleInterface(),
         server_config=GiskardServerConfig(),
+        publishes_visualization_markers=False,
+        existing_tf_waiting_time=0,
         qp_controller_config=QPControllerConfig(target_frequency=50),
     )
 
@@ -128,6 +132,8 @@ def test_an_interface_that_fails_to_connect_makes_giskard_fail(
         world_source=WorldWithMinimalRobot(world=mini_world),
         robot_interface_config=UnreachableRobotInterface(),
         server_config=GiskardServerConfig(),
+        publishes_visualization_markers=False,
+        existing_tf_waiting_time=0,
         qp_controller_config=QPControllerConfig(target_frequency=50),
     )
 
@@ -144,6 +150,8 @@ def test_a_world_that_fails_to_build_makes_giskard_fail_with_that_error(
         world_source=UnbuildableWorld(),
         robot_interface_config=StandAloneRobotInterfaceConfig(),
         server_config=GiskardServerConfig(),
+        publishes_visualization_markers=False,
+        existing_tf_waiting_time=0,
         qp_controller_config=QPControllerConfig(target_frequency=50),
     )
 

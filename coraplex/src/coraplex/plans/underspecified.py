@@ -102,7 +102,7 @@ class CandidateHandOver(PlanChildChooser[StatementNode]):
     statements leave it alone.
     """
 
-    candidate: Action
+    candidate: StatechartNode
     """
     The candidate the statement runs.
     """
@@ -203,7 +203,7 @@ class SubtreeRebuild(NodeRebuild, TrialBuilder):
     The node rebuilt with everything below it.
     """
 
-    candidates: dict[StatementNode, Action]
+    candidates: dict[StatementNode, StatechartNode]
     """
     The candidate each statement of :attr:`root` runs once rebuilt; the branch of a
     statement without one ends before it.
@@ -253,7 +253,7 @@ class SubtreeRebuild(NodeRebuild, TrialBuilder):
 
     @classmethod
     def unfinished_nodes(
-        cls, *, root: StatechartNode, proposals: dict[StatementNode, Action]
+        cls, *, root: StatechartNode, proposals: dict[StatementNode, StatechartNode]
     ) -> SubtreeRebuild:
         """
         :param root: A running node of a plan.
@@ -344,14 +344,14 @@ class SubtreeRebuild(NodeRebuild, TrialBuilder):
 
     def _rebuild_statement(self, *, statement: StatementNode) -> StatechartNode | None:
         """
-        :return: The candidate of `statement` from :attr:`candidates`, or None if it
-            has none, which cuts the branch.
+        :return: The candidate of `statement` from :attr:`candidates`, rebuilt like any
+            other node, or None if it has none, which cuts the branch.
         """
         candidate = self.candidates.get(statement)
         if candidate is None:
             self._cut = True
             return None
-        return candidate.rebound_to(world=self._world)
+        return self.rebuilt(node=candidate)
 
     def _rebuild_running_child(
         self, *, node: CompositeNodeChoosingItsChild
@@ -397,7 +397,7 @@ class SubtreeRebuild(NodeRebuild, TrialBuilder):
         """
         :return: `value` referring to :attr:`_world`.
         """
-        return self._world.rebind_world_entities(value)
+        return self._world.rebind_world_entities(obj=value)
 
     def __str__(self) -> str:
         candidates = " beside ".join(map(str, self.candidates.values()))
@@ -537,7 +537,7 @@ class ActionTrial:
             finally:
                 # Undo the model changes before leaving the reset context restores the
                 # state, which needs the degrees of freedom it was snapshotted with.
-                world.rollback_to_version(version)
+                world.rollback_to_version(version=version)
 
     def _trial_executor(self, *, world: World) -> PlanExecutor:
         """
@@ -551,7 +551,7 @@ class ActionTrial:
             context=StatechartContext.with_extensions(
                 world=world,
                 extensions=[
-                    world.rebind_world_entities(extension)
+                    world.rebind_world_entities(obj=extension)
                     for extension in self.executor.supplied_context_extensions
                 ],
             ),
@@ -619,7 +619,7 @@ class ActionTrial:
         with self._copied_world.modify_world():
             for block in modification_blocks[self._replayed_modification_blocks :]:
                 block.update_references_for_world_and_apply(world=self._copied_world)
-            self._copied_world.state.merge_state(self.world.state)
+            self._copied_world.state.merge_state(other=self.world.state)
         self._replayed_modification_blocks = len(modification_blocks)
 
     def discard(self) -> None:

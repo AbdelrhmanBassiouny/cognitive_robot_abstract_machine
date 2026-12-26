@@ -10,18 +10,17 @@ from pathlib import Path
 
 import numpy as np
 from krrood.patterns.classproperty import classproperty
-from krrood_spatial_math.spatial_types import Point2
-from semantic_digital_twin.datastructures.camera_resolution import CameraResolution
-
+from krrood_spatial_math.spatial_types_2_dimensional import Point2Dimensional
 from robokudo.annotators.core import BaseAnnotator
 from robokudo.cas import CASViews
+from robokudo.pipeline import Pipeline
 from robokudo.types.camera import CameraObservation
+from robokudo.types.cv import ColorToDepthRatio
 from semantic_digital_twin.datastructures.camera_model import PinholeCameraModel
+from semantic_digital_twin.datastructures.camera_resolution import CameraResolution
 from semantic_digital_twin.datastructures.prefixed_name import PrefixedName
 from semantic_digital_twin.robots.robot_parts import Camera
 from semantic_digital_twin.world_description.world_entity import Body
-from robokudo.pipeline import Pipeline
-from robokudo.types.cv import ColorToDepthRatio
 
 # %% black wall scene
 
@@ -105,7 +104,9 @@ class BlackWallScene:
             image_resolution=self.resolution,
             focal_length_x=100.0,
             focal_length_y=100.0,
-            principal_point=Point2(x=color_width / 2.0, y=color_height / 2.0),
+            principal_point=Point2Dimensional(
+                x=color_width / 2.0, y=color_height / 2.0
+            ),
         )
         camera = Camera(
             name=PrefixedName(name="camera"),

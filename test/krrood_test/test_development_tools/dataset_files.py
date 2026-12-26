@@ -20,6 +20,7 @@ from .dataset.missing_docstrings import (
 from .dataset.positional_parameters import positional_definitions
 from .dataset.prose_length import (
     comment_blocks,
+    doctest_examples,
     fields_and_literal_blocks,
     overlong_attribute_docstring,
     overlong_module_docstring,
@@ -116,6 +117,57 @@ class DatasetFile(PathEnumeration):
     A ``pyproject.toml`` keeping the files under ``excluded/`` out of ``krrood check``.
     """
 
+    SHORT_PROSE_DISABLING_PYPROJECT = (
+        Path(__file__).parent / "dataset" / "check_disabled_rules" / "disabled.toml"
+    )
+    """
+    A ``pyproject.toml`` disabling the rule that keeps docstrings and comments short.
+    """
+
+    UNKNOWN_RULE_DISABLING_PYPROJECT = (
+        Path(__file__).parent / "dataset" / "check_disabled_rules" / "unknown.toml"
+    )
+    """
+    A ``pyproject.toml`` disabling a rule that exists and one that does not.
+    """
+
+    UNCHECKED_RULE_DISABLING_PYPROJECT = (
+        Path(__file__).parent / "dataset" / "check_disabled_rules" / "unchecked.toml"
+    )
+    """
+    A ``pyproject.toml`` disabling a rule no checker enforces.
+    """
+
+    TEXT_DISABLING_PYPROJECT = (
+        Path(__file__).parent
+        / "dataset"
+        / "check_disabled_rules"
+        / "text_instead_of_list.toml"
+    )
+    """
+    A ``pyproject.toml`` naming the disabled rule in a text instead of a list.
+    """
+
+    NUMBER_DISABLING_PYPROJECT = (
+        Path(__file__).parent
+        / "dataset"
+        / "check_disabled_rules"
+        / "number_in_list.toml"
+    )
+    """
+    A ``pyproject.toml`` listing a number among the disabled rules.
+    """
+
+    TEXT_EXCLUDING_PYPROJECT = (
+        Path(__file__).parent
+        / "dataset"
+        / "check_exclusion"
+        / "text_instead_of_list.toml"
+    )
+    """
+    A ``pyproject.toml`` giving the excluded files in a text instead of a list.
+    """
+
     PROJECT_ISSUE_FORMS_MODULE = (
         Path(__file__).parent / "dataset" / "project_issue_forms_module.py"
     )
@@ -189,6 +241,12 @@ class ProseSnippet(PathEnumeration):
     COMMENT_BLOCKS = Path(comment_blocks.__file__)
     """
     A three-line and a four-line comment block, and a section header above the first.
+    """
+
+    DOCTEST_EXAMPLES = Path(doctest_examples.__file__)
+    """
+    A docstring of one prose line, two doctest examples and a field list, and one of
+    five prose lines around a doctest example.
     """
 
 

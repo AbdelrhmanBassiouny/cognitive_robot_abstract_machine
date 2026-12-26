@@ -15,7 +15,7 @@ import numpy as np
 from typing_extensions import Self
 
 import krrood.symbolic_math.symbolic_math as sm
-from giskardpy.ticked_node import GiskardTickedNode
+from giskardpy.ticked_node import GiskardTickedNode, GiskardTickedEnd
 from giskardpy.motion_statechart.binding_policy import GoalBindingPolicy
 from giskardpy.motion_statechart.forward_kinematics_binding import (
     ForwardKinematicsBinding,
@@ -38,20 +38,20 @@ from krrood.symbolic_math.symbolic_math import (
 )
 from semantic_digital_twin.datastructures.prefixed_name import PrefixedName
 from krrood_spatial_math.spatial_types import (
-    Point3,
-    Vector3,
+    Point3Dimensional,
+    Vector3Dimensional,
     Quaternion,
     RotationMatrix,
-    HomogeneousTransformationMatrix,
-    Pose,
+    HomogeneousTransformationMatrix3Dimensional,
+    Pose3Dimensional,
 )
 from semantic_digital_twin.world_description.degree_of_freedom import DegreeOfFreedom
-from semantic_digital_twin.world_description.geometry import Color
+from krrood_image.color import Color
 from semantic_digital_twin.world_description.world_entity import (
     KinematicStructureEntity,
 )
 
-from cramph.node import NodeArtifacts, EndStatechart
+from cramph.node import NodeArtifacts
 from semantic_digital_twin.world_description.kinematic_chain import KinematicChain
 from cramph.world_access import WorldAccess
 
@@ -71,19 +71,21 @@ class DebugExpression:
 
     expression: (
         Scalar
-        | Point3
-        | Vector3
+        | Point3Dimensional
+        | Vector3Dimensional
         | Quaternion
         | RotationMatrix
-        | HomogeneousTransformationMatrix
-        | Pose
+        | HomogeneousTransformationMatrix3Dimensional
+        | Pose3Dimensional
     )
     """
     The tracked expression; spatial types are additionally rendered as RViz markers.
     """
 
     color: Color = field(
-        default_factory=lambda: Color.from_rgba(red=1, green=0, blue=0, opacity=1)
+        default_factory=lambda: Color.from_red_green_blue(
+            red=1, green=0, blue=0, opacity=1
+        )
     )
     """
     The color used when this expression is rendered in visualization tools.
@@ -407,10 +409,12 @@ class BindsGoalReferenceFrame(GiskardTickedNode, HasGoalBindingPolicyParameter, 
     frame lies as :attr:`goal_binding_policy` says.
     """
 
-    root_T_goal_reference_frame: HomogeneousTransformationMatrix | None = field(
-        default=None,
-        init=False,
-        repr=False,
+    root_T_goal_reference_frame: HomogeneousTransformationMatrix3Dimensional | None = (
+        field(
+            default=None,
+            init=False,
+            repr=False,
+        )
     )
     """
     The pose of :attr:`goal_reference_frame` relative to :attr:`goal_binding_root`, as
@@ -453,11 +457,11 @@ class BindsGoalReferenceFrame(GiskardTickedNode, HasGoalBindingPolicyParameter, 
         :return: The name the variables of :attr:`root_T_goal_reference_frame` are
             created under.
         """
-        return PrefixedName("root_T_goal_ref", str(self.name))
+        return PrefixedName(name="root_T_goal_ref", prefix=str(self.name))
 
     def _root_T_goal_reference_frame_to_bind(
         self,
-    ) -> HomogeneousTransformationMatrix | None:
+    ) -> HomogeneousTransformationMatrix3Dimensional | None:
         """
         :return: The matrix :meth:`set_up` binds, or None to bind one over new
             variables.
@@ -498,7 +502,7 @@ class BindsGoalReferenceFrame(GiskardTickedNode, HasGoalBindingPolicyParameter, 
         """
         self._goal_reference_frame_binding.bind(world=self.context.world)
         root_chain, tip_chain = self.context.world.compute_split_chain_of_connections(
-            self.goal_binding_root, self.goal_reference_frame
+            root=self.goal_binding_root, tip=self.goal_reference_frame
         )
         chain = [*root_chain, *tip_chain]
         self._goal_binding_world_access = WorldAccess(
@@ -528,7 +532,7 @@ class BindsGoalReferenceFrame(GiskardTickedNode, HasGoalBindingPolicyParameter, 
 
 
 @dataclass(eq=False, repr=False, kw_only=True)
-class EndMotion(EndStatechart):
+class EndMotion(GiskardTickedEnd):
     """
     Ends the motion once the world has settled.
     """

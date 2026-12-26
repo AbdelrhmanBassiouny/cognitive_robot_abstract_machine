@@ -9,7 +9,7 @@ would serve.
 
 import threading
 from contextlib import contextmanager
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from datetime import timedelta
 from uuid import UUID
 
@@ -35,6 +35,9 @@ from coraplex.plans.executors import (
     RealRobotPlanExecutor,
 )
 from coraplex.plans.failures import MotionExceededSimulationTimeLimit
+from coraplex.robot_plans.plan_transformations import (
+    WriteTheOdometryInsteadOfCommandingAPose,
+)
 from cramph.statechart import Statechart
 from ..pytest_environment import runs_in_continuous_integration
 
@@ -56,7 +59,7 @@ class RecordingRobotSpecification(RobotSpecification):
     The worlds the robot was put into, in order.
     """
 
-    def spawn(self, world: World) -> None:
+    def spawn(self, *, world: World) -> None:
         self.spawned_into.append(world)
 
 
@@ -139,7 +142,11 @@ class RecordingDemonstration(RobotDemonstration):
         self.populated_scene_roots.append(world.root.id)
 
     def build_context_extensions(self, *, world: World) -> list[ContextExtension]:
-        return robot_extensions(world.get_semantic_annotations_by_type(MinimalRobot)[0])
+        return robot_extensions(
+            world.get_semantic_annotations_by_type(
+                semantic_annotation_type=MinimalRobot
+            )[0]
+        )
 
     def build_statechart(self, *, context: StatechartContext) -> Statechart:
         statechart = Statechart(context=context)
@@ -239,7 +246,9 @@ def test_real_run_merges_the_scene_into_a_world_that_does_not_have_it(
         demonstration.tear_down()
 
     [scene_root_id] = demonstration.populated_scene_roots
-    scene_root = cylinder_bot_world.get_kinematic_structure_entity_by_id(scene_root_id)
+    scene_root = cylinder_bot_world.get_kinematic_structure_entity_by_id(
+        entity_id=scene_root_id
+    )
     assert acquired_world is cylinder_bot_world
     assert cylinder_bot_world.root is controller_root
     assert scene_root.parent_connection.parent is controller_root
@@ -289,6 +298,44 @@ def test_plan_runs_in_the_demonstrations_execution_environment(cylinder_bot_worl
 
     assert type(demonstration.observed_executor) is KinematicallySimulatedPlanExecutor
     assert demonstration.observed_executor.collision_avoidance is True
+
+
+def test_a_demonstration_adapts_the_plan_to_its_executor_as_it_says(
+    cylinder_bot_world,
+):
+    plan_adaptations = [WriteTheOdometryInsteadOfCommandingAPose()]
+    demonstration = RecordingDemonstration(
+        world=cylinder_bot_world,
+        used_robot=MinimalRobot,
+        executor_type=KinematicallySimulatedPlanExecutor,
+        plan_adaptations=plan_adaptations,
+    )
+
+    demonstration.run()
+
+    assert demonstration.observed_executor.plan_adaptations is plan_adaptations
+
+
+def test_a_demonstration_leaves_the_plan_adaptations_to_its_executor(
+    cylinder_bot_world,
+):
+    """
+    A demonstration that names no plan adaptations keeps those of its kind of executor.
+    """
+    demonstration = RecordingDemonstration(
+        world=cylinder_bot_world,
+        used_robot=MinimalRobot,
+        executor_type=KinematicallySimulatedPlanExecutor,
+    )
+
+    demonstration.run()
+
+    [default_adaptations] = [
+        executor_field.default_factory()
+        for executor_field in fields(KinematicallySimulatedPlanExecutor)
+        if executor_field.name == "plan_adaptations"
+    ]
+    assert demonstration.observed_executor.plan_adaptations == default_adaptations
 
 
 def test_run_returns_the_world_it_acted_on(cylinder_bot_world):

@@ -21,10 +21,10 @@ classifiers = [
 ]
 keywords=["probabilistic models", "probabilistic machine learning", "probability theory", "variables",
     "reasoning under uncertainty"]
-license = "LGPL-3.0-only"
+license = "BSD-3-Clause"
 dynamic = ["version"]
 dependencies = [
-    "krrood-random-events==26.11.0",
+    "krrood-random-events==26.12.1",
     "krrood_compute_resources>=26.11.0",
     "networkx",
     "plotly",
@@ -45,11 +45,11 @@ dependencies = [
     "dnutils",
     "arff",
     "deprecated",
-    "krrood-core==26.11.0",
-    "krrood-serialization==26.11.0",
-    "krrood-eql==26.11.0",
-    "krrood-ormatic==26.11.0",
-    "krrood-probabilistic==26.11.0",
+    "krrood-core==26.12.1",
+    "krrood-serialization==26.12.1",
+    "krrood-eql==26.12.1",
+    "krrood-ormatic==26.12.1",
+    "krrood-probabilistic==26.12.1",
     "causal-learn",
     "array-api-compat>=1.15",
     "array-api-extra>=0.11",
@@ -90,7 +90,7 @@ dev = [
     "pandas>=2.2.3",
     "graphviz",
     "matplotlib>=3.10.1",
-    "krrood-random-events==26.11.0",
+    "krrood-random-events==26.12.1",
     "typing_extensions>=4.13.2",
     "pytest-qt",
     "pytest-xvfb",
@@ -106,7 +106,8 @@ core = [
     "krrood.probabilistic_models.bayesian_network",
     "krrood.probabilistic_models.causal_structure",
     "krrood.probabilistic_models.constants",
-    "krrood.probabilistic_models.distributions",
+    "krrood.probabilistic_models.contingency_counts",
+        "krrood.probabilistic_models.distributions",
     "krrood.probabilistic_models.exceptions",
     "krrood.probabilistic_models.graph",
     "krrood.probabilistic_models.interfaces",
@@ -119,8 +120,11 @@ core = [
     "krrood.probabilistic_models.learning.parameters.expectation_maximization.tensorized_expectation_maximization",
     "krrood.probabilistic_models.learning.parameters.gradient_descent.exceptions",
     "krrood.probabilistic_models.learning.parameters.gradient_descent.gradient_descent",
+    "krrood.probabilistic_models.learning.parameters.gradient_descent.probabilistic_dropout",
+    "krrood.probabilistic_models.learning.parameters.layer_rule",
     "krrood.probabilistic_models.learning.parameters.step_memory",
     "krrood.probabilistic_models.learning.parameters.training_schedule",
+    "krrood.probabilistic_models.learning.parameters.tractable_regularization",
     "krrood.probabilistic_models.learning.structure.exceptions",
     "krrood.probabilistic_models.learning.structure.gaussian_mixture",
     "krrood.probabilistic_models.learning.structure.jpt.impurity",
@@ -133,6 +137,7 @@ core = [
     "krrood.probabilistic_models.probabilistic_circuit",
     "krrood.probabilistic_models.probabilistic_model",
     "krrood.probabilistic_models.query_results",
+    "krrood.probabilistic_models.seed_sequence",
     "krrood.probabilistic_models.utils",
 ]
 dependencies = [

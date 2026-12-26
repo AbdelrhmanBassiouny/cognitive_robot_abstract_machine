@@ -14,6 +14,7 @@ import json
 import jax
 import jax.numpy as jnp
 import numpy as np
+from krrood.probabilistic_models.seed_sequence import ComparableSeedSequence
 from krrood.random_events.variable import Continuous
 
 from krrood.probabilistic_models.learning.parameters.expectation_maximization.jax_expectation_maximization import (
@@ -39,15 +40,18 @@ def main() -> None:
     where the arrays lived.
     """
     np.random.seed(0)
-    host = MixtureOfProductsCase(Continuous(name="x"), Continuous(name="y")).circuit(
-        np, BlockEdgeMatrix
-    )
-    circuit = host.to_namespace(jnp)
-    data = jnp.asarray(host.sample(450))
+    host = MixtureOfProductsCase(
+        x=Continuous(name="x"), y=Continuous(name="y")
+    ).circuit(namespace=np, edge_matrix_type=BlockEdgeMatrix)
+    circuit = host.to_namespace(namespace=jnp)
+    data = jnp.asarray(host.sample(amount=450))
     training = JaxExpectationMaximization(
         layer=circuit.root, batches_per_update=1, step_size=0.5
     ).start_training(
-        arguments=(data,), mini_batches=MiniBatches(batch_size=100, seed=0)
+        arguments=(data,),
+        mini_batches=MiniBatches(
+            batch_size=100, seed_sequence=ComparableSeedSequence(entropy=(0,))
+        ),
     )
     epoch_losses = [training.train_one_epoch() for _ in range(4)]
     trained = training.trained_root().circuit_parameters

@@ -12,11 +12,12 @@ from typing_extensions import TYPE_CHECKING, Self
 from giskardpy.motion_statechart.exceptions import (
     CollisionViolatedError,
     NoProgressError,
+    ObjectNotHeldError,
 )
 from cramph.exceptions import ExecutionFailure
 from giskardpy.qp.exceptions import InfeasibleException
 from semantic_digital_twin.robots.robot_parts import Arm, EndEffector
-from krrood_spatial_math.spatial_types import Pose
+from krrood_spatial_math.spatial_types import Pose3Dimensional
 from semantic_digital_twin.world_description.degree_of_freedom import DegreeOfFreedom
 from semantic_digital_twin.world_description.world_entity import Body
 
@@ -65,6 +66,31 @@ class MotionMadeNoProgress(PlanFailure):
 
     def suggest_correction(self) -> str:
         return self.no_progress.suggest_correction()
+
+
+@dataclass(kw_only=True)
+class ObjectNotHeld(PlanFailure):
+    """
+    Raised when a gripper's fingers do not hold the object they closed on: they missed
+    it or it slipped out.
+    """
+
+    not_held: ObjectNotHeldError
+    """
+    What the motion reported: the monitor of the grasp and where the fingertips stood.
+    """
+
+    def error_message(self) -> str:
+        """
+        :return: The message of :attr:`not_held`.
+        """
+        return self.not_held.error_message()
+
+    def suggest_correction(self) -> str:
+        """
+        :return: The correction :attr:`not_held` suggests.
+        """
+        return self.not_held.suggest_correction()
 
 
 @dataclass(kw_only=True)
@@ -142,7 +168,9 @@ class MotionViolatedCollisionAvoidance(PlanFailure):
             degrees_of_freedom_moving_colliding_bodies=frozenset(
                 degree_of_freedom
                 for body in bodies
-                for connection in world.compute_chain_of_connections(world.root, body)
+                for connection in world.compute_chain_of_connections(
+                    root=world.root, tip=body
+                )
                 for degree_of_freedom in connection.dofs
             ),
         )
@@ -239,12 +267,12 @@ class NavigationGoalNotReachedError(PlanFailure):
     Thrown when the navigation goal is not reached.
     """
 
-    current_pose: Pose
+    current_pose: Pose3Dimensional
     """
     The current pose of the robot.
     """
 
-    goal_pose: Pose
+    goal_pose: Pose3Dimensional
     """
     The goal pose of the robot.
     """
@@ -290,7 +318,7 @@ class EndEffectorDidNotReachTarget(PlanFailure):
     The end effector that did not reach its target.
     """
 
-    target: Pose
+    target: Pose3Dimensional
     """
     The target pose that the end effector did not reach.
     """

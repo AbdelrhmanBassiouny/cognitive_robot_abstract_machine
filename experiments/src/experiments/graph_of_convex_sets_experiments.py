@@ -51,7 +51,7 @@ import time
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
-from typing_extensions import Callable
+from typing_extensions import TYPE_CHECKING, Any, Callable
 from urllib.parse import urlparse
 
 import tqdm
@@ -77,7 +77,9 @@ from semantic_digital_twin.adapters.urdf import URDFParser
 from semantic_digital_twin.semantic_annotations.semantic_annotations import (
     SemanticEnvironmentAnnotation,
 )
-from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix
+from krrood_spatial_math.spatial_types import (
+    HomogeneousTransformationMatrix3Dimensional,
+)
 from semantic_digital_twin.world import World
 from semantic_digital_twin.world_description.geometry import (
     VolumetricBoundingBox,
@@ -93,6 +95,9 @@ from semantic_digital_twin.world_description.shape_collection import (
     BoundingBoxCollection,
 )
 from semantic_digital_twin.world_description.world_entity import Body
+
+if TYPE_CHECKING:
+    from pydrake.geometry.optimization import HPolyhedron
 
 logger = logging.getLogger(__name__)
 
@@ -111,7 +116,7 @@ class BenchmarkedUrdfEnvironment(StrEnum):
     TABLE = "package://iai_objects/urdf/table.urdf"
 
 
-@dataclass
+@dataclass(kw_only=True)
 class GraphOfConvexSetsFreespaceExperimentResult(ExperimentResult):
     """
     Performance measurements for the Graph of Convex Sets free-space pipeline.
@@ -255,13 +260,13 @@ class GraphOfConvexSetsFreespaceExperimentResult(ExperimentResult):
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class GraphOfConvexSetsFreespaceBenchmark:
     """
     Runs all GCS free-space benchmark phases for a single environment and produces a
     single :class:`GraphOfConvexSetsFreespaceExperimentResult` row.
 
-    Use :meth:`for_urdf`, :meth:`for_partnet_model`, or :meth:`for_sage10k_scene` to
+    Use :meth:`from_urdf`, :meth:`from_partnet_model`, or :meth:`from_sage10k_scene` to
     construct one for a given environment family, then call :meth:`run`.
     """
 
@@ -289,7 +294,7 @@ class GraphOfConvexSetsFreespaceBenchmark:
     """
 
     @classmethod
-    def for_urdf(cls, urdf_path: Path) -> GraphOfConvexSetsFreespaceBenchmark:
+    def from_urdf(cls, *, urdf_path: Path) -> GraphOfConvexSetsFreespaceBenchmark:
         """
         Build a benchmark for a single URDF environment file.
 
@@ -299,20 +304,26 @@ class GraphOfConvexSetsFreespaceBenchmark:
         :param urdf_path: Path to the ``.urdf`` file to benchmark.
         """
 
-        def _search_space_factory(world):
+        def _search_space_factory(world: World) -> BoundingBoxCollection:
+            """
+            :param world: The loaded environment.
+            :return: The minimal box covering its obstacles, widened by 1 m in x and y.
+            """
             return cls._compute_minimal_search_space(
-                cls._collect_obstacles(world), world
+                obstacle_bounding_boxes=cls._collect_obstacles(world=world), world=world
             )
 
         return cls(
-            world_loader=lambda: URDFParser.from_file(str(urdf_path)).create_world(),
+            world_loader=lambda: URDFParser.from_file(
+                file_path=str(urdf_path)
+            ).create_world(),
             search_space_factory=_search_space_factory,
             environment_name=Path(urdf_path).stem,
         )
 
     @classmethod
-    def for_partnet_model(
-        cls, loader: PartNetMobilityDatasetLoader, model_id: int
+    def from_partnet_model(
+        cls, *, loader: PartNetMobilityDatasetLoader, model_id: int
     ) -> GraphOfConvexSetsFreespaceBenchmark:
         """
         Build a benchmark for a single PartNet-Mobility model.
@@ -325,16 +336,16 @@ class GraphOfConvexSetsFreespaceBenchmark:
         :param model_id: PartNet-Mobility model identifier (e.g. ``179``).
         """
         return cls(
-            world_loader=lambda: loader.load(model_id),
+            world_loader=lambda: loader.load(model_id=model_id),
             search_space_factory=lambda world: cls._compute_minimal_search_space(
-                cls._collect_obstacles(world), world
+                obstacle_bounding_boxes=cls._collect_obstacles(world=world), world=world
             ),
             environment_name=f"partnet_{model_id}",
         )
 
     @classmethod
-    def for_sage10k_scene(
-        cls, loader: Sage10kDatasetLoader, scene_url: str, environment_name: str
+    def from_sage10k_scene(
+        cls, *, loader: Sage10kDatasetLoader, scene_url: str, environment_name: str
     ) -> GraphOfConvexSetsFreespaceBenchmark:
         """
         Build a benchmark for a single Sage10k scene.
@@ -354,13 +365,13 @@ class GraphOfConvexSetsFreespaceBenchmark:
                 scene_url=scene_url
             ).create_world(),
             search_space_factory=lambda world: cls._compute_minimal_search_space(
-                cls._collect_obstacles(world), world
+                obstacle_bounding_boxes=cls._collect_obstacles(world=world), world=world
             ),
             environment_name=environment_name,
         )
 
     @staticmethod
-    def environment_name_for_sage10k_url(scene_url: str) -> str:
+    def environment_name_for_sage10k_url(*, scene_url: str) -> str:
         """
         :param scene_url: A Sage10k scene URL (e.g. one from
             :meth:`Sage10kDatasetLoader.available_scenes`).
@@ -373,11 +384,11 @@ class GraphOfConvexSetsFreespaceBenchmark:
         """
         Run all GCS free-space benchmark phases and return a single result row.
         """
-        world, world_loading_elapsed = self._measure(self.world_loader)
+        world, world_loading_elapsed = self._measure(function_to_time=self.world_loader)
         world_loading_duration_milliseconds = world_loading_elapsed[0] * 1000.0
 
         obstacle_bounding_boxes, _ = self._measure(
-            lambda: self._collect_obstacles(world)
+            function_to_time=lambda: self._collect_obstacles(world=world)
         )
         search_space = self.search_space_factory(world)
         search_event = search_space.event
@@ -393,30 +404,40 @@ class GraphOfConvexSetsFreespaceBenchmark:
             return free_space_accumulator
 
         free_space, free_space_elapsed = self._measure(
-            _compute_free_space, repetitions=3
+            function_to_time=_compute_free_space, repetitions=3
         )
         free_space_simple_set_count = len(list(free_space.simple_sets))
 
         def _materialise_free_space():
+            """
+            :return: The free space as a collection of volumetric bounding boxes in the world's
+                root frame.
+            """
             return BoundingBoxCollection.from_event(
-                VolumetricBoundingBox, reference_frame=world.root, event=free_space
+                box_type=VolumetricBoundingBox,
+                reference_frame=world.root,
+                event=free_space,
             )
 
         free_space_collection, materialise_elapsed = self._measure(
-            _materialise_free_space, repetitions=3
+            function_to_time=_materialise_free_space, repetitions=3
         )
 
         def _compute_connectivity():
+            """
+            :return: The graph over the boxes of the free space, its edges connecting the boxes
+                that touch.
+            """
             graph_of_convex_sets = VolumetricGraphOfBoundingBoxes(
                 world=world, search_space=search_space
             )
             for bounding_box in free_space_collection:
-                graph_of_convex_sets.add_node(bounding_box)
+                graph_of_convex_sets.add_node(box=bounding_box)
             graph_of_convex_sets.calculate_connectivity(tolerance=0.001)
             return graph_of_convex_sets
 
         connectivity_graph, connectivity_elapsed = self._measure(
-            _compute_connectivity, repetitions=3
+            function_to_time=_compute_connectivity, repetitions=3
         )
 
         def _construct_box_graph_from_loaded_world() -> VolumetricGraphOfBoundingBoxes:
@@ -428,20 +449,20 @@ class GraphOfConvexSetsFreespaceBenchmark:
             )
 
         _, box_construction_elapsed = self._measure(
-            _construct_box_graph_from_loaded_world, repetitions=3
+            function_to_time=_construct_box_graph_from_loaded_world, repetitions=3
         )
 
         search_space_box = search_space.bounding_boxes[0]
-        obstacle_shapes = self._collect_obstacle_shapes(world)
+        obstacle_shapes = self._collect_obstacle_shapes(world=world)
         mesh_obstacle_volume_total = sum(shape.volume for shape in obstacle_shapes)
         naive_free_volume_lower_bound = (
-            self._box_volume(search_space_box) - mesh_obstacle_volume_total
+            self._box_volume(box=search_space_box) - mesh_obstacle_volume_total
         )
         box_free_space_volume = sum(
-            self._box_volume(box) for box in free_space_collection
+            self._box_volume(box=box) for box in free_space_collection
         )
 
-        sampler = MonteCarloFreeSpaceSampler.for_obstacle_shapes(
+        sampler = MonteCarloFreeSpaceSampler.from_obstacle_shapes(
             search_space_bounding_box=search_space_box,
             obstacle_shapes=obstacle_shapes,
             target_frame=world.root,
@@ -459,16 +480,22 @@ class GraphOfConvexSetsFreespaceBenchmark:
         )
 
         def _grow_convex_polygons():
-            return GraphOfConvexPolygons.from_world(world, search_space)
+            """
+            :return: The graph of convex polygons of the world's free space.
+            """
+            return GraphOfConvexPolygons.from_world(
+                world=world, search_space=search_space
+            )
 
         graph_of_convex_polygons, polygon_construction_elapsed = self._measure(
-            _grow_convex_polygons, repetitions=3
+            function_to_time=_grow_convex_polygons, repetitions=3
         )
         region_volume_sum = sum(
-            self._region_volume(region) for region in graph_of_convex_polygons.regions
+            self._region_volume(region=region)
+            for region in graph_of_convex_polygons.regions
         )
         raw_coverage_bound = sampler.region_coverage_bound(
-            graph_of_convex_polygons.regions
+            regions=graph_of_convex_polygons.regions
         )
         coverage_bound = VolumeBound(
             lower=raw_coverage_bound.lower,
@@ -481,7 +508,7 @@ class GraphOfConvexSetsFreespaceBenchmark:
             ),
         )
         coverage_percentage = PercentageBound.ratio_of(
-            coverage_bound, true_free_volume_bound
+            numerator=coverage_bound, denominator=true_free_volume_bound
         )
 
         return GraphOfConvexSetsFreespaceExperimentResult(
@@ -490,28 +517,28 @@ class GraphOfConvexSetsFreespaceBenchmark:
             ),
             obstacle_count=len(obstacle_bounding_boxes),
             free_space_computation_duration=MeanAndStandardDeviation.from_measurements(
-                free_space_elapsed, unit=Unit.SECONDS
-            ).to(Unit.MILLISECONDS),
+                measurements=free_space_elapsed, unit=Unit.SECONDS
+            ).to(unit=Unit.MILLISECONDS),
             free_space_simple_set_count=free_space_simple_set_count,
             materialise_duration=MeanAndStandardDeviation.from_measurements(
-                materialise_elapsed, unit=Unit.SECONDS
-            ).to(Unit.MILLISECONDS),
+                measurements=materialise_elapsed, unit=Unit.SECONDS
+            ).to(unit=Unit.MILLISECONDS),
             free_space_bounding_box_count=len(free_space_collection),
             connectivity_duration=MeanAndStandardDeviation.from_measurements(
-                connectivity_elapsed, unit=Unit.SECONDS
-            ).to(Unit.MILLISECONDS),
+                measurements=connectivity_elapsed, unit=Unit.SECONDS
+            ).to(unit=Unit.MILLISECONDS),
             graph_node_count=len(connectivity_graph.graph.nodes()),
             graph_edge_count=len(connectivity_graph.graph.edges()),
             box_construction_duration=MeanAndStandardDeviation.from_measurements(
-                box_construction_elapsed, unit=Unit.SECONDS
-            ).to(Unit.MILLISECONDS),
+                measurements=box_construction_elapsed, unit=Unit.SECONDS
+            ).to(unit=Unit.MILLISECONDS),
             mesh_obstacle_volume_total=round(mesh_obstacle_volume_total, 4),
             naive_free_volume_lower_bound=round(naive_free_volume_lower_bound, 4),
             box_free_space_volume=round(box_free_space_volume, 4),
             true_free_volume_bound=true_free_volume_bound,
             graph_of_convex_polygons_construction_duration=MeanAndStandardDeviation.from_measurements(
-                polygon_construction_elapsed, unit=Unit.SECONDS
-            ).to(Unit.MILLISECONDS),
+                measurements=polygon_construction_elapsed, unit=Unit.SECONDS
+            ).to(unit=Unit.MILLISECONDS),
             graph_of_convex_polygons_region_count=graph_of_convex_polygons.region_count,
             graph_of_convex_polygons_region_volume_sum=round(region_volume_sum, 4),
             graph_of_convex_polygons_coverage_bound=coverage_bound,
@@ -520,7 +547,9 @@ class GraphOfConvexSetsFreespaceBenchmark:
         )
 
     @staticmethod
-    def _measure(function_to_time, repetitions: int = 1):
+    def _measure(
+        *, function_to_time: Callable[[], Any], repetitions: int = 1
+    ) -> tuple[Any, list[float]]:
         """
         Call *function_to_time* *repetitions* times and return the last result together
         with all elapsed times.
@@ -529,13 +558,10 @@ class GraphOfConvexSetsFreespaceBenchmark:
         the value they want to inspect.
 
         :param function_to_time: Zero-argument callable to benchmark.
-        :type function_to_time: Callable[[], Any]
         :param repetitions: Number of times to invoke *function_to_time*.
-        :type repetitions: int
         :returns: A 2-tuple ``(last_result, elapsed_seconds_list)`` where *last_result*
             is the return value of the final invocation and *elapsed_seconds_list* is a
             list of wall-clock durations in seconds, one per repetition.
-        :rtype: tuple[Any, list[float]]
         """
         elapsed_times: list[float] = []
         result = None
@@ -546,7 +572,7 @@ class GraphOfConvexSetsFreespaceBenchmark:
         return result, elapsed_times
 
     @staticmethod
-    def _collect_obstacles(world: World) -> list[VolumetricBoundingBox]:
+    def _collect_obstacles(*, world: World) -> list[VolumetricBoundingBox]:
         """
         Return all obstacle bounding boxes from world expressed at the world root frame.
 
@@ -554,11 +580,11 @@ class GraphOfConvexSetsFreespaceBenchmark:
         :returns: List of bounding boxes.
         """
         annotation = SemanticEnvironmentAnnotation(root=world.root, _world=world)
-        origin = HomogeneousTransformationMatrix(reference_frame=world.root)
-        return list(annotation.as_bounding_box_collection_at_origin(origin))
+        origin = HomogeneousTransformationMatrix3Dimensional(reference_frame=world.root)
+        return list(annotation.bounding_box_collection_at_origin(origin=origin))
 
     @staticmethod
-    def _collect_obstacle_shapes(world: World) -> list[Shape]:
+    def _collect_obstacle_shapes(*, world: World) -> list[Shape]:
         """
         Return every collision shape of every obstacle body in world.
 
@@ -579,7 +605,7 @@ class GraphOfConvexSetsFreespaceBenchmark:
         ]
 
     @staticmethod
-    def _box_volume(box: VolumetricBoundingBox) -> float:
+    def _box_volume(*, box: VolumetricBoundingBox) -> float:
         """
         :param box: The bounding box to measure.
         :return: The volume enclosed by box.
@@ -587,7 +613,7 @@ class GraphOfConvexSetsFreespaceBenchmark:
         return box.depth * box.width * box.height
 
     @staticmethod
-    def _region_volume(region) -> float:
+    def _region_volume(*, region: HPolyhedron) -> float:
         """
         :param region: An IRIS region.
         :return: The region's volume.
@@ -609,6 +635,7 @@ class GraphOfConvexSetsFreespaceBenchmark:
 
     @staticmethod
     def _compute_minimal_search_space(
+        *,
         obstacle_bounding_boxes: list[VolumetricBoundingBox],
         world,
         xy_widen: float = 1.0,
@@ -626,7 +653,7 @@ class GraphOfConvexSetsFreespaceBenchmark:
         :param xy_widen: Total amount to widen the minimal covering box by, split evenly
             between both sides, in x and y.
         """
-        origin = HomogeneousTransformationMatrix(reference_frame=world.root)
+        origin = HomogeneousTransformationMatrix3Dimensional(reference_frame=world.root)
         if not obstacle_bounding_boxes:
             return BoundingBoxCollection(
                 shapes=[
@@ -714,21 +741,23 @@ def main():
     arguments = _parse_arguments()
 
     urdf_files = [
-        Path(PackageUriResolver().resolve(environment))
+        Path(PackageUriResolver().resolve(uri=environment))
         for environment in BenchmarkedUrdfEnvironment
     ]
 
     results = []
     for urdf_file in (pbar := tqdm.tqdm(urdf_files)):
         pbar.set_description(f"Running benchmark for {urdf_file.stem}")
-        results.append(GraphOfConvexSetsFreespaceBenchmark.for_urdf(urdf_file).run())
+        results.append(
+            GraphOfConvexSetsFreespaceBenchmark.from_urdf(urdf_path=urdf_file).run()
+        )
 
     loader = PartNetMobilityDatasetLoader()
     for model_id in (pbar := tqdm.tqdm(loader.available_model_ids[:10])):
         pbar.set_description(f"Running benchmark for partnet model {model_id}")
         results.append(
-            GraphOfConvexSetsFreespaceBenchmark.for_partnet_model(
-                loader, model_id
+            GraphOfConvexSetsFreespaceBenchmark.from_partnet_model(
+                loader=loader, model_id=model_id
             ).run()
         )
 
@@ -737,8 +766,10 @@ def main():
     for scene_url in (pbar := tqdm.tqdm(sage10k_scenes)):
         pbar.set_description(f"Running benchmark for sage10k {scene_url.name}")
         results.append(
-            GraphOfConvexSetsFreespaceBenchmark.for_sage10k_scene(
-                sage10k_loader, scene_url, f"sage10k_{scene_url.name.lower()}"
+            GraphOfConvexSetsFreespaceBenchmark.from_sage10k_scene(
+                loader=sage10k_loader,
+                scene_url=scene_url,
+                environment_name=f"sage10k_{scene_url.name.lower()}",
             ).run()
         )
 
@@ -750,14 +781,16 @@ def main():
         for scene_url in (pbar := tqdm.tqdm(random_scene_urls)):
             environment_name = (
                 GraphOfConvexSetsFreespaceBenchmark.environment_name_for_sage10k_url(
-                    scene_url
+                    scene_url=scene_url
                 )
             )
             pbar.set_description(f"Running benchmark for {environment_name}")
             try:
                 results.append(
-                    GraphOfConvexSetsFreespaceBenchmark.for_sage10k_scene(
-                        sage10k_loader, scene_url, environment_name
+                    GraphOfConvexSetsFreespaceBenchmark.from_sage10k_scene(
+                        loader=sage10k_loader,
+                        scene_url=scene_url,
+                        environment_name=environment_name,
                     ).run()
                 )
             except Exception as error:
@@ -766,8 +799,8 @@ def main():
                 # scene is expected occasionally and should not sink the whole run.
                 logger.warning(f"Skipping {environment_name}: {error}")
 
-    table = ExperimentsTable(results)
-    print(TypstRenderer(table).render_table())
+    table = ExperimentsTable(experiments=results)
+    print(TypstRenderer(experiments_table=table).render_table())
 
 
 if __name__ == "__main__":

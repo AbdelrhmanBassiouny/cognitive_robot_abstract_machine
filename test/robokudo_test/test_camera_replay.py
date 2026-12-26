@@ -7,22 +7,23 @@ from __future__ import annotations
 # %% Imports
 import json
 from dataclasses import dataclass, replace
-from typing_extensions import Any
 from unittest.mock import Mock
 
 import numpy as np
 import pytest
-
+from krrood_spatial_math.spatial_types import (
+    HomogeneousTransformationMatrix3Dimensional,
+)
+from krrood_spatial_math.spatial_types_2_dimensional import Point2Dimensional
 from robokudo.cas import CAS, CASViews
 from robokudo.descriptors.camera_configs.config_mongodb_playback import MongoReplayMode
-from robokudo.exceptions import InvalidCameraObservation, CameraObservationMissing
+from robokudo.exceptions import CameraObservationMissing, InvalidCameraObservation
 from robokudo.io.cas_view_codecs import CameraObservationCodec, ViewPayload
+from robokudo.io.exceptions import RecordedViewMissing
 from robokudo.io.sensor_world import RecordedCameraWorld
 from robokudo.io.storage import Storage, StorageDocumentField
-from robokudo.io.exceptions import RecordedViewMissing
 from robokudo.io.storage_reader_interface import StorageReaderInterface
 from robokudo.types.camera import CameraObservation
-from krrood_spatial_math.spatial_types import Point2
 from semantic_digital_twin.adapters.ros.messages import WorldModelSnapshot
 from semantic_digital_twin.adapters.world_entity_kwargs_tracker import (
     WorldEntityWithIDKwargsTracker,
@@ -37,10 +38,10 @@ from semantic_digital_twin.datastructures.camera_resolution import CameraResolut
 from semantic_digital_twin.datastructures.field_of_view import FieldOfView
 from semantic_digital_twin.datastructures.prefixed_name import PrefixedName
 from semantic_digital_twin.robots.robot_parts import Camera
-from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix
 from semantic_digital_twin.world import World
 from semantic_digital_twin.world_description.connections import Connection6DoF
 from semantic_digital_twin.world_description.world_entity import Body
+from typing_extensions import Any
 
 # %% Recorded scene
 
@@ -94,7 +95,7 @@ def _recorded_scene(
         image_resolution=CameraResolution(width=640, height=480),
         focal_length_x=525.0,
         focal_length_y=526.0,
-        principal_point=Point2(x=319.5, y=239.5),
+        principal_point=Point2Dimensional(x=319.5, y=239.5),
     )
     camera = Camera(
         name=PrefixedName(name="recorded_camera"),
@@ -111,7 +112,7 @@ def _recorded_scene(
         if pose_frame_alias:
             bodies.append(pose_child)
         for body in bodies:
-            source_world.add_body(body)
+            source_world.add_body(body=body)
         connections = [
             (source_root, reference),
             (reference, camera_root),
@@ -121,14 +122,14 @@ def _recorded_scene(
             connections.append((reference, pose_child))
         for parent, child in connections:
             source_world.add_connection(
-                Connection6DoF.create_with_dofs(
+                connection=Connection6DoF.create_with_dofs(
                     parent=parent, child=child, world=source_world
                 )
             )
-        source_world.add_semantic_annotation(camera)
+        source_world.add_semantic_annotation(semantic_annotation=camera)
 
     pose = (
-        HomogeneousTransformationMatrix(
+        HomogeneousTransformationMatrix3Dimensional(
             reference_frame=reference, child_frame=pose_child
         )
         if with_pose
@@ -169,15 +170,17 @@ def test_sensor_world_projection_excludes_inferred_entities() -> None:
 
     sensor_world = RecordedCameraWorld(observation=scene.observation).project()
 
-    camera = sensor_world.get_semantic_annotations_by_type(Camera)[0]
+    camera = sensor_world.get_semantic_annotations_by_type(
+        semantic_annotation_type=Camera
+    )[0]
     assert camera.id == scene.observation.camera.id
     assert camera.root.id == scene.observation.camera.root.id
     assert (
         camera.root.parent_connection.parent.id
         == scene.observation.world_T_camera.reference_frame.id
     )
-    assert sensor_world.get_bodies_by_name(scene.source_root.name) == []
-    assert sensor_world.get_bodies_by_name(scene.inferred_body.name) == []
+    assert sensor_world.get_bodies_by_name(name=scene.source_root.name) == []
+    assert sensor_world.get_bodies_by_name(name=scene.inferred_body.name) == []
 
 
 def test_full_snapshot_replays_only_camera_context() -> None:
@@ -189,9 +192,11 @@ def test_full_snapshot_replays_only_camera_context() -> None:
         view_name=CASViews.CAMERA_OBSERVATION, view_value=scene.observation
     )
     recorded_world = World()
-    tracker = WorldEntityWithIDKwargsTracker.from_world(recorded_world)
+    tracker = WorldEntityWithIDKwargsTracker.from_world(world=recorded_world)
     WorldModelSnapshot.apply_to_json_snapshot_to_world(
-        recorded_world, _snapshot(scene.world), **tracker.create_kwargs()
+        world=recorded_world,
+        json_data=_snapshot(scene.world),
+        **tracker.create_kwargs(),
     )
     restored_observation = CameraObservationCodec().decode_with_tracker(
         payload=ViewPayload.from_document(document=document), tracker=tracker
@@ -221,8 +226,8 @@ def test_full_snapshot_replays_only_camera_context() -> None:
         replayed.world_T_camera.reference_frame.id
         == scene.observation.world_T_camera.reference_frame.id
     )
-    assert reasoning_world.get_bodies_by_name(scene.inferred_body.name) == []
-    assert reasoning_world.get_bodies_by_name(scene.source_root.name) == []
+    assert reasoning_world.get_bodies_by_name(name=scene.inferred_body.name) == []
+    assert reasoning_world.get_bodies_by_name(name=scene.source_root.name) == []
 
 
 def test_replay_resolves_leading_slash_pose_frame_alias() -> None:
@@ -263,7 +268,7 @@ def test_replay_resolves_leading_slash_pose_frame_alias() -> None:
         replayed.camera.root.global_transform.to_np(),
         replayed.world_T_camera.to_np(),
     )
-    assert reasoning_world.get_bodies_by_name(scene.inferred_body.name) == []
+    assert reasoning_world.get_bodies_by_name(name=scene.inferred_body.name) == []
 
 
 @pytest.mark.parametrize("pose_frame_alias", [False, True])
@@ -283,7 +288,7 @@ def test_later_frame_updates_same_camera_connection(pose_frame_alias: bool) -> N
         view_document=first_document, world=reasoning_world
     )
 
-    moved_pose = HomogeneousTransformationMatrix.from_xyz_quaternion(
+    moved_pose = HomogeneousTransformationMatrix3Dimensional.from_xyz_quaternion(
         pos_x=0.5,
         pos_y=0.0,
         pos_z=0.0,
@@ -321,7 +326,7 @@ def test_missing_pose_merges_camera_into_existing_world() -> None:
     reasoning_world = World()
     unrelated = Body(name=PrefixedName(name="runtime_entity"))
     with reasoning_world.modify_world():
-        reasoning_world.add_body(unrelated)
+        reasoning_world.add_body(body=unrelated)
     RecordedCameraWorld(observation=scene.observation).install(
         reasoning_world=reasoning_world
     )
@@ -335,7 +340,7 @@ def test_missing_pose_merges_camera_into_existing_world() -> None:
 
     assert replayed.world_T_camera is None
     assert replayed.camera.root.parent_connection.parent is unrelated
-    assert reasoning_world.get_bodies_by_name(scene.inferred_body.name) == []
+    assert reasoning_world.get_bodies_by_name(name=scene.inferred_body.name) == []
 
 
 def test_camera_pose_child_must_match_camera_root() -> None:
@@ -344,7 +349,7 @@ def test_camera_pose_child_must_match_camera_root() -> None:
     """
     scene = _recorded_scene()
     wrong_child = Body(name=PrefixedName(name="different_camera_frame"))
-    wrong_pose = HomogeneousTransformationMatrix(
+    wrong_pose = HomogeneousTransformationMatrix3Dimensional(
         reference_frame=scene.observation.world_T_camera.reference_frame,
         child_frame=wrong_child,
     )
@@ -360,7 +365,9 @@ def test_camera_pose_requires_a_reference_frame() -> None:
     Reject a pose whose target frame cannot be represented in the sensor world.
     """
     scene = _recorded_scene()
-    pose = HomogeneousTransformationMatrix(child_frame=scene.observation.camera.root)
+    pose = HomogeneousTransformationMatrix3Dimensional(
+        child_frame=scene.observation.camera.root
+    )
 
     with pytest.raises(InvalidCameraObservation):
         RecordedCameraWorld(
@@ -396,7 +403,7 @@ def test_storage_reader_keeps_camera_identity_in_cas() -> None:
         }
 
     reader.storage = Mock(load_views_from_mongo_in_cas=Mock(side_effect=load_views))
-    reader.camera_config = Mock(
+    reader.camera_configuration = Mock(
         restore_annotations=False, replay_mode=MongoReplayMode.SENSOR_CONTEXT
     )
     cas = CAS()
@@ -415,7 +422,7 @@ def test_sensor_replay_skips_recorded_nonsensor_views() -> None:
     collection.find_one.return_value = Storage.encode_view_document(
         view_name=CASViews.COLOR_IMAGE, view_value=7
     )
-    storage.db = {Storage.VIEW_COLLECTION_NAME: collection}
+    storage.database = {Storage.VIEW_COLLECTION_NAME: collection}
     frame = {
         StorageDocumentField.VIEW_IDS: {
             CASViews.COLOR_IMAGE: 1,
@@ -443,7 +450,7 @@ def test_explicit_full_world_replay_restores_recorded_objects() -> None:
     reasoning_world = World()
     reader = StorageReaderInterface.__new__(StorageReaderInterface)
     reader._recorded_camera_id = None
-    reader.camera_config = Mock(
+    reader.camera_configuration = Mock(
         restore_annotations=False, replay_mode=MongoReplayMode.FULL_WORLD
     )
     frame = {
@@ -478,10 +485,15 @@ def test_explicit_full_world_replay_restores_recorded_objects() -> None:
 
     reader.set_data(cas=cas, world=reasoning_world)
 
-    assert reasoning_world.find_world_entity_with_id(scene.inferred_body.id) is not None
+    assert (
+        reasoning_world.find_world_entity_with_id(entity_id=scene.inferred_body.id)
+        is not None
+    )
     assert (
         cas.require_camera_observation().camera
-        is reasoning_world.get_semantic_annotation_by_id(scene.observation.camera.id)
+        is reasoning_world.get_semantic_annotation_by_id(
+            entity_id=scene.observation.camera.id
+        )
     )
     assert cas.contains(view_name=CASViews.QUERY)
 
@@ -499,7 +511,7 @@ def test_sensor_projection_copies_camera_data_and_sampled_pose(
     scene = _recorded_scene(pose_frame_alias=pose_frame_alias)
     projected_world = RecordedCameraWorld(observation=scene.observation).project()
     projected_camera = projected_world.get_semantic_annotation_by_id(
-        scene.observation.camera.id
+        entity_id=scene.observation.camera.id
     )
     assert projected_camera is not scene.observation.camera
     assert projected_camera.root is not scene.observation.camera.root
@@ -544,7 +556,7 @@ def test_sensor_replay_rejects_conflicting_camera_root_without_changing_world(
     )
     reasoning_world = World()
     with reasoning_world.modify_world():
-        reasoning_world.add_body(conflict)
+        reasoning_world.add_body(body=conflict)
     document = Storage.encode_view_document(
         view_name=CASViews.CAMERA_OBSERVATION, view_value=scene.observation
     )
@@ -557,7 +569,12 @@ def test_sensor_replay_rejects_conflicting_camera_root_without_changing_world(
     with pytest.raises(InvalidCameraObservation):
         reader._restore_sensor_world(cas_frame=frame, world=reasoning_world)
     assert reasoning_world.bodies == [conflict]
-    assert reasoning_world.get_semantic_annotations_by_type(Camera) == []
+    assert (
+        reasoning_world.get_semantic_annotations_by_type(
+            semantic_annotation_type=Camera
+        )
+        == []
+    )
 
 
 # %% Missing stored views
@@ -570,7 +587,7 @@ def test_storage_reports_missing_view_document() -> None:
     storage = Storage.__new__(Storage)
     collection = Mock()
     collection.find_one.return_value = None
-    storage.db = {Storage.VIEW_COLLECTION_NAME: collection}
+    storage.database = {Storage.VIEW_COLLECTION_NAME: collection}
     with pytest.raises(RecordedViewMissing):
         storage.load_view_document(
             cas_document={StorageDocumentField.VIEW_IDS: {CASViews.COLOR_IMAGE: 42}},

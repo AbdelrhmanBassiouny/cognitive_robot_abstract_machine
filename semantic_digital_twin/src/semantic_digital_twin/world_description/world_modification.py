@@ -14,6 +14,7 @@ from typing_extensions import Any, Self, TYPE_CHECKING
 
 from krrood.class_diagrams.collection_kind import CollectionKind
 from krrood.adapters.json_serializer import (
+    DataclassJSONSerializer,
     SubclassJSONSerializer,
     shallow_diff_json,
     JSONAttributeDiff,
@@ -27,9 +28,12 @@ from semantic_digital_twin.exceptions import (
     MismatchingIDsInWorldModification,
 )
 from abc import abstractmethod, ABC
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from uuid import UUID
 
+from krrood_spatial_math.spatial_types import (
+    HomogeneousTransformationMatrix3Dimensional,
+)
 from semantic_digital_twin.adapters.world_entity_kwargs_tracker import (
     WorldEntityWithIDKwargsTracker,
 )
@@ -49,7 +53,7 @@ if TYPE_CHECKING:
     )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class WorldModification(ABC):
     """
     An abstract base class representing a modification to the world which may be
@@ -89,7 +93,7 @@ class WorldModification(ABC):
         raise NotImplementedError
 
 
-@dataclass
+@dataclass(kw_only=True)
 class WorldModificationWithWorldEntityReference(WorldModification, ABC):
     """
     An abstract base class representing a modification to the world which may be
@@ -98,7 +102,7 @@ class WorldModificationWithWorldEntityReference(WorldModification, ABC):
     """
 
     @abstractmethod
-    def update_reference_for_world(self, world: World) -> Self:
+    def update_reference_for_world(self, *, world: World) -> Self:
         """
         Update the reference to the entity in the world to point to the corresponding
         entity in the given world.
@@ -111,7 +115,7 @@ class WorldModificationWithWorldEntityReference(WorldModification, ABC):
         """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class AddKinematicStructureEntityModification(
     WorldModificationWithWorldEntityReference
 ):
@@ -138,7 +142,7 @@ class AddKinematicStructureEntityModification(
 
     @classmethod
     def from_kwargs(cls, *, kwargs: dict[str, Any]) -> Self:
-        return cls(kwargs["kinematic_structure_entity"])
+        return cls(kinematic_structure_entity=kwargs["kinematic_structure_entity"])
 
     def apply(self, *, world: World) -> None:
         if (
@@ -146,20 +150,28 @@ class AddKinematicStructureEntityModification(
             == self.kinematic_structure_entity.id
         ):
             raise MismatchingIDsInWorldModification(
-                self.__class__,
-                [self.original_kinematic_structure_entity_id],
-                [self.kinematic_structure_entity.id],
+                modification_type=self.__class__,
+                original_uuids=[self.original_kinematic_structure_entity_id],
+                actual_uuids=[self.kinematic_structure_entity.id],
             )
-        world.add_kinematic_structure_entity(self.kinematic_structure_entity)
+        world.add_kinematic_structure_entity(
+            kinematic_structure_entity=self.kinematic_structure_entity
+        )
 
     def revert(self, *, world: World) -> None:
-        world.remove_kinematic_structure_entity(self.kinematic_structure_entity)
+        world.remove_kinematic_structure_entity(
+            kinematic_structure_entity=self.kinematic_structure_entity
+        )
 
-    def update_reference_for_world(self, world: World) -> Self:
-        return self.__class__(self.kinematic_structure_entity.copy_for_world(world))
+    def update_reference_for_world(self, *, world: World) -> Self:
+        return self.__class__(
+            kinematic_structure_entity=self.kinematic_structure_entity.copy_for_world(
+                world=world
+            )
+        )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class RemoveKinematicStructureEntityModification(WorldModification):
     """
     Removal of a body from the world.
@@ -180,59 +192,129 @@ class RemoveKinematicStructureEntityModification(WorldModification):
     @classmethod
     def from_kwargs(cls, *, kwargs: dict[str, Any]) -> Self:
         kinematic_structure_entity = kwargs["kinematic_structure_entity"]
-        return cls(kinematic_structure_entity.id, kinematic_structure_entity)
+        return cls(
+            kinematic_structure_id=kinematic_structure_entity.id,
+            kinematic_structure_entity=kinematic_structure_entity,
+        )
 
     def apply(self, *, world: World) -> None:
         world.remove_kinematic_structure_entity(
-            world.get_kinematic_structure_entity_by_id(self.kinematic_structure_id)
+            kinematic_structure_entity=world.get_kinematic_structure_entity_by_id(
+                entity_id=self.kinematic_structure_id
+            )
         )
 
     def revert(self, *, world: World) -> None:
-        world.add_kinematic_structure_entity(self.kinematic_structure_entity)
+        world.add_kinematic_structure_entity(
+            kinematic_structure_entity=self.kinematic_structure_entity
+        )
 
 
-@dataclass
-class AddConnectionModification(WorldModificationWithWorldEntityReference):
+@dataclass(kw_only=True)
+class AddConnectionModification(
+    WorldModificationWithWorldEntityReference, SubclassJSONSerializer
+):
     """
     Addition of a connection to the world.
+
+    It replays, copies and serializes the connection where it was added, with every
+    other change made to the connection since.
     """
 
     connection: Connection
     """
-    The connection that was added.
+    The connection that was added, which may have moved under another parent since.
     """
 
     original_child_id: UUID | None = field(default=None)
-    original_parent_id: UUID | None = field(default=None)
+    """
+    The id of the child the connection was added with.
+    """
 
-    def __post_init__(self):
+    original_parent: KinematicStructureEntity | None = field(default=None)
+    """
+    The entity the connection was added under.
+    """
+
+    original_parent_T_connection: HomogeneousTransformationMatrix3Dimensional | None = (
+        field(default=None)
+    )
+    """
+    The pose of the connection relative to :attr:`original_parent` when it was added.
+    """
+
+    def __post_init__(self) -> None:
+        """
+        Records where :attr:`connection` is added, unless the modification already
+        carries it, as one read back from JSON or the database does.
+        """
+        if self.original_parent is not None:
+            return
         self.original_child_id = self.connection.child.id
-        self.original_parent_id = self.connection.parent.id
+        self.original_parent = self.connection.parent
+        self.original_parent_T_connection = HomogeneousTransformationMatrix3Dimensional(
+            data=self.connection.parent_T_connection_expression.to_np()
+        )
 
     @classmethod
     def from_kwargs(cls, *, kwargs: dict[str, Any]) -> Self:
-        return cls(kwargs["connection"])
+        return cls(connection=kwargs["connection"])
 
     def apply(self, *, world: World) -> None:
-        if (
-            self.connection.parent.id != self.original_parent_id
-            or self.connection.child.id != self.original_child_id
-        ):
+        if self.connection.child.id != self.original_child_id:
             raise MismatchingIDsInWorldModification(
-                self.__class__,
-                [self.original_child_id, self.original_parent_id],
-                [self.connection.child.id, self.connection.parent.id],
+                modification_type=self.__class__,
+                original_uuids=[self.original_child_id],
+                actual_uuids=[self.connection.child.id],
             )
-        world.add_connection(self.connection.copy_for_world(world))
+        world.add_connection(
+            connection=self.connection_as_added().copy_for_world(world=world)
+        )
 
     def revert(self, *, world: World) -> None:
-        world.remove_connection(self.connection)
+        world.remove_connection(connection=self.connection)
 
-    def update_reference_for_world(self, world: World) -> Self:
-        return self.__class__(self.connection.copy_for_world(world))
+    def update_reference_for_world(self, *, world: World) -> Self:
+        return self.__class__(
+            connection=self.connection_as_added().copy_for_world(world=world)
+        )
+
+    def connection_as_added(self) -> Connection:
+        """
+        :return: :attr:`connection` under :attr:`original_parent` at
+            :attr:`original_parent_T_connection`, with every other change made to it
+            since; the connection itself if it is still where it was added.
+        """
+        if self.connection.parent.id == self.original_parent.id and np.allclose(
+            self.connection.parent_T_connection_expression.to_np(),
+            self.original_parent_T_connection.to_np(),
+        ):
+            return self.connection
+        return self.connection.copy_with_new_parent(
+            new_parent=self.original_parent,
+            parent_T_connection_expression=self.original_parent_T_connection,
+        )
+
+    def to_json(self, **kwargs: Any) -> dict[str, Any]:
+        """
+        Differs from :meth:`SubclassJSONSerializer.to_json` in writing
+        :meth:`connection_as_added`, so a reader replaying the history in order finds
+        every entity it refers to.
+        """
+        return DataclassJSONSerializer.to_json(
+            instance=replace(self, connection=self.connection_as_added()), **kwargs
+        )
+
+    @classmethod
+    def _from_json(cls, *, data: dict[str, Any], **kwargs: Any) -> Self:
+        """
+        Implements :meth:`SubclassJSONSerializer._from_json` for what :meth:`to_json`
+        writes, keeping the recorded original parent and offset.
+        """
+        return DataclassJSONSerializer.from_json(data=data, clazz=cls, **kwargs)
 
 
-@dataclass
+@dataclass(kw_only=True)
 class RemoveConnectionModification(WorldModification):
     """
     Removal of a connection from the world.
@@ -256,18 +338,110 @@ class RemoveConnectionModification(WorldModification):
     @classmethod
     def from_kwargs(cls, *, kwargs: dict[str, Any]) -> Self:
         connection = kwargs["connection"]
-        return cls(connection.parent.id, connection.child.id, connection)
+        return cls(
+            parent_id=connection.parent.id,
+            child_id=connection.child.id,
+            connection=connection,
+        )
 
     def apply(self, *, world: World) -> None:
-        parent = world.get_kinematic_structure_entity_by_id(self.parent_id)
-        child = world.get_kinematic_structure_entity_by_id(self.child_id)
-        world.remove_connection(world.get_connection(parent, child))
+        parent = world.get_kinematic_structure_entity_by_id(entity_id=self.parent_id)
+        child = world.get_kinematic_structure_entity_by_id(entity_id=self.child_id)
+        world.remove_connection(
+            connection=world.get_connection(parent=parent, child=child)
+        )
 
     def revert(self, *, world: World) -> None:
-        world.add_connection(self.connection)
+        world.add_connection(connection=self.connection)
 
 
-@dataclass
+@dataclass(kw_only=True)
+class MoveBranchModification(WorldModification):
+    """
+    Moving the connection above a branch, and the branch with it, under another parent.
+
+    The connection itself stays in the world; only its parent, its pose relative to that
+    parent and its id, which follows from parent and child, change.
+    """
+
+    child_id: UUID
+    """
+    The id of the root of the moved branch, the child of the moved connection.
+    """
+
+    new_parent_id: UUID
+    """
+    The id of the entity the connection was moved under.
+    """
+
+    new_parent_T_connection: HomogeneousTransformationMatrix3Dimensional
+    """
+    The pose of the connection relative to its new parent.
+    """
+
+    old_parent_id: UUID
+    """
+    The id of the entity the connection was attached to before.
+    """
+
+    old_parent_T_connection: HomogeneousTransformationMatrix3Dimensional
+    """
+    The pose of the connection relative to its old parent, kept so this modification can
+    be reverted.
+    """
+
+    @classmethod
+    def from_kwargs(cls, *, kwargs: dict[str, Any]) -> Self:
+        connection = kwargs["connection"]
+        return cls(
+            child_id=connection.child.id,
+            new_parent_id=kwargs["new_parent"].id,
+            new_parent_T_connection=HomogeneousTransformationMatrix3Dimensional(
+                data=kwargs["parent_T_connection"].to_np()
+            ),
+            old_parent_id=connection.parent.id,
+            old_parent_T_connection=HomogeneousTransformationMatrix3Dimensional(
+                data=connection.parent_T_connection_expression.to_np()
+            ),
+        )
+
+    def apply(self, *, world: World) -> None:
+        self._move_connection(
+            world=world,
+            parent_id=self.new_parent_id,
+            parent_T_connection=self.new_parent_T_connection,
+        )
+
+    def revert(self, *, world: World) -> None:
+        self._move_connection(
+            world=world,
+            parent_id=self.old_parent_id,
+            parent_T_connection=self.old_parent_T_connection,
+        )
+
+    def _move_connection(
+        self,
+        *,
+        world: World,
+        parent_id: UUID,
+        parent_T_connection: HomogeneousTransformationMatrix3Dimensional,
+    ) -> None:
+        """
+        Move the connection above the branch in ``world`` under the parent with
+        ``parent_id``.
+
+        :param world: The world to modify.
+        :param parent_id: The id of the entity the connection is moved under.
+        :param parent_T_connection: The pose of the connection relative to that entity.
+        """
+        world._move_connection(
+            connection=world.get_parent_connection_by_child_id(child_id=self.child_id),
+            new_parent=world.get_kinematic_structure_entity_by_id(entity_id=parent_id),
+            parent_T_connection=parent_T_connection,
+        )
+
+
+@dataclass(kw_only=True)
 class AddDegreeOfFreedomModification(WorldModificationWithWorldEntityReference):
     """
     Addition of a degree of freedom to the world.
@@ -290,20 +464,22 @@ class AddDegreeOfFreedomModification(WorldModificationWithWorldEntityReference):
     def apply(self, *, world: World) -> None:
         if not self.original_degree_of_freedom_id == self.degree_of_freedom.id:
             raise MismatchingIDsInWorldModification(
-                self.__class__,
-                [self.original_degree_of_freedom_id],
-                [self.degree_of_freedom.id],
+                modification_type=self.__class__,
+                original_uuids=[self.original_degree_of_freedom_id],
+                actual_uuids=[self.degree_of_freedom.id],
             )
-        world.add_degree_of_freedom(self.degree_of_freedom)
+        world.add_degree_of_freedom(dof=self.degree_of_freedom)
 
     def revert(self, *, world: World) -> None:
-        world.remove_degree_of_freedom(self.degree_of_freedom)
+        world.remove_degree_of_freedom(dof=self.degree_of_freedom)
 
-    def update_reference_for_world(self, world: World) -> Self:
-        return self.__class__(self.degree_of_freedom.copy_for_world(world))
+    def update_reference_for_world(self, *, world: World) -> Self:
+        return self.__class__(
+            degree_of_freedom=self.degree_of_freedom.copy_for_world(world=world)
+        )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class RemoveDegreeOfFreedomModification(WorldModification):
     """
     Removal of a degree of freedom from the world.
@@ -338,16 +514,16 @@ class RemoveDegreeOfFreedomModification(WorldModification):
 
     def apply(self, *, world: World) -> None:
         world.remove_degree_of_freedom(
-            world.get_degree_of_freedom_by_id(self.degree_of_freedom_id)
+            dof=world.get_degree_of_freedom_by_id(entity_id=self.degree_of_freedom_id)
         )
 
     def revert(self, *, world: World) -> None:
-        world.add_degree_of_freedom(self.degree_of_freedom)
+        world.add_degree_of_freedom(dof=self.degree_of_freedom)
         if self.state_before_removal is not None:
             world.state[self.degree_of_freedom_id] = self.state_before_removal
 
 
-@dataclass
+@dataclass(kw_only=True)
 class AddSemanticAnnotationModification(WorldModification, SubclassJSONSerializer):
     """
     Addition of a semantic annotation, held as its JSON so that it can be rebuilt in
@@ -371,22 +547,27 @@ class AddSemanticAnnotationModification(WorldModification, SubclassJSONSerialize
         )
 
     @classmethod
-    def from_domain_object(cls, domain_object: SemanticAnnotation):
+    def from_domain_object(cls, *, domain_object: SemanticAnnotation) -> Self:
+        """
+        :return: The modification that adds ``domain_object`` to a world.
+        """
         return cls(
             semantic_annotation_json=to_json(domain_object),
             semantic_annotation_id=domain_object.id,
         )
 
     def apply(self, *, world: World) -> None:
-        tracker = WorldEntityWithIDKwargsTracker.from_world(world)
+        tracker = WorldEntityWithIDKwargsTracker.from_world(world=world)
         kwargs = tracker.create_kwargs()
         world.add_semantic_annotation(
-            from_json(self.semantic_annotation_json, **kwargs)
+            semantic_annotation=from_json(self.semantic_annotation_json, **kwargs)
         )
 
     def revert(self, *, world: World) -> None:
         world.remove_semantic_annotation(
-            world.get_semantic_annotation_by_id(self.semantic_annotation_id)
+            semantic_annotation=world.get_semantic_annotation_by_id(
+                entity_id=self.semantic_annotation_id
+            )
         )
 
     # Written by hand rather than from the fields: the annotation stays json until
@@ -407,7 +588,7 @@ class AddSemanticAnnotationModification(WorldModification, SubclassJSONSerialize
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class RemoveSemanticAnnotationModification(WorldModification, SubclassJSONSerializer):
     """
     Removal of a semantic annotation.
@@ -430,14 +611,16 @@ class RemoveSemanticAnnotationModification(WorldModification, SubclassJSONSerial
 
     def apply(self, *, world: World) -> None:
         world.remove_semantic_annotation(
-            world.get_semantic_annotation_by_id(self.semantic_annotation_id)
+            semantic_annotation=world.get_semantic_annotation_by_id(
+                entity_id=self.semantic_annotation_id
+            )
         )
 
     def revert(self, *, world: World) -> None:
-        tracker = WorldEntityWithIDKwargsTracker.from_world(world)
+        tracker = WorldEntityWithIDKwargsTracker.from_world(world=world)
         kwargs = tracker.create_kwargs()
         world.add_semantic_annotation(
-            from_json(self.semantic_annotation_json, **kwargs)
+            semantic_annotation=from_json(self.semantic_annotation_json, **kwargs)
         )
 
     def to_json(self, **kwargs) -> dict[str, Any]:
@@ -455,7 +638,7 @@ class RemoveSemanticAnnotationModification(WorldModification, SubclassJSONSerial
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class AddWorldSimulatorPropertyModification(WorldModification):
     """
     Addition of a simulator property to the world itself, such as a MuJoCo tendon.
@@ -471,13 +654,15 @@ class AddWorldSimulatorPropertyModification(WorldModification):
         return cls(simulator_property=kwargs["simulator_property"])
 
     def apply(self, *, world: World) -> None:
-        world.add_simulator_property(deepcopy(self.simulator_property))
+        world.add_simulator_property(
+            simulator_property=deepcopy(self.simulator_property)
+        )
 
     def revert(self, *, world: World) -> None:
-        world.remove_simulator_property(self.simulator_property)
+        world.remove_simulator_property(simulator_property=self.simulator_property)
 
 
-@dataclass
+@dataclass(kw_only=True)
 class RemoveWorldSimulatorPropertyModification(WorldModification):
     """
     Removal of a simulator property from the world itself.
@@ -493,10 +678,12 @@ class RemoveWorldSimulatorPropertyModification(WorldModification):
         return cls(simulator_property=kwargs["simulator_property"])
 
     def apply(self, *, world: World) -> None:
-        world.remove_simulator_property(self.simulator_property)
+        world.remove_simulator_property(simulator_property=self.simulator_property)
 
     def revert(self, *, world: World) -> None:
-        world.add_simulator_property(deepcopy(self.simulator_property))
+        world.add_simulator_property(
+            simulator_property=deepcopy(self.simulator_property)
+        )
 
 
 @dataclass(kw_only=True)
@@ -540,25 +727,27 @@ class AddActuatorModification(WorldModificationWithWorldEntityReference):
     def apply(self, *, world: World) -> None:
         if not self.original_actuator_id == self.actuator.id:
             raise MismatchingIDsInWorldModification(
-                self.__class__,
-                [self.original_actuator_id],
-                [self.actuator.id],
+                modification_type=self.__class__,
+                original_uuids=[self.original_actuator_id],
+                actual_uuids=[self.actuator.id],
             )
         if not self.actuator.dofs:
             for degree_of_freedom_id in self.degree_of_freedom_ids:
                 self.actuator.add_dof(
-                    world.get_degree_of_freedom_by_id(degree_of_freedom_id)
+                    dof=world.get_degree_of_freedom_by_id(
+                        entity_id=degree_of_freedom_id
+                    )
                 )
-        world.add_actuator(self.actuator)
+        world.add_actuator(actuator=self.actuator)
 
     def revert(self, *, world: World) -> None:
-        world.remove_actuator(self.actuator)
+        world.remove_actuator(actuator=self.actuator)
 
-    def update_reference_for_world(self, world: World) -> Self:
-        return self.__class__(actuator=self.actuator.copy_for_world(world))
+    def update_reference_for_world(self, *, world: World) -> Self:
+        return self.__class__(actuator=self.actuator.copy_for_world(world=world))
 
 
-@dataclass
+@dataclass(kw_only=True)
 class RemoveActuatorModification(WorldModification):
     """
     Removal of an actuator.
@@ -577,13 +766,15 @@ class RemoveActuatorModification(WorldModification):
         return cls(actuator_id=actuator.id, actuator=actuator)
 
     def apply(self, *, world: World) -> None:
-        world.remove_actuator(world.get_actuator_by_id(self.actuator_id))
+        world.remove_actuator(
+            actuator=world.get_actuator_by_id(entity_id=self.actuator_id)
+        )
 
     def revert(self, *, world: World) -> None:
-        world.add_actuator(self.actuator)
+        world.add_actuator(actuator=self.actuator)
 
 
-@dataclass
+@dataclass(kw_only=True)
 class WorldModelModificationBlock:
     """
     A sequence of WorldModelModifications that were applied to the world within one
@@ -625,10 +816,13 @@ class WorldModelModificationBlock:
         :param world: The world to update the references for.
         """
         for modification in self.modifications:
+            modification_in_world = modification
             if isinstance(modification, WorldModificationWithWorldEntityReference):
-                modification = modification.update_reference_for_world(world)
+                modification_in_world = modification.update_reference_for_world(
+                    world=world
+                )
 
-            modification.apply(world=world)
+            modification_in_world.apply(world=world)
 
     def __iter__(self):
         return iter(self.modifications)
@@ -639,11 +833,14 @@ class WorldModelModificationBlock:
     def __len__(self):
         return len(self.modifications)
 
-    def append(self, modification: WorldModification):
+    def append(self, *, modification: WorldModification) -> None:
+        """
+        Append a modification to the end of this block.
+        """
         self.modifications.append(modification)
 
 
-@dataclass
+@dataclass(kw_only=True)
 class DegreeOfFreedomHardwareInterfaceValue:
     """
     The ``has_hardware_interface`` flag one degree of freedom had at some point in time.
@@ -660,7 +857,7 @@ class DegreeOfFreedomHardwareInterfaceValue:
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class SetDofHasHardwareInterface(WorldModification):
     """
     Change of whether degrees of freedom have a hardware interface.
@@ -679,22 +876,24 @@ class SetDofHasHardwareInterface(WorldModification):
 
     def apply(self, *, world: World) -> None:
         world.set_dofs_has_hardware_interface(
-            [
-                world.get_degree_of_freedom_by_id(dof_id)
+            dofs=[
+                world.get_degree_of_freedom_by_id(entity_id=dof_id)
                 for dof_id in self.degree_of_freedom_ids
             ],
-            self.value,
+            value=self.value,
         )
 
     def revert(self, *, world: World) -> None:
         dofs_by_previous_value: dict[bool, list[DegreeOfFreedom]] = {}
         for previous_value in self.previous_values:
-            dof = world.get_degree_of_freedom_by_id(previous_value.degree_of_freedom_id)
+            dof = world.get_degree_of_freedom_by_id(
+                entity_id=previous_value.degree_of_freedom_id
+            )
             dofs_by_previous_value.setdefault(
                 previous_value.has_hardware_interface, []
             ).append(dof)
         for value, dofs in dofs_by_previous_value.items():
-            world.set_dofs_has_hardware_interface(dofs, value)
+            world.set_dofs_has_hardware_interface(dofs=dofs, value=value)
 
     @classmethod
     def from_kwargs(cls, *, kwargs: dict[str, Any]) -> Self:
@@ -704,7 +903,8 @@ class SetDofHasHardwareInterface(WorldModification):
             value=kwargs["value"],
             previous_values=[
                 DegreeOfFreedomHardwareInterfaceValue(
-                    dof.id, dof.has_hardware_interface
+                    degree_of_freedom_id=dof.id,
+                    has_hardware_interface=dof.has_hardware_interface,
                 )
                 for dof in dofs
             ],
@@ -721,7 +921,10 @@ class SetDofHasHardwareInterface(WorldModification):
         }
 
     @classmethod
-    def _from_json(cls, data: dict[str, Any], **kwargs) -> Self:
+    def _from_json(cls, *, data: dict[str, Any], **kwargs: Any) -> Self:
+        """
+        Rebuild the modification from :meth:`to_json`'s output.
+        """
         return cls(
             degree_of_freedom_ids=[
                 from_json(_id) for _id in data["degree_of_freedom_ids"]
@@ -731,7 +934,7 @@ class SetDofHasHardwareInterface(WorldModification):
         )
 
 
-@dataclass
+@dataclass(kw_only=True)
 class AttributeUpdateModification(WorldModification, SubclassJSONSerializer):
     """
     An update to one or more attributes of an entity in the world.
@@ -752,24 +955,26 @@ class AttributeUpdateModification(WorldModification, SubclassJSONSerializer):
     @classmethod
     def from_kwargs(cls, *, kwargs: dict[str, Any]) -> Self:
         return cls(
-            from_json(kwargs["entity_id"], **kwargs),
-            from_json(kwargs["updated_kwargs"], **kwargs),
+            entity_id=from_json(kwargs["entity_id"], **kwargs),
+            updated_kwargs_json_list=from_json(kwargs["updated_kwargs"], **kwargs),
         )
 
     def apply(self, *, world: World) -> None:
-        tracker = WorldEntityWithIDKwargsTracker.from_world(world)
+        tracker = WorldEntityWithIDKwargsTracker.from_world(world=world)
         kwargs = tracker.create_kwargs()
-        entity = world.get_world_entity_with_id_by_id(self.entity_id)
+        entity = world.get_world_entity_with_id_by_id(entity_id=self.entity_id)
         for diff in self.updated_kwargs_json_list:
             current_value = getattr(entity, diff.attribute_name)
             if isinstance(current_value, CollectionKind.ELEMENT_SEQUENCE.value):
-                self._apply_to_list(world, current_value, diff, **kwargs)
+                self._apply_to_list(
+                    world=world, current_value=current_value, diff=diff, **kwargs
+                )
             else:
                 obj = self._resolve_item(
-                    world, from_json(diff.added_values[0], **kwargs)
+                    world=world, item=from_json(diff.added_values[0], **kwargs)
                 )
                 setattr(entity, diff.attribute_name, obj)
-        world._model_manager.current_model_modification_block.append(self)
+        world._model_manager.current_model_modification_block.append(modification=self)
 
     def revert(self, *, world: World) -> None:
         """
@@ -796,26 +1001,35 @@ class AttributeUpdateModification(WorldModification, SubclassJSONSerializer):
 
     def _apply_to_list(
         self,
+        *,
         world: World,
         current_value: list[Any],
         diff: JSONAttributeDiff,
-        **kwargs,
-    ):
+        **kwargs: Any,
+    ) -> None:
+        """
+        Apply ``diff`` to the list ``current_value`` in place, with the items it adds
+        and removes resolved in ``world``.
+        """
         diff.apply_to_list(
             items=current_value,
             removed_items=[
-                self._resolve_item(world, from_json(raw_json, **kwargs))
+                self._resolve_item(world=world, item=from_json(raw_json, **kwargs))
                 for raw_json in diff.removed_values
             ],
             added_items=[
-                self._resolve_item(world, from_json(raw_json, **kwargs))
+                self._resolve_item(world=world, item=from_json(raw_json, **kwargs))
                 for raw_json in diff.added_values
             ],
         )
 
-    def _resolve_item(self, world: World, item: Any):
+    def _resolve_item(self, *, world: World, item: Any) -> Any:
+        """
+        :return: The world entity of ``world`` with the id ``item``, if ``item`` is an id;
+            ``item`` itself otherwise.
+        """
         if isinstance(item, UUID):
-            return world.get_world_entity_with_id_by_id(item)
+            return world.get_world_entity_with_id_by_id(entity_id=item)
         return item
 
     # Written by hand rather than from the fields: the values an attribute gained and
@@ -860,13 +1074,13 @@ def synchronized_attribute_modification(func):
         :class:`AttributeUpdateModification` of the entity's world.
         """
         if not self._world._model_manager.has_open_modification:
-            raise MissingWorldModificationContextError(func)
+            raise MissingWorldModificationContextError(function=func)
 
         object_before_change = to_json(self)
         result = func(self, *args, **kwargs)
         object_after_change = to_json(self)
 
-        tracker = WorldEntityWithIDKwargsTracker.from_world(self._world)
+        tracker = WorldEntityWithIDKwargsTracker.from_world(world=self._world)
         tracker_kwargs = tracker.create_kwargs()
 
         diff = shallow_diff_json(
@@ -877,7 +1091,7 @@ def synchronized_attribute_modification(func):
             self._world.get_world_model_manager().current_model_modification_block
         )
         current_model_modification_block.append(
-            AttributeUpdateModification.from_kwargs(
+            modification=AttributeUpdateModification.from_kwargs(
                 kwargs={
                     "entity_id": to_json(self.id),
                     "updated_kwargs": to_json(diff),

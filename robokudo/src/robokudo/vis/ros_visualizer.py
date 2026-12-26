@@ -13,13 +13,13 @@ It handles:
 
 import cv2
 import numpy as np
-from cv_bridge import CvBridge
 from rclpy.node import Node
+from rclpy.publisher import Publisher
 from sensor_msgs.msg import Image
 from typing_extensions import Any
-from rclpy.publisher import Publisher
 
 from robokudo.annotators.core import BaseAnnotator
+from robokudo.utils.cv_bridge_workaround import CVBridgeWorkaround
 from robokudo.vis.visualizer import Visualizer
 
 
@@ -48,7 +48,7 @@ class SharedROSVisualizer(Visualizer, Visualizer.Observer, Node):
         """
         Publisher for the image topic.
         """
-        self.ros_image_cv_bridge: CvBridge = CvBridge()
+        self.ros_image_cv_bridge: CVBridgeWorkaround = CVBridgeWorkaround()
         """
         Bridge for converting between ROS and OpenCV image formats.
         """
@@ -96,7 +96,7 @@ class SharedROSVisualizer(Visualizer, Visualizer.Observer, Node):
                 2,
             )
             self.ros_image_publisher.publish(
-                self.ros_image_cv_bridge.cv2_to_imgmsg(img_with_annotator_text)
+                self.ros_image_cv_bridge.cv2_to_imgmsg(cv_image=img_with_annotator_text)
             )
 
     def notify(
@@ -140,7 +140,7 @@ class AllAnnotatorROSVisualizer(Visualizer, Node):
         """
         Mapping of annotator names to ROS publishers.
         """
-        self.ros_image_cv_bridge: CvBridge = CvBridge()
+        self.ros_image_cv_bridge: CVBridgeWorkaround = CVBridgeWorkaround()
         """
         Bridge for converting between ROS and OpenCV image formats.
         """
@@ -188,7 +188,7 @@ class AllAnnotatorROSVisualizer(Visualizer, Node):
             for annotator_name, annotator_output in annotator_outputs.outputs.items():
                 img = annotator_output.image
                 self.ros_image_publishers[annotator_name].publish(
-                    self.ros_image_cv_bridge.cv2_to_imgmsg(img)
+                    self.ros_image_cv_bridge.cv2_to_imgmsg(cv_image=img)
                 )
 
     def notify(

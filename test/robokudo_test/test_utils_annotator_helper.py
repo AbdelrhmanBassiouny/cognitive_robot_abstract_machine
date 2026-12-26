@@ -1,40 +1,40 @@
 """
-Tests of the annotator helper utilities.
+Validate camera models, image access, masks, and annotation frame conversions.
 """
 
 from __future__ import annotations
 
 # %% Imports
-
 import copy
 
 import numpy as np
 import open3d
 import pytest
-
-from robokudo.types.cv import ColorToDepthRatio
 import robokudo.types.tf
+from krrood_spatial_math.spatial_types import (
+    HomogeneousTransformationMatrix3Dimensional,
+)
+from krrood_spatial_math.spatial_types_2_dimensional import Point2Dimensional
 from robokudo.annotators.core import BaseAnnotator
 from robokudo.annotators.image_preprocessor import ImagePreprocessorAnnotator
 from robokudo.cas import CAS, CASViews
 from robokudo.pipeline import Pipeline
 from robokudo.types.annotation import PoseAnnotation
 from robokudo.types.camera import CameraObservation
+from robokudo.types.cv import ColorToDepthRatio
 from robokudo.types.scene import ObjectHypothesis
 from robokudo.utils.annotator_helper import (
+    draw_bounding_boxes_from_object_hypotheses,
+    get_camera_to_world_transform_matrix,
+    get_color_image,
+    get_world_to_camera_transform_matrix,
+    resize_mask,
+    scale_camera_intrinsics,
+    transform_cloud_from_camera_to_world,
+    transform_cloud_from_world_to_camera,
     transform_pose_from_camera_to_world,
     transform_pose_from_world_to_camera,
-    transform_cloud_from_world_to_camera,
-    transform_cloud_from_camera_to_world,
-    get_camera_to_world_transform_matrix,
-    get_world_to_camera_transform_matrix,
-    draw_bounding_boxes_from_object_hypotheses,
-    get_color_image,
-    scale_camera_intrinsics,
-    resize_mask,
 )
-from krrood_spatial_math.spatial_types import Point2
-from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix
 from semantic_digital_twin.datastructures.camera_model import PinholeCameraModel
 from semantic_digital_twin.datastructures.camera_resolution import CameraResolution
 from semantic_digital_twin.datastructures.prefixed_name import PrefixedName
@@ -45,17 +45,17 @@ from semantic_digital_twin.world_description.world_entity import Body
 
 
 def _camera_observation(
-    world_T_camera: HomogeneousTransformationMatrix,
+    world_T_camera: HomogeneousTransformationMatrix3Dimensional,
 ) -> CameraObservation:
     model = PinholeCameraModel(
         image_resolution=CameraResolution(width=1024, height=1280),
         focal_length_x=1050.0,
         focal_length_y=1050.0,
-        principal_point=Point2(x=639.5, y=479.5),
+        principal_point=Point2Dimensional(x=639.5, y=479.5),
     )
     camera_body = Body(name=PrefixedName(name="camera"))
     world_frame = Body(name=PrefixedName(name="world"))
-    world_T_camera = HomogeneousTransformationMatrix(
+    world_T_camera = HomogeneousTransformationMatrix3Dimensional(
         data=world_T_camera,
         reference_frame=world_frame,
         child_frame=camera_body,
@@ -74,14 +74,13 @@ def _camera_observation(
 
 class TestUtilsAnnotatorHelper(object):
     """
-    Tests of transforming poses and clouds between camera and world, and of the image
-    helpers.
+    Check camera-dependent image operations and camera-to-world annotation transforms.
     """
 
     @pytest.fixture()
     def annotator_in_pipeline(self) -> BaseAnnotator:
         root = Pipeline("Sequence")
-        annotator = ImagePreprocessorAnnotator("1")
+        annotator = ImagePreprocessorAnnotator(name="1")
         root.add_child(annotator)
         return annotator
 
@@ -101,7 +100,7 @@ class TestUtilsAnnotatorHelper(object):
         cas = CAS()
 
         cas.camera_observation = _camera_observation(
-            HomogeneousTransformationMatrix.from_xyz_quaternion(
+            HomogeneousTransformationMatrix3Dimensional.from_xyz_quaternion(
                 pos_x=0.0,
                 pos_y=0.0,
                 pos_z=0.0,
@@ -121,7 +120,7 @@ class TestUtilsAnnotatorHelper(object):
         cas = CAS()
 
         cas.camera_observation = _camera_observation(
-            HomogeneousTransformationMatrix.from_xyz_quaternion(
+            HomogeneousTransformationMatrix3Dimensional.from_xyz_quaternion(
                 pos_x=2.6818742474793744,
                 pos_y=1.9778799779168073,
                 pos_z=0.9607137539544703,
@@ -137,7 +136,7 @@ class TestUtilsAnnotatorHelper(object):
     # Pose Transforms #
     ######################
 
-    def test_pose_transform_helper(self, camera_to_world_cas: CAS) -> None:
+    def test_pose_transform_helper(self, *, camera_to_world_cas: CAS) -> None:
         """
         Test pose transform round trip.
         """
@@ -160,7 +159,7 @@ class TestUtilsAnnotatorHelper(object):
         np.testing.assert_array_almost_equal(pos.translation, pose_back.translation)
         np.testing.assert_array_almost_equal(pos.rotation, pose_back.rotation)
 
-    def test_pose_transform_helper_identy_tf(self, identity_cas: CAS) -> None:
+    def test_pose_transform_helper_identy_tf(self, *, identity_cas: CAS) -> None:
         """
         Test pose transform with identity transform.
         """
@@ -205,7 +204,7 @@ class TestUtilsAnnotatorHelper(object):
     # Cloud Transforms #
     ######################
 
-    def test_cloud_transform_helper(self, camera_to_world_cas: CAS) -> None:
+    def test_cloud_transform_helper(self, *, camera_to_world_cas: CAS) -> None:
         """
         Test cloud transform round trip.
         """
@@ -228,7 +227,7 @@ class TestUtilsAnnotatorHelper(object):
         dists = cloud.compute_point_cloud_distance(cloud_back)
         assert np.all(np.asarray(dists) < 1.0e-6)
 
-    def test_cloud_transform_helper_in_place(self, camera_to_world_cas: CAS) -> None:
+    def test_cloud_transform_helper_in_place(self, *, camera_to_world_cas: CAS) -> None:
         """
         Test cloud transform round trip.
         """
@@ -259,7 +258,7 @@ class TestUtilsAnnotatorHelper(object):
         dists = cloud.compute_point_cloud_distance(cloud_back)
         assert np.all(np.asarray(dists) < 1.0e-6)
 
-    def test_cloud_transform_helper_identy_tf(self, identity_cas: CAS) -> None:
+    def test_cloud_transform_helper_identy_tf(self, *, identity_cas: CAS) -> None:
         """
         Test cloud transform with identity transform.
         """
@@ -286,7 +285,7 @@ class TestUtilsAnnotatorHelper(object):
     ######################
 
     def test_get_camera_to_world_transform_matrix(
-        self, camera_to_world_cas: CAS
+        self, *, camera_to_world_cas: CAS
     ) -> None:
         tf_matrix = get_camera_to_world_transform_matrix(camera_to_world_cas)
         np.testing.assert_allclose(
@@ -317,13 +316,13 @@ class TestUtilsAnnotatorHelper(object):
         )
 
     def test_get_camera_to_world_transform_matrix_identity_tf(
-        self, identity_cas: CAS
+        self, *, identity_cas: CAS
     ) -> None:
         tf_matrix = get_camera_to_world_transform_matrix(identity_cas)
         np.testing.assert_allclose(tf_matrix, np.eye(4))
 
     def test_get_world_to_camera_transform_matrix(
-        self, camera_to_world_cas: CAS
+        self, *, camera_to_world_cas: CAS
     ) -> None:
         tf_matrix = get_world_to_camera_transform_matrix(camera_to_world_cas)
         np.testing.assert_allclose(
@@ -356,7 +355,7 @@ class TestUtilsAnnotatorHelper(object):
         )
 
     def test_get_world_to_camera_transform_matrix_identity_tf(
-        self, identity_cas: CAS
+        self, *, identity_cas: CAS
     ) -> None:
         tf_matrix = get_world_to_camera_transform_matrix(identity_cas)
         np.testing.assert_allclose(tf_matrix, np.eye(4))
@@ -407,6 +406,7 @@ class TestUtilsAnnotatorHelper(object):
     )
     def test_scale_camera_intrinsics(
         self,
+        *,
         scale_factor: tuple[float, float],
         annotator_in_pipeline: BaseAnnotator,
         kinect_intrinsics: open3d.camera.PinholeCameraIntrinsic,
@@ -451,6 +451,7 @@ class TestUtilsAnnotatorHelper(object):
     )
     def test_get_color_image(
         self,
+        *,
         scale_factor: tuple[float, float],
         annotator_in_pipeline: BaseAnnotator,
         kinect_intrinsics: open3d.camera.PinholeCameraIntrinsic,
@@ -479,6 +480,7 @@ class TestUtilsAnnotatorHelper(object):
 
     def test_get_color_image_no_depth(
         self,
+        *,
         annotator_in_pipeline: BaseAnnotator,
         kinect_intrinsics: open3d.camera.PinholeCameraIntrinsic,
     ) -> None:
@@ -495,6 +497,7 @@ class TestUtilsAnnotatorHelper(object):
 
     def test_get_color_image_invalid_depth(
         self,
+        *,
         annotator_in_pipeline: BaseAnnotator,
         kinect_intrinsics: open3d.camera.PinholeCameraIntrinsic,
     ) -> None:
@@ -520,6 +523,7 @@ class TestUtilsAnnotatorHelper(object):
     )
     def test_resize_mask(
         self,
+        *,
         scale_factor: tuple[float, float],
         annotator_in_pipeline: BaseAnnotator,
         kinect_intrinsics: open3d.camera.PinholeCameraIntrinsic,
@@ -541,7 +545,7 @@ class TestUtilsAnnotatorHelper(object):
         ), f"Mask should be rescaled by scalex={scalex}, scaley={scaley}"
 
     def test_resize_mask_invalid_depth(
-        self, annotator_in_pipeline: BaseAnnotator
+        self, *, annotator_in_pipeline: BaseAnnotator
     ) -> None:
         annotator_in_pipeline.descriptor.parameters.global_with_depth = True
 
@@ -553,6 +557,7 @@ class TestUtilsAnnotatorHelper(object):
 
     def test_resize_mask_no_depth(
         self,
+        *,
         annotator_in_pipeline: BaseAnnotator,
         kinect_intrinsics: open3d.camera.PinholeCameraIntrinsic,
     ) -> None:

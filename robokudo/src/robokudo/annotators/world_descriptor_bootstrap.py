@@ -2,16 +2,19 @@
 Bootstrap static world descriptor content into the shared world.
 """
 
+# %% Imports
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from timeit import default_timer
-from typing_extensions import Any
 from uuid import UUID
 
 from py_trees.common import Status
+from typing_extensions import Any
 
 from robokudo.annotators.core import BaseAnnotator
+from robokudo.datastructures.annotator_descriptor import AnnotatorDescriptor
+from robokudo.datastructures.annotator_parameters import AnnotatorParameters
 from robokudo.exceptions import WorldDescriptorBootstrapError
 from robokudo.utils.world_descriptor import load_world_descriptor
 from robokudo.world_descriptor import BaseWorldDescriptor
@@ -61,39 +64,56 @@ class _MergedDescriptorEntities:
         )
 
 
-class WorldDescriptorBootstrapAnnotator(BaseAnnotator):
+# %% WorldDescriptorBootstrap parameters
+
+
+@dataclass(kw_only=True)
+class WorldDescriptorBootstrapParameters(AnnotatorParameters):
+    """Parameters for world descriptor bootstrap."""
+
+    world_descriptor_ros_package: str = "robokudo"
+    """ROS package containing the world descriptor to load."""
+
+    world_descriptor_name: str = "world_iai_kitchen20"
+    """Module identifying the predefined world to load."""
+
+    reload_on_update: bool = False
+    """Whether each update reloads and reapplies the predefined world."""
+
+
+# %% WorldDescriptorBootstrap descriptor
+
+
+@dataclass(kw_only=True)
+class WorldDescriptorBootstrapDescriptor(
+    AnnotatorDescriptor[WorldDescriptorBootstrapParameters]
+):
+    """Declarative configuration of :class:`WorldDescriptorBootstrapAnnotator`."""
+
+    parameters: WorldDescriptorBootstrapParameters = field(
+        default_factory=WorldDescriptorBootstrapParameters.from_defaults
+    )
+    """Effective settings initialized from application and annotator defaults."""
+
+
+# %% WorldDescriptorBootstrap annotator
+
+
+@dataclass(kw_only=True, eq=False)
+class WorldDescriptorBootstrapAnnotator(
+    BaseAnnotator[WorldDescriptorBootstrapDescriptor]
+):
     """
     Augment the current shared world with descriptor-defined entities.
     """
 
-    class Descriptor(BaseAnnotator.Descriptor):
-        """
-        Configuration descriptor for world descriptor bootstrap.
-        """
+    _last_augmented_world_id: int | None = field(default=None, init=False, repr=False)
+    """Identity of the world most recently augmented with descriptor entities."""
 
-        class Parameters:
-            """
-            Parameters for world descriptor bootstrap.
-            """
-
-            def __init__(self) -> None:
-                self.world_descriptor_ros_package: str = "robokudo"
-                self.world_descriptor_name: str = "world_iai_kitchen20"
-                self.reload_on_update: bool = False
-
-        parameters = Parameters()
-
-    def __init__(
-        self,
-        name: str = "WorldDescriptorBootstrap",
-        descriptor: WorldDescriptorBootstrapAnnotator.Descriptor | None = None,
-    ) -> None:
-        """
-        Initialize the world descriptor bootstrap annotator.
-        """
-        super().__init__(name=name, descriptor=descriptor)
-        self._last_augmented_world_id: int | None = None
-        self._merged_descriptor_entities = _MergedDescriptorEntities()
+    _merged_descriptor_entities: _MergedDescriptorEntities = field(
+        default_factory=_MergedDescriptorEntities, init=False, repr=False
+    )
+    """Descriptor entities retained for replacing a previous augmentation."""
 
     @staticmethod
     def _snapshot_world_entities(*, world: Any) -> _WorldEntitySnapshot:
@@ -162,22 +182,26 @@ class WorldDescriptorBootstrapAnnotator(BaseAnnotator):
                         annotation.id
                         in self._merged_descriptor_entities.semantic_annotation_ids
                     ):
-                        self.world.remove_semantic_annotation(annotation)
+                        self.world.remove_semantic_annotation(
+                            semantic_annotation=annotation
+                        )
 
                 for connection in reversed(list(self.world.connections)):
                     if id(connection) in connection_object_ids:
-                        self.world.remove_connection(connection)
+                        self.world.remove_connection(connection=connection)
 
                 for dof in list(self.world.degrees_of_freedom):
                     if dof.id in self._merged_descriptor_entities.degree_of_freedom_ids:
-                        self.world.remove_degree_of_freedom(dof)
+                        self.world.remove_degree_of_freedom(dof=dof)
 
                 for entity in reversed(list(self.world.kinematic_structure_entities)):
                     if (
                         entity.id
                         in self._merged_descriptor_entities.kinematic_structure_entity_ids
                     ):
-                        self.world.remove_kinematic_structure_entity(entity)
+                        self.world.remove_kinematic_structure_entity(
+                            kinematic_structure_entity=entity
+                        )
         except Exception as error:
             raise WorldDescriptorBootstrapError(
                 operation="remove previous world descriptor contribution"
@@ -202,7 +226,7 @@ class WorldDescriptorBootstrapAnnotator(BaseAnnotator):
 
         try:
             before = self._snapshot_world_entities(world=self.world)
-            self.world.merge_world(world_descriptor.world)
+            self.world.merge_world(other=world_descriptor.world)
             self._merged_descriptor_entities = self._entities_added_since(
                 world=self.world, before=before
             )

@@ -6,6 +6,8 @@ circuit it was folded from, in a few layers.
 from __future__ import annotations
 
 # %% imports
+from types import ModuleType
+
 import jax
 import jax.numpy as jnp
 import numpy as np
@@ -16,6 +18,9 @@ from krrood.random_events.set import Set
 from krrood.random_events.variable import Continuous, Symbolic
 from sortedcontainers import SortedSet
 
+from krrood.probabilistic_models.learning.structure.hidden_chow_liu_tree.hidden_chow_liu_tree import (
+    HiddenChowLiuTree,
+)
 from krrood.probabilistic_models.learning.structure.region_graph.region_graph import (
     RegionGraph,
 )
@@ -24,6 +29,9 @@ from krrood.probabilistic_models.probabilistic_circuit.tensorized.folding import
 )
 from krrood.probabilistic_models.probabilistic_circuit.tensorized.inner_layer.edge_matrix import (
     BlockEdgeMatrix,
+    DenseEdgeMatrix,
+    EdgeMatrix,
+    SparseEdgeMatrix,
 )
 from krrood.probabilistic_models.probabilistic_circuit.tensorized.inner_layer.sum_layer import (
     SumLayer,
@@ -36,7 +44,11 @@ from krrood.probabilistic_models.probabilistic_circuit.tensorized.input_layer.pr
 from krrood.probabilistic_models.probabilistic_circuit.tensorized.layered_probabilistic_circuit import (
     LayeredProbabilisticCircuit,
 )
+from krrood.probabilistic_models.probabilistic_circuit.tensorized.query_cache import (
+    QueryCache,
+)
 
+from ..test_learning.test_hidden_chow_liu_tree.dependent_bits import DependentBits
 from .test_leaf_variables_per_node import MixtureOverFourVariables
 
 # %% circuits
@@ -118,7 +130,7 @@ def circuit(
         built = mixture_over_four_variables.separate
     else:
         built = mixture_over_four_variables.mixed
-    return built.store_discrete_probabilities_as(table_type)
+    return built.store_discrete_probabilities_as(table_type=table_type)
 
 
 @pytest.fixture
@@ -127,7 +139,7 @@ def samples(circuit: LayeredProbabilisticCircuit) -> np.ndarray:
     :return: Samples of the circuit.
     """
     np.random.seed(1)
-    return circuit.sample(100)
+    return circuit.sample(amount=100)
 
 
 @pytest.fixture
@@ -172,6 +184,44 @@ def test_folding_merges_the_leaf_layers_of_one_type(mixture_over_four_variables)
 # %% queries agree with the circuit
 
 
+@pytest.mark.parametrize("number_of_variables", [4, 5, 6, 8])
+def test_folded_sums_mix_cross_products(
+    number_of_variables: int, array_backend: ModuleType
+):
+    """
+    Every sum layer of a folded RAT-SPN mixes the products of its child layer without
+    the logarithm of every product, also where regions of one variable scatter the
+    factors, and the likelihood stays that of the network.
+    """
+    np.random.seed(0)
+    variables = SortedSet(
+        [Continuous(name=f"x{index}") for index in range(number_of_variables)]
+    )
+    network = (
+        RegionGraph(variables=variables, depth=2, repetitions=3)
+        .create_random_region_graph()
+        .to_probabilistic_circuit(input_units=3, sum_units=3)
+    )
+    folded = network.folded()
+    samples = np.random.default_rng(0).normal(size=(20, number_of_variables))
+    samples[0, 3] = np.nan
+    expected = network.store_edges_as(edge_matrix_type=SparseEdgeMatrix).log_likelihood(
+        events=samples
+    )
+
+    sum_layers = [layer for layer in folded.layers if isinstance(layer, SumLayer)]
+    assert len(sum_layers) > 1
+    assert None not in [
+        product_layer.mixture_of_cross_products(sums=layer.edges, cache=QueryCache())
+        for layer in sum_layers
+        for product_layer in layer.child_layers
+    ]
+    result = folded.to_namespace(namespace=array_backend).log_likelihood(
+        events=array_backend.asarray(samples)
+    )
+    np.testing.assert_allclose(np.asarray(result), expected, rtol=1e-5)
+
+
 def test_folded_log_likelihood(circuit, samples):
     """
     The folded circuit gives every sample the log-likelihood of the circuit.
@@ -189,7 +239,7 @@ def test_folded_log_likelihood_in_jax(circuit, samples):
     circuit.
     """
     with jax.enable_x64(True):
-        folded = circuit.folded().to_namespace(jnp)
+        folded = circuit.folded().to_namespace(namespace=jnp)
         np.testing.assert_allclose(
             np.asarray(folded.log_likelihood(events=jnp.asarray(samples))),
             circuit.log_likelihood(events=samples),
@@ -200,8 +250,8 @@ def test_folded_probability_of_an_event(circuit, event):
     """
     The folded circuit gives a box the probability the circuit gives it.
     """
-    assert circuit.folded().probability_of_simple_event(event) == pytest.approx(
-        circuit.probability_of_simple_event(event)
+    assert circuit.folded().probability_of_simple_event(event=event) == pytest.approx(
+        circuit.probability_of_simple_event(event=event)
     )
 
 
@@ -210,8 +260,8 @@ def test_folded_truncation(circuit, event, samples):
     Truncating the folded circuit gives the probability and the distribution of the
     truncated circuit.
     """
-    folded = circuit.folded().log_truncated(event.as_composite_set())
-    truncated = circuit.log_truncated(event.as_composite_set())
+    folded = circuit.folded().log_truncated(event=event.as_composite_set())
+    truncated = circuit.log_truncated(event=event.as_composite_set())
     assert folded.log_probability == pytest.approx(truncated.log_probability)
     np.testing.assert_allclose(
         folded.distribution.log_likelihood(events=samples),
@@ -240,16 +290,17 @@ def test_folded_conditioning(circuit, samples):
         .domain.simple_sets[0]
         .element,
     }
-    folded = circuit.folded().log_conditional(point)
-    conditioned = circuit.log_conditional(point)
+    folded = circuit.folded().log_conditional(point=point)
+    conditioned = circuit.log_conditional(point=point)
     assert folded.log_likelihood == pytest.approx(conditioned.log_likelihood)
     conditioned_samples = samples.copy()
     conditioned_samples[:, continuous_column] = point[
         circuit.variables[continuous_column]
     ]
-    conditioned_samples[:, symbolic_column] = hash(
-        point[circuit.variables[symbolic_column]]
-    )
+    symbolic_variable = circuit.variables[symbolic_column]
+    conditioned_samples[:, symbolic_column] = symbolic_variable.domain.element_indices[
+        point[symbolic_variable]
+    ]
     np.testing.assert_allclose(
         folded.distribution.log_likelihood(events=conditioned_samples),
         conditioned.distribution.log_likelihood(events=conditioned_samples),
@@ -264,9 +315,41 @@ def test_folded_marginal(circuit, samples):
     kept = list(circuit.variables)[1::2]
     columns = [circuit.variables.index(variable) for variable in kept]
     np.testing.assert_allclose(
-        circuit.folded().marginal(kept).log_likelihood(events=samples[:, columns]),
-        circuit.marginal(kept).log_likelihood(events=samples[:, columns]),
+        circuit.folded()
+        .marginal(variables=kept)
+        .log_likelihood(events=samples[:, columns]),
+        circuit.marginal(variables=kept).log_likelihood(events=samples[:, columns]),
     )
+
+
+@pytest.mark.parametrize(
+    "edge_matrix_type", [BlockEdgeMatrix, DenseEdgeMatrix, SparseEdgeMatrix]
+)
+def test_folded_marginal_drops_the_layers_without_nodes_over_the_kept_variable(
+    edge_matrix_type: type[EdgeMatrix],
+) -> None:
+    """
+    Folding a hidden Chow-Liu tree makes layers share a child layer, so marginalizing to
+    one variable leaves layers with surviving children but none of their own nodes over
+    it; the marginal drops them and equals the marginal of the circuit.
+    """
+    bits = DependentBits()
+    rows = bits.rows()
+    circuit = HiddenChowLiuTree(
+        variables=bits.variables, hidden_states=3
+    ).build_circuit(data=rows)
+    folded = circuit.folded()
+    folded.store_edges_as(edge_matrix_type=edge_matrix_type)
+
+    for column, variable in enumerate(bits.variables):
+        np.testing.assert_allclose(
+            folded.marginal(variables=[variable]).log_likelihood(
+                events=rows[:, [column]]
+            ),
+            circuit.marginal(variables=[variable]).log_likelihood(
+                events=rows[:, [column]]
+            ),
+        )
 
 
 def test_folded_moment(circuit):
@@ -276,8 +359,8 @@ def test_folded_moment(circuit):
     continuous = [v for v in circuit.variables if isinstance(v, Continuous)]
     order = VariableMap({variable: 1 for variable in continuous})
     center = VariableMap({variable: 0.0 for variable in continuous})
-    folded = circuit.folded().moment(order, center)
-    expected = circuit.moment(order, center)
+    folded = circuit.folded().moment(order=order, center=center)
+    expected = circuit.moment(order=order, center=center)
     assert [folded[v] for v in continuous] == pytest.approx(
         [expected[v] for v in continuous]
     )
@@ -290,10 +373,10 @@ def test_folded_samples_follow_the_circuit(circuit):
     continuous = [v for v in circuit.variables if isinstance(v, Continuous)]
     columns = [circuit.variables.index(v) for v in continuous]
     np.random.seed(2)
-    samples = circuit.folded().sample(20000)
+    samples = circuit.folded().sample(amount=20000)
     means = circuit.moment(
-        VariableMap({variable: 1 for variable in continuous}),
-        VariableMap({variable: 0.0 for variable in continuous}),
+        order=VariableMap({variable: 1 for variable in continuous}),
+        center=VariableMap({variable: 0.0 for variable in continuous}),
     )
     np.testing.assert_allclose(
         samples[:, columns].mean(axis=0), [means[v] for v in continuous], atol=0.1

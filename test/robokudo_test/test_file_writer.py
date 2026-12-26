@@ -1,36 +1,36 @@
 """
-Tests that the file writer records camera observations the file reader reads back.
+Validate camera metadata preservation across file recording and replay.
 """
 
 from __future__ import annotations
 
 # %% Imports
 import json
-from collections.abc import Iterator
 
 import numpy as np
 import pytest
-from py_trees.common import Status
-
 from krrood.adapters.json_serializer import from_json
+from krrood_spatial_math.spatial_types import (
+    HomogeneousTransformationMatrix3Dimensional,
+)
+from krrood_spatial_math.spatial_types_2_dimensional import Point2Dimensional
+from py_trees.common import Status
 from robokudo.annotators.file_writer import FileWriter
-from robokudo.types.cv import ColorToDepthRatio
 from robokudo.cas import CAS, CASViews
 from robokudo.descriptors.camera_configs.config_filereader_playback import (
     FileReaderCameraConfig,
 )
 from robokudo.io.file_reader_interface import RGBDFileReaderInterface
 from robokudo.types.camera import CameraObservation
-from krrood_spatial_math.spatial_types import Point2
+from robokudo.types.cv import ColorToDepthRatio
 from semantic_digital_twin.datastructures.camera_model import PinholeCameraModel
 from semantic_digital_twin.datastructures.camera_resolution import CameraResolution
 from semantic_digital_twin.datastructures.prefixed_name import PrefixedName
 from semantic_digital_twin.robots.robot_parts import Camera
-from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix
-from semantic_digital_twin.world_description.world_entity import Body
 from semantic_digital_twin.world import World
+from semantic_digital_twin.world_description.world_entity import Body
 
-from .test_camera_interface_observation import runtime_world
+from .test_camera_interface_observation import runtime_world as runtime_world
 
 # %% Camera observation recording
 
@@ -45,7 +45,7 @@ def test_file_writer_and_reader_roundtrip_recorded_camera_metadata(
         image_resolution=CameraResolution(width=4, height=3),
         focal_length_x=10.0,
         focal_length_y=11.0,
-        principal_point=Point2(x=2.0, y=1.0),
+        principal_point=Point2Dimensional(x=2.0, y=1.0),
     )
     camera_frame = Body(name=PrefixedName(name="camera_optical_frame"))
     camera = Camera(
@@ -54,7 +54,7 @@ def test_file_writer_and_reader_roundtrip_recorded_camera_metadata(
         camera_model=camera_model,
     )
     world_frame = Body(name=PrefixedName(name="map"))
-    world_T_camera = HomogeneousTransformationMatrix.from_xyz_quaternion(
+    world_T_camera = HomogeneousTransformationMatrix3Dimensional.from_xyz_quaternion(
         pos_x=1.0,
         pos_y=2.0,
         pos_z=3.0,
@@ -75,8 +75,8 @@ def test_file_writer_and_reader_roundtrip_recorded_camera_metadata(
         world_T_camera=world_T_camera,
         timestamp_nanoseconds=timestamp_nanoseconds,
     )
-    descriptor = FileWriter.Descriptor()
-    descriptor.parameters.target_dir = str(tmp_path)
+    descriptor = FileWriter.descriptor_type()
+    descriptor.parameters.target_directory = str(tmp_path)
     writer = FileWriter(descriptor=descriptor)
     monkeypatch.setattr(writer, "get_cas", lambda: cas)
 
@@ -103,8 +103,8 @@ def test_file_writer_and_reader_roundtrip_recorded_camera_metadata(
     }
 
     reader = RGBDFileReaderInterface(
-        camera_config=FileReaderCameraConfig(
-            target_dir=str(tmp_path),
+        FileReaderCameraConfig(
+            target_directory=str(tmp_path),
             loop=False,
             color_to_depth_ratio=ColorToDepthRatio(),
         )

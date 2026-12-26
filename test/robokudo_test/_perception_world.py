@@ -10,10 +10,16 @@ from dataclasses import dataclass
 from datetime import timedelta
 from enum import StrEnum
 
+from krrood_spatial_math.spatial_types import (
+    HomogeneousTransformationMatrix3Dimensional,
+)
 from rclpy.node import Node
+from robokudo.cas import CAS
+from robokudo.descriptors.camera_configs.base_camera_config import BaseCameraConfig
+from robokudo.descriptors.camera_configs.components import TfComponent
+from robokudo.io.camera_interface import CameraInterface, ROSCameraInterface
 from semantic_digital_twin.adapters.ros.world_fetcher import FetchWorldServer
 from semantic_digital_twin.adapters.ros.world_synchronizer import WorldSynchronizer
-from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix
 from semantic_digital_twin.datastructures.camera_model import (
     CameraModality,
     PinholeCameraModel,
@@ -27,11 +33,6 @@ from semantic_digital_twin.world_description.connections import (
     FixedConnection,
 )
 from semantic_digital_twin.world_description.world_entity import Body
-
-from robokudo.cas import CAS
-from robokudo.descriptors.camera_configs.base_camera_config import BaseCameraConfig
-from robokudo.descriptors.camera_configs.components import TfComponent
-from robokudo.io.camera_interface import CameraInterface, ROSCameraInterface
 
 # %% frames
 
@@ -97,17 +98,17 @@ def wait_until(
 # %% camera placement
 
 
-def camera_pose(x: float = 0.0) -> HomogeneousTransformationMatrix:
+def camera_pose(x: float = 0.0) -> HomogeneousTransformationMatrix3Dimensional:
     """
     :param x: Position of the camera along the world x axis.
     :return: A camera pose looking along the world frame axes.
     """
-    return HomogeneousTransformationMatrix.from_xyz_rpy(x=x)
+    return HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(x=x)
 
 
 def cas_seen_from(
     world: World,
-    world_T_camera: HomogeneousTransformationMatrix,
+    world_T_camera: HomogeneousTransformationMatrix3Dimensional,
     reference_frame: str = FrameName.WORLD,
 ) -> CAS:
     """
@@ -140,7 +141,7 @@ def ros_camera_interface(*, lookup_viewpoint: bool) -> ROSCameraInterface:
         test frames.
     """
     interface = object.__new__(ROSCameraInterface)
-    interface.camera_config = TfComponent(
+    interface.camera_configuration = TfComponent(
         tf_from=FrameName.CAMERA,
         tf_to=FrameName.WORLD,
         lookup_viewpoint=lookup_viewpoint,
@@ -161,7 +162,7 @@ def camera_model() -> PinholeCameraModel:
 def place_camera_of(
     cas: CAS,
     world: World,
-    world_T_camera: HomogeneousTransformationMatrix,
+    world_T_camera: HomogeneousTransformationMatrix3Dimensional,
     interface: CameraInterface | None = None,
     reference_frame: str = FrameName.WORLD,
     camera_frame: str = FrameName.CAMERA,
@@ -210,19 +211,23 @@ def world_with_a_head_camera(robot_name: str | None = None) -> World:
         world frame.
     """
     world = World()
-    world_body = Body(name=PrefixedName(FrameName.WORLD))
-    head_body = Body(name=PrefixedName(FrameName.HEAD, prefix=robot_name))
-    camera_body = Body(name=PrefixedName(FrameName.CAMERA, prefix=robot_name))
+    world_body = Body(name=PrefixedName(name=FrameName.WORLD))
+    head_body = Body(name=PrefixedName(name=FrameName.HEAD, prefix=robot_name))
+    camera_body = Body(name=PrefixedName(name=FrameName.CAMERA, prefix=robot_name))
     with world.modify_world():
-        world.add_body(world_body)
+        world.add_body(body=world_body)
         world.add_connection(
-            Connection6DoF.create_with_dofs(
+            connection=Connection6DoF.create_with_dofs(
                 parent=world_body, child=head_body, world=world
             )
         )
-        world.add_connection(FixedConnection(parent=head_body, child=camera_body))
-    head_body.parent_connection.origin = HomogeneousTransformationMatrix.from_xyz_rpy(
-        z=1.5, reference_frame=world_body
+        world.add_connection(
+            connection=FixedConnection(parent=head_body, child=camera_body)
+        )
+    head_body.parent_connection.origin = (
+        HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
+            z=1.5, reference_frame=world_body
+        )
     )
     return world
 

@@ -4,68 +4,64 @@ Tests of the RoboKudo perception process of :mod:`robokudo.process`.
 
 from __future__ import annotations
 
+import threading
+import time
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from datetime import timedelta
-import threading
-import time
 from threading import RLock, Thread, Timer
 from uuid import UUID
 
 import numpy as np
 import pytest
 import rclpy
+from krrood.exceptions import DataclassException
+from krrood.patterns.called_positionally import called_positionally
+from krrood_spatial_math.spatial_types import (
+    HomogeneousTransformationMatrix3Dimensional,
+)
 from py_trees.behaviour import Behaviour
-from py_trees.blackboard import Blackboard
 from py_trees.behaviours import Failure, Running, Success
+from py_trees.blackboard import Blackboard
 from py_trees.common import Status
 from rclpy.context import Context
 from rclpy.node import Node
-from semantic_digital_twin.adapters.ros.messages import WorldUpdate
-from semantic_digital_twin.adapters.ros.world_synchronizer import WorldSynchronizer
-from semantic_digital_twin.adapters.ros.tf_publisher import TFPublisher
-from semantic_digital_twin.adapters.ros.visualization.viz_marker import (
-    VizMarkerPublisher,
-)
-from semantic_digital_twin.datastructures.prefixed_name import PrefixedName
-from semantic_digital_twin.semantic_annotations.mixins import IsPerceivable
-from semantic_digital_twin.semantic_annotations.semantic_annotations import (
-    Cup,
-    UnknownObject,
-)
-from krrood.exceptions import DataclassException
-from krrood.patterns.called_positionally import called_positionally
-from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix
-from semantic_digital_twin.world import World
-from semantic_digital_twin.world_description.connections import Connection6DoF
-from semantic_digital_twin.world_description.world_entity import Body
-from std_srvs.srv import Trigger
-
 from robokudo.analysis_engine import AnalysisEngineInterface
 from robokudo.exceptions import (
     EngineRootIsNotAPipelineError,
     RoboKudoAlreadyRunningError,
 )
 from robokudo.identifier import BBIdentifier
-from robokudo.pipeline import Pipeline
 from robokudo.process import RoboKudo
 from robokudo.types.annotation import BoundingBox3DAnnotation
+from semantic_digital_twin.adapters.ros.messages import WorldUpdate
+from semantic_digital_twin.adapters.ros.tf_publisher import TFPublisher
+from semantic_digital_twin.adapters.ros.visualization.viz_marker import (
+    VizMarkerPublisher,
+)
+from semantic_digital_twin.adapters.ros.world_synchronizer import WorldSynchronizer
+from semantic_digital_twin.datastructures.prefixed_name import PrefixedName
+from semantic_digital_twin.semantic_annotations.mixins import IsPerceivable
+from semantic_digital_twin.semantic_annotations.semantic_annotations import (
+    Cup,
+    UnknownObject,
+)
+from semantic_digital_twin.world import World
+from semantic_digital_twin.world_description.connections import Connection6DoF
+from semantic_digital_twin.world_description.world_entity import Body
+from std_srvs.srv import Trigger
 
 from ._object_hypotheses import make_object_hypothesis
-from ._perception_process import (
-    EngineFindingAnObject,
-    EngineRunningABehaviour,
-    FindsAnObjectInView,
-    put_pass_into_world,
-    robokudo_of_its_own,
-)
-from ._perception_world import (
-    FrameName,
-    SharedWorld,
-    camera_pose,
-    cas_seen_from,
-    wait_until,
-)
+from ._perception_process import EngineFindingAnObject as EngineFindingAnObject
+from ._perception_process import EngineRunningABehaviour as EngineRunningABehaviour
+from ._perception_process import FindsAnObjectInView as FindsAnObjectInView
+from ._perception_process import put_pass_into_world as put_pass_into_world
+from ._perception_process import robokudo_of_its_own as robokudo_of_its_own
+from ._perception_world import FrameName as FrameName
+from ._perception_world import SharedWorld as SharedWorld
+from ._perception_world import camera_pose as camera_pose
+from ._perception_world import cas_seen_from as cas_seen_from
+from ._perception_world import wait_until as wait_until
 
 
 @dataclass(kw_only=True)
@@ -104,7 +100,9 @@ def perceived_body_id(world: World) -> UUID:
     """
     :return: The id of the body of the one perceivable object of ``world``.
     """
-    [annotation] = world.get_semantic_annotations_by_type(IsPerceivable)
+    [annotation] = world.get_semantic_annotations_by_type(
+        semantic_annotation_type=IsPerceivable
+    )
     return annotation.root.id
 
 
@@ -273,7 +271,9 @@ class TestPerceptionWorld:
 
         assert robokudo.synchronizer is None
         assert (
-            WorldSynchronizer.all_callbacks_of_this_type_from_world(robokudo.world)
+            WorldSynchronizer.all_callbacks_of_this_type_from_world(
+                world=robokudo.world
+            )
             == []
         )
         robokudo.close()
@@ -291,7 +291,7 @@ class TestJoiningSharedWorld:
         self, *, shared_world: SharedWorld, joined_robokudo: RoboKudo
     ) -> None:
         assert WorldSynchronizer.all_callbacks_of_this_type_from_world(
-            joined_robokudo.world
+            world=joined_robokudo.world
         ) == [joined_robokudo.synchronizer]
         assert [body.id for body in joined_robokudo.world.bodies] == [
             body.id for body in shared_world.world.bodies
@@ -310,9 +310,9 @@ class TestJoiningSharedWorld:
         """
         with shared_world.world.modify_world():
             shared_world.world.add_connection(
-                Connection6DoF.create_with_dofs(
+                connection=Connection6DoF.create_with_dofs(
                     parent=shared_world.world.root,
-                    child=Body(name=PrefixedName("table")),
+                    child=Body(name=PrefixedName(name="table")),
                     world=shared_world.world,
                 )
             )
@@ -327,10 +327,10 @@ class TestJoiningSharedWorld:
     def test_changes_of_the_shared_world_reach_perception(
         self, *, shared_world: SharedWorld, joined_robokudo: RoboKudo
     ) -> None:
-        table = Body(name=PrefixedName("table"))
+        table = Body(name=PrefixedName(name="table"))
         with shared_world.world.modify_world():
             shared_world.world.add_connection(
-                Connection6DoF.create_with_dofs(
+                connection=Connection6DoF.create_with_dofs(
                     parent=shared_world.world.root,
                     child=table,
                     world=shared_world.world,
@@ -388,7 +388,7 @@ class TestJoiningSharedWorld:
         body_id = perceived_body_id(joined_robokudo.world)
 
         perceived_body = joined_robokudo.world.get_kinematic_structure_entity_by_id(
-            body_id
+            entity_id=body_id
         )
         expected_pose = perceived_body.global_transform.to_np()
         assert wait_until(
@@ -396,13 +396,15 @@ class TestJoiningSharedWorld:
                 body_id in [body.id for body in shared_world.world.bodies]
                 and np.allclose(
                     shared_world.world.get_kinematic_structure_entity_by_id(
-                        body_id
+                        entity_id=body_id
                     ).global_transform.to_np(),
                     expected_pose,
                 )
             )
         )
-        shared_body = shared_world.world.get_kinematic_structure_entity_by_id(body_id)
+        shared_body = shared_world.world.get_kinematic_structure_entity_by_id(
+            entity_id=body_id
+        )
         assert [shape.scale for shape in shared_body.visual.shapes] == [
             shape.scale for shape in perceived_body.visual.shapes
         ]
@@ -424,7 +426,7 @@ class TestJoiningSharedWorld:
                 [
                     (type(annotation), annotation.class_label)
                     for annotation in shared_world.world.get_semantic_annotations_by_type(
-                        IsPerceivable
+                        semantic_annotation_type=IsPerceivable
                     )
                     if annotation.root.id == body_id
                 ]
@@ -453,7 +455,7 @@ class TestJoiningSharedWorld:
                 [
                     type(annotation)
                     for annotation in shared_world.world.get_semantic_annotations_by_type(
-                        IsPerceivable
+                        semantic_annotation_type=IsPerceivable
                     )
                     if annotation.root.id == body_id
                 ]
@@ -474,7 +476,7 @@ class TestJoiningSharedWorld:
         assert wait_until(
             lambda: body_id in [body.id for body in shared_world.world.bodies]
         )
-        assert shared_world.world.get_bodies_by_name(FrameName.CAMERA) == []
+        assert shared_world.world.get_bodies_by_name(name=FrameName.CAMERA) == []
 
     def test_closed_robokudo_no_longer_shares_its_world(
         self, *, joined_robokudo: RoboKudo
@@ -483,7 +485,7 @@ class TestJoiningSharedWorld:
 
         assert (
             WorldSynchronizer.all_callbacks_of_this_type_from_world(
-                joined_robokudo.world
+                world=joined_robokudo.world
             )
             == []
         )
@@ -506,15 +508,17 @@ class TestJoiningAWorldWithARobot:
     ) -> None:
         shared = shared_world_with_a_robot.world
         shared.get_body_by_name(
-            FrameName.HEAD
-        ).parent_connection.origin = HomogeneousTransformationMatrix.from_xyz_rpy(
-            x=0.5, z=1.2, yaw=0.3, reference_frame=shared.root
+            name=FrameName.HEAD
+        ).parent_connection.origin = (
+            HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
+                x=0.5, z=1.2, yaw=0.3, reference_frame=shared.root
+            )
         )
         moved_camera_pose = shared.get_body_by_name(
-            FrameName.CAMERA
+            name=FrameName.CAMERA
         ).global_transform.to_np()
         camera_body = robokudo_joined_to_a_robot.world.get_body_by_name(
-            FrameName.CAMERA
+            name=FrameName.CAMERA
         )
         assert wait_until(
             lambda: np.allclose(camera_body.global_transform.to_np(), moved_camera_pose)
@@ -540,9 +544,15 @@ class TestJoiningAWorldWithARobot:
             annotation_type=BoundingBox3DAnnotation
         )
         expected_pose = (
-            shared.get_body_by_name(FrameName.CAMERA).global_transform.to_np()
-            @ HomogeneousTransformationMatrix.from_xyz_quaternion(
-                *bounding_box.pose.translation, *bounding_box.pose.rotation
+            shared.get_body_by_name(name=FrameName.CAMERA).global_transform.to_np()
+            @ HomogeneousTransformationMatrix3Dimensional.from_xyz_quaternion(
+                pos_x=bounding_box.pose.translation[0],
+                pos_y=bounding_box.pose.translation[1],
+                pos_z=bounding_box.pose.translation[2],
+                quat_x=bounding_box.pose.rotation[0],
+                quat_y=bounding_box.pose.rotation[1],
+                quat_z=bounding_box.pose.rotation[2],
+                quat_w=bounding_box.pose.rotation[3],
             ).to_np()
         )
 
@@ -550,9 +560,9 @@ class TestJoiningAWorldWithARobot:
             robokudo_joined_to_a_robot,
             cas_seen_from(
                 robokudo_joined_to_a_robot.world,
-                HomogeneousTransformationMatrix(
+                HomogeneousTransformationMatrix3Dimensional(
                     data=shared.get_body_by_name(
-                        FrameName.CAMERA
+                        name=FrameName.CAMERA
                     ).global_transform.to_np()
                 ),
             ),
@@ -565,7 +575,7 @@ class TestJoiningAWorldWithARobot:
                 body_id in [body.id for body in shared.bodies]
                 and np.allclose(
                     shared.get_kinematic_structure_entity_by_id(
-                        body_id
+                        entity_id=body_id
                     ).global_transform.to_np(),
                     expected_pose,
                 )
@@ -586,7 +596,7 @@ class TestDiscoveringASharedWorld:
     ) -> None:
         world = World()
         with world.modify_world():
-            world.add_body(Body(name=PrefixedName(FrameName.WORLD)))
+            world.add_body(body=Body(name=PrefixedName(name=FrameName.WORLD)))
         served_worlds = []
         serving = Timer(
             1.0,
@@ -798,7 +808,7 @@ class TestObjectsOfAFinishedPass:
         robokudo.tick_tree()
 
         [unknown_object] = robokudo.world.get_semantic_annotations_by_type(
-            UnknownObject
+            semantic_annotation_type=UnknownObject
         )
         assert unknown_object.root in robokudo.world.bodies
         robokudo.close()
@@ -811,7 +821,12 @@ class TestObjectsOfAFinishedPass:
 
         robokudo.tick_tree()
 
-        assert robokudo.world.get_semantic_annotations_by_type(UnknownObject) == []
+        assert (
+            robokudo.world.get_semantic_annotations_by_type(
+                semantic_annotation_type=UnknownObject
+            )
+            == []
+        )
         robokudo.close()
 
     def test_pass_without_a_world_updating_annotator_puts_nothing_into_the_world(
@@ -828,7 +843,12 @@ class TestObjectsOfAFinishedPass:
         robokudo.tick_tree()
 
         assert robokudo.pipeline.status == Status.SUCCESS
-        assert robokudo.world.get_semantic_annotations_by_type(UnknownObject) == []
+        assert (
+            robokudo.world.get_semantic_annotations_by_type(
+                semantic_annotation_type=UnknownObject
+            )
+            == []
+        )
         robokudo.close()
 
 
@@ -862,7 +882,7 @@ class TestPublishingItsOwnWorld:
         robokudo.tick_tree()
 
         [unknown_object] = robokudo.world.get_semantic_annotations_by_type(
-            UnknownObject
+            semantic_annotation_type=UnknownObject
         )
         tf_publisher = robokudo.world_publisher.tf_publisher
         published = tf_publisher.tf_model_callback
@@ -874,7 +894,10 @@ class TestPublishingItsOwnWorld:
             for transform in transforms
             for frame in (transform.header.frame_id, transform.child_frame_id)
         }
-        assert tf_publisher.frame_names.assign(unknown_object.root) in published_frames
+        assert (
+            tf_publisher.frame_names.assign(entity=unknown_object.root)
+            in published_frames
+        )
         assert published_frames & {FrameName.WORLD, FrameName.CAMERA} == set()
         robokudo.close()
 
@@ -885,12 +908,14 @@ class TestPublishingItsOwnWorld:
         robokudo.tick_tree()
 
         [unknown_object] = robokudo.world.get_semantic_annotations_by_type(
-            UnknownObject
+            semantic_annotation_type=UnknownObject
         )
         world_publisher = robokudo.world_publisher
         assert {
             marker.header.frame_id for marker in world_publisher.markers.markers
-        } == {world_publisher.tf_publisher.frame_names.assign(unknown_object.root)}
+        } == {
+            world_publisher.tf_publisher.frame_names.assign(entity=unknown_object.root)
+        }
         robokudo.close()
 
     def test_publishes_nothing_unless_asked_to(self, *, node: Node) -> None:
@@ -926,7 +951,12 @@ class TestPublishingItsOwnWorld:
         robokudo.close()
 
         assert (
-            VizMarkerPublisher.all_callbacks_of_this_type_from_world(robokudo.world)
+            VizMarkerPublisher.all_callbacks_of_this_type_from_world(
+                world=robokudo.world
+            )
             == []
         )
-        assert TFPublisher.all_callbacks_of_this_type_from_world(robokudo.world) == []
+        assert (
+            TFPublisher.all_callbacks_of_this_type_from_world(world=robokudo.world)
+            == []
+        )

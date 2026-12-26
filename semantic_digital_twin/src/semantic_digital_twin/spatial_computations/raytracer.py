@@ -35,8 +35,9 @@ from semantic_digital_twin.datastructures.camera_rendering import (
 from semantic_digital_twin.datastructures.field_of_view import FieldOfView
 from krrood_spatial_math.spatial_types import (
     GenericSpatialType,
-    HomogeneousTransformationMatrix,
+    HomogeneousTransformationMatrix3Dimensional,
 )
+from semantic_digital_twin.world_description.geometry import Shape
 from semantic_digital_twin.world_description.world_entity import Body
 
 if TYPE_CHECKING:
@@ -47,7 +48,24 @@ if TYPE_CHECKING:
 
 
 # %% World ray tracing
-@dataclass(eq=False)
+@dataclass(eq=False, kw_only=True)
+class TracedShape:
+    """
+    A collision shape in the scene of a ray tracer, and the body it belongs to.
+    """
+
+    body: Body
+    """
+    The body rays that hit the shape hit.
+    """
+
+    shape: Shape
+    """
+    The collision shape whose mesh the scene holds.
+    """
+
+
+@dataclass(eq=False, kw_only=True)
 class RayTracer:
     """
     Trace world geometry and render camera segmentation, depth, and color images.
@@ -68,14 +86,9 @@ class RayTracer:
     Last state version of the world to which the ray tracer was updated.
     """
 
-    index_to_body: dict[int, Body] = field(default_factory=dict, init=False)
+    _traced_shapes: dict[str, TracedShape] = field(default_factory=dict, init=False)
     """
-    Maps the index of a body to the body itself.
-    """
-
-    scene_to_index: dict[str, int] = field(default_factory=dict, init=False)
-    """
-    Maps the index in the trimesh scene to the index of the body in the world.
+    The collision shapes in the scene, by the name of their scene node.
     """
 
     scene: Scene = field(default_factory=Scene, init=False)
@@ -93,37 +106,58 @@ class RayTracer:
         """
         Keep collision geometry and poses consistent with the current world.
         """
-        if self._last_world_model != self.world.get_world_model_manager().version:
-            self.add_missing_bodies()
-            self._last_world_model = self.world.get_world_model_manager().version
-        if self._last_world_state != self.world.state.version:
-            self.update_transforms()
-            self._last_world_state = self.world.state.version
+        model_version = self.world.get_world_model_manager().version
+        state_version = self.world.state.version
+        if (model_version, state_version) == (
+            self._last_world_model,
+            self._last_world_state,
+        ):
+            return
+        if self._last_world_model != model_version:
+            self.update_shapes()
+            self._last_world_model = model_version
+        self.update_transforms()
+        self._last_world_state = state_version
 
-    def add_missing_bodies(self) -> None:
+    def update_shapes(self) -> None:
         """
-        Add collision geometry for bodies not yet represented in the scene.
+        Make the scene hold exactly the collision shapes the bodies of the world have
+        now, leaving the ones it holds already in place.
+
+        The shapes added are not posed yet, see :meth:`update_transforms`.
         """
-        bodies_to_add = [
-            body
+        current_shapes = {
+            self.collision_node_name(
+                body=body, geometry_index=geometry_index
+            ): TracedShape(body=body, shape=shape)
             for body in self.world.bodies
-            if body.name.name not in "\t".join(self.scene.graph.nodes)
-        ]
-        # Each collision geometry uses the body name with a geometry-index suffix.
-        for body in bodies_to_add:
-            world_T_body = self.world.compute_forward_kinematics_np(
-                self.world.root, body
-            )
-            for geometry_index, collision in enumerate(body.collision):
-                node_name = self.collision_node_name(body, geometry_index)
+            for geometry_index, shape in enumerate(body.collision)
+        }
+        kept_nodes = {
+            node_name
+            for node_name, traced_shape in self._traced_shapes.items()
+            if node_name in current_shapes
+            and current_shapes[node_name].shape is traced_shape.shape
+        }
+        self._remove_nodes(node_names=self._traced_shapes.keys() - kept_nodes)
+        for node_name, traced_shape in current_shapes.items():
+            if node_name not in kept_nodes:
                 self.scene.add_geometry(
-                    collision.mesh,
+                    traced_shape.shape.mesh,
                     node_name=node_name,
                     parent_node_name="world",
-                    transform=world_T_body @ collision.origin.to_np(),
                 )
-                self.scene_to_index[node_name] = body.index
-                self.index_to_body[body.index] = body
+        self._traced_shapes = current_shapes
+
+    def _remove_nodes(self, *, node_names: set[str]) -> None:
+        """
+        Remove nodes from the scene, together with the meshes they show.
+        """
+        self.scene.delete_geometry(
+            {self.scene.graph[node_name][1] for node_name in node_names}
+        )
+        for node_name in node_names:
+            self.scene.graph.transforms.remove_node(node_name)
 
     def update_transforms(self) -> None:
         """
@@ -131,28 +165,30 @@ class RayTracer:
         """
         for body in self.world.bodies:
             world_T_body = self.world.compute_forward_kinematics_np(
-                self.world.root, body
+                root=self.world.root, tip=body
             )
             for geometry_index, collision in enumerate(body.collision):
                 world_T_collision = world_T_body @ collision.origin.to_np()
-                self.scene.graph[self.collision_node_name(body, geometry_index)] = (
-                    world_T_collision
-                )
+                self.scene.graph[
+                    self.collision_node_name(body=body, geometry_index=geometry_index)
+                ] = world_T_collision
 
     @staticmethod
-    def collision_node_name(body: Body, geometry_index: int) -> str:
+    def collision_node_name(*, body: Body, geometry_index: int) -> str:
         """
         Return the scene node identifying a body's collision geometry.
 
         :param body: Body owning the collision geometry.
         :param geometry_index: Position of the geometry in the body's collision list.
-        :return: Scene node name identifying the collision geometry.
+        :return: Scene node name identifying the collision geometry, which no other body
+            shares, whatever its name.
         """
-        return body.name.name + f"_collision_{geometry_index}"
+        return f"{body.id}_collision_{geometry_index}"
 
     # %% Camera depth and segmentation
     def create_segmentation_mask(
         self,
+        *,
         camera_pose: GenericSpatialType,
         resolution: CameraResolution | None = None,
         min_distance: float = 0,
@@ -173,7 +209,7 @@ class RayTracer:
         :return: Width-first body indices, with negative values for missed rays.
         """
         return self.create_segmentation_and_depth(
-            camera_pose,
+            camera_pose=camera_pose,
             resolution=resolution,
             min_distance=min_distance,
             max_distance=max_distance,
@@ -182,6 +218,7 @@ class RayTracer:
 
     def create_depth_map(
         self,
+        *,
         camera_pose: GenericSpatialType,
         resolution: CameraResolution | None = None,
         min_distance: float = 0,
@@ -205,7 +242,7 @@ class RayTracer:
         :return: Width-first meter depths, with negative values for missed rays.
         """
         return self.create_segmentation_and_depth(
-            camera_pose,
+            camera_pose=camera_pose,
             resolution=resolution,
             min_distance=min_distance,
             max_distance=max_distance,
@@ -215,6 +252,7 @@ class RayTracer:
 
     def create_segmentation_and_depth(
         self,
+        *,
         camera_pose: GenericSpatialType,
         resolution: CameraResolution | None = None,
         min_distance: float = 0,
@@ -250,7 +288,7 @@ class RayTracer:
         )
         depth = np.full(segmentation.shape, -1.0, dtype=np.float32)
         camera_rays = self.create_camera_rays(
-            camera_pose,
+            camera_pose=camera_pose,
             resolution=resolution,
             field_of_view=field_of_view,
             camera_model=camera_model,
@@ -259,8 +297,8 @@ class RayTracer:
         ray_directions = camera_rays.direction_vectors
         pixels = camera_rays.pixel_coordinates
         ray_intersections = self.ray_test(
-            ray_origins,
-            ray_origins + ray_directions,
+            origin_points=ray_origins,
+            target_points=ray_origins + ray_directions,
             multiple_hits=True,
             min_distance=min_distance,
             max_distance=max_distance,
@@ -284,7 +322,9 @@ class RayTracer:
             hit_points=points,
             ray_origins=ray_origins[ray_indices],
             ray_directions=ray_directions[ray_indices],
-            world_T_camera=HomogeneousTransformationMatrix(self.scene.camera_transform),
+            world_T_camera=HomogeneousTransformationMatrix3Dimensional(
+                self.scene.camera_transform
+            ),
         )
         valid_depths = hit_depths >= 0.0
         hit_pixels = hit_pixels[valid_depths]
@@ -294,6 +334,7 @@ class RayTracer:
 
     def create_camera_rays(
         self,
+        *,
         camera_pose: GenericSpatialType,
         resolution: CameraResolution | None = None,
         field_of_view: FieldOfView | None = None,
@@ -363,6 +404,7 @@ class RayTracer:
 
     def ray_test(
         self,
+        *,
         origin_points: np.ndarray,
         target_points: np.ndarray,
         multiple_hits: bool = False,
@@ -392,6 +434,13 @@ class RayTracer:
                 origin_shape=origin_points.shape, target_shape=target_points.shape
             )
 
+        if not self._traced_shapes:
+            return RayIntersections(
+                hit_points=np.empty((0, 3)),
+                ray_indices=np.empty(0, dtype=int),
+                bodies=[],
+            )
+
         ray_directions = target_points - origin_points
         scene_geometry = trimesh.Trimesh(
             **trimesh.triangles.to_kwargs(self.scene.triangles), process=False
@@ -410,9 +459,10 @@ class RayTracer:
         ray_indices = ray_indices[valid_indices]
         triangle_indices = triangle_indices[valid_indices]
 
-        bodies = self.scene.triangles_node[triangle_indices]
-
-        bodies = [self.index_to_body[self.scene_to_index[body]] for body in bodies]
+        bodies = [
+            self._traced_shapes[node_name].body
+            for node_name in self.scene.triangles_node[triangle_indices]
+        ]
 
         return RayIntersections(
             hit_points=hit_points, ray_indices=ray_indices, bodies=bodies
@@ -421,6 +471,7 @@ class RayTracer:
     # %% Aligned RGB-D rendering
     def render(
         self,
+        *,
         camera: Camera,
         rgb_mode: ColorRenderingMode = BodyColorRenderingMode(),
         depth_mode: DepthMode = OpticalAxisDepthMode(),
@@ -450,14 +501,14 @@ class RayTracer:
                 reason="distorted rendering is not supported"
             )
         resolution = camera_model.resolution
-        rgb_mode.validate_camera_model(camera_model)
+        rgb_mode.validate_camera_model(camera_model=camera_model)
         world_T_optical = camera.root.global_transform
-        world_T_forward_view = HomogeneousTransformationMatrix(
+        world_T_forward_view = HomogeneousTransformationMatrix3Dimensional(
             data=world_T_optical.to_np() @ camera.optical_R_forward_view.to_np(),
             reference_frame=world_T_optical.reference_frame,
         )
         frame = self.create_segmentation_and_depth(
-            world_T_forward_view,
+            camera_pose=world_T_forward_view,
             resolution=resolution,
             camera_model=camera_model,
             min_distance=camera.camera_range.minimum_distance,
@@ -472,14 +523,16 @@ class RayTracer:
         )
         return RenderedRGBDFrame(
             color_bgr=color_frame.color_image,
-            depth_in_millimeters=self.convert_depth_to_millimeters(frame.depth),
+            depth_in_millimeters=self.convert_depth_to_millimeters(
+                depth_in_meters=frame.depth
+            ),
             segmentation=frame.segmentation,
             body_colors=color_frame.body_colors,
             camera_model=camera_model,
         )
 
     @staticmethod
-    def convert_depth_to_millimeters(depth_in_meters: np.ndarray) -> np.ndarray:
+    def convert_depth_to_millimeters(*, depth_in_meters: np.ndarray) -> np.ndarray:
         """
         Round and saturate meter depths to unsigned millimeters, encoding misses as
         zero.

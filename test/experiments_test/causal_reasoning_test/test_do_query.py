@@ -95,9 +95,9 @@ def test_the_atom_count_is_how_many_atoms_the_molecule_holds(
     molecule's own atom list.
     """
     for molecule in molecules:
-        assert MutagenesisMoleculeAggregations(role_taker=molecule).atom_count() == len(
-            molecule.atoms
-        )
+        assert MutagenesisMoleculeAggregations(
+            associated_object=molecule
+        ).atom_count() == len(molecule.atoms)
 
 
 # %% how a question describes itself
@@ -148,7 +148,7 @@ def branching_atoms_answer(molecules: list[MutagenesisMolecule]) -> DoQueryAnswe
     """
     return MutagenesisDoQuery(
         question=CountCausesMutagenicity(count=MoleculeCount.BRANCHING_ATOMS)
-    ).run(molecules)
+    ).run(training_molecules=molecules)
 
 
 def test_the_answer_reports_the_question_it_was_asked(
@@ -168,7 +168,9 @@ def test_one_region_per_value_the_molecules_take(
     off the same statistic the circuit was fitted on.
     """
     taken = {
-        MutagenesisMoleculeAggregations(role_taker=molecule).branching_atom_count()
+        MutagenesisMoleculeAggregations(
+            associated_object=molecule
+        ).branching_atom_count()
         for molecule in molecules
     }
 
@@ -226,7 +228,7 @@ def test_adjusting_for_nothing_leaves_the_conditioned_answer_alone(
         question=CountCausesMutagenicity(
             count=MoleculeCount.BRANCHING_ATOMS, adjusted_for=()
         )
-    ).run(molecules)
+    ).run(training_molecules=molecules)
 
     assert answer.largest_shift_from_adjusting == pytest.approx(0.0)
 
@@ -247,7 +249,7 @@ def test_every_question_of_the_catalogue_is_answered(
     population: a cause or a confounder the fitted circuit names differently would fail
     here rather than in a run.
     """
-    answer = MutagenesisDoQuery(question=question).run(molecules)
+    answer = MutagenesisDoQuery(question=question).run(training_molecules=molecules)
 
     assert answer.regions
     assert sum(region.probability for region in answer.regions) == pytest.approx(1.0)

@@ -16,6 +16,7 @@ from pathlib import Path
 import jax
 import jax.numpy as jnp
 import numpy as np
+from krrood.probabilistic_models.seed_sequence import ComparableSeedSequence
 import optax
 from krrood.adapters.json_serializer import to_json
 from krrood.random_events.variable import Continuous
@@ -48,18 +49,21 @@ def train_on_split_batches() -> SplitBatchTrainingResult:
     of every epoch has a number of rows no number of devices above two divides.
     """
     np.random.seed(0)
-    host = MixtureOfProductsCase(Continuous(name="x"), Continuous(name="y")).circuit(
-        np, BlockEdgeMatrix
-    )
-    circuit = host.to_namespace(jnp)
-    data = jnp.asarray(host.sample(450))
+    host = MixtureOfProductsCase(
+        x=Continuous(name="x"), y=Continuous(name="y")
+    ).circuit(namespace=np, edge_matrix_type=BlockEdgeMatrix)
+    circuit = host.to_namespace(namespace=jnp)
+    data = jnp.asarray(host.sample(amount=450))
     gradient_descent = JaxGradientDescent(
         layer=circuit.root,
         loss=AverageNegativeLogLikelihood(),
         optimizer=optax.adam(5e-2),
     )
     training = gradient_descent.start_training(
-        arguments=(data,), mini_batches=MiniBatches(batch_size=100, seed=0)
+        arguments=(data,),
+        mini_batches=MiniBatches(
+            batch_size=100, seed_sequence=ComparableSeedSequence(entropy=(0,))
+        ),
     )
     epoch_losses = [training.train_one_epoch() for _ in range(4)]
     trained = training.trained_root().circuit_parameters

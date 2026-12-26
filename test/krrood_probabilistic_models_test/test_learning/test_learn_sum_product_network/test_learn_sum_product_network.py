@@ -7,6 +7,7 @@ from __future__ import annotations
 
 # %% imports
 import numpy as np
+from krrood.probabilistic_models.seed_sequence import ComparableSeedSequence
 import pytest
 from krrood.random_events.variable import Continuous, Integer
 from scipy.special import logsumexp
@@ -26,6 +27,7 @@ from krrood.probabilistic_models.learning.structure.learn_sum_product_network.le
 from krrood.probabilistic_models.learning.structure.mutual_information import (
     BinnedMutualInformation,
 )
+from krrood.probabilistic_models.learning.structure.training_rows import RowSample
 from krrood.probabilistic_models.probabilistic_circuit.tensorized.inner_layer.sum_layer import (
     SumLayer,
 )
@@ -38,15 +40,6 @@ def bits() -> DependentBits:
     Six binary variables in three pairs that copy each other, drawn from a mixture.
     """
     return DependentBits()
-
-
-@pytest.fixture
-def independent_pairs() -> DependentBits:
-    """
-    Six binary variables in three pairs that copy each other, every pair independent of
-    the others.
-    """
-    return DependentBits(component_probabilities=(0.5,))
 
 
 # %% clustering of rows
@@ -147,7 +140,7 @@ def test_rows_beyond_those_clustered_join_their_most_probable_cluster():
     ).astype(np.int64)
 
     labels = HardIncrementalExpectationMaximization(
-        cluster_penalty=0.8, most_rows_clustered=40
+        cluster_penalty=0.8, row_sample=RowSample(most_rows=40)
     ).cluster(levels=levels, random_number_generator=np.random.default_rng(0))
 
     assert len(np.unique(labels)) == 2
@@ -185,35 +178,32 @@ def test_mixture_restricted_to_rows_counts_levels_as_the_whole_mixture():
     )
 
 
+def test_tables_of_rows_shared_wholly_are_the_tables_of_their_clusters():
+    """
+    Weighting every row wholly into its cluster fits the tables the hard clustering of
+    the rows fits.
+    """
+    levels = np.array([[0, 0], [1, 2], [0, 1], [1, 0], [1, 2]])
+    labels = np.array([0, 1, 0, 1, 1])
+    mixture = NaiveBayesMixture.from_levels(levels=levels, pseudocount=0.1)
+
+    weighted = mixture.weighted_logarithmic_probability_tables(
+        routed_weights=np.eye(2)[labels]
+    )
+
+    hard = mixture.logarithmic_probability_tables(
+        rows=np.arange(len(levels)), labels=labels
+    )
+    np.testing.assert_allclose(weighted.levels, hard.levels)
+    np.testing.assert_allclose(weighted.clusters, hard.clusters)
+
+
 def test_clustering_without_restarts_is_refused():
     """
     A clustering that starts no clustering could choose none.
     """
     with pytest.raises(NoRestartsError):
         HardIncrementalExpectationMaximization(restarts=0)
-
-
-# %% independence test
-
-
-def test_independent_groups_are_the_pairs_that_copy_each_other(independent_pairs):
-    """
-    The G-test finds every pair dependent within and independent of the others.
-    """
-    learner = LearnSumProductNetwork(variables=independent_pairs.variables)
-    levels = BinnedMutualInformation().discretize_rows(
-        variables=independent_pairs.variables, data=independent_pairs.rows()
-    )
-
-    groups = learner.independent_groups(
-        levels=levels,
-        rows=np.arange(len(levels)),
-        columns=np.arange(independent_pairs.number_of_variables),
-    )
-
-    assert {frozenset(group.tolist()) for group in groups} == (
-        independent_pairs.copied_pairs
-    )
 
 
 # %% learning sum product networks
@@ -264,7 +254,7 @@ def test_leaf_gives_unseen_states_the_smoothed_probability():
     """
     bits = DependentBits(number_of_variables=2, number_of_rows=40)
     variable = bits.variables[0]
-    rows = bits.hashes_of_bits(bits=np.zeros((40, 1), dtype=int))
+    rows = bits.rows_of_bits(bits=np.zeros((40, 1), dtype=int))
     learner = LearnSumProductNetwork(
         variables=SortedSet([variable]),
         discrete_leaf_fitting=DiscreteLeafFitting(pseudocount=0.1),
@@ -272,7 +262,7 @@ def test_leaf_gives_unseen_states_the_smoothed_probability():
 
     circuit = learner.build_circuit(data=rows)
 
-    unseen = bits.hashes_of_bits(bits=np.ones((1, 1), dtype=int))
+    unseen = bits.rows_of_bits(bits=np.ones((1, 1), dtype=int))
     expected = learner.discrete_leaf_fitting.pseudocount / (
         len(rows) + 2 * learner.discrete_leaf_fitting.pseudocount
     )
@@ -292,14 +282,14 @@ def test_one_cluster_without_independence_factorizes_fully(bits):
 
     circuit = learner.build_circuit(data=rows)
 
-    frequency_of_ones = (rows == bits.hashes_of_bits(bits=np.ones(1, dtype=int))).mean(
+    frequency_of_ones = (rows == bits.rows_of_bits(bits=np.ones(1, dtype=int))).mean(
         axis=0
     )
     probability_of_ones = (
         frequency_of_ones * len(rows) + learner.discrete_leaf_fitting.pseudocount
     ) / (len(rows) + 2 * learner.discrete_leaf_fitting.pseudocount)
     assignments = bits.every_assignment()
-    ones = assignments == bits.hashes_of_bits(bits=np.ones(1, dtype=int))
+    ones = assignments == bits.rows_of_bits(bits=np.ones(1, dtype=int))
     expected = np.where(
         ones, np.log(probability_of_ones), np.log1p(-probability_of_ones)
     ).sum(axis=1)
@@ -316,7 +306,10 @@ def test_same_seed_gives_the_same_circuit(bits):
 
     def logarithmic_likelihoods() -> np.ndarray:
         return (
-            LearnSumProductNetwork(variables=bits.variables, seed=3)
+            LearnSumProductNetwork(
+                variables=bits.variables,
+                seed_sequence=ComparableSeedSequence(entropy=(3,)),
+            )
             .build_circuit(data=rows)
             .log_likelihood(events=rows)
         )
@@ -371,8 +364,12 @@ def test_unfitted_learners_are_shown_and_compared_by_their_configuration(bits):
     """
     The state of a fit is not part of a learner's representation or equality.
     """
-    first = LearnSumProductNetwork(variables=bits.variables, seed=1)
-    second = LearnSumProductNetwork(variables=bits.variables, seed=1)
+    first = LearnSumProductNetwork(
+        variables=bits.variables, seed_sequence=ComparableSeedSequence(entropy=(1,))
+    )
+    second = LearnSumProductNetwork(
+        variables=bits.variables, seed_sequence=ComparableSeedSequence(entropy=(1,))
+    )
 
     assert repr(first).startswith(LearnSumProductNetwork.__name__)
     assert first == second

@@ -1,21 +1,28 @@
+"""
+The exceptions of krrood's core, and the base class every krrood exception is a dataclass of.
+"""
+
 from __future__ import annotations
 
 import ast
 import types
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
-from typing_extensions import Any, Protocol
+from typing_extensions import TYPE_CHECKING, Any
 
 from krrood.patterns.dataclass_field_descriptor import (
     DataclassFieldDescriptor,
     DataclassFieldDescriptorOwner,
 )
 
+if TYPE_CHECKING:
+    from krrood.units import Quantity
+
 
 @dataclass(kw_only=True)
-class CanBehaveLikeDataclassException(Protocol):
+class CanBehaveLikeDataclassException(ABC):
     """
-    A structural template that indicates the matching class is an exception or can be treated as one.
+    A mixin that indicates the class is an exception or can be treated as one.
     """
 
     @abstractmethod
@@ -117,6 +124,15 @@ class DataclassException(
 
 DataclassException.raised_from = CauseLink()
 DataclassException.raised_while_handling = ContextLink()
+
+
+@dataclass(kw_only=True)
+class DomainModellingSkillIssue(DataclassException, ABC):
+    """
+    The base of the errors that report a mistake in how the classes of a domain are
+    modelled, such as two roles of one entity declaring the same field, rather than in
+    how they are used.
+    """
 
 
 @dataclass(kw_only=True)
@@ -393,3 +409,33 @@ class SourceDataNotProvided(InputError):
 
     def suggest_correction(self) -> str:
         return ""
+
+
+# %% quantities
+
+
+@dataclass(kw_only=True)
+class MathOperationOnDifferentQuantityTypes(DataclassException):
+    """
+    Raised when amounts of two different quantities are added, subtracted or divided,
+    such as an amount of data and a length.
+    """
+
+    first: Quantity
+    """
+    The amount the operation was asked of.
+    """
+
+    second: Quantity
+    """
+    The amount of the other quantity.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"{type(self.first).__name__} and {type(self.second).__name__} are "
+            f"different quantities."
+        )
+
+    def suggest_correction(self) -> str:
+        return "Convert one amount into the other's quantity first."

@@ -6,7 +6,7 @@ taking it, and what happened when a robot tried them.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass, field, fields
+from dataclasses import dataclass, field
 
 from typing_extensions import TYPE_CHECKING, Self
 
@@ -17,7 +17,7 @@ from krrood.parametrization.model_registries import (
     ModelRegistry,
     UniformPriorRegistry,
 )
-from krrood_spatial_math.spatial_types import Displacement, Vector3
+from krrood_spatial_math.spatial_types import Displacement, Vector3Dimensional
 from semantic_digital_twin.grasping.grasp_candidates import GraspCandidate
 
 if TYPE_CHECKING:
@@ -26,7 +26,7 @@ if TYPE_CHECKING:
 # %% the result of trying a grasp
 
 
-@dataclass
+@dataclass(kw_only=True)
 class GraspResult:
     """
     What happened to an object when a robot tried to pick it up by a grasp.
@@ -44,8 +44,8 @@ class GraspResult:
 
     object_displacement: Displacement
     """
-    How the object moved from where it rested to where it was held at the end, along
-    the world's axes.
+    How the object moved from where it rested to where it was held at the end, along the
+    world's axes.
     """
 
     slip: Displacement
@@ -82,15 +82,15 @@ def _any_displacement() -> Match[Displacement]:
     :return: A pattern of a displacement with every component left free.
     """
     return a(Displacement)(
-        translation=a(Vector3)(x=..., y=..., z=...),
-        rotation_vector=a(Vector3)(x=..., y=..., z=...),
+        translation=a(Vector3Dimensional),
+        rotation_vector=a(Vector3Dimensional),
     )
 
 
 # %% grasps relative to an object
 
 
-@dataclass
+@dataclass(kw_only=True)
 class ObjectRelativeGrasp(ABC):
     """
     A grasp of an object, described by parameters relative to the object independently
@@ -103,24 +103,15 @@ class ObjectRelativeGrasp(ABC):
     """
 
     @classmethod
-    def any_pattern(cls, result: Match[GraspResult] | None = None) -> Match[Self]:
+    def any_pattern(cls, *, result: Match[GraspResult] | None = None) -> Match[Self]:
         """
         :param result: The result the grasp is asked to have had; any result when
             ``None``.
-        :return: A pattern of this kind of grasp with every parameter left free, for a
-            statement to narrow down with ``where``.
+        :return: A pattern of this kind of grasp that states none of its parameters, so
+            a generative backend generates them, for a statement to narrow down with
+            ``where``.
         """
-        result_field_names = {
-            result_field.name for result_field in fields(ObjectRelativeGrasp)
-        }
-        return a(cls)(
-            **{
-                parameter.name: ...
-                for parameter in fields(cls)
-                if parameter.name not in result_field_names
-            },
-            result=result,
-        )
+        return a(cls)(result=result)
 
     @abstractmethod
     def reaches_surface_of(self, *, graspable: IsGraspable) -> bool:

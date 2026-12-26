@@ -61,19 +61,19 @@ def _nested_scenario(room_counts: list[int]) -> list:
 @pytest.fixture
 def nested_relational_probabilistic_circuit():
     model = RelationalProbabilisticCircuit()
-    model.fit(_nested_scenario([2, 3]))
+    model.fit(instances=_nested_scenario([2, 3]))
     return model
 
 
 @pytest.fixture
 def nested_query():
     query = a(SceneWithExchangeableParts)(
-        objects=[a(SceneObject)(type=...)],
+        objects=[a(SceneObject)],
         rooms=[
             a(SceneRoom)(
-                position=a(KRROODPosition)(x=..., y=..., z=...),
-                orientation=a(KRROODOrientation)(x=..., y=..., z=..., w=...),
-                objects=[a(SceneObject)(type=...) for _ in range(2)],
+                position=a(KRROODPosition),
+                orientation=a(KRROODOrientation),
+                objects=[a(SceneObject) for _ in range(2)],
             )
             for _ in range(2)
         ],
@@ -94,11 +94,11 @@ def test_nested_exchangeable_part_is_fitted_as_its_own_template(
     ``fit`` builds a template for every collection with aggregation features.
     """
     rooms_template = (
-        nested_relational_probabilistic_circuit.exchangeable_distribution_templates[
+        nested_relational_probabilistic_circuit.collection_distribution_templates[
             "rooms"
         ]
     )
-    inner = rooms_template.template_distribution.exchangeable_distribution_templates
+    inner = rooms_template.template_distribution.collection_distribution_templates
     assert "objects" in inner
     assert (
         inner["objects"].template_distribution.class_probabilistic_circuit is not None
@@ -114,7 +114,7 @@ def test_grounding_a_nested_query_yields_a_single_rooted_circuit(
     which is the failure the part-prefix renaming exists to prevent.
     """
     np.random.seed(0)
-    grounded = nested_relational_probabilistic_circuit.ground(nested_query)
+    grounded = nested_relational_probabilistic_circuit.ground(query=nested_query)
     assert grounded.is_valid()
 
 
@@ -127,7 +127,7 @@ def test_grounded_nested_circuit_models_a_variable_per_inner_part(
     distribution collapses.
     """
     np.random.seed(0)
-    grounded = nested_relational_probabilistic_circuit.ground(nested_query)
+    grounded = nested_relational_probabilistic_circuit.ground(query=nested_query)
     names = {v.name for v in grounded.variables}
     for room_index in range(2):
         for object_index in range(2):
@@ -161,9 +161,9 @@ def test_a_nested_query_samples_back_into_an_instance(
 # %% three levels deep
 def _room_query(object_count: int):
     return a(SceneRoom)(
-        position=a(KRROODPosition)(x=..., y=..., z=...),
-        orientation=a(KRROODOrientation)(x=..., y=..., z=..., w=...),
-        objects=[a(SceneObject)(type=...) for _ in range(object_count)],
+        position=a(KRROODPosition),
+        orientation=a(KRROODOrientation),
+        objects=[a(SceneObject) for _ in range(object_count)],
     )
 
 
@@ -190,7 +190,7 @@ def three_level_relational_probabilistic_circuit():
         )
         for _ in range(4)
     ]
-    return RelationalProbabilisticCircuit().fit(buildings)
+    return RelationalProbabilisticCircuit().fit(instances=buildings)
 
 
 @pytest.fixture
@@ -211,16 +211,16 @@ def test_exchangeable_parts_nest_three_levels_deep(
     The recursion must not stop at the second level: the objects of a room of a floor
     get a template inside the rooms template inside the floors template.
     """
-    floors_template = three_level_relational_probabilistic_circuit.exchangeable_distribution_templates[
-        "floors"
-    ]
-    rooms_template = (
-        floors_template.template_distribution.exchangeable_distribution_templates[
-            "rooms"
+    floors_template = (
+        three_level_relational_probabilistic_circuit.collection_distribution_templates[
+            "floors"
         ]
     )
+    rooms_template = (
+        floors_template.template_distribution.collection_distribution_templates["rooms"]
+    )
     objects_template = (
-        rooms_template.template_distribution.exchangeable_distribution_templates[
+        rooms_template.template_distribution.collection_distribution_templates[
             "objects"
         ]
     )
@@ -237,7 +237,9 @@ def test_three_level_query_grounds_to_a_variable_per_innermost_part(
     object of every room of every floor keeps its own variable.
     """
     np.random.seed(0)
-    grounded = three_level_relational_probabilistic_circuit.ground(three_level_query)
+    grounded = three_level_relational_probabilistic_circuit.ground(
+        query=three_level_query
+    )
     names = {variable.name for variable in grounded.variables}
     assert grounded.is_valid()
     for floor in range(2):
@@ -260,7 +262,7 @@ def test_three_level_query_with_uneven_part_counts_grounds(
     )
     query.resolve()
     np.random.seed(0)
-    assert three_level_relational_probabilistic_circuit.ground(query).is_valid()
+    assert three_level_relational_probabilistic_circuit.ground(query=query).is_valid()
 
 
 def test_three_level_query_samples_back_into_an_instance(

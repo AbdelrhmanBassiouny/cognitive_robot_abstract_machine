@@ -33,7 +33,7 @@ VELOCITY_LIMIT = 1.0
 
 
 def test_joint_goal_inside_limits_reached(pr2_world_state_reset):
-    connection = pr2_world_state_reset.get_connection_by_name(PR2Joint.HEAD_PAN)
+    connection = pr2_world_state_reset.get_connection_by_name(name=PR2Joint.HEAD_PAN)
     dof = connection.dof
     lower = dof.limits.lower.position
     upper = dof.limits.upper.position
@@ -45,7 +45,7 @@ def test_joint_goal_inside_limits_reached(pr2_world_state_reset):
     )
     statechart = Statechart(context=executor.context)
     joint_goal = JointPositionList(
-        goal_state=JointState.from_mapping({connection: goal})
+        goal_state=JointState.from_mapping(mapping={connection: goal})
     )
     statechart.add_node(node=joint_goal)
     end = EndMotion()
@@ -60,7 +60,7 @@ def test_joint_goal_inside_limits_reached(pr2_world_state_reset):
 
 
 def test_joint_goal_clamped_to_upper_limit(pr2_world_state_reset):
-    connection = pr2_world_state_reset.get_connection_by_name(PR2Joint.HEAD_PAN)
+    connection = pr2_world_state_reset.get_connection_by_name(name=PR2Joint.HEAD_PAN)
     dof = connection.dof
     upper = dof.limits.upper.position
     goal_beyond_limit = upper + 2.0
@@ -71,7 +71,7 @@ def test_joint_goal_clamped_to_upper_limit(pr2_world_state_reset):
     )
     statechart = Statechart(context=executor.context)
     joint_goal = JointPositionList(
-        goal_state=JointState.from_mapping({connection: goal_beyond_limit})
+        goal_state=JointState.from_mapping(mapping={connection: goal_beyond_limit})
     )
     statechart.add_node(node=joint_goal)
     end = EndMotion()
@@ -85,7 +85,7 @@ def test_joint_goal_clamped_to_upper_limit(pr2_world_state_reset):
 
 
 def test_joint_goal_clamped_to_lower_limit(pr2_world_state_reset):
-    connection = pr2_world_state_reset.get_connection_by_name(PR2Joint.HEAD_PAN)
+    connection = pr2_world_state_reset.get_connection_by_name(name=PR2Joint.HEAD_PAN)
     dof = connection.dof
     lower = dof.limits.lower.position
     goal_beyond_limit = lower - 2.0
@@ -96,7 +96,7 @@ def test_joint_goal_clamped_to_lower_limit(pr2_world_state_reset):
     )
     statechart = Statechart(context=executor.context)
     joint_goal = JointPositionList(
-        goal_state=JointState.from_mapping({connection: goal_beyond_limit})
+        goal_state=JointState.from_mapping(mapping={connection: goal_beyond_limit})
     )
     statechart.add_node(node=joint_goal)
     end = EndMotion()
@@ -110,7 +110,7 @@ def test_joint_goal_clamped_to_lower_limit(pr2_world_state_reset):
 
 
 def test_joint_above_upper_limit_recovers(pr2_world_state_reset):
-    connection = pr2_world_state_reset.get_connection_by_name(PR2Joint.HEAD_PAN)
+    connection = pr2_world_state_reset.get_connection_by_name(name=PR2Joint.HEAD_PAN)
     dof = connection.dof
     lower = dof.limits.lower.position
     upper = dof.limits.upper.position
@@ -124,7 +124,7 @@ def test_joint_above_upper_limit_recovers(pr2_world_state_reset):
     )
     statechart = Statechart(context=executor.context)
     joint_goal = JointPositionList(
-        goal_state=JointState.from_mapping({connection: goal})
+        goal_state=JointState.from_mapping(mapping={connection: goal})
     )
     statechart.add_node(node=joint_goal)
     end = EndMotion()
@@ -139,7 +139,7 @@ def test_joint_above_upper_limit_recovers(pr2_world_state_reset):
 
 
 def test_joint_below_lower_limit_recovers(pr2_world_state_reset):
-    connection = pr2_world_state_reset.get_connection_by_name(PR2Joint.HEAD_PAN)
+    connection = pr2_world_state_reset.get_connection_by_name(name=PR2Joint.HEAD_PAN)
     dof = connection.dof
     lower = dof.limits.lower.position
     upper = dof.limits.upper.position
@@ -153,7 +153,7 @@ def test_joint_below_lower_limit_recovers(pr2_world_state_reset):
     )
     statechart = Statechart(context=executor.context)
     joint_goal = JointPositionList(
-        goal_state=JointState.from_mapping({connection: goal})
+        goal_state=JointState.from_mapping(mapping={connection: goal})
     )
     statechart.add_node(node=joint_goal)
     end = EndMotion()
@@ -168,10 +168,10 @@ def test_joint_below_lower_limit_recovers(pr2_world_state_reset):
 
 
 def test_multiple_joints_outside_limits_recover(pr2_world_state_reset):
-    head_pan = pr2_world_state_reset.get_connection_by_name(PR2Joint.HEAD_PAN)
-    head_tilt = pr2_world_state_reset.get_connection_by_name(PR2Joint.HEAD_TILT)
+    head_pan = pr2_world_state_reset.get_connection_by_name(name=PR2Joint.HEAD_PAN)
+    head_tilt = pr2_world_state_reset.get_connection_by_name(name=PR2Joint.HEAD_TILT)
     upper_arm_roll = pr2_world_state_reset.get_connection_by_name(
-        PR2Joint.RIGHT_UPPER_ARM_ROLL
+        name=PR2Joint.RIGHT_UPPER_ARM_ROLL
     )
 
     head_pan.position = head_pan.dof.limits.upper.position + 0.5
@@ -189,7 +189,7 @@ def test_multiple_joints_outside_limits_recover(pr2_world_state_reset):
         extensions=[MotionControl()],
     )
     statechart = Statechart(context=executor.context)
-    joint_goal = JointPositionList(goal_state=JointState.from_mapping(goals))
+    joint_goal = JointPositionList(goal_state=JointState.from_mapping(mapping=goals))
     statechart.add_node(node=joint_goal)
     end = EndMotion()
     statechart.add_node(node=end)
@@ -355,7 +355,7 @@ def test_joint_goal_at_upper_limit_is_reached(prismatic_bot):
     )
     statechart = Statechart(context=executor.context)
     joint_goal = JointPositionList(
-        goal_state=JointState.from_mapping({connection: upper}),
+        goal_state=JointState.from_mapping(mapping={connection: upper}),
         threshold=LIMIT_REACHING_TOLERANCE,
     )
     statechart.add_node(node=joint_goal)
@@ -469,7 +469,7 @@ class JointMotionRecording:
         statechart = Statechart(context=executor.context)
         statechart.add_node(
             node=JointPositionList(
-                goal_state=JointState.from_mapping({connection: goal})
+                goal_state=JointState.from_mapping(mapping={connection: goal})
             )
         )
         executor.compile(statechart=statechart)
@@ -619,3 +619,66 @@ def test_joint_that_can_brake_before_its_limit_keeps_its_jerk_limit(
 
     jerk_limit = _jerk_limit(world, config=config)
     assert recording.peak_jerk <= jerk_limit * (1 + JERK_LIMIT_TOLERANCE)
+
+
+# %% returning into a position limit
+
+
+@pytest.mark.parametrize(
+    "target_frequency, braking_time", CONTROL_FREQUENCIES_AND_BRAKING_TIMES
+)
+def test_joint_drifting_past_its_upper_limit_returns_into_it(
+    prismatic_bot, target_frequency, braking_time
+):
+    """
+    A joint that rests past its upper limit, but drifts further out with sensor noise,
+    is moved back inside its limit instead of making the QP infeasible.
+    """
+    upper = _connection(prismatic_bot).dof.limits.upper.position
+
+    recording = JointMotionRecording.from_joint_goal(
+        world=prismatic_bot,
+        config=QPControllerConfig(
+            target_frequency=target_frequency, braking_time=braking_time
+        ),
+        start_position=upper + 0.1,
+        start_velocity=1e-6,
+        goal=0.0,
+        duration=timedelta(seconds=3),
+    )
+
+    assert recording.positions[-1] <= upper
+
+
+@pytest.mark.parametrize(
+    "target_frequency, braking_time", CONTROL_FREQUENCIES_AND_BRAKING_TIMES
+)
+def test_joint_moving_out_of_its_upper_limit_slightly_faster_than_one_jerk_step_returns_into_it(
+    prismatic_bot, target_frequency, braking_time
+):
+    """
+    A joint past its upper limit that moves further out slightly faster than a single
+    step at the jerk limit can reverse is moved back inside its limit instead of making
+    the QP infeasible.
+    """
+    config = QPControllerConfig(
+        target_frequency=target_frequency, braking_time=braking_time
+    )
+    upper = _connection(prismatic_bot).dof.limits.upper.position
+    profiler = DegreeOfFreedomLimitProfiler(qp_controller_config=config)
+    one_jerk_step = (
+        _jerk_limit(prismatic_bot, config=config)
+        * profiler.time_step.total_seconds() ** 2
+    )
+    violation_below_the_relaxation_tolerance = 5e-6
+
+    recording = JointMotionRecording.from_joint_goal(
+        world=prismatic_bot,
+        config=config,
+        start_position=upper + 0.1,
+        start_velocity=one_jerk_step + violation_below_the_relaxation_tolerance,
+        goal=0.0,
+        duration=timedelta(seconds=3),
+    )
+
+    assert recording.positions[-1] <= upper

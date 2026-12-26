@@ -12,7 +12,7 @@ from krrood.random_events.interval import Bound, SimpleInterval
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
-from krrood.ormatic.data_access_objects.helper import to_dao
+from krrood.ormatic.data_access_objects.helper import to_data_access_object
 from semantic_digital_twin.semantic_annotations.qualities.quality import (
     MassDensity,
     MaterialElasticity,
@@ -38,13 +38,17 @@ def stored_and_loaded_apple(
     :param session_maker: Opens sessions on the database to store the world in.
     :return: The apple of the world after storing the world and loading it back.
     """
-    stored_world = to_dao(apple_world)
+    stored_world = to_data_access_object(source_object=apple_world)
     with session_maker() as session:
         session.add(stored_world)
         session.commit()
         session.expunge_all()
-        loaded_world = session.scalar(select(type(stored_world))).from_dao()
-    [apple] = loaded_world.get_semantic_annotations_by_type(Apple)
+        loaded_world = session.scalar(
+            select(type(stored_world))
+        ).from_data_access_object()
+    [apple] = loaded_world.get_semantic_annotations_by_type(
+        semantic_annotation_type=Apple
+    )
     return apple
 
 
@@ -54,7 +58,7 @@ def test_apple_keeps_its_ripeness_stage(
     """
     An apple's ripeness stage survives storing its world and loading it back.
     """
-    world = World.create_with_root_body("root")
+    world = World.create_with_root_body(root_body_name="root")
     with world.modify_world():
         apple = Apple.create_with_new_body_in_world(name="apple", world=world)
         apple.set_quality(quality=Ripeness.from_stage(stage=RipenessStage.RIPE))
@@ -70,7 +74,7 @@ def test_apple_keeps_its_parts(
     """
     An apple's parts survive storing its world and loading it back.
     """
-    world = World.create_with_root_body("root")
+    world = World.create_with_root_body(root_body_name="root")
     with world.modify_world():
         apple = Apple.create_with_new_body_in_world(name="apple", world=world)
         peel = Peel.create_with_new_body_in_world(name="peel", world=world)
@@ -91,7 +95,7 @@ def test_apple_peel_keeps_its_density_and_elasticity(
     The density and elasticity of an apple's peel survive storing its world and loading
     it back, up to the single precision the interval ends are stored in.
     """
-    world = World.create_with_root_body("root")
+    world = World.create_with_root_body(root_body_name="root")
     with world.modify_world():
         apple = Apple.create_with_new_body_in_world(name="apple", world=world)
         peel = Peel.create_with_new_body_in_world(name="peel", world=world)
@@ -142,7 +146,7 @@ def stored_and_loaded_peel_with(
     :param session_maker: Opens sessions on the database to store the world in.
     :return: The peel, given ``quality``, after storing its world and loading it back.
     """
-    world = World.create_with_root_body("root")
+    world = World.create_with_root_body(root_body_name="root")
     with world.modify_world():
         apple = Apple.create_with_new_body_in_world(name="apple", world=world)
         peel = Peel.create_with_new_body_in_world(name="peel", world=world)

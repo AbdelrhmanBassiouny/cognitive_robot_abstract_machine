@@ -5,22 +5,23 @@ world can come from.
 
 from __future__ import annotations
 
-from krrood.patterns.classproperty import classproperty
 from dataclasses import dataclass, field
 
-from typing_extensions import TYPE_CHECKING
-
-from robokudo.types.cv import ColorToDepthRatio
-from robokudo.descriptors.camera_configs.base_camera_config import BaseCameraConfig
+from krrood.patterns.classproperty import classproperty
 from semantic_digital_twin.datastructures.camera_rendering import (
     BodyColorRenderingMode,
 )
+from typing_extensions import TYPE_CHECKING
+
+from robokudo.descriptors.camera_configs.base_camera_config import BaseCameraConfig
+from robokudo.types.cv import ColorToDepthRatio
 
 if TYPE_CHECKING:
+    from krrood_spatial_math.spatial_types import (
+        HomogeneousTransformationMatrix3Dimensional,
+    )
     from semantic_digital_twin.datastructures.camera_rendering import ColorRenderingMode
-
     from semantic_digital_twin.datastructures.prefixed_name import PrefixedName
-    from krrood_spatial_math.spatial_types import HomogeneousTransformationMatrix
 
 
 # %% World sources
@@ -47,7 +48,7 @@ class WorldDescriptorSource:
     Exact semantic camera name, or ``None`` for the descriptor's sole camera.
     """
 
-    camera_pose: HomogeneousTransformationMatrix | None = None
+    camera_pose: HomogeneousTransformationMatrix3Dimensional | None = None
     """
     Optional initial pose for the selected camera root.
     """
@@ -106,7 +107,9 @@ class RayTracingCameraConfiguration(BaseCameraConfig):
     Scale factor from RGB image to depth image resolution.
     """
 
-    rgb_mode: ColorRenderingMode = field(default_factory=BodyColorRenderingMode)
+    color_rendering_mode: ColorRenderingMode = field(
+        default_factory=BodyColorRenderingMode
+    )
     """
     Method used to create the rendered color image.
     """

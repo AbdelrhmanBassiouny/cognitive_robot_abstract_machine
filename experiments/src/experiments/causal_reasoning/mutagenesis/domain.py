@@ -12,8 +12,8 @@ from dataclasses import dataclass
 from enum import IntEnum, StrEnum
 
 from krrood.entity_query_language.factories import entity, count_range, or_, variable
-from krrood.parametrization.feature_extraction.aggregations import (
-    AggregationStatistic,
+from krrood.parametrization.feature_extraction.feature_definition import (
+    FeatureDefinition,
     aggregation_statistic,
 )
 
@@ -51,7 +51,7 @@ class MutagenesisBondType(IntEnum):
     AROMATIC = 7
 
 
-@dataclass
+@dataclass(kw_only=True)
 class MutagenesisAtom:
     """
     One atom of a :class:`MutagenesisMolecule`.
@@ -83,7 +83,7 @@ class MutagenesisAtom:
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class MutagenesisBond:
     """
     One bond of a :class:`MutagenesisMolecule`, modeled as an exchangeable part on its
@@ -106,7 +106,7 @@ class MutagenesisBond:
     """
 
 
-@dataclass
+@dataclass(kw_only=True)
 class MutagenesisMolecule:
     """
     One molecule of the CTU Mutagenesis dataset, with its atoms and bonds as
@@ -145,8 +145,8 @@ class MutagenesisMolecule:
     """
 
 
-@dataclass(eq=False)
-class MutagenesisMoleculeAggregations(AggregationStatistic[MutagenesisMolecule]):
+@dataclass(eq=False, kw_only=True)
+class MutagenesisMoleculeAggregations(FeatureDefinition[MutagenesisMolecule]):
     """
     Aggregation statistics for :class:`MutagenesisMolecule` over its ``atoms`` and
     ``bonds`` fields.

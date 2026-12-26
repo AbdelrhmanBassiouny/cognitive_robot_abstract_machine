@@ -5,18 +5,24 @@ are built from.
 
 from __future__ import annotations
 from dataclasses import dataclass, field
-from typing_extensions import Self, TypeVar, Any
+from typing_extensions import Self, TypeVar, Any, TYPE_CHECKING
 
 import numpy as np
 from numpy.typing import NDArray
 
 from krrood.adapters.json_serializer import SubclassJSONSerializer
-from krrood_spatial_math.spatial_types import Point3, RotationMatrix
+from krrood_spatial_math.spatial_types import Point3Dimensional, RotationMatrix
 from semantic_digital_twin.world_description.exceptions import (
     ArrayShapeError,
     AsymmetricInertiaTensorError,
     NegativeMomentOfInertiaError,
+    ShapesEncloseNoVolume,
 )
+
+if TYPE_CHECKING:
+    from semantic_digital_twin.world_description.shape_collection import (
+        ShapeCollection,
+    )
 
 
 @dataclass(kw_only=True)
@@ -70,7 +76,7 @@ class NPVector3(SubclassJSONSerializer):
             raise ArrayShapeError(expected_shape=(3,), shape=self.data.shape)
 
     @classmethod
-    def from_values(cls, x: float, y: float, z: float) -> Self:
+    def from_values(cls, *, x: float, y: float, z: float) -> Self:
         """
         Construct from scalar components (x, y, z).
         """
@@ -96,7 +102,7 @@ class NPVector3(SubclassJSONSerializer):
         return cls(data=np.array(data["data"]))
 
 
-@dataclass(eq=False)
+@dataclass(eq=False, kw_only=True)
 class PrincipalMoments(NPVector3):
     """
     Represents the three principal moments of inertia (I1, I2, I3) about the principal
@@ -110,14 +116,14 @@ class PrincipalMoments(NPVector3):
         assert np.all(self.data >= 0), "Moments must be non-negative"
 
     @classmethod
-    def from_values(cls, i1: float, i2: float, i3: float) -> Self:
+    def from_values(cls, *, i1: float, i2: float, i3: float) -> Self:
         """
         Construct from scalar components (I1, I2, I3).
         """
         return cls(data=np.array([i1, i2, i3]))
 
 
-@dataclass
+@dataclass(kw_only=True)
 class PrincipalAxes(NPMatrix3x3):
     """
     The principal axes of the inertia tensor is a 3x3 matrix where each column is a
@@ -140,7 +146,7 @@ class PrincipalAxes(NPMatrix3x3):
         return PrincipalAxes(data=self.data.T)
 
     @classmethod
-    def from_rotation_matrix(cls, rotation_matrix: RotationMatrix):
+    def from_rotation_matrix(cls, *, rotation_matrix: RotationMatrix) -> Self:
         """
         Construct PrincipalAxes from a RotationMatrix.
         """
@@ -154,7 +160,7 @@ class PrincipalAxes(NPMatrix3x3):
         return RotationMatrix(self.data)
 
 
-@dataclass(eq=False)
+@dataclass(eq=False, kw_only=True)
 class InertiaTensor(NPMatrix3x3):
     """
     Represents the inertia tensor of a body in a given coordinate frame.
@@ -180,7 +186,7 @@ class InertiaTensor(NPMatrix3x3):
 
     @classmethod
     def from_values(
-        cls, ixx: float, iyy: float, izz: float, ixy: float, ixz: float, iyz: float
+        cls, *, ixx: float, iyy: float, izz: float, ixy: float, ixz: float, iyz: float
     ) -> Self:
         """
         Construct inertia tensor from individual components.
@@ -219,6 +225,7 @@ class InertiaTensor(NPMatrix3x3):
     @classmethod
     def from_principal_moments_and_axes(
         cls,
+        *,
         moments: PrincipalMoments,
         axes: PrincipalAxes = PrincipalAxes(data=np.eye(3)),
     ) -> Self:
@@ -230,7 +237,7 @@ class InertiaTensor(NPMatrix3x3):
         return InertiaTensor(data=data.data)
 
     def to_principal_moments_and_axes(
-        self, sorted_array: NDArray | None = None
+        self, *, sorted_array: NDArray | None = None
     ) -> tuple[PrincipalMoments, PrincipalAxes]:
         """
         Decompose inertia tensor into principal moments and axes.
@@ -247,12 +254,13 @@ class InertiaTensor(NPMatrix3x3):
             eigenvectors = eigenvectors @ np.eye(3)[sorted_indices].T
         if np.linalg.det(eigenvectors) < 0:
             eigenvectors[:, 2] *= -1.0
-        moments = PrincipalMoments.from_values(*eigenvalues)
+        i1, i2, i3 = eigenvalues
+        moments = PrincipalMoments.from_values(i1=i1, i2=i2, i3=i3)
         axes = PrincipalAxes(data=eigenvectors)
         return moments, axes
 
 
-@dataclass
+@dataclass(kw_only=True)
 class Inertial:
     """
     Represents the inertial properties of a body.
@@ -265,7 +273,7 @@ class Inertial:
     The mass of the body in kilograms.
     """
 
-    center_of_mass: Point3 = field(default_factory=Point3)
+    center_of_mass: Point3Dimensional = field(default_factory=Point3Dimensional)
     """
     The center of mass of the body.
 
@@ -273,12 +281,33 @@ class Inertial:
     """
 
     inertia: InertiaTensor = field(
-        default_factory=lambda: InertiaTensor.from_values(1.0, 1.0, 1.0, 0.0, 0.0, 0.0)
+        default_factory=lambda: InertiaTensor.from_values(
+            ixx=1.0, iyy=1.0, izz=1.0, ixy=0.0, ixz=0.0, iyz=0.0
+        )
     )
     """
     The inertia tensor of the body about its center of mass, expressed in the body's
     local coordinate frame.
     """
+
+    @classmethod
+    def from_uniform_density(cls, *, density: float, shapes: ShapeCollection) -> Self:
+        """
+        :param density: The mass density of the material filling the shapes, in kg/m³.
+        :param shapes: The shapes of a body, in its frame.
+        :return: The inertial of the body filled with the material: the shapes' volume
+            times the density, about the center of mass of their meshes.
+        :raises ShapesEncloseNoVolume: If their combined mesh encloses no volume.
+        """
+        mesh = shapes.combined_mesh
+        if mesh.volume <= 0:
+            raise ShapesEncloseNoVolume(mesh_volume=float(mesh.volume))
+        mass = density * sum(shape.volume for shape in shapes)
+        return cls(
+            mass=mass,
+            center_of_mass=Point3Dimensional(*mesh.center_mass),
+            inertia=InertiaTensor(data=mesh.moment_inertia * mass / mesh.volume),
+        )
 
     @classmethod
     def negligible(cls) -> Self:
@@ -289,5 +318,7 @@ class Inertial:
         """
         return cls(
             mass=1e-6,
-            inertia=InertiaTensor.from_values(1e-12, 1e-12, 1e-12, 0.0, 0.0, 0.0),
+            inertia=InertiaTensor.from_values(
+                ixx=1e-12, iyy=1e-12, izz=1e-12, ixy=0.0, ixz=0.0, iyz=0.0
+            ),
         )

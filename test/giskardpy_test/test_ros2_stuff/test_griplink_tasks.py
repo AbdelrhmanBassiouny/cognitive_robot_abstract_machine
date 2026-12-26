@@ -12,7 +12,7 @@ import pytest
 
 pytest.importorskip("griplink_interfaces")
 
-from griplink_interfaces.action import Flexgrip, Grip
+from griplink_interfaces.action import Flexgrip, Flexrelease, Grip
 from rclpy.action import ActionServer
 from rclpy.action.server import ServerGoalHandle
 from rclpy.node import Node
@@ -28,7 +28,9 @@ from giskardpy.motion_statechart.tasks.gripper import MoveFingers
 from giskardpy.motion_statechart.graph_node import EndMotion
 from giskardpy.motion_statechart.ros2_nodes.griplink import (
     GriplinkActionServerTask,
-    GriplinkFlexActionServerTask,
+    GriplinkFlexgripActionServerTask,
+    GriplinkFlexreleaseActionServerTask,
+    GriplinkGripActionServerTask,
     GriplinkPresetActionServerTask,
     GriplinkStatus,
 )
@@ -45,6 +47,7 @@ from semantic_digital_twin.robots.griplink_gripper import (
     GriplinkPresetConfiguration,
 )
 from semantic_digital_twin.world import World
+from krrood.exceptions import UnboundGenericParameter
 from krrood.patterns.called_positionally import called_positionally
 
 # %% gripper stand-in
@@ -57,6 +60,7 @@ class GriplinkActionName(StrEnum):
 
     GRIP = "gripper/grip"
     FLEXGRIP = "gripper/flexgrip"
+    FLEXRELEASE = "gripper/flexrelease"
 
 
 @dataclass(kw_only=True)
@@ -97,6 +101,13 @@ class RecordingGriplinkServer:
         return ActionServer(node, self.action, action_topic, self.execute)
 
 
+@dataclass(eq=False, repr=False, kw_only=True)
+class SubclassOfAConcreteGriplinkTask(GriplinkGripActionServerTask):
+    """
+    A task refining a griplink task that already binds its action.
+    """
+
+
 def run_until_observed(
     task: GriplinkActionServerTask,
     observation: ObservationStateValue,
@@ -127,7 +138,9 @@ def left_gripper_of(world: World) -> DAiSyLeftGripper:
     """
     :return: The left gripper of the DAiSy in `world`.
     """
-    return world.get_semantic_annotations_by_type(DAiSy)[0].left_arm.end_effector
+    return world.get_semantic_annotations_by_type(semantic_annotation_type=DAiSy)[
+        0
+    ].left_arm.end_effector
 
 
 # %% the ROS action of each griplink command
@@ -135,12 +148,46 @@ def left_gripper_of(world: World) -> DAiSyLeftGripper:
 
 def test_every_griplink_command_is_executed_as_the_ros_action_of_its_name() -> None:
     assert {
-        command: action_type.__name__
-        for command, action_type in GriplinkActionServerTask.action_types.items()
+        command: task_type.message_type.__name__
+        for command, task_type in GriplinkActionServerTask.task_types.items()
     } == {command: command.value for command in GriplinkCommand}
 
 
+def test_a_griplink_task_is_executed_with_the_commands_of_its_subclasses() -> None:
+    assert GriplinkActionServerTask.commanded_actions == frozenset(GriplinkCommand)
+    assert GriplinkGripActionServerTask.commanded_actions == frozenset(
+        (GriplinkCommand.GRIP,)
+    )
+
+
+def test_a_subclass_of_a_concrete_griplink_task_executes_the_command_of_its_action() -> (
+    None
+):
+    assert SubclassOfAConcreteGriplinkTask.commanded_actions == frozenset(
+        (GriplinkCommand.GRIP,)
+    )
+
+
+def test_a_griplink_task_binding_no_action_cannot_be_instantiated() -> None:
+    with pytest.raises(UnboundGenericParameter):
+        GriplinkPresetActionServerTask(action_topic=GriplinkActionName.GRIP)
+
+
 # %% reaching a griplink configuration
+
+
+def test_a_subclass_of_a_concrete_griplink_task_reaches_a_configuration_as_itself(
+    daisy_world,
+) -> None:
+    configuration = GriplinkPresetConfiguration.from_state_type(
+        end_effector=left_gripper_of(daisy_world), state_type=GripperState.CLOSE
+    )
+
+    task = SubclassOfAConcreteGriplinkTask.from_configuration(
+        configuration=configuration
+    )
+
+    assert type(task) is SubclassOfAConcreteGriplinkTask
 
 
 def test_a_preset_configuration_is_reached_through_the_endpoint_of_its_state(
@@ -148,16 +195,17 @@ def test_a_preset_configuration_is_reached_through_the_endpoint_of_its_state(
 ) -> None:
     gripper = left_gripper_of(daisy_world)
     configuration = GriplinkPresetConfiguration.from_state_type(
-        gripper, GripperState.CLOSE, grip_preset=GriplinkGripPreset.PRESET_3
+        end_effector=gripper,
+        state_type=GripperState.CLOSE,
+        grip_preset=GriplinkGripPreset.PRESET_3,
     )
-    endpoint = gripper.griplink_endpoint(GripperState.CLOSE)
+    endpoint = gripper.griplink_endpoint(state_type=GripperState.CLOSE)
 
     task = GriplinkActionServerTask.create_gripper_goal(configuration=configuration)
 
-    assert type(task) is GriplinkPresetActionServerTask
-    assert (task.action_topic, task.message_type, task.grip_preset) == (
+    assert type(task) is GriplinkActionServerTask.task_types[endpoint.command]
+    assert (task.action_topic, task.grip_preset) == (
         endpoint.action_topic,
-        GriplinkActionServerTask.action_types[endpoint.command],
         configuration.grip_preset,
     )
 
@@ -167,28 +215,26 @@ def test_a_flex_configuration_is_reached_with_its_hardware_parameters(
 ) -> None:
     gripper = left_gripper_of(daisy_world)
     configuration = GriplinkFlexConfiguration.from_state_type(
-        gripper,
-        GripperState.FLEXCLOSE,
+        end_effector=gripper,
+        state_type=GripperState.FLEXCLOSE,
         grip_position=0.05,
         grip_force=120.0,
         grip_velocity=0.1,
         grip_acceleration=1.0,
     )
-    endpoint = gripper.griplink_endpoint(GripperState.FLEXCLOSE)
+    endpoint = gripper.griplink_endpoint(state_type=GripperState.FLEXCLOSE)
 
     task = GriplinkActionServerTask.create_gripper_goal(configuration=configuration)
 
-    assert type(task) is GriplinkFlexActionServerTask
+    assert type(task) is GriplinkActionServerTask.task_types[endpoint.command]
     assert (
         task.action_topic,
-        task.message_type,
         task.grip_position,
         task.grip_force,
         task.grip_velocity,
         task.grip_acceleration,
     ) == (
         endpoint.action_topic,
-        GriplinkActionServerTask.action_types[endpoint.command],
         configuration.grip_position,
         configuration.grip_force,
         configuration.grip_velocity,
@@ -200,7 +246,7 @@ def test_a_configuration_of_no_griplink_kind_is_reached_with_a_finger_goal(
     daisy_world,
 ) -> None:
     configuration = GripperStateConfiguration.from_state_type(
-        left_gripper_of(daisy_world), GripperState.CLOSE
+        end_effector=left_gripper_of(daisy_world), state_type=GripperState.CLOSE
     )
 
     goal = GriplinkActionServerTask.create_gripper_goal(configuration=configuration)
@@ -215,7 +261,7 @@ def test_a_state_served_by_an_action_of_the_other_kind_has_no_endpoint(
 ) -> None:
     gripper = left_gripper_of(daisy_world)
     flex_close_state = GriplinkFlexConfiguration.from_state_type(
-        gripper, GripperState.FLEXCLOSE
+        end_effector=gripper, state_type=GripperState.FLEXCLOSE
     ).joint_state
 
     with pytest.raises(NoGriplinkEndpoint):
@@ -224,6 +270,27 @@ def test_a_state_served_by_an_action_of_the_other_kind_has_no_endpoint(
                 end_effector=gripper, joint_state=flex_close_state
             )
         )
+
+
+# %% defaults of the flex actions
+
+
+def test_a_flex_task_fills_unset_parameters_with_the_defaults_of_its_action() -> None:
+    task = GriplinkFlexreleaseActionServerTask(
+        action_topic=GriplinkActionName.FLEXRELEASE
+    )
+
+    assert (
+        task.grip_position,
+        task.grip_force,
+        task.grip_velocity,
+        task.grip_acceleration,
+    ) == (
+        GriplinkFlexreleaseActionServerTask.default_grip_position,
+        GriplinkFlexreleaseActionServerTask.default_grip_force,
+        GriplinkFlexreleaseActionServerTask.default_grip_velocity,
+        GriplinkFlexreleaseActionServerTask.default_grip_acceleration,
+    )
 
 
 # %% talking to the griplink action server
@@ -243,9 +310,7 @@ def test_task_observes_whether_the_server_reports_success(
     server = RecordingGriplinkServer(action=Grip, status=status).serve(
         node=rclpy_node, action_topic=GriplinkActionName.GRIP
     )
-    task = GriplinkPresetActionServerTask(
-        action_topic=GriplinkActionName.GRIP, message_type=Grip
-    )
+    task = GriplinkGripActionServerTask(action_topic=GriplinkActionName.GRIP)
 
     run_until_observed(task, observation, rclpy_node)
     server.destroy()
@@ -256,9 +321,8 @@ def test_task_observes_whether_the_server_reports_success(
 def test_preset_task_sends_its_preset(rclpy_node: Node) -> None:
     gripper = RecordingGriplinkServer(action=Grip, status=GriplinkStatus.SUCCESS)
     server = gripper.serve(node=rclpy_node, action_topic=GriplinkActionName.GRIP)
-    task = GriplinkPresetActionServerTask(
+    task = GriplinkGripActionServerTask(
         action_topic=GriplinkActionName.GRIP,
-        message_type=Grip,
         grip_preset=GriplinkGripPreset.PRESET_2,
     )
 
@@ -271,9 +335,8 @@ def test_preset_task_sends_its_preset(rclpy_node: Node) -> None:
 def test_flex_task_sends_its_parameters_in_micro_units(rclpy_node: Node) -> None:
     gripper = RecordingGriplinkServer(action=Flexgrip, status=GriplinkStatus.SUCCESS)
     server = gripper.serve(node=rclpy_node, action_topic=GriplinkActionName.FLEXGRIP)
-    task = GriplinkFlexActionServerTask(
+    task = GriplinkFlexgripActionServerTask(
         action_topic=GriplinkActionName.FLEXGRIP,
-        message_type=Flexgrip,
         grip_position=0.05,
         grip_force=120.0,
         grip_velocity=0.1,
@@ -287,3 +350,24 @@ def test_flex_task_sends_its_parameters_in_micro_units(rclpy_node: Node) -> None
         (goal.position, goal.force, goal.speed, goal.acceleration)
         for goal in gripper.received_goals
     ] == [(50_000, 120_000, 100_000, 1_000_000)]
+
+
+def test_flex_release_task_sends_its_parameters_without_a_force(
+    rclpy_node: Node,
+) -> None:
+    gripper = RecordingGriplinkServer(action=Flexrelease, status=GriplinkStatus.SUCCESS)
+    server = gripper.serve(node=rclpy_node, action_topic=GriplinkActionName.FLEXRELEASE)
+    task = GriplinkFlexreleaseActionServerTask(
+        action_topic=GriplinkActionName.FLEXRELEASE,
+        grip_position=0.1,
+        grip_velocity=0.2,
+        grip_acceleration=1.5,
+    )
+
+    run_until_observed(task, ObservationStateValue.TRUE, rclpy_node)
+    server.destroy()
+
+    assert [
+        (goal.position, goal.speed, goal.acceleration)
+        for goal in gripper.received_goals
+    ] == [(100_000, 200_000, 1_500_000)]

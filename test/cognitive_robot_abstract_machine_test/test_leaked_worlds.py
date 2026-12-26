@@ -25,7 +25,7 @@ from ..living_worlds import (
 from .dataset.leakable_object import LeakableObject, ObjectMakingItsOwnInstances
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class StandInTestNames:
     """
     Names a test below attributes created and surviving worlds to, standing in for the
@@ -99,7 +99,7 @@ def test_the_tests_that_created_the_surviving_worlds_are_named(
         living_worlds.enforce_limit(module=stand_in_test_names.finished_module, limit=2)
 
     assert leak.value.left_behind == (
-        WorldsLeftBehind(stand_in_test_names.leaking_test, len(leaked)),
+        WorldsLeftBehind(test=stand_in_test_names.leaking_test, worlds=len(leaked)),
     )
 
 
@@ -133,8 +133,8 @@ def test_the_test_that_left_the_most_worlds_is_named_first(
         living_worlds.enforce_limit(module=stand_in_test_names.finished_module, limit=2)
 
     assert leak.value.left_behind == (
-        WorldsLeftBehind(stand_in_test_names.leaking_test, len(many)),
-        WorldsLeftBehind(stand_in_test_names.tidy_test, len(few)),
+        WorldsLeftBehind(test=stand_in_test_names.leaking_test, worlds=len(many)),
+        WorldsLeftBehind(test=stand_in_test_names.tidy_test, worlds=len(few)),
     )
 
 
@@ -147,7 +147,7 @@ def test_worlds_created_before_any_test_ran_are_not_blamed_on_a_test(
         living_worlds.enforce_limit(module=stand_in_test_names.finished_module, limit=2)
 
     assert leak.value.left_behind == (
-        WorldsLeftBehind(BEFORE_THE_FIRST_TEST, len(leaked)),
+        WorldsLeftBehind(test=BEFORE_THE_FIRST_TEST, worlds=len(leaked)),
     )
 
 
@@ -162,7 +162,7 @@ def test_a_world_reaches_the_record_however_it_was_made(
         living_worlds.enforce_limit(module=stand_in_test_names.finished_module, limit=2)
 
     assert leak.value.left_behind == (
-        WorldsLeftBehind(stand_in_test_names.leaking_test, len(copies) + 1),
+        WorldsLeftBehind(test=stand_in_test_names.leaking_test, worlds=len(copies) + 1),
     )
 
 
@@ -178,7 +178,7 @@ def test_a_module_within_the_limit_is_let_through(
     living_worlds.enforce_limit(module=stand_in_test_names.finished_module)
 
     assert living_worlds.surviving_worlds() == (
-        WorldsLeftBehind(stand_in_test_names.leaking_test, len(kept)),
+        WorldsLeftBehind(test=stand_in_test_names.leaking_test, worlds=len(kept)),
     )
 
 
@@ -206,16 +206,28 @@ def test_the_reported_limit_is_the_enforced_one(
 def test_a_watched_type_creates_the_objects_it_is_asked_for(
     living_worlds: LivingWorlds,
 ):
-    created = LeakableObject("the one asked for")
+    created = LeakableObject(name="the one asked for")
 
     assert created == LeakableObject(name="the one asked for")
 
 
-def test_a_type_creating_its_own_instances_is_left_alone():
+def test_a_type_creating_its_own_instances_goes_on_creating_them_when_watched():
+    """
+    Watching keeps how a type creates its instances, as an interface's, and records
+    them.
+    """
     worlds = LivingWorlds(world_type=ObjectMakingItsOwnInstances)
-    creates_objects_itself = ObjectMakingItsOwnInstances.__new__
+    worlds.watch()
 
+    created = ObjectMakingItsOwnInstances()
+
+    assert created.made_its_own_way
+    assert [creation.world() for creation in worlds.creations] == [created]
+
+
+def test_a_watched_type_cannot_be_watched_twice(watched_objects: LivingWorlds):
+    """
+    A second record would take the first one's creation over.
+    """
     with pytest.raises(UnwatchableWorldTypeError):
-        worlds.watch()
-
-    assert ObjectMakingItsOwnInstances.__new__ is creates_objects_itself
+        LivingWorlds(world_type=LeakableObject).watch()
