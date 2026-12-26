@@ -80,8 +80,10 @@ items:
   recommended_model: opus
   notes: 'Test domains write each derived fact that passes the three-part rule (changes during
     a plan, used by a goal or precondition, relational) as an EQL body, not Python. PlanningBackend
-    implements EvaluatesUnderBindings (cram2#1074) and accepts state=, so a planner fills
-    the QueryBackend slot cramph statements are grounded through: https://claude.ai/artifact/Vv5dxWpA1gXJ2GFEGT8mMp'
+    accepts state=, so a planner fills the QueryBackend slot cramph statements are grounded
+    through: https://claude.ai/artifact/Vv5dxWpA1gXJ2GFEGT8mMp . Answering a goal when some
+    of its variables already have a value (the need behind cram2#1074, closed without a merge)
+    comes in a later pull request.'
 - id: regression-and-explanation
   size: L
   kind: feature
