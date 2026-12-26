@@ -819,6 +819,9 @@ class EQLTranslator:
         :raises SharedTableInArithmeticQueryError: If the query is such a one.
         """
         expressions = list(self.eql_query._descendants_)
+        ordering = self.eql_query._ordered_by_builder_
+        if ordering is not None:
+            expressions += [ordering.variable, *ordering.variable._descendants_]
         if not any(
             isinstance(expression, (ArithmeticOperation, UnaryArithmeticOperation))
             for expression in expressions
@@ -1340,13 +1343,15 @@ class EQLTranslator:
         *, operand: SymbolicExpression, math_operator: MathOperator
     ) -> None:
         """
-        Refuse to compute with a stored object, which a comparison would translate to
-        the id of its row.
+        Refuse to compute with a stored object or an aggregate of stored objects, which
+        a comparison would translate to the ids of their rows.
 
         :param operand: The operand to check.
         :param math_operator: The operator the operand is given to.
         :raises NonNumericOperandError: If the operand is a stored object.
         """
+        if isinstance(operand, (Max, Min, Sum, Average)):
+            operand = operand._child_
         if (
             isinstance(operand, (Variable, Attribute))
             and not isinstance(operand, Literal)

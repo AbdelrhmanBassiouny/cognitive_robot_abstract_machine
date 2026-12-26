@@ -183,6 +183,8 @@ def test_counted_objects_of_no_known_table_are_refused(session: Session) -> None
         lambda connection: connection.parent,
         lambda connection: connection.parent.name,
         lambda connection: average(connection.parent.name),
+        lambda connection: average(connection.parent),
+        lambda connection: sum(connection.parent),
     ],
 )
 def test_arithmetic_on_anything_but_numbers_is_refused(
@@ -210,6 +212,9 @@ def test_arithmetic_with_none_is_refused(session: Session) -> None:
         lambda body, other: entity(body).where(body.size + 1 == other.size),
         lambda body, other: set_of(body.size - other.size),
         lambda body, other: set_of(body.size, other.size).where(body.size + 1 == 2),
+        lambda body, other: set_of(body.size, other.size).ordered_by(
+            variable=body.size - other.size
+        ),
     ],
 )
 def test_arithmetic_beside_two_variables_of_one_table_is_refused(
