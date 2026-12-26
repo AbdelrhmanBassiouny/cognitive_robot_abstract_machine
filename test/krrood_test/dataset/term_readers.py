@@ -90,12 +90,14 @@ class AssignmentChange(TermReaderChange):
     The value this change assigns to each ground term.
     """
 
-    def merge(self, *, simultaneous: AssignmentChange) -> AssignmentChange:
-        for term, value in simultaneous.assigned_values.items():
+    def merge_change(
+        self, *, simultaneous_change: AssignmentChange
+    ) -> AssignmentChange:
+        for term, value in simultaneous_change.assigned_values.items():
             if self.assigned_values.get(term, value) != value:
                 raise DisagreeingAssignments(term=term)
         return AssignmentChange(
-            assigned_values=self.assigned_values | simultaneous.assigned_values
+            assigned_values=self.assigned_values | simultaneous_change.assigned_values
         )
 
     def apply_to(self, *, term_reader: TermReader) -> AssignedValueReader:

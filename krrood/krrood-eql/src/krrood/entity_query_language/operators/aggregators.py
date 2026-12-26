@@ -464,7 +464,9 @@ class ChangedState(Aggregator[TermReader]):
     ) -> Iterator[Bindings]:
         changes = child_result.value if child_result.has_value else ()
         change = reduce(
-            lambda merged, simultaneous: merged.merge(simultaneous=simultaneous),
+            lambda merged, simultaneous_change: merged.merge_change(
+                simultaneous_change=simultaneous_change
+            ),
             changes,
             self._empty_change_,
         )

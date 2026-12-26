@@ -237,18 +237,18 @@ class StateChange(TermReaderChange):
             ),
         )
 
-    def merge(self, *, simultaneous: StateChange) -> StateChange:
+    def merge_change(self, *, simultaneous_change: StateChange) -> StateChange:
         """
         :raises ConflictingAssignments: If the two changes give a ground term different
             values.
         """
-        for term, value in simultaneous.assignments.items():
+        for term, value in simultaneous_change.assignments.items():
             if term in self.assignments and self.assignments[term] != value:
                 raise ConflictingAssignments(
                     term=term, first_value=self.assignments[term], second_value=value
                 )
         insertions = dict(self.insertions)
-        for term, insertion in simultaneous.insertions.items():
+        for term, insertion in simultaneous_change.insertions.items():
             earlier = insertions.get(term)
             insertions[term] = (
                 insertion
@@ -256,10 +256,13 @@ class StateChange(TermReaderChange):
                 else earlier.extend(later_insertion=insertion)
             )
         return StateChange(
-            assignments=self.assignments | simultaneous.assignments,
+            assignments=self.assignments | simultaneous_change.assignments,
             insertions=insertions,
-            added_objects=(*self.added_objects, *simultaneous.added_objects),
-            removed_objects=(*self.removed_objects, *simultaneous.removed_objects),
+            added_objects=(*self.added_objects, *simultaneous_change.added_objects),
+            removed_objects=(
+                *self.removed_objects,
+                *simultaneous_change.removed_objects,
+            ),
         )
 
     def apply_to(self, *, term_reader: TermReader) -> State:

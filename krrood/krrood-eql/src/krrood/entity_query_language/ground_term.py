@@ -570,9 +570,9 @@ class TermReaderChange(Interface):
     """
 
     @abstractmethod
-    def merge(self, *, simultaneous: Self) -> Self:
+    def merge_change(self, *, simultaneous_change: Self) -> Self:
         """
-        :param simultaneous: A change made at the same time as this one.
+        :param simultaneous_change: A change made at the same time as this one.
         :return: The change that makes both; neither is changed.
         """
 
