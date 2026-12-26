@@ -23,6 +23,9 @@ from sqlalchemy import (
     ColumnElement,
 )
 from sqlalchemy.orm import ColumnProperty, Session, aliased, sessionmaker
+from sqlalchemy.sql.elements import SQLCoreOperations
+from sqlalchemy.sql.expression import FromClause, cast, type_coerce
+from sqlalchemy.types import Float, Integer, Numeric, TypeEngine
 
 from krrood.entity_query_language.query.query import (
     Query,
@@ -43,6 +46,11 @@ from krrood.entity_query_language.core.base_expressions import (
 )
 from krrood.entity_query_language.core.variable import Variable, Literal
 from krrood.entity_query_language.core.mapped_variable import Attribute
+from krrood.entity_query_language.operators.arithmetic import (
+    ArithmeticOperation,
+    UnaryArithmeticOperation,
+)
+from krrood.entity_query_language.operators.math_operations import MathOperator
 from krrood.entity_query_language.operators.comparator import Comparator
 from krrood.entity_query_language.operators.aggregators import (
     Aggregator,
@@ -136,6 +144,84 @@ class UnsupportedNestedQueryError(EQLTranslationError, TypeError):
         to the outer query.
         """
         return "State these modifiers on the outer query instead of the selected one."
+
+
+@dataclass(kw_only=True)
+class UnsupportedMathOperatorError(EQLTranslationError, TypeError):
+    """
+    Raised when SQL has no operator that computes what an arithmetic operator computes
+    in Python, such as ``//``, which SQL rounds towards zero.
+    """
+
+    math_operator: MathOperator
+    """
+    The operator that has no translation.
+    """
+
+    def error_message(self) -> str:
+        return f"The operator {self.math_operator.symbol} cannot be translated to SQL."
+
+    def suggest_correction(self) -> str:
+        """
+        Name the operators that are translated.
+        """
+        return "Use +, -, * or /, or evaluate the query in Python."
+
+
+@dataclass(kw_only=True)
+class NonNumericOperandError(EQLTranslationError, TypeError):
+    """
+    Raised when an operand of an arithmetic operator is not a number, such as a text or
+    a stored object.
+    """
+
+    math_operator: MathOperator
+    """
+    The operator the operand is given to.
+    """
+
+    operand_type: type | TypeEngine
+    """
+    The class of the stored object, or the SQL type of any other operand.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"The operator {self.math_operator.symbol} is translated to SQL for "
+            f"numbers only, and one of its operands is of type {self.operand_type!r}."
+        )
+
+    def suggest_correction(self) -> str:
+        """
+        Name the two ways to get an answer.
+        """
+        return "Compute with numbers only, or evaluate the query in Python."
+
+
+@dataclass(kw_only=True)
+class SharedTableInArithmeticQueryError(EQLTranslationError, TypeError):
+    """
+    Raised when a query computes with numbers and reads two variables whose objects
+    share a table, because the translation would read both from one row.
+    """
+
+    variables: tuple[Variable, Variable]
+    """
+    The two variables.
+    """
+
+    def error_message(self) -> str:
+        first, second = self.variables
+        return (
+            f"The query contains arithmetic and reads two variables that share a table: "
+            f"{first._name_} and {second._name_}."
+        )
+
+    def suggest_correction(self) -> str:
+        """
+        Name the way to get an answer.
+        """
+        return "Evaluate the query in Python."
 
 
 @dataclass(kw_only=True)
@@ -496,6 +582,40 @@ class OperatorMapper:
 
         return sa_not(expression) if is_negated else expression
 
+    def map_math_operator(
+        self, *, math_operator: MathOperator, operands: tuple[Any, ...]
+    ) -> ColumnElement:
+        """
+        Map an arithmetic operator to a SQLAlchemy expression.
+
+        :param math_operator: The operator.
+        :param operands: Its translated operands, SQL expressions or plain values.
+        :raises UnsupportedMathOperatorError: If SQL computes the operator differently.
+        :raises NonNumericOperandError: If an operand is not a number.
+        """
+        expressions = [
+            operand if isinstance(operand, SQLCoreOperations) else literal(operand)
+            for operand in operands
+        ]
+        for expression in expressions:
+            if not isinstance(expression.type, (Integer, Numeric, Float)):
+                raise NonNumericOperandError(
+                    math_operator=math_operator, operand_type=expression.type
+                )
+        match math_operator:
+            case MathOperator.DIVIDE:
+                dividend, divisor = expressions
+                return cast(dividend, Float) / divisor
+            case (
+                MathOperator.ADD
+                | MathOperator.SUBTRACT
+                | MathOperator.MULTIPLY
+                | MathOperator.NEGATE
+            ):
+                return math_operator.function(*expressions)
+            case _:
+                raise UnsupportedMathOperatorError(math_operator=math_operator)
+
 
 @dataclass(kw_only=True)
 class DomainValueExtractor:
@@ -692,7 +812,38 @@ class EQLTranslator:
             raise NoDAOFoundForTypeError(obj=domain_type)
         return dao_class
 
+    def _refuse_shared_tables_in_arithmetic_query(self) -> None:
+        """
+        Refuse a query that contains arithmetic and two variables sharing a table.
+
+        :raises SharedTableInArithmeticQueryError: If the query is such a one.
+        """
+        expressions = list(self.eql_query._descendants_)
+        ordering = self.eql_query._ordered_by_builder_
+        if ordering is not None:
+            expressions += [ordering.variable, *ordering.variable._descendants_]
+        if not any(
+            isinstance(expression, (ArithmeticOperation, UnaryArithmeticOperation))
+            for expression in expressions
+        ):
+            return
+        variable_by_table: dict[FromClause, Variable] = {}
+        for variable in expressions:
+            if not isinstance(variable, Variable) or isinstance(variable, Literal):
+                continue
+            dao_class = get_mapping_data_access_object_class(variable._type_)
+            if dao_class is None:
+                continue
+            for table in sqlalchemy.inspection.inspect(dao_class).tables:
+                other = variable_by_table.setdefault(table, variable)
+                if other is not variable:
+                    raise SharedTableInArithmeticQueryError(variables=(other, variable))
+
     def translate(self) -> None:
+        """
+        Build the SQL statement of the query.
+        """
+        self._refuse_shared_tables_in_arithmetic_query()
         if isinstance(self.eql_query, Entity):
             self._translate_entity()
         elif isinstance(self.eql_query, SetOf):
@@ -848,8 +999,19 @@ class EQLTranslator:
         """
         Extract the base DAO class from an expression node.
 
-        Handles Attribute chains and CaseWhen nodes.
+        Handles Attribute chains, arithmetic and CaseWhen nodes.
         """
+        if isinstance(expression, (ArithmeticOperation, UnaryArithmeticOperation)):
+            return next(
+                filter(
+                    None,
+                    (
+                        self._extract_dao_from_expression(expression=child)
+                        for child in expression._children_
+                    ),
+                ),
+                None,
+            )
         if isinstance(expression, Attribute):
             resolver = AttributeChainResolver()
             return resolver.extract_base_dao(attribute=expression)
@@ -1130,6 +1292,8 @@ class EQLTranslator:
                 return self.translate_query(query=query.condition)
             case CaseWhen():
                 return self.translate_case_when(query=query)
+            case ArithmeticOperation() | UnaryArithmeticOperation():
+                return self._translate_arithmetic(operation=query)
             case Variable():
                 return None
             case _:
@@ -1148,6 +1312,69 @@ class EQLTranslator:
             compiled_else = self._translate_comparator_operand(operand=query.else_value)
 
         return case((compiled_condition, compiled_then), else_=compiled_else)
+
+    def _translate_arithmetic(
+        self, *, operation: ArithmeticOperation | UnaryArithmeticOperation
+    ) -> ColumnElement:
+        """
+        Translate an arithmetic operation and its operands into a SQL expression.
+
+        :param operation: The operation to translate.
+        """
+        match operation:
+            case ArithmeticOperation():
+                operands = (operation.left, operation.right)
+            case UnaryArithmeticOperation():
+                operands = (operation._child_,)
+        for operand in operands:
+            self._refuse_stored_object(
+                operand=operand, math_operator=operation.math_operator
+            )
+        return OperatorMapper().map_math_operator(
+            math_operator=operation.math_operator,
+            operands=tuple(
+                self._translate_arithmetic_operand(operand=operand)
+                for operand in operands
+            ),
+        )
+
+    @staticmethod
+    def _refuse_stored_object(
+        *, operand: SymbolicExpression, math_operator: MathOperator
+    ) -> None:
+        """
+        Refuse to compute with a stored object or an aggregate of stored objects, which
+        a comparison would translate to the ids of their rows.
+
+        :param operand: The operand to check.
+        :param math_operator: The operator the operand is given to.
+        :raises NonNumericOperandError: If the operand is a stored object.
+        """
+        if isinstance(operand, (Max, Min, Sum, Average)):
+            operand = operand._child_
+        if (
+            isinstance(operand, (Variable, Attribute))
+            and not isinstance(operand, Literal)
+            and get_mapping_data_access_object_class(operand._type_) is not None
+        ):
+            raise NonNumericOperandError(
+                math_operator=math_operator, operand_type=operand._type_
+            )
+
+    def _translate_arithmetic_operand(self, *, operand: SymbolicExpression) -> Any:
+        """
+        Translate an operand of an arithmetic operation, with the type of its values.
+
+        :param operand: The operand to translate.
+        """
+        translated = self._translate_comparator_operand(operand=operand)
+        if not isinstance(operand, Average):
+            return translated
+        averaged = self._translate_arithmetic_operand(operand=operand._child_)
+        if not isinstance(averaged.type, (Integer, Numeric, Float)):
+            return translated
+        # SQLAlchemy gives an average no type
+        return type_coerce(translated, Float)
 
     def translate_and(self, *, query: AND) -> Any | None:
         """
@@ -1415,6 +1642,9 @@ class EQLTranslator:
         if isinstance(operand, Sum):
             col = self.translate_query(query=operand._child_)
             return func.sum(col)
+
+        if isinstance(operand, (ArithmeticOperation, UnaryArithmeticOperation)):
+            return self._translate_arithmetic(operation=operand)
 
         if isinstance(operand, CaseWhen):
             condition = self.translate_query(query=operand.condition)
