@@ -15,11 +15,13 @@ from inspect import isclass
 from typing_extensions import (
     TYPE_CHECKING,
     Any,
+    Collection,
     Iterable,
     Union as TypingUnion,
     Callable,
     Generic,
     Iterator,
+    TypeVar,
     get_origin,
 )
 
@@ -541,11 +543,7 @@ class InstantiatedVariable(
                 for name, child in self._child_variables_.items()
                 if child._id_ in child_result.bindings
             }
-            instance = EvaluationContext.current_value_of_term(
-                term=CallTerm.from_call(
-                    callee=self._factory_, arguments=CallArguments(keyword=arguments)
-                )
-            ).value
+            instance = self._build_value_(arguments=arguments)
 
             bindings = {self._id_: instance} | child_result.bindings
             result = self._build_operation_result_(
@@ -553,6 +551,17 @@ class InstantiatedVariable(
             )
             result.previous_operation_result = child_result
             yield result
+
+    def _build_value_(self, *, arguments: dict[str, Any]) -> T:
+        """
+        :param arguments: The values of :attr:`_child_variables_`, by their names.
+        :return: The value of this variable for *arguments*, as the evaluation reads it.
+        """
+        return EvaluationContext.current_value_of_term(
+            term=CallTerm.from_call(
+                callee=self._factory_, arguments=CallArguments(keyword=arguments)
+            )
+        ).value
 
     def _replace_child_field_(
         self, *, old_child: SymbolicExpression, new_child: SymbolicExpression
@@ -582,41 +591,31 @@ class InstantiatedVariable(
 # %% collections built from expressions
 
 
-@dataclass(kw_only=True, frozen=True)
-class CollectionConstruction:
-    """
-    Builds a collection of :attr:`collection_type` from its elements, given in order as
-    keyword arguments; a dict is built from its key and value pairs.
-    """
+ConstructedCollection = TypeVar("ConstructedCollection", bound=Collection[Any])
+"""
+The type of the collection a :class:`CollectionConstruction` builds.
+"""
 
-    collection_type: type
+
+@monitored
+@dataclass(kw_only=True, eq=False, repr=False)
+class CollectionConstruction(InstantiatedVariable[ConstructedCollection]):
     """
-    The type of the collection it builds.
+    A variable whose value, for each binding, is a new collection that holds the values
+    of its elements in order; a dict holds its key and value pairs.
     """
 
     @classproperty
-    def constructed_types(cls) -> tuple[type, ...]:
+    def constructed_types(cls) -> tuple[type[Collection[Any]], ...]:
         """
         :return: The collection types whose elements a query can evaluate.
         """
         return tuple, list, set, frozenset, dict
 
-    @property
-    def __name__(self) -> str:
-        """
-        :return: The name of :attr:`collection_type`, which names what is built.
-        """
-        return self.collection_type.__name__
-
-    def __call__(self, **elements: Any) -> Any:
-        """
-        :param elements: The elements of the collection, in order.
-        :return: The collection of :attr:`collection_type` that holds *elements*.
-        """
-        return self.collection_type(elements.values())
-
     @classmethod
-    def construction_expression(cls, *, collection: Any) -> InstantiatedVariable | None:
+    def construction_expression(
+        cls, *, collection: Any
+    ) -> CollectionConstruction | None:
         """
         :param collection: A value given where an expression is expected.
         :return: The expression whose value, for each binding, is *collection* with
@@ -634,13 +633,19 @@ class CollectionConstruction:
             operands.append(element if nested is None else nested)
         if not any(isinstance(operand, Operand) for operand in operands):
             return None
-        return InstantiatedVariable(
-            _factory_=cls(collection_type=type(collection)),
-            _type_=type(collection),
+        return cls(
+            _factory_=type(collection),
             _kwargs_={
                 f"element_{index}": operand for index, operand in enumerate(operands)
             },
         )
+
+    def _build_value_(self, *, arguments: dict[str, Any]) -> ConstructedCollection:
+        """
+        Unlike :meth:`InstantiatedVariable._build_value_`, always a new collection of
+        exactly the given elements, whatever state the evaluation reads.
+        """
+        return self._factory_(arguments.values())
 
 
 @dataclass(kw_only=True, eq=False, repr=False)

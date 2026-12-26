@@ -25,6 +25,16 @@ def test_a_list_argument_keeps_its_type():
     assert built.tolist() == [Labelled(values=[3], labels={})]
 
 
+def test_every_binding_gets_a_list_of_its_own():
+    """
+    Two bindings with equal elements never share one list, which either could change.
+    """
+    number = variable_from([1, 1])
+    first, second = inference(Labelled)(values=[number], labels={}).tolist()
+    assert first.values == second.values
+    assert first.values is not second.values
+
+
 def test_expressions_in_a_nested_tuple_are_evaluated():
     number = variable_from([4])
     built = inference(Labelled)(values=((number,), 5), labels={})
