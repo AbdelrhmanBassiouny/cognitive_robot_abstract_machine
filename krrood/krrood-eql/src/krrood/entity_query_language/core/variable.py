@@ -15,11 +15,13 @@ from inspect import isclass
 from typing_extensions import (
     TYPE_CHECKING,
     Any,
+    Collection,
     Iterable,
     Union as TypingUnion,
     Callable,
     Generic,
     Iterator,
+    TypeVar,
     get_origin,
 )
 
@@ -27,6 +29,7 @@ from krrood.class_diagrams.call_arguments import CallArguments
 from krrood.class_diagrams.collection_kind import CollectionKind, DeclaredValueKind
 from krrood.entity_query_language.core.base_expressions import (
     Bindings,
+    Operand,
     OperationResult,
     SymbolicExpression,
     Selectable,
@@ -491,14 +494,20 @@ class InstantiatedVariable(
         # This is done here as it uses `_operation_children_`
         super().__post_init__()
 
-    def _update_child_variables_from_kwargs_(self):
+    def _update_child_variables_from_kwargs_(self) -> None:
         """
         Set the child variables from the kwargs dictionary.
+
+        A tuple, list, set, frozenset or dict that holds expressions becomes a
+        :class:`CollectionConstruction`.
         """
         for name, value in self._kwargs_.items():
-            self._child_variables_[name] = SymbolicExpression._as_operand_(
-                value=value, name=name
+            construction = CollectionConstruction.construction_expression(
+                collection=value
             )
+            if construction is None:
+                construction = SymbolicExpression._as_operand_(value=value, name=name)
+            self._child_variables_[name] = construction
 
     @property
     def _ground_term_operands_(self) -> tuple[SymbolicExpression, ...]:
@@ -535,11 +544,7 @@ class InstantiatedVariable(
                 for name, child in self._child_variables_.items()
                 if child._id_ in child_result.bindings
             }
-            instance = EvaluationContext.current_value_of_term(
-                term=CallTerm.from_call(
-                    callee=self._factory_, arguments=CallArguments(keyword=arguments)
-                )
-            ).value
+            instance = self._build_value_(arguments=arguments)
 
             bindings = {self._id_: instance} | child_result.bindings
             result = self._build_operation_result_(
@@ -547,6 +552,17 @@ class InstantiatedVariable(
             )
             result.previous_operation_result = child_result
             yield result
+
+    def _build_value_(self, *, arguments: dict[str, Any]) -> T:
+        """
+        :param arguments: The values of :attr:`_child_variables_`, by their names.
+        :return: The value of this variable for *arguments*, as the evaluation reads it.
+        """
+        return EvaluationContext.current_value_of_term(
+            term=CallTerm.from_call(
+                callee=self._factory_, arguments=CallArguments(keyword=arguments)
+            )
+        ).value
 
     def _replace_child_field_(
         self, *, old_child: SymbolicExpression, new_child: SymbolicExpression
@@ -571,6 +587,69 @@ class InstantiatedVariable(
         :return: The built value.
         """
         return self._factory_(*args, **kwargs)
+
+
+# %% collections built from expressions
+
+
+ConstructedCollection = TypeVar("ConstructedCollection", bound=Collection[Any])
+"""
+The type of the collection a :class:`CollectionConstruction` builds.
+"""
+
+
+@monitored
+@dataclass(kw_only=True, eq=False, repr=False)
+class CollectionConstruction(InstantiatedVariable[ConstructedCollection]):
+    """
+    A variable that builds a new collection for each binding.
+
+    The collection holds the values of the elements in order. The elements of a dict are
+    its key and value pairs.
+    """
+
+    @classproperty
+    def constructed_types(cls) -> tuple[type[Collection[Any]], ...]:
+        """
+        :return: The collection types whose elements a query can evaluate.
+        """
+        return tuple, list, set, frozenset, dict
+
+    @classmethod
+    def construction_expression(
+        cls, *, collection: Any
+    ) -> CollectionConstruction | None:
+        """
+        :param collection: A value given where an expression is expected.
+        :return: The expression that builds *collection* with every expression in it
+            replaced by its value. Expressions in nested collections are replaced too.
+            ``None`` when there is no expression to replace or *collection* is not of
+            one of :attr:`constructed_types`.
+        """
+        if type(collection) not in cls.constructed_types:
+            return None
+        elements = tuple(
+            collection.items() if isinstance(collection, dict) else collection
+        )
+        operands = []
+        for element in elements:
+            nested = cls.construction_expression(collection=element)
+            operands.append(element if nested is None else nested)
+        if not any(isinstance(operand, Operand) for operand in operands):
+            return None
+        return cls(
+            _factory_=type(collection),
+            _kwargs_={
+                f"element_{index}": operand for index, operand in enumerate(operands)
+            },
+        )
+
+    def _build_value_(self, *, arguments: dict[str, Any]) -> ConstructedCollection:
+        """
+        Unlike :meth:`InstantiatedVariable._build_value_`, always a new collection of
+        exactly the given elements, whatever state the evaluation reads.
+        """
+        return self._factory_(arguments.values())
 
 
 @dataclass(kw_only=True, eq=False, repr=False)

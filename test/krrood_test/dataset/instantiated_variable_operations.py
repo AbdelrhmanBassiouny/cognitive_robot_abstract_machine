@@ -53,6 +53,23 @@ class Interval:
         return cls(lower=value, upper=value)
 
 
+@dataclass(kw_only=True, frozen=True)
+class Labelled:
+    """
+    Values a query builds together with the labels it gives them.
+    """
+
+    values: tuple[Any, ...]
+    """
+    The values, in order.
+    """
+
+    labels: dict[Any, Any]
+    """
+    The label of each value, by value.
+    """
+
+
 # %% symbolic functions
 
 

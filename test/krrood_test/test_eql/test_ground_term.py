@@ -96,6 +96,31 @@ def test_function_compares_its_arguments_by_value():
     )
 
 
+def test_function_compares_collection_arguments_by_content():
+    def total(weights: list[int]) -> int:
+        return sum(weights)
+
+    first = CallTerm.from_call(
+        callee=total, arguments=CallArguments(keyword={"weights": [1, 2]})
+    )
+    second = CallTerm.from_call(
+        callee=total, arguments=CallArguments(keyword={"weights": [1, 2]})
+    )
+
+    assert (first, hash(first)) == (second, hash(second))
+
+
+def test_function_tells_collection_arguments_of_different_types_apart():
+    def total(weights: list[int]) -> int:
+        return sum(weights)
+
+    assert CallTerm.from_call(
+        callee=total, arguments=CallArguments(keyword={"weights": [1, 2]})
+    ) != CallTerm.from_call(
+        callee=total, arguments=CallArguments(keyword={"weights": (1, 2)})
+    )
+
+
 # %% the types an expression that reads ground terms is generic over
 
 

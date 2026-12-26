@@ -33,6 +33,8 @@ from krrood.entity_query_language.exceptions import (
     NestedAggregationError,
     InvalidChildType,
 )
+from krrood.entity_query_language.evaluation_context import EvaluationContext
+from krrood.entity_query_language.ground_term import TermReader, TermReaderChange
 from krrood.entity_query_language.utils import T
 from krrood.entity_query_language.core.mapped_variable import CanBehaveLikeAVariable
 
@@ -40,7 +42,6 @@ if TYPE_CHECKING:
     from krrood.entity_query_language.query.query import Entity
     from krrood.entity_query_language.query.operations import GroupedBy
     from krrood.entity_query_language.backends import QueryBackend
-    from krrood.entity_query_language.ground_term import TermReader
 
 
 IntOrFloat = int | float
@@ -436,3 +437,32 @@ class Mode(Extreme[T]):
 
     def aggregation_function(self, *, result: Iterable) -> Iterator[T]:
         yield statistics.mode(result)
+
+
+@dataclass(kw_only=True, eq=False, repr=False)
+class ChangedState(Aggregator[TermReader]):
+    """
+    The state after all changes of the child are made to the state the query is evaluated
+    in. The changes are made at the same time, so no change sees the result of another.
+    """
+
+    _child_: Selectable[TermReaderChange]
+    """
+    The changes to make.
+    """
+
+    _empty_change_: TermReaderChange
+    """
+    A change that changes nothing. It is the change that is made when the child has no
+    changes.
+    """
+
+    def _apply_aggregation_function_and_get_bindings_(
+        self, *, child_result: OperationResult
+    ) -> Iterator[Bindings]:
+        changes = child_result.value if child_result.has_value else ()
+        merged_change = self._empty_change_
+        for change in changes:
+            merged_change = merged_change.merge_change(simultaneous_change=change)
+        current_state = EvaluationContext.current_term_reader()
+        yield {self._id_: current_state.apply_change(change=merged_change)}
