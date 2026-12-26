@@ -3,20 +3,21 @@ BreadAndCheese       alone 24 of 24   chain 24 of 24
 ClearCuttingBoard    alone 24 of 24   chain 23 of 24   
 PickPlaceCoffee      alone 24 of 24   chain 24 of 24   
 StackBowlsInSink     alone 23 of 24   chain 23 of 24   
-done alone                                    119 of  120   95.4% to 100.0%
-done chain                                    118 of  120   94.1% to 99.8%
-damage alone                                    3 of  120   0.5% to 7.1%
-damage chain                                    3 of  120   0.5% to 7.1%
-unwanted change alone                           2 of  120   0.2% to 5.9%
-unwanted change chain                           0 of  120   0.0% to 3.0%
-only things that moved by themselves alone      8 of  120   2.9% to 12.7%
-only things that moved by themselves chain      2 of  120   0.2% to 5.9%
-undone later                                    0 of  120   0.0% to 3.0%
-failed only in the chain                        1 of  120   0.0% to 4.6%
-hurt by the chain                               0 of  120   0.0% to 3.0%
-hurt by damage or an unwanted change            0 of  120   0.0% to 3.0%
-whole chain done                               23 of   24   78.9% to 99.9%
-false alarm                                     2 of   24   1.0% to 27.0%
+done alone                                       119 of  120   95.4% to 100.0%
+done chain                                       118 of  120   94.1% to 99.8%
+damage alone                                       3 of  120   0.5% to 7.1%
+damage chain                                       3 of  120   0.5% to 7.1%
+unwanted change alone                              2 of  120   0.2% to 5.9%
+unwanted change chain                              0 of  120   0.0% to 3.0%
+only things that moved by themselves alone         8 of  120   2.9% to 12.7%
+only things that moved by themselves chain         2 of  120   0.2% to 5.9%
+undone later                                       0 of  120   0.0% to 3.0%
+failed only in the chain                           1 of  120   0.0% to 4.6%
+hurt by the chain                                  0 of  120   0.0% to 3.0%
+hurt by damage or an unwanted change               0 of  120   0.0% to 3.0%
+whole chain done                                  23 of   24   78.9% to 99.9%
+false alarm                                        2 of   24   1.0% to 27.0%
+changed since the start, seen in no single job     2 of   24   1.0% to 27.0%
 102 alone BreadAndCheese: AlignSilverware__spoon turned (55.47)
 102 alone StackBowlsInSink: AlignSilverware__spoon turned (55.47)
 102 alone PickPlaceCoffee: AlignSilverware__spoon turned (48.38)
@@ -31,6 +32,7 @@ false alarm                                     2 of   24   1.0% to 27.0%
 108 alone PickPlaceCoffee: ClearCuttingBoard__vegetable1 turned (46.66)
 108 alone AlignSilverware: ClearCuttingBoard__vegetable1 turned (65.50)
 108 chain BreadAndCheese: ClearCuttingBoard__vegetable1 turned (62.61)
+112 since the start: coffee_machine_left_group_Lever001_joint furniture moved (0.05)
 119 alone StackBowlsInSink: StackBowlsInSink__receptacle1 pressed hard (106.30, asked for)
 119 chain StackBowlsInSink: StackBowlsInSink__receptacle1 pressed hard (106.30, asked for)
 120 looked into {'job': 'ClearCuttingBoard', 'lots': 5, 'done_in_chain': 5, 'done_alone': 5, 'done_with_harmed_put_back': None, 'harmed': []}
@@ -38,3 +40,5 @@ false alarm                                     2 of   24   1.0% to 27.0%
 124 alone ClearCuttingBoard: singlecabinet_02_main_group_1_doorhinge furniture moved (0.05)
 124 alone StackBowlsInSink: singlecabinet_03_main_group_1_doorhinge furniture moved (0.05)
 124 alone StackBowlsInSink: singlecabinet_02_main_group_1_doorhinge furniture moved (0.05)
+124 since the start: singlecabinet_03_main_group_1_doorhinge furniture moved (0.16)
+124 since the start: singlecabinet_02_main_group_1_doorhinge furniture moved (0.14)

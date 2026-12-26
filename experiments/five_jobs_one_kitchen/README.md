@@ -40,10 +40,10 @@ Five jobs share a kitchen, so they are not independent, and the ranges are somew
 ### What surprised us
 
 - **A check looks at one instant.** Things at rest lose contact for moments in the simulator, so "lies on the board" can be false for a moment (kitchen 120). A check should be asked over a short time, not once.
-- **Doors drift open by themselves.** In kitchen 124 two cabinet doors opened by 14 % and 16 % of their range over the chain, a little in every job and mostly below the threshold. Comparing only before and after each job misses such a drift; the start has to be compared too. A spoon (102) and a vegetable (108) also turned in kitchens where nothing happened.
+- **Doors drift open by themselves.** In kitchen 124 two cabinet doors opened by 14 % and 16 % of their range over the chain, a little in every job and mostly below the threshold. Comparing only before and after each job misses such a drift. Compared with the start of the chain, 2 of the 24 kitchens show a change that no single job showed: these two doors (124), and the lever of a coffee machine (112, 5 %). With every threshold halved it is 4 kitchens, doubled 1. `count.py` now counts this. A spoon (102) and a vegetable (108) also turned in kitchens where nothing happened.
 - **A check does not ask where the board is.** `BreadAndCheese` is accepted with the cutting board on the floor (shown on purpose, practice seed 1).
 - **The simulator's rays do not see fully transparent shapes**, and the shapes most things collide with are transparent. Whoever searches a free spot by rays puts things on top of others. `room.py` works around it.
-- **The same seed gives the same kitchen if `PYTHONHASHSEED` is fixed**: kitchen 107 was opened again and every position was identical.
+- **The same seed does not always give the same kitchen**, even with `PYTHONHASHSEED` fixed. (Corrected on 26 December: we had said it does, from one kitchen opened twice.) Opened three times, kitchen 120 was once room 41 and twice room 51, with other things in it, and three other kitchens kept their things but not all positions. With `setarch x86_64 -R` in front, which gives a program the same memory addresses every time, two kitchens had the same room and things in 10 of 10 openings; one of the ten still had other positions. The counts above do not depend on this, since each chain and its jobs alone ran from one opened kitchen, and the records hold its full state.
 
 ### What this cannot show
 
@@ -58,12 +58,56 @@ The careless series and the faults on purpose in three more kitchens were **not 
 
 One kitchen with its chain and the jobs alone takes about 4 minutes and 3 GB of memory. The records are in `results/chains.tar.gz`, the counts in `results/counts.txt`.
 
-## What a later run with a robot could use
+## Can a robot do two jobs in a row here? Two tests (26 December)
 
-- **Loading the shared kitchen into this repository's world.** `load_task_from_environment` of `semantic_digital_twin`'s RoboCasa loader takes an opened RoboCasa environment, and the shared kitchen is one. This was read, not tried. Its world has no robot, so one of ours can be put in. The poses then have to be copied back before the checks are asked, as the PR2 task below does for one thing.
-- **A PR2 that brings a thing from the counter into the sink**, in full physics with friction grasps, on the branch `robocasa-experiments`, by Tom Schierenbeck (tomsch420) and AbdelrhmanBassiouny. By its own handover note the pick with collision avoidance still fails. It also keeps the convex shapes of 98 mugs, pots, pans and kettles with handles.
-- **An HSR that does single RoboCasa tasks**, on the public fork of sorinar329, branch `hsr-robocasa-integration`, and **the diagnosis of failed plans** by Narenvasant. We were told of these and have not read the first ourselves. Its idea to replay the check over the whole run is the remedy for what happened in kitchen 120.
-- All of these need ROS 2, which was not there where this check ran.
+**Both tests say go on.** No robot ran. What would have stopped or changed the direction was [written down before](#added-on-26-december-before-the-two-tests-for-a-robot).
+
+**Test 1: the shared kitchen loads through `load_task_from_environment`, without a change to the loader and without ROS 2.** Four kitchens (101, 107, 120, 124), each at the start and after every job, 24 states in all (`results/world.json`):
+
+| | in the simulator and in the world |
+| --- | --- |
+| bodies | the same 245 to 338, and the same number of shapes to collide with |
+| poses | at most 0.01 mm and 0.02° apart |
+| masses | the same |
+| joints of the furniture | all but one of 71 to 88, at the same positions |
+| limits | the same but for one joint |
+| **the five checks after copying the poses back** | **the same answers in 24 of 24 states**, and the same as when the chain ran |
+
+What differs, the same in every kitchen: the **water tap** turns about two joints and the world keeps one, and the **plate in the microwave** turns freely and gets the limits 0 and 360, which its file names but does not use. Neither matters for these jobs. Strictly this is the second row of the table written before: a small change in the loader is needed before a job uses the tap. The task's `instruction` is empty, since there are five; take them from `instructions()` of the shared kitchen. The poses came from the simulator and went back; whether a check still holds after a robot moved things in *our* physics is not tested.
+
+**Test 2: `PickPlaceCounterToSink` and `PickPlaceSinkToCounter` fit into one kitchen** (`results/openings.json`). Seeds 1 to 20, the room drawn by lot, 50 tries each. No job was done at the start.
+
+| | as built | lowered to 90 % |
+| --- | --- | --- |
+| the two jobs | **20 of 20** open | **20 of 20** |
+| and `PickPlaceCounterToStove` | **20 of 20** | **19 of 20** |
+
+The one failure (seed 7, room 55) ran out of tries. What most often found no place, in tries that were then repeated, was the plate or bowl that `PickPlaceSinkToCounter` puts beside the sink, then the extra things that `PickPlaceCounterToSink` puts on the counter and into the sink; in some lowered rooms it was the toaster. Opening takes about 20 seconds, at worst 3 minutes. The kitchens of three jobs of seeds 2 and 3 were also loaded as in test 1, with the same outcome.
+
+### Three faults found on the way, in the main branch of this repository
+
+They were seen in commit `2907c671cf` and not mended here.
+
+1. **With the MuJoCo that is pinned there (4.0.1), no RoboCasa task opens.** The newest robosuite allows only versions below 3.10 and stops at a comparison of joint types. **MuJoCo 3.9.0 works for both** (test 1), and 3.3.1 is too old for the loader. Whether a robot runs on 3.9.0 is not tested.
+2. **Lowering a kitchen works in only 8 of the 60 rooms** (1, 2, 50, 55, 57 to 60). `fixture_updates_for_counter_height` names furniture by its name, but many rooms use a name such as `counter_1` in several groups. 27 rooms then do not open, and in 25 at least one piece silently gets the numbers of another: in room 38 a counter of 3.86 m becomes 1.33 m long. Test 2 used the 8 rooms only.
+3. The tap and the microwave plate above.
+
+### What is missing for an HSR to do the two jobs in a row
+
+**What there is already.** We were told that the public fork of sorinar329 has an HSR that does both jobs one at a time, in kitchens lowered to 90 %. We could not read it, so we do not know if it already does two in a row; that is the first thing to look up. Read by us: the demo `coraplex_hsr_mujoco_demo` in this repository, where an HSR carries a milk carton in physics, and the branch `robocasa-experiments`, by Tom Schierenbeck (tomsch420) and AbdelrhmanBassiouny, where a PR2 is to do the first of the two jobs and one pose is copied back; by its handover note the pick with collision avoidance still fails there. Neither does two jobs. We were also told of a diagnosis of failed plans by Narenvasant.
+
+| what | where |
+| --- | --- |
+| open the kitchen of the two jobs, load it, put the HSR in at `robot_base_pose` | new runner; `counter_to_sink.py` on `robocasa-experiments` shows it for the PR2 |
+| one plan a job: drive, pick, drive, place | the runner; the steps are those of the HSR demo. For the sink `placing_into_the_basin.py` on `robocasa-experiments`, written for the PR2 |
+| keep world and physics running between the jobs | the runner |
+| after each job copy all poses back and ask both checks, over a short time and not once | `load_into_world.py` has the copying |
+| **is the HSR's hand away from the thing?** The checks look at the benchmark's own robot, which stands outside, so this part always passes | the runner has to ask our world |
+| record falls and forces | `Recorder` in `room.py` reads the benchmark's simulator; it has to read ours. `signs.py` stays |
+| a MuJoCo version for both | fault 1 above |
+| more than 8 lowered rooms | fault 2 above; not needed to begin |
+
+**ROS 2.** Loading needs none. Performing plans does: `coraplex/plans/executors.py` imports `rclpy.node` in line 12, only for a type hint and an optional node, and `coraplex/perception.py` imports `rclpy.action`. The HSR's model comes from the ROS package `hsr_description`. So it runs in the container of the test machines (`.github/docker/Dockerfile`, ROS 2 Jazzy, with that package) with RoboCasa and its 3D models added, or on a computer set up like that.
 
 ## Neighbours
 
@@ -74,7 +118,7 @@ None of the works we read does many jobs in one kitchen without a reset and coun
 
 ## How to run it
 
-It needs RoboCasa 1.0.1 (commit `8471065f`), robosuite (commit `5ce6643f`), MuJoCo 3.3.1 and Python 3.11, in an environment of its own, and the folder [`../saying_what_we_mean/`](../saying_what_we_mean/) beside it.
+The chains need RoboCasa 1.0.1 (commit `8471065f`), robosuite (commit `5ce6643f`), MuJoCo 3.3.1 and Python 3.11, in an environment of its own, and the folder [`../saying_what_we_mean/`](../saying_what_we_mean/) beside it.
 
 ```bash
 export NUMBA_DISABLE_JIT=1 MUJOCO_GL=osmesa PYTHONHASHSEED=0
@@ -85,7 +129,14 @@ tar -xzf results/chains.tar.gz && python count.py chains   # needs no simulator
 python -m pytest --noconftest test                         # needs no simulator
 ```
 
-Where the code departs from the rules of this repository: it cannot import `krrood`, since the simulator needs an environment of its own. So exceptions and `to_json` are written by hand, and there are changes of `sys.path`. A task's view of the kitchen passes on what it does not have with `__getattr__`, a missing spot is caught with `except`, and some methods take positional parameters.
+The two tests for a robot need `semantic_digital_twin` of this repository beside RoboCasa and robosuite, with Python 3.12 and MuJoCo 3.9.0. The openings were made with MuJoCo 3.3.1.
+
+```bash
+python load_into_world.py chains/107.json world.json
+python open_kitchens.py 1 0.9 openings PickPlaceCounterToSink PickPlaceSinkToCounter
+```
+
+Where the code departs from the rules of this repository: it cannot import `krrood`, since the simulator needs an environment of its own. So exceptions and `to_json` are written by hand, and there are changes of `sys.path`. A task's view of the kitchen passes on what it does not have with `__getattr__`, a missing spot is caught with `except`, and some methods take positional parameters. The two scripts for the robot have no tests of their own, since the test machines do not have RoboCasa.
 
 ---
 
@@ -151,7 +202,7 @@ Known limits of these signs: they are chosen by us, not measured on real dishes.
 3. the chain, without a reset,
 4. the repetitions above where they are needed.
 
-A kitchen that cannot be opened is replaced by the next number (125, ...) and listed. A crash of the simulator is counted, not replaced. The faults on purpose are made in three more kitchens (seeds 201 to 203). Every start is written down in full (every thing with its model, every position), since the same seed can give other things when Python orders its sets differently; `PYTHONHASHSEED=0` is set for that reason. Pictures are drawn before and after each job, and at least six chains are looked at by eye.
+A kitchen that cannot be opened is replaced by the next number (125, ...) and listed. A crash of the simulator is counted, not replaced. The faults on purpose are made in three more kitchens (seeds 201 to 203). Every start is written down in full (every thing with its model, every position), since the same seed can give other things when Python orders its sets differently; `PYTHONHASHSEED=0` is set for that reason (this is not enough, see the result). Pictures are drawn before and after each job, and at least six chains are looked at by eye.
 
 ### Added while the counted runs were going on, after 4 of 24 chains
 

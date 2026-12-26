@@ -265,3 +265,19 @@ def test_a_thing_that_also_moves_in_the_idle_kitchen_is_counted_apart(record):
     tally.add(record)
     assert tally.counts["unwanted change", "chain"] == 0
     assert tally.counts["only things that moved by themselves", "chain"] == 1
+
+
+def test_what_moves_a_little_in_every_job_is_found_from_the_start_on(record, kitchen):
+    for run, opening in zip(record["chain"], (0.04, 0.08)):
+        run["after"] = asdict(replace(kitchen, openings={"drawer": opening}))
+    tally = Tally()
+    tally.add(record)
+    assert tally.counts["unwanted change", "chain"] == 0
+    assert tally.counts["changed since the start, seen in no single job"] == 1
+
+
+def test_what_one_job_moved_far_is_not_counted_again_as_drift(record):
+    tally = Tally()
+    tally.add(record)
+    assert tally.counts["unwanted change", "chain"] == 1
+    assert tally.counts["changed since the start, seen in no single job"] == 0

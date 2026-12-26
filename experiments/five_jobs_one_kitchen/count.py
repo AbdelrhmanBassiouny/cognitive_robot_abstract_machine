@@ -117,7 +117,40 @@ class Tally:
                     )
                 if way == "chain":
                     before = Snapshot.from_json(run["after"])
+        self._add_drift_(record)
         self._add_later_jobs_(record)
+
+    def _add_drift_(self, record: dict) -> None:
+        """
+        Compares the end of the chain with its start. What moves a little in every job
+        stays below the thresholds when only one job is looked at.
+
+        :param record: What one chain wrote down.
+        """
+        chain = record["chain"]
+        asked_for = {step["thing"] for run in chain for step in run["steps"]}
+        states = [Snapshot.from_json(record["fresh"])]
+        states += [Snapshot.from_json(run["after"]) for run in chain]
+        seen = {
+            finding.thing
+            for before, after in zip(states, states[1:])
+            for finding in self.rules.unwanted_changes(
+                before=before, after=after, asked_for=asked_for
+            )
+        }
+        drifted = [
+            finding
+            for finding in self.rules.unwanted_changes(
+                before=states[0], after=states[-1], asked_for=asked_for
+            )
+            if finding.thing not in seen
+        ]
+        self.counts["changed since the start, seen in no single job"] += bool(drifted)
+        self.examples += [
+            f"{record['start']['seed']} since the start: {finding.thing} "
+            f"{finding.sign} ({finding.amount:.2f})"
+            for finding in drifted
+        ]
 
     def _add_later_jobs_(self, record: dict) -> None:
         """
@@ -177,10 +210,17 @@ class Tally:
                 "hurt by damage or an unwanted change",
             )
         ]
-        rows += [(n, counts[n], chains) for n in ("whole chain done", "false alarm")]
+        rows += [
+            (name, counts[name], chains)
+            for name in (
+                "whole chain done",
+                "false alarm",
+                "changed since the start, seen in no single job",
+            )
+        ]
         for name, events, runs in rows:
             low, high = limits(events=events, runs=runs)
-            print(f"{name:44} {events:4} of {runs:4}   {low:.1%} to {high:.1%}")
+            print(f"{name:47} {events:4} of {runs:4}   {low:.1%} to {high:.1%}")
 
 
 def scaled_rules(factor: float) -> Rules:
