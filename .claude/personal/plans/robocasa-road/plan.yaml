@@ -95,8 +95,9 @@ items:
   title: The first chain, from door open and rack out, compared with the same jobs alone
   branch: robocasa-road/first-chain
   track: first-chain
+  session: session_018wfiv8K4hkuKYYbRc3t6MF
   depends_on: [touch-check-record, one-kitchen, push-rack-in, damage-check]
-  status: not_started
+  status: in progress
   difficulty: intricate
   kind: feature
   experiment:
