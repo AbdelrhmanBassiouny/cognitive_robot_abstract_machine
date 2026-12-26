@@ -1,12 +1,13 @@
 ## Plan
-- Nested `inference` arguments; `changed_state` aggregator; `Fact.ground_terms()`
-- `State.apply_effects`/`apply_action` classmethod queries; simultaneous changes; inapplicable yields nothing
-- Aggregate effect values grouped by term operands; call collection args compared by content
+- Applying an action is one EQL query (details in the PR description)
 
 ## Done
-- All implemented and pushed; kickoff review findings fixed or answered (in PR description)
-- Local: planning + EQL 1794 passed, doctests, krrood format/check
+- Main merged (2907c671cf); the seven review conversations of Dec 2 answered with commits up to c77f6d74aa and left open for the owner
+- Local at c77f6d74aa: planning 132, EQL 1797 passed
+- Trial merge with `test/eql-joined-drafts`: no conflicts
 
 ## Next
-- Read CI on #625 when it reports
+- Owner: read the replies and resolve the conversations; decide whether `_empty_change_` stays a field
+- Owner: add the plain-language rule to the agent rules (wording in the reply on aggregators.py)
+- Read CI on #625
 - Owner: discuss the api-break with krrood code owners before review
