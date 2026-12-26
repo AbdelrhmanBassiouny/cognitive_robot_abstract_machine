@@ -5,12 +5,15 @@ Tests of translating arithmetic in entity queries into SQL.
 from __future__ import annotations
 
 from collections.abc import Callable
+from statistics import mean
 
 import pytest
 from sqlalchemy.orm import Session
 from typing_extensions import Any
 
 from krrood.entity_query_language.factories import (
+    average,
+    count,
     entity,
     in_,
     not_,
@@ -27,8 +30,9 @@ from krrood.ormatic.eql_interface import (
     UnsupportedMathOperatorError,
     eql_to_sql,
 )
+from krrood.ormatic.exceptions import NoDAOFoundForSelectionError
 
-from ..dataset.semantic_world_like_classes import Body
+from ..dataset.semantic_world_like_classes import Body, FixedConnection
 
 # %% stored objects
 
@@ -149,10 +153,50 @@ def test_an_operator_that_sql_computes_differently_is_refused(
     assert error.value.math_operator is math_operator
 
 
-def test_arithmetic_on_a_text_is_refused(session: Session) -> None:
+def test_the_average_of_numbers_is_a_number(
+    session: Session, stored_bodies: list[Body]
+) -> None:
     body = variable(Body, domain=[])
 
+    [row] = eql_to_sql(set_of(average(body.size) / 2 + 1), session).evaluate()
+
+    [value] = row.values()
+    assert value == mean(body.size for body in stored_bodies) / 2 + 1
+    assert type(value) is float
+
+
+def test_counted_objects_of_no_known_table_are_refused(session: Session) -> None:
+    """
+    Without a table to count in, the database would count the one empty row it has.
+    """
+    body = variable(Body, domain=[])
+
+    with pytest.raises(NoDAOFoundForSelectionError):
+        eql_to_sql(set_of(count(body) * 2), session)
+
+
+@pytest.mark.parametrize(
+    "operand",
+    [
+        lambda connection: connection,
+        lambda connection: connection.parent,
+        lambda connection: connection.parent.name,
+        lambda connection: average(connection.parent.name),
+    ],
+)
+def test_arithmetic_on_anything_but_numbers_is_refused(
+    session: Session, operand: Callable[[Any], Any]
+) -> None:
+    connection = variable(FixedConnection, domain=[])
+
     with pytest.raises(NonNumericOperandError) as error:
-        eql_to_sql(set_of(body.name * 2), session)
+        eql_to_sql(set_of(connection.parent.size, operand(connection) * 2), session)
 
     assert error.value.math_operator is MathOperator.MULTIPLY
+
+
+def test_arithmetic_with_none_is_refused(session: Session) -> None:
+    body = variable(Body, domain=[])
+
+    with pytest.raises(NonNumericOperandError):
+        eql_to_sql(set_of(body.size + None), session)
