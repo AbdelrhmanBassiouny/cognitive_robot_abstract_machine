@@ -162,3 +162,23 @@ A kitchen that cannot be opened is replaced by the next number (125, ...) and li
 
 - Chaining needs more than about a week of simulator work, or the simulator falls apart over a chain (things flying off, crashes, false alarms in a kitchen where nothing happens).
 - For a **later** study with a real robot program: drop the direction if unwanted changes that hurt a later job occur in fewer than about 1 in 10 jobs, or if nearly all failures are failed grasps, our own bugs or faults of the benchmark. The records keep the reason for each failure so that this can be counted.
+
+## Added on 26 December, before the two tests for a robot
+
+The owner asked for two cheap tests that decide whether a robot can do two jobs in a row in such a kitchen. No robot runs in them. What would stop or change the direction, written down before the tests ran:
+
+**Test 1: does the shared kitchen load through `load_task_from_environment` of `semantic_digital_twin`?** The kitchen of the five jobs is loaded and compared with the simulator.
+
+| result | what follows |
+| --- | --- |
+| everything is there, every thing within 1 mm and 0.1°, every joint and its limits within 0.1 % of its range, and after copying the poses back all five checks give the same answers, in a fresh and in a finished kitchen | go on |
+| something is missing or wrong, but a change in our own class or a small one in the loader mends it | go on, and name the change |
+| the checks give other answers after the poses are copied back, and no small change mends it | **stop this way**: a robot in that world could not be judged by the benchmark. Only a robot inside the simulator itself would be left |
+
+**Test 2: do `PickPlaceCounterToSink` and `PickPlaceSinkToCounter` fit into one kitchen?** 20 seeds (1 to 20), then the same with `PickPlaceCounterToStove` as a third job. A kitchen counts as open if the benchmark places everything within its 50 tries and none of the jobs is done at the start.
+
+| of 20 seeds open | what follows |
+| --- | --- |
+| 10 or more | go on with this pair |
+| 4 to 9 | go on, but only with chosen seeds, and say so |
+| 3 or fewer | **change**: take another pair, or other settings of the kitchen |
