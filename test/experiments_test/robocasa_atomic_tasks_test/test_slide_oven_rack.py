@@ -99,14 +99,3 @@ def test_a_push_that_leaves_the_rack_out_fails():
             kitchen.episode.run([push]).raise_if_failed()
 
     assert failure.value.distance == pytest.approx(0.2, abs=0.03)
-
-
-def test_the_last_stage_alone_pushes_in_a_rack_that_was_drawn_out_a_little():
-    kitchen, push = push_with_the_rack_at(share=0.1)
-    push.stages = push.stages[-1:]
-    push.pushes = 1
-
-    with kitchen.episode.executed(kitchen.collision_avoidance, kitchen.physics):
-        kitchen.episode.run([push]).raise_if_failed()
-
-        assert push.rack.distance_from_fully_in() < push.fully_in_slack

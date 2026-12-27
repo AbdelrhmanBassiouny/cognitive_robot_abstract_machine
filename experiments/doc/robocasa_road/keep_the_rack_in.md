@@ -38,7 +38,8 @@ So seeds 40 and 42 can go either way on one machine. That may explain the 2 of 5
 - **It ends the silence.** Unrepaired, 9 of 15 pushes failed and the robot noticed none; the rack was then 18 to 20 cm out in 8 of them. Repaired, no push failed in silence. The rack was at most 1.5 cm out at the end, which RoboCasa still counts as in, so by its check alone it is 15 of 15 against 6 of 15.
 - **No second push succeeded.** All 8 times the rack was still out after the hand had left, the run ended with an error. In B3 the rack never came out, so B3 says nothing about the second try.
 - **Why:** the hand stops after about 3 cm, still under the oven's front. The lift straight up then presses the gripper against the front, with 170 to 220 N in 7 of the 8. In the eighth, the arm touched the front.
-- **Smallest next test:** lift only until the finger is off the bar, draw the hand out from under the front, and only then lift it fully. Count again, on new seeds too, since these five are now known.
+- **Even without that, the second push is not reliable.** With the rack starting 3 cm out and the robot at a fresh stand, the last part of the push alone got the rack in 2 of 4 times (not counted runs, seed 101). The other 2 crept on for 720 simulated seconds and then ended with an error. This was a test I wrote for the pull request; I took it out, because it passes only by chance.
+- **Smallest next test:** lift only until the finger is off the bar, draw the hand out from under the front, and only then lift it fully. Then find out why the second push sometimes creeps. Count again, on new seeds too, since these five are now known.
 
 ## C: starting half out does not help
 
