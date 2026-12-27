@@ -19,6 +19,7 @@ from experiments.robocasa_atomic_tasks.tasks import (
     JointGoal,
     JointGoalTask,
 )
+from krrood.patterns.classproperty import classproperty
 from krrood_spatial_math.spatial_types_2_dimensional import Pose2Dimensional
 from semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat import (
     robocasa_version_assertions_relaxed,
@@ -126,3 +127,17 @@ class SlideOvenRack(DoorShareTask):
         return PushTheOvenRackInAction(
             arm=episode.arm, rack=rack, stand=Pose2Dimensional.from_pose(pose=stand)
         )
+
+
+@dataclass
+class PullOvenRackOut(SlideOvenRack):
+    """
+    Pull the oven's rack fully out, whatever RoboCasa sampled for the episode.
+    """
+
+    @classproperty
+    def robocasa_task_name(cls) -> str:
+        """
+        The name of the RoboCasa task that also asks for the rack to be pushed in.
+        """
+        return SlideOvenRack.robocasa_task_name

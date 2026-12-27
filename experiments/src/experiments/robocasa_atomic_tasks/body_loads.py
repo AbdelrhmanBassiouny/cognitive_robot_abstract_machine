@@ -6,14 +6,12 @@ fall and how hard they are pressed, watched at every step of the physical simula
 from __future__ import annotations
 
 from collections import deque
-from contextlib import contextmanager
 from dataclasses import dataclass, field
 
 import mujoco
 import numpy as np
-from typing_extensions import Iterator
 
-from semantic_digital_twin.adapters.multi_sim import MujocoSim
+from experiments.robocasa_atomic_tasks.physics_watch import PhysicsWatch
 from semantic_digital_twin.robots.robot_parts import AbstractRobot
 from semantic_digital_twin.world import World
 from semantic_digital_twin.world_description.connections import Connection6DoF
@@ -48,14 +46,9 @@ class BodyLoad:
 
 
 @dataclass(kw_only=True)
-class BodyLoadWatch:
+class BodyLoadWatch(PhysicsWatch):
     """
     Watches bodies that no joint holds in a physical simulation.
-    """
-
-    simulation: MujocoSim
-    """
-    The physical simulation of the world.
     """
 
     bodies: list[Body]
@@ -118,30 +111,7 @@ class BodyLoadWatch:
             and connection.child not in robot_bodies
         ]
 
-    @contextmanager
-    def watching(self) -> Iterator[None]:
-        """
-        Watch the bodies at every step of the physics within the context.
-        """
-        simulator = self.simulation.simulator
-        read_data = simulator.read_data_from_simulator
-
-        def read_data_and_watch() -> None:
-            read_data()
-            self._watch_step()
-
-        simulator.read_data_from_simulator = read_data_and_watch
-        try:
-            yield
-        finally:
-            simulator.read_data_from_simulator = read_data
-
-    def _watch_step(self) -> None:
-        """
-        Take in the state one step of the physics ended in.
-        """
-        model = self.simulation.simulator._mj_model
-        data = self.simulation.simulator._mj_data
+    def take_in_step(self, *, model: mujoco.MjModel, data: mujoco.MjData) -> None:
         if model is not self._indexed_model:
             self._index_the_geoms(model=model)
         forces: dict[tuple[int, int], float] = {}

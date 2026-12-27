@@ -28,7 +28,11 @@ from krrood.adapters.json_serializer import to_json
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("report", type=Path)
 parser.add_argument(
-    "--jobs", nargs="+", type=OvenJob, choices=list(OvenJob), default=list(OvenJob)
+    "--jobs",
+    nargs="+",
+    type=OvenJob,
+    choices=list(OvenJob),
+    default=OvenJob.jobs_from_the_food_on(),
 )
 parser.add_argument("--park-between-jobs", action="store_true")
 parser.add_argument("--start-posture-between-jobs", action="store_true")
