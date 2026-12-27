@@ -1,0 +1,248 @@
+{
+  "__json_type__": "experiments.robocasa_atomic_tasks.oven_chain.OvenChainReport",
+  "seed": 40,
+  "jobs": {
+    "__collection_type__": "builtins.list",
+    "__items__": [
+      {
+        "__json_type__": "experiments.robocasa_atomic_tasks.oven_chain.JobReport",
+        "job": {
+          "__json_type__": "experiments.robocasa_atomic_tasks.oven_chain.OvenJob",
+          "name": "FOOD_ONTO_THE_TRAY"
+        },
+        "accomplished": true,
+        "plan_failure": null,
+        "damages": {
+          "__collection_type__": "builtins.list",
+          "__items__": []
+        },
+        "loads": {
+          "__json_type__": "builtins.dict",
+          "keys": [
+            "obj_main",
+            "obj_container_main",
+            "oven_tray_main"
+          ],
+          "values": [
+            {
+              "__json_type__": "experiments.robocasa_atomic_tasks.body_loads.BodyLoad",
+              "deepest_fall": 0.0062090374396283066,
+              "strongest_press": 72.13342693708225,
+              "pressed_by": "gripper0_right_finger_joint1_tip"
+            },
+            {
+              "__json_type__": "experiments.robocasa_atomic_tasks.body_loads.BodyLoad",
+              "deepest_fall": 0.0,
+              "strongest_press": 26.12843781323958,
+              "pressed_by": "counter_main_main_group_main"
+            },
+            {
+              "__json_type__": "experiments.robocasa_atomic_tasks.body_loads.BodyLoad",
+              "deepest_fall": 0.0,
+              "strongest_press": 15.409513646241455,
+              "pressed_by": "oven_main_group_rack0"
+            }
+          ]
+        },
+        "moved_joints": {
+          "__json_type__": "builtins.dict",
+          "keys": [
+            "fridge_main_group_Handle001_joint",
+            "toaster_main_group_lever_joint"
+          ],
+          "values": [
+            0.07684613414772505,
+            0.3772157742692515
+          ]
+        },
+        "simulated_seconds": 25.999999999995914,
+        "computing_seconds": 140.2558102607727
+      },
+      {
+        "__json_type__": "experiments.robocasa_atomic_tasks.oven_chain.JobReport",
+        "job": {
+          "__json_type__": "experiments.robocasa_atomic_tasks.oven_chain.OvenJob",
+          "name": "RACK_IN"
+        },
+        "accomplished": true,
+        "plan_failure": null,
+        "damages": {
+          "__collection_type__": "builtins.list",
+          "__items__": []
+        },
+        "loads": {
+          "__json_type__": "builtins.dict",
+          "keys": [
+            "obj_main",
+            "obj_container_main",
+            "oven_tray_main"
+          ],
+          "values": [
+            {
+              "__json_type__": "experiments.robocasa_atomic_tasks.body_loads.BodyLoad",
+              "deepest_fall": 2.682056767244756e-05,
+              "strongest_press": 0.7854033408066972,
+              "pressed_by": "oven_tray_main"
+            },
+            {
+              "__json_type__": "experiments.robocasa_atomic_tasks.body_loads.BodyLoad",
+              "deepest_fall": 0.0,
+              "strongest_press": 0.1243385685910016,
+              "pressed_by": "counter_main_main_group_main"
+            },
+            {
+              "__json_type__": "experiments.robocasa_atomic_tasks.body_loads.BodyLoad",
+              "deepest_fall": 2.3776237037642645e-05,
+              "strongest_press": 2.969018499022077,
+              "pressed_by": "oven_main_group_rack0"
+            }
+          ]
+        },
+        "moved_joints": {
+          "__json_type__": "builtins.dict",
+          "keys": [
+            "oven_main_group_rack0_joint",
+            "fridge_main_group_Handle001_joint",
+            "toaster_main_group_lever_joint"
+          ],
+          "values": [
+            -0.9822474007744361,
+            0.12994827171312473,
+            0.3391692517558643
+          ]
+        },
+        "simulated_seconds": 72.73999999995303,
+        "computing_seconds": 91.58456039428711
+      },
+      {
+        "__json_type__": "experiments.robocasa_atomic_tasks.oven_chain.JobReport",
+        "job": {
+          "__json_type__": "experiments.robocasa_atomic_tasks.oven_chain.OvenJob",
+          "name": "DOOR_SHUT"
+        },
+        "accomplished": true,
+        "plan_failure": null,
+        "damages": {
+          "__collection_type__": "builtins.list",
+          "__items__": []
+        },
+        "loads": {
+          "__json_type__": "builtins.dict",
+          "keys": [
+            "obj_main",
+            "obj_container_main",
+            "oven_tray_main"
+          ],
+          "values": [
+            {
+              "__json_type__": "experiments.robocasa_atomic_tasks.body_loads.BodyLoad",
+              "deepest_fall": 0.0,
+              "strongest_press": 0.4349290889208392,
+              "pressed_by": "oven_tray_main"
+            },
+            {
+              "__json_type__": "experiments.robocasa_atomic_tasks.body_loads.BodyLoad",
+              "deepest_fall": 0.0,
+              "strongest_press": 0.12433856859100101,
+              "pressed_by": "counter_main_main_group_main"
+            },
+            {
+              "__json_type__": "experiments.robocasa_atomic_tasks.body_loads.BodyLoad",
+              "deepest_fall": 0.0,
+              "strongest_press": 2.651372134478222,
+              "pressed_by": "oven_main_group_rack0"
+            }
+          ]
+        },
+        "moved_joints": {
+          "__json_type__": "builtins.dict",
+          "keys": [
+            "oven_main_group_door_joint",
+            "fridge_main_group_Handle001_joint",
+            "toaster_main_group_lever_joint"
+          ],
+          "values": [
+            -1.000324926335087,
+            0.022317202612587624,
+            0.026229630295150328
+          ]
+        },
+        "simulated_seconds": 21.04999999995094,
+        "computing_seconds": 23.182619094848633
+      },
+      {
+        "__json_type__": "experiments.robocasa_atomic_tasks.oven_chain.JobReport",
+        "job": {
+          "__json_type__": "experiments.robocasa_atomic_tasks.oven_chain.OvenJob",
+          "name": "OVEN_ON"
+        },
+        "accomplished": true,
+        "plan_failure": null,
+        "damages": {
+          "__collection_type__": "builtins.list",
+          "__items__": []
+        },
+        "loads": {
+          "__json_type__": "builtins.dict",
+          "keys": [
+            "obj_main",
+            "obj_container_main",
+            "oven_tray_main"
+          ],
+          "values": [
+            {
+              "__json_type__": "experiments.robocasa_atomic_tasks.body_loads.BodyLoad",
+              "deepest_fall": 0.0,
+              "strongest_press": 0.4349290890322778,
+              "pressed_by": "oven_tray_main"
+            },
+            {
+              "__json_type__": "experiments.robocasa_atomic_tasks.body_loads.BodyLoad",
+              "deepest_fall": 0.0,
+              "strongest_press": 0.12433856859100038,
+              "pressed_by": "counter_main_main_group_main"
+            },
+            {
+              "__json_type__": "experiments.robocasa_atomic_tasks.body_loads.BodyLoad",
+              "deepest_fall": 0.0,
+              "strongest_press": 2.6513721347372026,
+              "pressed_by": "oven_main_group_rack0"
+            }
+          ]
+        },
+        "moved_joints": {
+          "__json_type__": "builtins.dict",
+          "keys": [
+            "oven_main_group_door_joint",
+            "oven_main_group_knob_temp_joint",
+            "fridge_main_group_Handle001_joint",
+            "toaster_main_group_lever_joint"
+          ],
+          "values": [
+            1.000324926332362,
+            0.5005485440537539,
+            0.05441725797374954,
+            0.03319520050298661
+          ]
+        },
+        "simulated_seconds": 89.060000000374,
+        "computing_seconds": 206.0740294456482
+      }
+    ]
+  },
+  "accomplished_at_the_end": {
+    "__json_type__": "builtins.dict",
+    "keys": [
+      "food onto the tray",
+      "rack in",
+      "door shut",
+      "oven on"
+    ],
+    "values": [
+      true,
+      true,
+      false,
+      true
+    ]
+  }
+}

@@ -20,3 +20,5 @@ Second in the video (second in the simulation): what happens
 23 (116)   the knob is turned: the oven is on
 24-60      the robot goes on trying at the knob, although it is turned far enough
 60 (280)   check: oven on; all four checks yes
+
+The video shows where the robot is TOLD things are. For the rack that comes late, in jumps: in the physics it moves smoothly, and partly at other seconds. See rack_replays/.

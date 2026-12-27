@@ -1,0 +1,86 @@
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+[robosuite WARNING] No private macro file found! (macros.py:57)
+WARNING:macros.py::57 <module> No private macro file found!
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:58)
+WARNING:macros.py::58 <module> It is recommended to use a private macro file
+[robosuite WARNING] To setup, run: python /home/user/sim/robosuite/robosuite/scripts/setup_macros.py (macros.py:59)
+WARNING:macros.py::59 <module> To setup, run: python /home/user/sim/robosuite/robosuite/scripts/setup_macros.py
+[robosuite WARNING] Could not import robosuite_models. Some robots may not be available. If you want to use these robots, please install robosuite_models from source (https://github.com/ARISE-Initiative/robosuite_models) or through pip install. (__init__.py:30)
+WARNING:__init__.py::30 <module> Could not import robosuite_models. Some robots may not be available. If you want to use these robots, please install robosuite_models from source (https://github.com/ARISE-Initiative/robosuite_models) or through pip install.
+[robosuite WARNING] Could not load the mink-based whole-body IK. Make sure you install related import properly (e.g. pip install mink==0.0.5), otherwise you will not be able to use the default IK controller setting for GR1 robot. (__init__.py:40)
+WARNING:__init__.py::40 <module> Could not load the mink-based whole-body IK. Make sure you install related import properly (e.g. pip install mink==0.0.5), otherwise you will not be able to use the default IK controller setting for GR1 robot.
+[robosuite WARNING] No private macro file found! (macros.py:28)
+WARNING:macros.py::28 <module> No private macro file found!
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:29)
+WARNING:macros.py::29 <module> It is recommended to use a private macro file
+[robosuite WARNING] To setup, run: python /home/user/sim/robocasa/robocasa/scripts/setup_macros.py (macros.py:30)
+WARNING:macros.py::30 <module> To setup, run: python /home/user/sim/robocasa/robocasa/scripts/setup_macros.py
+WARNING: mimicgen environments not imported since mimicgen is not installed!
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+[robosuite INFO] Loading controller configuration from: /home/user/sim/robosuite/robosuite/controllers/config/robots/default_pandaomron.json (composite_controller_factory.py:121)
+INFO:robosuite_logs:Loading controller configuration from: /home/user/sim/robosuite/robosuite/controllers/config/robots/default_pandaomron.json
+INFO:experiments.robocasa_atomic_tasks.tasks:PickPlaceCounterToOven: Place the fish on the rack of the oven.
+INFO:experiments.robocasa_atomic_tasks.episode:Physical simulation started in 9 s
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 1245 boxes around 125 obstacles, path of 9 points, in 4.1 s
+Traceback (most recent call last):
+  File "/home/user/sim/wt/solid/experiments/scripts/robocasa_atomic_tasks/run_oven_chain.py", line 54, in <module>
+    chain.run()
+  File "/home/user/sim/wt/solid/experiments/src/experiments/robocasa_atomic_tasks/tasks.py", line 169, in run
+    self.solve(episode)
+  File "/home/user/sim/wt/solid/experiments/src/experiments/robocasa_atomic_tasks/oven_chain.py", line 230, in solve
+    job.solve(episode)
+  File "/home/user/sim/wt/solid/experiments/src/experiments/robocasa_atomic_tasks/pick_place.py", line 223, in solve
+    ).perform()
+      ^^^^^^^^^
+  File "/home/user/sim/wt/solid/experiments/src/experiments/robocasa_atomic_tasks/counter_to_oven.py", line 170, in perform
+    self.attempt().raise_if_failed()
+    ^^^^^^^^^^^^^^
+  File "/home/user/sim/wt/solid/experiments/src/experiments/robocasa_atomic_tasks/counter_to_oven.py", line 179, in attempt
+    holding = self.take_hold_of_the_object()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/sim/wt/solid/experiments/src/experiments/robocasa_atomic_tasks/counter_to_oven.py", line 238, in take_hold_of_the_object
+    return self.episode.run_steps_in_turn(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/sim/wt/solid/experiments/src/experiments/robocasa_atomic_tasks/episode.py", line 457, in run_steps_in_turn
+    outcome = self.run([make_step()])
+              ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/sim/wt/solid/experiments/src/experiments/robocasa_atomic_tasks/episode.py", line 441, in run
+    statechart.add_node(node=SequenceOfSteps(nodes=list(steps)))
+  File "/home/user/sim/wt/solid/cramph/src/cramph/statechart.py", line 545, in add_node
+    self._expand(node=node)
+  File "/home/user/sim/wt/solid/cramph/src/cramph/statechart.py", line 584, in _expand
+    node.adopt_handed_children()
+  File "/home/user/sim/wt/solid/cramph/src/cramph/composites.py", line 232, in adopt_handed_children
+    self._add_listed_child_to_statechart(node=node)
+  File "/home/user/sim/wt/solid/cramph/src/cramph/node.py", line 2870, in _add_listed_child_to_statechart
+    self.statechart.add_node(node=node)
+  File "/home/user/sim/wt/solid/cramph/src/cramph/statechart.py", line 545, in add_node
+    self._expand(node=node)
+  File "/home/user/sim/wt/solid/cramph/src/cramph/statechart.py", line 587, in _expand
+    node.expand()
+  File "/home/user/sim/wt/solid/coraplex/src/coraplex/robot_plans/actions/base.py", line 187, in expand
+    self._create_children()
+  File "/home/user/sim/wt/solid/coraplex/src/coraplex/robot_plans/actions/base.py", line 271, in _create_children
+    self.goal = self.create_goal()
+                ^^^^^^^^^^^^^^^^^^
+  File "/home/user/sim/wt/solid/coraplex/src/coraplex/robot_plans/actions/core/robot_body.py", line 137, in create_goal
+    raise WidthBeyondGripperOpening(
+coraplex.robot_plans.actions.core.exceptions.WidthBeyondGripperOpening: PandaOmronGripper opens only 0.079 m wide, but its fingers were sent 0.085 m apart.
+Suggestion: grasp the object across a side narrower than the gripper opens, or with a gripper that opens wider.
+exit 1

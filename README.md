@@ -7,11 +7,13 @@ These are the reports the robot runs wrote, unchanged. They belong to the plan `
 | `jobs_alone/` | each of the four jobs by itself, seeds 0 to 4 (`food`, `rack`, `door`, `on`) | 20 | `beceae7e2` |
 | `chains/` | all four jobs in one kitchen: in a row (`row`, seeds 0 to 4), with the arm folded between jobs (`fold`, 0 to 4), fresh seeds with folding (`fresh`, 30 to 34) | 15 | `beceae7e2` |
 | `pushes_alone/` | pushing the empty rack in (`SlideOvenRack`), ten seeds | 10 | `8a9a36e45` |
-| `logs/` | what each run printed | 45 + 1 | |
+| `start_posture/` | all four jobs on seeds 40 to 49, with and without the return to the start posture, both with the solid oven door; run on 27 December 2026 | 20 | `2e64cb37e` |
+| `rack_replays/` | replays of food and rack only, of the six chains whose rack ended half-way out: how far in the rack got in the physics, and where it ended | 6, not counted | `beceae7e2` |
+| `logs/` | what each run printed | 65 + 1 | |
 | `footage/` | silent recordings, see the text file beside each | | |
 | `helpers/` | small scripts that are not part of the code base | | |
 
-All ran on 26 December 2026: PandaOmron, layout 2, style 1, MuJoCo 4.0.1, robosuite 1.5.2, RoboCasa 1.0.1, collision avoidance on.
+All others ran on 26 December 2026: PandaOmron, layout 2, style 1, MuJoCo 4.0.1, robosuite 1.5.2, RoboCasa 1.0.1, collision avoidance on.
 
 **Good to know**
 

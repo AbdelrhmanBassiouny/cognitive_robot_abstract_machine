@@ -15,7 +15,7 @@ def plain(value):
     return value
 
 
-for folder in ("jobs_alone", "chains"):
+for folder in ("jobs_alone", "chains", "start_posture"):
     print(folder)
     for path in sorted(Path(folder).glob("*.json")):
         report = plain(json.loads(path.read_text()))

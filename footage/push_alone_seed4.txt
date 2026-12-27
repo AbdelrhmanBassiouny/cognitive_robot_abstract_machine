@@ -12,3 +12,5 @@ Second in the video (second in the simulation): what happens
 22 (24)    second push: 4 to 5 cm are left
 36 (41)    last push: the rack is fully in
 53 (58)    end
+
+The video shows where the robot is TOLD things are. For the rack that comes late, in jumps: in the physics it moves smoothly, and partly at other seconds. See rack_replays/.

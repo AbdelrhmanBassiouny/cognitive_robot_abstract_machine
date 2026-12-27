@@ -10,10 +10,12 @@ Second in the video (second in the simulation): what happens
 10 (27)    check: the food lies on the tray
 16 (43)    first push of the rack: 10 cm are left
 18 (49)    second push: 4 to 5 cm are left
-29 (74)    last push: 3 cm are left. The rack is not quite in.
-31 (79)    the hand lifts away, and the rack comes back out: 16 cm. The robot notices nothing.
+29 (74)    in the video 3 cm are left. In the physics the rack was already fully in, and now the hand draws it out again as it goes back.
+31 (79)    the video catches up: the rack is 16 cm out. The robot notices nothing.
 35 (91)    check: the rack is NOT in
 39 (102)   the door swings shut, through the rack. This is the fault with the missing glass; a real door would hit it.
 41 (110)   check: door shut
 45 (120)   the knob is turned
 60 (164)   end
+
+The video shows where the robot is TOLD things are. For the rack that comes late, in jumps: in the physics it moves smoothly, and partly at other seconds. See rack_replays/.
