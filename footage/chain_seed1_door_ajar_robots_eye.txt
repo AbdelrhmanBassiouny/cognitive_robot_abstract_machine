@@ -1,0 +1,6 @@
+The same run as chain_seed1_door_ajar, replayed once more and seen from the robot's camera.
+Setting: PandaOmron, layout 2, style 1, MuJoCo physics, collision avoidance on.
+Commit: beceae7e2, replayed on 27 December 2026 with helpers/footage.py, which only records and does not steer.
+The oven door has no glass in this simulation (repaired later in pull request #757).
+The checks gave the same answers: food yes (28 s in the simulation), rack yes (122 s), door NO (140 s), oven on yes (295 s); at the end all four yes.
+The times after the third job differ a little from the other video. The robot's own arm hides much of the oven.

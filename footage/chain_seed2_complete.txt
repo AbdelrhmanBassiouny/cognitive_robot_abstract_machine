@@ -1,0 +1,22 @@
+THE COMPLETE CHAIN - a replay with ONE THING CHANGED. Not a counted run.
+Jobs: food onto the tray, rack in, door shut, oven on. Seed 2 (corn). The arm is folded between jobs.
+Setting: PandaOmron, layout 2, style 1, MuJoCo physics, collision avoidance on.
+Commit: beceae7e2, replayed on 27 December 2026 with helpers/footage.py, which only records and does not steer.
+The oven door has no glass in this simulation (repaired later in pull request #757).
+Changed: for the push, the robot stands 10 cm further from the oven, where it also stands when it does the push alone.
+Speed: about 4.7 times real time. Fixed camera, left of the oven.
+How it ended: all four jobs done, at their turn and at the end.
+The counted run on seed 2 did NOT end like this: there the rack ended half-way out. See chain_seed2_rack_comes_back_out.
+No counted chain of 26 December was complete.
+
+Second in the video (second in the simulation): what happens
+ 5 (27)    check: the food lies on the tray
+ 9 (44)    first push of the rack: 10 cm are left
+10 (52)    second push: 4 to 5 cm are left
+14 (68)    last push: the rack is fully in
+18 (85)    check: rack in
+20 (98)    the door swings shut
+21 (105)   check: door shut
+23 (116)   the knob is turned: the oven is on
+24-60      the robot goes on trying at the knob, although it is turned far enough
+60 (280)   check: oven on; all four checks yes

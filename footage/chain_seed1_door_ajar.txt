@@ -1,0 +1,23 @@
+THE DOOR THAT STAYS A LITTLE OPEN - a replay of the counted chain on seed 1 (chains/fold_1.json)
+Jobs: food onto the tray, rack in, door shut, oven on. Seed 1 (steak). The arm is folded between jobs.
+Setting: PandaOmron, layout 2, style 1, MuJoCo physics, collision avoidance on.
+Commit: beceae7e2, replayed on 27 December 2026 with helpers/footage.py, which only records and does not steer.
+The oven door has no glass in this simulation (repaired later in pull request #757).
+Speed: about 5.8 times real time. Fixed camera, left of the oven.
+How it ended: food yes, rack yes, door NO, oven on yes. Asked again at the end: all four yes.
+So the chain does not count as done. The counted run gave the same answers.
+Small differences between replay and counted run are normal: only the first job repeats exactly.
+
+Second in the video (second in the simulation): what happens
+ 4 (28)    check: the food lies on the tray
+10 (59)    first push of the rack: 8 cm are left
+16 (94)    two more pushes: 2 cm are left
+17 (105)   the rack is fully in
+20 (122)   check: rack in
+22 (134)   the door swings shut
+22 (139)   and comes open again a little, by 1.4 degrees
+22.4 (140) check: the door is NOT shut. The robot goes on.
+24 (152)   the knob is turned: the oven is on
+25-60      the robot goes on trying at the knob, although it is turned far enough
+52 (304)   while it does, it turns the knob further and also presses the door shut, by chance
+60 (346)   end
