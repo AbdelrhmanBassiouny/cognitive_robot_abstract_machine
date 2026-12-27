@@ -1,5 +1,64 @@
 # Does the rack push repeat, and can the robot keep the rack in?
 
+# Results
+
+Run on 27 December 2026, after the measure below was pushed. 60 counted runs, each once. No code was changed between them. "Done" means RoboCasa's check says yes *and* the plan ended without an error.
+
+**The earlier result repeats: with the return to the start posture, the rack push was done 5 of 5 times, and 5 of 5 again.** It can be built on.
+
+**The repair does not reach its goal.** The robot now notices every time the rack comes out and stops it at about 1 to 3 cm. But it could not push the rack back in: every time it needed the second try, it ended with an error.
+
+| | Done | By RoboCasa's check alone | Failed in silence |
+| --- | --- | --- | --- |
+| **A1** return, old stand | **5 of 5** | 5 | 0 |
+| **A2** the same again | **5 of 5** | 5 | 0 |
+| **A3** return, corrected stand | **5 of 5** | 5 | 0 |
+| **A4** return, old stand, all four jobs | **5 of 5 chains** | 5 | 0 |
+| **B1** no return, old stand, unrepaired | **2 of 5** | 2 | 3 |
+| **B2** the same with the repair | **2 of 5** | 5 | 0 |
+| **B3** no return, corrected stand, repair | **5 of 5** | 5 | 0 |
+| **C** rack out, starting half out | **0 of 5** | 0 | 0 |
+
+## A: one machine does not quite repeat itself
+
+A1 and A2 had the same outcome on every seed. But in every push the two recordings part at some point, and the rack's paths then differ by up to 9 mm. With the return this does not matter. Without it, it does. Three rounds of the same code on the same machine, B1:
+
+| Seed | 40 | 42 | 43 | 44 | 49 | Done |
+| --- | --- | --- | --- | --- | --- | --- |
+| Unrepaired, rounds 1, 2, 3 | n y y | y n n | y y y | n n n | n n n | 2, 2, 2 of 5 |
+| Repaired, rounds 1, 2, 3 | y ! y | ! y y | y y y | ! ! ! | ! ! ! | 2, 2, 3 of 5 |
+
+"n" is not done and not noticed; "!" is an error with the rack 1.1 to 1.5 cm out.
+
+So seeds 40 and 42 can go either way on one machine. That may explain the 2 of 5 and 0 of 5 before; it does not prove it. **A single run per seed says little for a push without the return.**
+
+## B: what the repair does and does not do
+
+- **It misses the goal set before.** B2 had to be two seeds better than B1; it is equal. Over three rounds it is 7 of 15 against 6 of 15.
+- **It ends the silence.** Unrepaired, 9 of 15 pushes failed and the robot noticed none; the rack was then 18 to 20 cm out in 8 of them. Repaired, no push failed in silence. The rack was at most 1.5 cm out at the end, which RoboCasa still counts as in, so by its check alone it is 15 of 15 against 6 of 15.
+- **No second push succeeded.** All 8 times the rack was still out after the hand had left, the run ended with an error. In B3 the rack never came out, so B3 says nothing about the second try.
+- **Why:** the hand stops after about 3 cm, still under the oven's front. The lift straight up then presses the gripper against the front, with 170 to 220 N in 7 of the 8. In the eighth, the arm touched the front.
+- **Smallest next test:** lift only until the finger is off the bar, draw the hand out from under the front, and only then lift it fully. Count again, on new seeds too, since these five are now known.
+
+## C: starting half out does not help
+
+I had guessed that the pull fails because the rack starts fully in. **That guess was wrong.** On all five seeds the first 6 cm go well (15.8 to 22 cm). Then, while the hand turns steeper about the bar, the rack goes back in, to 11 to 16 cm, with the hand still pressing on it. On 61, 62 and 64 it then came fully out for a few seconds and went back in again. At the end it stood 5 to 27 cm out, and all five plans ended with an error because an arm, hand or base part touched the oven. Next to look at: the turn itself, and the same runs without the tray.
+
+## Damage
+
+No loose thing fell or was damaged in any run. The rack was pressed with up to 356 N in the pushes and 512 N in the pulls. The repair adds the 170 to 220 N on the oven's front, which would worry me on a real oven.
+
+## Limits
+
+- One kitchen, one oven, one robot, five seeds. The three rounds repeat the same five seeds, so 15 is not 15 different cases.
+- The robot is told where the rack is. A real one would have to see or feel it.
+- The old stand is only used here to provoke the failure. The pull request keeps the corrected one.
+- I expected 4 of 5 for B2 and found 2; 3 of 5 for C and found 0. The rest came as expected or close to it.
+
+## To run it again
+
+Records, versions, patches and commands are on the branch [experiment/rack-stays-in-runs](https://github.com/AbdelrhmanBassiouny/cognitive_robot_abstract_machine/tree/experiment/rack-stays-in-runs/rack_stays_in).
+
 # The measure
 
 Written and pushed before the first counted run.
