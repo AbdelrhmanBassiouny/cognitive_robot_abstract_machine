@@ -1,0 +1,10 @@
+        :return: The outcome, holding why the plan failed if it did:
+E       giskardpy.motion_statechart.exceptions.CollisionViolatedError: Violated collision constraints: 
+E       ('gripper0_right_right_gripper', 'oven_main_group_door'): -0.0011237631368673107 < 0.0
+    episode.run([step]).raise_if_failed()
+    def raise_if_failed(self) -> None:
+        :raises PlanFailure: :attr:`failure`, if the plan failed.
+E           coraplex.plans.failures.MotionViolatedCollisionAvoidance: Violated collision constraints: 
+E           ('gripper0_right_right_gripper', 'oven_main_group_door'): -0.0011237631368673107 < 0.0
+FAILED test/experiments_test/robocasa_atomic_tasks_test/test_slide_oven_rack.py::test_the_panda_omron_pulls_the_oven_rack_out_in_physics
+============= 1 failed, 1 passed, 3 warnings in 338.20s (0:05:38) ==============

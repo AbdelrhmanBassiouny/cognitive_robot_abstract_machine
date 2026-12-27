@@ -1,0 +1,35 @@
+diff --git a/robosuite/controllers/parts/controller.py b/robosuite/controllers/parts/controller.py
+index 2b3b4f5..616b189 100644
+--- a/robosuite/controllers/parts/controller.py
++++ b/robosuite/controllers/parts/controller.py
+@@ -224,7 +224,7 @@ class Controller(object, metaclass=abc.ABCMeta):
+             self.joint_vel = np.array(self.sim.data.qvel[self.qvel_index])
+ 
+             mass_matrix = np.ndarray(shape=(self.sim.model.nv, self.sim.model.nv), dtype=np.float64, order="C")
+-            mujoco.mj_fullM(self.sim.model._model, mass_matrix, self.sim.data.qM)
++            mujoco.mj_fullM(self.sim.model._model, self.sim.data._data, mass_matrix)
+             mass_matrix = np.reshape(mass_matrix, (len(self.sim.data.qvel), len(self.sim.data.qvel)))
+             self.mass_matrix = mass_matrix[self.qvel_index, :][:, self.qvel_index]
+ 
+diff --git a/robosuite/utils/binding_utils.py b/robosuite/utils/binding_utils.py
+index 0859d0c..4f57e17 100644
+--- a/robosuite/utils/binding_utils.py
++++ b/robosuite/utils/binding_utils.py
+@@ -525,7 +525,7 @@ class MjModel(metaclass=_MjModelMeta):
+         elif joint_type == mujoco.mjtJoint.mjJNT_BALL:
+             ndim = 4
+         else:
+-            assert joint_type in (mujoco.mjtJoint.mjJNT_HINGE, mujoco.mjtJoint.mjJNT_SLIDE)
++            assert joint_type == mujoco.mjtJoint.mjJNT_HINGE or joint_type == mujoco.mjtJoint.mjJNT_SLIDE
+             ndim = 1
+ 
+         if ndim == 1:
+@@ -550,7 +550,7 @@ class MjModel(metaclass=_MjModelMeta):
+         elif joint_type == mujoco.mjtJoint.mjJNT_BALL:
+             ndim = 3
+         else:
+-            assert joint_type in (mujoco.mjtJoint.mjJNT_HINGE, mujoco.mjtJoint.mjJNT_SLIDE)
++            assert joint_type == mujoco.mjtJoint.mjJNT_HINGE or joint_type == mujoco.mjtJoint.mjJNT_SLIDE
+             ndim = 1
+ 
+         if ndim == 1:
