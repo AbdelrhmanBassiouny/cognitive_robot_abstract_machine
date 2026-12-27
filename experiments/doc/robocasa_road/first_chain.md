@@ -86,7 +86,7 @@ The food check also asks that the hand is at least 25 cm away from the food. In 
 
 **1. The rack: pushed from the wrong place (13 of 15 chains).** 6 times it ended about half-way out and the robot noticed nothing. 3 times it stopped with an error. 4 times it was in, but then the arm brushed the rack or the hand got stuck, and the error ended the chain. Only 2 pushes were clean.
 
-*Corrected on 27 December:* before, I wrote that the rack "stopped" half-way. The recording of seed 2 shows something else: the push got it to 3 cm from fully in, and it came back out to 16 cm when the hand lifted away. Whether it was the same in the other 5 was not looked at.
+*Corrected on 27 December:* before, I wrote that the rack "stopped" half-way. That was wrong. I replayed the food and the rack of all 6 and read the rack's place from the physics. In 5 of the 6 the rack got fully in, and then came out again by 16 to 20 cm while the hand went back. On seed 2, where I could compare them, rack and hand moved at the same speed, 4 cm a second. So the hand draws the rack out. In the sixth (fresh, 31) the rack stayed in this time, unlike in the counted run.
 
 The cause, found by replaying:
 - After the food the robot's torso is still raised, by 11 cm on seed 2 and 29 cm on seed 3. Folding the arm does not lower it.
