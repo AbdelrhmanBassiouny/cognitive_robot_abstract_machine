@@ -84,13 +84,15 @@ The food check also asks that the hand is at least 25 cm away from the food. In 
 
 ## What went wrong
 
-**1. The rack: pushed from the wrong place (13 of 15 chains).** 6 times it stopped about half-way in and the robot noticed nothing. 3 times it stopped with an error. 4 times it was in, but then the arm brushed the rack or the hand got stuck, and the error ended the chain. Only 2 pushes were clean.
+**1. The rack: pushed from the wrong place (13 of 15 chains).** 6 times it ended about half-way out and the robot noticed nothing. 3 times it stopped with an error. 4 times it was in, but then the arm brushed the rack or the hand got stuck, and the error ended the chain. Only 2 pushes were clean.
+
+*Corrected on 27 December:* before, I wrote that the rack "stopped" half-way. The recording of seed 2 shows something else: the push got it to 3 cm from fully in, and it came back out to 16 cm when the hand lifted away. Whether it was the same in the other 5 was not looked at.
 
 The cause, found by replaying:
 - After the food the robot's torso is still raised, by 11 cm on seed 2 and 29 cm on seed 3. Folding the arm does not lower it.
 - With the torso up, a standing place 10 cm nearer to the oven counts as free. Alone, that place counts as too tight, and the robot stands further back. The push was built for that further place.
 - Test: the push alone on seed 0, but from the nearer place, also leaves the rack 18 cm out, without an error.
-- Test the other way round: the chain with folding on seed 2, but pushing from the further place. All four jobs were done, at their turn and at the end. In the counted run the rack stopped half-way. These two tests are one run each and are not counted. They do not show how often the change would help.
+- Test the other way round: the chain with folding on seed 2, but pushing from the further place. All four jobs were done, at their turn and at the end. In the counted run the rack ended half-way out. These two tests are one run each and are not counted. They do not show how often the change would help.
 
 **2. Turning the oven on opened the door again (both chains in a row that got that far).** On seed 1 each job was done at its turn. Only the question at the end shows that the oven is on with its door wide open. It did not happen in the six runs with folding that got that far. How the arm catches the door was not looked into.
 
@@ -116,7 +118,7 @@ The four jobs alone add up to 130 s in the simulation and about 5 minutes of com
 
 ## A fault in our simulation
 
-**The oven door shuts straight through a rack that sticks out.** When the handle is split off the door, the door gets new solid parts made from its look, and the glass is left out. In RoboCasa's own model the door is one solid plate, and the rack hits it. So the 6 times "door shut: y" after "rack: n" would not be possible in a real kitchen. This makes the chains look better than they are. It does not change the 0 of 15.
+**The oven door shuts straight through a rack that sticks out.** When the handle is split off the door, the door gets new solid parts made from its look, and the glass is left out. In RoboCasa's own model the door is one solid plate, and the rack hits it. So the 6 times "door shut: y" after "rack: n" would not be possible in a real kitchen. This makes the chains look better than they are. It does not change the 0 of 15. Pull request #757 repairs it; the runs here were made before that.
 
 ## What the simulation tells the robot
 
@@ -135,6 +137,10 @@ It also uses none of it to check its own work: it did not notice the 6 racks lef
 - The first job repeats exactly. Later jobs repeat closely but not exactly, so a replay can end a little differently from the counted run. The causes above come from replays.
 - One run (fresh, 33) was stopped by the machine for lack of memory, because replays ran beside it, and was repeated once.
 - Seeds 30 to 34 had food that worked 5 of 5 times. On the four seeds tried while building this (10, 11, 13, 14) it worked on only 1. So 15 of 15 is probably too good.
+
+### Raw reports and recordings
+
+The branch [experiment/oven-chain-runs](https://github.com/AbdelrhmanBassiouny/cognitive_robot_abstract_machine/tree/experiment/oven-chain-runs) holds the reports of all counted runs as they were written, and silent recordings of replays, each with a text file that says what happens when.
 
 ## What this points to
 
