@@ -118,12 +118,16 @@ class SlideOvenRack(DoorShareTask):
         """
         :param episode: The episode the task is performed in.
         :return: A new action pushing the oven's rack fully in in the episode, from the
-            best stand facing its front bar.
+            best stand facing its front bar where the robot keeps clear of the kitchen
+            with its torso as low as the push has it.
         """
         rack = self.rack(episode=episode)
         world_T_rack = rack.body.global_pose.to_np()
         front_bar = (world_T_rack @ rack.front_bar().origin.to_np())[:3, 3]
-        [stand, *_] = episode.stands.stands_facing(front_bar)
+        [torso_joint] = episode.robot.mobile_base.torso.active_connections
+        with episode.world.reset_state_context():
+            torso_joint.position = PushTheOvenRackInAction.torso_height
+            [stand, *_] = episode.stands.stands_facing(front_bar)
         return PushTheOvenRackInAction(
             arm=episode.arm, rack=rack, stand=Pose2Dimensional.from_pose(pose=stand)
         )
