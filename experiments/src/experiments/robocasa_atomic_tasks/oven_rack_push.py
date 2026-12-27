@@ -3,6 +3,9 @@ Pushing the oven's rack fully in with the PandaOmron in a physical simulation: t
 gripper comes down over the edge of the let down door onto the rack's front bar at a
 slant, grips it near the corner nearer the robot, pushes it straight in while it turns
 flatter, opens, and the base draws the hand straight back.
+
+Where the hand draws the rack out again, it is lifted off the bar and the rack is pushed
+in once more.
 """
 
 from __future__ import annotations
@@ -13,7 +16,10 @@ import numpy as np
 
 from coraplex.robot_plans.actions.base import SequentialAction
 from coraplex.robot_plans.actions.core.robot_body import SetGripperAction
-from cramph.node import StatechartNode
+from cramph.composites import Deferred, Parallel
+from cramph.data_types import ObservationStateValue
+from cramph.node import EndedByOwner, StatechartNode, SucceedsOnObservingTrue
+from experiments.robocasa_atomic_tasks.exceptions import RackNotLeftIn
 from experiments.robocasa_atomic_tasks.oven_rack import (
     BackAwayFromTheOvenAction,
     DeferredGivenUpOnAStall,
@@ -24,6 +30,7 @@ from experiments.robocasa_atomic_tasks.oven_rack import (
     RackHandling,
     TakeHoldOfTheRackBarAction,
     TouchingAllowedAction,
+    UnlessTheRackIsInAction,
 )
 from experiments.robocasa_atomic_tasks.skills import (
     MoveTheToolInAStraightLineAction,
@@ -102,6 +109,63 @@ class PushTheRackBarAction(HandlesTheOvenRack):
         ]
 
 
+# %% keeping the rack in
+
+
+@dataclass(eq=False, repr=False, kw_only=True)
+class RackStandsOut(EndedByOwner, StatechartNode):
+    """
+    Observes whether the physics has the rack more than :attr:`slack` out.
+    """
+
+    rack: OvenRack
+    """
+    The rack that is watched.
+    """
+
+    slack: float
+    """
+    How far from fully in the rack may stand, in metres.
+    """
+
+    def on_tick(self) -> ObservationStateValue:
+        if self.rack.distance_from_fully_in() > self.slack:
+            return ObservationStateValue.TRUE
+        return ObservationStateValue.FALSE
+
+
+@dataclass(eq=False, repr=False, kw_only=True)
+class RackLeftInCheck(SucceedsOnObservingTrue, StatechartNode):
+    """
+    Succeeds if the rack is fully in, and otherwise fails the plan with
+    :class:`~experiments.robocasa_atomic_tasks.exceptions.RackNotLeftIn`.
+    """
+
+    rack: OvenRack
+    """
+    The rack that was pushed in.
+    """
+
+    slack: float
+    """
+    How far from fully in the rack may stand, in metres.
+    """
+
+    pushes: int
+    """
+    How often the rack was pushed at most.
+    """
+
+    def on_tick(self) -> ObservationStateValue:
+        """
+        :raises RackNotLeftIn: If the rack stands more than :attr:`slack` out.
+        """
+        distance = self.rack.distance_from_fully_in()
+        if distance > self.slack:
+            raise RackNotLeftIn(distance=distance, pushes=self.pushes)
+        return ObservationStateValue.TRUE
+
+
 # %% pushing the rack in
 
 
@@ -109,7 +173,7 @@ class PushTheRackBarAction(HandlesTheOvenRack):
 class PushTheOvenRackInAction(SequentialAction):
     """
     Drives to a stand, pushes the oven's rack fully in by its front bar and lets go of
-    it.
+    it, up to :attr:`pushes` times while the hand draws it out again.
 
     The defaults are those of the PandaOmron.
     """
@@ -191,6 +255,17 @@ class PushTheOvenRackInAction(SequentialAction):
     See :attr:`PullTheOvenRackOutAction.retreat_distance`.
     """
 
+    pushes: int = 2
+    """
+    How often the robot at most takes hold of the bar and pushes the rack in.
+    """
+
+    fully_in_slack: float = 0.01
+    """
+    How far out the rack may stand and still count as fully in, in metres; a hand that
+    draws it out further while it leaves stops.
+    """
+
     def create_temporary_collision_rules(self) -> list[CollisionRule]:
         """
         :return: An allowance for the gripper to touch the rack it grips throughout,
@@ -215,11 +290,42 @@ class PushTheOvenRackInAction(SequentialAction):
         )
         return [
             StandAction(planar_goal_pose=self.stand),
+            *(
+                Deferred(
+                    name=f"push the rack in, try {number}",
+                    task=UnlessTheRackIsInAction(
+                        handling=handling,
+                        slack=self.fully_in_slack,
+                        steps=self.push_and_leave_steps(
+                            handling=handling, stages=stages
+                        ),
+                    ),
+                )
+                for number, stages in enumerate(
+                    [self.stages, *[self.stages[-1:]] * (self.pushes - 1)], start=1
+                )
+            ),
+            RackLeftInCheck(
+                rack=self.rack, slack=self.fully_in_slack, pushes=self.pushes
+            ),
+        ]
+
+    def push_and_leave_steps(
+        self, *, handling: RackHandling, stages: list[PushStage]
+    ) -> list[StatechartNode]:
+        """
+        :param handling: What the steps share.
+        :param stages: The parts of the way in that are pushed.
+        :return: New steps taking hold of the bar, pushing the rack in and leaving it.
+            Once the rack stands out again, the hand draws back no further, is opened
+            and lifted off the bar, and the robot does not back away.
+        """
+        return [
             DeferredGivenUpOnAStall(
                 name="take hold of the bar",
                 task=TakeHoldOfTheRackBarAction(
                     handling=handling,
-                    tilt=self.stages[0].tilt,
+                    tilt=stages[0].tilt,
                     torso_height=self.torso_height,
                     reach_distance=self.reach_distance,
                     squeeze=self.squeeze,
@@ -230,29 +336,26 @@ class PushTheOvenRackInAction(SequentialAction):
                 gripper_may_touch=[self.rack.body, self.rack.door],
                 arm_may_touch=self.rack.temperature_knob_bodies(),
                 steps=[
-                    *self.pushing_steps(handling=handling),
-                    SetGripperAction(
-                        gripper_configuration=self.arm.end_effector.default_configuration(
-                            state_type=GripperState.OPEN
-                        )
-                    ),
-                    DeferredGivenUpOnAStall(
+                    *self.pushing_steps(handling=handling, stages=stages),
+                    self.open_the_hand(),
+                    self.while_the_rack_stays_in(
                         name="draw the hand off the bar",
-                        task=BackAwayFromTheOvenAction(
+                        step=BackAwayFromTheOvenAction(
                             handling=handling,
                             distance=self.withdrawal_distance,
                             speed=self.speed,
                         ),
                     ),
+                    self.open_the_hand(),
                     DeferredGivenUpOnAStall(
                         name="lift the hand above the door",
                         task=LiftTheHandOffTheRackAction(
                             handling=handling, height=self.lift_height
                         ),
                     ),
-                    DeferredGivenUpOnAStall(
+                    self.while_the_rack_stays_in(
                         name="back away",
-                        task=BackAwayFromTheOvenAction(
+                        step=BackAwayFromTheOvenAction(
                             handling=handling,
                             distance=self.retreat_distance,
                             speed=self.speed,
@@ -262,9 +365,42 @@ class PushTheOvenRackInAction(SequentialAction):
             ),
         ]
 
-    def pushing_steps(self, *, handling: RackHandling) -> list[StatechartNode]:
+    def open_the_hand(self) -> SetGripperAction:
+        """
+        :return: A new action opening the gripper.
+        """
+        return SetGripperAction(
+            gripper_configuration=self.arm.end_effector.default_configuration(
+                state_type=GripperState.OPEN
+            )
+        )
+
+    def while_the_rack_stays_in(
+        self, *, name: str, step: StatechartNode
+    ) -> DeferredGivenUpOnAStall:
+        """
+        :param name: What the step does.
+        :param step: A step that moves the hand away from the rack.
+        :return: A new node running the step, done once the step is or once the rack
+            stands out, and failing once the step stalls.
+        """
+        return DeferredGivenUpOnAStall(
+            name=name,
+            task=Parallel(
+                nodes=[
+                    step,
+                    RackStandsOut(rack=self.rack, slack=self.fully_in_slack),
+                ],
+                minimum_success=1,
+            ),
+        )
+
+    def pushing_steps(
+        self, *, handling: RackHandling, stages: list[PushStage]
+    ) -> list[StatechartNode]:
         """
         :param handling: What the steps share.
+        :param stages: The parts of the way in that are pushed.
         :return: New steps turning the gripper about the bar to each stage's slant and
             pushing the rack on. A push that stops short counts as done.
         """
@@ -278,6 +414,6 @@ class PushTheOvenRackInAction(SequentialAction):
                     speed=self.speed,
                 ),
             )
-            for stage in self.stages
+            for stage in stages
             for name, way_left in (("turn", None), ("push", stage.way_left))
         ]
