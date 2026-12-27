@@ -50,7 +50,9 @@ def bodies_the_shut_door_touches(*, rack_share: float) -> tuple[str, set[str]]:
         return element_names.element_name(entity=rack_joint.child), touched
 
 
-@pytest.mark.parametrize("rack_share, stopped", [(0.0, False), (0.5, True), (1.0, True)])
+@pytest.mark.parametrize(
+    "rack_share, stopped", [(0.0, False), (0.5, True), (1.0, True)]
+)
 def test_a_rack_that_sticks_out_is_in_the_way_of_the_oven_door(
     rack_share: float, stopped: bool
 ):

@@ -19,6 +19,7 @@ from semantic_digital_twin.semantic_annotations.semantic_annotations import (
     Handle,
 )
 from semantic_digital_twin.world_description.geometry import Cylinder
+from semantic_digital_twin.world_description.shape_collection import ShapeCollection
 
 # %% splitting a door's handle off
 
@@ -26,11 +27,11 @@ from semantic_digital_twin.world_description.geometry import Cylinder
 @dataclass(kw_only=True)
 class RoboCasaDoorHandleSplitter:
     """
-    Splits the handle off a RoboCasa door into a body of its own, fixed to the door and
-    annotated as the door's handle.
+    Splits the handle off a RoboCasa door into a body annotated as the door's handle.
 
-    The handle is the part of the door's look that lies around the cylinder RoboCasa
-    lets the handle collide as.
+    The handle is what the door's look has around the cylinder RoboCasa lets it collide
+    as. The door stays solid wherever RoboCasa has it solid, also where its look has a
+    gap.
     """
 
     margin: float = 0.01
@@ -43,7 +44,7 @@ class RoboCasaDoorHandleSplitter:
         default_factory=lambda: VHACDMeshDecomposer(max_convex_hulls=32)
     )
     """
-    Gives the handle and the rest of the door new collision shapes from their looks.
+    Gives the handle and the rest of the door collision shapes from their looks.
     """
 
     def split_handle_off(self, *, door: Door) -> Handle | None:
@@ -57,11 +58,25 @@ class RoboCasaDoorHandleSplitter:
         face_centers = self.handle_face_centers(door=door)
         if face_centers is None:
             return None
-        return PartSplitter(
+        solid_door = [
+            shape for shape in door.root.collision if not isinstance(shape, Cylinder)
+        ]
+        handle = PartSplitter(
             part_type=Handle,
             finder=LocatedFacesFinder(face_centers=face_centers),
             decomposer=self.decomposer,
         ).split(whole=door)
+        if handle is None:
+            return None
+        with door.root._world.modify_world():
+            door.root.update_shapes(
+                visual=door.root.visual,
+                collision=ShapeCollection(
+                    shapes=[*door.root.collision, *solid_door],
+                    reference_frame=door.root,
+                ),
+            )
+        return handle
 
     def handle_face_centers(self, *, door: Door) -> NDArray[np.float64] | None:
         """
