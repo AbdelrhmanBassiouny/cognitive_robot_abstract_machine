@@ -1,0 +1,6 @@
+A REPLAY, not a counted run. One setting was changed.
+The complete chain on seed 2, seen from the robot's camera, 61 s.
+Commit: beceae7e2. Arm folded between jobs.
+Changed: the robot pushes the rack from the standing place it uses when it does the push alone (10 cm further from the oven).
+How it ended: all four jobs done, at their turn and at the end.
+The counted run on seed 2 (chains/fold_2.json) ended differently: there the rack stopped half-way in.

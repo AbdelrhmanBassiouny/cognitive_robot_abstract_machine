@@ -1,0 +1,134 @@
+{
+  "__json_type__": "experiments.robocasa_atomic_tasks.oven_chain.OvenChainReport",
+  "seed": 4,
+  "jobs": {
+    "__collection_type__": "builtins.list",
+    "__items__": [
+      {
+        "__json_type__": "experiments.robocasa_atomic_tasks.oven_chain.JobReport",
+        "job": {
+          "__json_type__": "experiments.robocasa_atomic_tasks.oven_chain.OvenJob",
+          "name": "FOOD_ONTO_THE_TRAY"
+        },
+        "accomplished": true,
+        "plan_failure": null,
+        "damages": {
+          "__collection_type__": "builtins.list",
+          "__items__": []
+        },
+        "loads": {
+          "__json_type__": "builtins.dict",
+          "keys": [
+            "obj_main",
+            "obj_container_main",
+            "oven_tray_main"
+          ],
+          "values": [
+            {
+              "__json_type__": "experiments.robocasa_atomic_tasks.body_loads.BodyLoad",
+              "deepest_fall": 0.00047010919957723996,
+              "strongest_press": 70.12084948579174,
+              "pressed_by": "gripper0_right_finger_joint2_tip"
+            },
+            {
+              "__json_type__": "experiments.robocasa_atomic_tasks.body_loads.BodyLoad",
+              "deepest_fall": 0.0,
+              "strongest_press": 25.590558374896922,
+              "pressed_by": "obj_main"
+            },
+            {
+              "__json_type__": "experiments.robocasa_atomic_tasks.body_loads.BodyLoad",
+              "deepest_fall": 0.0,
+              "strongest_press": 18.916530332310963,
+              "pressed_by": "oven_main_group_rack0"
+            }
+          ]
+        },
+        "moved_joints": {
+          "__json_type__": "builtins.dict",
+          "keys": [
+            "fridge_main_group_Handle001_joint",
+            "toaster_main_group_lever_joint"
+          ],
+          "values": [
+            0.07972835165149442,
+            0.3886178145634705
+          ]
+        },
+        "simulated_seconds": 27.129999999995288,
+        "computing_seconds": 129.1464068889618
+      },
+      {
+        "__json_type__": "experiments.robocasa_atomic_tasks.oven_chain.JobReport",
+        "job": {
+          "__json_type__": "experiments.robocasa_atomic_tasks.oven_chain.OvenJob",
+          "name": "RACK_IN"
+        },
+        "accomplished": false,
+        "plan_failure": "MotionDidNotFinish: Motion did not finish, following motions did not succeed: Sequence#0 (FAILED), PushTheOvenRackInAction#1 (FAILED), HolonomicBaseGoal/position#5 (INTERRUPTED), HolonomicBaseGoal/orientation#6 (INTERRUPTED), TouchingAllowedAction#8 (FAILED), MoveGripper/width#17 (INTERRUPTED), draw the hand off the bar#18 (FAILED), ExternalCollisionAvoidance#21 (RUNNING), ExternalCollisionAvoidance/task#22 (RUNNING), SelfCollisionAvoidance#24 (RUNNING), SelfCollisionAvoidance/task#25 (RUNNING), StillProgressing#28 (RUNNING), StillProgressing/not_approaching#30 (RUNNING), StillProgressing/short_of_its_goal#31 (RUNNING), MoveGripper/width#37 (INTERRUPTED), CartesianPose/position#41 (INTERRUPTED), CartesianPose/orientation#42 (INTERRUPTED), CartesianPoseStraight/position#46 (INTERRUPTED), CartesianPoseStraight/orientation#47 (INTERRUPTED), Parallel#50 (INTERRUPTED), MoveFingersToWidth/width#51 (INTERRUPTED), Stalled#52 (INTERRUPTED), Stalled/timer#53 (INTERRUPTED), Stalled/not_approaching#54 (INTERRUPTED), Stalled/short_of_its_goal#55 (INTERRUPTED), Stalled#56 (INTERRUPTED), Stalled/timer#57 (INTERRUPTED), Stalled/not_approaching#58 (INTERRUPTED), Stalled/short_of_its_goal#59 (INTERRUPTED), Parallel#60 (INTERRUPTED), hold base#64 (INTERRUPTED), CartesianPoseStraight/position#65 (INTERRUPTED), CartesianPoseStraight/orientation#66 (INTERRUPTED), Stalled#67 (INTERRUPTED), Stalled/timer#68 (INTERRUPTED), Stalled/not_approaching#69 (INTERRUPTED), Stalled/short_of_its_goal#70 (INTERRUPTED), Parallel#71 (INTERRUPTED), CartesianPoseStraight/position#75 (INTERRUPTED), CartesianPoseStraight/orientation#76 (INTERRUPTED), Stalled#77 (INTERRUPTED), Stalled/timer#78 (INTERRUPTED), Stalled/not_approaching#79 (INTERRUPTED), Stalled/short_of_its_goal#80 (INTERRUPTED), Parallel#81 (INTERRUPTED), hold base#85 (INTERRUPTED), CartesianPoseStraight/position#86 (INTERRUPTED), CartesianPoseStraight/orientation#87 (INTERRUPTED), Stalled#88 (INTERRUPTED), Stalled/timer#89 (INTERRUPTED), Stalled/not_approaching#90 (INTERRUPTED), Stalled/short_of_its_goal#91 (INTERRUPTED), Parallel#92 (INTERRUPTED), CartesianPoseStraight/position#96 (INTERRUPTED), CartesianPoseStraight/orientation#97 (INTERRUPTED), Stalled#98 (INTERRUPTED), Stalled/timer#99 (INTERRUPTED), Stalled/not_approaching#100 (INTERRUPTED), Stalled/short_of_its_goal#101 (INTERRUPTED), Parallel#102 (INTERRUPTED), hold base#106 (INTERRUPTED), CartesianPoseStraight/position#107 (INTERRUPTED), CartesianPoseStraight/orientation#108 (INTERRUPTED), Stalled#109 (INTERRUPTED), Stalled/timer#110 (INTERRUPTED), Stalled/not_approaching#111 (INTERRUPTED), Stalled/short_of_its_goal#112 (INTERRUPTED), Parallel#113 (INTERRUPTED), CartesianPoseStraight/position#117 (INTERRUPTED), CartesianPoseStraight/orientation#118 (INTERRUPTED), Stalled#119 (INTERRUPTED), Stalled/not_approaching#121 (INTERRUPTED), Stalled/short_of_its_goal#122 (INTERRUPTED), BackAwayFromTheOvenAction#123 (FAILED), Parallel#124 (INTERRUPTED), JointPositionList#125 (INTERRUPTED), MoveTheToolInAStraightLineAction#126 (INTERRUPTED), CartesianPoseStraight#127 (INTERRUPTED), CartesianPoseStraight/position#128 (INTERRUPTED), CartesianPoseStraight/orientation#129 (INTERRUPTED), Stalled#130 (INTERRUPTED), Stalled/not_approaching#132 (INTERRUPTED), Stalled/short_of_its_goal#133 (INTERRUPTED)",
+        "damages": {
+          "__collection_type__": "builtins.list",
+          "__items__": []
+        },
+        "loads": {
+          "__json_type__": "builtins.dict",
+          "keys": [
+            "obj_main",
+            "obj_container_main",
+            "oven_tray_main"
+          ],
+          "values": [
+            {
+              "__json_type__": "experiments.robocasa_atomic_tasks.body_loads.BodyLoad",
+              "deepest_fall": 0.0,
+              "strongest_press": 0.23332496295555627,
+              "pressed_by": "oven_tray_main"
+            },
+            {
+              "__json_type__": "experiments.robocasa_atomic_tasks.body_loads.BodyLoad",
+              "deepest_fall": 0.0,
+              "strongest_press": 0.12436711985102067,
+              "pressed_by": "counter_main_main_group_main"
+            },
+            {
+              "__json_type__": "experiments.robocasa_atomic_tasks.body_loads.BodyLoad",
+              "deepest_fall": 0.0,
+              "strongest_press": 2.452118883230817,
+              "pressed_by": "oven_main_group_rack0"
+            }
+          ]
+        },
+        "moved_joints": {
+          "__json_type__": "builtins.dict",
+          "keys": [
+            "oven_main_group_rack0_joint",
+            "fridge_main_group_Handle001_joint",
+            "toaster_main_group_lever_joint"
+          ],
+          "values": [
+            -0.4128797387754021,
+            0.10603099674495939,
+            0.2953111427088874
+          ]
+        },
+        "simulated_seconds": 55.3299999999916,
+        "computing_seconds": 65.84966826438904
+      }
+    ]
+  },
+  "accomplished_at_the_end": {
+    "__json_type__": "builtins.dict",
+    "keys": [
+      "food onto the tray",
+      "rack in",
+      "door shut",
+      "oven on"
+    ],
+    "values": [
+      true,
+      false,
+      false,
+      false
+    ]
+  }
+}

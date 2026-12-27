@@ -1,0 +1,433 @@
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+[robosuite WARNING] No private macro file found! (macros.py:57)
+WARNING:macros.py::57 <module> No private macro file found!
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:58)
+WARNING:macros.py::58 <module> It is recommended to use a private macro file
+[robosuite WARNING] To setup, run: python /home/user/sim/robosuite/robosuite/scripts/setup_macros.py (macros.py:59)
+WARNING:macros.py::59 <module> To setup, run: python /home/user/sim/robosuite/robosuite/scripts/setup_macros.py
+[robosuite WARNING] Could not import robosuite_models. Some robots may not be available. If you want to use these robots, please install robosuite_models from source (https://github.com/ARISE-Initiative/robosuite_models) or through pip install. (__init__.py:30)
+WARNING:__init__.py::30 <module> Could not import robosuite_models. Some robots may not be available. If you want to use these robots, please install robosuite_models from source (https://github.com/ARISE-Initiative/robosuite_models) or through pip install.
+[robosuite WARNING] Could not load the mink-based whole-body IK. Make sure you install related import properly (e.g. pip install mink==0.0.5), otherwise you will not be able to use the default IK controller setting for GR1 robot. (__init__.py:40)
+WARNING:__init__.py::40 <module> Could not load the mink-based whole-body IK. Make sure you install related import properly (e.g. pip install mink==0.0.5), otherwise you will not be able to use the default IK controller setting for GR1 robot.
+[robosuite WARNING] No private macro file found! (macros.py:28)
+WARNING:macros.py::28 <module> No private macro file found!
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:29)
+WARNING:macros.py::29 <module> It is recommended to use a private macro file
+[robosuite WARNING] To setup, run: python /home/user/sim/robocasa/robocasa/scripts/setup_macros.py (macros.py:30)
+WARNING:macros.py::30 <module> To setup, run: python /home/user/sim/robocasa/robocasa/scripts/setup_macros.py
+WARNING: mimicgen environments not imported since mimicgen is not installed!
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+[robosuite INFO] Loading controller configuration from: /home/user/sim/robosuite/robosuite/controllers/config/robots/default_pandaomron.json (composite_controller_factory.py:121)
+INFO:robosuite_logs:Loading controller configuration from: /home/user/sim/robosuite/robosuite/controllers/config/robots/default_pandaomron.json
+INFO:experiments.robocasa_atomic_tasks.tasks:PickPlaceCounterToOven: Place the sweet potato on the rack of the oven.
+INFO:experiments.robocasa_atomic_tasks.episode:Physical simulation started in 7 s
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 1978 boxes around 161 obstacles, path of 9 points, in 2.6 s
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 1222 boxes around 239 obstacles, path of 9 points, in 2.3 s
+INFO:experiments.robocasa_atomic_tasks.stands:12 stands facing [ 0.85  -0.984  0.8  ]
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 2687 boxes around 179 obstacles, path of 2 points, in 3.5 s
+INFO:experiments.robocasa_atomic_tasks.episode:Moving oven_main_group_knob_temp_joint from 0.000 to 2.793, aiming at 2.793
+INFO:experiments.robocasa_atomic_tasks.stands:12 stands facing [ 0.555 -0.82   1.169]
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_main'): -0.0029171739330828977 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_main'): -0.0029171739330828977 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_main'): -0.0029171739330828977 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_main'): -0.0029171739330828977 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_main'): -0.0029171739330828977 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_main'): -0.0029171739330828977 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_main'): -0.0029171739330828977 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_main'): -0.0029171739330828977 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_main'): -0.0029171739330828977 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_main'): -0.0029171739330828977 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_main'): -0.0029171739330829116 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_main'): -0.0029171739330829116 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_main'): -0.0029171739330829116 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_main'): -0.0029171739330829116 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_main'): -0.0029171739330829116 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_main'): -0.0029171739330829116 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_main'): -0.0029171739330829116 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_main'): -0.0029171739330829116 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_main'): -0.0029171739330829116 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_main'): -0.0029171739330829116 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_main'): -0.0029171739330829116 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_main'): -0.0029171739330829116 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_main'): -0.0029171739330829116 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'oven_main_group_main'): -0.04391629589502628 < 0.0
+('robot0_link7', 'oven_main_group_main'): -0.037224767119216406 < 0.0
+('robot0_link5', 'oven_main_group_door/handle'): -0.0078071307594839495 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'oven_main_group_main'): -0.04391629589502628 < 0.0
+('robot0_link7', 'oven_main_group_main'): -0.037224767119216406 < 0.0
+('robot0_link5', 'oven_main_group_door/handle'): -0.0078071307594839495 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'oven_main_group_main'): -0.04391629589502628 < 0.0
+('robot0_link7', 'oven_main_group_main'): -0.037224767119216406 < 0.0
+('robot0_link5', 'oven_main_group_door/handle'): -0.0078071307594839495 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'oven_main_group_main'): -0.04391629589502628 < 0.0
+('robot0_link7', 'oven_main_group_main'): -0.037224767119216406 < 0.0
+('robot0_link5', 'oven_main_group_door/handle'): -0.0078071307594839495 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'oven_main_group_main'): -0.04391629589502628 < 0.0
+('robot0_link7', 'oven_main_group_main'): -0.037224767119216406 < 0.0
+('robot0_link5', 'oven_main_group_door/handle'): -0.0078071307594839495 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'oven_main_group_main'): -0.04391629589502628 < 0.0
+('robot0_link7', 'oven_main_group_main'): -0.037224767119216406 < 0.0
+('robot0_link5', 'oven_main_group_door/handle'): -0.0078071307594839495 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'oven_main_group_main'): -0.04391629589502628 < 0.0
+('robot0_link7', 'oven_main_group_main'): -0.037224767119216406 < 0.0
+('robot0_link5', 'oven_main_group_door/handle'): -0.0078071307594839495 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'oven_main_group_main'): -0.04391629589502628 < 0.0
+('robot0_link7', 'oven_main_group_main'): -0.037224767119216406 < 0.0
+('robot0_link5', 'oven_main_group_door/handle'): -0.0078071307594839495 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'oven_main_group_main'): -0.04391629589502628 < 0.0
+('robot0_link7', 'oven_main_group_main'): -0.037224767119216406 < 0.0
+('robot0_link5', 'oven_main_group_door/handle'): -0.0078071307594839495 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'oven_main_group_main'): -0.04391629589502628 < 0.0
+('robot0_link7', 'oven_main_group_main'): -0.037224767119216406 < 0.0
+('robot0_link5', 'oven_main_group_door/handle'): -0.0078071307594839495 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'oven_main_group_main'): -0.04391629589502628 < 0.0
+('robot0_link7', 'oven_main_group_main'): -0.037224767119216406 < 0.0
+('robot0_link5', 'oven_main_group_door/handle'): -0.0078071307594839495 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'oven_main_group_main'): -0.04391629589502628 < 0.0
+('robot0_link7', 'oven_main_group_main'): -0.037224767119216406 < 0.0
+('robot0_link5', 'oven_main_group_door/handle'): -0.0078071307594839495 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'oven_main_group_main'): -0.04391629589502628 < 0.0
+('robot0_link7', 'oven_main_group_main'): -0.037224767119216406 < 0.0
+('robot0_link5', 'oven_main_group_door/handle'): -0.0078071307594839495 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_main'): -0.04141560378570529 < 0.0
+('robot0_link5', 'oven_main_group_door/handle'): -0.00484073268946772 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_main'): -0.04141560378570529 < 0.0
+('robot0_link5', 'oven_main_group_door/handle'): -0.00484073268946772 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_main'): -0.04141560378570529 < 0.0
+('robot0_link5', 'oven_main_group_door/handle'): -0.00484073268946772 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_main'): -0.04141560378570529 < 0.0
+('robot0_link5', 'oven_main_group_door/handle'): -0.00484073268946772 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_main'): -0.04141560378570529 < 0.0
+('robot0_link5', 'oven_main_group_door/handle'): -0.00484073268946772 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_main'): -0.04141560378570529 < 0.0
+('robot0_link5', 'oven_main_group_door/handle'): -0.00484073268946772 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_main'): -0.04141560378570529 < 0.0
+('robot0_link5', 'oven_main_group_door/handle'): -0.00484073268946772 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_main'): -0.04141560378570529 < 0.0
+('robot0_link5', 'oven_main_group_door/handle'): -0.00484073268946772 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_main'): -0.04141560378570529 < 0.0
+('robot0_link5', 'oven_main_group_door/handle'): -0.00484073268946772 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_main'): -0.04141560378570529 < 0.0
+('robot0_link5', 'oven_main_group_door/handle'): -0.00484073268946772 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_main'): -0.04141560378570529 < 0.0
+('robot0_link5', 'oven_main_group_door/handle'): -0.00484073268946772 < 0.0
+
+WARNING:experiments.robocasa_atomic_tasks.episode:Reaching through free space after CandidateLimitReached: TurnTheKnobByItsBarAction tried 50 candidates without one of them succeeding.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 1211 boxes around 132 obstacles, path of 2 points, in 2.2 s
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 1211 boxes around 132 obstacles, path of 2 points, in 2.1 s
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 1211 boxes around 132 obstacles, path of 2 points, in 2.1 s
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 1211 boxes around 132 obstacles, path of 2 points, in 2.0 s
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 2401 boxes around 168 obstacles, path of 2 points, in 3.4 s
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 2401 boxes around 168 obstacles, path of 2 points, in 3.1 s
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 2439 boxes around 168 obstacles, path of 2 points, in 4.1 s
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 2439 boxes around 168 obstacles, path of 2 points, in 3.0 s
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 1115 boxes around 123 obstacles, path of 2 points, in 2.0 s
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 1115 boxes around 123 obstacles, path of 2 points, in 2.0 s
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 1120 boxes around 123 obstacles, path of 2 points, in 1.6 s
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 1120 boxes around 123 obstacles, path of 2 points, in 3.1 s
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 2945 boxes around 174 obstacles, path of 4 points, in 3.3 s
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 2945 boxes around 174 obstacles, path of 4 points, in 3.1 s
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 1993 boxes around 151 obstacles, path of 2 points, in 3.8 s
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 1993 boxes around 151 obstacles, path of 2 points, in 2.4 s
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 1993 boxes around 151 obstacles, path of 2 points, in 2.5 s
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 1993 boxes around 151 obstacles, path of 2 points, in 2.7 s
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=True) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_knob_temp'): -0.028777264149280918 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=True) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_knob_temp'): -0.028777264149280918 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=True) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_knob_temp'): -0.028777264149280918 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=True) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_knob_temp'): -0.028777264149280918 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=True) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_knob_temp'): -0.028777264149280918 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=True) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_knob_temp'): -0.028777264149280918 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=True) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_knob_temp'): -0.028777264149280918 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=True) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_knob_temp'): -0.028777264149280918 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=True) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_main'): -0.022878977765698014 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=True) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_main'): -0.022878977765698014 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=True) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_main'): -0.022878977765698014 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=True) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_main'): -0.022878977765698014 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=True) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_main'): -0.022878977765698014 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=True) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_main'): -0.022878977765698014 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=True) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_main'): -0.022878977765698014 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=True) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_main'): -0.022878977765698014 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=True) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_main'): -0.022878977765698014 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=True) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_main'): -0.022878977765698014 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=True) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_main'): -0.022878977765698014 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=True) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_main'): -0.022878977765698014 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=True) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link7', 'oven_main_group_main'): -0.022878977765698014 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=True) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'oven_main_group_main'): -0.0742975833215703 < 0.0
+('robot0_link7', 'oven_main_group_main'): -0.001994486205629418 < 0.0
+('robot0_link5', 'oven_main_group_main'): -0.014598990860756318 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=True) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'oven_main_group_main'): -0.0742975833215703 < 0.0
+('robot0_link7', 'oven_main_group_main'): -0.001994486205629418 < 0.0
+('robot0_link5', 'oven_main_group_main'): -0.014598990860756318 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=True) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'oven_main_group_main'): -0.0742975833215703 < 0.0
+('robot0_link7', 'oven_main_group_main'): -0.001994486205629418 < 0.0
+('robot0_link5', 'oven_main_group_main'): -0.014598990860756318 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=True) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'oven_main_group_main'): -0.0742975833215703 < 0.0
+('robot0_link7', 'oven_main_group_main'): -0.001994486205629418 < 0.0
+('robot0_link5', 'oven_main_group_main'): -0.014598990860756318 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=True) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'oven_main_group_main'): -0.0742975833215703 < 0.0
+('robot0_link7', 'oven_main_group_main'): -0.001994486205629418 < 0.0
+('robot0_link5', 'oven_main_group_main'): -0.014598990860756318 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=True) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'oven_main_group_main'): -0.0742975833215703 < 0.0
+('robot0_link7', 'oven_main_group_main'): -0.001994486205629418 < 0.0
+('robot0_link5', 'oven_main_group_main'): -0.014598990860756318 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=True) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'oven_main_group_main'): -0.0742975833215703 < 0.0
+('robot0_link7', 'oven_main_group_main'): -0.001994486205629418 < 0.0
+('robot0_link5', 'oven_main_group_main'): -0.014598990860756318 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=True) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'oven_main_group_main'): -0.0742975833215703 < 0.0
+('robot0_link7', 'oven_main_group_main'): -0.001994486205629418 < 0.0
+('robot0_link5', 'oven_main_group_main'): -0.014598990860756318 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=True) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'oven_main_group_main'): -0.0742975833215703 < 0.0
+('robot0_link7', 'oven_main_group_main'): -0.001994486205629418 < 0.0
+('robot0_link5', 'oven_main_group_main'): -0.014598990860756318 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=True) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'oven_main_group_main'): -0.0742975833215703 < 0.0
+('robot0_link7', 'oven_main_group_main'): -0.001994486205629418 < 0.0
+('robot0_link5', 'oven_main_group_main'): -0.014598990860756318 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=True) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'oven_main_group_main'): -0.0742975833215703 < 0.0
+('robot0_link7', 'oven_main_group_main'): -0.001994486205629418 < 0.0
+('robot0_link5', 'oven_main_group_main'): -0.014598990860756318 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=True) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'oven_main_group_main'): -0.0742975833215703 < 0.0
+('robot0_link7', 'oven_main_group_main'): -0.001994486205629418 < 0.0
+('robot0_link5', 'oven_main_group_main'): -0.014598990860756318 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=True) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'oven_main_group_main'): -0.0742975833215703 < 0.0
+('robot0_link7', 'oven_main_group_main'): -0.001994486205629418 < 0.0
+('robot0_link5', 'oven_main_group_main'): -0.014598990860756318 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=True) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'oven_main_group_main'): -0.007044934796890889 < 0.0
+('robot0_link7', 'oven_main_group_main'): -0.02974013401524289 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=True) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'oven_main_group_main'): -0.007044934796890889 < 0.0
+('robot0_link7', 'oven_main_group_main'): -0.02974013401524289 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=True) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'oven_main_group_main'): -0.007044934796890889 < 0.0
+('robot0_link7', 'oven_main_group_main'): -0.02974013401524289 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=True) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'oven_main_group_main'): -0.007044934796890889 < 0.0
+('robot0_link7', 'oven_main_group_main'): -0.02974013401524289 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=True) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'oven_main_group_main'): -0.007044934796890889 < 0.0
+('robot0_link7', 'oven_main_group_main'): -0.02974013401524289 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=True) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'oven_main_group_main'): -0.007044934796890889 < 0.0
+('robot0_link7', 'oven_main_group_main'): -0.02974013401524289 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=True) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'oven_main_group_main'): -0.007044934796890889 < 0.0
+('robot0_link7', 'oven_main_group_main'): -0.02974013401524289 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=True) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'oven_main_group_main'): -0.007044934796890889 < 0.0
+('robot0_link7', 'oven_main_group_main'): -0.02974013401524289 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=True) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'oven_main_group_main'): -0.007044934796890889 < 0.0
+('robot0_link7', 'oven_main_group_main'): -0.02974013401524289 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=True) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'oven_main_group_main'): -0.007044934796890889 < 0.0
+('robot0_link7', 'oven_main_group_main'): -0.02974013401524289 < 0.0
+
+INFO:coraplex.plans.underspecified:TurnTheKnobByItsBarAction(through_free_space=True) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'oven_main_group_main'): -0.007044934796890889 < 0.0
+('robot0_link7', 'oven_main_group_main'): -0.02974013401524289 < 0.0
+
+Traceback (most recent call last):
+  File "/home/user/sim/wt/count/experiments/scripts/robocasa_atomic_tasks/run_oven_chain.py", line 51, in <module>
+    chain.run()
+  File "/home/user/sim/wt/count/experiments/src/experiments/robocasa_atomic_tasks/tasks.py", line 169, in run
+    self.solve(episode)
+  File "/home/user/sim/wt/count/experiments/src/experiments/robocasa_atomic_tasks/oven_chain.py", line 219, in solve
+    job.solve(episode)
+  File "/home/user/sim/wt/count/experiments/src/experiments/robocasa_atomic_tasks/tasks.py", line 221, in solve
+    episode.operate(goal.joint_name, goal.world_position)
+  File "/home/user/sim/wt/count/experiments/src/experiments/robocasa_atomic_tasks/episode.py", line 961, in operate
+    self.take_hold_and_move(handle, joint, aim, threshold)
+  File "/home/user/sim/wt/count/experiments/src/experiments/robocasa_atomic_tasks/episode.py", line 1032, in take_hold_and_move
+    ).raise_if_failed()
+      ^^^^^^^^^^^^^^^^^
+  File "/home/user/sim/wt/count/coraplex/src/coraplex/plans/executors.py", line 118, in raise_if_failed
+    raise self.failure
+coraplex.plans.failures.CandidateLimitReached: TurnTheKnobByItsBarAction tried 50 candidates without one of them succeeding.
+Suggestion: Allow more candidates, through the step's own limit or the context's candidates_to_try, or check whether any candidate can succeed at all.
+exit 1
