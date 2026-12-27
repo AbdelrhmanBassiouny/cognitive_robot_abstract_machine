@@ -38,3 +38,9 @@ Written down beside it: what the robot reported, falls and damage of loose thing
 - **Standing place:** as it is, the rack is in on 2 of 5 seeds; corrected, on 5 of 5.
 - **The claim is wrong** if the corrected push still fails on two or more of the seeds 42, 44 and 49, or if it picks the same place as before on them. If it fails on exactly one, the claim is neither supported nor refuted.
 - Five seeds are few. Even 2 against 5 gives p = 0.25 in the exact McNemar test, so this can support the claim but not settle it.
+
+## What was tried before
+
+One run of each job on seed 70, not counted, to see that the recording works. The door opened. The rack came out only part of the way, and the plan ended with an error. The expectations above were written before these two runs, and I did not change them.
+
+If a job fails on seeds 60 to 64 in the same way each time, its other five seeds are not run, and the count is given out of 5.
