@@ -171,6 +171,19 @@ def test_the_handle_is_split_off_into_a_body_of_its_own(
     assert len(door.root.visual.combined_mesh.faces) == len(slab().faces)
 
 
+def test_the_door_stays_solid_without_its_handle(
+    splitter: RoboCasaDoorHandleSplitter,
+):
+    door = door_in_a_world()
+    [solid_door] = [
+        shape for shape in door.root.collision if isinstance(shape, Box)
+    ]
+
+    splitter.split_handle_off(door=door)
+
+    assert solid_door in door.root.collision.shapes
+
+
 def test_a_door_with_a_handle_is_not_split_again(
     splitter: RoboCasaDoorHandleSplitter,
 ):
