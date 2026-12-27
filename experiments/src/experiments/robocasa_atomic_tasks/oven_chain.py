@@ -24,6 +24,8 @@ from experiments.robocasa_atomic_tasks.oven_kitchen import OvenKitchen, OvenStat
 from experiments.robocasa_atomic_tasks.pick_place import PickPlaceCounterToOven
 from experiments.robocasa_atomic_tasks.robocasa_names import RoboCasaObjectName
 from experiments.robocasa_atomic_tasks.tasks import RoboCasaAtomicTask
+from giskardpy.motion_statechart.tasks.joint_tasks import JointPositionList
+from semantic_digital_twin.datastructures.joint_state import JointState
 from semantic_digital_twin.world_description.connections import ActiveConnection1DOF
 
 # %% the jobs
@@ -178,6 +180,14 @@ class OvenChain(OvenKitchen):
     The folding counts as part of the job it precedes.
     """
 
+    returns_to_the_start_posture_between_jobs: bool = False
+    """
+    Whether the robot brings its arm, torso and gripper back to where they were at the
+    start of the run before each job but the first, after folding its arm.
+
+    This counts as part of the job it precedes.
+    """
+
     noticeable_share: float = 0.02
     """
     From which share of its travel on a joint of the kitchen counts as moved.
@@ -212,11 +222,43 @@ class OvenChain(OvenKitchen):
                 )
             ],
         )
+        start_posture = self.current_posture()
         for name, job in zip(self.chain, self.jobs):
             with self.reported(name=name, job=job):
-                if self.parks_the_arm_between_jobs and job is not self.jobs[0]:
-                    episode.run([episode.create_parking_step()]).raise_if_failed()
+                if job is not self.jobs[0]:
+                    self.prepare_the_robot(start_posture=start_posture)
                 job.solve(episode)
+
+    def prepare_the_robot(self, *, start_posture: JointState) -> None:
+        """
+        Bring the robot into the posture the next job is begun in.
+
+        :param start_posture: The posture the robot was in at the start of the run.
+        """
+        steps = []
+        if (
+            self.parks_the_arm_between_jobs
+            or self.returns_to_the_start_posture_between_jobs
+        ):
+            steps.append(self.episode.create_parking_step())
+        if self.returns_to_the_start_posture_between_jobs:
+            steps.append(JointPositionList(goal_state=start_posture))
+        if steps:
+            self.episode.run(steps).raise_if_failed()
+
+    def current_posture(self) -> JointState:
+        """
+        :return: Where the joints of the robot's arm, torso and gripper are now.
+        """
+        robot_bodies = set(self.episode.robot.bodies)
+        joints = [
+            joint
+            for joint in self.episode.world.connections
+            if isinstance(joint, ActiveConnection1DOF) and joint.child in robot_bodies
+        ]
+        return JointState(
+            connections=joints, target_values=[joint.position for joint in joints]
+        )
 
     @contextmanager
     def reported(self, *, name: OvenJob, job: RoboCasaAtomicTask) -> Iterator[None]:
