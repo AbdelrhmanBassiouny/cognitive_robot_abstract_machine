@@ -10,7 +10,7 @@ Each step is planned from the world as the step before left it.
 
 from __future__ import annotations
 
-from abc import ABC
+from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -94,24 +94,36 @@ class OvenRack:
         direction[2] = 0.0
         return direction / np.linalg.norm(direction)
 
-    def take_the_simulated_position(self) -> None:
+    def measured_position(self) -> float:
         """
-        Move the rack in the world to where the physics has moved it, while a running
-        plan leaves it to the physics of a simulation the world is synchronized with.
+        :return: Where the physics has moved the rack along its joint, while a running
+            plan leaves it to the physics of a simulation the world is synchronized
+            with; where the world has it otherwise.
         """
         for synchronizer in MujocoSynchronizer.all_callbacks_of_this_type_from_world(
             world=self.body._world
         ):
             if self.joint in synchronizer.connections_left_to_the_physics:
-                self.joint.position = synchronizer.simulated_position(
-                    connection=self.joint
-                )
+                return synchronizer.simulated_position(connection=self.joint)
+        return self.joint.position
+
+    def take_the_simulated_position(self) -> None:
+        """
+        Move the rack in the world to its :meth:`measured_position`.
+        """
+        self.joint.position = self.measured_position()
 
     def travel_left(self) -> float:
         """
         :return: How far the rack has yet to slide out until it is fully out, in metres.
         """
         return self.joint.dof.limits.upper.position - self.joint.position
+
+    def distance_from_fully_in(self) -> float:
+        """
+        :return: How far the rack has yet to slide in until it is fully in, in metres.
+        """
+        return self.measured_position() - self.joint.dof.limits.lower.position
 
     def temperature_knob_bodies(self) -> list[Body]:
         """
@@ -233,10 +245,10 @@ class DeferredGivenUpOnAStall(Deferred):
 
 
 @dataclass(eq=False, repr=False, kw_only=True)
-class RackAlreadyOut(EndedByOwner, StatechartNode):
+class RackAlreadyThere(EndedByOwner, StatechartNode):
     """
-    The step that is left where the rack is already fully out: it is at its goal from
-    the start.
+    The step that is left where the rack is already where it is to go: it is at its goal
+    from the start.
     """
 
     def build_artifacts(self) -> NodeArtifacts:
@@ -618,7 +630,7 @@ class PullTheRestWithTheBaseAction(HandlesTheOvenRack):
         rack = self.handling.rack
         travel_left = rack.travel_left()
         if travel_left <= 0.0:
-            return [RackAlreadyOut()]
+            return [RackAlreadyThere()]
         return [
             Parallel(
                 nodes=[
@@ -788,26 +800,52 @@ class BackAwayFromTheOvenAction(HandlesTheOvenRack):
 
 
 @dataclass(eq=False, repr=False, kw_only=True)
-class UnlessTheRackIsOutAction(HandlesTheOvenRack):
+class UnlessTheRackIsThereAction(HandlesTheOvenRack, ABC):
     """
-    Runs its steps unless the rack is fully out when it starts.
+    Runs its steps unless the rack is where it is to go when it starts.
     """
 
     slack: float
     """
-    How short of its upper limit the rack may stand and still count as fully out, in
+    How short of the end of its travel the rack may stand and still count as there, in
     metres.
     """
 
     steps: list[StatechartNode]
     """
-    The steps pulling the rack out.
+    The steps moving the rack.
     """
 
+    @abstractmethod
+    def distance_left(self) -> float:
+        """
+        :return: How far the rack stands from where it is to go, in metres.
+        """
+
     def create_steps(self) -> list[StatechartNode]:
-        if self.handling.rack.travel_left() > self.slack:
+        if self.distance_left() > self.slack:
             return self.steps
-        return [RackAlreadyOut()]
+        return [RackAlreadyThere()]
+
+
+@dataclass(eq=False, repr=False, kw_only=True)
+class UnlessTheRackIsOutAction(UnlessTheRackIsThereAction):
+    """
+    Runs its steps unless the rack is fully out when it starts.
+    """
+
+    def distance_left(self) -> float:
+        return self.handling.rack.travel_left()
+
+
+@dataclass(eq=False, repr=False, kw_only=True)
+class UnlessTheRackIsInAction(UnlessTheRackIsThereAction):
+    """
+    Runs its steps unless the rack is fully in when it starts.
+    """
+
+    def distance_left(self) -> float:
+        return self.handling.rack.distance_from_fully_in()
 
 
 # %% pulling the rack out

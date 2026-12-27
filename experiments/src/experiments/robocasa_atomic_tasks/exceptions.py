@@ -86,6 +86,32 @@ class JointNotPushedToItsEnd(DataclassException):
 
 
 @dataclass
+class RackNotLeftIn(PlanFailure):
+    """
+    Raised when the hand has left the oven's rack for the last time and the rack is not
+    fully in.
+    """
+
+    distance: float
+    """
+    How far the rack stands from fully in, in metres.
+    """
+
+    pushes: int
+    """
+    How often the rack was pushed in.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"The rack stands {self.distance:.3f} m out after {self.pushes} pushes."
+        )
+
+    def suggest_correction(self) -> str:
+        return "Push from another stand, or check whether the hand still holds the bar."
+
+
+@dataclass
 class NoRackAtLevel(DataclassException):
     """
     Raised when an oven has neither a rack nor a tray at the level asked for, nor at the
