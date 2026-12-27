@@ -48,7 +48,7 @@ Damage never changes whether a job is done.
 
 Run on 26 December 2026, after the measure was pushed, at commit `beceae7e2`. No value was changed in between.
 
-**Each job alone: done 20 of 20 times. The whole chain: done 0 of 15 times.**
+**Each job alone: done 20 of 20 times by RoboCasa's check, and 19 of 20 by the rule written above, which also counts a plan that raises an error as a failure (rack in, seed 1). The whole chain: done 0 of 15 times, by both.**
 
 | Done at its turn | Alone, seeds 0–4 | In a row, 0–4 | With folding, 0–4 | Fresh seeds, 30–34 |
 | --- | --- | --- | --- | --- |
@@ -58,7 +58,7 @@ Run on 26 December 2026, after the measure was pushed, at commit `beceae7e2`. No
 | Oven on | 5 of 5 | 2 of 5 | 3 of 5 | 3 of 5 |
 | **Whole chain** | | **0 of 5** | **0 of 5** | **0 of 5** |
 
-Jobs that were never reached count as not done. The measure did not say what counts when the check says yes but the plan raised an error. The table counts those as done. It makes no difference for the chains: they are 0 of 15 either way.
+Jobs that were never reached count as not done. The table goes by RoboCasa's check alone. The written rule is stricter: a plan that raises an error is a failure, also when the check says yes. It makes no difference for the chains: they are 0 of 15 either way.
 
 "y" is done, "n" is not done, "!" means the plan raised an error, "–" is never reached.
 
