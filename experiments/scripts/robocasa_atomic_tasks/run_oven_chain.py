@@ -7,6 +7,7 @@ Run with::
     python experiments/scripts/robocasa_atomic_tasks/run_oven_chain.py report.json --seed 3
     python experiments/scripts/robocasa_atomic_tasks/run_oven_chain.py report.json --jobs "rack in"
     python experiments/scripts/robocasa_atomic_tasks/run_oven_chain.py report.json --park-between-jobs
+    python experiments/scripts/robocasa_atomic_tasks/run_oven_chain.py report.json --start-posture-between-jobs
 """
 
 from __future__ import annotations
@@ -30,6 +31,7 @@ parser.add_argument(
     "--jobs", nargs="+", type=OvenJob, choices=list(OvenJob), default=list(OvenJob)
 )
 parser.add_argument("--park-between-jobs", action="store_true")
+parser.add_argument("--start-posture-between-jobs", action="store_true")
 parser.add_argument(TaskRunOption.SEED, type=int, default=0)
 parser.add_argument(TaskRunOption.VIDEO, type=Path)
 parser.add_argument(TaskRunOption.TIME_LIMIT, type=int, default=0)
@@ -43,6 +45,7 @@ signal.alarm(arguments.time_limit)
 chain = OvenChain(
     chain=arguments.jobs,
     parks_the_arm_between_jobs=arguments.park_between_jobs,
+    returns_to_the_start_posture_between_jobs=arguments.start_posture_between_jobs,
     seed=arguments.seed,
     robot=RobotModel.PANDA_OMRON,
     video=arguments.video,

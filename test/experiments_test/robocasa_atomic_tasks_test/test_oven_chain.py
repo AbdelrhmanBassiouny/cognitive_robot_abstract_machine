@@ -5,18 +5,23 @@ when its plan raises.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import pytest
 
 pytest.importorskip("robosuite", reason="robosuite is not installed")
 
+from coraplex.robot_plans.actions.core.robot_body import (
+    MoveTorsoAction,
+    SetGripperAction,
+)
 from experiments.robocasa_atomic_tasks.episode import RoboCasaEpisode
 from experiments.robocasa_atomic_tasks.oven import PreheatOven
 from experiments.robocasa_atomic_tasks.oven_chain import OvenChain, OvenJob
 from experiments.robocasa_atomic_tasks.oven_kitchen import OvenState
 from experiments.robocasa_atomic_tasks.robots import RobotModel
 from krrood.patterns.classproperty import classproperty
+from semantic_digital_twin.datastructures.definitions import GripperState, TorsoState
 
 # %% jobs that need no robot
 
@@ -45,6 +50,48 @@ class KnobThatTurnsByItself(PreheatOven):
         episode.simulation.simulator.set_joint_value(
             joint_name=goal.joint_name, value=goal.world_position
         )
+
+
+@dataclass
+class KnobThatLeavesTheTorsoRaised(KnobThatTurnsByItself):
+    """
+    Turns the knob without the robot, and leaves the robot's torso raised and its
+    gripper open.
+    """
+
+    def solve(self, episode: RoboCasaEpisode) -> None:
+        super().solve(episode)
+        episode.run(
+            [
+                MoveTorsoAction(torso_state=TorsoState.MID),
+                SetGripperAction(
+                    gripper_configuration=episode.arm.end_effector.default_configuration(
+                        state_type=GripperState.OPEN
+                    ),
+                ),
+            ]
+        ).raise_if_failed()
+
+
+@dataclass(kw_only=True)
+class PostureNoted(KnobThatTurnsByItself):
+    """
+    Turns the knob without the robot, and notes the posture the robot begins in.
+    """
+
+    chain: OvenChain
+    """
+    The chain the job is part of.
+    """
+
+    posture: list[float] = field(init=False, default_factory=list)
+    """
+    Where the joints of the robot's arm, torso and gripper were at the start of the job.
+    """
+
+    def solve(self, episode: RoboCasaEpisode) -> None:
+        self.posture = self.chain.current_posture().target_values
+        super().solve(episode)
 
 
 @dataclass
@@ -104,3 +151,17 @@ def test_a_job_that_raises_is_reported_and_ends_the_chain(chain):
 
     [report] = chain.reports
     assert report.plan_failure.startswith(KnobStuck.__name__)
+
+
+# %% the posture between jobs
+
+
+def test_the_robot_returns_to_its_start_posture_between_jobs(chain):
+    chain.returns_to_the_start_posture_between_jobs = True
+    at_the_start, after_a_job = PostureNoted(chain=chain), PostureNoted(chain=chain)
+    chain.jobs = [at_the_start, KnobThatLeavesTheTorsoRaised(), after_a_job]
+    chain.chain = [OvenJob.OVEN_ON] * len(chain.jobs)
+
+    chain.run()
+
+    assert after_a_job.posture == pytest.approx(at_the_start.posture, abs=0.02)
