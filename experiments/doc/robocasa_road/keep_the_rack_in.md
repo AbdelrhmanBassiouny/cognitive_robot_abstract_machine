@@ -46,6 +46,12 @@ The robot is told where the rack is. While the hand leaves the rack and the base
 - If B1 is 4 or 5 of 5 on this machine, B2 cannot show a difference, and I say so.
 - Five seeds are few. Even 0 against 5 gives p = 0.06 in the exact McNemar test.
 
+## Added after A1, A2 and B1, before any run of B2 or B3
+
+A1 and A2 had the same outcomes, but their recordings differ slightly from some point in each push on. So one machine does not repeat itself exactly, and a push that is close to an edge can go either way. B1 gave 2 of 5. To see how much of B is chance, B1 and B2 each get **two more rounds** on the same five seeds, with the same code. The comparison planned above stays the first round alone; all three rounds together (15 against 15) are given beside it. I expect 3 to 7 of 15 without the repair and 12 or more of 15 with it.
+
+The rack counts as drawn out by its distance from fully in, more than 1 cm, not from where it was when the hand let go. A push that stopped short is then tried again too.
+
 ## If time or money runs short
 
 A comes first, then B, then C. What is left out is named.

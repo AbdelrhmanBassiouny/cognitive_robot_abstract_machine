@@ -103,9 +103,7 @@ class RackNotLeftIn(PlanFailure):
     """
 
     def error_message(self) -> str:
-        return (
-            f"The rack stands {self.distance:.3f} m out after {self.pushes} pushes."
-        )
+        return f"The rack stands {self.distance:.3f} m out after {self.pushes} pushes."
 
     def suggest_correction(self) -> str:
         return "Push from another stand, or check whether the hand still holds the bar."

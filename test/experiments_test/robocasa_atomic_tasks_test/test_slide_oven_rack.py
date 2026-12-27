@@ -60,7 +60,9 @@ def test_a_raised_torso_does_not_change_where_the_robot_stands_to_push():
 # %% keeping the rack in
 
 
-def push_with_the_rack_at(*, share: float) -> tuple[OvenKitchen, PushTheOvenRackInAction]:
+def push_with_the_rack_at(
+    *, share: float
+) -> tuple[OvenKitchen, PushTheOvenRackInAction]:
     """
     :param share: How far out the rack starts, as a share of its travel.
     :return: A kitchen composed that way, and the push of its rack.

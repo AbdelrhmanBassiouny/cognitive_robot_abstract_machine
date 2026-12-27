@@ -2,8 +2,10 @@
 Pushing the oven's rack fully in with the PandaOmron in a physical simulation: the
 gripper comes down over the edge of the let down door onto the rack's front bar at a
 slant, grips it near the corner nearer the robot, pushes it straight in while it turns
-flatter, opens, and the base draws the hand straight back. Where the hand draws the rack out
-again, it is lifted off the bar and the rack is pushed in once more.
+flatter, opens, and the base draws the hand straight back.
+
+Where the hand draws the rack out again, it is lifted off the bar and the rack is pushed
+in once more.
 """
 
 from __future__ import annotations
