@@ -9,10 +9,14 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 
 from experiments.robocasa_atomic_tasks.door_handles import RoboCasaDoorHandleSplitter
-from experiments.robocasa_atomic_tasks.doors import CloseOven
+from experiments.robocasa_atomic_tasks.doors import CloseOven, OpenOven
 from experiments.robocasa_atomic_tasks.episode import RoboCasaEpisode
 from experiments.robocasa_atomic_tasks.judge import Judgement
-from experiments.robocasa_atomic_tasks.oven import PreheatOven, SlideOvenRack
+from experiments.robocasa_atomic_tasks.oven import (
+    PreheatOven,
+    PullOvenRackOut,
+    SlideOvenRack,
+)
 from experiments.robocasa_atomic_tasks.pick_place import PickPlaceCounterToOven
 from experiments.robocasa_atomic_tasks.robocasa_names import RoboCasaObjectName
 from experiments.robocasa_atomic_tasks.tasks import RoboCasaAtomicTask
@@ -30,6 +34,11 @@ with robocasa_version_assertions_relaxed():
 class DoorBehavior(StrEnum):
     """
     What RoboCasa's door tasks ask for, as RoboCasa spells it.
+    """
+
+    OPEN = "open"
+    """
+    The door is to be let down.
     """
 
     CLOSE = "close"
@@ -100,8 +109,6 @@ class OvenKitchen(RoboCasaAtomicTask):
         episode = super().compose()
         environment = episode.environment
         environment.fxtr = environment.oven
-        environment.behavior = DoorBehavior.CLOSE
-        environment.should_pull = False
         if self.physics:
             for door in CloseOven().doors(episode):
                 RoboCasaDoorHandleSplitter().split_handle_off(door=door)
@@ -134,8 +141,22 @@ class OvenKitchen(RoboCasaAtomicTask):
 
     def solve(self, episode: RoboCasaEpisode) -> None:
         for job in self.jobs:
+            self.ask_for(job=job)
             job.solve(episode)
             episode.let_physics_run()
+
+    def ask_for(self, *, job: RoboCasaAtomicTask) -> None:
+        """
+        Have RoboCasa's environment ask for a job: which way its door and its rack are
+        to be moved, where one RoboCasa task asks for either.
+
+        :param job: One of the oven jobs.
+        """
+        environment = self.episode.environment
+        environment.behavior = (
+            DoorBehavior.OPEN if isinstance(job, OpenOven) else DoorBehavior.CLOSE
+        )
+        environment.should_pull = isinstance(job, PullOvenRackOut)
 
     def judge_job(self, *, job: RoboCasaAtomicTask) -> Judgement:
         """
@@ -143,6 +164,7 @@ class OvenKitchen(RoboCasaAtomicTask):
         :return: What the check of the job's own RoboCasa task finds in the kitchen as
             it stands.
         """
+        self.ask_for(job=job)
         return self.episode.judge.pass_judgement(
             robocasa_task_name=job.robocasa_task_name
         )

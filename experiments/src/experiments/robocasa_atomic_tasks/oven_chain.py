@@ -17,10 +17,15 @@ from typing_extensions import Iterator
 
 from experiments.robocasa_atomic_tasks.body_loads import BodyLoad, BodyLoadWatch
 from experiments.robocasa_atomic_tasks.damage import Damage, DamageCheck
-from experiments.robocasa_atomic_tasks.doors import CloseOven
+from experiments.robocasa_atomic_tasks.doors import CloseOven, OpenOven
 from experiments.robocasa_atomic_tasks.episode import RoboCasaEpisode
-from experiments.robocasa_atomic_tasks.oven import PreheatOven, SlideOvenRack
+from experiments.robocasa_atomic_tasks.oven import (
+    PreheatOven,
+    PullOvenRackOut,
+    SlideOvenRack,
+)
 from experiments.robocasa_atomic_tasks.oven_kitchen import OvenKitchen, OvenState
+from experiments.robocasa_atomic_tasks.oven_trace import OvenTrace, OvenTraceRecorder
 from experiments.robocasa_atomic_tasks.pick_place import PickPlaceCounterToOven
 from experiments.robocasa_atomic_tasks.robocasa_names import RoboCasaObjectName
 from experiments.robocasa_atomic_tasks.tasks import RoboCasaAtomicTask
@@ -34,6 +39,16 @@ from semantic_digital_twin.world_description.connections import ActiveConnection
 class OvenJob(StrEnum):
     """
     The jobs with the oven, in the order they follow each other.
+    """
+
+    DOOR_OPEN = "door open"
+    """
+    Let the shut door down.
+    """
+
+    RACK_OUT = "rack out"
+    """
+    Pull the rack out.
     """
 
     FOOD_ONTO_THE_TRAY = "food onto the tray"
@@ -61,6 +76,8 @@ class OvenJob(StrEnum):
         :return: The RoboCasa task of the job.
         """
         return {
+            OvenJob.DOOR_OPEN: OpenOven,
+            OvenJob.RACK_OUT: PullOvenRackOut,
             OvenJob.FOOD_ONTO_THE_TRAY: PickPlaceCounterToOven,
             OvenJob.RACK_IN: SlideOvenRack,
             OvenJob.DOOR_SHUT: CloseOven,
@@ -74,9 +91,23 @@ class OvenJob(StrEnum):
         jobs = list(OvenJob)
         position = jobs.index(self)
         return OvenState(
-            door_share=float(position <= jobs.index(OvenJob.DOOR_SHUT)),
-            rack_share=float(position <= jobs.index(OvenJob.RACK_IN)),
+            door_share=float(
+                jobs.index(OvenJob.DOOR_OPEN)
+                < position
+                <= jobs.index(OvenJob.DOOR_SHUT)
+            ),
+            rack_share=float(
+                jobs.index(OvenJob.RACK_OUT) < position <= jobs.index(OvenJob.RACK_IN)
+            ),
         )
+
+    @classmethod
+    def jobs_from_the_food_on(cls) -> list[OvenJob]:
+        """
+        :return: The jobs from an oven that stands open with its rack out, in order.
+        """
+        jobs = list(cls)
+        return jobs[jobs.index(cls.FOOD_ONTO_THE_TRAY) :]
 
 
 # %% the reports
@@ -112,6 +143,17 @@ class JobReport:
     loads: dict[str, BodyLoad]
     """
     What each loose thing went through during the job, by its name.
+    """
+
+    fixture_presses: dict[str, BodyLoad]
+    """
+    How hard the oven's door and rack were pressed during the job, by their names; other
+    parts of the oven press on them too.
+    """
+
+    trace: OvenTrace
+    """
+    How the oven and the robot moved during the job.
     """
 
     moved_joints: dict[str, float]
@@ -167,7 +209,7 @@ class OvenChain(OvenKitchen):
 
     physics: bool = True
 
-    chain: list[OvenJob] = field(default_factory=lambda: list(OvenJob))
+    chain: list[OvenJob] = field(default_factory=OvenJob.jobs_from_the_food_on)
     """
     The jobs, in the order they are done; :attr:`jobs` and :attr:`start` follow from it.
     """
@@ -227,6 +269,7 @@ class OvenChain(OvenKitchen):
             with self.reported(name=name, job=job):
                 if job is not self.jobs[0]:
                     self.prepare_the_robot(start_posture=start_posture)
+                self.ask_for(job=job)
                 job.solve(episode)
 
     def prepare_the_robot(self, *, start_posture: JointState) -> None:
@@ -273,13 +316,30 @@ class OvenChain(OvenKitchen):
         watch = BodyLoadWatch(
             simulation=episode.simulation, bodies=self.damage_check.bodies
         )
+        [door_joint] = CloseOven().joint_names(episode)
+        [rack_joint] = SlideOvenRack().joint_names(episode)
+        recorder = OvenTraceRecorder(
+            simulation=episode.simulation,
+            door_joint=episode.joints.connection(door_joint),
+            rack_joint=episode.joints.connection(rack_joint),
+            robot=episode.robot,
+            arm=episode.arm,
+        )
+        fixture_watch = BodyLoadWatch(
+            simulation=episode.simulation,
+            bodies=[recorder.door_joint.child, recorder.rack_joint.child],
+        )
         joints = self.kitchen_joints()
         before = [joint.position for joint in joints]
         simulator = episode.simulation.simulator
         simulated_before = simulator.current_simulation_time
         computing_since = time.time()
         try:
-            with watch.watching():
+            with (
+                watch.watching(),
+                fixture_watch.watching(),
+                recorder.watching(),
+            ):
                 yield
                 episode.let_physics_run()
         finally:
@@ -300,6 +360,8 @@ class OvenChain(OvenKitchen):
                     ),
                     damages=self.damage_check.find_damages(loads=watch.loads),
                     loads=watch.loads,
+                    fixture_presses=fixture_watch.loads,
+                    trace=recorder.trace,
                     moved_joints={
                         joint_name: share
                         for joint_name, share in moved.items()

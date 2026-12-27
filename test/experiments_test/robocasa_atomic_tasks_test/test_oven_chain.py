@@ -15,6 +15,7 @@ from coraplex.robot_plans.actions.core.robot_body import (
     MoveTorsoAction,
     SetGripperAction,
 )
+from experiments.robocasa_atomic_tasks.doors import OpenOven
 from experiments.robocasa_atomic_tasks.episode import RoboCasaEpisode
 from experiments.robocasa_atomic_tasks.oven import PreheatOven
 from experiments.robocasa_atomic_tasks.oven_chain import OvenChain, OvenJob
@@ -94,6 +95,26 @@ class PostureNoted(KnobThatTurnsByItself):
         super().solve(episode)
 
 
+@dataclass(kw_only=True)
+class OvenThatOpensByItself(OpenOven):
+    """
+    Lets the oven's door down without the robot.
+    """
+
+    @classproperty
+    def robocasa_task_name(cls) -> str:
+        """
+        The name of the RoboCasa task mimicked.
+        """
+        return OpenOven.robocasa_task_name
+
+    def solve(self, episode: RoboCasaEpisode) -> None:
+        for goal in self.joint_goals(episode):
+            episode.simulation.simulator.set_joint_value(
+                joint_name=goal.joint_name, value=goal.world_position
+            )
+
+
 @dataclass
 class KnobThatGetsStuck(KnobThatTurnsByItself):
     """
@@ -111,6 +132,8 @@ class KnobThatGetsStuck(KnobThatTurnsByItself):
 @pytest.mark.parametrize(
     "job, state",
     [
+        (OvenJob.DOOR_OPEN, OvenState(door_share=0.0, rack_share=0.0)),
+        (OvenJob.RACK_OUT, OvenState(door_share=1.0, rack_share=0.0)),
         (OvenJob.FOOD_ONTO_THE_TRAY, OvenState(door_share=1.0, rack_share=1.0)),
         (OvenJob.RACK_IN, OvenState(door_share=1.0, rack_share=1.0)),
         (OvenJob.DOOR_SHUT, OvenState(door_share=1.0, rack_share=0.0)),
@@ -119,6 +142,15 @@ class KnobThatGetsStuck(KnobThatTurnsByItself):
 )
 def test_a_chain_starts_where_the_jobs_before_its_first_one_end(job, state):
     assert OvenChain(chain=[job]).start == state
+
+
+def test_a_chain_begins_with_the_food_unless_told_otherwise():
+    assert OvenChain().chain == [
+        OvenJob.FOOD_ONTO_THE_TRAY,
+        OvenJob.RACK_IN,
+        OvenJob.DOOR_SHUT,
+        OvenJob.OVEN_ON,
+    ]
 
 
 # %% the reports
@@ -165,3 +197,29 @@ def test_the_robot_returns_to_its_start_posture_between_jobs(chain):
     chain.run()
 
     assert after_a_job.posture == pytest.approx(at_the_start.posture, abs=0.02)
+
+
+def test_the_trace_of_a_job_shows_the_door_come_down():
+    chain = OvenChain(chain=[OvenJob.DOOR_OPEN], robot=RobotModel.PANDA_OMRON)
+    chain.jobs = [OvenThatOpensByItself()]
+
+    chain.run()
+
+    [report] = chain.reports
+    assert report.accomplished
+    [goal] = chain.jobs[0].joint_goals(chain.episode)
+    assert report.trace.door_positions[-1] == pytest.approx(
+        goal.world_position, abs=0.05
+    )
+    assert report.trace.rack_positions[-1] == pytest.approx(0.0, abs=0.01)
+
+
+def test_the_kitchen_asks_for_the_rack_to_come_out_and_then_to_go_in():
+    chain = OvenChain(
+        chain=[OvenJob.RACK_OUT, OvenJob.RACK_IN], robot=RobotModel.PANDA_OMRON
+    )
+    chain.compose()
+
+    verdicts = [chain.judge_job(job=job).accomplished for job in chain.jobs]
+
+    assert verdicts == [False, True]
