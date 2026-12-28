@@ -12,9 +12,11 @@ from enum import StrEnum
 from functools import cached_property
 from pathlib import Path
 
+import inflect
 import pytest
 
 import krrood
+import krrood.parametrization
 from krrood.development_tools.agents.core_boundary import CoreBoundary
 from krrood.source_analysis.import_graph import ModuleGraph
 from ...test_core_boundary.test_core_boundary import (
@@ -34,6 +36,13 @@ class RealizationModule(StrEnum):
     MORPHOLOGY = "krrood.entity_query_language.verbalization.morphology"
     """
     Inflects words.
+    """
+
+    VERB_AND_ADJECTIVE_MORPHOLOGY = (
+        "krrood.entity_query_language.verbalization.verb_and_adjective_morphology"
+    )
+    """
+    Inflects verbs, and tells participles and adjectives apart from other words.
     """
 
     PIPELINE = "krrood.entity_query_language.verbalization.pipeline"
@@ -142,3 +151,18 @@ def test_building_clauses_loads_no_realization_library(
         boundary=core_boundary_over_every_krrood_module
     )
     assert loaded & realization_libraries.packages == set()
+
+
+# %% loading the grammar rules of the probabilistic queries
+
+
+def test_loading_the_probabilistic_queries_does_not_load_the_noun_inflection() -> None:
+    """
+    Loading them loads their grammar rules, which need no noun inflected until a query
+    is verbalized.
+    """
+    loaded = packages_imported_while_running(
+        f"import {krrood.parametrization.__name__}"
+    )
+
+    assert inflect.__name__ not in {imported.package for imported in loaded}

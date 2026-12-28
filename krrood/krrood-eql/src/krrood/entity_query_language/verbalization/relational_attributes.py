@@ -15,9 +15,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 
-from krrood.entity_query_language.verbalization import morphology
 from krrood.entity_query_language.verbalization.vocabulary.english import (
     Prepositions,
+)
+from krrood.entity_query_language.verbalization.verb_and_adjective_morphology import (
+    is_past_participle,
+    third_person_singular,
+    verb_lemma,
 )
 
 #: The prepositions that, as the final token of a snake_case attribute name, mark a *relational*
@@ -78,7 +82,7 @@ class RelationVerb:
         >>> RelationVerb(participle="written", preposition="by").active_verb
         'writes'
         """
-        return morphology.third_person_singular(morphology.verb_lemma(self.participle))
+        return third_person_singular(verb_lemma(self.participle))
 
 
 def relational_verb(attribute_name: str) -> RelationVerb | None:
@@ -88,7 +92,7 @@ def relational_verb(attribute_name: str) -> RelationVerb | None:
         relation as *past-participle + preposition* (*assigned_to* → *"assigned"* + *"to"*); else
         ``None`` for a plain noun attribute.
 
-    The participle check (:func:`morphology.is_past_participle`) is what distinguishes a relation
+    The participle check (:func:`is_past_participle`) is what distinguishes a relation
     from a noun that merely ends in a preposition: *color_in* / *price_at* / *name_to* are rejected
     because *color* / *price* / *name* are not participles.
 
@@ -100,7 +104,7 @@ def relational_verb(attribute_name: str) -> RelationVerb | None:
     tokens = attribute_name.split("_")
     if len(tokens) < 2 or tokens[-1] not in _RELATIONAL_PREPOSITIONS:
         return None
-    if not morphology.is_past_participle(tokens[-2]):
+    if not is_past_participle(tokens[-2]):
         return None
     return RelationVerb(participle=" ".join(tokens[:-1]), preposition=tokens[-1])
 
