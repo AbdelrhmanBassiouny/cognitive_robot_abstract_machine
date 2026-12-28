@@ -5,16 +5,18 @@ Conditional EQL operator constructs.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing_extensions import Any, List
+from typing_extensions import Any, Iterator
 
 from krrood.entity_query_language.core.base_expressions import (
+    OperationResult,
     Selectable,
     SymbolicExpression,
+    TruthValueOperator,
 )
 
 
 @dataclass(kw_only=True, eq=False)
-class CaseWhen(Selectable):
+class CaseWhen(TruthValueOperator, Selectable):
     """
     Represents a conditional expression: CASE WHEN condition THEN value ELSE else_value END.
 
@@ -42,13 +44,14 @@ class CaseWhen(Selectable):
     """
     The value returned if the condition is false.
 
-    Defaults to None.
+    Without one, a false condition gives ``None``.
     """
 
-    def __post_init__(self):
-        self._type_ = getattr(self.then_value, "_type_", None)
-        # Explicitly register children — _update_children_ converts non-SymbolicExpression
-        # values (like plain Python ints/strings) to Literal nodes automatically
+    def __post_init__(self) -> None:
+        """
+        Turns plain values given for the operands into expressions, and takes the type
+        of the value for a true condition.
+        """
         if self.else_value is not None:
             self.condition, self.then_value, self.else_value = self._update_children_(
                 self.condition, self.then_value, self.else_value
@@ -57,20 +60,14 @@ class CaseWhen(Selectable):
             self.condition, self.then_value = self._update_children_(
                 self.condition, self.then_value
             )
+        if isinstance(self.then_value, Selectable):
+            self._type_ = self.then_value._type_
         super().__post_init__()
 
     def _replace_child_field_(self, *, old_child: Any, new_child: Any) -> None:
         """
         Replace every operand that holds *old* with *new*.
         """
-        operands = (self.condition, self.then_value, self.else_value)
-        if all(
-            operand is None or operand._id_ != old_child._id_ for operand in operands
-        ):
-            raise ValueError(
-                f"Child {old_child} not found in CaseWhen — "
-                f"expected one of: condition, then_value, else_value"
-            )
         if self.condition._id_ == old_child._id_:
             self.condition = new_child
         if self.then_value._id_ == old_child._id_:
@@ -78,28 +75,43 @@ class CaseWhen(Selectable):
         if self.else_value is not None and self.else_value._id_ == old_child._id_:
             self.else_value = new_child
 
+    @property
     def _name_(self) -> str:
         """
-        Return the symbolic name of this expression node.
+        :return: The name of the function that builds this expression.
         """
         return "case_when"
 
-    def _evaluate__(self, *, sources: Any) -> Any:
+    def _is_condition_child_(self, *, child: SymbolicExpression) -> bool:
         """
-        Evaluate the condition locally in Python.
+        Extends :meth:`TruthValueOperator._is_condition_child_`: only the condition is
+        true or false, the two branches are values.
+        """
+        return child._id_ == self.condition._id_
 
-        :param sources: The variable bindings for evaluation
-        :return: then_value if condition is true, else_value otherwise
+    def _evaluate__(self, *, sources: OperationResult) -> Iterator[OperationResult]:
+        for condition_result in self._evaluate_child_as_condition_(
+            child=self.condition, sources=sources
+        ):
+            branch = self.then_value if condition_result.is_true else self.else_value
+            if branch is None:
+                yield self._branch_result_(value=None, child_result=condition_result)
+                continue
+            for branch_result in branch._evaluate_(sources=condition_result):
+                yield self._branch_result_(
+                    value=branch_result[branch._id_],
+                    child_result=branch_result,
+                )
+
+    def _branch_result_(
+        self, *, value: Any, child_result: OperationResult
+    ) -> OperationResult:
         """
-        cond_result = self.condition._evaluate__(sources=sources)
-        is_true = (
-            bool(cond_result)
-            if not isinstance(cond_result, list)
-            else len(cond_result) > 0
+        :param value: The value of the selected branch.
+        :param child_result: The result this one is derived from.
+        :return: The result binding the value to this expression.
+        """
+        return self._build_operation_result_(
+            bindings=child_result.bindings | {self._id_: value},
+            child_result=child_result,
         )
-
-        if is_true:
-            return self.then_value._evaluate__(sources=sources)
-        if self.else_value is not None:
-            return self.else_value._evaluate__(sources=sources)
-        return None
