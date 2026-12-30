@@ -21,6 +21,7 @@ from typing_extensions import (
     Iterable,
     Iterator,
     Mapping,
+    Self,
     Sequence,
     TypeVar,
 )
@@ -365,11 +366,13 @@ class CallTerm(GroundTerm):
         """
         Passing an argument by position or by name, or leaving out one that has a
         default, gives the same arguments.
+
+        A tuple, list, set or dict argument is compared by its type and contents.
         """
         arguments = CallSignature.from_callable(callee=self.callee).bind(
             arguments=self.arguments
         )
-        normalized = arguments.key_by(value_form=ensure_hashable)
+        normalized = arguments.hashable_key
         if not self._first_argument_is_receiver(arguments=arguments):
             return normalized
         return ObjectIdentity(identified_object=arguments.positional[0]), *normalized[
@@ -488,6 +491,14 @@ class TermReader(Interface):
             the live ones.
         """
 
+    @abstractmethod
+    def apply_change(self, *, change: TermReaderChange) -> TermReader:
+        """
+        :param change: The change to make to what this reader reads.
+        :return: A reader that reads the same with *change* made to it. This reader is
+            left unchanged.
+        """
+
 
 @dataclass(kw_only=True)
 class LiveTermReader(TermReader):
@@ -503,6 +514,9 @@ class LiveTermReader(TermReader):
 
     def added_instances_of(self, *, type_: type[T]) -> Iterator[T]:
         return iter(())
+
+    def apply_change(self, *, change: TermReaderChange) -> TermReader:
+        return change.to_term_reader()
 
 
 @dataclass(kw_only=True)
@@ -557,3 +571,37 @@ class CallResults(TermReader):
 
     def added_instances_of(self, *, type_: type[T]) -> Iterator[T]:
         return self.term_reader.added_instances_of(type_=type_)
+
+    def apply_change(self, *, change: TermReaderChange) -> TermReader:
+        """
+        Applies *change* to :attr:`term_reader`.
+
+        The values read so far are left behind, since *change* may give the calls other
+        values.
+        """
+        return self.term_reader.apply_change(change=change)
+
+
+# %% changing what is read
+
+
+class TermReaderChange(Interface):
+    """
+    A change to what a :class:`TermReader` reads.
+
+    It can be merged with other changes that are made at the same time.
+    """
+
+    @abstractmethod
+    def merge_change(self, *, simultaneous_change: Self) -> Self:
+        """
+        :param simultaneous_change: A change made at the same time as this one.
+        :return: One change that makes both. The two merged changes stay as they are.
+        """
+
+    @abstractmethod
+    def to_term_reader(self) -> TermReader:
+        """
+        :return: A reader that reads the live objects with this change made to them. The
+            live objects are left unchanged.
+        """

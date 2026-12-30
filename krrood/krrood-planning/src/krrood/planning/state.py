@@ -1,39 +1,277 @@
 """
-States that assign values to ground terms, and add and remove objects, without changing
+States and the changes that make one state from another.
+
+A state assigns values to ground terms and adds and removes objects. It never changes
 live objects.
 """
 
 from __future__ import annotations
 
+import collections.abc
+import copy
 from dataclasses import dataclass, field
-from functools import cached_property, reduce
+from functools import cached_property
 
 from typing_extensions import TYPE_CHECKING, Any, Iterable, Iterator
 
 from krrood.class_diagrams.collection_kind import CollectionKind
 from krrood.entity_query_language.core.base_expressions import SymbolicExpression
-from krrood.entity_query_language.evaluation import ConditionEvaluation
+from krrood.entity_query_language.factories import (
+    ConditionType,
+    an,
+    and_,
+    changed_state,
+    concatenation,
+    entity,
+    inference,
+)
 from krrood.entity_query_language.ground_term import (
     FunctionKey,
     GroundTerm,
     TermReader,
+    TermReaderChange,
     TermValue,
 )
+from krrood.entity_query_language.evaluation_context import EvaluationContext
+from krrood.entity_query_language.operators.aggregators import Aggregator
+from krrood.entity_query_language.predicate import Predicate, RenderedFields
+from krrood.entity_query_language.verbalization.vocabulary.parts_of_speech import (
+    Noun,
+    Verb,
+    clause,
+)
+from krrood.entity_query_language.query.query import Entity
 from krrood.entity_query_language.utils import T
-from krrood.planning.effect import (
-    Assignment,
-    CollectionInsertion,
-    Effect,
-    StateChange,
-)
 from krrood.planning.exceptions import (
-    KnowledgeActionIsNotApplicable,
-    KnowledgeActionParameterIsRemoved,
+    AssignedValueHasWrongType,
     ConflictingAssignments,
+    InsertedElementHasWrongType,
+    ValueIsNotACollection,
 )
+from krrood.planning.fact import Fact
 
 if TYPE_CHECKING:
+    from krrood.entity_query_language.verbalization.fragments.base import (
+        VerbalizationFragment,
+    )
     from krrood.planning.assertive_knowledge_action import AssertiveKnowledgeAction
+    from krrood.planning.effect import Effect
+
+# %% objects that exist
+
+
+@dataclass(kw_only=True, eq=False)
+class ObjectExists(Predicate):
+    """
+    Whether an object exists in the state the query is evaluated in.
+    """
+
+    checked_object: Any
+    """
+    The object to look for.
+
+    A literal can name an object that does not exist.
+    """
+
+    def __call__(self) -> bool:
+        term_reader = EvaluationContext.current_term_reader()
+        return any(term_reader.existing_values(values=(self.checked_object,)))
+
+    @classmethod
+    def _verbalization_fragment_(
+        cls, *, fields: RenderedFields
+    ) -> VerbalizationFragment:
+        return clause(Noun(content=fields["checked_object"]), Verb(lemma="exist"))
+
+
+# %% changes
+
+
+@dataclass(kw_only=True, frozen=True)
+class CollectionInsertion:
+    """
+    Elements inserted into a collection, after the elements it holds where it is
+    ordered.
+    """
+
+    elements: tuple[Any, ...]
+    """
+    The inserted elements, in the order they were inserted.
+    """
+
+    def insert_into(self, *, collection: Any) -> Any:
+        """
+        :param collection: A collection of elements, which is left unchanged.
+        :return: A copy of *collection*, of the same type, that also holds
+            :attr:`elements`.
+        """
+        inserted = copy.copy(collection)
+        if isinstance(inserted, collections.abc.MutableSequence):
+            inserted.extend(self.elements)
+            return inserted
+        if isinstance(inserted, collections.abc.MutableSet):
+            inserted.update(self.elements)
+            return inserted
+        return type(collection)((*collection, *self.elements))
+
+    def extend(self, *, later_insertion: CollectionInsertion) -> CollectionInsertion:
+        """
+        :param later_insertion: Elements inserted after these.
+        :return: The insertion of these elements and then those of *later_insertion*;
+            this insertion is left unchanged.
+        """
+        return CollectionInsertion(elements=(*self.elements, *later_insertion.elements))
+
+
+@dataclass(kw_only=True, frozen=True)
+class StateChange(TermReaderChange):
+    """
+    What changes in a state.
+
+    An effect makes one change for each of its bindings, and these can be merged into
+    one change.
+    """
+
+    assignments: dict[GroundTerm, Any] = field(default_factory=dict)
+    """
+    The new value of every ground term the change assigns.
+    """
+
+    insertions: dict[GroundTerm, CollectionInsertion] = field(default_factory=dict)
+    """
+    The elements the change inserts into the collection each ground term holds.
+    """
+
+    added_objects: tuple[Any, ...] = ()
+    """
+    The objects the change adds.
+    """
+
+    removed_objects: tuple[Any, ...] = ()
+    """
+    The objects the change removes.
+    """
+
+    @classmethod
+    def from_assignment(cls, *, term: GroundTerm, value: Any) -> StateChange:
+        """
+        :param term: The ground term to assign.
+        :param value: Its new value.
+        :return: The change that assigns *value* to *term*.
+        :raises MissingGroundTerm: If *term* does not exist.
+        :raises AssignmentBypassesSetter: If live objects set *term* through code of
+            their own class.
+        :raises AssignedValueHasWrongType: If *value* is not of the type the class
+            diagram declares for *term*.
+        """
+        Fact.check_term_can_change(term=term)
+        if not term.accepts_value(value=value):
+            raise AssignedValueHasWrongType(term=term, value=value)
+        return cls(assignments={term: value})
+
+    @classmethod
+    def from_insertion(
+        cls, *, term: GroundTerm, collection: Any, element: Any
+    ) -> StateChange:
+        """
+        :param term: The ground term whose collection takes the element.
+        :param collection: The value of *term*.
+        :param element: The inserted element.
+        :return: The change that inserts *element* into the collection of *term*.
+        :raises ValueIsNotACollection: If *collection* is not a collection of elements.
+        :raises InsertedElementHasWrongType: If the class diagram does not declare
+            *element* an element of *term*'s collection.
+        """
+        if not isinstance(collection, CollectionKind.ELEMENT_SEQUENCE.value):
+            raise ValueIsNotACollection(term=term, value=collection)
+        Fact.check_term_can_change(term=term)
+        if not term.accepts_element(element=element):
+            raise InsertedElementHasWrongType(term=term, element=element)
+        return cls(insertions={term: CollectionInsertion(elements=(element,))})
+
+    @classmethod
+    def query_of_changes(
+        cls,
+        *,
+        change: SymbolicExpression,
+        selected_expressions: tuple[SymbolicExpression, ...],
+        condition: ConditionType | None,
+        grouping_expressions: tuple[SymbolicExpression, ...] = (),
+    ) -> Entity[StateChange]:
+        """
+        :param change: The expression that gives the change of a binding.
+        :param selected_expressions: The expressions that tell bindings apart by their
+            values.
+        :param condition: The condition a binding satisfies to make a change, or
+            ``None`` for every binding.
+        :param grouping_expressions: The expressions to group the bindings by, for a
+            change that aggregates. Leave them out for a change that does not.
+        :return: The query of the changes. It has one change for each distinct binding
+            that satisfies *condition*, or one for each group of these bindings.
+        """
+        query = an(change)
+        if condition is not None:
+            query = query.where(condition)
+        if grouping_expressions:
+            return query.grouped_by(*grouping_expressions)
+        return query.distinct(*selected_expressions)
+
+    @classmethod
+    def query_of_assignments(
+        cls, *, fact: Fact, condition: ConditionType | None = None
+    ) -> Entity[StateChange]:
+        """
+        :param fact: The fact whose ground terms are assigned its value.
+        :param condition: The condition a binding satisfies to be assigned, or ``None``
+            for every binding.
+        :return: The query of the changes. Each assigns one ground term that *fact* reads
+            in the state the query is evaluated in. An aggregate value is computed for
+            each ground term from the bindings of that ground term.
+        """
+        value_aggregates = isinstance(fact.value, Aggregator)
+        return cls.query_of_changes(
+            change=inference(cls.from_assignment)(
+                term=fact.bound_ground_term(expression=fact.expression),
+                value=fact.value,
+            ),
+            selected_expressions=fact.selected_expressions,
+            condition=condition,
+            grouping_expressions=(
+                fact.expression._ground_term_operands_ if value_aggregates else ()
+            ),
+        )
+
+    def merge_change(self, *, simultaneous_change: StateChange) -> StateChange:
+        """
+        :raises ConflictingAssignments: If the two changes give a ground term different
+            values.
+        """
+        for term, value in simultaneous_change.assignments.items():
+            if term in self.assignments and self.assignments[term] != value:
+                raise ConflictingAssignments(
+                    term=term, first_value=self.assignments[term], second_value=value
+                )
+        insertions = dict(self.insertions)
+        for term, insertion in simultaneous_change.insertions.items():
+            earlier = insertions.get(term)
+            insertions[term] = (
+                insertion
+                if earlier is None
+                else earlier.extend(later_insertion=insertion)
+            )
+        return StateChange(
+            assignments=self.assignments | simultaneous_change.assignments,
+            insertions=insertions,
+            added_objects=(*self.added_objects, *simultaneous_change.added_objects),
+            removed_objects=(
+                *self.removed_objects,
+                *simultaneous_change.removed_objects,
+            ),
+        )
+
+    def to_term_reader(self) -> State:
+        return State().apply_change(change=self)
+
 
 # %% states
 
@@ -119,87 +357,69 @@ class State(TermReader):
         :param facts: Conditions that each fix the value of ground terms, as
             :meth:`~krrood.planning.fact.Fact.from_condition` reads them. A fact whose
             expression has variables fixes the ground term for every binding of them.
-        :return: A new state that assigns the values *facts* state on top of this
-            state's own assignments, a later value winning where two assign a ground term.
-            Each fact reads its bindings and values in the state the facts before it
-            build.
+        :return: A new state that adds the values of *facts* to the assignments of this
+            state. The facts are added one after the other. Each fact is read in the state
+            the facts before it made, and a later value replaces an earlier one.
         """
-        return reduce(
-            lambda state, fact: state.apply_effects(Assignment(fact=fact)), facts, self
-        )
+        state = self
+        for condition in facts:
+            assignments = StateChange.query_of_assignments(
+                fact=Fact.from_condition(condition=condition)
+            )
+            state = State._query_of_changed_state_(changes=(assignments,)).first(
+                state=state
+            )
+        return state
 
-    def apply_effects(self, *effects: Effect) -> State:
+    @classmethod
+    def apply_effects(cls, *effects: Effect) -> Entity[State]:
         """
         :param effects: The effects to apply.
-        :return: A new state that makes the change of every effect, each read in this
-            state, a later effect winning where two assign a ground term.
-        :raises ConflictingAssignments: If one effect gives a ground term two different
-            values.
-        """
-        changes = [
-            change
-            for effect in effects
-            for change in self._changes_of_effect_(effect=effect)
-        ]
-        return reduce(
-            lambda state, change: state._apply_change_(change=change), changes, self
-        )
-
-    def _changes_of_effect_(self, *, effect: Effect) -> list[StateChange]:
-        """
-        :param effect: An effect read in this state.
-        :return: The change of *effect* for each of its bindings.
-        :raises ConflictingAssignments: If two of these changes give a ground term
+        :return: The query of the state after all *effects*. It has one result. Every
+            effect is read in the state the query is evaluated in, and all changes are
+            made to that state at the same time.
+        :raises ConflictingAssignments: When evaluated, if two changes give a ground term
             different values.
         """
-        changes = [
-            effect.change_of_binding(binding=binding)
-            for binding in effect.get_change_to_state_query().evaluate(state=self)
-        ]
-        assigned = {}
-        for change in changes:
-            for term, value in change.assignments.items():
-                if term in assigned and assigned[term] != value:
-                    raise ConflictingAssignments(
-                        term=term, first_value=assigned[term], second_value=value
-                    )
-                assigned[term] = value
-        return changes
+        return cls._query_of_changed_state_(
+            changes=tuple(effect.get_change_to_state_query() for effect in effects)
+        )
 
-    def apply_action(self, *, action: AssertiveKnowledgeAction) -> State:
+    @classmethod
+    def apply_action(cls, *, action: AssertiveKnowledgeAction) -> Entity[State]:
         """
         :param action: A ground action.
-        :return: A new state that makes the change of every effect of *action*, as
-            :meth:`apply_effects` does.
-        :raises KnowledgeActionParameterIsRemoved: If this state removes an object a parameter of
-            *action* holds.
-        :raises KnowledgeActionIsNotApplicable: If this state does not satisfy the precondition
-            of *action*.
+        :return: The query of the state after *action*, which :meth:`apply_effects` makes
+            from the effects of *action*. It has no result when the precondition of
+            *action* fails, or when a parameter of *action* holds an object that does not
+            exist.
         """
-        removed_objects = [
-            value
-            for value in action.parameter_values.values()
-            if id(value) in self.removed_objects
-        ]
-        if removed_objects:
-            raise KnowledgeActionParameterIsRemoved(
-                action=action, removed_objects=removed_objects
-            )
         symbolic_action = action.to_symbolic()
-        evaluation = ConditionEvaluation.from_condition(
-            condition=symbolic_action.precondition(), state=self
+        parameters_exist = (
+            ObjectExists(checked_object=parameter)
+            for parameter in symbolic_action.parameter_values.values()
         )
-        if not evaluation.is_satisfied:
-            raise KnowledgeActionIsNotApplicable(
-                action=action, failed_conditions=evaluation.false_statements
-            )
-        return self.apply_effects(*symbolic_action.effects())
+        return an(entity(cls.apply_effects(*symbolic_action.effects()))).where(
+            and_(*parameters_exist, symbolic_action.precondition())
+        )
 
-    def _apply_change_(self, *, change: StateChange) -> State:
+    @classmethod
+    def _query_of_changed_state_(
+        cls, *, changes: tuple[Entity[StateChange], ...]
+    ) -> Entity[State]:
         """
-        :param change: What an effect changes.
-        :return: A new state that makes *change* on top of this state; an assignment
-            drops what this state inserted into its ground term.
+        :param changes: The queries of the changes to make at the same time.
+        :return: The query of the state after *changes*. It has one result.
+        """
+        return an(
+            entity(changed_state(concatenation(*changes), empty_change=StateChange()))
+        )
+
+    def apply_change(self, *, change: StateChange) -> State:
+        """
+        :meth:`~krrood.entity_query_language.ground_term.TermReader.apply_change`.
+
+        An assignment also drops what this state inserted into the assigned ground term.
         """
         insertions = {
             term: insertion

@@ -256,6 +256,20 @@ def test_literal_still_names_a_removed_object(planned_connection_world):
     assert result == [removed]
 
 
+def test_fact_about_a_literal_that_names_a_removed_object_is_stated(
+    planned_connection_world,
+):
+    """
+    The literal still names the removed connection, so its parent can be assigned.
+    """
+    removed, other = planned_connection_world.fixed_connections[:2]
+    state = State().remove_objects(removed)
+
+    changed = state.add_facts(literal(removed).parent == other.parent)
+
+    assert literal(removed).parent.tolist(state=changed) == [other.parent]
+
+
 def test_world_collection_reads_the_collection_the_state_assigns(
     planned_connection_world,
 ):

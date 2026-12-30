@@ -51,7 +51,8 @@ class AssertiveKnowledgeAction(ABC):
                 return [Assignment(fact=self.lamp.on == True)]
         lamp = Lamp(on=False)
         (action,) = SwitchOn.applicable_actions().tolist(state=State())
-        a(Lamp).on.tolist(state=State().apply_action(action=action))  # [True]
+        switched_on = State.apply_action(action=action).first(state=State())
+        a(Lamp).on.tolist(state=switched_on)  # [True]
     """
 
     @abstractmethod
