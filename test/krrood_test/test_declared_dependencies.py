@@ -7,11 +7,22 @@ from __future__ import annotations
 
 import subprocess
 import sys
+from enum import StrEnum
 from pathlib import Path
 
 import pytest
 
 import krrood.adapters
+import krrood.patterns.classproperty
+import krrood.patterns.dataclass_deep_copy
+import krrood.patterns.dataclass_field_descriptor
+import krrood.patterns.dataclass_instance_enumeration
+import krrood.patterns.exceptions
+import krrood.patterns.interface
+import krrood.patterns.mixin
+import krrood.patterns.path_enumeration
+import krrood.patterns.subclass_safe_generic
+import krrood.symbol_graph.symbol_graph
 from krrood.adapters.json_serializer import PurePathJSONSerializer
 from .dataset.declared_dependencies import (
     CheckoutDistribution,
@@ -26,16 +37,20 @@ The directory holding the scripts these tests run in a fresh interpreter.
 
 
 def run_with_blocked_modules(
-    *, distribution: CheckoutDistribution, target: list[str]
+    *,
+    distribution: CheckoutDistribution,
+    target: list[str],
+    extras: tuple[str, ...] = (),
 ) -> subprocess.CompletedProcess:
     """
     Run the target in a fresh interpreter in which every module the distribution does
     not declare is blocked.
 
     :param target: The ``--modules`` or ``--script`` arguments of the blocking script.
+    :param extras: The extras the distribution is installed with.
     """
     blocked = UndeclaredModules(
-        distribution=distribution, checkout=checkout_distributions()
+        distribution=distribution, checkout=checkout_distributions(), extras=extras
     ).module_names
     return subprocess.run(
         [
@@ -97,6 +112,108 @@ def test_finding_the_serializer_of_a_subclass_needs_only_declared_dependencies()
 
     assert lookup.returncode == 0, lookup.stderr
     assert lookup.stdout.strip() == PurePathJSONSerializer.__qualname__
+
+
+# %% krrood-core without a graph library
+
+
+class GraphLibrary(StrEnum):
+    """
+    The top-level modules only the graphs of krrood-core need.
+    """
+
+    RUSTWORKX = "rustworkx"
+    """
+    Holds the graphs of class diagrams and of the symbol graph.
+    """
+
+    NUMPY = "numpy"
+    """
+    Required by rustworkx.
+    """
+
+
+@pytest.fixture
+def krrood_core() -> CheckoutDistribution:
+    """
+    :return: The distribution that ships :mod:`krrood.patterns`.
+    """
+    return next(
+        distribution
+        for distribution in checkout_distributions()
+        if krrood.patterns.__name__ in distribution.subpackage_names
+    )
+
+
+def modules_outside_core(*, distribution: CheckoutDistribution) -> list[str]:
+    """
+    :param distribution: A distribution that declares a core.
+    :return: The dotted names of its modules, packages aside, that are not in its core.
+    """
+    source_directory = distribution.source_directory
+    names = {
+        ".".join(path.relative_to(source_directory).with_suffix("").parts)
+        for path in source_directory.rglob("*.py")
+        if path.name != "__init__.py"
+    }
+    return sorted(names - set(distribution.module_names))
+
+
+def test_patterns_load_from_a_plain_install_without_a_graph_library(
+    krrood_core: CheckoutDistribution,
+) -> None:
+    """
+    A plain install of krrood-core brings neither rustworkx nor numpy, and the patterns
+    load without them.
+    """
+    undeclared = UndeclaredModules(
+        distribution=krrood_core, checkout=checkout_distributions()
+    )
+
+    loading = run_with_blocked_modules(
+        distribution=krrood_core,
+        target=[
+            "--modules",
+            krrood.patterns.interface.__name__,
+            krrood.patterns.mixin.__name__,
+            krrood.patterns.classproperty.__name__,
+            krrood.patterns.path_enumeration.__name__,
+            krrood.patterns.exceptions.__name__,
+            krrood.patterns.dataclass_field_descriptor.__name__,
+            krrood.patterns.dataclass_deep_copy.__name__,
+            krrood.patterns.dataclass_instance_enumeration.__name__,
+            krrood.patterns.subclass_safe_generic.__name__,
+        ],
+    )
+
+    assert set(GraphLibrary) <= set(undeclared.module_names)
+    assert loading.returncode == 0, loading.stderr
+
+
+def test_every_module_outside_core_needs_the_graph_extra(
+    krrood_core: CheckoutDistribution,
+) -> None:
+    """
+    Each module krrood-core leaves out of its core fails to load from a plain install
+    and loads with the graph extra, so no light module is left out by mistake.
+    """
+    modules = modules_outside_core(distribution=krrood_core)
+
+    loaded_plainly = [
+        module
+        for module in modules
+        if run_with_blocked_modules(
+            distribution=krrood_core, target=["--modules", module]
+        ).returncode
+        == 0
+    ]
+    loading_with_extra = run_with_blocked_modules(
+        distribution=krrood_core, target=["--modules", *modules], extras=("graph",)
+    )
+
+    assert krrood.symbol_graph.symbol_graph.__name__ in modules
+    assert loaded_plainly == []
+    assert loading_with_extra.returncode == 0, loading_with_extra.stderr
 
 
 # %% the modules a plain install loads

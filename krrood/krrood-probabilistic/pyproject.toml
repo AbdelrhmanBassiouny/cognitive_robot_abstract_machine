@@ -25,7 +25,7 @@ authors = [
     {name = "David Prüser", email = "david@pruesernet.de"}
 ]
 dependencies = [
-    "krrood-core==26.12.1",
+    "krrood-core[graph]==26.12.1",
     "krrood-eql==26.12.1",
     "krrood-ormatic==26.12.1",
     "krrood-symbolic-math==26.12.1",

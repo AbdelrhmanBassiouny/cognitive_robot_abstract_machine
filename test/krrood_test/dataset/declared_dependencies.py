@@ -58,6 +58,16 @@ class CheckoutDistribution:
             Requirement(requirement) for requirement in self.project["dependencies"]
         ]
 
+    def extra_requirements(self, *, extra: str) -> list[Requirement]:
+        """
+        :param extra: The name of one of the distribution's extras.
+        :return: The distributions that extra installs besides those of a plain install.
+        """
+        return [
+            Requirement(requirement)
+            for requirement in self.project["optional-dependencies"][extra]
+        ]
+
     @property
     def source_directory(self) -> Path:
         """
@@ -132,11 +142,16 @@ class UndeclaredModules:
     Every krrood distribution of the checkout, whose subpackages share :mod:`krrood`.
     """
 
+    extras: tuple[str, ...] = ()
+    """
+    The extras the distribution is installed with; a plain install has none.
+    """
+
     @cached_property
     def declared_distribution_names(self) -> set[str]:
         """
-        The canonical names of the distribution and of every installed distribution a
-        plain install of it brings along.
+        The canonical names of the distribution and of every installed distribution its
+        install brings along, those of the extras each requirement asks for included.
         """
         checkout_by_name = {
             member.distribution_name: member for member in self.checkout
@@ -147,16 +162,23 @@ class UndeclaredModules:
         }
         declared = {self.distribution.distribution_name}
         pending = deque(self.distribution.requirements)
+        for extra in self.extras:
+            pending.extend(self.distribution.extra_requirements(extra=extra))
+        followed = set()
         while pending:
             requirement = pending.popleft()
             name = canonicalize_name(requirement.name)
-            if name in declared:
+            if requirement in followed:
                 continue
+            followed.add(requirement)
             if requirement.marker and not requirement.marker.evaluate({"extra": ""}):
                 continue
             declared.add(name)
             if name in checkout_by_name:
-                pending.extend(checkout_by_name[name].requirements)
+                member = checkout_by_name[name]
+                pending.extend(member.requirements)
+                for extra in requirement.extras:
+                    pending.extend(member.extra_requirements(extra=extra))
             elif name in installed_names:
                 pending.extend(
                     Requirement(requirement)

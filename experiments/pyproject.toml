@@ -14,7 +14,7 @@ dependencies = [
     "cramph>=26.11.0",
     "giskardpy>=26.11.0",
     "h5py",
-    "krrood-core>=26.12.1",
+    "krrood-core[graph]>=26.12.1",
     "krrood-eql>=26.12.1",
     "krrood-ontomatic>=26.12.1",
     "krrood-ormatic>=26.12.1",

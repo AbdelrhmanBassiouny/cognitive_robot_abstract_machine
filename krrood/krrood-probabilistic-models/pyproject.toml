@@ -45,7 +45,7 @@ dependencies = [
     "dnutils",
     "arff",
     "deprecated",
-    "krrood-core==26.12.1",
+    "krrood-core[graph]==26.12.1",
     "krrood-serialization==26.12.1",
     "krrood-eql==26.12.1",
     "krrood-ormatic==26.12.1",

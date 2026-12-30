@@ -10,7 +10,7 @@ project-excludes = ["**/*venv/**/*"]
 name = "krrood"
 version = "26.12.1"
 dependencies = [
-    "krrood-core==26.12.1",
+    "krrood-core[graph]==26.12.1",
     "krrood-serialization==26.12.1",
     "krrood-code-generation==26.12.1",
     "krrood-symbolic-math==26.12.1",

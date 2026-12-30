@@ -12,6 +12,7 @@ pip install krrood-core
 
 Optional features:
 
+- `pip install "krrood-core[graph]"`: class diagrams (`krrood.class_diagrams.class_diagram`), the symbol graph (`krrood.symbol_graph`), roles (`krrood.patterns.role`) and `krrood.patterns.factory_and_kwargs`, which need rustworkx. Every other module works without it.
 - `pip install "krrood-core[ontomatic]"`
 
 ## Modules

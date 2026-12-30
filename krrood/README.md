@@ -31,6 +31,12 @@ and every part keeps its `krrood.*` import path:
 | `krrood-random-events` | `krrood.random_events` |
 | `krrood-probabilistic-models` | `krrood.probabilistic_models` |
 
+On its own, `krrood-core` needs its `graph` extra for class diagrams, the symbol graph,
+roles and `krrood.patterns.factory_and_kwargs`; its other modules need no graph library:
+```bash
+pip install "krrood-core[graph]"
+```
+
 The graph visualizers need the `visualization` extra:
 ```bash
 pip install "krrood[visualization]"

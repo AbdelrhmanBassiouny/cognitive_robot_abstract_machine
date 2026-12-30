@@ -27,18 +27,63 @@ authors = [
 ]
 dependencies = [
     "typing-extensions>=4.12.2",
-    "rustworkx>=0.14.0",
     "sortedcontainers",
 ]
 
 [tool.basstler.core-boundary]
-# Everything krrood-core ships is core: a plain `pip install krrood-core` must be able to
-# load it on every platform. `basstler code-rules check` reports a module that loads a module of
-# another distribution, or a distribution outside `dependencies`, at module level.
+# The modules a plain `pip install krrood-core` must be able to load on every platform;
+# krrood.class_diagrams.class_diagram, krrood.symbol_graph, krrood.patterns.role and
+# krrood.patterns.factory_and_kwargs need the extra graph. `basstler code-rules check`
+# reports a core module that loads a module outside core, or a distribution outside
+# `dependencies`, at module level.
 core = [
-    "krrood",
+    "krrood._version",
+    "krrood.bounds",
+    "krrood.class_diagrams.attribute_introspector",
+    "krrood.class_diagrams.call_arguments",
+    "krrood.class_diagrams.call_signature",
+    "krrood.class_diagrams.collection_kind",
+    "krrood.class_diagrams.exceptions",
+    "krrood.class_diagrams.factory_method_registry",
+    "krrood.class_diagrams.factory_parameter",
+    "krrood.class_diagrams.field_declaration",
+    "krrood.class_diagrams.leaf_kind",
+    "krrood.class_diagrams.method_classifier",
+    "krrood.class_diagrams.mocking",
+    "krrood.class_diagrams.progress_report",
+    "krrood.class_diagrams.utils",
+    "krrood.class_diagrams.wrapped_field",
+    "krrood.exceptions",
+    "krrood.patterns.caching",
+    "krrood.patterns.called_positionally",
+    "krrood.patterns.cartesian_product",
+    "krrood.patterns.classproperty",
+    "krrood.patterns.dataclass_association_with_delegation",
+    "krrood.patterns.dataclass_deep_copy",
+    "krrood.patterns.dataclass_field_descriptor",
+    "krrood.patterns.dataclass_instance_enumeration",
+    "krrood.patterns.exceptions",
+    "krrood.patterns.field_metadata",
+    "krrood.patterns.float_enumeration",
+    "krrood.patterns.has_generic",
+    "krrood.patterns.hashed_by_identity",
+    "krrood.patterns.identifier_and_name",
+    "krrood.patterns.interface",
+    "krrood.patterns.method_marker",
+    "krrood.patterns.mixin",
+    "krrood.patterns.one_class_per_domain_class",
+    "krrood.patterns.path_enumeration",
+    "krrood.patterns.role_registry",
+    "krrood.patterns.specificity_ranking",
+    "krrood.patterns.subclass_safe_generic",
+    "krrood.singleton",
+    "krrood.source_analysis",
+    "krrood.units",
+    "krrood.utils",
 ]
-# The distributions core may load, with everything they require.
+# The distributions core may load, with everything they require. rustworkx and its numpy come
+# only with the extra graph; test/krrood_test/test_declared_dependencies.py checks that
+# core loads without them.
 dependencies = [
     "typing-extensions",
     "rustworkx",
@@ -48,6 +93,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# Class diagrams, the symbol graph and the patterns built on them hold their graphs in it.
+graph = [
+    "rustworkx>=0.14.0",
+]
 # The descriptors ontomatic generates are recognized only once it is installed.
 ontomatic = [
     "krrood-ontomatic==26.12.1",

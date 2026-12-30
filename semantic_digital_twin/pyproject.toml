@@ -62,7 +62,7 @@ dependencies = [
     "imageio-ffmpeg",
     "psutil~=5.9.0",
     "giskardpy_bullet_bindings==1.1.0",
-    "krrood-core>=26.12.1",
+    "krrood-core[graph]>=26.12.1",
     "krrood-eql>=26.12.1",
     "krrood-ormatic>=26.12.1",
     "krrood-probabilistic>=26.12.1",
