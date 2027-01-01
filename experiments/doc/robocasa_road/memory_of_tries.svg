@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 330" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <defs><marker id="tip" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#444"/></marker></defs>
+  <rect width="900" height="330" fill="#ffffff"/>
+  <g fill="#eef3fb" stroke="#4a6fa5" stroke-width="1.5">
+    <rect x="20" y="40" width="180" height="90" rx="8"/><rect x="250" y="40" width="180" height="90" rx="8"/>
+    <rect x="480" y="40" width="180" height="90" rx="8"/><rect x="710" y="40" width="170" height="90" rx="8"/>
+  </g>
+  <g fill="#fdf4e3" stroke="#b9832f" stroke-width="1.5"><rect x="250" y="220" width="180" height="90" rx="8"/><rect x="710" y="220" width="170" height="90" rx="8"/></g>
+  <g text-anchor="middle" fill="#222">
+    <g font-weight="bold"><text x="110" y="64">1. See</text><text x="340" y="64">2. Expect</text><text x="570" y="64">3. Try, and feel</text><text x="795" y="64">4. What came of it</text><text x="340" y="244">What holds for all</text><text x="795" y="244">All tries</text></g>
+    <text x="110" y="88">a door never met:</text><text x="110" y="106">size, hinge side, weight</text>
+    <text x="340" y="88">force along the way,</text><text x="340" y="106">will it work, how sure</text>
+    <text x="570" y="88">gently where unsure;</text><text x="570" y="106">stop outside the range</text>
+    <text x="795" y="88">open, blocked at x,</text><text x="795" y="106">slipped, knocked</text>
+    <text x="340" y="268">how force hangs together</text><text x="340" y="286">with size, weight, way</text>
+    <text x="795" y="268">kept with what was</text><text x="795" y="286">expected before</text>
+    <text x="375" y="165" text-anchor="start" font-size="13" fill="#444">each centimetre felt narrows the range for this door</text>
+    <text x="570" y="256" font-size="13" fill="#444">worked out anew from all tries;</text><text x="570" y="284" font-size="13" fill="#444">a wrong try is marked and left out</text>
+  </g>
+  <g fill="none" stroke="#444" stroke-width="1.6" marker-end="url(#tip)">
+    <path d="M200,85 H248"/><path d="M430,85 H478"/><path d="M660,85 H708"/><path d="M795,130 V218"/><path d="M710,265 H432"/><path d="M340,220 V132"/>
+    <path d="M570,130 V146 H360 V132" stroke-dasharray="5 4"/>
+  </g>
+</svg>
