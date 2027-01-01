@@ -1,0 +1,52 @@
+{
+ "arguments": [
+  "/opt/cram/out/runs/food/new/seed_200_run_2.chain.json",
+  "--seed",
+  "200",
+  "--time-limit",
+  "1500",
+  "--start-posture-between-jobs",
+  "--jobs",
+  "door open",
+  "rack out",
+  "food onto the tray"
+ ],
+ "skip_look": false,
+ "ways_back": [
+  {
+   "asked": 0.2,
+   "went": 0.1951,
+   "press": {
+    "newtons": 0.0
+   },
+   "hand_press": {
+    "newtons": 1.15,
+    "by": "gripper0_right_right_gripper",
+    "on": "obj_main"
+   },
+   "ended": "SUCCEEDED",
+   "near_after": [
+    [
+     0.0421,
+     "mobilebase0_wheeled_base",
+     "island_panel_cab_right_island_group_base_main"
+    ],
+    [
+     0.0421,
+     "mobilebase0_wheeled_base",
+     "island_panel_cab_right_island_group_1_main"
+    ],
+    [
+     0.0537,
+     "mobilebase0_wheeled_base",
+     "island_panel_cab_right_island_group_1_door_main"
+    ]
+   ]
+  }
+ ],
+ "base_press": {
+  "newtons": 0.0,
+  "on": null
+ },
+ "failures": []
+}

@@ -1,0 +1,70 @@
+{
+ "arguments": [
+  "AdjustWaterTemperature",
+  "--layout",
+  "LAYOUT014",
+  "--seed",
+  "0",
+  "--physics",
+  "--robot",
+  "panda_omron",
+  "--time-limit",
+  "900"
+ ],
+ "skip_look": true,
+ "ways_back": [
+  {
+   "asked": 0.3,
+   "went": 0.0295,
+   "press": {
+    "newtons": 0.0
+   },
+   "hand_press": {
+    "newtons": 0.0
+   },
+   "ended": "SUCCEEDED",
+   "near_after": [
+    [
+     0.0493,
+     "mobilebase0_wheeled_base",
+     "stove_main_group_1_main"
+    ],
+    [
+     0.0517,
+     "mobilebase0_wheeled_base",
+     "stove_main_group_1_door"
+    ]
+   ]
+  },
+  {
+   "asked": 0.101,
+   "went": 0.0953,
+   "press": {
+    "newtons": 0.0
+   },
+   "hand_press": {
+    "newtons": 26.079,
+    "by": "gripper0_right_leftfinger",
+    "on": "sink_1_island_group_1_handle"
+   },
+   "ended": "SUCCEEDED",
+   "near_after": [
+    [
+     0.0766,
+     "robot0_link5",
+     "sink_1_island_group_1_main"
+    ]
+   ]
+  }
+ ],
+ "base_press": {
+  "newtons": 0.0,
+  "on": null
+ },
+ "failures": [
+  [
+   "EmptyUnderspecified",
+   "BackOffAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+  ]
+ ]
+}

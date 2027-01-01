@@ -1,0 +1,73 @@
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+[robosuite WARNING] No private macro file found! (macros.py:57)
+WARNING:macros.py::57 <module> No private macro file found!
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:58)
+WARNING:macros.py::58 <module> It is recommended to use a private macro file
+[robosuite WARNING] To setup, run: python /opt/cram/robosuite_repo/robosuite/scripts/setup_macros.py (macros.py:59)
+WARNING:macros.py::59 <module> To setup, run: python /opt/cram/robosuite_repo/robosuite/scripts/setup_macros.py
+[robosuite WARNING] Could not import robosuite_models. Some robots may not be available. If you want to use these robots, please install robosuite_models from source (https://github.com/ARISE-Initiative/robosuite_models) or through pip install. (__init__.py:30)
+WARNING:__init__.py::30 <module> Could not import robosuite_models. Some robots may not be available. If you want to use these robots, please install robosuite_models from source (https://github.com/ARISE-Initiative/robosuite_models) or through pip install.
+[robosuite WARNING] Could not load the mink-based whole-body IK. Make sure you install related import properly (e.g. pip install mink==0.0.5), otherwise you will not be able to use the default IK controller setting for GR1 robot. (__init__.py:40)
+WARNING:__init__.py::40 <module> Could not load the mink-based whole-body IK. Make sure you install related import properly (e.g. pip install mink==0.0.5), otherwise you will not be able to use the default IK controller setting for GR1 robot.
+[robosuite WARNING] No private macro file found! (macros.py:28)
+WARNING:macros.py::28 <module> No private macro file found!
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:29)
+WARNING:macros.py::29 <module> It is recommended to use a private macro file
+[robosuite WARNING] To setup, run: python /opt/cram/robocasa_repo/robocasa/scripts/setup_macros.py (macros.py:30)
+WARNING:macros.py::30 <module> To setup, run: python /opt/cram/robocasa_repo/robocasa/scripts/setup_macros.py
+WARNING: mimicgen environments not imported since mimicgen is not installed!
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+[robosuite INFO] Loading controller configuration from: /opt/cram/robosuite_repo/robosuite/controllers/config/robots/default_pandaomron.json (composite_controller_factory.py:121)
+INFO:robosuite_logs:Loading controller configuration from: /opt/cram/robosuite_repo/robosuite/controllers/config/robots/default_pandaomron.json
+INFO:experiments.robocasa_atomic_tasks.tasks:AdjustWaterTemperature: The water running in the sink is cold. Adjust the faucet handle to run the water hot. Make sure to keep the water on.
+INFO:experiments.robocasa_atomic_tasks.episode:Physical simulation started in 8 s
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 384 boxes around 40 obstacles, path of 3 points, in 2.8 s
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 384 boxes around 40 obstacles, path of 3 points, in 2.6 s
+WAY BACK {'asked': 0.3, 'went': 0.2951, 'press': {'newtons': 0.0}, 'hand_press': {'newtons': 0.0}, 'ended': 'SUCCEEDED', 'near_after': []}
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 389 boxes around 39 obstacles, path of 2 points, in 1.5 s
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 389 boxes around 39 obstacles, path of 2 points, in 1.5 s
+WAY BACK {'asked': 0.3, 'went': 0.1449, 'press': {'newtons': 0.0}, 'hand_press': {'newtons': 0.0}, 'ended': 'SUCCEEDED', 'near_after': [(0.0496, 'mobilebase0_wheeled_base', 'stack_3_main_group_1_door_handle_main'), (0.0496, 'mobilebase0_wheeled_base', 'stack_3_main_group_2_door_handle_main'), (0.094, 'mobilebase0_wheeled_base', 'stack_3_main_group_2_door_main'), (0.094, 'mobilebase0_wheeled_base', 'stack_3_main_group_1_door_main')]}
+INFO:coraplex.plans.underspecified:PutAFingerBesideTheFaucetHandleAction#None in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link5', 'sink_island_group_spout'): -0.0038485982625121426 < 0.0
+
+PLAN FAILED ['EmptyUnderspecified', 'PutAFingerBesideTheFaucetHandleAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail.']
+Traceback (most recent call last):
+  File "/opt/cram/bin/measure.py", line 123, in <module>
+    runpy.run_path(os.environ["BASE_SCRIPT"], run_name="__main__")
+  File "<frozen runpy>", line 286, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "experiments/scripts/robocasa_atomic_tasks/run_task.py", line 83, in <module>
+    succeeded = task.run()
+                ^^^^^^^^^^
+  File "/opt/cram/changed/experiments/src/experiments/robocasa_atomic_tasks/tasks.py", line 169, in run
+    self.solve(episode)
+  File "/opt/cram/changed/experiments/src/experiments/robocasa_atomic_tasks/sink.py", line 213, in solve
+    ).raise_if_failed()
+      ^^^^^^^^^^^^^^^^^
+  File "/home/user/cognitive_robot_abstract_machine/coraplex/src/coraplex/plans/executors.py", line 118, in raise_if_failed
+    raise self.failure
+coraplex.plans.failures.EmptyUnderspecified: PutAFingerBesideTheFaucetHandleAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.

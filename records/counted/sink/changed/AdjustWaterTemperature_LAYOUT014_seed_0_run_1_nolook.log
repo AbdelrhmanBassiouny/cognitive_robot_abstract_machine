@@ -1,0 +1,73 @@
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+[robosuite WARNING] No private macro file found! (macros.py:57)
+WARNING:macros.py::57 <module> No private macro file found!
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:58)
+WARNING:macros.py::58 <module> It is recommended to use a private macro file
+[robosuite WARNING] To setup, run: python /opt/cram/robosuite_repo/robosuite/scripts/setup_macros.py (macros.py:59)
+WARNING:macros.py::59 <module> To setup, run: python /opt/cram/robosuite_repo/robosuite/scripts/setup_macros.py
+[robosuite WARNING] Could not import robosuite_models. Some robots may not be available. If you want to use these robots, please install robosuite_models from source (https://github.com/ARISE-Initiative/robosuite_models) or through pip install. (__init__.py:30)
+WARNING:__init__.py::30 <module> Could not import robosuite_models. Some robots may not be available. If you want to use these robots, please install robosuite_models from source (https://github.com/ARISE-Initiative/robosuite_models) or through pip install.
+[robosuite WARNING] Could not load the mink-based whole-body IK. Make sure you install related import properly (e.g. pip install mink==0.0.5), otherwise you will not be able to use the default IK controller setting for GR1 robot. (__init__.py:40)
+WARNING:__init__.py::40 <module> Could not load the mink-based whole-body IK. Make sure you install related import properly (e.g. pip install mink==0.0.5), otherwise you will not be able to use the default IK controller setting for GR1 robot.
+[robosuite WARNING] No private macro file found! (macros.py:28)
+WARNING:macros.py::28 <module> No private macro file found!
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:29)
+WARNING:macros.py::29 <module> It is recommended to use a private macro file
+[robosuite WARNING] To setup, run: python /opt/cram/robocasa_repo/robocasa/scripts/setup_macros.py (macros.py:30)
+WARNING:macros.py::30 <module> To setup, run: python /opt/cram/robocasa_repo/robocasa/scripts/setup_macros.py
+WARNING: mimicgen environments not imported since mimicgen is not installed!
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+[robosuite INFO] Loading controller configuration from: /opt/cram/robosuite_repo/robosuite/controllers/config/robots/default_pandaomron.json (composite_controller_factory.py:121)
+INFO:robosuite_logs:Loading controller configuration from: /opt/cram/robosuite_repo/robosuite/controllers/config/robots/default_pandaomron.json
+INFO:experiments.robocasa_atomic_tasks.tasks:AdjustWaterTemperature: The water running in the sink is hot. Adjust the faucet handle to run the water cold. Make sure to keep the water on.
+INFO:experiments.robocasa_atomic_tasks.episode:Physical simulation started in 7 s
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 327 boxes around 35 obstacles, path of 3 points, in 1.1 s
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 327 boxes around 35 obstacles, path of 3 points, in 1.2 s
+WAY BACK {'asked': 0.3, 'went': 0.0295, 'press': {'newtons': 0.0}, 'hand_press': {'newtons': 0.0}, 'ended': 'SUCCEEDED', 'near_after': [(0.0493, 'mobilebase0_wheeled_base', 'stove_main_group_1_main'), (0.0517, 'mobilebase0_wheeled_base', 'stove_main_group_1_door')]}
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 369 boxes around 37 obstacles, path of 2 points, in 1.0 s
+WAY BACK {'asked': 0.101, 'went': 0.0953, 'press': {'newtons': 0.0}, 'hand_press': {'newtons': 27.776, 'by': 'gripper0_right_leftfinger', 'on': 'sink_1_island_group_1_handle'}, 'ended': 'SUCCEEDED', 'near_after': [(0.0765, 'robot0_link5', 'sink_1_island_group_1_main')]}
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 497 boxes around 42 obstacles, path of 2 points, in 1.3 s
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 497 boxes around 42 obstacles, path of 2 points, in 1.8 s
+INFO:coraplex.plans.underspecified:BackOffAction#None in StatementNode failed its trial: The base went back 0.005 m, less than the 0.020 m it needs to get clear. Close to the robot: stove_main_group_1_door, stove_main_group_1_main.
+Suggestion: Stand where there is room behind the base, or clear what is in the way.
+PLAN FAILED ['EmptyUnderspecified', 'BackOffAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail.']
+Traceback (most recent call last):
+  File "/opt/cram/bin/measure.py", line 123, in <module>
+    runpy.run_path(os.environ["BASE_SCRIPT"], run_name="__main__")
+  File "<frozen runpy>", line 286, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "experiments/scripts/robocasa_atomic_tasks/run_task.py", line 83, in <module>
+    succeeded = task.run()
+                ^^^^^^^^^^
+  File "/opt/cram/changed/experiments/src/experiments/robocasa_atomic_tasks/tasks.py", line 169, in run
+    self.solve(episode)
+  File "/opt/cram/changed/experiments/src/experiments/robocasa_atomic_tasks/sink.py", line 213, in solve
+    ).raise_if_failed()
+      ^^^^^^^^^^^^^^^^^
+  File "/home/user/cognitive_robot_abstract_machine/coraplex/src/coraplex/plans/executors.py", line 118, in raise_if_failed
+    raise self.failure
+coraplex.plans.failures.EmptyUnderspecified: BackOffAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.

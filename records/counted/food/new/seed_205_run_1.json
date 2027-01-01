@@ -1,0 +1,21 @@
+{
+ "arguments": [
+  "/opt/cram/out/runs/food/new/seed_205_run_1.chain.json",
+  "--seed",
+  "205",
+  "--time-limit",
+  "1500",
+  "--start-posture-between-jobs",
+  "--jobs",
+  "door open",
+  "rack out",
+  "food onto the tray"
+ ],
+ "skip_look": false,
+ "ways_back": [],
+ "base_press": {
+  "newtons": 0.0,
+  "on": null
+ },
+ "failures": []
+}

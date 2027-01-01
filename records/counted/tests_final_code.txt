@@ -1,0 +1,5 @@
+Run on 447c4ddf5, the three files the last change can touch, and the new tests:
+test_sink_tasks.py: 1 failed (AdjustWaterTemperature, as with the old code), 3 passed
+test_turning_the_water_cold.py: 3 passed (2 failed with the old and the counted code)
+test_back_off.py: 6 passed
+test_stored_runs.py: cannot load, old and new: the generated database module is not built

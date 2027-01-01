@@ -1,0 +1,50 @@
+{
+ "arguments": [
+  "TurnSinkSpout",
+  "--layout",
+  "LAYOUT014",
+  "--seed",
+  "0",
+  "--physics",
+  "--robot",
+  "panda_omron",
+  "--time-limit",
+  "900"
+ ],
+ "skip_look": true,
+ "ways_back": [
+  {
+   "asked": 0.3,
+   "went": 0.0315,
+   "press": {
+    "newtons": 0.0
+   },
+   "hand_press": {
+    "newtons": 0.0
+   },
+   "ended": "SUCCEEDED",
+   "near_after": [
+    [
+     0.0493,
+     "mobilebase0_wheeled_base",
+     "stove_main_group_1_main"
+    ],
+    [
+     0.0518,
+     "mobilebase0_wheeled_base",
+     "stove_main_group_1_door"
+    ]
+   ]
+  }
+ ],
+ "base_press": {
+  "newtons": 0.0,
+  "on": null
+ },
+ "failures": [
+  [
+   "MotionMadeNoProgress",
+   "HolonomicBaseGoal/position#6 stopped approaching a goal for 0:00:05. | Suggestion: Check whether the goal is reachable, whether another task of equal or higher weight is opposing it, or whether the robot is at a joint limit."
+  ]
+ ]
+}

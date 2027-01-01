@@ -1,0 +1,83 @@
+== counter_to_oven_trials
+FAILED test/experiments_test/robocasa_atomic_tasks_test/test_counter_to_oven_trials.py::test_a_kept_trial_is_read_back_as_it_was_tried
+=================== 1 failed, 1 passed, 3 warnings in 2.11s ====================
+== episode
+======================== 2 passed, 3 warnings in 27.89s ========================
+== judge
+======================== 1 passed, 3 warnings in 1.52s =========================
+== lifting_out_of_the_sink
+======================== 2 passed, 3 warnings in 45.33s ========================
+== moving_from_the_sink_onto_a_plate
+    ).raise_if_failed()
+    def raise_if_failed(self) -> None:
+        :raises PlanFailure: :attr:`failure`, if the plan failed.
+FAILED test/experiments_test/robocasa_atomic_tasks_test/test_moving_from_the_sink_onto_a_plate.py::test_moving_the_broccoli_onto_the_plate_accomplishes_the_task
+============== 1 failed, 1 passed, 3 warnings in 73.98s (0:01:13) ==============
+== oven_rack_trials
+FAILED test/experiments_test/robocasa_atomic_tasks_test/test_oven_rack_trials.py::test_a_kept_trial_is_read_back_as_it_was_tried
+=================== 1 failed, 1 passed, 3 warnings in 1.90s ====================
+== putting_into_a_fixture
+        episode.run([sink.lift_the_hand_out()]).raise_if_failed()
+        episode.run([stand_facing_the_object(sink)]).raise_if_failed()
+FAILED test/experiments_test/robocasa_atomic_tasks_test/test_putting_into_a_fixture.py::test_putting_the_object_into_the_sink_from_above_accomplishes_the_task
+============= 1 failed, 1 passed, 3 warnings in 409.60s (0:06:49) ==============
+== sink_actions
+================== 6 passed, 3 warnings in 113.54s (0:01:53) ===================
+== sink_tasks
+    ).raise_if_failed()
+    def raise_if_failed(self) -> None:
+        :raises PlanFailure: :attr:`failure`, if the plan failed.
+    ).raise_if_failed()
+    def raise_if_failed(self) -> None:
+        :raises PlanFailure: :attr:`failure`, if the plan failed.
+FAILED test/experiments_test/robocasa_atomic_tasks_test/test_sink_tasks.py::test_the_panda_omron_accomplishes_the_sink_task_in_physics[TurnOffSinkFaucet]
+FAILED test/experiments_test/robocasa_atomic_tasks_test/test_sink_tasks.py::test_the_panda_omron_accomplishes_the_sink_task_in_physics[AdjustWaterTemperature]
+============= 2 failed, 2 passed, 3 warnings in 224.30s (0:03:44) ==============
+== sink_trials
+======================== 4 passed, 3 warnings in 53.96s ========================
+== slide_oven_rack
+================== 7 passed, 3 warnings in 553.17s (0:09:13) ===================
+== stored_runs
+ERROR test/experiments_test/robocasa_atomic_tasks_test/test_stored_runs.py
+== task_board
+======================== 9 passed, 3 warnings in 2.06s =========================
+== turning_the_faucet_off
+INFO:underspecified.py::542 succeeds LeaveTheSinkAction#None in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+        running_sink.episode.run([running_sink.lift_the_hand_out()]).raise_if_failed()
+INFO     coraplex.plans.underspecified:underspecified.py:542 LeaveTheSinkAction#None in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+FAILED test/experiments_test/robocasa_atomic_tasks_test/test_turning_the_faucet_off.py::test_turning_the_faucet_off_once_the_hand_is_out_stops_the_water
+============= 1 failed, 4 passed, 3 warnings in 196.13s (0:03:16) ==============
+== turning_the_spout
+>       spout_sink.episode.run([spout_sink.lift_the_hand_out()]).raise_if_failed()
+coraplex/src/coraplex/plans/executors.py:118: in raise_if_failed
+>       spout_sink.episode.run([spout_sink.lift_the_hand_out()]).raise_if_failed()
+coraplex/src/coraplex/plans/executors.py:118: in raise_if_failed
+FAILED test/experiments_test/robocasa_atomic_tasks_test/test_turning_the_spout.py::test_turning_the_spout_turns_it_to_the_side_asked_for
+FAILED test/experiments_test/robocasa_atomic_tasks_test/test_turning_the_spout.py::test_turning_the_spout_leaves_the_hand_outside_the_basin
+FAILED test/experiments_test/robocasa_atomic_tasks_test/test_turning_the_spout.py::test_turning_the_spout_is_refused_while_the_hand_is_in_the_sink
+======================== 3 failed, 3 warnings in 51.26s ========================
+== turning_the_water_cold
+.INFO:underspecified.py::542 succeeds BackOffAction#None in StatementNode failed its trial: Violated collision constraints: 
+FINFO:underspecified.py::542 succeeds BackOffAction#None in StatementNode failed its trial: Violated collision constraints: 
+INFO     coraplex.plans.underspecified:underspecified.py:542 BackOffAction#None in StatementNode failed its trial: Violated collision constraints: 
+>       hot_sink.episode.run([hot_sink.turn_the_water_cold()]).raise_if_failed()
+    def raise_if_failed(self) -> None:
+        :raises PlanFailure: :attr:`failure`, if the plan failed.
+INFO     coraplex.plans.underspecified:underspecified.py:542 BackOffAction#None in StatementNode failed its trial: Violated collision constraints: 
+FAILED test/experiments_test/robocasa_atomic_tasks_test/test_turning_the_water_cold.py::test_turning_the_water_cold_runs_the_water_cold
+FAILED test/experiments_test/robocasa_atomic_tasks_test/test_turning_the_water_cold.py::test_turning_the_water_cold_leaves_the_hand_outside_the_basin
+============== 2 failed, 1 passed, 3 warnings in 68.08s (0:01:08) ==============
+== turning_the_water_hot
+        cold_sink.episode.run([cold_sink.lift_the_hand_out()]).raise_if_failed()
+>       cold_sink.episode.run([cold_sink.turn_the_water_hot()]).raise_if_failed()
+    def raise_if_failed(self) -> None:
+        :raises PlanFailure: :attr:`failure`, if the plan failed.
+        cold_sink.episode.run([cold_sink.lift_the_hand_out()]).raise_if_failed()
+>       cold_sink.episode.run([cold_sink.turn_the_water_hot()]).raise_if_failed()
+    def raise_if_failed(self) -> None:
+        :raises PlanFailure: :attr:`failure`, if the plan failed.
+FAILED test/experiments_test/robocasa_atomic_tasks_test/test_turning_the_water_hot.py::test_turning_the_water_hot_leaves_the_hand_outside_the_basin
+FAILED test/experiments_test/robocasa_atomic_tasks_test/test_turning_the_water_hot.py::test_lifting_the_lever_after_turning_the_water_hot_runs_the_water_hot
+============= 2 failed, 2 passed, 3 warnings in 178.64s (0:02:58) ==============
+== lowering_until_touching
+======================== 3 passed, 3 warnings in 1.77s =========================

@@ -1,0 +1,67 @@
+{
+ "arguments": [
+  "TurnOffSinkFaucet",
+  "--layout",
+  "LAYOUT007",
+  "--seed",
+  "0",
+  "--physics",
+  "--robot",
+  "panda_omron",
+  "--time-limit",
+  "900"
+ ],
+ "skip_look": false,
+ "ways_back": [
+  {
+   "asked": 0.3,
+   "went": 0.2933,
+   "press": {
+    "newtons": 0.0
+   },
+   "hand_press": {
+    "newtons": 0.0
+   },
+   "ended": "SUCCEEDED",
+   "near_after": []
+  },
+  {
+   "asked": 0.3,
+   "went": 0.2911,
+   "press": {
+    "newtons": 0.0
+   },
+   "hand_press": {
+    "newtons": 0.0
+   },
+   "ended": "SUCCEEDED",
+   "near_after": [
+    [
+     0.0488,
+     "mobilebase0_wheeled_base",
+     "stack_3_main_group_2_door_handle_main"
+    ],
+    [
+     0.0488,
+     "mobilebase0_wheeled_base",
+     "stack_3_main_group_1_door_handle_main"
+    ],
+    [
+     0.0921,
+     "mobilebase0_wheeled_base",
+     "stack_3_main_group_2_door_main"
+    ],
+    [
+     0.0921,
+     "mobilebase0_wheeled_base",
+     "stack_3_main_group_1_door_main"
+    ]
+   ]
+  }
+ ],
+ "base_press": {
+  "newtons": 0.0,
+  "on": null
+ },
+ "failures": []
+}

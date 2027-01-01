@@ -1,0 +1,26 @@
+{
+ "arguments": [
+  "/opt/cram/out/runs/food/new/seed_205_run_2.chain.json",
+  "--seed",
+  "205",
+  "--time-limit",
+  "1500",
+  "--start-posture-between-jobs",
+  "--jobs",
+  "door open",
+  "rack out",
+  "food onto the tray"
+ ],
+ "skip_look": false,
+ "ways_back": [],
+ "base_press": {
+  "newtons": 0.0,
+  "on": null
+ },
+ "failures": [
+  [
+   "MotionMadeNoProgress",
+   "MoveGripper/width#3 stopped approaching a goal for 0:00:05. Blocked: MoveGripper/width#3 drives gripper0_right_finger_joint1 into its upper position limit. | Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at."
+  ]
+ ]
+}

@@ -1,0 +1,101 @@
+{
+ "arguments": [
+  "AdjustWaterTemperature",
+  "--layout",
+  "LAYOUT007",
+  "--seed",
+  "3",
+  "--physics",
+  "--robot",
+  "panda_omron",
+  "--time-limit",
+  "900"
+ ],
+ "skip_look": false,
+ "ways_back": [
+  {
+   "asked": 0.3,
+   "went": 0.2951,
+   "press": {
+    "newtons": 0.0
+   },
+   "hand_press": {
+    "newtons": 0.0
+   },
+   "ended": "SUCCEEDED",
+   "near_after": [
+    [
+     0.0977,
+     "mobilebase0_wheeled_base",
+     "stack_3_main_group_2_door_handle_main"
+    ],
+    [
+     0.0977,
+     "mobilebase0_wheeled_base",
+     "stack_3_main_group_1_door_handle_main"
+    ]
+   ]
+  },
+  {
+   "asked": 0.101,
+   "went": 0.0951,
+   "press": {
+    "newtons": 0.0
+   },
+   "hand_press": {
+    "newtons": 0.0
+   },
+   "ended": "SUCCEEDED",
+   "near_after": [
+    [
+     0.064,
+     "robot0_link5",
+     "sink_island_group_spout"
+    ]
+   ]
+  },
+  {
+   "asked": 0.3,
+   "went": 0.1538,
+   "press": {
+    "newtons": 0.0
+   },
+   "hand_press": {
+    "newtons": 0.0
+   },
+   "ended": "SUCCEEDED",
+   "near_after": [
+    [
+     0.0496,
+     "mobilebase0_wheeled_base",
+     "stack_3_main_group_2_door_handle_main"
+    ],
+    [
+     0.0496,
+     "mobilebase0_wheeled_base",
+     "stack_3_main_group_1_door_handle_main"
+    ],
+    [
+     0.0861,
+     "mobilebase0_wheeled_base",
+     "stack_4_main_group_1_left_door_main"
+    ],
+    [
+     0.0906,
+     "mobilebase0_wheeled_base",
+     "stack_3_main_group_2_door_main"
+    ],
+    [
+     0.0906,
+     "mobilebase0_wheeled_base",
+     "stack_3_main_group_1_door_main"
+    ]
+   ]
+  }
+ ],
+ "base_press": {
+  "newtons": 0.0,
+  "on": null
+ },
+ "failures": []
+}

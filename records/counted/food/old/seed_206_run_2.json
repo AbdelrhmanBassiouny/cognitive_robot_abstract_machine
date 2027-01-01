@@ -1,0 +1,26 @@
+{
+ "arguments": [
+  "/opt/cram/out/runs/food/old/seed_206_run_2.chain.json",
+  "--seed",
+  "206",
+  "--time-limit",
+  "1500",
+  "--start-posture-between-jobs",
+  "--jobs",
+  "door open",
+  "rack out",
+  "food onto the tray"
+ ],
+ "skip_look": false,
+ "ways_back": [],
+ "base_press": {
+  "newtons": 0.0,
+  "on": null
+ },
+ "failures": [
+  [
+   "MotionMadeNoProgress",
+   "CartesianPose/position#32 stopped approaching a goal for 0:00:05. | Suggestion: Check whether the goal is reachable, whether another task of equal or higher weight is opposing it, or whether the robot is at a joint limit."
+  ]
+ ]
+}

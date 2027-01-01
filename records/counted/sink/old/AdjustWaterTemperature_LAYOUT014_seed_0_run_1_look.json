@@ -1,0 +1,26 @@
+{
+ "arguments": [
+  "AdjustWaterTemperature",
+  "--layout",
+  "LAYOUT014",
+  "--seed",
+  "0",
+  "--physics",
+  "--robot",
+  "panda_omron",
+  "--time-limit",
+  "900"
+ ],
+ "skip_look": false,
+ "ways_back": [],
+ "base_press": {
+  "newtons": 0.0,
+  "on": null
+ },
+ "failures": [
+  [
+   "PreconditionsNotMet",
+   "LiftTheHandOutOfTheSinkAction cannot start: a VolumetricBoundingBox is not occupied. | Suggestion: Bring the world into a state these hold in first, by another action."
+  ]
+ ]
+}

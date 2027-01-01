@@ -1,0 +1,50 @@
+{
+ "arguments": [
+  "TurnOffSinkFaucet",
+  "--layout",
+  "LAYOUT007",
+  "--seed",
+  "1",
+  "--physics",
+  "--robot",
+  "panda_omron",
+  "--time-limit",
+  "900"
+ ],
+ "skip_look": false,
+ "ways_back": [
+  {
+   "asked": 0.3,
+   "went": 0.2933,
+   "press": {
+    "newtons": 0.0
+   },
+   "hand_press": {
+    "newtons": 0.0
+   },
+   "ended": "SUCCEEDED",
+   "near_after": [
+    [
+     0.0987,
+     "mobilebase0_wheeled_base",
+     "stack_3_main_group_2_door_handle_main"
+    ],
+    [
+     0.0987,
+     "mobilebase0_wheeled_base",
+     "stack_3_main_group_1_door_handle_main"
+    ]
+   ]
+  }
+ ],
+ "base_press": {
+  "newtons": 0.0,
+  "on": null
+ },
+ "failures": [
+  [
+   "MotionViolatedCollisionAvoidance",
+   "Violated collision constraints:  | ('robot0_link5', 'sink_island_group_spout'): -0.00047449482038442944 < 0.0"
+  ]
+ ]
+}

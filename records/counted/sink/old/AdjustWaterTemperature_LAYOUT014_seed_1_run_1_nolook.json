@@ -1,0 +1,26 @@
+{
+ "arguments": [
+  "AdjustWaterTemperature",
+  "--layout",
+  "LAYOUT014",
+  "--seed",
+  "1",
+  "--physics",
+  "--robot",
+  "panda_omron",
+  "--time-limit",
+  "900"
+ ],
+ "skip_look": true,
+ "ways_back": [],
+ "base_press": {
+  "newtons": 0.0,
+  "on": null
+ },
+ "failures": [
+  [
+   "EmptyUnderspecified",
+   "BackOffAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+  ]
+ ]
+}

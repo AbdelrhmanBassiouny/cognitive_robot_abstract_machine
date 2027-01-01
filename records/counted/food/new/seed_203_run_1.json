@@ -1,0 +1,26 @@
+{
+ "arguments": [
+  "/opt/cram/out/runs/food/new/seed_203_run_1.chain.json",
+  "--seed",
+  "203",
+  "--time-limit",
+  "1500",
+  "--start-posture-between-jobs",
+  "--jobs",
+  "door open",
+  "rack out",
+  "food onto the tray"
+ ],
+ "skip_look": false,
+ "ways_back": [],
+ "base_press": {
+  "newtons": 0.0,
+  "on": null
+ },
+ "failures": [
+  [
+   "NothingTouched",
+   "None of obj_main, gripper0_right_finger_joint2_tip, gripper0_right_finger_joint1_tip, gripper0_right_rightfinger, gripper0_right_leftfinger touched any of oven_tray_main within 0.160 m. | Suggestion: Start lower or above the bodies to touch, or let the tool frame go further down."
+  ]
+ ]
+}

@@ -1,0 +1,76 @@
+== counter_to_oven_trials
+FAILED test/experiments_test/robocasa_atomic_tasks_test/test_counter_to_oven_trials.py::test_a_kept_trial_is_read_back_as_it_was_tried
+=================== 1 failed, 1 passed, 3 warnings in 1.76s ====================
+== episode
+======================== 2 passed, 3 warnings in 15.27s ========================
+== judge
+======================== 1 passed, 3 warnings in 1.96s =========================
+== lifting_out_of_the_sink
+        :return: The outcome, holding why the plan failed if it did:
+>       sink.episode.run([sink.lift_it_out()]).raise_if_failed()
+    def raise_if_failed(self) -> None:
+        :raises PlanFailure: :attr:`failure`, if the plan failed.
+FAILED test/experiments_test/robocasa_atomic_tasks_test/test_lifting_out_of_the_sink.py::test_lifting_the_broccoli_out_of_the_sink_takes_it_out_of_the_basin
+FAILED test/experiments_test/robocasa_atomic_tasks_test/test_lifting_out_of_the_sink.py::test_lifting_the_broccoli_out_is_refused_once_it_is_out
+=================== 2 failed, 3 warnings in 68.46s (0:01:08) ===================
+== moving_from_the_sink_onto_a_plate
+WARNING:episode.py::590 get_clear Getting clear failed after MotionMadeNoProgress: JointPositionList#2 stopped approaching a goal for 0:00:05.
+INFO:underspecified.py::542 succeeds ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#3, CartesianPose/orientation#4 stopped approaching a goal for 0:00:05.
+    outcome.raise_if_failed()
+    def raise_if_failed(self) -> None:
+        :raises PlanFailure: :attr:`failure`, if the plan failed.
+WARNING  experiments.robocasa_atomic_tasks.episode:episode.py:590 Getting clear failed after MotionMadeNoProgress: JointPositionList#2 stopped approaching a goal for 0:00:05.
+INFO     coraplex.plans.underspecified:underspecified.py:542 ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#3, CartesianPose/orientation#4 stopped approaching a goal for 0:00:0
+FAILED test/experiments_test/robocasa_atomic_tasks_test/test_moving_from_the_sink_onto_a_plate.py::test_moving_the_broccoli_onto_the_plate_accomplishes_the_task
+============= 1 failed, 1 passed, 3 warnings in 116.40s (0:01:56) ==============
+== oven_rack_trials
+FAILED test/experiments_test/robocasa_atomic_tasks_test/test_oven_rack_trials.py::test_a_kept_trial_is_read_back_as_it_was_tried
+=================== 1 failed, 1 passed, 3 warnings in 1.57s ====================
+== putting_into_a_fixture
+        episode.run([sink.lift_the_hand_out()]).raise_if_failed()
+        episode.run([stand_facing_the_object(sink)]).raise_if_failed()
+FAILED test/experiments_test/robocasa_atomic_tasks_test/test_putting_into_a_fixture.py::test_putting_the_object_into_the_sink_from_above_accomplishes_the_task
+============= 1 failed, 1 passed, 3 warnings in 357.74s (0:05:57) ==============
+== sink_actions
+================== 6 passed, 3 warnings in 105.02s (0:01:45) ===================
+== sink_tasks
+INFO:underspecified.py::542 succeeds PutAFingerBesideTheFaucetHandleAction#None in StatementNode failed its trial: Violated collision constraints: 
+    ).raise_if_failed()
+    def raise_if_failed(self) -> None:
+        :raises PlanFailure: :attr:`failure`, if the plan failed.
+INFO     coraplex.plans.underspecified:underspecified.py:542 PutAFingerBesideTheFaucetHandleAction#None in StatementNode failed its trial: Violated collision constraints: 
+FAILED test/experiments_test/robocasa_atomic_tasks_test/test_sink_tasks.py::test_the_panda_omron_accomplishes_the_sink_task_in_physics[AdjustWaterTemperature]
+============= 1 failed, 3 passed, 3 warnings in 183.55s (0:03:03) ==============
+== sink_trials
+======================== 4 passed, 3 warnings in 35.06s ========================
+== slide_oven_rack
+================== 7 passed, 3 warnings in 409.27s (0:06:49) ===================
+== stored_runs
+ERROR test/experiments_test/robocasa_atomic_tasks_test/test_stored_runs.py
+== task_board
+======================== 9 passed, 3 warnings in 1.22s =========================
+== turning_the_faucet_off
+================== 5 passed, 3 warnings in 137.70s (0:02:17) ===================
+== turning_the_spout
+=================== 3 passed, 3 warnings in 83.31s (0:01:23) ===================
+== turning_the_water_cold
+.INFO:underspecified.py::542 succeeds BackOffAction#None in StatementNode failed its trial: Violated collision constraints: 
+FINFO:underspecified.py::542 succeeds BackOffAction#None in StatementNode failed its trial: Violated collision constraints: 
+INFO     coraplex.plans.underspecified:underspecified.py:542 BackOffAction#None in StatementNode failed its trial: Violated collision constraints: 
+>       hot_sink.episode.run([hot_sink.turn_the_water_cold()]).raise_if_failed()
+    def raise_if_failed(self) -> None:
+        :raises PlanFailure: :attr:`failure`, if the plan failed.
+INFO     coraplex.plans.underspecified:underspecified.py:542 BackOffAction#None in StatementNode failed its trial: Violated collision constraints: 
+FAILED test/experiments_test/robocasa_atomic_tasks_test/test_turning_the_water_cold.py::test_turning_the_water_cold_runs_the_water_cold
+FAILED test/experiments_test/robocasa_atomic_tasks_test/test_turning_the_water_cold.py::test_turning_the_water_cold_leaves_the_hand_outside_the_basin
+=================== 2 failed, 1 passed, 3 warnings in 52.61s ===================
+== turning_the_water_hot
+..INFO:underspecified.py::542 succeeds PutAFingerBesideTheFaucetHandleAction#None in StatementNode failed its trial: Violated collision constraints: 
+        cold_sink.episode.run([cold_sink.lift_the_hand_out()]).raise_if_failed()
+        cold_sink.episode.run([cold_sink.turn_the_water_hot()]).raise_if_failed()
+INFO     coraplex.plans.underspecified:underspecified.py:542 PutAFingerBesideTheFaucetHandleAction#None in StatementNode failed its trial: Violated collision constraints: 
+FAILED test/experiments_test/robocasa_atomic_tasks_test/test_turning_the_water_hot.py::test_lifting_the_lever_after_turning_the_water_hot_runs_the_water_hot
+============= 1 failed, 3 passed, 3 warnings in 124.52s (0:02:04) ==============
+== lowering_until_touching
+======================== 3 passed, 3 warnings in 1.60s =========================
+batch exit 0

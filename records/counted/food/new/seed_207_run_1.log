@@ -1,0 +1,88 @@
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+[robosuite WARNING] No private macro file found! (macros.py:57)
+WARNING:macros.py::57 <module> No private macro file found!
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:58)
+WARNING:macros.py::58 <module> It is recommended to use a private macro file
+[robosuite WARNING] To setup, run: python /opt/cram/robosuite_repo/robosuite/scripts/setup_macros.py (macros.py:59)
+WARNING:macros.py::59 <module> To setup, run: python /opt/cram/robosuite_repo/robosuite/scripts/setup_macros.py
+[robosuite WARNING] Could not import robosuite_models. Some robots may not be available. If you want to use these robots, please install robosuite_models from source (https://github.com/ARISE-Initiative/robosuite_models) or through pip install. (__init__.py:30)
+WARNING:__init__.py::30 <module> Could not import robosuite_models. Some robots may not be available. If you want to use these robots, please install robosuite_models from source (https://github.com/ARISE-Initiative/robosuite_models) or through pip install.
+[robosuite WARNING] Could not load the mink-based whole-body IK. Make sure you install related import properly (e.g. pip install mink==0.0.5), otherwise you will not be able to use the default IK controller setting for GR1 robot. (__init__.py:40)
+WARNING:__init__.py::40 <module> Could not load the mink-based whole-body IK. Make sure you install related import properly (e.g. pip install mink==0.0.5), otherwise you will not be able to use the default IK controller setting for GR1 robot.
+[robosuite WARNING] No private macro file found! (macros.py:28)
+WARNING:macros.py::28 <module> No private macro file found!
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:29)
+WARNING:macros.py::29 <module> It is recommended to use a private macro file
+[robosuite WARNING] To setup, run: python /opt/cram/robocasa_repo/robocasa/scripts/setup_macros.py (macros.py:30)
+WARNING:macros.py::30 <module> To setup, run: python /opt/cram/robocasa_repo/robocasa/scripts/setup_macros.py
+WARNING: mimicgen environments not imported since mimicgen is not installed!
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+[robosuite INFO] Loading controller configuration from: /opt/cram/robosuite_repo/robosuite/controllers/config/robots/default_pandaomron.json (composite_controller_factory.py:121)
+INFO:robosuite_logs:Loading controller configuration from: /opt/cram/robosuite_repo/robosuite/controllers/config/robots/default_pandaomron.json
+INFO:experiments.robocasa_atomic_tasks.tasks:PickPlaceCounterToOven: Place the broccoli on the rack of the oven.
+INFO:experiments.robocasa_atomic_tasks.episode:Physical simulation started in 9 s
+base before [ 0.60041598 -1.45790174  0.        ]
+base after [ 1.63719178 -1.2095982   0.        ]
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 1163 boxes around 168 obstacles, path of 4 points, in 2.9 s
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 1583 boxes around 166 obstacles, path of 8 points, in 2.9 s
+PLAN FAILED ['NothingTouched', 'None of gripper0_right_leftfinger, gripper0_right_right_gripper, gripper0_right_finger_joint2_tip, gripper0_right_rightfinger, gripper0_right_finger_joint1_tip touched any of obj_main, obj_container_main, counter_main_main_group_main, bottom_main_group_2_main, bottom_main_group_2_inner_box, bottom_main_group_2_door_main, oven_main_group_main, oven_main_group_door, oven_main_group_knob_time, oven_main_group_rack0, oven_housing_main_group_main, microwave_main_group_main, micro_housing_main_group_main, cab_main_main_group_main, cab_main_main_group_left_door_main, cab_main_main_group_right_door_ma']
+Traceback (most recent call last):
+  File "/opt/cram/bin/measure.py", line 123, in <module>
+    runpy.run_path(os.environ["BASE_SCRIPT"], run_name="__main__")
+  File "<frozen runpy>", line 286, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/opt/cram/bin/moved_by_hand.py", line 45, in <module>
+    runpy.run_path("experiments/scripts/robocasa_atomic_tasks/run_oven_chain.py", run_name="__main__")
+  File "<frozen runpy>", line 286, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "experiments/scripts/robocasa_atomic_tasks/run_oven_chain.py", line 58, in <module>
+    chain.run()
+  File "/opt/cram/new/experiments/src/experiments/robocasa_atomic_tasks/tasks.py", line 169, in run
+    self.solve(episode)
+  File "/opt/cram/new/experiments/src/experiments/robocasa_atomic_tasks/oven_chain.py", line 273, in solve
+    job.solve(episode)
+  File "/opt/cram/new/experiments/src/experiments/robocasa_atomic_tasks/pick_place.py", line 223, in solve
+    ).perform()
+      ^^^^^^^^^
+  File "/opt/cram/new/experiments/src/experiments/robocasa_atomic_tasks/counter_to_oven.py", line 170, in perform
+    self.attempt().raise_if_failed()
+  File "/home/user/cognitive_robot_abstract_machine/coraplex/src/coraplex/plans/executors.py", line 118, in raise_if_failed
+    raise self.failure
+  File "/home/user/cognitive_robot_abstract_machine/coraplex/src/coraplex/plans/executors.py", line 369, in attempt
+    self._run()
+  File "/home/user/cognitive_robot_abstract_machine/coraplex/src/coraplex/plans/executors.py", line 686, in _run
+    super()._run()
+  File "/home/user/cognitive_robot_abstract_machine/coraplex/src/coraplex/plans/executors.py", line 546, in _run
+    self.tick()
+  File "/home/user/cognitive_robot_abstract_machine/cramph/src/cramph/executor.py", line 538, in tick
+    self.statechart.tick()
+  File "/home/user/cognitive_robot_abstract_machine/cramph/src/cramph/statechart.py", line 899, in tick
+    changes = self.compiler.compiled_tick.settle()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/cognitive_robot_abstract_machine/cramph/src/cramph/compiled_tick.py", line 497, in settle
+    self._collect_tick_observations()
+  File "/home/user/cognitive_robot_abstract_machine/cramph/src/cramph/compiled_tick.py", line 625, in _collect_tick_observations
+    tick_observation = self._nodes[index].on_tick()
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/cram/new/experiments/src/experiments/robocasa_atomic_tasks/skills.py", line 1725, in on_tick
+    raise NothingTouched(
+experiments.robocasa_atomic_tasks.exceptions.NothingTouched: None of gripper0_right_leftfinger, gripper0_right_right_gripper, gripper0_right_finger_joint2_tip, gripper0_right_rightfinger, gripper0_right_finger_joint1_tip touched any of obj_main, obj_container_main, counter_main_main_group_main, bottom_main_group_2_main, bottom_main_group_2_inner_box, bottom_main_group_2_door_main, oven_main_group_main, oven_main_group_door, oven_main_group_knob_time, oven_main_group_rack0, oven_housing_main_group_main, microwave_main_group_main, micro_housing_main_group_main, cab_main_main_group_main, cab_main_main_group_left_door_main, cab_main_main_group_right_door_main, stack_3_main_group_1_main, stack_3_main_group_1_left_door_main, stack_3_main_group_1_left_door_handle_main, stack_3_main_group_1_right_door_main, stack_3_main_group_1_right_door_handle_main, stack_3_main_group_2_main, stack_3_main_group_2_inner_box, stack_3_main_group_2_door_main, stack_3_main_group_2_door_handle_main, stack_3_main_group_3_main, stack_3_main_group_3_inner_box, stack_3_main_group_3_door_main, stack_3_main_group_3_door_handle_main, oven_main_group_knob_time_handle within 0.200 m.
+Suggestion: Start lower or above the bodies to touch, or let the tool frame go further down.

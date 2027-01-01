@@ -1,0 +1,50 @@
+{
+ "arguments": [
+  "AdjustWaterTemperature",
+  "--layout",
+  "LAYOUT014",
+  "--seed",
+  "2",
+  "--physics",
+  "--robot",
+  "panda_omron",
+  "--time-limit",
+  "900"
+ ],
+ "skip_look": true,
+ "ways_back": [
+  {
+   "asked": 0.3,
+   "went": 0.0317,
+   "press": {
+    "newtons": 0.0
+   },
+   "hand_press": {
+    "newtons": 0.0
+   },
+   "ended": "SUCCEEDED",
+   "near_after": [
+    [
+     0.0473,
+     "mobilebase0_wheeled_base",
+     "stove_main_group_1_main"
+    ],
+    [
+     0.0506,
+     "mobilebase0_wheeled_base",
+     "stove_main_group_1_door"
+    ]
+   ]
+  }
+ ],
+ "base_press": {
+  "newtons": 0.0,
+  "on": null
+ },
+ "failures": [
+  [
+   "MotionViolatedCollisionAvoidance",
+   "Violated collision constraints:  | ('gripper0_right_right_gripper', 'counter_1_island_group_1_main'): -0.0004828059304006296 < 0.0"
+  ]
+ ]
+}

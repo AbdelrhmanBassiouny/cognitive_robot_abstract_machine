@@ -1,0 +1,7059 @@
+[
+ {
+  "kind": "food",
+  "code": "new",
+  "case": "seed_200",
+  "run": "1",
+  "ok": true,
+  "jobs": [
+   true,
+   true,
+   true
+  ],
+  "exit": "0",
+  "ways": [
+   {
+    "asked": 0.2,
+    "went": 0.1951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": []
+ },
+ {
+  "kind": "food",
+  "code": "new",
+  "case": "seed_200",
+  "run": "2",
+  "ok": false,
+  "jobs": [
+   true,
+   true,
+   false
+  ],
+  "exit": "0",
+  "ways": [
+   {
+    "asked": 0.2,
+    "went": 0.1951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 1.15,
+     "by": "gripper0_right_right_gripper",
+     "on": "obj_main"
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0421,
+      "mobilebase0_wheeled_base",
+      "island_panel_cab_right_island_group_base_main"
+     ],
+     [
+      0.0421,
+      "mobilebase0_wheeled_base",
+      "island_panel_cab_right_island_group_1_main"
+     ],
+     [
+      0.0537,
+      "mobilebase0_wheeled_base",
+      "island_panel_cab_right_island_group_1_door_main"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": []
+ },
+ {
+  "kind": "food",
+  "code": "new",
+  "case": "seed_201",
+  "run": "1",
+  "ok": false,
+  "jobs": [
+   true,
+   true
+  ],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "MotionViolatedCollisionAvoidance",
+    "Violated collision constraints:  | ('robot0_link6', 'oven_main_group_door'): -0.004025628577335588 < -0.004"
+   ]
+  ]
+ },
+ {
+  "kind": "food",
+  "code": "new",
+  "case": "seed_201",
+  "run": "2",
+  "ok": false,
+  "jobs": [
+   true,
+   true
+  ],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "MotionViolatedCollisionAvoidance",
+    "Violated collision constraints:  | ('robot0_link6', 'oven_main_group_door'): -0.004556513085074583 < -0.004"
+   ]
+  ]
+ },
+ {
+  "kind": "food",
+  "code": "new",
+  "case": "seed_202",
+  "run": "1",
+  "ok": false,
+  "jobs": [
+   true,
+   true,
+   false
+  ],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "MotionMadeNoProgress",
+    "CartesianPose/position#26 stopped approaching a goal for 0:00:05. | Suggestion: Check whether the goal is reachable, whether another task of equal or higher weight is opposing it, or whether the robot is at a joint limit."
+   ]
+  ]
+ },
+ {
+  "kind": "food",
+  "code": "new",
+  "case": "seed_202",
+  "run": "2",
+  "ok": false,
+  "jobs": [
+   true,
+   true,
+   false
+  ],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "MotionMadeNoProgress",
+    "CartesianPose/position#26 stopped approaching a goal for 0:00:05. | Suggestion: Check whether the goal is reachable, whether another task of equal or higher weight is opposing it, or whether the robot is at a joint limit."
+   ]
+  ]
+ },
+ {
+  "kind": "food",
+  "code": "new",
+  "case": "seed_203",
+  "run": "1",
+  "ok": false,
+  "jobs": [
+   true,
+   true,
+   false
+  ],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "NothingTouched",
+    "None of obj_main, gripper0_right_finger_joint2_tip, gripper0_right_finger_joint1_tip, gripper0_right_rightfinger, gripper0_right_leftfinger touched any of oven_tray_main within 0.160 m. | Suggestion: Start lower or above the bodies to touch, or let the tool frame go further down."
+   ]
+  ]
+ },
+ {
+  "kind": "food",
+  "code": "new",
+  "case": "seed_203",
+  "run": "2",
+  "ok": false,
+  "jobs": [
+   true,
+   true,
+   false
+  ],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "NothingTouched",
+    "None of obj_main, gripper0_right_rightfinger, gripper0_right_finger_joint1_tip, gripper0_right_finger_joint2_tip, gripper0_right_leftfinger touched any of oven_tray_main within 0.160 m. | Suggestion: Start lower or above the bodies to touch, or let the tool frame go further down."
+   ]
+  ]
+ },
+ {
+  "kind": "food",
+  "code": "new",
+  "case": "seed_204",
+  "run": "1",
+  "ok": false,
+  "jobs": [
+   true,
+   true,
+   false
+  ],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "NothingTouched",
+    "None of obj_main, gripper0_right_finger_joint1_tip, gripper0_right_rightfinger, gripper0_right_leftfinger, gripper0_right_finger_joint2_tip touched any of oven_tray_main within 0.160 m. | Suggestion: Start lower or above the bodies to touch, or let the tool frame go further down."
+   ]
+  ]
+ },
+ {
+  "kind": "food",
+  "code": "new",
+  "case": "seed_204",
+  "run": "2",
+  "ok": false,
+  "jobs": [
+   true,
+   true,
+   false
+  ],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "NothingTouched",
+    "None of obj_main, gripper0_right_finger_joint1_tip, gripper0_right_leftfinger, gripper0_right_rightfinger, gripper0_right_finger_joint2_tip touched any of oven_tray_main within 0.160 m. | Suggestion: Start lower or above the bodies to touch, or let the tool frame go further down."
+   ]
+  ]
+ },
+ {
+  "kind": "food",
+  "code": "new",
+  "case": "seed_205",
+  "run": "1",
+  "ok": false,
+  "jobs": [
+   true,
+   true,
+   false
+  ],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": []
+ },
+ {
+  "kind": "food",
+  "code": "new",
+  "case": "seed_205",
+  "run": "2",
+  "ok": false,
+  "jobs": [
+   true,
+   true,
+   false
+  ],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "MotionMadeNoProgress",
+    "MoveGripper/width#3 stopped approaching a goal for 0:00:05. Blocked: MoveGripper/width#3 drives gripper0_right_finger_joint1 into its upper position limit. | Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at."
+   ]
+  ]
+ },
+ {
+  "kind": "food",
+  "code": "new",
+  "case": "seed_206",
+  "run": "1",
+  "ok": false,
+  "jobs": [
+   true,
+   true
+  ],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "MotionViolatedCollisionAvoidance",
+    "Violated collision constraints:  | ('gripper0_right_right_gripper', 'oven_main_group_door'): -0.001126997301924545 < 0.0"
+   ]
+  ]
+ },
+ {
+  "kind": "food",
+  "code": "new",
+  "case": "seed_206",
+  "run": "2",
+  "ok": false,
+  "jobs": [
+   true,
+   true,
+   false
+  ],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "MotionMadeNoProgress",
+    "CartesianPose/position#32 stopped approaching a goal for 0:00:05. | Suggestion: Check whether the goal is reachable, whether another task of equal or higher weight is opposing it, or whether the robot is at a joint limit."
+   ]
+  ]
+ },
+ {
+  "kind": "food",
+  "code": "new",
+  "case": "seed_207",
+  "run": "1",
+  "ok": false,
+  "jobs": [
+   true,
+   true,
+   false
+  ],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "NothingTouched",
+    "None of gripper0_right_leftfinger, gripper0_right_right_gripper, gripper0_right_finger_joint2_tip, gripper0_right_rightfinger, gripper0_right_finger_joint1_tip touched any of obj_main, obj_container_main, counter_main_main_group_main, bottom_main_group_2_main, bottom_main_group_2_inner_box, bottom_main_group_2_door_main, oven_main_group_main, oven_main_group_door, oven_main_group_knob_time, oven_main_group_rack0, oven_housing_main_group_main, microwave_main_group_main, micro_housing_main_group_main, cab_main_main_group_main, cab_main_main_group_left_door_main, cab_main_main_group_right_door_ma"
+   ]
+  ]
+ },
+ {
+  "kind": "food",
+  "code": "new",
+  "case": "seed_207",
+  "run": "2",
+  "ok": false,
+  "jobs": [
+   true,
+   true
+  ],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "MotionViolatedCollisionAvoidance",
+    "Violated collision constraints:  | ('robot0_link6', 'oven_main_group_door'): -0.004175786412911448 < -0.004"
+   ]
+  ]
+ },
+ {
+  "kind": "food",
+  "code": "new",
+  "case": "seed_208",
+  "run": "1",
+  "ok": false,
+  "jobs": [
+   true,
+   true,
+   false
+  ],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "MotionMadeNoProgress",
+    "MoveGripper/width#3 stopped approaching a goal for 0:00:05. Blocked: MoveGripper/width#3 drives gripper0_right_finger_joint1 into its upper position limit. | Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at."
+   ]
+  ]
+ },
+ {
+  "kind": "food",
+  "code": "new",
+  "case": "seed_208",
+  "run": "2",
+  "ok": false,
+  "jobs": [
+   true,
+   true,
+   false
+  ],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "MotionMadeNoProgress",
+    "MoveGripper/width#3 stopped approaching a goal for 0:00:05. Blocked: MoveGripper/width#3 drives gripper0_right_finger_joint1 into its upper position limit. | Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at."
+   ]
+  ]
+ },
+ {
+  "kind": "food",
+  "code": "new",
+  "case": "seed_209",
+  "run": "1",
+  "ok": false,
+  "jobs": [
+   true,
+   true,
+   false
+  ],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": []
+ },
+ {
+  "kind": "food",
+  "code": "new",
+  "case": "seed_209",
+  "run": "2",
+  "ok": false,
+  "jobs": [
+   true,
+   true,
+   false
+  ],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "MotionMadeNoProgress",
+    "MoveGripper/width#3 stopped approaching a goal for 0:00:05. Blocked: MoveGripper/width#3 drives gripper0_right_finger_joint1 into its upper position limit. | Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at."
+   ]
+  ]
+ },
+ {
+  "kind": "food",
+  "code": "old",
+  "case": "seed_200",
+  "run": "1",
+  "ok": true,
+  "jobs": [
+   true,
+   true,
+   true
+  ],
+  "exit": "0",
+  "ways": [
+   {
+    "asked": 0.2,
+    "went": 0.1933,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": []
+ },
+ {
+  "kind": "food",
+  "code": "old",
+  "case": "seed_200",
+  "run": "2",
+  "ok": false,
+  "jobs": [
+   true,
+   true,
+   false
+  ],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "MotionMadeNoProgress",
+    "MoveGripper/width#3 stopped approaching a goal for 0:00:05. Blocked: MoveGripper/width#3 drives gripper0_right_finger_joint1 into its upper position limit. | Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at."
+   ]
+  ]
+ },
+ {
+  "kind": "food",
+  "code": "old",
+  "case": "seed_201",
+  "run": "1",
+  "ok": false,
+  "jobs": [
+   true,
+   true
+  ],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "MotionViolatedCollisionAvoidance",
+    "Violated collision constraints:  | ('robot0_link6', 'oven_main_group_door'): -0.0040002852979352565 < -0.004"
+   ]
+  ]
+ },
+ {
+  "kind": "food",
+  "code": "old",
+  "case": "seed_201",
+  "run": "2",
+  "ok": false,
+  "jobs": [
+   true,
+   true
+  ],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "MotionViolatedCollisionAvoidance",
+    "Violated collision constraints:  | ('gripper0_right_right_gripper', 'oven_main_group_door'): -0.004060812927441596 < -0.004"
+   ]
+  ]
+ },
+ {
+  "kind": "food",
+  "code": "old",
+  "case": "seed_202",
+  "run": "1",
+  "ok": false,
+  "jobs": [
+   true,
+   true,
+   false
+  ],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "MotionMadeNoProgress",
+    "CartesianPose/position#26 stopped approaching a goal for 0:00:05. | Suggestion: Check whether the goal is reachable, whether another task of equal or higher weight is opposing it, or whether the robot is at a joint limit."
+   ]
+  ]
+ },
+ {
+  "kind": "food",
+  "code": "old",
+  "case": "seed_202",
+  "run": "2",
+  "ok": false,
+  "jobs": [
+   true,
+   true,
+   false
+  ],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "MotionMadeNoProgress",
+    "CartesianPose/position#26 stopped approaching a goal for 0:00:05. | Suggestion: Check whether the goal is reachable, whether another task of equal or higher weight is opposing it, or whether the robot is at a joint limit."
+   ]
+  ]
+ },
+ {
+  "kind": "food",
+  "code": "old",
+  "case": "seed_203",
+  "run": "1",
+  "ok": false,
+  "jobs": [
+   true,
+   true,
+   false
+  ],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "NothingTouched",
+    "None of obj_main, gripper0_right_leftfinger, gripper0_right_finger_joint1_tip, gripper0_right_finger_joint2_tip, gripper0_right_rightfinger touched any of oven_tray_main within 0.160 m. | Suggestion: Start lower or above the bodies to touch, or let the tool frame go further down."
+   ]
+  ]
+ },
+ {
+  "kind": "food",
+  "code": "old",
+  "case": "seed_203",
+  "run": "2",
+  "ok": false,
+  "jobs": [
+   true,
+   true,
+   false
+  ],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "NothingTouched",
+    "None of obj_main, gripper0_right_finger_joint2_tip, gripper0_right_rightfinger, gripper0_right_finger_joint1_tip, gripper0_right_leftfinger touched any of oven_tray_main within 0.160 m. | Suggestion: Start lower or above the bodies to touch, or let the tool frame go further down."
+   ]
+  ]
+ },
+ {
+  "kind": "food",
+  "code": "old",
+  "case": "seed_204",
+  "run": "1",
+  "ok": false,
+  "jobs": [
+   true,
+   true,
+   false
+  ],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "NothingTouched",
+    "None of obj_main, gripper0_right_leftfinger, gripper0_right_rightfinger, gripper0_right_finger_joint2_tip, gripper0_right_finger_joint1_tip touched any of oven_tray_main within 0.160 m. | Suggestion: Start lower or above the bodies to touch, or let the tool frame go further down."
+   ]
+  ]
+ },
+ {
+  "kind": "food",
+  "code": "old",
+  "case": "seed_204",
+  "run": "2",
+  "ok": false,
+  "jobs": [
+   true,
+   true,
+   false
+  ],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "NothingTouched",
+    "None of obj_main, gripper0_right_leftfinger, gripper0_right_finger_joint2_tip, gripper0_right_rightfinger, gripper0_right_finger_joint1_tip touched any of oven_tray_main within 0.160 m. | Suggestion: Start lower or above the bodies to touch, or let the tool frame go further down."
+   ]
+  ]
+ },
+ {
+  "kind": "food",
+  "code": "old",
+  "case": "seed_205",
+  "run": "1",
+  "ok": false,
+  "jobs": [
+   true,
+   true,
+   false
+  ],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "MotionMadeNoProgress",
+    "MoveGripper/width#3 stopped approaching a goal for 0:00:05. Blocked: MoveGripper/width#3 drives gripper0_right_finger_joint1 into its upper position limit. | Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at."
+   ]
+  ]
+ },
+ {
+  "kind": "food",
+  "code": "old",
+  "case": "seed_205",
+  "run": "2",
+  "ok": false,
+  "jobs": [
+   true,
+   true,
+   false
+  ],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "MotionMadeNoProgress",
+    "MoveGripper/width#3 stopped approaching a goal for 0:00:05. Blocked: MoveGripper/width#3 drives gripper0_right_finger_joint1 into its upper position limit. | Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at."
+   ]
+  ]
+ },
+ {
+  "kind": "food",
+  "code": "old",
+  "case": "seed_206",
+  "run": "1",
+  "ok": false,
+  "jobs": [
+   true,
+   true,
+   false
+  ],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "MotionMadeNoProgress",
+    "CartesianPose/position#32 stopped approaching a goal for 0:00:05. | Suggestion: Check whether the goal is reachable, whether another task of equal or higher weight is opposing it, or whether the robot is at a joint limit."
+   ]
+  ]
+ },
+ {
+  "kind": "food",
+  "code": "old",
+  "case": "seed_206",
+  "run": "2",
+  "ok": false,
+  "jobs": [
+   true,
+   true,
+   false
+  ],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "MotionMadeNoProgress",
+    "CartesianPose/position#32 stopped approaching a goal for 0:00:05. | Suggestion: Check whether the goal is reachable, whether another task of equal or higher weight is opposing it, or whether the robot is at a joint limit."
+   ]
+  ]
+ },
+ {
+  "kind": "food",
+  "code": "old",
+  "case": "seed_207",
+  "run": "1",
+  "ok": false,
+  "jobs": [
+   true,
+   true,
+   false
+  ],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "NothingTouched",
+    "None of gripper0_right_leftfinger, gripper0_right_finger_joint1_tip, gripper0_right_finger_joint2_tip, gripper0_right_right_gripper, gripper0_right_rightfinger touched any of obj_main, obj_container_main, counter_main_main_group_main, bottom_main_group_2_main, bottom_main_group_2_inner_box, bottom_main_group_2_door_main, oven_main_group_main, oven_main_group_door, oven_main_group_knob_time, oven_main_group_rack0, oven_housing_main_group_main, microwave_main_group_main, micro_housing_main_group_main, cab_main_main_group_main, cab_main_main_group_left_door_main, cab_main_main_group_right_door_ma"
+   ]
+  ]
+ },
+ {
+  "kind": "food",
+  "code": "old",
+  "case": "seed_207",
+  "run": "2",
+  "ok": false,
+  "jobs": [
+   true,
+   false
+  ],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "MotionViolatedCollisionAvoidance",
+    "Violated collision constraints:  | ('gripper0_right_right_gripper', 'oven_main_group_door'): -0.0012959870460545711 < 0.0"
+   ]
+  ]
+ },
+ {
+  "kind": "food",
+  "code": "old",
+  "case": "seed_208",
+  "run": "1",
+  "ok": false,
+  "jobs": [
+   true,
+   true,
+   false
+  ],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "MotionMadeNoProgress",
+    "MoveGripper/width#3 stopped approaching a goal for 0:00:05. Blocked: MoveGripper/width#3 drives gripper0_right_finger_joint1 into its upper position limit. | Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at."
+   ]
+  ]
+ },
+ {
+  "kind": "food",
+  "code": "old",
+  "case": "seed_208",
+  "run": "2",
+  "ok": false,
+  "jobs": [
+   true,
+   true,
+   false
+  ],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "MotionMadeNoProgress",
+    "MoveGripper/width#3 stopped approaching a goal for 0:00:05. Blocked: MoveGripper/width#3 drives gripper0_right_finger_joint1 into its upper position limit. | Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at."
+   ]
+  ]
+ },
+ {
+  "kind": "food",
+  "code": "old",
+  "case": "seed_209",
+  "run": "1",
+  "ok": false,
+  "jobs": [
+   true,
+   true,
+   false
+  ],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": []
+ },
+ {
+  "kind": "food",
+  "code": "old",
+  "case": "seed_209",
+  "run": "2",
+  "ok": false,
+  "jobs": [
+   true,
+   true,
+   false
+  ],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "MotionMadeNoProgress",
+    "MoveGripper/width#3 stopped approaching a goal for 0:00:05. Blocked: MoveGripper/width#3 drives gripper0_right_finger_joint1 into its upper position limit. | Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "changed",
+  "case": "AdjustWaterTemperature_LAYOUT004_seed_0_look",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "MotionExceededSimulationTimeLimit",
+    "The plan did not end within 240.0 s of simulated time. | Suggestion: Check that every goal of the plan can be reached and that nothing holds the chart, or raise SimulatedPlanExecutor.simulation_time_per_action for actions that are meant to take this long."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "changed",
+  "case": "AdjustWaterTemperature_LAYOUT004_seed_0_look",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "MotionExceededSimulationTimeLimit",
+    "The plan did not end within 240.0 s of simulated time. | Suggestion: Check that every goal of the plan can be reached and that nothing holds the chart, or raise SimulatedPlanExecutor.simulation_time_per_action for actions that are meant to take this long."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "changed",
+  "case": "AdjustWaterTemperature_LAYOUT004_seed_1_look",
+  "run": "1",
+  "ok": true,
+  "jobs": [],
+  "exit": "0",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   },
+   {
+    "asked": 0.101,
+    "went": 0.0951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0875,
+      "robot0_link5",
+      "sink_left_group_main"
+     ]
+    ]
+   },
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": []
+ },
+ {
+  "kind": "sink",
+  "code": "changed",
+  "case": "AdjustWaterTemperature_LAYOUT004_seed_1_look",
+  "run": "2",
+  "ok": true,
+  "jobs": [],
+  "exit": "0",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   },
+   {
+    "asked": 0.101,
+    "went": 0.0951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0875,
+      "robot0_link5",
+      "sink_left_group_main"
+     ]
+    ]
+   },
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": []
+ },
+ {
+  "kind": "sink",
+  "code": "changed",
+  "case": "AdjustWaterTemperature_LAYOUT004_seed_2_look",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   },
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "PutAFingerBesideTheFaucetHandleAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "changed",
+  "case": "AdjustWaterTemperature_LAYOUT004_seed_2_look",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   },
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "PutAFingerBesideTheFaucetHandleAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "changed",
+  "case": "AdjustWaterTemperature_LAYOUT004_seed_3_look",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "MotionExceededSimulationTimeLimit",
+    "The plan did not end within 240.0 s of simulated time. | Suggestion: Check that every goal of the plan can be reached and that nothing holds the chart, or raise SimulatedPlanExecutor.simulation_time_per_action for actions that are meant to take this long."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "changed",
+  "case": "AdjustWaterTemperature_LAYOUT004_seed_3_look",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "MotionExceededSimulationTimeLimit",
+    "The plan did not end within 240.0 s of simulated time. | Suggestion: Check that every goal of the plan can be reached and that nothing holds the chart, or raise SimulatedPlanExecutor.simulation_time_per_action for actions that are meant to take this long."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "changed",
+  "case": "AdjustWaterTemperature_LAYOUT007_seed_0_look",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0974,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_handle_main"
+     ],
+     [
+      0.0974,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_handle_main"
+     ]
+    ]
+   },
+   {
+    "asked": 0.3,
+    "went": 0.1616,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0497,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_handle_main"
+     ],
+     [
+      0.0497,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_handle_main"
+     ],
+     [
+      0.094,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_main"
+     ],
+     [
+      0.094,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_main"
+     ],
+     [
+      0.0984,
+      "mobilebase0_wheeled_base",
+      "stack_2_main_group_1_right_door_main"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "PutAFingerBesideTheFaucetHandleAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "changed",
+  "case": "AdjustWaterTemperature_LAYOUT007_seed_0_look",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0974,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_handle_main"
+     ],
+     [
+      0.0974,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_handle_main"
+     ]
+    ]
+   },
+   {
+    "asked": 0.3,
+    "went": 0.1616,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0497,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_handle_main"
+     ],
+     [
+      0.0497,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_handle_main"
+     ],
+     [
+      0.094,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_main"
+     ],
+     [
+      0.094,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_main"
+     ],
+     [
+      0.0983,
+      "mobilebase0_wheeled_base",
+      "stack_2_main_group_1_right_door_main"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "PutAFingerBesideTheFaucetHandleAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "changed",
+  "case": "AdjustWaterTemperature_LAYOUT007_seed_1_look",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   },
+   {
+    "asked": 0.3,
+    "went": 0.1449,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0496,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_handle_main"
+     ],
+     [
+      0.0496,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_handle_main"
+     ],
+     [
+      0.094,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_main"
+     ],
+     [
+      0.094,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_main"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "PutAFingerBesideTheFaucetHandleAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "changed",
+  "case": "AdjustWaterTemperature_LAYOUT007_seed_1_look",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   },
+   {
+    "asked": 0.3,
+    "went": 0.1448,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0496,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_handle_main"
+     ],
+     [
+      0.0496,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_handle_main"
+     ],
+     [
+      0.094,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_main"
+     ],
+     [
+      0.094,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_main"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "PutAFingerBesideTheFaucetHandleAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "changed",
+  "case": "AdjustWaterTemperature_LAYOUT007_seed_2_look",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "MotionExceededSimulationTimeLimit",
+    "The plan did not end within 240.0 s of simulated time. | Suggestion: Check that every goal of the plan can be reached and that nothing holds the chart, or raise SimulatedPlanExecutor.simulation_time_per_action for actions that are meant to take this long."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "changed",
+  "case": "AdjustWaterTemperature_LAYOUT007_seed_2_look",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "MotionExceededSimulationTimeLimit",
+    "The plan did not end within 240.0 s of simulated time. | Suggestion: Check that every goal of the plan can be reached and that nothing holds the chart, or raise SimulatedPlanExecutor.simulation_time_per_action for actions that are meant to take this long."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "changed",
+  "case": "AdjustWaterTemperature_LAYOUT007_seed_3_look",
+  "run": "1",
+  "ok": true,
+  "jobs": [],
+  "exit": "0",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0977,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_handle_main"
+     ],
+     [
+      0.0977,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_handle_main"
+     ]
+    ]
+   },
+   {
+    "asked": 0.101,
+    "went": 0.0951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.064,
+      "robot0_link5",
+      "sink_island_group_spout"
+     ]
+    ]
+   },
+   {
+    "asked": 0.3,
+    "went": 0.1538,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0496,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_handle_main"
+     ],
+     [
+      0.0496,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_handle_main"
+     ],
+     [
+      0.0861,
+      "mobilebase0_wheeled_base",
+      "stack_4_main_group_1_left_door_main"
+     ],
+     [
+      0.0906,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_main"
+     ],
+     [
+      0.0906,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_main"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": []
+ },
+ {
+  "kind": "sink",
+  "code": "changed",
+  "case": "AdjustWaterTemperature_LAYOUT007_seed_3_look",
+  "run": "2",
+  "ok": true,
+  "jobs": [],
+  "exit": "0",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0977,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_handle_main"
+     ],
+     [
+      0.0977,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_handle_main"
+     ]
+    ]
+   },
+   {
+    "asked": 0.101,
+    "went": 0.0951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.064,
+      "robot0_link5",
+      "sink_island_group_spout"
+     ]
+    ]
+   },
+   {
+    "asked": 0.3,
+    "went": 0.1537,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0496,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_handle_main"
+     ],
+     [
+      0.0496,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_handle_main"
+     ],
+     [
+      0.086,
+      "mobilebase0_wheeled_base",
+      "stack_4_main_group_1_left_door_main"
+     ],
+     [
+      0.0906,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_main"
+     ],
+     [
+      0.0906,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_main"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": []
+ },
+ {
+  "kind": "sink",
+  "code": "changed",
+  "case": "AdjustWaterTemperature_LAYOUT014_seed_0_nolook",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.0295,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0493,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_main"
+     ],
+     [
+      0.0517,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_door"
+     ]
+    ]
+   },
+   {
+    "asked": 0.101,
+    "went": 0.0953,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 27.776,
+     "by": "gripper0_right_leftfinger",
+     "on": "sink_1_island_group_1_handle"
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0765,
+      "robot0_link5",
+      "sink_1_island_group_1_main"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "BackOffAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "changed",
+  "case": "AdjustWaterTemperature_LAYOUT014_seed_0_nolook",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.0295,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0493,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_main"
+     ],
+     [
+      0.0517,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_door"
+     ]
+    ]
+   },
+   {
+    "asked": 0.101,
+    "went": 0.0953,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 26.079,
+     "by": "gripper0_right_leftfinger",
+     "on": "sink_1_island_group_1_handle"
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0766,
+      "robot0_link5",
+      "sink_1_island_group_1_main"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "BackOffAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "changed",
+  "case": "AdjustWaterTemperature_LAYOUT014_seed_1_nolook",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.031,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0493,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_main"
+     ],
+     [
+      0.0517,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_door"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "BackOffAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "changed",
+  "case": "AdjustWaterTemperature_LAYOUT014_seed_1_nolook",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.031,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0493,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_main"
+     ],
+     [
+      0.0517,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_door"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "BackOffAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "changed",
+  "case": "AdjustWaterTemperature_LAYOUT014_seed_2_nolook",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.0317,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0473,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_main"
+     ],
+     [
+      0.0506,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_door"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "MotionViolatedCollisionAvoidance",
+    "Violated collision constraints:  | ('gripper0_right_right_gripper', 'counter_1_island_group_1_main'): -0.0004828059304524052 < 0.0"
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "changed",
+  "case": "AdjustWaterTemperature_LAYOUT014_seed_2_nolook",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.0317,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0473,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_main"
+     ],
+     [
+      0.0506,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_door"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "MotionViolatedCollisionAvoidance",
+    "Violated collision constraints:  | ('gripper0_right_right_gripper', 'counter_1_island_group_1_main'): -0.0004828059304006296 < 0.0"
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "changed",
+  "case": "AdjustWaterTemperature_LAYOUT014_seed_3_nolook",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.031,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0493,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_main"
+     ],
+     [
+      0.0517,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_door"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "BackOffAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "changed",
+  "case": "AdjustWaterTemperature_LAYOUT014_seed_3_nolook",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.031,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0493,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_main"
+     ],
+     [
+      0.0517,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_door"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "BackOffAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "AdjustWaterTemperature_LAYOUT004_seed_0_look",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "MotionExceededSimulationTimeLimit",
+    "The plan did not end within 240.0 s of simulated time. | Suggestion: Check that every goal of the plan can be reached and that nothing holds the chart, or raise SimulatedPlanExecutor.simulation_time_per_action for actions that are meant to take this long."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "AdjustWaterTemperature_LAYOUT004_seed_0_look",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "MotionExceededSimulationTimeLimit",
+    "The plan did not end within 240.0 s of simulated time. | Suggestion: Check that every goal of the plan can be reached and that nothing holds the chart, or raise SimulatedPlanExecutor.simulation_time_per_action for actions that are meant to take this long."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "AdjustWaterTemperature_LAYOUT004_seed_1_look",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "BackOffAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "AdjustWaterTemperature_LAYOUT004_seed_1_look",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "BackOffAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "AdjustWaterTemperature_LAYOUT007_seed_0_look",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0974,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_handle_main"
+     ],
+     [
+      0.0974,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_handle_main"
+     ]
+    ]
+   },
+   {
+    "asked": 0.3,
+    "went": 0.1617,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0497,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_handle_main"
+     ],
+     [
+      0.0497,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_handle_main"
+     ],
+     [
+      0.094,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_main"
+     ],
+     [
+      0.094,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_main"
+     ],
+     [
+      0.0983,
+      "mobilebase0_wheeled_base",
+      "stack_2_main_group_1_right_door_main"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "PutAFingerBesideTheFaucetHandleAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "AdjustWaterTemperature_LAYOUT007_seed_0_look",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0974,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_handle_main"
+     ],
+     [
+      0.0974,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_handle_main"
+     ]
+    ]
+   },
+   {
+    "asked": 0.3,
+    "went": 0.1616,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0497,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_handle_main"
+     ],
+     [
+      0.0497,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_handle_main"
+     ],
+     [
+      0.094,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_main"
+     ],
+     [
+      0.094,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_main"
+     ],
+     [
+      0.0983,
+      "mobilebase0_wheeled_base",
+      "stack_2_main_group_1_right_door_main"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "PutAFingerBesideTheFaucetHandleAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "AdjustWaterTemperature_LAYOUT007_seed_1_look",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   },
+   {
+    "asked": 0.3,
+    "went": 0.1448,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0496,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_handle_main"
+     ],
+     [
+      0.0496,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_handle_main"
+     ],
+     [
+      0.094,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_main"
+     ],
+     [
+      0.094,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_main"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "PutAFingerBesideTheFaucetHandleAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "AdjustWaterTemperature_LAYOUT007_seed_1_look",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   },
+   {
+    "asked": 0.3,
+    "went": 0.1447,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0496,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_handle_main"
+     ],
+     [
+      0.0496,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_handle_main"
+     ],
+     [
+      0.094,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_main"
+     ],
+     [
+      0.094,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_main"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "PutAFingerBesideTheFaucetHandleAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "AdjustWaterTemperature_LAYOUT014_seed_0_look",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "PreconditionsNotMet",
+    "LiftTheHandOutOfTheSinkAction cannot start: a VolumetricBoundingBox is not occupied. | Suggestion: Bring the world into a state these hold in first, by another action."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "AdjustWaterTemperature_LAYOUT014_seed_0_nolook",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.0295,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0493,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_main"
+     ],
+     [
+      0.0517,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_door"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "BackOffAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "AdjustWaterTemperature_LAYOUT014_seed_0_look",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "PreconditionsNotMet",
+    "LiftTheHandOutOfTheSinkAction cannot start: a VolumetricBoundingBox is not occupied. | Suggestion: Bring the world into a state these hold in first, by another action."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "AdjustWaterTemperature_LAYOUT014_seed_0_nolook",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.0295,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0493,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_main"
+     ],
+     [
+      0.0517,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_door"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "BackOffAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "AdjustWaterTemperature_LAYOUT014_seed_1_look",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "PreconditionsNotMet",
+    "LiftTheHandOutOfTheSinkAction cannot start: a VolumetricBoundingBox is not occupied. | Suggestion: Bring the world into a state these hold in first, by another action."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "AdjustWaterTemperature_LAYOUT014_seed_1_nolook",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.031,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0493,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_main"
+     ],
+     [
+      0.0517,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_door"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "BackOffAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "AdjustWaterTemperature_LAYOUT014_seed_1_look",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "PreconditionsNotMet",
+    "LiftTheHandOutOfTheSinkAction cannot start: a VolumetricBoundingBox is not occupied. | Suggestion: Bring the world into a state these hold in first, by another action."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "AdjustWaterTemperature_LAYOUT014_seed_1_nolook",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.031,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0493,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_main"
+     ],
+     [
+      0.0517,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_door"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "BackOffAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnOffSinkFaucet_LAYOUT004_seed_0_look",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "PushTheFaucetHandleDownAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnOffSinkFaucet_LAYOUT004_seed_0_look",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "PushTheFaucetHandleDownAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnOffSinkFaucet_LAYOUT004_seed_1_look",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "PushTheFaucetHandleDownAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnOffSinkFaucet_LAYOUT004_seed_1_look",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "PushTheFaucetHandleDownAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnOffSinkFaucet_LAYOUT007_seed_0_look",
+  "run": "1",
+  "ok": true,
+  "jobs": [],
+  "exit": "0",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   },
+   {
+    "asked": 0.3,
+    "went": 0.2934,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.051,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_handle_main"
+     ],
+     [
+      0.051,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_handle_main"
+     ],
+     [
+      0.094,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_main"
+     ],
+     [
+      0.094,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_main"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": []
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnOffSinkFaucet_LAYOUT007_seed_0_look",
+  "run": "2",
+  "ok": true,
+  "jobs": [],
+  "exit": "0",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   },
+   {
+    "asked": 0.3,
+    "went": 0.2928,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0502,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_handle_main"
+     ],
+     [
+      0.0502,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_handle_main"
+     ],
+     [
+      0.0933,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_main"
+     ],
+     [
+      0.0933,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_main"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": []
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnOffSinkFaucet_LAYOUT007_seed_1_look",
+  "run": "1",
+  "ok": true,
+  "jobs": [],
+  "exit": "0",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0967,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_handle_main"
+     ],
+     [
+      0.0967,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_handle_main"
+     ]
+    ]
+   },
+   {
+    "asked": 0.3,
+    "went": 0.1483,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0495,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_handle_main"
+     ],
+     [
+      0.0495,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_handle_main"
+     ],
+     [
+      0.0938,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_main"
+     ],
+     [
+      0.0938,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_main"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": []
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnOffSinkFaucet_LAYOUT007_seed_1_look",
+  "run": "2",
+  "ok": true,
+  "jobs": [],
+  "exit": "0",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0967,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_handle_main"
+     ],
+     [
+      0.0967,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_handle_main"
+     ]
+    ]
+   },
+   {
+    "asked": 0.3,
+    "went": 0.15,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0495,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_handle_main"
+     ],
+     [
+      0.0495,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_handle_main"
+     ],
+     [
+      0.0938,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_main"
+     ],
+     [
+      0.0938,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_main"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": []
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnOffSinkFaucet_LAYOUT014_seed_0_look",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "PreconditionsNotMet",
+    "LiftTheHandOutOfTheSinkAction cannot start: a VolumetricBoundingBox is not occupied. | Suggestion: Bring the world into a state these hold in first, by another action."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnOffSinkFaucet_LAYOUT014_seed_0_nolook",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.0304,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0461,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_main"
+     ],
+     [
+      0.0485,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_door"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "BackOffAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnOffSinkFaucet_LAYOUT014_seed_0_look",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "PreconditionsNotMet",
+    "LiftTheHandOutOfTheSinkAction cannot start: a VolumetricBoundingBox is not occupied. | Suggestion: Bring the world into a state these hold in first, by another action."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnOffSinkFaucet_LAYOUT014_seed_0_nolook",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.0304,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0461,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_main"
+     ],
+     [
+      0.0485,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_door"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "BackOffAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnOffSinkFaucet_LAYOUT014_seed_1_look",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "PreconditionsNotMet",
+    "LiftTheHandOutOfTheSinkAction cannot start: a VolumetricBoundingBox is not occupied. | Suggestion: Bring the world into a state these hold in first, by another action."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnOffSinkFaucet_LAYOUT014_seed_1_nolook",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.0314,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0493,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_main"
+     ],
+     [
+      0.0518,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_door"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "PutTheLowerFingerBesideTheLeverBarAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnOffSinkFaucet_LAYOUT014_seed_1_look",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "PreconditionsNotMet",
+    "LiftTheHandOutOfTheSinkAction cannot start: a VolumetricBoundingBox is not occupied. | Suggestion: Bring the world into a state these hold in first, by another action."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnOffSinkFaucet_LAYOUT014_seed_1_nolook",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.0314,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0493,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_main"
+     ],
+     [
+      0.0518,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_door"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "PutTheLowerFingerBesideTheLeverBarAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnOnSinkFaucet_LAYOUT004_seed_0_look",
+  "run": "1",
+  "ok": true,
+  "jobs": [],
+  "exit": "0",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": []
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnOnSinkFaucet_LAYOUT004_seed_0_look",
+  "run": "2",
+  "ok": true,
+  "jobs": [],
+  "exit": "0",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": []
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnOnSinkFaucet_LAYOUT004_seed_1_look",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "PutAFingerBesideTheFaucetHandleAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnOnSinkFaucet_LAYOUT004_seed_1_look",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "PutAFingerBesideTheFaucetHandleAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnOnSinkFaucet_LAYOUT007_seed_0_look",
+  "run": "1",
+  "ok": true,
+  "jobs": [],
+  "exit": "0",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0964,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_handle_main"
+     ],
+     [
+      0.0964,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_handle_main"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": []
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnOnSinkFaucet_LAYOUT007_seed_0_look",
+  "run": "2",
+  "ok": true,
+  "jobs": [],
+  "exit": "0",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0964,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_handle_main"
+     ],
+     [
+      0.0964,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_handle_main"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": []
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnOnSinkFaucet_LAYOUT007_seed_1_look",
+  "run": "1",
+  "ok": true,
+  "jobs": [],
+  "exit": "0",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": []
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnOnSinkFaucet_LAYOUT007_seed_1_look",
+  "run": "2",
+  "ok": true,
+  "jobs": [],
+  "exit": "0",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": []
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnOnSinkFaucet_LAYOUT014_seed_0_look",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "PreconditionsNotMet",
+    "LiftTheHandOutOfTheSinkAction cannot start: a VolumetricBoundingBox is not occupied. | Suggestion: Bring the world into a state these hold in first, by another action."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnOnSinkFaucet_LAYOUT014_seed_0_nolook",
+  "run": "1",
+  "ok": true,
+  "jobs": [],
+  "exit": "0",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.031,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0493,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_main"
+     ],
+     [
+      0.0517,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_door"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": []
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnOnSinkFaucet_LAYOUT014_seed_0_look",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "PreconditionsNotMet",
+    "LiftTheHandOutOfTheSinkAction cannot start: a VolumetricBoundingBox is not occupied. | Suggestion: Bring the world into a state these hold in first, by another action."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnOnSinkFaucet_LAYOUT014_seed_0_nolook",
+  "run": "2",
+  "ok": true,
+  "jobs": [],
+  "exit": "0",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.031,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0493,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_main"
+     ],
+     [
+      0.0517,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_door"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": []
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnOnSinkFaucet_LAYOUT014_seed_1_look",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "PreconditionsNotMet",
+    "LiftTheHandOutOfTheSinkAction cannot start: a VolumetricBoundingBox is not occupied. | Suggestion: Bring the world into a state these hold in first, by another action."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnOnSinkFaucet_LAYOUT014_seed_1_nolook",
+  "run": "1",
+  "ok": true,
+  "jobs": [],
+  "exit": "0",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.0326,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0462,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_main"
+     ],
+     [
+      0.0486,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_door"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": []
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnOnSinkFaucet_LAYOUT014_seed_1_look",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "PreconditionsNotMet",
+    "LiftTheHandOutOfTheSinkAction cannot start: a VolumetricBoundingBox is not occupied. | Suggestion: Bring the world into a state these hold in first, by another action."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnOnSinkFaucet_LAYOUT014_seed_1_nolook",
+  "run": "2",
+  "ok": true,
+  "jobs": [],
+  "exit": "0",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.0326,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0462,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_main"
+     ],
+     [
+      0.0486,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_door"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": []
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnSinkSpout_LAYOUT004_seed_0_look",
+  "run": "1",
+  "ok": true,
+  "jobs": [],
+  "exit": "0",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": []
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnSinkSpout_LAYOUT004_seed_0_look",
+  "run": "2",
+  "ok": true,
+  "jobs": [],
+  "exit": "0",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": []
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnSinkSpout_LAYOUT004_seed_1_look",
+  "run": "1",
+  "ok": true,
+  "jobs": [],
+  "exit": "0",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   },
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": []
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnSinkSpout_LAYOUT004_seed_1_look",
+  "run": "2",
+  "ok": true,
+  "jobs": [],
+  "exit": "0",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   },
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": []
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnSinkSpout_LAYOUT007_seed_0_look",
+  "run": "1",
+  "ok": true,
+  "jobs": [],
+  "exit": "0",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   },
+   {
+    "asked": 0.3,
+    "went": 0.2787,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0496,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_handle_main"
+     ],
+     [
+      0.0496,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_handle_main"
+     ],
+     [
+      0.0716,
+      "mobilebase0_wheeled_base",
+      "stack_4_main_group_1_left_door_main"
+     ],
+     [
+      0.0769,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_main"
+     ],
+     [
+      0.0769,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_main"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": []
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnSinkSpout_LAYOUT007_seed_0_look",
+  "run": "2",
+  "ok": true,
+  "jobs": [],
+  "exit": "0",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   },
+   {
+    "asked": 0.3,
+    "went": 0.276,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0496,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_handle_main"
+     ],
+     [
+      0.0496,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_handle_main"
+     ],
+     [
+      0.0718,
+      "mobilebase0_wheeled_base",
+      "stack_4_main_group_1_left_door_main"
+     ],
+     [
+      0.0773,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_main"
+     ],
+     [
+      0.0773,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_main"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": []
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnSinkSpout_LAYOUT007_seed_1_look",
+  "run": "1",
+  "ok": true,
+  "jobs": [],
+  "exit": "0",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0968,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_handle_main"
+     ],
+     [
+      0.0968,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_handle_main"
+     ]
+    ]
+   },
+   {
+    "asked": 0.3,
+    "went": 0.2185,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0496,
+      "mobilebase0_wheeled_base",
+      "stack_4_main_group_1_right_door_handle_main"
+     ],
+     [
+      0.0513,
+      "mobilebase0_wheeled_base",
+      "stack_4_main_group_1_left_door_handle_main"
+     ],
+     [
+      0.087,
+      "mobilebase0_wheeled_base",
+      "stack_4_main_group_1_right_door_main"
+     ],
+     [
+      0.0951,
+      "mobilebase0_wheeled_base",
+      "stack_4_main_group_1_left_door_main"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": []
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnSinkSpout_LAYOUT007_seed_1_look",
+  "run": "2",
+  "ok": true,
+  "jobs": [],
+  "exit": "0",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2951,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0968,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_handle_main"
+     ],
+     [
+      0.0968,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_handle_main"
+     ]
+    ]
+   },
+   {
+    "asked": 0.3,
+    "went": 0.2204,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0496,
+      "mobilebase0_wheeled_base",
+      "stack_4_main_group_1_right_door_handle_main"
+     ],
+     [
+      0.0517,
+      "mobilebase0_wheeled_base",
+      "stack_4_main_group_1_left_door_handle_main"
+     ],
+     [
+      0.0856,
+      "mobilebase0_wheeled_base",
+      "stack_4_main_group_1_right_door_main"
+     ],
+     [
+      0.0953,
+      "mobilebase0_wheeled_base",
+      "stack_4_main_group_1_left_door_main"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": []
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnSinkSpout_LAYOUT014_seed_0_look",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "PreconditionsNotMet",
+    "LiftTheHandOutOfTheSinkAction cannot start: a VolumetricBoundingBox is not occupied. | Suggestion: Bring the world into a state these hold in first, by another action."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnSinkSpout_LAYOUT014_seed_0_nolook",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.0315,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0493,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_main"
+     ],
+     [
+      0.0518,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_door"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "MotionMadeNoProgress",
+    "HolonomicBaseGoal/position#6 stopped approaching a goal for 0:00:05. | Suggestion: Check whether the goal is reachable, whether another task of equal or higher weight is opposing it, or whether the robot is at a joint limit."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnSinkSpout_LAYOUT014_seed_0_look",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "PreconditionsNotMet",
+    "LiftTheHandOutOfTheSinkAction cannot start: a VolumetricBoundingBox is not occupied. | Suggestion: Bring the world into a state these hold in first, by another action."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnSinkSpout_LAYOUT014_seed_0_nolook",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.0315,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0493,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_main"
+     ],
+     [
+      0.0518,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_door"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "MotionMadeNoProgress",
+    "HolonomicBaseGoal/position#6 stopped approaching a goal for 0:00:05. | Suggestion: Check whether the goal is reachable, whether another task of equal or higher weight is opposing it, or whether the robot is at a joint limit."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnSinkSpout_LAYOUT014_seed_1_look",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "PreconditionsNotMet",
+    "LiftTheHandOutOfTheSinkAction cannot start: a VolumetricBoundingBox is not occupied. | Suggestion: Bring the world into a state these hold in first, by another action."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnSinkSpout_LAYOUT014_seed_1_nolook",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.0298,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0493,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_main"
+     ],
+     [
+      0.0518,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_door"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "MotionMadeNoProgress",
+    "HolonomicBaseGoal/position#6 stopped approaching a goal for 0:00:05. | Suggestion: Check whether the goal is reachable, whether another task of equal or higher weight is opposing it, or whether the robot is at a joint limit."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnSinkSpout_LAYOUT014_seed_1_look",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "PreconditionsNotMet",
+    "LiftTheHandOutOfTheSinkAction cannot start: a VolumetricBoundingBox is not occupied. | Suggestion: Bring the world into a state these hold in first, by another action."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "new",
+  "case": "TurnSinkSpout_LAYOUT014_seed_1_nolook",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.0298,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0493,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_main"
+     ],
+     [
+      0.0518,
+      "mobilebase0_wheeled_base",
+      "stove_main_group_1_door"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "MotionMadeNoProgress",
+    "HolonomicBaseGoal/position#6 stopped approaching a goal for 0:00:05. | Suggestion: Check whether the goal is reachable, whether another task of equal or higher weight is opposing it, or whether the robot is at a joint limit."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "AdjustWaterTemperature_LAYOUT004_seed_0_look",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2933,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "MotionExceededSimulationTimeLimit",
+    "The plan did not end within 240.0 s of simulated time. | Suggestion: Check that every goal of the plan can be reached and that nothing holds the chart, or raise SimulatedPlanExecutor.simulation_time_per_action for actions that are meant to take this long."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "AdjustWaterTemperature_LAYOUT004_seed_0_look",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2933,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "MotionExceededSimulationTimeLimit",
+    "The plan did not end within 240.0 s of simulated time. | Suggestion: Check that every goal of the plan can be reached and that nothing holds the chart, or raise SimulatedPlanExecutor.simulation_time_per_action for actions that are meant to take this long."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "AdjustWaterTemperature_LAYOUT004_seed_1_look",
+  "run": "1",
+  "ok": true,
+  "jobs": [],
+  "exit": "0",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2933,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   },
+   {
+    "asked": 0.101,
+    "went": 0.0941,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0844,
+      "robot0_link5",
+      "sink_left_group_main"
+     ]
+    ]
+   },
+   {
+    "asked": 0.3,
+    "went": 0.2933,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": []
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "AdjustWaterTemperature_LAYOUT004_seed_1_look",
+  "run": "2",
+  "ok": true,
+  "jobs": [],
+  "exit": "0",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2933,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   },
+   {
+    "asked": 0.101,
+    "went": 0.0934,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0856,
+      "robot0_link5",
+      "sink_left_group_main"
+     ]
+    ]
+   },
+   {
+    "asked": 0.3,
+    "went": 0.2933,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": []
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "AdjustWaterTemperature_LAYOUT004_seed_2_look",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2933,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   },
+   {
+    "asked": 0.3,
+    "went": 0.1593,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "INTERRUPTED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "LeaveTheSinkAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "AdjustWaterTemperature_LAYOUT004_seed_2_look",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2933,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   },
+   {
+    "asked": 0.3,
+    "went": 0.1593,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "INTERRUPTED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "LeaveTheSinkAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "AdjustWaterTemperature_LAYOUT004_seed_3_look",
+  "run": "1",
+  "ok": true,
+  "jobs": [],
+  "exit": "0",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2933,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   },
+   {
+    "asked": 0.101,
+    "went": 0.0944,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0831,
+      "robot0_link5",
+      "sink_left_group_main"
+     ]
+    ]
+   },
+   {
+    "asked": 0.3,
+    "went": 0.2933,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": []
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "AdjustWaterTemperature_LAYOUT004_seed_3_look",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2933,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "MotionExceededSimulationTimeLimit",
+    "The plan did not end within 240.0 s of simulated time. | Suggestion: Check that every goal of the plan can be reached and that nothing holds the chart, or raise SimulatedPlanExecutor.simulation_time_per_action for actions that are meant to take this long."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "AdjustWaterTemperature_LAYOUT007_seed_0_look",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2933,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0994,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_handle_main"
+     ],
+     [
+      0.0994,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_handle_main"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "LeaveTheSinkAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "AdjustWaterTemperature_LAYOUT007_seed_0_look",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2933,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0993,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_handle_main"
+     ],
+     [
+      0.0993,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_handle_main"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "LeaveTheSinkAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "AdjustWaterTemperature_LAYOUT007_seed_1_look",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2933,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "LeaveTheSinkAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "AdjustWaterTemperature_LAYOUT007_seed_1_look",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2933,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "LeaveTheSinkAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "AdjustWaterTemperature_LAYOUT007_seed_2_look",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2933,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "MotionExceededSimulationTimeLimit",
+    "The plan did not end within 240.0 s of simulated time. | Suggestion: Check that every goal of the plan can be reached and that nothing holds the chart, or raise SimulatedPlanExecutor.simulation_time_per_action for actions that are meant to take this long."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "AdjustWaterTemperature_LAYOUT007_seed_2_look",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2933,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "MotionExceededSimulationTimeLimit",
+    "The plan did not end within 240.0 s of simulated time. | Suggestion: Check that every goal of the plan can be reached and that nothing holds the chart, or raise SimulatedPlanExecutor.simulation_time_per_action for actions that are meant to take this long."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "AdjustWaterTemperature_LAYOUT007_seed_3_look",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2933,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0996,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_handle_main"
+     ],
+     [
+      0.0996,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_handle_main"
+     ]
+    ]
+   },
+   {
+    "asked": 0.101,
+    "went": 0.0933,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0639,
+      "robot0_link5",
+      "sink_island_group_spout"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "LeaveTheSinkAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "AdjustWaterTemperature_LAYOUT007_seed_3_look",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2933,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0996,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_handle_main"
+     ],
+     [
+      0.0996,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_handle_main"
+     ]
+    ]
+   },
+   {
+    "asked": 0.101,
+    "went": 0.0933,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0639,
+      "robot0_link5",
+      "sink_island_group_spout"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "LeaveTheSinkAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "AdjustWaterTemperature_LAYOUT014_seed_0_look",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "PreconditionsNotMet",
+    "LiftTheHandOutOfTheSinkAction cannot start: a VolumetricBoundingBox is not occupied. | Suggestion: Bring the world into a state these hold in first, by another action."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "AdjustWaterTemperature_LAYOUT014_seed_0_nolook",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "BackOffAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "AdjustWaterTemperature_LAYOUT014_seed_0_look",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "PreconditionsNotMet",
+    "LiftTheHandOutOfTheSinkAction cannot start: a VolumetricBoundingBox is not occupied. | Suggestion: Bring the world into a state these hold in first, by another action."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "AdjustWaterTemperature_LAYOUT014_seed_0_nolook",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "BackOffAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "AdjustWaterTemperature_LAYOUT014_seed_1_look",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "PreconditionsNotMet",
+    "LiftTheHandOutOfTheSinkAction cannot start: a VolumetricBoundingBox is not occupied. | Suggestion: Bring the world into a state these hold in first, by another action."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "AdjustWaterTemperature_LAYOUT014_seed_1_nolook",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "BackOffAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "AdjustWaterTemperature_LAYOUT014_seed_1_look",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "PreconditionsNotMet",
+    "LiftTheHandOutOfTheSinkAction cannot start: a VolumetricBoundingBox is not occupied. | Suggestion: Bring the world into a state these hold in first, by another action."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "AdjustWaterTemperature_LAYOUT014_seed_1_nolook",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "BackOffAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "AdjustWaterTemperature_LAYOUT014_seed_2_nolook",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "BackOffAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "AdjustWaterTemperature_LAYOUT014_seed_2_nolook",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "BackOffAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "AdjustWaterTemperature_LAYOUT014_seed_3_nolook",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "BackOffAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "AdjustWaterTemperature_LAYOUT014_seed_3_nolook",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "BackOffAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnOffSinkFaucet_LAYOUT004_seed_0_look",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "PushTheFaucetHandleDownAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnOffSinkFaucet_LAYOUT004_seed_0_look",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "PushTheFaucetHandleDownAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnOffSinkFaucet_LAYOUT004_seed_1_look",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2933,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "PushTheFaucetHandleDownAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnOffSinkFaucet_LAYOUT004_seed_1_look",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2933,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "PushTheFaucetHandleDownAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnOffSinkFaucet_LAYOUT007_seed_0_look",
+  "run": "1",
+  "ok": true,
+  "jobs": [],
+  "exit": "0",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2933,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   },
+   {
+    "asked": 0.3,
+    "went": 0.2911,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0488,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_handle_main"
+     ],
+     [
+      0.0488,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_handle_main"
+     ],
+     [
+      0.0921,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_main"
+     ],
+     [
+      0.0921,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_main"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": []
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnOffSinkFaucet_LAYOUT007_seed_0_look",
+  "run": "2",
+  "ok": true,
+  "jobs": [],
+  "exit": "0",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2933,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   },
+   {
+    "asked": 0.3,
+    "went": 0.2908,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0487,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_handle_main"
+     ],
+     [
+      0.0487,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_handle_main"
+     ],
+     [
+      0.092,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_main"
+     ],
+     [
+      0.092,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_main"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": []
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnOffSinkFaucet_LAYOUT007_seed_1_look",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2933,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0987,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_handle_main"
+     ],
+     [
+      0.0987,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_handle_main"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "MotionViolatedCollisionAvoidance",
+    "Violated collision constraints:  | ('robot0_link5', 'sink_island_group_spout'): -0.00047449482038442944 < 0.0"
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnOffSinkFaucet_LAYOUT007_seed_1_look",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2933,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0987,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_handle_main"
+     ],
+     [
+      0.0987,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_handle_main"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "MotionViolatedCollisionAvoidance",
+    "Violated collision constraints:  | ('robot0_link5', 'sink_island_group_spout'): -0.0006576892887220304 < 0.0"
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnOffSinkFaucet_LAYOUT014_seed_0_look",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "PreconditionsNotMet",
+    "LiftTheHandOutOfTheSinkAction cannot start: a VolumetricBoundingBox is not occupied. | Suggestion: Bring the world into a state these hold in first, by another action."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnOffSinkFaucet_LAYOUT014_seed_0_nolook",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "BackOffAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnOffSinkFaucet_LAYOUT014_seed_0_look",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "PreconditionsNotMet",
+    "LiftTheHandOutOfTheSinkAction cannot start: a VolumetricBoundingBox is not occupied. | Suggestion: Bring the world into a state these hold in first, by another action."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnOffSinkFaucet_LAYOUT014_seed_0_nolook",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "BackOffAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnOffSinkFaucet_LAYOUT014_seed_1_look",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "PreconditionsNotMet",
+    "LiftTheHandOutOfTheSinkAction cannot start: a VolumetricBoundingBox is not occupied. | Suggestion: Bring the world into a state these hold in first, by another action."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnOffSinkFaucet_LAYOUT014_seed_1_nolook",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "BackOffAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnOffSinkFaucet_LAYOUT014_seed_1_look",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "PreconditionsNotMet",
+    "LiftTheHandOutOfTheSinkAction cannot start: a VolumetricBoundingBox is not occupied. | Suggestion: Bring the world into a state these hold in first, by another action."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnOffSinkFaucet_LAYOUT014_seed_1_nolook",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "BackOffAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnOnSinkFaucet_LAYOUT004_seed_0_look",
+  "run": "1",
+  "ok": true,
+  "jobs": [],
+  "exit": "0",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2933,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": []
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnOnSinkFaucet_LAYOUT004_seed_0_look",
+  "run": "2",
+  "ok": true,
+  "jobs": [],
+  "exit": "0",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2933,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": []
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnOnSinkFaucet_LAYOUT004_seed_1_look",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "PutAFingerBesideTheFaucetHandleAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnOnSinkFaucet_LAYOUT004_seed_1_look",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "PutAFingerBesideTheFaucetHandleAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnOnSinkFaucet_LAYOUT007_seed_0_look",
+  "run": "1",
+  "ok": true,
+  "jobs": [],
+  "exit": "0",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2933,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0984,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_handle_main"
+     ],
+     [
+      0.0984,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_handle_main"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": []
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnOnSinkFaucet_LAYOUT007_seed_0_look",
+  "run": "2",
+  "ok": true,
+  "jobs": [],
+  "exit": "0",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2933,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0984,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_handle_main"
+     ],
+     [
+      0.0984,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_handle_main"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": []
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnOnSinkFaucet_LAYOUT007_seed_1_look",
+  "run": "1",
+  "ok": true,
+  "jobs": [],
+  "exit": "0",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2933,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": []
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnOnSinkFaucet_LAYOUT007_seed_1_look",
+  "run": "2",
+  "ok": true,
+  "jobs": [],
+  "exit": "0",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2933,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": []
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnOnSinkFaucet_LAYOUT014_seed_0_look",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "PreconditionsNotMet",
+    "LiftTheHandOutOfTheSinkAction cannot start: a VolumetricBoundingBox is not occupied. | Suggestion: Bring the world into a state these hold in first, by another action."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnOnSinkFaucet_LAYOUT014_seed_0_nolook",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "BackOffAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnOnSinkFaucet_LAYOUT014_seed_0_look",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "PreconditionsNotMet",
+    "LiftTheHandOutOfTheSinkAction cannot start: a VolumetricBoundingBox is not occupied. | Suggestion: Bring the world into a state these hold in first, by another action."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnOnSinkFaucet_LAYOUT014_seed_0_nolook",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "BackOffAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnOnSinkFaucet_LAYOUT014_seed_1_look",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "PreconditionsNotMet",
+    "LiftTheHandOutOfTheSinkAction cannot start: a VolumetricBoundingBox is not occupied. | Suggestion: Bring the world into a state these hold in first, by another action."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnOnSinkFaucet_LAYOUT014_seed_1_nolook",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "BackOffAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnOnSinkFaucet_LAYOUT014_seed_1_look",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "PreconditionsNotMet",
+    "LiftTheHandOutOfTheSinkAction cannot start: a VolumetricBoundingBox is not occupied. | Suggestion: Bring the world into a state these hold in first, by another action."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnOnSinkFaucet_LAYOUT014_seed_1_nolook",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "BackOffAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnSinkSpout_LAYOUT004_seed_0_look",
+  "run": "1",
+  "ok": true,
+  "jobs": [],
+  "exit": "0",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2933,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": []
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnSinkSpout_LAYOUT004_seed_0_look",
+  "run": "2",
+  "ok": true,
+  "jobs": [],
+  "exit": "0",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2933,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": []
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnSinkSpout_LAYOUT004_seed_1_look",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2933,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   },
+   {
+    "asked": 0.3,
+    "went": 0.2613,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "INTERRUPTED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "LeaveTheSinkAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnSinkSpout_LAYOUT004_seed_1_look",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2933,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   },
+   {
+    "asked": 0.3,
+    "went": 0.2613,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "INTERRUPTED",
+    "near_after": []
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "LeaveTheSinkAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnSinkSpout_LAYOUT007_seed_0_look",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2933,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   },
+   {
+    "asked": 0.3,
+    "went": 0.2735,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "INTERRUPTED",
+    "near_after": [
+     [
+      0.0496,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_handle_main"
+     ],
+     [
+      0.0496,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_handle_main"
+     ],
+     [
+      0.0714,
+      "mobilebase0_wheeled_base",
+      "stack_4_main_group_1_left_door_main"
+     ],
+     [
+      0.0767,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_main"
+     ],
+     [
+      0.0767,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_main"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "LeaveTheSinkAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnSinkSpout_LAYOUT007_seed_0_look",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2933,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": []
+   },
+   {
+    "asked": 0.3,
+    "went": 0.2847,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "INTERRUPTED",
+    "near_after": [
+     [
+      0.0496,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_handle_main"
+     ],
+     [
+      0.0496,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_handle_main"
+     ],
+     [
+      0.0721,
+      "mobilebase0_wheeled_base",
+      "stack_4_main_group_1_left_door_main"
+     ],
+     [
+      0.0778,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_main"
+     ],
+     [
+      0.0778,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_main"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "LeaveTheSinkAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnSinkSpout_LAYOUT007_seed_1_look",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2933,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0988,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_handle_main"
+     ],
+     [
+      0.0988,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_handle_main"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "LeaveTheSinkAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnSinkSpout_LAYOUT007_seed_1_look",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [
+   {
+    "asked": 0.3,
+    "went": 0.2933,
+    "press": {
+     "newtons": 0.0
+    },
+    "hand_press": {
+     "newtons": 0.0
+    },
+    "ended": "SUCCEEDED",
+    "near_after": [
+     [
+      0.0988,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_2_door_handle_main"
+     ],
+     [
+      0.0988,
+      "mobilebase0_wheeled_base",
+      "stack_3_main_group_1_door_handle_main"
+     ]
+    ]
+   }
+  ],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "LeaveTheSinkAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnSinkSpout_LAYOUT014_seed_0_look",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "PreconditionsNotMet",
+    "LiftTheHandOutOfTheSinkAction cannot start: a VolumetricBoundingBox is not occupied. | Suggestion: Bring the world into a state these hold in first, by another action."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnSinkSpout_LAYOUT014_seed_0_nolook",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "BackOffAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnSinkSpout_LAYOUT014_seed_0_look",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "PreconditionsNotMet",
+    "LiftTheHandOutOfTheSinkAction cannot start: a VolumetricBoundingBox is not occupied. | Suggestion: Bring the world into a state these hold in first, by another action."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnSinkSpout_LAYOUT014_seed_0_nolook",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "BackOffAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnSinkSpout_LAYOUT014_seed_1_look",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "PreconditionsNotMet",
+    "LiftTheHandOutOfTheSinkAction cannot start: a VolumetricBoundingBox is not occupied. | Suggestion: Bring the world into a state these hold in first, by another action."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnSinkSpout_LAYOUT014_seed_1_nolook",
+  "run": "1",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "BackOffAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnSinkSpout_LAYOUT014_seed_1_look",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "PreconditionsNotMet",
+    "LiftTheHandOutOfTheSinkAction cannot start: a VolumetricBoundingBox is not occupied. | Suggestion: Bring the world into a state these hold in first, by another action."
+   ]
+  ]
+ },
+ {
+  "kind": "sink",
+  "code": "old",
+  "case": "TurnSinkSpout_LAYOUT014_seed_1_nolook",
+  "run": "2",
+  "ok": false,
+  "jobs": [],
+  "exit": "1",
+  "ways": [],
+  "base": {
+   "newtons": 0.0,
+   "on": null
+  },
+  "failures": [
+   [
+    "EmptyUnderspecified",
+    "BackOffAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+   ]
+  ]
+ }
+]

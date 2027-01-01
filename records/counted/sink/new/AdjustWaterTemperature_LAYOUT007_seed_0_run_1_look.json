@@ -1,0 +1,88 @@
+{
+ "arguments": [
+  "AdjustWaterTemperature",
+  "--layout",
+  "LAYOUT007",
+  "--seed",
+  "0",
+  "--physics",
+  "--robot",
+  "panda_omron",
+  "--time-limit",
+  "900"
+ ],
+ "skip_look": false,
+ "ways_back": [
+  {
+   "asked": 0.3,
+   "went": 0.2951,
+   "press": {
+    "newtons": 0.0
+   },
+   "hand_press": {
+    "newtons": 0.0
+   },
+   "ended": "SUCCEEDED",
+   "near_after": [
+    [
+     0.0974,
+     "mobilebase0_wheeled_base",
+     "stack_3_main_group_2_door_handle_main"
+    ],
+    [
+     0.0974,
+     "mobilebase0_wheeled_base",
+     "stack_3_main_group_1_door_handle_main"
+    ]
+   ]
+  },
+  {
+   "asked": 0.3,
+   "went": 0.1617,
+   "press": {
+    "newtons": 0.0
+   },
+   "hand_press": {
+    "newtons": 0.0
+   },
+   "ended": "SUCCEEDED",
+   "near_after": [
+    [
+     0.0497,
+     "mobilebase0_wheeled_base",
+     "stack_3_main_group_1_door_handle_main"
+    ],
+    [
+     0.0497,
+     "mobilebase0_wheeled_base",
+     "stack_3_main_group_2_door_handle_main"
+    ],
+    [
+     0.094,
+     "mobilebase0_wheeled_base",
+     "stack_3_main_group_2_door_main"
+    ],
+    [
+     0.094,
+     "mobilebase0_wheeled_base",
+     "stack_3_main_group_1_door_main"
+    ],
+    [
+     0.0983,
+     "mobilebase0_wheeled_base",
+     "stack_2_main_group_1_right_door_main"
+    ]
+   ]
+  }
+ ],
+ "base_press": {
+  "newtons": 0.0,
+  "on": null
+ },
+ "failures": [
+  [
+   "EmptyUnderspecified",
+   "PutAFingerBesideTheFaucetHandleAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+  ]
+ ]
+}

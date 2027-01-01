@@ -1,0 +1,39 @@
+{
+ "arguments": [
+  "TurnOffSinkFaucet",
+  "--layout",
+  "LAYOUT004",
+  "--seed",
+  "1",
+  "--physics",
+  "--robot",
+  "panda_omron",
+  "--time-limit",
+  "900"
+ ],
+ "skip_look": false,
+ "ways_back": [
+  {
+   "asked": 0.3,
+   "went": 0.2951,
+   "press": {
+    "newtons": 0.0
+   },
+   "hand_press": {
+    "newtons": 0.0
+   },
+   "ended": "SUCCEEDED",
+   "near_after": []
+  }
+ ],
+ "base_press": {
+  "newtons": 0.0,
+  "on": null
+ },
+ "failures": [
+  [
+   "EmptyUnderspecified",
+   "PushTheFaucetHandleDownAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail."
+  ]
+ ]
+}

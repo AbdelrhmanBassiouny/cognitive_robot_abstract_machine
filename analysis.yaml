@@ -1,0 +1,166 @@
+# The analysis behind "back off only as far as there is room", step by step, causes that turned out wrong included.
+# certainty: high = seen directly and repeated or pinned by a test; medium = seen directly, few cases; low = read or inferred only.
+title: The robot fails to back off although less room would do
+date: 2027-01-01
+code:
+  before: f0519f600   # the failing test, no repair
+  first_repair: ab2475dfc   # not counted, see cut-off-after-five-seconds
+  counted: 3076fb0c3   # the repair the 168 runs were made with
+  final: 447c4ddf5     # with the change the counted runs led to
+links:
+  key: https://github.com/AbdelrhmanBassiouny/cognitive_robot_abstract_machine/tree/98ee2d933
+  repair: https://github.com/AbdelrhmanBassiouny/cognitive_robot_abstract_machine/pull/768
+
+steps:
+  - id: food-job-stops
+    seen: The food job drops the food on the tray and then fails at the next step, a fixed drive back of 20 cm.
+    causes_considered:
+      - {cause: Something solid behind the base leaves less than 20 cm, verdict: right}
+      - {cause: The open hand is still caught on the food or the oven door, verdict: wrong}
+      - {cause: The drive itself is too slow or is given up too early, verdict: wrong}
+    changed_to_test: Nothing in the robot's behaviour; the distance gone and the distances to everything near were written down before and after the move.
+    result: The base went 12.7, 10.1 and 17.8 of 20 cm on seeds 40, 107 and 42. Each time it stood 1.6 cm from the door of the kitchen island. The hand had already risen clear.
+    conclusion: The base runs out of room. The plan asks for a fixed distance that is not there.
+    certainty: high
+    evidence: {key: records/food/logs}
+    caveat: The base was set back by hand before the rack pull, in every one of these runs.
+
+  - id: is-less-enough
+    seen: The plan counts a shorter way back as a failure.
+    causes_considered:
+      - {cause: The next steps need the full 20 cm, verdict: wrong}
+      - {cause: The full distance is only a number somebody chose, verdict: right}
+    changed_to_test: An early stop was counted as done, in memory only.
+    result: The food job succeeded on seeds 40, 42 and 107; the next job succeeded on 40 and 42.
+    conclusion: 10 cm is enough there.
+    certainty: medium
+    evidence: {key: records/food/logs}
+    caveat: Seed 107 failed earlier in the job when run again, so equal seeds do not end equally.
+
+  - id: sink-tight-kitchen
+    seen: In layout 14 (stove about 8 cm behind the base) the faucet tasks are refused before they start.
+    causes_considered:
+      - {cause: An earlier check looks for 30 cm of free room and refuses, verdict: right}
+      - {cause: The way back itself would fail too, verdict: right}
+    changed_to_test: The earlier check was switched off in memory.
+    result: The task then failed at the way back, with the base not moved at all (0.0 of 30 cm).
+    conclusion: Two places hold the same fault, one behind the other. Only the second belongs to BackOffAction.
+    certainty: high
+    evidence: {key: records/sink/logs/TurnOnSinkFaucet_LAYOUT014_seed_0.log}
+
+  - id: why-not-moved-at-all
+    seen: At the sink the base moved 0.0 m, in the food job it moved until it met the island.
+    causes_considered:
+      - {cause: The controller finds no motion that close to the stove, verdict: wrong}
+      - {cause: "The step is first tried in a copy of the world, and the try fails before anything moves", verdict: right}
+      - {cause: In that try the base stops short as it does in the physics, verdict: wrong}
+    changed_to_test: A small world with only the robot and a wall 12 cm behind it, once with the step alone and once as a statement that tries it first.
+    result: The step alone stalls. In the try the base is set down 30 cm back, through the wall, and the try ends with a collision.
+    conclusion: A second fault. In the copy the base is put at its goal instead of driven there, so stopping short could never succeed in a try.
+    certainty: high
+    evidence: {pull_request: test_back_off.py in commit f0519f600}
+
+  - id: first-test-did-not-drive
+    seen: In the first version of the test the base stood 30 cm back before the first tick, past the wall, with no stall.
+    causes_considered:
+      - {cause: The collision checks did not know the wall, verdict: wrong}
+      - {cause: The test executor writes the base's place instead of driving, verdict: right}
+    changed_to_test: First the collision checks were refreshed after adding the wall (no change); then the base's place was printed before and after compiling.
+    result: It had jumped the full distance during compiling.
+    conclusion: This led to the second fault above.
+    certainty: high
+    evidence: {pull_request: commit f0519f600}
+
+  - id: statement-still-fails
+    seen: With the repair the step alone succeeded, but as a statement it still failed, although its try had succeeded.
+    causes_considered:
+      - {cause: The try still fails, verdict: wrong}
+      - {cause: "The statement has its own stall watch with the same 5 s, which ends the step in the moment the step itself would be done", verdict: right}
+    changed_to_test: The step's own waiting time was set to 2 s (later 1 s).
+    result: The test of the statement passes.
+    conclusion: Whoever stops on a stall inside a statement must give up sooner than the statement does.
+    certainty: high
+    evidence: {pull_request: commit ab2475dfc}
+
+  - id: does-anyone-need-the-full-distance
+    seen: Five places use BackOffAction, asking for 10 to 30 cm.
+    causes_considered: []
+    changed_to_test: Nothing; the code after each way back was read.
+    result: >-
+      Food onto the tray, into a fixture, leaving the sink: the hand is out already, any room will do.
+      Onto the plate: the open fingers still stand around the object, but they came from above (tilted about 32 degrees) and the hand then rises 6 cm.
+      Water cold: the finger rests on the lever; the next step plans a path that keeps 5 cm from everything and fails on its own if it finds none.
+    conclusion: None needs the full distance. Least sure are the plate and the water.
+    certainty: low
+    evidence: {pull_request: sink_actions.py, sink_to_plate.py, counter_to_oven.py, into_fixtures.py}
+
+  - id: cut-off-after-five-seconds
+    seen: >-
+      First round at the sink (layout 7): a way back that stopped short after 27 of 30 cm was interrupted from outside.
+      One existing physics test (hand outside the basin after turning the water hot) failed only with the first repair.
+    causes_considered:
+      - {cause: The base creeps on so slowly that it never counts as stopped, verdict: wrong}
+      - {cause: The base reached its goal and drifted away from it again, verdict: wrong}
+      - {cause: "Leaving the sink has 5 s in all: its watch looks for motions when it starts, finds only steps that are decided later, and then counts time from the start", verdict: right}
+    changed_to_test: Nothing at first; the state of every step and watch was printed at each tick. Then leaving the sink was handed over directly instead of as a statement.
+    result: >-
+      The base had stood still for 1.7 s when the 5 s watch of leaving the sink ended it.
+      After the change the test passes again and the spout in layout 7 is turned, which failed before the repair too.
+    conclusion: A third fault, older than the repair and only just missed by the old code. The waiting added by the first repair pushed it over the edge.
+    certainty: high
+    evidence: {runs: records/first_round, pull_request: commits d06a13d2a and 3076fb0c3}
+    left_open: The same 5 s limit holds for any other statement whose action consists only of steps decided later.
+
+  - id: counted-runs
+    seen: 168 runs, old against the repair at 3076fb0c3. At the sink 12 of 64 succeeded before and 22 of 64 after. One case got worse both times, the temperature in layout 4, seed 1.
+    causes_considered:
+      - {cause: Chance between runs of the same seed, verdict: wrong}
+      - {cause: "The finger still touches the lever when that way back starts; the try in the copy now drives and counts the touch, where the old one only set the base down at its goal", verdict: right}
+      - {cause: The second way back in layout 14 has no room, which I first took the same failure in layout 14 for, verdict: wrong}
+    changed_to_test: That one way back is run directly, without trying it in a copy of the world first.
+    result: The case succeeds again in both runs, and two existing tests of turning the water cold pass that failed with the old code too.
+    conclusion: The repair as counted was wrong by its own list. Driving in the try is right for room behind the robot, but it also sees a touch that is there from the start.
+    certainty: high
+    evidence: {runs: records/counted, pull_request: commit 447c4ddf5}
+
+  - id: follow-up-runs
+    seen: 36 runs of the temperature task, planned in writing before they started, with two seeds never used before.
+    causes_considered: []
+    changed_to_test: Nothing further.
+    result: On the unseen seeds 1 of 12 succeeded before and 2 of 12 after. No run failed at the way back from the lever. Most fail elsewhere (arm against the spout, out of time).
+    conclusion: The way back from the lever works. The temperature task has other faults that hide most of the gain.
+    certainty: medium
+    evidence: {runs: records/counted/sink/changed}
+
+  - id: food-job-not-answered
+    seen: Only 3 of 40 food runs on ten new seeds reached the way back, all with room for the whole 20 cm.
+    causes_considered:
+      - {cause: "The job fails earlier on these seeds (door, rack, grasp), old and new alike", verdict: right}
+    changed_to_test: Nothing.
+    result: 1 of 20 succeeded before and 1 of 20 after.
+    conclusion: These runs say nothing about the repair. Its use in the food job rests on the three known seeds.
+    certainty: high
+    evidence: {runs: records/counted/food}
+    caveat: The base was set back by hand before the rack pull in every one of these runs.
+
+  - id: no-room-for-a-later-way-back
+    seen: In layout 14, 6 of 16 runs of seeds 0 and 1 get past the first way back and fail at a later one, having gone less than 1 cm.
+    causes_considered:
+      - {cause: The base already stands against the stove when that way back starts, verdict: right}
+      - {cause: The hand is free by then and the robot needs no way back at all, verdict: open}
+    changed_to_test: Nothing.
+    result: The failure names the stove as in the way, as it should.
+    conclusion: The repair tells "got clear with less" from "did not move", but not "did not move and was clear already".
+    certainty: medium
+    evidence: {runs: records/counted/sink/changed}
+
+  - id: gripper-grazes-the-counter
+    seen: In layout 14, seed 2, the temperature task fails after a way back of 3 cm, the gripper 0.5 mm into the counter.
+    causes_considered:
+      - {cause: 3 cm is too little for what follows there, verdict: open}
+      - {cause: The step after it goes too close on its own, verdict: open}
+    changed_to_test: Nothing.
+    result: Same end in both runs.
+    conclusion: Not settled.
+    certainty: low
+    evidence: {runs: records/counted/sink/changed}

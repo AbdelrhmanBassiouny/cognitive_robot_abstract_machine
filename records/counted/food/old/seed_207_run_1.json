@@ -1,0 +1,26 @@
+{
+ "arguments": [
+  "/opt/cram/out/runs/food/old/seed_207_run_1.chain.json",
+  "--seed",
+  "207",
+  "--time-limit",
+  "1500",
+  "--start-posture-between-jobs",
+  "--jobs",
+  "door open",
+  "rack out",
+  "food onto the tray"
+ ],
+ "skip_look": false,
+ "ways_back": [],
+ "base_press": {
+  "newtons": 0.0,
+  "on": null
+ },
+ "failures": [
+  [
+   "NothingTouched",
+   "None of gripper0_right_leftfinger, gripper0_right_finger_joint1_tip, gripper0_right_finger_joint2_tip, gripper0_right_right_gripper, gripper0_right_rightfinger touched any of obj_main, obj_container_main, counter_main_main_group_main, bottom_main_group_2_main, bottom_main_group_2_inner_box, bottom_main_group_2_door_main, oven_main_group_main, oven_main_group_door, oven_main_group_knob_time, oven_main_group_rack0, oven_housing_main_group_main, microwave_main_group_main, micro_housing_main_group_main, cab_main_main_group_main, cab_main_main_group_left_door_main, cab_main_main_group_right_door_ma"
+  ]
+ ]
+}

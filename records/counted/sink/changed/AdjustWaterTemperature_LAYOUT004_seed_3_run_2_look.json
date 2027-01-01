@@ -1,0 +1,39 @@
+{
+ "arguments": [
+  "AdjustWaterTemperature",
+  "--layout",
+  "LAYOUT004",
+  "--seed",
+  "3",
+  "--physics",
+  "--robot",
+  "panda_omron",
+  "--time-limit",
+  "900"
+ ],
+ "skip_look": false,
+ "ways_back": [
+  {
+   "asked": 0.3,
+   "went": 0.2951,
+   "press": {
+    "newtons": 0.0
+   },
+   "hand_press": {
+    "newtons": 0.0
+   },
+   "ended": "SUCCEEDED",
+   "near_after": []
+  }
+ ],
+ "base_press": {
+  "newtons": 0.0,
+  "on": null
+ },
+ "failures": [
+  [
+   "MotionExceededSimulationTimeLimit",
+   "The plan did not end within 240.0 s of simulated time. | Suggestion: Check that every goal of the plan can be reached and that nothing holds the chart, or raise SimulatedPlanExecutor.simulation_time_per_action for actions that are meant to take this long."
+  ]
+ ]
+}

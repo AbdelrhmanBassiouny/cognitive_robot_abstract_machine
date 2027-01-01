@@ -1,0 +1,26 @@
+{
+ "arguments": [
+  "/opt/cram/out/runs/food/new/seed_201_run_2.chain.json",
+  "--seed",
+  "201",
+  "--time-limit",
+  "1500",
+  "--start-posture-between-jobs",
+  "--jobs",
+  "door open",
+  "rack out",
+  "food onto the tray"
+ ],
+ "skip_look": false,
+ "ways_back": [],
+ "base_press": {
+  "newtons": 0.0,
+  "on": null
+ },
+ "failures": [
+  [
+   "MotionViolatedCollisionAvoidance",
+   "Violated collision constraints:  | ('robot0_link6', 'oven_main_group_door'): -0.004556513085074583 < -0.004"
+  ]
+ ]
+}
