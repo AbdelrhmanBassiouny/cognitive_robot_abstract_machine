@@ -1,3 +1,7 @@
+"""
+How a sentence refers to the objects of a query, first and again.
+"""
+
 from __future__ import annotations
 
 import inspect
@@ -48,7 +52,7 @@ if TYPE_CHECKING:
 
 
 def referring_noun_with_restrictions(
-    variable: Variable,
+    variable: SymbolicExpression,
     selected_type: str,
     definiteness: Definiteness,
     restriction: RestrictionFragments | None,
@@ -76,7 +80,7 @@ def referring_noun_with_restrictions(
     return NounPhrase(
         head=RoleFragment.for_variable(label=selected_type, expression=variable),
         definiteness=definiteness,
-        referent_id=variable._id_ if isinstance(variable, Variable) else None,
+        referent_id=variable._id_,
         modifiers=modifiers,
     )
 
