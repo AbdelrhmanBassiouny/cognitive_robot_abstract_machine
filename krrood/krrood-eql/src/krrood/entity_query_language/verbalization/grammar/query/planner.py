@@ -1,3 +1,7 @@
+"""
+What the sentence of a query says, before its words are chosen.
+"""
+
 from __future__ import annotations
 
 import uuid
@@ -75,7 +79,8 @@ class RankingKeyRelation(Enum):
     SELF = auto()
     """The order key *is* the selected variable (*"the highest int"*)."""
     ATTRIBUTE = auto()
-    """The order key is an attribute chain of the selection (*"… with the highest salary"*)."""
+    """The order key is an attribute of the selected variable, or of the variable whose attribute is
+    selected (*"… with the highest salary"*)."""
     OTHER = auto()
     """The order key roots at a different variable — no clean noun-relative form."""
 
@@ -411,13 +416,25 @@ class QueryPlanner(Planner[Query, QueryPlan]):
         )
 
     def _key_relation(self, *, order_key: SymbolicExpression) -> RankingKeyRelation:
-        """:return: How *order_key* relates to the selected variable — ``SELF`` (the key is the
-        selection), ``ATTRIBUTE`` (a chain on it), or ``OTHER`` (a different root)."""
-        chain, root = walk_chain(order_key)
+        """
+        :param order_key: What the ranked query is ordered by.
+        :return: How *order_key* relates to what the query selects.
+
+        >>> robot = variable(Robot, [])
+        >>> query = entity(robot.name).ordered_by(variable=robot.battery).limit(n=2)
+        >>> QueryPlanner(node=query).plan().ranking.relation
+        <RankingKeyRelation.ATTRIBUTE: 2>
+        """
         selected = self._selected
-        if selected is None or root._id_ != selected._id_:
+        if selected is None:
             return RankingKeyRelation.OTHER
-        return RankingKeyRelation.ATTRIBUTE if chain else RankingKeyRelation.SELF
+        if order_key._id_ == selected._id_:
+            return RankingKeyRelation.SELF
+        key_chain, key_root = walk_chain(order_key)
+        _, selected_root = walk_chain(selected)
+        if key_chain and key_root._id_ == selected_root._id_:
+            return RankingKeyRelation.ATTRIBUTE
+        return RankingKeyRelation.OTHER
 
     # %% discourse focus (pronominalisation)
 
