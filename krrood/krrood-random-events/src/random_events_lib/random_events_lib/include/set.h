@@ -109,6 +109,8 @@ public:
 
     AbstractCompositeSetPtr_t make_new_empty() const override;
 
+    AbstractCompositeSetPtr_t complement_of_empty_set() const override;
+
     std::string to_string() override;
 
 };

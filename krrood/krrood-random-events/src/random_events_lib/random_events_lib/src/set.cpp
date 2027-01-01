@@ -92,6 +92,14 @@ AbstractCompositeSetPtr_t Set::make_new_empty() const {
     return std::make_shared<Set>(number_of_all_elements);
 }
 
+AbstractCompositeSetPtr_t Set::complement_of_empty_set() const {
+    auto all_elements = std::make_shared<Set>(number_of_all_elements);
+    for (std::size_t index = 0; index < number_of_all_elements; ++index) {
+        all_elements->simple_sets->insert(make_shared_set_element(static_cast<int>(index), number_of_all_elements));
+    }
+    return all_elements;
+}
+
 AbstractCompositeSetPtr_t Set::simplify() {
     // The simple sets are kept ordered and unique, so the set is already as short as it can be.
     return std::make_shared<Set>(simple_sets, number_of_all_elements);

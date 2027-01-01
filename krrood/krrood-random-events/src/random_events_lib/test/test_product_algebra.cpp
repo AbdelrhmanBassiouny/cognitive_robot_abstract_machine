@@ -185,6 +185,21 @@ TEST(ProductAlgebra, Complement){
 }
 
 
+TEST(ProductAlgebra, ComplementOfAnEventWithoutAPointHoldsEverything) {
+    const auto x = make_shared_continuous("x");
+    const auto y = make_shared_continuous("y");
+    auto impossible = std::make_shared<VariableMap>();
+    impossible->insert({x, empty()});
+    impossible->insert({y, closed(0, 1)});
+    auto everything = std::make_shared<VariableMap>();
+    everything->insert({x, reals()});
+    everything->insert({y, reals()});
+
+    const auto complement = make_shared_event(make_shared_simple_event(impossible))->complement();
+    EXPECT_TRUE(*complement->make_disjoint() == *make_shared_event(make_shared_simple_event(everything)));
+}
+
+
 TEST(ProductAlgebra, Simplify){
     // Define the sets and intervals
     auto sabc = make_shared_simple_set_set();

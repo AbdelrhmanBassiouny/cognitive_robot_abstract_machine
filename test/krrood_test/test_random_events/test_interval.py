@@ -256,6 +256,15 @@ def test_a_singleton_verbalizes_as_its_value_without_a_unit():
     assert SimpleInterval.from_data(lower=0.24, upper=0.24).verbalize() == "0.24"
 
 
+# %% the complement of an empty interval
+
+
+def test_the_complement_of_an_empty_interval_is_the_real_line():
+    nothing = closed(0, 1) & closed(2, 3)
+    assert nothing.is_empty()
+    assert nothing.complement() == reals()
+
+
 # %% bounds keep their precision
 
 

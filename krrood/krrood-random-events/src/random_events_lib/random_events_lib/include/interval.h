@@ -303,6 +303,8 @@ public:
         return Interval::make_shared();
     };
 
+    AbstractCompositeSetPtr_t complement_of_empty_set() const override;
+
     double lower() const {
         return std::dynamic_pointer_cast<SimpleInterval>(*simple_sets->begin())->lower;
     };
@@ -375,4 +377,8 @@ inline IntervalPtr_t reals() {
     auto intervals = make_shared_simple_set_set();
     intervals->insert(interval);
     return Interval::make_shared(intervals);
+}
+
+inline AbstractCompositeSetPtr_t Interval::complement_of_empty_set() const {
+    return reals();
 }

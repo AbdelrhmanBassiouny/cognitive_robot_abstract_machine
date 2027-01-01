@@ -356,8 +356,12 @@ AbstractCompositeSetPtr_t AbstractCompositeSet::intersection_with(
     return intersection_with(other->simple_sets);
 }
 
+AbstractCompositeSetPtr_t AbstractCompositeSet::complement_of_empty_set() const {
+    return make_new_empty();
+}
+
 AbstractCompositeSetPtr_t AbstractCompositeSet::complement() const {
-    if (simple_sets->empty()) return make_new_empty();
+    if (simple_sets->empty()) return complement_of_empty_set();
 
     // ---------------------------------------------------------------------------
     // Optimised complement via successive difference (inlined for speed).
