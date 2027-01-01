@@ -9,10 +9,13 @@ from dataclasses import dataclass
 import numpy as np
 import pytest
 
+from coraplex.plans.context_extensions import RobotAccess
 from coraplex.plans.executors import PlanOutcome
 from cramph.composites import Sequence as SequenceOfSteps
+from cramph.context import StatechartContext
 from cramph.node import StatechartNode
 from cramph.statechart import Statechart
+from experiments.robocasa_atomic_tasks.exceptions import NoRoomToBackOff
 from experiments.robocasa_atomic_tasks.panda_omron import PandaOmron
 from experiments.robocasa_atomic_tasks.sink_actions import BackOffAction, Extent
 from krrood.entity_query_language.factories import a
@@ -24,6 +27,7 @@ from semantic_digital_twin.world_description.geometry import Scale
 from semantic_digital_twin.world_description.world_entity import Body
 
 from ...plan_running import robot_extensions, simulated_executor
+from ...statechart_json_round_trip import StatechartSentThroughJSON
 from .conftest import box_body
 
 # %% a robot in front of a wall
@@ -118,6 +122,37 @@ def test_a_statement_backing_off_stops_short_of_what_stands_behind():
 
     assert outcome.succeeded, outcome.failure
     assert 0.06 < scene.distance_gone() < scene.gap
+
+
+# %% no room at all
+
+
+def test_backing_off_without_room_fails_naming_what_is_in_the_way():
+    scene = RobotBeforeAWall.from_gap(gap=0.03)
+
+    outcome = scene.outcome_of(step=BackOffAction(distance=0.3))
+
+    assert isinstance(outcome.failure, NoRoomToBackOff)
+    assert outcome.failure.bodies_in_the_way == ["wall"]
+
+
+# %% storing a plan that backs off
+
+
+def test_a_plan_backing_off_survives_its_json():
+    robot = RobotBeforeAWall.from_gap(gap=1.0).robot
+    statechart = Statechart(
+        context=StatechartContext.with_extensions(
+            world=robot._world, extensions=[RobotAccess(robot=robot)]
+        )
+    )
+    statechart.add_node(node=BackOffAction(distance=0.3))
+
+    sent = StatechartSentThroughJSON.received_in(
+        sent=statechart, context=statechart.context
+    )
+
+    assert sent.write_received_document() == sent.sent_document
 
 
 # %% room for the whole way

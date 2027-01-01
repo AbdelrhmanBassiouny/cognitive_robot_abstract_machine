@@ -1,3 +1,7 @@
+"""
+What can go wrong while the robots perform RoboCasa's atomic tasks.
+"""
+
 from __future__ import annotations
 
 from abc import ABC
@@ -460,6 +464,42 @@ class NothingTouched(PlanFailure):
             "Start lower or above the bodies to touch, or let the tool frame go further "
             "down."
         )
+
+
+# %% backing off
+
+
+@dataclass(kw_only=True)
+class NoRoomToBackOff(PlanFailure):
+    """
+    Raised when the base could not get clear of what the robot stands at, because there
+    was no room behind it.
+    """
+
+    distance_gone: float
+    """
+    How far the base went back, in metres.
+    """
+
+    least_distance: float
+    """
+    How far back it had to go at least, in metres.
+    """
+
+    bodies_in_the_way: list[str]
+    """
+    The names of the bodies close to the robot where it stopped.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"The base went back {self.distance_gone:.3f} m, less than the "
+            f"{self.least_distance:.3f} m it needs to get clear. Close to the robot: "
+            f"{', '.join(self.bodies_in_the_way) or 'nothing'}."
+        )
+
+    def suggest_correction(self) -> str:
+        return "Stand where there is room behind the base, or clear what is in the way."
 
 
 # %% where the robot starts

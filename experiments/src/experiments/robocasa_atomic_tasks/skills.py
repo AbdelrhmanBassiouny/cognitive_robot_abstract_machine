@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from abc import ABC
 from dataclasses import dataclass, field
+from datetime import timedelta
 
 import numpy as np
 from scipy.spatial.transform import Rotation, Slerp
@@ -39,7 +40,7 @@ from coraplex.robot_plans.mixins import (
     MovesToolCenterPoint,
     OperatesGripper,
 )
-from cramph.composites import Parallel
+from cramph.composites import Deferred, Parallel
 from cramph.data_types import ObservationStateValue
 from cramph.monitors import CountSimulationTimeSeconds
 from cramph.node import (
@@ -54,6 +55,10 @@ from experiments.robocasa_atomic_tasks.free_space import FreeSpacePathPlanner
 from experiments.robocasa_atomic_tasks.geometry import ApproachFrame, BodyBounds
 from experiments.robocasa_atomic_tasks.grasps import KitchenGrasps
 from giskardpy.motion_statechart.graph_node import MotionNodeArtifacts
+from giskardpy.motion_statechart.monitors.progress_monitors import (
+    Stalled,
+    StillProgressing,
+)
 from giskardpy.motion_statechart.tasks.cartesian_tasks import CartesianPose, HoldPose
 from giskardpy.motion_statechart.tasks.grasped_mechanism import (
     ArticulateGraspedMechanism,
@@ -1721,6 +1726,39 @@ class TouchCheckAfterLowering(SucceedsOnObservingTrue, BodyContactNode):
             body_names=[body.name.name for body in self.bodies],
             other_names=[body.name.name for body in self.others],
             distance=self.distance,
+        )
+
+
+# %% moving as far as there is room
+
+
+@dataclass(eq=False, repr=False, kw_only=True)
+class MovesAsFarAsItGoes(StatechartNode, ABC):
+    """
+    An action with steps that are done where they stop getting closer to their goal,
+    even short of it.
+    """
+
+    @staticmethod
+    def until_it_stalls(
+        *,
+        name: str,
+        step: StatechartNode,
+        timeout: timedelta = StillProgressing.timeout,
+    ) -> Deferred:
+        """
+        :param name: What the step does.
+        :param step: A step that moves the robot.
+        :param timeout: How long the step may go without getting closer to its goal.
+        :return: A new node running the step once its turn comes, done once it reached
+            its goal or stopped approaching it.
+        """
+        return Deferred(
+            name=name,
+            task=Parallel(
+                nodes=[step, Stalled(monitored_node=step, timeout=timeout)],
+                minimum_success=1,
+            ),
         )
 
 
