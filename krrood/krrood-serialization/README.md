@@ -10,6 +10,10 @@ krrood-serialization is one of the distributions of [krrood](https://pypi.org/pr
 pip install krrood-serialization
 ```
 
+Optional features:
+
+- `pip install "krrood-serialization[validation]"`
+
 ## Modules
 
 - `krrood.adapters`

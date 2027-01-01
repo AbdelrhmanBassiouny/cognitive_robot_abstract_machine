@@ -65,6 +65,9 @@ dev = [
 visualization = [
     "krrood-rustworkx-utils[visualization]==26.12.1",
 ]
+validation = [
+    "krrood-serialization[validation]==26.12.1",
+]
 
 [project.urls]
 Homepage = "https://cram2.github.io/cognitive_robot_abstract_machine/krrood/intro.html"

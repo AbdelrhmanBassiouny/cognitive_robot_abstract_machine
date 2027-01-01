@@ -84,6 +84,85 @@ The library plays well with Python dataclasses. Keep your constructors simple
 and let ``_from_json`` mirror your dataclass fields. Prefer short, descriptive
 field names and avoid unnecessary nesting.
 
+Reading JSON someone else defined
+---------------------------------
+For data whose shape you do not control, such as a dataset, inherit from
+:class:`krrood.adapters.validated_dataclass.ValidatedDataclass` instead. The fields are
+all you write: there is no decorator, no ``to_json`` and no ``_from_json``.
+
+It needs pydantic 2.9 or newer, which ``pip install "krrood-serialization[validation]"``
+installs. A plain ``krrood`` already brings some version of pydantic 2 through mlflow; a
+plain ``krrood-serialization`` brings none.
+
+.. code-block:: python
+
+   from krrood.adapters.validated_dataclass import ValidatedDataclass
+
+   class Position(ValidatedDataclass):
+       x: float
+       y: float
+
+   class Door(ValidatedDataclass):
+       position: Position
+       opens_inward: bool = True
+
+   Door._from_json(data={"position": {"x": 1, "y": 2.5}})
+   # -> Door(position=Position(x=1.0, y=2.5), opens_inward=True)
+
+   Door._from_json(data={"position": {"x": 1, "y": "left"}})
+   # -> pydantic.ValidationError, which names position.y
+
+``_from_json`` reads data without ``"__json_type__"``, and ignores keys no field is
+named after. In JSON only the outermost object carries ``"__json_type__"``: a nested one
+is written and read as the class its field is typed with.
+
+A field may hold:
+
+- a ``str``, ``int``, ``float`` or ``bool``, a ``date``, ``datetime``, ``time`` or
+  ``timedelta``, an enum, or another ``ValidatedDataclass``,
+- a ``list``, ``set``, ``frozenset``, ``tuple`` or ``dict`` of these, with its element
+  types given,
+- any of them or ``None``.
+
+Every other type raises an ``UnsupportedFieldError`` that names the class and the field,
+when the class is defined, or when it is first used if a type it names is defined later.
+So do an ``InitVar`` and a field with ``compare=False``, or with ``init=False`` and no
+default.
+For fields holding classes with a ``to_json`` of their own, use an ordinary dataclass.
+
+Where the data is irregular, convert the value with pydantic's ``field_validator``
+before it is checked. A field that is usually text but sometimes an object:
+
+.. code-block:: python
+
+   import json
+   from pydantic import field_validator
+
+   class Placement(ValidatedDataclass):
+       guidance: str
+
+       @field_validator("guidance", mode="before")
+       @classmethod
+       def read_guidance(cls, guidance):
+           return guidance if isinstance(guidance, str) else json.dumps(guidance)
+
+Assigning to a field of an existing instance is not checked at once. ``to_json`` reads
+back what it is about to write, and raises an error if that fails or gives an instance
+that is not equal, for example because a field holds an instance of a subclass.
+
+What it does not do:
+
+- Values that are easily converted are, as pydantic does: ``"1.5"`` is read into a
+  ``float`` field as ``1.5``, and ``"yes"`` into a ``bool`` field as ``True``. A default
+  value is not checked.
+- A ``datetime`` keeps the offset of its time zone, not the name of the zone. A ``time``
+  with a named zone loses it, and both lose ``fold``.
+- Writing raises an error for a ``dict`` with tuples as keys, or with members of a plain
+  ``Enum`` whose values are numbers, and for an enum whose values are tuples or dates. A
+  ``set`` of validated dataclasses cannot be made.
+- :meth:`~krrood.adapters.json_serializer.SubclassJSONSerializer.update_from_json_diff`
+  does not convert or check what it puts into the fields.
+
 Type registry for third‑party types
 -----------------------------------
 If you need to embed types that you do not control, register dedicated

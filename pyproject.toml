@@ -47,6 +47,7 @@ dev = [
     "basstler>=7.10.0",
     "krrood-development-tools>=26.12.1",
     "krrood-probabilistic-models[gui]>=26.12.1",
+    "krrood-serialization[validation]>=26.12.1",
 ]
 
 ros = [
