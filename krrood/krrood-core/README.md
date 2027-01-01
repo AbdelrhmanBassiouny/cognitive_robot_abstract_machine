@@ -19,6 +19,7 @@ Optional features:
 - `krrood.bounds`
 - `krrood.class_diagrams`
 - `krrood.exceptions`
+- `krrood.knowledge_action`
 - `krrood.patterns`
 - `krrood.singleton`
 - `krrood.source_analysis`
