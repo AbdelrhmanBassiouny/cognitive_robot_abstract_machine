@@ -58,6 +58,7 @@ factories = [
     eql.min,
     eql.sum,
     eql.count,  # aggregations
+    eql.case_when,  # values chosen by a condition
     eql.contains,
     eql.in_,  # membership
     eql.for_all,
