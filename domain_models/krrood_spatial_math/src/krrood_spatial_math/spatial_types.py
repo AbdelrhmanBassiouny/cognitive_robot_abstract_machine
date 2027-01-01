@@ -662,13 +662,13 @@ class HomogeneousTransformationMatrix3Dimensional(
         cls, *, name: str, resolver: Callable[[], np.ndarray] | None = None
     ) -> HomogeneousTransformationMatrix3Dimensional:
         """
-        Creates a TransformationMatrix object with float variables variables in all
-        relevant entries.
+        Creates a transformation matrix with a float variable in every entry above the
+        bottom row.
 
         :param name: Name for the variables.
         :param resolver: Callable that returns the actual transformation matrix when
             called.
-        :return: TransformationMatrix object with float variables.
+        :return: The transformation matrix of float variables.
         """
         transformation_matrix = []
         for row in range(3):
@@ -679,7 +679,9 @@ class HomogeneousTransformationMatrix3Dimensional(
                 )
                 column_variables.append(variable)
                 if resolver is not None:
-                    variable.resolve = lambda: resolver()[row, column]
+                    variable.resolve = lambda row=row, column=column: resolver()[
+                        row, column
+                    ]
             transformation_matrix.append(column_variables)
         transformation_matrix.append([0, 0, 0, 1])
         return HomogeneousTransformationMatrix3Dimensional(transformation_matrix)
