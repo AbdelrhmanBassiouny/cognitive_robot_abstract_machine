@@ -1775,6 +1775,23 @@ def test_match_selects_nothing_for_unstored_values(
     assert eql_to_sql(query, session).evaluate() == []
 
 
+def test_match_of_an_optional_attribute_skips_objects_storing_none(
+    session, nested_actions_at_two_heights
+):
+    """
+    A pattern that states nothing about an optional attribute still needs it to hold a
+    value.
+    """
+    from ..dataset.ormatic_interface import BodyDAO, NestedActionDAO
+
+    session.add(NestedActionDAO(obj=BodyDAO(name="Unposed", size=1), pose=None))
+    session.commit()
+
+    results = eql_to_sql(a(NestedAction)(pose=a(KRROODPose)), session).evaluate()
+
+    assert results == list(nested_actions_at_two_heights.values())
+
+
 def test_match_keeps_its_quantifier(session, nested_actions_at_two_heights):
     """
     A match built with :func:`the` evaluates to its single object.
