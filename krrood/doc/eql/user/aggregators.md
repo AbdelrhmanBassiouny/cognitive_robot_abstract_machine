@@ -123,6 +123,28 @@ for result in query.evaluate():
 
 ## More Aggregations ...
 
+### Computing with Aggregated Values
+
+An aggregator can be part of a larger expression, which then has one value for each group. The expression can be
+selected, ordered by, or used in `.having()`.
+
+```{code-cell} ipython3
+import krrood.entity_query_language.factories as eql
+from krrood.entity_query_language.factories import variable, set_of
+
+domain = [1, 2, 3, 2, 2, 1, 6]
+var = variable(int, domain=domain)
+
+# The distance between the largest and the smallest number, and whether there are several numbers
+query = set_of(distance := eql.max(var) - eql.min(var), several := eql.count_all() > 1).grouped_by(var % 2)
+
+for result in query.evaluate():
+    print(result[distance], result[several])
+```
+
+Whatever else the expression reads has to be something the query is grouped by, because any other value differs between
+the rows of a group.
+
 ### Counting All Records with `count_all()`
 
 The `count_all()` aggregator is used to count all records within a group, regardless of any specific variable. This is particularly useful when grouping by a variable and wanting to know the size of each resulting group.
