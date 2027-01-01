@@ -6,6 +6,7 @@ consumers, and what it tells a robot about how close it is to other bodies.
 from __future__ import annotations
 
 import numpy as np
+import pytest
 from copy import deepcopy
 from dataclasses import dataclass, field
 
@@ -15,6 +16,7 @@ from krrood.symbolic_math.float_variable_data import (
 from krrood.symbolic_math.symbolic_math import Vector, VariableParameters, FloatVariable
 from semantic_digital_twin.collision_checking.collision_manager import (
     CollisionConsumer,
+    CollisionManager,
 )
 from semantic_digital_twin.collision_checking.collision_matrix import (
     MaxAvoidedCollisionsOverride,
@@ -648,3 +650,26 @@ def test_a_consumer_does_not_have_to_be_serializable(pr2_world_copy):
     )
 
     assert "collision_consumers" not in collision_manager.to_json()
+
+
+# %% printing before the first collisions are computed
+
+
+def test_the_collision_manager_of_a_world_without_a_body_can_be_printed():
+    collision_manager = World().collision_manager
+
+    assert repr(collision_manager).startswith(CollisionManager.__name__)
+
+
+@pytest.mark.parametrize(
+    "consumer_type",
+    [
+        ConsumerHoldingSomethingUnserializable,
+        ExternalCollisionVariableManager,
+        SelfCollisionVariableManager,
+    ],
+)
+def test_a_consumer_without_a_collision_manager_can_be_printed(
+    consumer_type: type[CollisionConsumer],
+):
+    assert repr(consumer_type()).startswith(consumer_type.__name__)

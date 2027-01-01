@@ -133,7 +133,7 @@ class CollisionDetectorModelUpdater(ModelChangeCallback):
     Reference to the collision detector.
     """
 
-    compiled_collision_fks: CompiledFunction = field(init=False)
+    compiled_collision_fks: CompiledFunction = field(init=False, repr=False)
     """
     Compiled collision FK function.
     """

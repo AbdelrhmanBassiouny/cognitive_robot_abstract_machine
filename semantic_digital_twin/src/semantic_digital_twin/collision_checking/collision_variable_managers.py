@@ -270,7 +270,12 @@ class ExternalCollisionVariableManager(BaseCollisionVariableManager):
     """
     Offset of the violated_distance variable in the block.
     """
-    last_closest_contacts: dict[CollisionGroup, list[ClosestPoints]] = field(init=False)
+    last_closest_contacts: dict[CollisionGroup, list[ClosestPoints]] = field(
+        init=False, repr=False
+    )
+    """
+    The contacts of every registered group in the latest collision results.
+    """
 
     def get_contact_distance_offset(self) -> int:
         return self._contact_distance_offset
@@ -491,8 +496,12 @@ class SelfCollisionVariableManager(BaseCollisionVariableManager):
     """
 
     last_closest_contacts: dict[CollisionGroupCombination, list[ClosestPoints]] = field(
-        init=False
+        init=False, repr=False
     )
+    """
+    The contacts of every registered group combination in the latest collision results,
+    closest first.
+    """
 
     @property
     def block_size(self) -> int:
