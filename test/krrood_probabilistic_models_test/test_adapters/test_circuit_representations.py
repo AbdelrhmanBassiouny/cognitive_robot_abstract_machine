@@ -9,6 +9,8 @@ from dataclasses import dataclass
 
 import numpy as np
 import pytest
+from krrood.random_events.interval import closed
+from krrood.random_events.product_algebra import SimpleEvent
 from krrood.random_events.variable import Continuous
 from sortedcontainers import SortedSet
 
@@ -32,9 +34,14 @@ from krrood.probabilistic_models.probabilistic_circuit.rx.probabilistic_circuit 
     SumUnit,
     leaf,
 )
+from krrood.probabilistic_models.probabilistic_circuit.tensorized.inner_layer.sum_layer import (
+    SumLayer,
+)
 from krrood.probabilistic_models.probabilistic_circuit.tensorized.layered_probabilistic_circuit import (
     LayeredProbabilisticCircuit,
 )
+
+from ..circuit_building import uniform_layer_of
 
 
 @dataclass(kw_only=True)
@@ -156,6 +163,30 @@ def test_region_graph_circuit_converts_into_the_same_rustworkx_distribution(
         layered.log_likelihood(events=events),
         rtol=1e-9,
     )
+
+
+def test_child_layer_mixed_twice_keeps_both_weights_in_rustworkx(representations, x):
+    """
+    A layered mixture that lists one child layer twice gives it the sum of both weights.
+    """
+    repeated, other = [
+        uniform_layer_of(0, [interval]) for interval in [(0.0, 1.0), (2.0, 3.0)]
+    ]
+    layered = LayeredProbabilisticCircuit(
+        root=SumLayer.mixture_of(
+            child_layers=[repeated, repeated, other],
+            log_weights=np.log([0.5, 0.25, 0.25]),
+        ),
+        variables=SortedSet([x]),
+    )
+    event = SimpleEvent.from_data({x: closed(0, 1)}).as_composite_set()
+
+    rustworkx = representations.convert(
+        circuit=layered, representation=RustworkxProbabilisticCircuit
+    )
+
+    assert layered.probability(event=event) == pytest.approx(0.75)
+    assert rustworkx.probability(event=event) == pytest.approx(0.75)
 
 
 def test_circuit_in_the_requested_representation_is_returned_as_it_is(
