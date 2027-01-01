@@ -143,7 +143,7 @@ door_step_repaired:
   how_sure: high for this door, one kitchen
 memory_design:
   question: Can RoboCasa's own doors, drawers and racks test a memory of how hard things are to move?
-  seen: all 330 sliding parts of 226 oven, stove, dishwasher, fridge and toaster oven models need a slow pull of 1.0 N; 209 turning doors differ by weight and size
+  seen: all 330 sliding parts of 176 oven, stove, dishwasher, fridge and toaster oven models need a slow pull of 1.0 N; 209 turning doors differ by weight and size
   cause: nearly all joints carry the same friction, damping and spring numbers; only mass and shape differ
   conclusion: no, hidden friction, seals, springs, blocks and locks have to be added
   how_sure: high, read from every model; microwaves have no joint named door and were left out, cabinets are built by code from a few templates with one setting each
