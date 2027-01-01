@@ -4866,20 +4866,18 @@ class MujocoSynchronizer(MultiSimSynchronizer):
         xyz = mj_data.qpos[qpos_address : qpos_address + 3]
         qwxyz = mj_data.qpos[qpos_address + 3 : qpos_address + 7]
 
-        mj_T_world = self._make_pose_matrix(
+        parent_T_child = self._make_pose_matrix(
             xyz=xyz,
             rotation_matrix=Rotation.from_quat(
                 qwxyz.tolist(), scalar_first=True
             ).as_matrix(),
         )
-        parent_T_conn = connection.parent_T_connection_expression.to_np()
-        conn_T_child = (
-            HomogeneousTransformationMatrix3Dimensional.invert_numeric_matrix(
-                f1_T_f2=parent_T_conn
-            )
-            @ mj_T_world
+        invert = HomogeneousTransformationMatrix3Dimensional.invert_numeric_matrix
+        dof_xyz, dof_quat_xyzw = self._decompose_pose_matrix(
+            pose=invert(f1_T_f2=connection.parent_T_connection_expression.to_np())
+            @ parent_T_child
+            @ invert(f1_T_f2=connection.connection_T_child_expression.to_np())
         )
-        dof_xyz, dof_quat_xyzw = self._decompose_pose_matrix(pose=conn_T_child)
 
         state[connection.x.id].position = float(dof_xyz[0])
         state[connection.y.id].position = float(dof_xyz[1])
@@ -4975,15 +4973,16 @@ class MujocoSynchronizer(MultiSimSynchronizer):
         ):
             return
 
-        conn_T_child = self._make_pose_matrix(
+        connection_kinematics = self._make_pose_matrix(
             xyz=numpy.array([positions[ix], positions[iy], positions[iz]]),
             rotation_matrix=Rotation.from_quat(
                 [positions[iqx], positions[iqy], positions[iqz], positions[iqw]]
             ).as_matrix(),
         )
-        parent_T_conn = connection.parent_T_connection_expression.to_np()
         mj_xyz, mj_quat_xyzw = self._decompose_pose_matrix(
-            pose=parent_T_conn @ conn_T_child
+            pose=connection.parent_T_connection_expression.to_np()
+            @ connection_kinematics
+            @ connection.connection_T_child_expression.to_np()
         )
 
         mj_data = self.simulator._mj_data

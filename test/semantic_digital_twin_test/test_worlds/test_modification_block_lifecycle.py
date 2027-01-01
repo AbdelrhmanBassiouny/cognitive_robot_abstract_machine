@@ -143,6 +143,42 @@ def test_rollback_of_connection_origin_update_restores_it(mini_world: World):
     )
 
 
+# %% moving the child of a connection
+
+
+def test_moving_the_child_of_a_connection_is_undone_by_a_rollback(mini_world: World):
+    connection = mini_world.connections[0]
+    connection_T_child = HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
+        x=1.0, yaw=0.5
+    )
+    expected = (
+        connection.parent_T_connection_expression.to_np() @ connection_T_child.to_np()
+    )
+    expected_after_rollback = connection.origin.to_np()
+    version = mini_world.get_world_model_manager().version
+
+    with mini_world.modify_world():
+        connection.update_connection_T_child(connection_T_child=connection_T_child)
+    np.testing.assert_allclose(connection.origin.to_np(), expected)
+
+    mini_world.rollback_to_version(version=version)
+    np.testing.assert_allclose(connection.origin.to_np(), expected_after_rollback)
+
+
+def test_moving_the_child_of_a_connection_by_the_pose_of_another_frame_raises(
+    mini_world: World,
+):
+    connection = mini_world.connections[0]
+
+    with pytest.raises(ReferenceFrameMismatchError):
+        with mini_world.modify_world():
+            connection.update_connection_T_child(
+                connection_T_child=HomogeneousTransformationMatrix3Dimensional(
+                    child_frame=connection.parent
+                )
+            )
+
+
 # %% recorded changes of model fields
 
 
