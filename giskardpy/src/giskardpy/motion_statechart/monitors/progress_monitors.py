@@ -37,7 +37,9 @@ from cramph.node import (
     StatechartNode,
 )
 from giskardpy.motion_statechart.graph_node import ConvergingTask, MotionStatechartNode
+from giskardpy.motion_statechart.tasks.joint_tasks import JointPositionList
 from cramph.monitors import CountSimulationTimeSeconds
+from semantic_digital_twin.world_description.connections import ActiveConnection1DOF
 from semantic_digital_twin.world_description.degree_of_freedom import (
     DegreeOfFreedom,
     PositionLimitSide,
@@ -438,6 +440,32 @@ class BlockedPositionLimit:
     """
 
 
+# %% joints of the environment that came to rest too early
+
+
+@dataclass(kw_only=True)
+class JointShortOfItsGoal:
+    """
+    A joint the robot has no motor for that came to rest before it was where a task was
+    to move it.
+    """
+
+    joint: ActiveConnection1DOF
+    """
+    The joint, such as a door's hinge or a drawer's slide.
+    """
+
+    position: float
+    """
+    Where it came to rest, in rad or m.
+    """
+
+    goal_position: float
+    """
+    Where it was to be moved, in rad or m.
+    """
+
+
 # %% watching a whole goal
 
 
@@ -570,6 +598,23 @@ class StillProgressing(GiskardTickedNode, EndedByOwner, CompositeNode):
             )
             for side in reached_limits.get(degree_of_freedom, [])
             if abs(slope) > negligible_slope and slope * side < 0
+        ]
+
+    def find_joints_short_of_their_goal(self) -> list[JointShortOfItsGoal]:
+        """
+        :return: The joints without a hardware interface that the stalled tasks were to
+            move, where they stand now.
+        """
+        return [
+            JointShortOfItsGoal(
+                joint=joint,
+                position=task.read_position(connection=joint),
+                goal_position=goal_position,
+            )
+            for task in self.stalled_tasks
+            if isinstance(task, JointPositionList)
+            for joint, goal_position in task.goal_state.items()
+            if not joint.has_hardware_interface
         ]
 
     def _error_slopes(
@@ -732,14 +777,19 @@ class _CancelBecauseNoProgress(CancelStatechart):
             limits blocking them if any do, see
             :meth:`StillProgressing.find_blocked_position_limits`.
         """
+        joints_short_of_their_goal = (
+            self.progress_monitor.find_joints_short_of_their_goal()
+        )
         blocked_position_limits = self.progress_monitor.find_blocked_position_limits()
         if blocked_position_limits:
             return PositionLimitBlockedError(
                 progress_monitor=self.progress_monitor,
                 stalled_tasks=self.progress_monitor.stalled_tasks,
+                joints_short_of_their_goal=joints_short_of_their_goal,
                 blocked_position_limits=blocked_position_limits,
             )
         return NoProgressError(
             progress_monitor=self.progress_monitor,
             stalled_tasks=self.progress_monitor.stalled_tasks,
+            joints_short_of_their_goal=joints_short_of_their_goal,
         )

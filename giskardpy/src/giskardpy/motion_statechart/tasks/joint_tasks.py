@@ -78,6 +78,13 @@ class JointPositionList(
         artifacts.error = sm.max(sm.Vector(errors))
         return artifacts
 
+    def read_position(self, *, connection: ActiveConnection1DOF) -> float:
+        """
+        :param connection: One of the joints of :attr:`goal_state`.
+        :return: Where this task takes the joint to stand now, in rad or m.
+        """
+        return connection.position
+
     def apply_limits_to_target(
         self, *, target: float, connection: ActiveConnection1DOF
     ) -> sm.Scalar:

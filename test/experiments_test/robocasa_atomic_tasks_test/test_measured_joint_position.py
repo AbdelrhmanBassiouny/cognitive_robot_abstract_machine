@@ -16,6 +16,12 @@ from cramph.executor import StatechartExecutor, SteppedSimulationPacer
 from cramph.statechart import Statechart
 from experiments.robocasa_atomic_tasks.skills import MeasuredJointPosition
 from giskardpy.motion_control import MotionControl
+from giskardpy.motion_statechart.exceptions import NoProgressError
+from giskardpy.motion_statechart.graph_node import EndMotion
+from giskardpy.motion_statechart.monitors.progress_monitors import StillProgressing
+from giskardpy.motion_statechart.tasks.grasped_mechanism import (
+    ArticulateGraspedMechanism,
+)
 from giskardpy.motion_statechart.tasks.joint_tasks import JointState
 from giskardpy.qp.qp_controller_config import QPControllerConfig
 from krrood_spatial_math.spatial_types import (
@@ -62,6 +68,30 @@ class DoorOnAHinge:
     """
 
 
+def connect_by_a_hinge(*, world: World, child: Body) -> ScrewAxisConnection:
+    """
+    :return: A new vertical hinge at the root of the world that `child` turns about.
+    """
+    degree_of_freedom = DegreeOfFreedom(
+        name=PrefixedName(name=f"{child.name.name}_hinge"),
+        limits=DegreeOfFreedomLimits.from_position_range_and_speed(
+            lower_position=-1.0, upper_position=1.0, maximum_speed=1.0
+        ),
+    )
+    world.add_degree_of_freedom(dof=degree_of_freedom)
+    hinge = ScrewAxisConnection(
+        name=degree_of_freedom.name,
+        parent=world.root,
+        child=child,
+        screw_axis=ScrewAxisConnection.create_revolute_screw_axis(
+            axis=Vector3Dimensional.Z(reference_frame=child)
+        ),
+        raw_dof=degree_of_freedom,
+    )
+    world.add_connection(connection=hinge)
+    return hinge
+
+
 @pytest.fixture
 def door_on_a_hinge() -> DoorOnAHinge:
     world = World()
@@ -80,23 +110,7 @@ def door_on_a_hinge() -> DoorOnAHinge:
             ],
             reference_frame=door,
         )
-        degree_of_freedom = DegreeOfFreedom(
-            name=PrefixedName(name="hinge"),
-            limits=DegreeOfFreedomLimits.from_position_range_and_speed(
-                lower_position=-1.0, upper_position=1.0, maximum_speed=1.0
-            ),
-        )
-        world.add_degree_of_freedom(dof=degree_of_freedom)
-        hinge = ScrewAxisConnection(
-            name=PrefixedName(name="hinge"),
-            parent=root,
-            child=door,
-            screw_axis=ScrewAxisConnection.create_revolute_screw_axis(
-                axis=Vector3Dimensional.Z(reference_frame=door)
-            ),
-            raw_dof=degree_of_freedom,
-        )
-        world.add_connection(connection=hinge)
+        hinge = connect_by_a_hinge(world=world, child=door)
     return DoorOnAHinge(world=world, hinge=hinge)
 
 
@@ -170,3 +184,59 @@ def test_a_joint_goal_is_reached_once_the_physics_moved_the_joint_there(
     )
 
     assert observation == ObservationStateValue.TRUE
+
+
+# %% a door that jams while the controller believes it moves
+
+
+def test_a_grasped_door_the_physics_holds_back_fails_where_it_stands(
+    door_on_a_hinge: DoorOnAHinge,
+):
+    """
+    The controller's own hinge and hand reach the goal, the simulated door never moves.
+    """
+    world, hinge = door_on_a_hinge.world, door_on_a_hinge.hinge
+    with world.modify_world():
+        hand = Body(name=PrefixedName(name="hand"))
+        world.add_body(body=hand)
+        arm = connect_by_a_hinge(world=world, child=hand)
+        world.set_dofs_has_hardware_interface(dofs=arm.active_dofs, value=True)
+    opening = ArticulateGraspedMechanism(
+        tip_link=hand,
+        environment_link=hinge.child,
+        goal_position=0.5,
+        joint_goal_type=MeasuredJointPosition,
+        accepts_inexact_grip=True,
+    )
+    simulation = MujocoSim(world=world, headless=True)
+    simulation.start_stepped_simulation()
+    try:
+        executor = StatechartExecutor(
+            context=StatechartContext(world=world),
+            pacer=SteppedSimulationPacer(simulation=simulation),
+            extensions=[
+                MotionControl(
+                    qp_controller_config=QPControllerConfig.create_with_physical_simulation_defaults()
+                )
+            ],
+        )
+        statechart = Statechart(context=executor.context)
+        progressing = StillProgressing(monitored_node=opening)
+        statechart.add_nodes(nodes=[opening, progressing, progressing.cancel_motion()])
+        statechart.add_node(node=EndMotion.when_true(node=opening))
+        executor.compile(statechart=statechart)
+        with (
+            simulation.synchronizer.leave_to_the_physics(connections=[hinge]),
+            pytest.raises(NoProgressError) as stalled,
+        ):
+            executor.tick_until_end(timeout=2000)
+        simulated_position = simulation.synchronizer.simulated_position(
+            connection=hinge
+        )
+    finally:
+        simulation.stop_simulation()
+
+    [short] = stalled.value.joints_short_of_their_goal
+    assert short.joint is hinge
+    assert short.position == pytest.approx(simulated_position)
+    assert short.goal_position == opening.goal_position

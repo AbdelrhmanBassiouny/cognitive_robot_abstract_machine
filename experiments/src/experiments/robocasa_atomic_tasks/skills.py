@@ -401,6 +401,15 @@ class MeasuredJointPosition(JointPositionList):
             )
         return None
 
+    def read_position(self, *, connection: ActiveConnection1DOF) -> float:
+        """
+        Differs from :meth:`JointPositionList.read_position` in asking the physics where
+        there is any.
+        """
+        if self._synchronizer is None:
+            return super().read_position(connection=connection)
+        return self._synchronizer.simulated_position(connection=connection)
+
 
 @dataclass(eq=False, repr=False, kw_only=True)
 class DriveJoint(EndedByOwner, CompositeNode):
@@ -916,14 +925,19 @@ class OpenByTheHandleAction(OpenAction):
     def _create_mechanism_goal(self) -> StatechartNode:
         """
         Differs from :meth:`OpenAction._create_mechanism_goal` in driving the mechanism
-        to :attr:`opened_joint_position` where one is given.
+        to :attr:`opened_joint_position` where one is given, and in being done once it
+        is measured there and the hand gets no closer to its exact grip.
         """
-        if self.opened_joint_position is None:
-            return super()._create_mechanism_goal()
         return ArticulateGraspedMechanism(
             tip_link=self.arm.end_effector.tool_frame,
             environment_link=self.grasp_candidate.graspable.root,
-            goal_position=self.opened_joint_position,
+            goal_position=(
+                self.mechanism.dof.limits.upper.position
+                if self.opened_joint_position is None
+                else self.opened_joint_position
+            ),
+            joint_goal_type=MeasuredJointPosition,
+            accepts_inexact_grip=True,
         )
 
     def create_steps(self) -> list[StatechartNode]:

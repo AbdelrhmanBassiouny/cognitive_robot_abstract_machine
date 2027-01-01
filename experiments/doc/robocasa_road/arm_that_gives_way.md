@@ -2,8 +2,8 @@
 
 **In short.** When the robot pulls the oven rack out, its palm no longer leans on the door for up to a minute.
 Short knocks of the arm on the door, at most 0.1 s, stay in half of the runs. The same code also helps when
-pushing the rack in, but the step that opens the oven door then never ends. So it is off unless asked for
-(`--arm-gives-way`).
+pushing the rack in. The step that opens the oven door first never ended with it; that is repaired (see below). It
+is off unless asked for (`--arm-gives-way`).
 
 ## Why the robot pressed
 
@@ -56,6 +56,25 @@ The door is open and at its end stop, but the step still asks for an exact pose 
 that gives way never gets there, and the step fails. A step must be able to take "it does not go further" as
 its answer. We did not change the code to rescue this result.
 
+### The repair of that step
+
+The step is now done once the hinge is at its end stop and the hand gets no closer. A door blocked half way showed
+an older fault: the hand slipped off, and the step still said "done", because it read the hinge from the
+controller's own belief. It now reads the hinge where the simulation measures it.
+
+Five stands of the robot each (up to 7 cm and 0.1 rad apart), plan committed before:
+
+| | as it is | arm gives way |
+| --- | --- | --- |
+| free door: open, no error | 5 of 5 | 5 of 5 |
+| free door: net force on the door, median | 230 N | 141 N |
+| blocked half way: fails and says "stands at 0.525, not at its goal 1.050" | 5 of 5 | 5 of 5 |
+| blocked half way: net force on the door, median | 389 N | 350 N |
+
+Pulling the rack out with the arm that gives way still works, 3 of 3. We expected the giving arm to press less on
+the blocked door; the difference is too small to say so. The press there is one knock of 0.1 to 0.2 s that
+throws the hand off the handle, too short for the arm to act. The failure is said 5 s later.
+
 ## Limits
 
 - 70 N is not a cap. The base and the lift do not give way and push through the arm: 281 N when pushing the rack in.
@@ -65,6 +84,13 @@ its answer. We did not change the code to rescue this result.
 - The simulated arm is free of friction errors and noise in its torques. A real one is not.
 - The same seed is not the same run twice: seed 123 as it is pressed the door with 175, 201 and 431 N in three
   runs. Take the worst of ten as a rough number.
+- **It cannot feel a force that cancels inside the hand.** While the door swings, one fingertip presses on the handle with 300 to
+  2845 N, in all 30 door runs, before and after the repair. At that moment the net force of the whole hand, which is all
+  the arm feels, is 24 to 302 N, or about 660 N in three knocks on the blocked door.
+  The fingers slide 2 mm along the bar and one tip catches on a small side step between two pieces of the handle: the
+  bar pushes it out, friction holds it in. The hand does turn with the handle, and the two fingers squeeze each other
+  with only 91 to 200 N. Finger motors at 20 instead of 70 N bring 901 N down to 500 N, but the catch stays (one run).
+  That a smooth bar or less friction removes it, and that a real pad would slip or give, are guesses. Not repaired.
 - One kitchen, one oven, one robot.
 
 An arm that gives way is known practice: Jain and Kemp (2010) opened doors and drawers they had no model of with a

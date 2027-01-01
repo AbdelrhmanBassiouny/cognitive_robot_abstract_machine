@@ -5,11 +5,15 @@ holds.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from datetime import timedelta
 
 import numpy as np
 
-from krrood.symbolic_math.symbolic_math import trinary_logic_and
+from krrood.symbolic_math.symbolic_math import (
+    trinary_logic_and,
+    trinary_logic_or,
+)
 from krrood_spatial_math.spatial_types import Pose3Dimensional
 from semantic_digital_twin.robots.robot_parts import EndEffector
 from semantic_digital_twin.world_description.connections import ActiveConnection1DOF
@@ -18,6 +22,7 @@ from semantic_digital_twin.world_description.world_entity import (
 )
 from giskardpy.ticked_node import GiskardTickedNode
 from cramph.node import EndedByOwner
+from giskardpy.motion_statechart.monitors.progress_monitors import Stalled
 from giskardpy.motion_statechart.weights import DefaultWeights
 from giskardpy.motion_statechart.mixins import HasTipLinkParameter
 from cramph.node import CompositeNode, NodeArtifacts
@@ -93,6 +98,29 @@ class ArticulateGraspedMechanism(
         mechanism without the end effector holding on to it.
     """
 
+    accepts_inexact_grip: bool = False
+    """
+    Whether the mechanism at its goal is enough once the end effector gets no closer to
+    the exact grip, as for an arm pulling against the end stop of a door.
+    """
+
+    joint_goal_type: type[JointPositionList] = JointPositionList
+    """
+    The kind of task that drives the mechanism and observes whether it is at
+    :attr:`goal_position`.
+    """
+
+    _grip: CartesianPose | None = field(init=False, default=None, repr=False)
+    """
+    The task keeping the exact grip, where :attr:`accepts_inexact_grip`.
+    """
+
+    _grip_at_rest: Stalled | None = field(init=False, default=None, repr=False)
+    """
+    Observes that :attr:`_grip` gets no closer to its goal, where
+    :attr:`accepts_inexact_grip`.
+    """
+
     def expand(self) -> None:
         """
         Create the goal that turns the joint of the mechanism to :attr:`goal_position`,
@@ -113,10 +141,18 @@ class ArticulateGraspedMechanism(
                     end_effector=self.holding_end_effector
                 )
             )
+        grip = CartesianPose(
+            name="hold handle",
+            kinematic_chain=KinematicChain(
+                root=self.environment_link, tip=self.tip_link
+            ),
+            goal_pose=Pose3Dimensional(reference_frame=self.tip_link),
+            weight=self.grasp_weight,
+        )
         self._add_children_to_statechart(
             nodes=[
                 *allowances,
-                JointPositionList(
+                self.joint_goal_type(
                     name="hinge goal",
                     goal_state=JointState.from_mapping(
                         mapping={self.connection: self.goal_position}
@@ -124,14 +160,7 @@ class ArticulateGraspedMechanism(
                     threshold=self.threshold,
                     weight=self.mechanism_weight,
                 ),
-                CartesianPose(
-                    name="hold handle",
-                    kinematic_chain=KinematicChain(
-                        root=self.environment_link, tip=self.tip_link
-                    ),
-                    goal_pose=Pose3Dimensional(reference_frame=self.tip_link),
-                    weight=self.grasp_weight,
-                ),
+                grip,
                 RigidCoupling(
                     name="move with handle",
                     kinematic_chain=KinematicChain(
@@ -141,18 +170,41 @@ class ArticulateGraspedMechanism(
                 ),
             ]
         )
+        if self.accepts_inexact_grip:
+            self._grip = grip
+            self._grip_at_rest = Stalled(
+                name="hand no longer follows",
+                monitored_node=grip,
+                timeout=timedelta(),
+            )
+            self._add_child_to_statechart(node=self._grip_at_rest)
 
     def build_artifacts(self) -> NodeArtifacts:
         """
         Build an observation that is True once both the degree of freedom and the grip
-        on the grasped part reached their goals.
+        on the grasped part reached their goals, where :attr:`accepts_inexact_grip` also
+        once the grip only stopped approaching its own.
 
         Both parts are created here and end only when this goal ends, so each is judged
         by what it observes now and stops counting once it drifts away from its goal
         again.
         """
+        if self._grip_at_rest is None:
+            return NodeArtifacts(
+                observation=trinary_logic_and(
+                    *[node.observation_variable for node in self.nodes]
+                )
+            )
         return NodeArtifacts(
             observation=trinary_logic_and(
-                *[node.observation_variable for node in self.nodes]
+                *[
+                    node.observation_variable
+                    for node in self.nodes
+                    if node not in (self._grip, self._grip_at_rest)
+                ],
+                trinary_logic_or(
+                    self._grip.observation_variable,
+                    self._grip_at_rest.observation_variable,
+                ),
             )
         )
