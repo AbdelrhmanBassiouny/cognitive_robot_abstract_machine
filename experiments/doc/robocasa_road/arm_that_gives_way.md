@@ -2,8 +2,8 @@
 
 **In short.** When the robot pulls the oven rack out, its palm no longer leans on the door for up to a minute.
 Short knocks of the arm on the door, at most 0.1 s, stay in half of the runs. The same code also helps when
-pushing the rack in, but the step that opens the oven door then never ends. So it is off unless asked for
-(`--arm-gives-way`).
+pushing the rack in. The step that opens the oven door first never ended with it; that is repaired (see below). It
+is off unless asked for (`--arm-gives-way`).
 
 ## Why the robot pressed
 
@@ -55,6 +55,25 @@ Seeds 120 to 124. The five runs are nearly the same here, so they count as littl
 The door is open and at its end stop, but the step still asks for an exact pose of the hand behind it. An arm
 that gives way never gets there, and the step fails. A step must be able to take "it does not go further" as
 its answer. We did not change the code to rescue this result.
+
+### The repair of that step
+
+The step is now done once the hinge is at its end stop and the hand gets no closer. A door blocked half way showed
+an older fault: the hand slipped off, and the step still said "done", because it read the hinge from the
+controller's own belief. It now reads the hinge where the simulation measures it.
+
+Five stands of the robot each (up to 7 cm and 0.1 rad apart), plan committed before:
+
+| | as it is | arm gives way |
+| --- | --- | --- |
+| free door: open, no error | 5 of 5 | 5 of 5 |
+| free door: net force on the door, median | 230 N | 141 N |
+| blocked half way: fails and says "stands at 0.525, not at its goal 1.050" | 5 of 5 | 5 of 5 |
+| blocked half way: net force on the door, median | 389 N | 350 N |
+
+Pulling the rack out with the arm that gives way still works, 3 of 3. We expected the giving arm to press less on
+the blocked door; the difference is too small to say so. The press there is one knock of 0.1 to 0.2 s that
+throws the hand off the handle, too short for the arm to act. The failure is said 5 s later.
 
 ## Limits
 
