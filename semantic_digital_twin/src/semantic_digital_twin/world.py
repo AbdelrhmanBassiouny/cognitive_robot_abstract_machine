@@ -2446,25 +2446,26 @@ class World(HasSimulatorProperties, EuclideanSpace):
         self, *, publish_changes: bool = True, **kwargs: Any
     ) -> None:
         """
-        Announce a change of the state of this world to its state change callbacks.
+        Announce a change of the state of this world to its state change callbacks, once
+        no other thread modifies the world.
 
-        Within :meth:`batch_state_changes` the batch announces it once when it ends,
-        with its own ``publish_changes``. Within :meth:`modify_world` the outermost
-        block announces it when it ends.
+        Within :meth:`batch_state_changes` and :meth:`modify_world`, the outermost block
+        announces it once when it ends, with its own ``publish_changes``.
         """
-        if self._state_change_batch_depth > 0:
-            self._state_change_batch_has_collected_change = True
-            return
-        modification_is_open = self._model_manager.has_open_modification
-        # a block that changed the model has kinematics compiled for the old structure
-        if not self.is_empty() and (
-            not modification_is_open
-            or self._forward_kinematic_manager.matches_world_structure
-        ):
-            self._forward_kinematic_manager.recompute()
-        if modification_is_open:
-            return
-        self.state._notify_state_change(publish_changes=publish_changes, **kwargs)
+        with self._world_lock:
+            if self._state_change_batch_depth > 0:
+                self._state_change_batch_has_collected_change = True
+                return
+            modification_is_open = self._model_manager.has_open_modification
+            # a block that changed the model has kinematics compiled for the old structure
+            if not self.is_empty() and (
+                not modification_is_open
+                or self._forward_kinematic_manager.matches_world_structure
+            ):
+                self._forward_kinematic_manager.recompute()
+            if modification_is_open:
+                return
+            self.state._notify_state_change(publish_changes=publish_changes, **kwargs)
 
     def _notify_model_change(
         self, *, publish_changes: bool = True, **kwargs: Any
