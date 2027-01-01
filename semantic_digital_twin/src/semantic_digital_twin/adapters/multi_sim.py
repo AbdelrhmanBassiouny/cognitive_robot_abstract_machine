@@ -4876,6 +4876,42 @@ class MujocoSynchronizer(MultiSimSynchronizer):
             set_point + servo.gains.damping / servo.gains.stiffness * commanded_velocity
         )
 
+    def exerted_torque(self, *, servo: PositionServo) -> float:
+        """
+        :param servo: A position servo of the world.
+        :return: The torque the servo exerts on its joint now, in newton metres, or the
+            force in newtons where the joint is prismatic. While the joint stands still,
+            this is what a torque sensor in the joint measures.
+        """
+        with self.simulator._model_lock:
+            return float(self._simulated_actuator(servo=servo).force[0])
+
+    def ease_position_servo(self, *, servo: PositionServo, torque: float) -> None:
+        """
+        Move the set point of a position servo to where the servo exerts a given torque
+        while its joint stands still where it is now.
+
+        :param servo: A position servo of the world.
+        :param torque: The torque the servo is to exert, in newton metres, or the force
+            in newtons where the joint is prismatic.
+        """
+        [degree_of_freedom] = servo.dofs
+        with self.simulator._model_lock:
+            position = float(self._simulated_actuator(servo=servo).length[0])
+        self._position_set_points[degree_of_freedom.id] = (
+            position + torque / servo.gains.stiffness
+        )
+        self._command_actuators()
+
+    def _simulated_actuator(self, *, servo: PositionServo) -> Any:
+        """
+        :param servo: A position servo of the world.
+        :return: MuJoCo's view of the state of the actuator the servo became.
+        """
+        return self.simulator.get_actuator(
+            actuator_name=self.element_names.element_name(entity=servo)
+        ).result
+
     def _command_actuators(self) -> None:
         """
         Hand every actuator whose control input changed its new one, instead of writing

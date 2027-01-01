@@ -425,6 +425,67 @@ def test_a_blocked_servoed_joint_keeps_being_pushed_towards_its_set_point():
     assert control == pytest.approx(set_point + further)
 
 
+# %% the torque a position servo exerts, and easing it
+
+
+@pytest.mark.skipif(
+    not runs_in_continuous_integration(), reason="MuJoCo tests only run in CI"
+)
+def test_a_servo_pushing_an_obstacle_exerts_its_torque_limit():
+    """
+    The joint is stuck far short of its set point, so the servo pushes as hard as it
+    may.
+    """
+    pendulum = _blocked_servoed_pendulum_world()
+    world = pendulum.world
+    [servo] = world.actuators
+
+    simulation = MujocoSim(world=world, headless=True)
+    simulation.start_stepped_simulation()
+    try:
+        world.state[pendulum.hinge.raw_dof.id].position = 0.5
+        world.notify_state_change()
+        simulation.step_simulation(duration=timedelta(seconds=2))
+        torque = simulation.synchronizer.exerted_torque(servo=servo)
+    finally:
+        simulation.stop_simulation()
+
+    assert torque == pytest.approx(servo.gains.torque_limit)
+
+
+@pytest.mark.skipif(
+    not runs_in_continuous_integration(), reason="MuJoCo tests only run in CI"
+)
+def test_an_eased_servo_is_commanded_as_far_ahead_of_its_joint_as_its_torque_takes():
+    """
+    The set point drops to where the torque asked for holds the stuck joint, whatever
+    the joint was commanded to before.
+    """
+    pendulum = _blocked_servoed_pendulum_world()
+    world = pendulum.world
+    [servo] = world.actuators
+    eased_torque = servo.gains.torque_limit / 4
+
+    simulation = MujocoSim(world=world, headless=True)
+    simulation.start_stepped_simulation()
+    try:
+        world.state[pendulum.hinge.raw_dof.id].position = 0.5
+        world.notify_state_change()
+        simulation.step_simulation(duration=timedelta(seconds=2))
+        stuck = simulation.synchronizer.simulated_position(connection=pendulum.hinge)
+        simulation.synchronizer.ease_position_servo(servo=servo, torque=eased_torque)
+        simulation.step_simulation(duration=timedelta(seconds=2))
+        control = simulation.simulator.get_actuator(
+            actuator_name="hinge_servo"
+        ).result.ctrl[0]
+        torque = simulation.synchronizer.exerted_torque(servo=servo)
+    finally:
+        simulation.stop_simulation()
+
+    assert control == pytest.approx(stuck + eased_torque / servo.gains.stiffness)
+    assert torque < servo.gains.torque_limit / 2
+
+
 # %% joints left to the physics
 
 
