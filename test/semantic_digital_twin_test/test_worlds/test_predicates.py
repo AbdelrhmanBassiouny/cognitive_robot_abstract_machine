@@ -56,6 +56,7 @@ from semantic_digital_twin.testing import *
 from semantic_digital_twin.world import World
 from semantic_digital_twin.world_description.connections import (
     Connection6DoF,
+    DifferentialDrive,
     FixedConnection,
 )
 from semantic_digital_twin.world_description.geometry import (
@@ -75,6 +76,8 @@ from semantic_digital_twin.world_description.world_entity import (
     TBody,
     TRegion,
 )
+
+from ...dataset.robots_on_a_drive import RobotOnADifferentialDrive
 
 BALL_RADIUS = 0.5
 """
@@ -627,6 +630,101 @@ def test_region_is_occupied(pr2_world_state_reset) -> None:
         world=pr2_world_state_reset,
         allowed_bodies=view.bodies_with_collision,
     )()
+
+
+@pytest.fixture
+def block_world() -> World:
+    """
+    :return: A world with one block, 0.2 m wide, one metre ahead of the root.
+    """
+    world = World()
+    with world.modify_world():
+        root = Body(name=PrefixedName(name="map"))
+        block = Body(
+            name=PrefixedName(name="block"),
+            collision=ShapeCollection(shapes=[Box(scale=Scale(x=0.2, y=0.2, z=0.2))]),
+        )
+        world.add_connection(
+            connection=FixedConnection(
+                parent=root,
+                child=block,
+                parent_T_connection_expression=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
+                    x=1
+                ),
+            )
+        )
+    return world
+
+
+@pytest.mark.parametrize("x, is_occupied", [(1.0, False), (0.45, True)])
+def test_a_place_is_occupied_where_its_box_lies(block_world, x, is_occupied) -> None:
+    box_ahead_of_its_pose = VolumetricBoundingBox(
+        min_x=0.5,
+        min_y=-0.05,
+        min_z=-0.05,
+        max_x=0.6,
+        max_y=0.05,
+        max_z=0.05,
+        origin=HomogeneousTransformationMatrix3Dimensional(),
+    )
+
+    assert (
+        PlaceIsOccupied(
+            box=box_ahead_of_its_pose,
+            pose=Pose3Dimensional.from_xyz_rpy(x=x, reference_frame=block_world.root),
+            world=block_world,
+        )()
+        is is_occupied
+    )
+
+
+@pytest.fixture
+def robot_with_a_long_front(block_world) -> RobotOnADifferentialDrive:
+    """
+    :return: A robot in :func:`block_world`, whose base reaches 0.9 m to its front and
+        0.1 m to its back, and which stands elsewhere, turned to the side.
+    """
+    robot_world = World()
+    with robot_world.modify_world():
+        robot_world.add_body(
+            body=Body(
+                name=PrefixedName(name="base"),
+                collision=ShapeCollection(
+                    shapes=[
+                        Box(
+                            origin=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
+                                x=0.4
+                            ),
+                            scale=Scale(x=1.0, y=0.2, z=0.2),
+                        )
+                    ]
+                ),
+            )
+        )
+        RobotOnADifferentialDrive.from_world(world=robot_world)
+    with block_world.modify_world():
+        drive = DifferentialDrive.create_with_dofs(
+            world=block_world, parent=block_world.root, child=robot_world.root
+        )
+        block_world.merge_world(other=robot_world, root_connection=drive)
+    drive.origin = HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
+        x=-3, y=2, yaw=np.pi / 2, reference_frame=block_world.root
+    )
+    [robot] = block_world.get_semantic_annotations_by_type(
+        semantic_annotation_type=RobotOnADifferentialDrive
+    )
+    return robot
+
+
+@pytest.mark.parametrize("yaw, is_free", [(0.0, False), (np.pi, True)])
+def test_a_pose_is_free_if_the_base_fits_there_the_way_it_is_turned(
+    robot_with_a_long_front, yaw, is_free
+) -> None:
+    pose = Pose3Dimensional.from_xyz_rpy(
+        x=0.3, yaw=yaw, reference_frame=robot_with_a_long_front._world.root
+    )
+
+    assert is_pose_free_for_robot(robot_with_a_long_front, pose) is is_free
 
 
 def test_is_pose_free_for_robot(pr2_apartment_state_reset) -> None:

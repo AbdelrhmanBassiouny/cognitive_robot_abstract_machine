@@ -696,7 +696,7 @@ class PlaceIsOccupied(Predicate):
 
     pose: Pose3Dimensional
     """
-    Where that box stands.
+    Where the frame the box is expressed in stands.
     """
 
     world: World
@@ -710,36 +710,23 @@ class PlaceIsOccupied(Predicate):
     """
 
     def __call__(self) -> bool:
-        ignored = set(self.allowed_bodies or [])
+        box_shape = self.box.to_box()
+        root_T_place = self.world.transform(
+            spatial_object=self.pose, target_frame=self.world.root
+        ).to_np()
+        place_mesh = box_shape.mesh.copy()
+        place_mesh.apply_transform(root_T_place @ box_shape.origin.to_np())
 
-        # Build a mesh for the region box at its current pose
-        region_box_shape = self.box.to_box()  # returns a Box centered at the region
-        region_mesh = region_box_shape.mesh.copy()
-        region_mesh.apply_transform(
-            self.world.transform(
-                spatial_object=self.pose, target_frame=self.world.root
-            ).to_np()
-        )
+        collision_manager = CollisionManager()
+        collision_manager.add_object("place", place_mesh)
 
-        # Prepare collision manager with the region mesh
-        cm = CollisionManager()
-        cm.add_object("region", region_mesh)
-
-        # Iterate over collidable bodies and test collision
+        allowed_bodies = set(self.allowed_bodies or [])
         for body in self.world.bodies_with_collision:
-            if body in ignored:
+            if body in allowed_bodies:
                 continue
-
-            mesh_local = getattr(body.collision, "combined_mesh", None)
-            if mesh_local is None or getattr(mesh_local, "is_empty", False):
-                continue
-
-            # Transform body mesh into world frame
-            body_mesh = mesh_local.copy()
+            body_mesh = body.collision.combined_mesh.copy()
             body_mesh.apply_transform(body.global_pose.to_np())
-
-            # Early exit on first collision
-            if cm.in_collision_single(body_mesh):
+            if collision_manager.in_collision_single(body_mesh):
                 return True
 
         return False
