@@ -10,7 +10,7 @@ from typing_extensions import TYPE_CHECKING
 from sqlalchemy import select, func, case
 from sqlalchemy.exc import MultipleResultsFound
 from sqlalchemy.orm import aliased
-from sqlalchemy.dialects import postgresql
+from sqlalchemy.dialects import postgresql, sqlite
 
 from krrood.entity_query_language.exceptions import MultipleSolutionFound
 from ..dataset.example_classes import KRROODPosition, KRROODPose, NestedAction
@@ -412,6 +412,57 @@ def test_contains(session, database):
     result = translator.evaluate()
 
     assert body1 == result[0]
+
+
+@pytest.mark.parametrize(
+    "text, containing_names",
+    [
+        ("d_", ["Hand_1"]),
+        ("%", ["Hand%"]),
+        ("H", ["Hand_1", "HandX1", "Hand%"]),
+        ("\\", ["left\\hand"]),
+        ("", ["Hand_1", "HandX1", "Hand%", "left\\hand"]),
+    ],
+)
+def test_attribute_contains_text_literally(session, database, text, containing_names):
+    """
+    A text an attribute has to contain is searched as it is: no character of it stands
+    for other characters, and upper case differs from lower case.
+    """
+    from ..dataset.ormatic_interface import BodyDAO
+
+    names = ["Hand_1", "HandX1", "Hand%", "left\\hand"]
+    session.add_all([BodyDAO(name=name, size=1) for name in names])
+    session.commit()
+
+    b = variable(type_=Body, domain=[])
+    containing = eql_to_sql(an(entity(b).where(contains(b.name, text))), session)
+    not_containing = eql_to_sql(
+        an(entity(b).where(not_(contains(b.name, text)))), session
+    )
+
+    assert [body.name for body in containing.evaluate()] == containing_names
+    assert [body.name for body in not_containing.evaluate()] == [
+        name for name in names if name not in containing_names
+    ]
+
+
+@pytest.mark.parametrize(
+    "dialect, function_name",
+    [(sqlite.dialect(), "instr"), (postgresql.dialect(), "strpos")],
+)
+def test_contains_uses_the_text_search_of_the_database(
+    session, database, dialect, function_name
+):
+    """
+    The search for a text is written with the function the database has for it.
+    """
+    b = variable(type_=Body, domain=[])
+    translator = eql_to_sql(an(entity(b).where(contains(b.name, "Hand"))), session)
+
+    compiled_query = str(translator.sql_query.compile(dialect=dialect))
+
+    assert f'{function_name}("BodyDAO".name, ' in compiled_query
 
 
 def test_translate_limit(session, database):
