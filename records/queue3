@@ -1,0 +1,10 @@
+/opt/cram/bin/one.sh /opt/cram/co_cause /opt/cram/runs/path_room path_room 60
+/opt/cram/bin/one.sh /opt/cram/co_cause /opt/cram/runs/path_room path_room 61
+/opt/cram/bin/one.sh /opt/cram/co_cause /opt/cram/runs/path_room path_room 62
+/opt/cram/bin/one.sh /opt/cram/co_cause /opt/cram/runs/path_room path_room 63
+/opt/cram/bin/one.sh /opt/cram/co_cause /opt/cram/runs/path_room path_room 64
+/opt/cram/bin/one.sh /opt/cram/co_cause /opt/cram/runs/old_room old_room 60
+/opt/cram/bin/one.sh /opt/cram/co_cause /opt/cram/runs/old_room old_room 61
+/opt/cram/bin/one.sh /opt/cram/co_cause /opt/cram/runs/old_room old_room 62
+/opt/cram/bin/one.sh /opt/cram/co_cause /opt/cram/runs/old_room old_room 63
+/opt/cram/bin/one.sh /opt/cram/co_cause /opt/cram/runs/old_room old_room 64
