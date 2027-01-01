@@ -18,6 +18,7 @@ from krrood.planning.state import State
 from ..dataset.objects_created_for_a_state import PlannedFixedConnection
 from ..dataset.stacking_blocks import PlannedBlock, StackingTable
 from ..dataset.semantic_world_like_classes import (
+    Body,
     Connection,
     FixedConnection,
     World,
@@ -104,6 +105,23 @@ def test_match_without_domain_skips_objects_the_state_removes(
     state = State().remove_objects(removed)
 
     assert fixed_connections_in(state) == kept
+
+
+def test_nested_match_read_before_skips_objects_the_state_removes(
+    planned_connection_world,
+):
+    """
+    An object the state removes is not a value of a match without a domain that was read
+    before it was nested, although the live object around it still holds it.
+    """
+    removed, *kept = planned_connection_world.fixed_connections
+    child = a(Body)
+    child.name  # Reading an attribute makes the match a query of its own.
+    connections = a(FixedConnection)(child=child)
+
+    result = connections.tolist(state=State().remove_objects(removed.child))
+
+    assert result == kept
 
 
 def test_match_without_domain_ranges_over_objects_added_and_removed_together(

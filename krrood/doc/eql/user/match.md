@@ -172,6 +172,17 @@ fixed_connection = a(FixedConnection)(
 ).from_(domain=world.connections)
 ```
 
+A nested pattern kept in a variable can be used in a condition. It ranges over the values of the
+attribute it is nested in, unless it is given a domain of its own, and its `where` conditions
+restrict the outer pattern too.
+
+```python
+handle = an(ExampleHandle)
+fixed_connection = a(FixedConnection)(
+    child=handle.where(handle.name.startswith("H"))
+).from_(domain=world.connections)
+```
+
 ```{note}
 `.from_(domain=...)` is syntactic sugar. Under the hood, it sets the match's domain, which is later used
 to create a {py:func}`~krrood.entity_query_language.factories.variable`,

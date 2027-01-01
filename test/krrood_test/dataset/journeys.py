@@ -68,6 +68,13 @@ class Journey(Symbol):
     The stops added to the route, or ``None`` when none were planned.
     """
 
+    @property
+    def route_read_from_a_property(self) -> Route:
+        """
+        :return: The route the journey follows, which no field declares.
+        """
+        return self.route
+
     def every_stop(self):
         """
         :return: The stops of the route followed by the extra stops, without a declared
