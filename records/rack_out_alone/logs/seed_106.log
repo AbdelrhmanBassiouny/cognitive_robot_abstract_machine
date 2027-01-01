@@ -35,3 +35,6 @@ WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco
 WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
 [robosuite INFO] Loading controller configuration from: /opt/cram/robosuite_repo/robosuite/controllers/config/robots/default_pandaomron.json (composite_controller_factory.py:121)
 INFO:robosuite_logs:Loading controller configuration from: /opt/cram/robosuite_repo/robosuite/controllers/config/robots/default_pandaomron.json
+INFO:experiments.robocasa_atomic_tasks.tasks:PickPlaceCounterToOven: Place the sweet potato on the rack of the oven.
+INFO:experiments.robocasa_atomic_tasks.episode:Physical simulation started in 6 s
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 1285 boxes around 184 obstacles, path of 4 points, in 1.7 s

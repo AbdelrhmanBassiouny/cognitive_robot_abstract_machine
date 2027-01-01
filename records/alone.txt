@@ -1,0 +1,265 @@
+== /opt/cram/runs/rack_out_alone
+
+# seed_40 at the end: rack out=y | sim 65 cpu 77
+RACK_OUT           y  door 1.050>1.050 (1.050..1.051) rack 0.000>0.316 (-0.000..0.319) sim 65 cpu 77
+    any press {'door': (103, 'gripper0_right_right_gripper'), 'rack0': (149, 'gripper0_right_finger_joint2_tip')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (1, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (101, 'gripper0_right_right_gripper') rack (140, 'gripper0_right_finger_joint2_tip') tray (0, '') oven front (0, '')
+    moved {'rack0_joint': 1.0, 'Handle001_joint': 0.16, 'lever_joint': 0.63}
+
+# seed_42 at the end: rack out=y | sim 62 cpu 86
+RACK_OUT           y  door 1.050>1.050 (1.050..1.050) rack 0.000>0.317 (-0.000..0.318) sim 62 cpu 86
+    any press {'door': (64, 'robot0_link6'), 'rack0': (152, 'gripper0_right_finger_joint2_tip')} {'obj_main': (1, 'obj_container_main'), 'obj_container_main': (1, 'counter_main_main_group_main'), 'oven_tray_main': (0, 'oven_main_group_rack0')} | robot on door (0, '') rack (151, 'gripper0_right_finger_joint2_tip') tray (0, '') oven front (0, '')
+    moved {'rack0_joint': 1.0, 'Handle001_joint': 0.15, 'lever_joint': 0.62}
+
+# seed_43 at the end: rack out=y | sim 75 cpu 93
+RACK_OUT           y  door 1.050>1.050 (1.050..1.051) rack 0.000>0.306 (0.000..0.318) sim 75 cpu 93
+    any press {'door': (145, 'gripper0_right_right_gripper'), 'rack0': (162, 'gripper0_right_finger_joint2_tip')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (139, 'gripper0_right_right_gripper') rack (155, 'gripper0_right_finger_joint2_tip') tray (0, '') oven front (0, '')
+    moved {'rack0_joint': 0.97, 'Handle001_joint': 0.18, 'lever_joint': 0.66}
+
+# seed_44 at the end: rack out=y | sim 68 cpu 81
+RACK_OUT           y  door 1.050>1.050 (1.050..1.051) rack 0.000>0.317 (-0.000..0.319) sim 68 cpu 81
+    any press {'door': (362, 'robot0_link6'), 'rack0': (199, 'gripper0_right_finger_joint1_tip')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (195, 'robot0_link6') rack (177, 'gripper0_right_finger_joint2_tip') tray (0, '') oven front (0, '')
+    moved {'rack0_joint': 1.0, 'Handle001_joint': 0.16, 'lever_joint': 0.64}
+
+# seed_49 at the end: rack out=n | sim 38 cpu 49
+RACK_OUT           n! door 1.050>1.051 (1.050..1.052) rack 0.000>0.123 (0.000..0.319) sim 38 cpu 49
+    any press {'door': (1786, 'gripper0_right_right_gripper'), 'rack0': (237, 'gripper0_right_finger_joint2_tip')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (5, 'oven_main_group_rack0')} | robot on door (1533, 'gripper0_right_right_gripper') rack (196, 'gripper0_right_finger_joint2_tip') tray (0, '') oven front (0, '')
+    moved {'rack0_joint': 0.39, 'Handle001_joint': 0.11, 'lever_joint': 0.49}
+    ERROR MotionViolatedCollisionAvoidance: Violated collision constraints:  ('gripper0_right_right_gripper', 'oven_main_group_door'): -0.0014025432575542444 < 0.0 
+
+# seed_100 at the end: rack out=n | sim 27 cpu 37
+RACK_OUT           n! door 1.050>1.050 (1.050..1.050) rack 0.000>0.301 (0.000..0.319) sim 27 cpu 37
+    any press {'door': (180, 'gripper0_right_right_gripper'), 'rack0': (175, 'gripper0_right_finger_joint2_tip')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (3, 'oven_main_group_rack0')} | robot on door (0, '') rack (168, 'gripper0_right_finger_joint2_tip') tray (0, '') oven front (0, '')
+    moved {'rack0_joint': 0.95, 'Handle001_joint': 0.08, 'lever_joint': 0.39}
+    ERROR MotionViolatedCollisionAvoidance: Violated collision constraints:  ('gripper0_right_right_gripper', 'oven_main_group_door'): -0.0012471280724451756 < 0.0 
+
+# seed_101 at the end: rack out=y | sim 65 cpu 79
+RACK_OUT           y  door 1.050>1.050 (1.050..1.051) rack 0.000>0.317 (-0.000..0.318) sim 65 cpu 79
+    any press {'door': (63, 'robot0_link6'), 'rack0': (148, 'gripper0_right_finger_joint2_tip')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (1, 'counter_main_main_group_main'), 'oven_tray_main': (3, 'oven_main_group_rack0')} | robot on door (56, 'gripper0_right_right_gripper') rack (148, 'gripper0_right_finger_joint2_tip') tray (0, '') oven front (0, '')
+    moved {'rack0_joint': 1.0, 'Handle001_joint': 0.16, 'lever_joint': 0.63}
+
+# seed_102 at the end: rack out=y | sim 63 cpu 87
+RACK_OUT           y  door 1.050>1.050 (1.050..1.051) rack 0.000>0.317 (0.000..0.319) sim 63 cpu 87
+    any press {'door': (64, 'gripper0_right_right_gripper'), 'rack0': (124, 'gripper0_right_finger_joint2_tip')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (1, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (55, 'gripper0_right_right_gripper') rack (121, 'gripper0_right_finger_joint2_tip') tray (0, '') oven front (0, '')
+    moved {'rack0_joint': 1.0, 'Handle001_joint': 0.15, 'lever_joint': 0.62}
+
+# seed_103 at the end: rack out=y | sim 64 cpu 86
+RACK_OUT           y  door 1.050>1.050 (1.050..1.051) rack 0.000>0.317 (-0.000..0.318) sim 64 cpu 86
+    any press {'door': (254, 'robot0_link6'), 'rack0': (169, 'gripper0_right_finger_joint2_tip')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (1, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (104, 'gripper0_right_right_gripper') rack (169, 'gripper0_right_finger_joint2_tip') tray (0, '') oven front (0, '')
+    moved {'rack0_joint': 1.0, 'Handle001_joint': 0.16, 'lever_joint': 0.63}
+
+# seed_104 at the end: rack out=y | sim 65 cpu 80
+RACK_OUT           y  door 1.050>1.050 (1.050..1.051) rack 0.000>0.316 (-0.000..0.318) sim 65 cpu 80
+    any press {'door': (171, 'gripper0_right_right_gripper'), 'rack0': (152, 'gripper0_right_finger_joint2_tip')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (170, 'gripper0_right_right_gripper') rack (151, 'gripper0_right_finger_joint2_tip') tray (0, '') oven front (0, '')
+    moved {'rack0_joint': 1.0, 'Handle001_joint': 0.16, 'lever_joint': 0.63}
+
+# seed_105 at the end: rack out=y | sim 64 cpu 82
+RACK_OUT           y  door 1.050>1.050 (1.050..1.051) rack 0.000>0.317 (-0.000..0.319) sim 64 cpu 82
+    any press {'door': (224, 'robot0_link6'), 'rack0': (170, 'gripper0_right_finger_joint2_tip')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (1, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (93, 'robot0_link6') rack (162, 'gripper0_right_finger_joint2_tip') tray (0, '') oven front (0, '')
+    moved {'rack0_joint': 1.0, 'Handle001_joint': 0.16, 'lever_joint': 0.62}
+
+# seed_106 at the end: rack out=y | sim 58 cpu 76
+RACK_OUT           y  door 1.050>1.050 (1.050..1.051) rack 0.000>0.317 (0.000..0.319) sim 58 cpu 76
+    any press {'door': (61, 'gripper0_right_right_gripper'), 'rack0': (124, 'gripper0_right_finger_joint2_tip')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (3, 'oven_main_group_rack0')} | robot on door (59, 'gripper0_right_right_gripper') rack (123, 'gripper0_right_finger_joint2_tip') tray (0, '') oven front (0, '')
+    moved {'rack0_joint': 1.0, 'Handle001_joint': 0.15, 'lever_joint': 0.6}
+
+# seed_107 at the end: rack out=y | sim 61 cpu 77
+RACK_OUT           y  door 1.050>1.050 (1.050..1.051) rack 0.000>0.317 (0.000..0.318) sim 61 cpu 77
+    any press {'door': (62, 'gripper0_right_right_gripper'), 'rack0': (135, 'gripper0_right_finger_joint2_tip')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (1, 'counter_main_main_group_main'), 'oven_tray_main': (3, 'oven_main_group_rack0')} | robot on door (48, 'gripper0_right_right_gripper') rack (132, 'gripper0_right_finger_joint2_tip') tray (0, '') oven front (0, '')
+    moved {'rack0_joint': 1.0, 'Handle001_joint': 0.15, 'lever_joint': 0.62}
+
+# seed_108 at the end: rack out=y | sim 64 cpu 84
+RACK_OUT           y  door 1.050>1.050 (1.050..1.051) rack 0.000>0.316 (-0.000..0.318) sim 64 cpu 84
+    any press {'door': (101, 'gripper0_right_right_gripper'), 'rack0': (148, 'gripper0_right_finger_joint2_tip')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (97, 'gripper0_right_right_gripper') rack (147, 'gripper0_right_finger_joint2_tip') tray (0, '') oven front (0, '')
+    moved {'rack0_joint': 1.0, 'Handle001_joint': 0.16, 'lever_joint': 0.63}
+
+# seed_109 at the end: rack out=y | sim 62 cpu 79
+RACK_OUT           y  door 1.050>1.050 (1.050..1.050) rack 0.000>0.317 (-0.000..0.318) sim 62 cpu 79
+    any press {'door': (45, 'gripper0_right_right_gripper'), 'rack0': (147, 'gripper0_right_finger_joint2_tip')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (43, 'gripper0_right_right_gripper') rack (146, 'gripper0_right_finger_joint2_tip') tray (0, '') oven front (0, '')
+    moved {'rack0_joint': 1.0, 'Handle001_joint': 0.15, 'lever_joint': 0.62}
+== /opt/cram/runs/last_four_jobs
+
+# seed_40 at the end: food onto the tray=y rack in=y door shut=y oven on=y | sim 142 cpu 271
+FOOD_ONTO_THE_TRAY y  door 1.050>1.050 (1.050..1.050) rack 0.317>0.316 (0.316..0.317) sim 26 cpu 115
+    any press {'door': (0, None), 'rack0': (15, 'oven_tray_main')} {'obj_main': (72, 'gripper0_right_finger_joint1_tip'), 'obj_container_main': (26, 'counter_main_main_group_main'), 'oven_tray_main': (15, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'Handle001_joint': 0.08, 'lever_joint': 0.38}
+RACK_IN            y  door 1.050>1.050 (1.050..1.050) rack 0.316>0.000 (-0.003..0.316) sim 68 cpu 85
+    any press {'door': (0, None), 'rack0': (215, 'gripper0_right_finger_joint1_tip')} {'obj_main': (0, 'oven_tray_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (3, 'oven_main_group_rack0')} | robot on door (0, '') rack (196, 'gripper0_right_finger_joint1_tip') tray (0, '') oven front (0, '')
+    moved {'rack0_joint': -1.0, 'Handle001_joint': 0.12, 'lever_joint': 0.33}
+DOOR_SHUT          y  door 1.050>-0.000 (-0.000..1.050) rack 0.000>0.000 (0.000..0.000) sim 21 cpu 21
+    any press {'door': (109, 'gripper0_right_finger_joint2_tip'), 'rack0': (3, 'oven_tray_main')} {'obj_main': (0, 'oven_tray_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (3, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'door_joint': -1.0, 'Handle001_joint': 0.02, 'lever_joint': 0.03}
+OVEN_ON            y  door -0.000>-0.000 (-0.000..-0.000) rack 0.000>0.000 (0.000..0.000) sim 27 cpu 51
+    any press {'door': (0, None), 'rack0': (3, 'oven_tray_main')} {'obj_main': (0, 'oven_tray_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (3, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'knob_temp_joint': 0.5, 'Handle001_joint': 0.02, 'lever_joint': 0.02}
+
+# seed_42 at the end: food onto the tray=y rack in=y door shut=y oven on=y | sim 137 cpu 288
+FOOD_ONTO_THE_TRAY y  door 1.050>1.050 (1.050..1.050) rack 0.317>0.316 (0.316..0.317) sim 27 cpu 119
+    any press {'door': (0, None), 'rack0': (35, 'oven_tray_main')} {'obj_main': (78, 'gripper0_right_finger_joint1_tip'), 'obj_container_main': (32, 'counter_main_main_group_main'), 'oven_tray_main': (35, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'Handle001_joint': 0.08, 'lever_joint': 0.38}
+RACK_IN            y  door 1.050>1.050 (1.050..1.050) rack 0.316>0.000 (-0.004..0.316) sim 62 cpu 87
+    any press {'door': (0, None), 'rack0': (299, 'gripper0_right_finger_joint1_tip')} {'obj_main': (1, 'oven_tray_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (1, 'oven_main_group_rack0')} | robot on door (0, '') rack (275, 'gripper0_right_finger_joint1_tip') tray (0, '') oven front (44, 'robot0_link6')
+    moved {'rack0_joint': -1.0, 'Handle001_joint': 0.12, 'lever_joint': 0.31}
+DOOR_SHUT          y  door 1.050>-0.000 (-0.001..1.050) rack 0.000>0.000 (0.000..0.000) sim 21 cpu 26
+    any press {'door': (108, 'gripper0_right_finger_joint2_tip'), 'rack0': (1, 'oven_tray_main')} {'obj_main': (0, 'oven_tray_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (1, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'door_joint': -1.0, 'Handle001_joint': 0.03, 'lever_joint': 0.03}
+OVEN_ON            y  door -0.000>-0.000 (-0.000..-0.000) rack 0.000>0.000 (0.000..0.000) sim 27 cpu 55
+    any press {'door': (0, None), 'rack0': (1, 'oven_tray_main')} {'obj_main': (0, 'oven_tray_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (1, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'knob_temp_joint': 0.5, 'Handle001_joint': 0.02, 'lever_joint': 0.02}
+
+# seed_43 at the end: food onto the tray=y rack in=y door shut=y oven on=y | sim 136 cpu 280
+FOOD_ONTO_THE_TRAY y  door 1.050>1.050 (1.050..1.050) rack 0.317>0.317 (0.316..0.317) sim 25 cpu 124
+    any press {'door': (0, None), 'rack0': (17, 'oven_tray_main')} {'obj_main': (76, 'gripper0_right_finger_joint2_tip'), 'obj_container_main': (28, 'counter_main_main_group_main'), 'oven_tray_main': (17, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'Handle001_joint': 0.08, 'lever_joint': 0.37}
+RACK_IN            y  door 1.050>1.050 (1.050..1.050) rack 0.317>0.000 (-0.004..0.317) sim 63 cpu 82
+    any press {'door': (0, None), 'rack0': (299, 'gripper0_right_finger_joint1_tip')} {'obj_main': (0, 'oven_tray_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (8, 'oven_main_group_rack0')} | robot on door (0, '') rack (274, 'gripper0_right_finger_joint1_tip') tray (7, 'gripper0_right_rightfinger') oven front (50, 'robot0_link6')
+    moved {'rack0_joint': -1.0, 'Handle001_joint': 0.12, 'lever_joint': 0.33}
+DOOR_SHUT          y  door 1.050>-0.000 (-0.000..1.050) rack 0.000>0.000 (0.000..0.000) sim 21 cpu 21
+    any press {'door': (109, 'gripper0_right_finger_joint2_tip'), 'rack0': (2, 'oven_tray_main')} {'obj_main': (0, 'oven_tray_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'door_joint': -1.0, 'Handle001_joint': 0.02, 'lever_joint': 0.03}
+OVEN_ON            y  door -0.000>-0.000 (-0.000..-0.000) rack 0.000>0.000 (0.000..0.000) sim 27 cpu 52
+    any press {'door': (0, None), 'rack0': (2, 'oven_tray_main')} {'obj_main': (0, 'oven_tray_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'knob_temp_joint': 0.5, 'Handle001_joint': 0.02, 'lever_joint': 0.02}
+
+# seed_44 at the end: food onto the tray=y rack in=y door shut=y oven on=y | sim 140 cpu 259
+FOOD_ONTO_THE_TRAY y  door 1.050>1.050 (1.050..1.050) rack 0.317>0.317 (0.316..0.317) sim 29 cpu 112
+    any press {'door': (0, None), 'rack0': (18, 'oven_tray_main')} {'obj_main': (71, 'gripper0_right_finger_joint2_tip'), 'obj_container_main': (35, 'counter_main_main_group_main'), 'oven_tray_main': (18, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (5, 'gripper0_right_rightfinger') oven front (0, '')
+    moved {'Handle001_joint': 0.09, 'lever_joint': 0.41}
+RACK_IN            y  door 1.050>1.050 (1.050..1.050) rack 0.317>0.000 (-0.004..0.317) sim 62 cpu 74
+    any press {'door': (0, None), 'rack0': (297, 'gripper0_right_finger_joint1_tip')} {'obj_main': (0, 'oven_tray_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (278, 'gripper0_right_finger_joint1_tip') tray (0, '') oven front (45, 'robot0_link6')
+    moved {'rack0_joint': -1.0, 'Handle001_joint': 0.11, 'lever_joint': 0.29}
+DOOR_SHUT          y  door 1.050>-0.000 (-0.000..1.050) rack 0.000>0.000 (0.000..0.000) sim 21 cpu 23
+    any press {'door': (108, 'gripper0_right_finger_joint2_tip'), 'rack0': (2, 'oven_tray_main')} {'obj_main': (0, 'oven_tray_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'door_joint': -1.0, 'Handle001_joint': 0.02, 'lever_joint': 0.03}
+OVEN_ON            y  door -0.000>-0.000 (-0.000..-0.000) rack 0.000>0.000 (0.000..0.000) sim 27 cpu 50
+    any press {'door': (0, None), 'rack0': (2, 'oven_tray_main')} {'obj_main': (0, 'oven_tray_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'knob_temp_joint': 0.5, 'Handle001_joint': 0.02, 'lever_joint': 0.02}
+
+# seed_49 at the end: food onto the tray=y rack in=y door shut=y oven on=y | sim 136 cpu 256
+FOOD_ONTO_THE_TRAY y  door 1.050>1.050 (1.050..1.050) rack 0.317>0.316 (0.315..0.317) sim 26 cpu 113
+    any press {'door': (0, None), 'rack0': (24, 'oven_tray_main')} {'obj_main': (70, 'gripper0_right_finger_joint2_tip'), 'obj_container_main': (21, 'counter_main_main_group_main'), 'oven_tray_main': (24, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'Handle001_joint': 0.08, 'lever_joint': 0.37}
+RACK_IN            y  door 1.050>1.050 (1.050..1.050) rack 0.316>0.000 (-0.004..0.316) sim 62 cpu 72
+    any press {'door': (0, None), 'rack0': (299, 'gripper0_right_finger_joint1_tip')} {'obj_main': (0, 'oven_tray_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (294, 'gripper0_right_finger_joint1_tip') tray (2, 'gripper0_right_rightfinger') oven front (45, 'robot0_link6')
+    moved {'rack0_joint': -1.0, 'Handle001_joint': 0.12, 'lever_joint': 0.32}
+DOOR_SHUT          y  door 1.050>-0.000 (-0.000..1.050) rack 0.000>0.000 (0.000..0.000) sim 21 cpu 22
+    any press {'door': (108, 'gripper0_right_finger_joint2_tip'), 'rack0': (2, 'oven_tray_main')} {'obj_main': (0, 'oven_tray_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'door_joint': -1.0, 'Handle001_joint': 0.03, 'lever_joint': 0.03}
+OVEN_ON            y  door -0.000>-0.000 (-0.000..-0.000) rack 0.000>0.000 (0.000..0.000) sim 27 cpu 50
+    any press {'door': (0, None), 'rack0': (2, 'oven_tray_main')} {'obj_main': (0, 'oven_tray_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'knob_temp_joint': 0.5, 'Handle001_joint': 0.02, 'lever_joint': 0.02}
+
+# seed_100 at the end: food onto the tray=n rack in=n door shut=n oven on=n | sim 23 cpu 105
+FOOD_ONTO_THE_TRAY n! door 1.050>1.050 (1.050..1.050) rack 0.317>0.316 (0.316..0.317) sim 23 cpu 105
+    any press {'door': (0, None), 'rack0': (3, 'oven_tray_main')} {'obj_main': (10, 'obj_container_main'), 'obj_container_main': (44, 'counter_main_main_group_main'), 'oven_tray_main': (3, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'Handle001_joint': 0.07, 'lever_joint': 0.35}
+    ERROR MotionMadeNoProgress: CartesianPose/position#35 stopped approaching a goal for 0:00:05. Suggestion: Check whether the goal is reachable, whether another task of equal or higher weight is opposing it, or whether the robot is at a joint limit.
+
+# seed_101 at the end: food onto the tray=y rack in=y door shut=y oven on=y | sim 137 cpu 267
+FOOD_ONTO_THE_TRAY y  door 1.050>1.050 (1.050..1.050) rack 0.317>0.317 (0.316..0.317) sim 27 cpu 115
+    any press {'door': (0, None), 'rack0': (18, 'oven_tray_main')} {'obj_main': (74, 'gripper0_right_finger_joint2_tip'), 'obj_container_main': (50, 'counter_main_main_group_main'), 'oven_tray_main': (18, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'Handle001_joint': 0.08, 'lever_joint': 0.39}
+RACK_IN            y  door 1.050>1.050 (1.050..1.050) rack 0.317>0.000 (-0.004..0.317) sim 63 cpu 78
+    any press {'door': (0, None), 'rack0': (299, 'gripper0_right_finger_joint1_tip')} {'obj_main': (0, 'oven_tray_main'), 'obj_container_main': (1, 'counter_main_main_group_main'), 'oven_tray_main': (7, 'oven_main_group_rack0')} | robot on door (0, '') rack (297, 'gripper0_right_finger_joint1_tip') tray (5, 'gripper0_right_rightfinger') oven front (45, 'robot0_link6')
+    moved {'rack0_joint': -1.0, 'Handle001_joint': 0.12, 'lever_joint': 0.31}
+DOOR_SHUT          y  door 1.050>-0.000 (-0.000..1.050) rack 0.000>0.000 (0.000..0.000) sim 21 cpu 22
+    any press {'door': (109, 'gripper0_right_finger_joint2_tip'), 'rack0': (3, 'oven_tray_main')} {'obj_main': (0, 'oven_tray_main'), 'obj_container_main': (1, 'counter_main_main_group_main'), 'oven_tray_main': (3, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'door_joint': -1.0, 'Handle001_joint': 0.02, 'lever_joint': 0.03}
+OVEN_ON            y  door -0.000>-0.000 (-0.000..-0.000) rack 0.000>0.000 (0.000..0.000) sim 27 cpu 52
+    any press {'door': (0, None), 'rack0': (3, 'oven_tray_main')} {'obj_main': (0, 'oven_tray_main'), 'obj_container_main': (1, 'counter_main_main_group_main'), 'oven_tray_main': (3, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'knob_temp_joint': 0.5, 'Handle001_joint': 0.02, 'lever_joint': 0.02}
+
+# seed_102 at the end: food onto the tray=n rack in=n door shut=n oven on=n | sim 24 cpu 118
+FOOD_ONTO_THE_TRAY n! door 1.050>1.050 (1.050..1.050) rack 0.317>0.316 (0.316..0.317) sim 24 cpu 118
+    any press {'door': (0, None), 'rack0': (2, 'oven_tray_main')} {'obj_main': (74, 'gripper0_right_finger_joint1_tip'), 'obj_container_main': (30, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'Handle001_joint': 0.07, 'lever_joint': 0.36}
+    ERROR MotionMadeNoProgress: CartesianPose/position#20 stopped approaching a goal for 0:00:05. Suggestion: Check whether the goal is reachable, whether another task of equal or higher weight is opposing it, or whether the robot is at a joint limit.
+
+# seed_103 at the end: food onto the tray=n rack in=n door shut=n oven on=n | sim 23 cpu 109
+FOOD_ONTO_THE_TRAY n! door 1.050>1.050 (1.050..1.050) rack 0.317>0.316 (0.316..0.317) sim 23 cpu 109
+    any press {'door': (0, None), 'rack0': (2, 'oven_tray_main')} {'obj_main': (21, 'obj_container_main'), 'obj_container_main': (21, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'Handle001_joint': 0.07, 'lever_joint': 0.34}
+    ERROR MotionMadeNoProgress: CartesianPose/position#26 stopped approaching a goal for 0:00:05. Suggestion: Check whether the goal is reachable, whether another task of equal or higher weight is opposing it, or whether the robot is at a joint limit.
+
+# seed_104 at the end: food onto the tray=y rack in=y door shut=y oven on=y | sim 136 cpu 275
+FOOD_ONTO_THE_TRAY y  door 1.050>1.050 (1.050..1.050) rack 0.317>0.317 (0.316..0.317) sim 26 cpu 113
+    any press {'door': (0, None), 'rack0': (16, 'oven_tray_main')} {'obj_main': (84, 'gripper0_right_finger_joint2_tip'), 'obj_container_main': (26, 'obj_main'), 'oven_tray_main': (16, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'Handle001_joint': 0.08, 'lever_joint': 0.37}
+RACK_IN            y  door 1.050>1.050 (1.050..1.050) rack 0.317>0.000 (-0.004..0.317) sim 62 cpu 83
+    any press {'door': (0, None), 'rack0': (299, 'gripper0_right_finger_joint1_tip')} {'obj_main': (0, 'oven_tray_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (298, 'gripper0_right_finger_joint1_tip') tray (0, '') oven front (52, 'robot0_link6')
+    moved {'rack0_joint': -1.0, 'Handle001_joint': 0.12, 'lever_joint': 0.32}
+DOOR_SHUT          y  door 1.050>-0.000 (-0.000..1.050) rack 0.000>0.000 (0.000..0.000) sim 21 cpu 24
+    any press {'door': (108, 'gripper0_right_finger_joint2_tip'), 'rack0': (2, 'oven_tray_main')} {'obj_main': (0, 'oven_tray_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'door_joint': -1.0, 'Handle001_joint': 0.03, 'lever_joint': 0.04}
+OVEN_ON            y  door -0.000>-0.000 (-0.000..-0.000) rack 0.000>0.000 (0.000..0.000) sim 27 cpu 56
+    any press {'door': (0, None), 'rack0': (2, 'oven_tray_main')} {'obj_main': (0, 'oven_tray_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'knob_temp_joint': 0.5, 'Handle001_joint': 0.02, 'lever_joint': 0.02}
+
+# seed_105 at the end: food onto the tray=y rack in=y door shut=y oven on=y | sim 137 cpu 306
+FOOD_ONTO_THE_TRAY y  door 1.050>1.050 (1.050..1.050) rack 0.317>0.317 (0.316..0.317) sim 28 cpu 131
+    any press {'door': (0, None), 'rack0': (22, 'oven_tray_main')} {'obj_main': (81, 'gripper0_right_finger_joint2_tip'), 'obj_container_main': (27, 'counter_main_main_group_main'), 'oven_tray_main': (22, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'Handle001_joint': 0.08, 'lever_joint': 0.39}
+RACK_IN            y  door 1.050>1.050 (1.050..1.050) rack 0.317>0.000 (-0.004..0.317) sim 62 cpu 90
+    any press {'door': (0, None), 'rack0': (300, 'gripper0_right_finger_joint1_tip')} {'obj_main': (0, 'oven_tray_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (275, 'gripper0_right_finger_joint1_tip') tray (0, '') oven front (44, 'robot0_link6')
+    moved {'rack0_joint': -1.0, 'Handle001_joint': 0.11, 'lever_joint': 0.31}
+DOOR_SHUT          y  door 1.050>-0.000 (-0.001..1.050) rack 0.000>0.000 (0.000..0.000) sim 21 cpu 26
+    any press {'door': (108, 'gripper0_right_finger_joint2_tip'), 'rack0': (2, 'oven_tray_main')} {'obj_main': (0, 'oven_tray_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'door_joint': -1.0, 'Handle001_joint': 0.02, 'lever_joint': 0.03}
+OVEN_ON            y  door -0.000>-0.000 (-0.000..-0.000) rack 0.000>0.000 (0.000..0.000) sim 27 cpu 59
+    any press {'door': (0, None), 'rack0': (2, 'oven_tray_main')} {'obj_main': (0, 'oven_tray_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'knob_temp_joint': 0.5, 'Handle001_joint': 0.02, 'lever_joint': 0.02}
+
+# seed_106 at the end: food onto the tray=y rack in=y door shut=y oven on=y | sim 137 cpu 305
+FOOD_ONTO_THE_TRAY y  door 1.050>1.050 (1.050..1.050) rack 0.317>0.316 (0.316..0.317) sim 26 cpu 122
+    any press {'door': (0, None), 'rack0': (30, 'oven_tray_main')} {'obj_main': (70, 'gripper0_right_finger_joint1_tip'), 'obj_container_main': (6, 'counter_main_main_group_main'), 'oven_tray_main': (30, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'Handle001_joint': 0.08, 'lever_joint': 0.38}
+RACK_IN            y  door 1.050>1.050 (1.050..1.050) rack 0.316>0.000 (-0.004..0.316) sim 62 cpu 94
+    any press {'door': (0, None), 'rack0': (299, 'gripper0_right_finger_joint1_tip')} {'obj_main': (0, 'oven_tray_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (3, 'oven_main_group_rack0')} | robot on door (0, '') rack (296, 'gripper0_right_finger_joint1_tip') tray (0, '') oven front (44, 'robot0_link6')
+    moved {'rack0_joint': -1.0, 'Handle001_joint': 0.12, 'lever_joint': 0.32}
+DOOR_SHUT          y  door 1.050>-0.000 (-0.001..1.050) rack 0.000>0.000 (0.000..0.000) sim 21 cpu 28
+    any press {'door': (108, 'gripper0_right_finger_joint2_tip'), 'rack0': (3, 'oven_tray_main')} {'obj_main': (0, 'oven_tray_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (3, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'door_joint': -1.0, 'Handle001_joint': 0.03, 'lever_joint': 0.03}
+OVEN_ON            y  door -0.000>-0.000 (-0.000..-0.000) rack 0.000>0.000 (0.000..0.000) sim 27 cpu 61
+    any press {'door': (0, None), 'rack0': (3, 'oven_tray_main')} {'obj_main': (0, 'oven_tray_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (3, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'knob_temp_joint': 0.5, 'Handle001_joint': 0.02, 'lever_joint': 0.02}
+
+# seed_107 at the end: food onto the tray=y rack in=y door shut=y oven on=y | sim 137 cpu 290
+FOOD_ONTO_THE_TRAY y  door 1.050>1.050 (1.050..1.050) rack 0.317>0.317 (0.316..0.317) sim 26 cpu 122
+    any press {'door': (0, None), 'rack0': (21, 'oven_tray_main')} {'obj_main': (68, 'gripper0_right_finger_joint1_tip'), 'obj_container_main': (14, 'counter_main_main_group_main'), 'oven_tray_main': (21, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'Handle001_joint': 0.08, 'lever_joint': 0.38}
+RACK_IN            y  door 1.050>1.050 (1.050..1.050) rack 0.317>-0.000 (-0.004..0.317) sim 64 cpu 89
+    any press {'door': (0, None), 'rack0': (298, 'gripper0_right_finger_joint1_tip')} {'obj_main': (0, 'oven_tray_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (22, 'oven_main_group_rack0')} | robot on door (0, '') rack (276, 'gripper0_right_finger_joint1_tip') tray (15, 'gripper0_right_rightfinger') oven front (49, 'robot0_link6')
+    moved {'rack0_joint': -1.0, 'Handle001_joint': 0.12, 'lever_joint': 0.32}
+DOOR_SHUT          y  door 1.050>-0.000 (-0.000..1.050) rack 0.000>0.000 (0.000..0.000) sim 21 cpu 24
+    any press {'door': (109, 'gripper0_right_finger_joint2_tip'), 'rack0': (3, 'oven_tray_main')} {'obj_main': (0, 'oven_tray_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (3, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'door_joint': -1.0, 'Handle001_joint': 0.02, 'lever_joint': 0.03}
+OVEN_ON            y  door -0.000>-0.000 (-0.000..-0.000) rack 0.000>0.000 (0.000..0.000) sim 27 cpu 54
+    any press {'door': (0, None), 'rack0': (3, 'oven_tray_main')} {'obj_main': (0, 'oven_tray_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (3, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'knob_temp_joint': 0.5, 'Handle001_joint': 0.02, 'lever_joint': 0.02}
+
+# seed_108 at the end: food onto the tray=y rack in=y door shut=y oven on=y | sim 136 cpu 305
+FOOD_ONTO_THE_TRAY y  door 1.050>1.050 (1.050..1.050) rack 0.317>0.316 (0.316..0.317) sim 25 cpu 127
+    any press {'door': (0, None), 'rack0': (14, 'oven_tray_main')} {'obj_main': (69, 'gripper0_right_finger_joint2_tip'), 'obj_container_main': (22, 'counter_main_main_group_main'), 'oven_tray_main': (14, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (3, 'gripper0_right_leftfinger') oven front (0, '')
+    moved {'Handle001_joint': 0.08, 'lever_joint': 0.37}
+RACK_IN            y  door 1.050>1.050 (1.050..1.050) rack 0.316>0.000 (-0.004..0.316) sim 62 cpu 90
+    any press {'door': (0, None), 'rack0': (299, 'gripper0_right_finger_joint1_tip')} {'obj_main': (0, 'oven_tray_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (278, 'gripper0_right_finger_joint1_tip') tray (0, '') oven front (45, 'robot0_link6')
+    moved {'rack0_joint': -1.0, 'Handle001_joint': 0.12, 'lever_joint': 0.32}
+DOOR_SHUT          y  door 1.050>-0.000 (-0.000..1.050) rack 0.000>0.000 (0.000..0.000) sim 21 cpu 27
+    any press {'door': (108, 'gripper0_right_finger_joint2_tip'), 'rack0': (2, 'oven_tray_main')} {'obj_main': (0, 'oven_tray_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'door_joint': -1.0, 'Handle001_joint': 0.03, 'lever_joint': 0.04}
+OVEN_ON            y  door -0.000>-0.000 (-0.000..-0.000) rack 0.000>0.000 (0.000..0.000) sim 27 cpu 61
+    any press {'door': (0, None), 'rack0': (2, 'oven_tray_main')} {'obj_main': (0, 'oven_tray_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'knob_temp_joint': 0.5, 'Handle001_joint': 0.02, 'lever_joint': 0.02}
+
+# seed_109 at the end: food onto the tray=y rack in=y door shut=y oven on=y | sim 138 cpu 338
+FOOD_ONTO_THE_TRAY y  door 1.050>1.050 (1.050..1.050) rack 0.317>0.316 (0.316..0.317) sim 28 cpu 158
+    any press {'door': (0, None), 'rack0': (26, 'oven_tray_main')} {'obj_main': (70, 'gripper0_right_finger_joint2_tip'), 'obj_container_main': (29, 'obj_main'), 'oven_tray_main': (26, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'Handle001_joint': 0.08, 'lever_joint': 0.4}
+RACK_IN            y  door 1.050>1.050 (1.050..1.050) rack 0.316>0.000 (-0.004..0.316) sim 62 cpu 93
+    any press {'door': (0, None), 'rack0': (300, 'gripper0_right_finger_joint1_tip')} {'obj_main': (0, 'oven_tray_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (299, 'gripper0_right_finger_joint1_tip') tray (0, '') oven front (45, 'robot0_link6')
+    moved {'rack0_joint': -1.0, 'Handle001_joint': 0.11, 'lever_joint': 0.3}
+DOOR_SHUT          y  door 1.050>-0.000 (-0.000..1.050) rack 0.000>0.000 (0.000..0.000) sim 21 cpu 28
+    any press {'door': (108, 'gripper0_right_finger_joint2_tip'), 'rack0': (2, 'oven_tray_main')} {'obj_main': (0, 'oven_tray_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'door_joint': -1.0, 'Handle001_joint': 0.02, 'lever_joint': 0.03}
+OVEN_ON            y  door -0.000>-0.000 (-0.000..-0.000) rack 0.000>0.000 (0.000..0.000) sim 27 cpu 58
+    any press {'door': (0, None), 'rack0': (2, 'oven_tray_main')} {'obj_main': (0, 'oven_tray_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'knob_temp_joint': 0.5, 'Handle001_joint': 0.02, 'lever_joint': 0.02}

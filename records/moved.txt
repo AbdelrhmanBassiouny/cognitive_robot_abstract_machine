@@ -1,0 +1,199 @@
+== /opt/cram/runs/moved_by_hand
+
+# seed_40 at the end: door open=y rack out=y food onto the tray=n rack in=n door shut=n oven on=n | sim 122 cpu 241
+DOOR_OPEN          y  door -0.000>1.050 (-0.000..1.050) rack 0.000>0.000 (0.000..0.000) sim 19 cpu 21
+    any press {'door': (1518, 'gripper0_right_finger_joint2_tip'), 'rack0': (2, 'oven_tray_main')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (1, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'door_joint': 1.0, 'Handle001_joint': 0.06, 'lever_joint': 0.3}
+RACK_OUT           y  door 1.050>1.050 (1.050..1.051) rack 0.000>0.317 (0.000..0.319) sim 68 cpu 86
+    any press {'door': (80, 'gripper0_right_right_gripper'), 'rack0': (156, 'gripper0_right_finger_joint2_tip')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (1, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (72, 'gripper0_right_right_gripper') rack (156, 'gripper0_right_finger_joint2_tip') tray (0, '') oven front (0, '')
+    moved {'rack0_joint': 1.0, 'Handle001_joint': 0.13, 'lever_joint': 0.39}
+FOOD_ONTO_THE_TRAY n! door 1.050>1.050 (1.050..1.050) rack 0.317>0.315 (0.315..0.317) sim 34 cpu 135
+    any press {'door': (0, None), 'rack0': (15, 'oven_tray_main')} {'obj_main': (83, 'gripper0_right_finger_joint1_tip'), 'obj_container_main': (21, 'counter_main_main_group_main'), 'oven_tray_main': (15, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'Handle001_joint': 0.04, 'lever_joint': 0.05}
+    ERROR MotionMadeNoProgress: HolonomicBaseGoal/position#4 stopped approaching a goal for 0:00:05. Suggestion: Check whether the goal is reachable, whether another task of equal or higher weight is opposing it, or whether the robot is at a joint limit.
+
+# seed_42 at the end: door open=y rack out=y food onto the tray=n rack in=n door shut=n oven on=n | sim 124 cpu 266
+DOOR_OPEN          y  door -0.000>1.050 (-0.000..1.052) rack 0.000>0.000 (0.000..0.000) sim 19 cpu 24
+    any press {'door': (995, 'gripper0_right_finger_joint2_tip'), 'rack0': (0, 'oven_tray_main')} {'obj_main': (1, 'obj_container_main'), 'obj_container_main': (1, 'counter_main_main_group_main'), 'oven_tray_main': (0, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'door_joint': 1.0, 'Handle001_joint': 0.06, 'lever_joint': 0.3}
+RACK_OUT           y  door 1.050>1.050 (1.050..1.051) rack 0.000>0.317 (-0.000..0.319) sim 68 cpu 99
+    any press {'door': (58, 'gripper0_right_right_gripper'), 'rack0': (153, 'gripper0_right_finger_joint2_tip')} {'obj_main': (1, 'obj_container_main'), 'obj_container_main': (1, 'counter_main_main_group_main'), 'oven_tray_main': (0, 'oven_main_group_rack0')} | robot on door (58, 'gripper0_right_right_gripper') rack (153, 'gripper0_right_finger_joint2_tip') tray (0, '') oven front (0, '')
+    moved {'rack0_joint': 1.0, 'Handle001_joint': 0.13, 'lever_joint': 0.4}
+FOOD_ONTO_THE_TRAY n! door 1.050>1.050 (1.050..1.050) rack 0.317>0.316 (0.316..0.317) sim 36 cpu 142
+    any press {'door': (0, None), 'rack0': (25, 'oven_tray_main')} {'obj_main': (75, 'gripper0_right_finger_joint1_tip'), 'obj_container_main': (31, 'counter_main_main_group_main'), 'oven_tray_main': (25, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'Handle001_joint': 0.04, 'lever_joint': 0.05}
+    ERROR MotionMadeNoProgress: HolonomicBaseGoal/position#4 stopped approaching a goal for 0:00:05. Suggestion: Check whether the goal is reachable, whether another task of equal or higher weight is opposing it, or whether the robot is at a joint limit.
+
+# seed_43 at the end: door open=y rack out=n food onto the tray=n rack in=n door shut=n oven on=n | sim 60 cpu 81
+DOOR_OPEN          y  door -0.000>1.050 (-0.000..1.052) rack 0.000>0.000 (0.000..0.000) sim 19 cpu 22
+    any press {'door': (994, 'gripper0_right_finger_joint2_tip'), 'rack0': (2, 'oven_tray_main')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'door_joint': 1.0, 'Handle001_joint': 0.06, 'lever_joint': 0.3}
+RACK_OUT           n! door 1.050>1.051 (1.050..1.052) rack 0.000>0.296 (-0.000..0.319) sim 40 cpu 59
+    any press {'door': (2024, 'gripper0_right_right_gripper'), 'rack0': (223, 'gripper0_right_finger_joint2_tip')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (29, 'oven_main_group_rack0')} | robot on door (1535, 'gripper0_right_right_gripper') rack (172, 'gripper0_right_rightfinger') tray (0, '') oven front (0, '')
+    moved {'rack0_joint': 0.94, 'Handle001_joint': 0.09, 'lever_joint': 0.3}
+    ERROR MotionViolatedCollisionAvoidance: Violated collision constraints:  ('gripper0_right_right_gripper', 'oven_main_group_door'): -0.0012679708875270967 < 0.0 
+
+# seed_44 at the end: door open=n rack out=n food onto the tray=y rack in=y door shut=y oven on=y | sim 229 cpu 391
+DOOR_OPEN          y  door -0.000>1.050 (-0.000..1.050) rack 0.000>0.000 (0.000..0.000) sim 19 cpu 20
+    any press {'door': (988, 'gripper0_right_finger_joint2_tip'), 'rack0': (2, 'oven_tray_main')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'door_joint': 1.0, 'Handle001_joint': 0.06, 'lever_joint': 0.3}
+RACK_OUT           y  door 1.050>1.050 (1.050..1.051) rack 0.000>0.317 (-0.000..0.319) sim 63 cpu 78
+    any press {'door': (226, 'robot0_link6'), 'rack0': (185, 'gripper0_right_finger_joint2_tip')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (130, 'robot0_link6') rack (183, 'gripper0_right_finger_joint2_tip') tray (0, '') oven front (0, '')
+    moved {'rack0_joint': 1.0, 'Handle001_joint': 0.13, 'lever_joint': 0.38}
+FOOD_ONTO_THE_TRAY y  door 1.050>1.050 (1.050..1.050) rack 0.317>0.316 (0.316..0.317) sim 38 cpu 140
+    any press {'door': (0, None), 'rack0': (14, 'oven_tray_main')} {'obj_main': (68, 'gripper0_right_finger_joint2_tip'), 'obj_container_main': (20, 'counter_main_main_group_main'), 'oven_tray_main': (14, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'Handle001_joint': 0.04, 'lever_joint': 0.06}
+RACK_IN            y  door 1.050>1.050 (1.050..1.050) rack 0.316>0.000 (-0.004..0.316) sim 61 cpu 78
+    any press {'door': (0, None), 'rack0': (303, 'gripper0_right_finger_joint1_tip')} {'obj_main': (0, 'oven_tray_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (301, 'gripper0_right_finger_joint1_tip') tray (0, '') oven front (54, 'robot0_link6')
+    moved {'rack0_joint': -1.0, 'Handle001_joint': 0.04, 'lever_joint': 0.03}
+DOOR_SHUT          y  door 1.050>-0.000 (-0.000..1.050) rack 0.000>0.000 (0.000..0.000) sim 21 cpu 23
+    any press {'door': (108, 'gripper0_right_finger_joint2_tip'), 'rack0': (2, 'oven_tray_main')} {'obj_main': (0, 'oven_tray_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'door_joint': -1.0}
+OVEN_ON            y  door -0.000>-0.000 (-0.000..-0.000) rack 0.000>0.000 (0.000..0.000) sim 27 cpu 52
+    any press {'door': (0, None), 'rack0': (2, 'oven_tray_main')} {'obj_main': (0, 'oven_tray_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'knob_temp_joint': 0.5}
+
+# seed_49 at the end: door open=y rack out=y food onto the tray=n rack in=n door shut=n oven on=n | sim 120 cpu 243
+DOOR_OPEN          y  door -0.000>1.050 (-0.000..1.050) rack 0.000>0.000 (0.000..0.000) sim 19 cpu 21
+    any press {'door': (984, 'gripper0_right_finger_joint2_tip'), 'rack0': (2, 'oven_tray_main')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'door_joint': 1.0, 'Handle001_joint': 0.06, 'lever_joint': 0.3}
+RACK_OUT           y  door 1.050>1.050 (1.050..1.051) rack 0.000>0.316 (-0.000..0.318) sim 65 cpu 85
+    any press {'door': (78, 'gripper0_right_right_gripper'), 'rack0': (159, 'gripper0_right_finger_joint2_tip')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (77, 'gripper0_right_right_gripper') rack (159, 'gripper0_right_finger_joint2_tip') tray (0, '') oven front (0, '')
+    moved {'rack0_joint': 1.0, 'Handle001_joint': 0.13, 'lever_joint': 0.39}
+FOOD_ONTO_THE_TRAY n! door 1.050>1.050 (1.050..1.050) rack 0.316>0.317 (0.316..0.317) sim 35 cpu 137
+    any press {'door': (0, None), 'rack0': (26, 'oven_tray_main')} {'obj_main': (73, 'gripper0_right_right_gripper'), 'obj_container_main': (20, 'obj_main'), 'oven_tray_main': (26, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'Handle001_joint': 0.04, 'lever_joint': 0.05}
+    ERROR MotionMadeNoProgress: HolonomicBaseGoal/position#4, HolonomicBaseGoal/orientation#5 stopped approaching a goal for 0:00:05. Suggestion: Check whether the goal is reachable, whether another task of equal or higher weight is opposing it, or whether the robot is at a joint limit.
+
+# seed_100 at the end: door open=y rack out=n food onto the tray=n rack in=n door shut=n oven on=n | sim 55 cpu 70
+DOOR_OPEN          y  door -0.000>1.050 (-0.000..1.050) rack 0.000>0.000 (0.000..0.000) sim 19 cpu 22
+    any press {'door': (1007, 'gripper0_right_finger_joint2_tip'), 'rack0': (3, 'oven_tray_main')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (3, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'door_joint': 1.0, 'Handle001_joint': 0.06, 'lever_joint': 0.3}
+RACK_OUT           n! door 1.050>1.050 (1.050..1.050) rack 0.000>0.301 (-0.000..0.319) sim 35 cpu 49
+    any press {'door': (42, 'gripper0_right_right_gripper'), 'rack0': (163, 'gripper0_right_finger_joint2_tip')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (3, 'oven_main_group_rack0')} | robot on door (0, '') rack (153, 'gripper0_right_finger_joint2_tip') tray (0, '') oven front (0, '')
+    moved {'rack0_joint': 0.95, 'Handle001_joint': 0.08, 'lever_joint': 0.28}
+    ERROR MotionViolatedCollisionAvoidance: Violated collision constraints:  ('gripper0_right_right_gripper', 'oven_main_group_door'): -0.000574798496498656 < 0.0 
+
+# seed_101 at the end: door open=y rack out=y food onto the tray=n rack in=n door shut=n oven on=n | sim 127 cpu 248
+DOOR_OPEN          y  door -0.000>1.050 (-0.000..1.051) rack 0.000>0.000 (0.000..0.000) sim 19 cpu 21
+    any press {'door': (972, 'gripper0_right_finger_joint2_tip'), 'rack0': (3, 'oven_tray_main')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (1, 'counter_main_main_group_main'), 'oven_tray_main': (3, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'door_joint': 1.0, 'Handle001_joint': 0.06, 'lever_joint': 0.3}
+RACK_OUT           y  door 1.050>1.050 (1.050..1.051) rack 0.000>0.317 (-0.000..0.318) sim 70 cpu 93
+    any press {'door': (126, 'gripper0_right_right_gripper'), 'rack0': (170, 'gripper0_right_finger_joint2_tip')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (1, 'counter_main_main_group_main'), 'oven_tray_main': (3, 'oven_main_group_rack0')} | robot on door (124, 'gripper0_right_right_gripper') rack (159, 'gripper0_right_finger_joint2_tip') tray (0, '') oven front (0, '')
+    moved {'rack0_joint': 1.0, 'Handle001_joint': 0.14, 'lever_joint': 0.4}
+FOOD_ONTO_THE_TRAY n! door 1.050>1.050 (1.050..1.050) rack 0.317>0.316 (0.316..0.317) sim 38 cpu 134
+    any press {'door': (0, None), 'rack0': (17, 'oven_tray_main')} {'obj_main': (83, 'gripper0_right_finger_joint2_tip'), 'obj_container_main': (31, 'counter_main_main_group_main'), 'oven_tray_main': (17, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'Handle001_joint': 0.04, 'lever_joint': 0.05}
+    ERROR MotionMadeNoProgress: HolonomicBaseGoal/position#4, HolonomicBaseGoal/orientation#5 stopped approaching a goal for 0:00:05. Suggestion: Check whether the goal is reachable, whether another task of equal or higher weight is opposing it, or whether the robot is at a joint limit.
+
+# seed_102 at the end: door open=y rack out=y food onto the tray=n rack in=n door shut=n oven on=n | sim 116 cpu 255
+DOOR_OPEN          y  door -0.000>1.050 (-0.000..1.053) rack 0.000>0.000 (0.000..0.000) sim 19 cpu 24
+    any press {'door': (970, 'gripper0_right_finger_joint2_tip'), 'rack0': (2, 'oven_tray_main')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (1, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'door_joint': 1.0, 'Handle001_joint': 0.06, 'lever_joint': 0.3}
+RACK_OUT           y  door 1.050>1.050 (1.050..1.051) rack 0.000>0.317 (0.000..0.318) sim 67 cpu 97
+    any press {'door': (53, 'gripper0_right_right_gripper'), 'rack0': (134, 'gripper0_right_finger_joint2_tip')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (1, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (50, 'gripper0_right_right_gripper') rack (133, 'gripper0_right_finger_joint2_tip') tray (0, '') oven front (0, '')
+    moved {'rack0_joint': 1.0, 'Handle001_joint': 0.13, 'lever_joint': 0.39}
+FOOD_ONTO_THE_TRAY n! door 1.050>1.050 (1.050..1.050) rack 0.317>0.316 (0.316..0.317) sim 29 cpu 134
+    any press {'door': (0, None), 'rack0': (2, 'oven_tray_main')} {'obj_main': (79, 'gripper0_right_right_gripper'), 'obj_container_main': (24, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'Handle001_joint': 0.03, 'lever_joint': 0.05}
+    ERROR MotionMadeNoProgress: CartesianPose/position#20 stopped approaching a goal for 0:00:05. Suggestion: Check whether the goal is reachable, whether another task of equal or higher weight is opposing it, or whether the robot is at a joint limit.
+
+# seed_103 at the end: door open=y rack out=y food onto the tray=n rack in=n door shut=n oven on=n | sim 118 cpu 234
+DOOR_OPEN          y  door -0.000>1.050 (-0.000..1.050) rack 0.000>0.000 (0.000..0.000) sim 19 cpu 21
+    any press {'door': (1003, 'gripper0_right_finger_joint2_tip'), 'rack0': (2, 'oven_tray_main')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (1, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'door_joint': 1.0, 'Handle001_joint': 0.06, 'lever_joint': 0.3}
+RACK_OUT           y  door 1.050>1.050 (1.050..1.051) rack 0.000>0.317 (0.000..0.318) sim 69 cpu 89
+    any press {'door': (138, 'gripper0_right_right_gripper'), 'rack0': (159, 'gripper0_right_finger_joint2_tip')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (1, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (139, 'gripper0_right_right_gripper') rack (145, 'gripper0_right_finger_joint2_tip') tray (0, '') oven front (0, '')
+    moved {'rack0_joint': 1.0, 'Handle001_joint': 0.13, 'lever_joint': 0.4}
+FOOD_ONTO_THE_TRAY n! door 1.050>1.050 (1.050..1.050) rack 0.317>0.316 (0.316..0.317) sim 30 cpu 124
+    any press {'door': (0, None), 'rack0': (2, 'oven_tray_main')} {'obj_main': (18, 'obj_container_main'), 'obj_container_main': (18, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'Handle001_joint': 0.03, 'lever_joint': 0.05}
+    ERROR MotionMadeNoProgress: CartesianPose/position#26 stopped approaching a goal for 0:00:05. Suggestion: Check whether the goal is reachable, whether another task of equal or higher weight is opposing it, or whether the robot is at a joint limit.
+
+# seed_104 at the end: door open=y rack out=y food onto the tray=n rack in=n door shut=n oven on=n | sim 123 cpu 245
+DOOR_OPEN          y  door -0.000>1.050 (-0.000..1.053) rack 0.000>0.000 (0.000..0.000) sim 19 cpu 22
+    any press {'door': (1006, 'gripper0_right_finger_joint2_tip'), 'rack0': (2, 'oven_tray_main')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'door_joint': 1.0, 'Handle001_joint': 0.06, 'lever_joint': 0.3}
+RACK_OUT           y  door 1.050>1.050 (1.050..1.051) rack 0.000>0.317 (-0.000..0.318) sim 69 cpu 94
+    any press {'door': (158, 'gripper0_right_right_gripper'), 'rack0': (157, 'gripper0_right_finger_joint2_tip')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (157, 'gripper0_right_right_gripper') rack (149, 'gripper0_right_finger_joint2_tip') tray (0, '') oven front (0, '')
+    moved {'rack0_joint': 1.0, 'Handle001_joint': 0.13, 'lever_joint': 0.4}
+FOOD_ONTO_THE_TRAY n! door 1.050>1.050 (1.050..1.050) rack 0.317>0.317 (0.316..0.317) sim 35 cpu 129
+    any press {'door': (0, None), 'rack0': (13, 'oven_tray_main')} {'obj_main': (78, 'gripper0_right_finger_joint2_tip'), 'obj_container_main': (25, 'obj_main'), 'oven_tray_main': (13, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'Handle001_joint': 0.04, 'lever_joint': 0.05}
+    ERROR MotionMadeNoProgress: HolonomicBaseGoal/position#4 stopped approaching a goal for 0:00:05. Suggestion: Check whether the goal is reachable, whether another task of equal or higher weight is opposing it, or whether the robot is at a joint limit.
+
+# seed_105 at the end: door open=n rack out=n food onto the tray=y rack in=y door shut=y oven on=y | sim 238 cpu 447
+DOOR_OPEN          y  door -0.000>1.050 (-0.000..1.051) rack 0.000>0.000 (0.000..0.000) sim 19 cpu 23
+    any press {'door': (944, 'gripper0_right_finger_joint2_tip'), 'rack0': (2, 'oven_tray_main')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (1, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'door_joint': 1.0, 'Handle001_joint': 0.06, 'lever_joint': 0.3}
+RACK_OUT           y  door 1.050>1.050 (1.050..1.051) rack 0.000>0.317 (-0.000..0.319) sim 72 cpu 95
+    any press {'door': (204, 'robot0_link6'), 'rack0': (164, 'gripper0_right_finger_joint2_tip')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (1, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (67, 'gripper0_right_right_gripper') rack (160, 'gripper0_right_finger_joint2_tip') tray (0, '') oven front (0, '')
+    moved {'rack0_joint': 1.0, 'Handle001_joint': 0.14, 'lever_joint': 0.4}
+FOOD_ONTO_THE_TRAY y  door 1.050>1.050 (1.050..1.050) rack 0.317>0.316 (0.316..0.317) sim 36 cpu 149
+    any press {'door': (0, None), 'rack0': (13, 'oven_tray_main')} {'obj_main': (66, 'gripper0_right_finger_joint2_tip'), 'obj_container_main': (26, 'counter_main_main_group_main'), 'oven_tray_main': (13, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'Handle001_joint': 0.04, 'lever_joint': 0.05}
+RACK_IN            y  door 1.050>1.050 (1.050..1.050) rack 0.316>0.000 (-0.004..0.316) sim 63 cpu 93
+    any press {'door': (0, None), 'rack0': (301, 'gripper0_right_finger_joint1_tip')} {'obj_main': (0, 'oven_tray_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (300, 'gripper0_right_finger_joint1_tip') tray (0, '') oven front (45, 'robot0_link6')
+    moved {'rack0_joint': -1.0, 'Handle001_joint': 0.04, 'lever_joint': 0.02}
+DOOR_SHUT          y  door 1.050>-0.000 (-0.000..1.050) rack 0.000>0.000 (0.000..0.000) sim 21 cpu 28
+    any press {'door': (108, 'gripper0_right_finger_joint2_tip'), 'rack0': (2, 'oven_tray_main')} {'obj_main': (0, 'oven_tray_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'door_joint': -1.0}
+OVEN_ON            y  door -0.000>-0.000 (-0.000..-0.000) rack 0.000>0.000 (0.000..0.000) sim 27 cpu 59
+    any press {'door': (0, None), 'rack0': (2, 'oven_tray_main')} {'obj_main': (0, 'oven_tray_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'knob_temp_joint': 0.5}
+
+# seed_106 at the end: door open=y rack out=y food onto the tray=n rack in=n door shut=n oven on=n | sim 119 cpu 246
+DOOR_OPEN          y  door -0.000>1.050 (-0.000..1.050) rack 0.000>0.000 (0.000..0.000) sim 19 cpu 23
+    any press {'door': (946, 'gripper0_right_finger_joint2_tip'), 'rack0': (3, 'oven_tray_main')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (3, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'door_joint': 1.0, 'Handle001_joint': 0.06, 'lever_joint': 0.3}
+RACK_OUT           y  door 1.050>1.050 (1.050..1.051) rack 0.000>0.317 (-0.000..0.319) sim 65 cpu 86
+    any press {'door': (64, 'gripper0_right_right_gripper'), 'rack0': (122, 'gripper0_right_finger_joint2_tip')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (3, 'oven_main_group_rack0')} | robot on door (62, 'gripper0_right_right_gripper') rack (119, 'gripper0_right_finger_joint2_tip') tray (0, '') oven front (0, '')
+    moved {'rack0_joint': 1.0, 'Handle001_joint': 0.13, 'lever_joint': 0.39}
+FOOD_ONTO_THE_TRAY n! door 1.050>1.050 (1.050..1.050) rack 0.317>0.317 (0.316..0.317) sim 35 cpu 137
+    any press {'door': (0, None), 'rack0': (27, 'oven_tray_main')} {'obj_main': (69, 'gripper0_right_finger_joint1_tip'), 'obj_container_main': (3, 'counter_main_main_group_main'), 'oven_tray_main': (27, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'Handle001_joint': 0.04, 'lever_joint': 0.05}
+    ERROR MotionMadeNoProgress: HolonomicBaseGoal/position#4, HolonomicBaseGoal/orientation#5 stopped approaching a goal for 0:00:05. Suggestion: Check whether the goal is reachable, whether another task of equal or higher weight is opposing it, or whether the robot is at a joint limit.
+
+# seed_107 at the end: door open=y rack out=y food onto the tray=n rack in=n door shut=n oven on=n | sim 124 cpu 250
+DOOR_OPEN          y  door -0.000>1.050 (-0.000..1.053) rack 0.000>0.000 (0.000..0.000) sim 19 cpu 20
+    any press {'door': (944, 'gripper0_right_finger_joint2_tip'), 'rack0': (3, 'oven_tray_main')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (1, 'counter_main_main_group_main'), 'oven_tray_main': (3, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'door_joint': 1.0, 'Handle001_joint': 0.06, 'lever_joint': 0.3}
+RACK_OUT           y  door 1.050>1.050 (1.050..1.050) rack 0.000>0.316 (-0.000..0.319) sim 70 cpu 94
+    any press {'door': (0, None), 'rack0': (172, 'gripper0_right_finger_joint2_tip')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (1, 'counter_main_main_group_main'), 'oven_tray_main': (3, 'oven_main_group_rack0')} | robot on door (0, '') rack (151, 'gripper0_right_finger_joint2_tip') tray (0, '') oven front (0, '')
+    moved {'rack0_joint': 1.0, 'Handle001_joint': 0.14, 'lever_joint': 0.4}
+FOOD_ONTO_THE_TRAY n! door 1.050>1.050 (1.050..1.050) rack 0.316>0.317 (0.316..0.317) sim 35 cpu 136
+    any press {'door': (0, None), 'rack0': (18, 'oven_tray_main')} {'obj_main': (84, 'gripper0_right_finger_joint1_tip'), 'obj_container_main': (21, 'counter_main_main_group_main'), 'oven_tray_main': (18, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'Handle001_joint': 0.04, 'lever_joint': 0.05}
+    ERROR MotionMadeNoProgress: HolonomicBaseGoal/position#4 stopped approaching a goal for 0:00:05. Suggestion: Check whether the goal is reachable, whether another task of equal or higher weight is opposing it, or whether the robot is at a joint limit.
+
+# seed_108 at the end: door open=n rack out=n food onto the tray=y rack in=y door shut=y oven on=y | sim 235 cpu 437
+DOOR_OPEN          y  door -0.000>1.050 (-0.000..1.052) rack 0.000>0.000 (0.000..0.000) sim 19 cpu 23
+    any press {'door': (985, 'gripper0_right_finger_joint2_tip'), 'rack0': (2, 'oven_tray_main')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'door_joint': 1.0, 'Handle001_joint': 0.06, 'lever_joint': 0.3}
+RACK_OUT           y  door 1.050>1.050 (1.050..1.051) rack 0.000>0.317 (-0.000..0.318) sim 71 cpu 98
+    any press {'door': (167, 'gripper0_right_right_gripper'), 'rack0': (166, 'gripper0_right_finger_joint2_tip')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (168, 'gripper0_right_right_gripper') rack (147, 'gripper0_right_finger_joint2_tip') tray (0, '') oven front (0, '')
+    moved {'rack0_joint': 1.0, 'Handle001_joint': 0.14, 'lever_joint': 0.4}
+FOOD_ONTO_THE_TRAY y  door 1.050>1.050 (1.050..1.050) rack 0.316>0.315 (0.315..0.316) sim 36 cpu 137
+    any press {'door': (0, None), 'rack0': (14, 'oven_tray_main')} {'obj_main': (84, 'gripper0_right_finger_joint1_tip'), 'obj_container_main': (28, 'counter_main_main_group_main'), 'oven_tray_main': (14, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (2, 'gripper0_right_leftfinger') oven front (0, '')
+    moved {'Handle001_joint': 0.04, 'lever_joint': 0.05}
+RACK_IN            y  door 1.050>1.050 (1.050..1.050) rack 0.315>0.000 (-0.004..0.315) sim 62 cpu 91
+    any press {'door': (0, None), 'rack0': (299, 'gripper0_right_finger_joint1_tip')} {'obj_main': (0, 'oven_tray_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (275, 'gripper0_right_finger_joint1_tip') tray (0, '') oven front (47, 'robot0_link6')
+    moved {'rack0_joint': -1.0, 'Handle001_joint': 0.04, 'lever_joint': 0.03}
+DOOR_SHUT          y  door 1.050>-0.000 (-0.000..1.050) rack 0.000>0.000 (0.000..0.000) sim 21 cpu 27
+    any press {'door': (108, 'gripper0_right_finger_joint2_tip'), 'rack0': (2, 'oven_tray_main')} {'obj_main': (0, 'oven_tray_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'door_joint': -1.0}
+OVEN_ON            y  door -0.000>-0.000 (-0.000..-0.000) rack 0.000>0.000 (0.000..0.000) sim 27 cpu 60
+    any press {'door': (0, None), 'rack0': (2, 'oven_tray_main')} {'obj_main': (0, 'oven_tray_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'knob_temp_joint': 0.5}
+
+# seed_109 at the end: door open=y rack out=n food onto the tray=n rack in=n door shut=n oven on=n | sim 124 cpu 272
+DOOR_OPEN          y  door -0.000>1.050 (-0.000..1.053) rack 0.000>0.000 (0.000..0.000) sim 19 cpu 22
+    any press {'door': (963, 'gripper0_right_finger_joint2_tip'), 'rack0': (2, 'oven_tray_main')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'door_joint': 1.0, 'Handle001_joint': 0.06, 'lever_joint': 0.3}
+RACK_OUT           y  door 1.050>1.050 (1.050..1.050) rack 0.000>0.317 (0.000..0.318) sim 70 cpu 91
+    any press {'door': (91, 'robot0_link6'), 'rack0': (208, 'gripper0_right_leftfinger')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (43, 'gripper0_right_right_gripper') rack (186, 'gripper0_right_leftfinger') tray (0, '') oven front (0, '')
+    moved {'rack0_joint': 1.0, 'Handle001_joint': 0.14, 'lever_joint': 0.4}
+FOOD_ONTO_THE_TRAY n! door 1.050>1.050 (1.050..1.050) rack 0.317>0.296 (0.296..0.317) sim 36 cpu 159
+    any press {'door': (0, None), 'rack0': (29, 'oven_tray_main')} {'obj_main': (70, 'gripper0_right_finger_joint2_tip'), 'obj_container_main': (25, 'counter_main_main_group_main'), 'oven_tray_main': (29, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'rack0_joint': -0.07, 'Handle001_joint': 0.04, 'lever_joint': 0.05}
+    ERROR MotionMadeNoProgress: HolonomicBaseGoal/position#4, HolonomicBaseGoal/orientation#5 stopped approaching a goal for 0:00:05. Suggestion: Check whether the goal is reachable, whether another task of equal or higher weight is opposing it, or whether the robot is at a joint limit.
