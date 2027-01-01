@@ -24,7 +24,7 @@ steps:
         result: no palm press while letting go in the 4 runs that got there; seed 70 failed in the second try at the bar (594 N on the door, tray pressed, error)
         conclusion: a cause, but this change alone is not safe; the motor can still push at its full limit
         how_sure: medium, one failure in 5 runs, its own cause was not looked for
-        still_standing: [motors at their full limit, the base driving back]
+        still_standing: [motors at their full limit]
         evidence: [records/cause/no_wind_up]
       - cause: wiping off the bar with one finger still closed levers the palm into the door
         one_change: both_fingers, open both fingers at once before the hand wipes off the bar
@@ -37,32 +37,75 @@ steps:
         one_change: arm_gives_way, ease all arm joints together while the press worked out from their torques is above 70 N
         result: no palm press on the door in seeds 60, 70, 75, 76
         conclusion: works without knowing which of the causes above is at work
-        how_sure: see the counted runs
-        still_standing: [the stored push below 70 N, the base driving back]
-        evidence: [records/cause/arm_gives_way, records/cause/give_way]
+        how_sure: high, in the counted runs 0 of 10 against 8 of 10 as it is
+        still_standing: [the stored push below 70 N]
+        evidence: [records/cause/arm_gives_way, records/cause/give_way, records/counted]
   - step: pulling the rack along its path
     seen: The arm's link 6 knocks the door once, 315 N, above 70 N for 0.2 s (seed 76).
     evidence: [records/cause/as_it_is/seed_76.press.gz]
     causes:
       - cause: the base is told to drive back towards the oven at about 0.1 m/s, about 0.1 s before the knock
-        one_change: none made
-        result: seen just before every knock looked at (seed 76 twice, seeds 60 and 62 with no_wind_up)
-        conclusion: likely, not tested
-        how_sure: medium
+        seen: just before every knock looked at, also in the counted runs (0.10 to 0.20 m/s, at most 0.2 s before)
+        one_change: no_drive_back, the base is never told to drive towards the oven during the pull
+        result: >
+          Alone, still above 100 N on the door in 5 of 5 runs (149 to 329 N, up to 0.7 s). Together with
+          arm_gives_way also 5 of 5 (176 to 259 N), and seeds 125 and 129 end with an error.
+        conclusion: my guess was wrong; it goes with the knock but is not its single cause, and may be a reaction to it
+        how_sure: medium, 5 seeds each way
+        still_standing:
+          - wrist joint 6 sits at its upper limit of 3.75 rad early in the pull, and its command flips between the limits
+          - the lift is pushed up and down with about 1000 N
+          - little room between link 6 and the door
+        evidence: [records/knock]
       - cause: the arm does not give way
         one_change: arm_gives_way
         result: the knock stays, 198 N, 0.1 s above 70 N
         conclusion: not the single cause; the arm is looked at every 20 ms and the base does not give way
         how_sure: medium
-        still_standing: [the base driving back]
+        still_standing: [wrist joint 6 at its limit, the lift being pushed up and down, little room at the door]
         evidence: [records/cause/arm_gives_way/seed_76.press.gz]
       - cause: the stored push
         one_change: relax_once and no_wind_up
         result: relax_once acts only later, so it changes nothing here; no_wind_up gives 79 N in seed 76 but knocks of 188 and 118 N in seeds 60 and 62 that had none
         conclusion: not the single cause
         how_sure: medium
-        still_standing: [the base driving back]
+        still_standing: [wrist joint 6 at its limit, the lift being pushed up and down, little room at the door]
         evidence: [records/cause/relax_once, records/cause/no_wind_up]
+counted_runs:
+  # rack out, seeds 120 to 129, ten runs each way; door presses in N, times in s
+  as_it_is: {rack_out: 10, without_error: 10, door_median: 172, door_hardest: 280, runs_above_100: 10, longest_above_70: 60.9, runs_over_1_s: 4, palm_above_70_letting_go: 8}
+  relax_once: {rack_out: 10, without_error: 8, door_median: 157, door_hardest: 439, runs_above_100: 7, longest_above_70: 76.0, runs_over_1_s: 4, palm_above_70_letting_go: 4}
+  arm_gives_way: {rack_out: 10, without_error: 10, door_median: 100, door_hardest: 237, runs_above_100: 5, longest_above_70: 0.1, runs_over_1_s: 0, palm_above_70_letting_go: 0}
+  relax_once+arm_gives_way: {rack_out: 10, without_error: 10, door_median: 137, door_hardest: 224, runs_above_100: 5, longest_above_70: 0.1, runs_over_1_s: 0, palm_above_70_letting_go: 0}
+  evidence: [records/counted]
+  forecasts_that_were_wrong:
+    - arm_gives_way above 100 N on the door in at most 2 of 10; it was 5, all short knocks of link 6 during the pull
+    - relax_once with a palm press while letting go in at most 3 of 10; it was 4
+  conclusion: the long press is gone, the short knock is not; none of the three things that would prove the idea wrong happened
+  how_sure: high for the long press, this kitchen and this job only
+other_jobs:
+  note: seeds 120 to 124 are nearly the same run five times here, so count each as little more than one trial
+  steps:
+    - step: rack in
+      seen: both ways 5 of 5 without error; net force on the rack 365 to 281 N (median), 60 to 49 s, oven body touched with about 50 to 0 N
+      conclusion: helps, but 70 N is not held
+      cause: the arm feels the press rightly (about 255 N), but the base and the lift do not give way and push through the arm
+      how_sure: medium, the cause was read from the records and not tested by a change
+      evidence: [records/rack_in]
+    - step: door open
+      seen: door open by the check 5 of 5 both ways; without error 5 of 5 as it is, 0 of 5 with arm_gives_way (MotionMadeNoProgress, hold handle); net force on the handle 275 to 129 N (median)
+      conclusion: with the arm that gives way this step does not end
+      cause: the door is at its end stop, the step still asks for an exact hand pose behind it, and an arm that gives way never gets there
+      how_sure: high for what happens, medium for the cause; the code was not changed to test it
+      evidence: [records/door_open]
+films:
+  what: seed 123 filmed from beside the hand, not counted
+  as_it_is: {film: records/films/as-it-is.mp4, door_hardest: 431, above_70: 69.5, rack_out: true}
+  arm_gives_way: {film: records/films/arm-gives-way.mp4, door_hardest: 0, above_70: 0, rack_out: true}
+  also_seen: >
+    The same seed is not the same run twice. Seed 123 as it is pressed the door with 175 N in the counted run, 201 N in a
+    first film from the robot's head (not kept, the hand was not in view) and 431 N here. The worst case of ten runs is
+    therefore only a rough number.
 not_tested:
   - too little room between palm and door at the tilt of the grasp
   - holds weighted above collision avoidance

@@ -7,3 +7,6 @@ every press between robot and kitchen every 20 ms. `table.py FOLDER...` prints o
 
 `env.sh` names the folders of the machine the runs were made on. Kitchen, simulator and versions are those of
 `experiment/rack-pull-cause-runs`.
+
+`side_view.py` moves the camera of the film from the robot's head to beside its hand; `run.py` uses it when
+`SIDE_VIEW` is set. `summary.py FOLDER` prints one line for each way in a folder. `t.sh` runs tests.
