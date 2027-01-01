@@ -11,6 +11,7 @@ import mujoco
 import numpy
 import pytest
 
+from semantic_digital_twin.adapters.exceptions import MJCFMeshWithoutVerticesError
 from semantic_digital_twin.adapters.mjcf import MJCFParser
 from semantic_digital_twin.adapters.package_resolver import PackageUriResolver
 from semantic_digital_twin.adapters.multi_sim import (
@@ -552,6 +553,17 @@ def compiled_mesh_vertex_bounds(model: mujoco.MjModel) -> numpy.ndarray:
         for geom in range(model.ngeom)
         if model.geom_type[geom] == mujoco.mjtGeom.mjGEOM_MESH
     ]
+    return compiled_vertex_bounds_of_geom(model=model, geom=geom)
+
+
+def compiled_vertex_bounds_of_geom(
+    *, model: mujoco.MjModel, geom: int
+) -> numpy.ndarray:
+    """
+    :param model: A compiled model.
+    :param geom: The index of a mesh geom.
+    :return: The lower and upper corner of the geom's vertices in its body's frame.
+    """
     mesh = model.geom_dataid[geom]
     first_vertex = model.mesh_vertadr[mesh]
     vertices = model.mesh_vert[first_vertex : first_vertex + model.mesh_vertnum[mesh]]
@@ -632,3 +644,69 @@ def test_the_simulation_places_a_mesh_where_the_world_does(tmp_path, compiled_be
     assert compiled_mesh_vertex_bounds(builder.spec.compile()) == pytest.approx(
         world_mesh_vertex_bounds(turned_mesh_of(world)), abs=1e-6
     )
+
+
+# %% meshes whose vertices the scene holds
+
+
+@pytest.fixture
+def inline_mesh_scene() -> str:
+    """
+    :return: The path of a scene of three meshes without a file, each in a body and a
+        geom of its name.
+    """
+    return os.path.join(DATASET_DIR, "inline_mesh_scene.xml")
+
+
+@pytest.mark.parametrize("mesh_name", ["hull", "triangles", "cone"])
+def test_a_mesh_without_a_file_has_the_vertices_mujoco_compiles(
+    inline_mesh_scene, mesh_name
+):
+    compiled_model = mujoco.MjModel.from_xml_path(inline_mesh_scene)
+
+    world = MJCFParser(file_path=inline_mesh_scene).create_world()
+
+    [shape] = world.get_body_by_name(name=mesh_name).collision.shapes
+    assert world_mesh_vertex_bounds(shape) == pytest.approx(
+        compiled_vertex_bounds_of_geom(
+            model=compiled_model, geom=compiled_model.geom(mesh_name).id
+        ),
+        abs=1e-6,
+    )
+    assert len(shape.mesh.faces) == compiled_model.mesh(mesh_name).facenum[0]
+    assert shape.mesh.is_volume
+
+
+def test_a_mesh_without_a_file_keeps_its_texture_coordinates(inline_mesh_scene):
+    """
+    MuJoCo counts the second texture coordinate from the top of the image, the world's
+    meshes count it from the bottom.
+    """
+    parser = MJCFParser(file_path=inline_mesh_scene)
+    mujoco_mesh = parser.spec.mesh("triangles")
+    vertices = numpy.array(mujoco_mesh.uservert).reshape(-1, 3)
+    coordinates = numpy.array(mujoco_mesh.usertexcoord).reshape(-1, 2)
+
+    world = parser.create_world()
+
+    [shape] = world.get_body_by_name(name="triangles").collision.shapes
+    stored_mesh = shape.stored_mesh
+    assert {
+        (*vertex, *stored_coordinates)
+        for vertex, stored_coordinates in zip(
+            stored_mesh.vertices, stored_mesh.visual.uv
+        )
+    } == {
+        (*vertex, horizontal, 1 - from_top)
+        for vertex, (horizontal, from_top) in zip(vertices, coordinates)
+    }
+
+
+def test_a_mesh_a_plugin_generates_is_rejected_by_its_name():
+    parser = MJCFParser(file_path=os.path.join(DATASET_DIR, "plugin_mesh_scene.xml"))
+    [mujoco_mesh] = parser.spec.meshes
+
+    with pytest.raises(MJCFMeshWithoutVerticesError) as raised:
+        parser.create_world()
+
+    assert raised.value.mesh_name == mujoco_mesh.name
