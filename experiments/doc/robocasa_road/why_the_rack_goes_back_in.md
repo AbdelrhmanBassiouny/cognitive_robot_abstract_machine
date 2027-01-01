@@ -1,5 +1,52 @@
 # Why does the rack go back in while the robot pulls it out?
 
+# Results
+
+**Two causes together, and both are needed.** The plan tells the robot too much, in two places:
+
+1. **The recipe of the pull.** It fixes how steep the hand is at each moment, and holds first the base and then the arm stiff. Told to turn steeper, the wrist meets the oven's front and pushes against it with 363 to 559 N, and the rack goes back by 3 to 12 cm.
+2. **The fixed way back.** With the rack out and the hand off it, the robot must back away another 30 cm. On three seeds the kitchen island already stood behind it, and it pushed the island with up to 906 N until the plan gave up. On a fourth, the hand got stuck on the open door.
+
+| Seeds 60 to 64, one run each | Done | RoboCasa says the rack is out | Arm on the oven's front |
+| --- | --- | --- | --- |
+| As it is | 0 of 5 | 0 of 5 | 363 to 559 N |
+| New pull: only the bar's path is told | 1 of 5 | 5 of 5 | 0 N |
+| New way back: only as far as there is room | 0 of 5 | 0 of 5 | 363 to 559 N |
+| **Both** | **5 of 5** | **5 of 5** | **0 N** |
+
+By the rule written before these last ten runs, both causes are shown.
+
+**What did not help alone** (0 of 5 done each): leaving out the turns, letting the base move during them, taking the tray away. The grip is ruled out: the hand slid less than 1 cm on the bar.
+
+**Which part of the recipe does the harm?** I put one old rule at a time back into the new pull. None of these twenty runs was done, but the way back spoils that count, so look at whether the rack came out:
+
+| Put back | Rack out | What stopped it |
+| --- | --- | --- |
+| nothing | 5 of 5 | |
+| the turns | 2 of 5 | the wrist on the oven's front, 338 to 537 N, in all five |
+| the hand must keep 34 degrees | 0 of 5 | the hand on the open door, in all five |
+| the arm held stiff after 15 cm | 3 of 5 | the forearm on the open door, in two |
+| the hand may touch the door | 4 of 5 | the hand or the wrist on the door, in all five |
+
+So no single old rule does it all. The robot works in a narrow gap: oven front above, open door below, island behind. The steepness that fits changes along the way: on seed 60 the hand went from 34 to 66 degrees by itself, at no cost to the path of the bar.
+
+## Where I was wrong
+
+- My first idea, one single cause, failed: 0 of 5 three times.
+- For the new pull alone I expected 4 of 5 done and got 1. By my rule the idea was then *wrong*, and it was: it missed the second cause.
+- *No turn* I expected on 3 of 5, and it was 0.
+
+## Limits
+
+- One kitchen, one robot, one simulator. The seeds move the robot and the tray, not the oven.
+- I picked the second and third round after seeing the one before. So the 5 of 5 shows the cause, not how good the repair is. New seeds tell that, in `pulling_the_rack_along_its_path.md` on the next branch.
+- I chose "is the rack out?" for the second table after the first three runs of that round.
+- The hand still presses the open door while it lets go of the bar, by up to 207 N, before and after the change.
+
+## Run it again
+
+Reports, logs, versions and scripts are on the branch `experiment/rack-pull-cause-runs`. One run: `bin/one.sh CHECKOUT FOLDER VARIANT SEED`, where the variant is a name in `bin/variants.py`, such as `as_it_is`, `whole_body` (the new pull), `old_room` (the new way back) or `path_room` (both).
+
 # The measure
 
 Written and pushed before the first counted run.
