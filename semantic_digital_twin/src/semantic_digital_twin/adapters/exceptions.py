@@ -69,6 +69,62 @@ class UnexpectedArrayShape(ParsingError):
 
 
 @dataclass(kw_only=True)
+class UnsupportedGeometryType(ParsingError):
+    """
+    Raised when a parsed geometry uses a shape that has no counterpart.
+    """
+
+    geometry_type: str = field(kw_only=True)
+    """
+    The geometry type that is not supported.
+    """
+
+    supported_types: list[str] = field(kw_only=True, default_factory=list)
+    """
+    The geometry types that can be mapped to shapes.
+    """
+
+    def error_message(self) -> str:
+        """
+        Names the type of the geometry, unlike :meth:`ParsingError.error_message`.
+        """
+        return f"Unsupported geometry type '{self.geometry_type}'."
+
+    def suggest_correction(self) -> str:
+        """
+        Lists the types to choose from, unlike :meth:`ParsingError.suggest_correction`.
+        """
+        if not self.supported_types:
+            return ""
+        return f"Use one of the supported types: {', '.join(sorted(self.supported_types))}."
+
+
+@dataclass(kw_only=True)
+class UnsupportedMJCFGeomTypeError(UnsupportedGeometryType):
+    """
+    Raised when a geom of an MJCF scene has a type no shape stands for.
+    """
+
+    geom_name: str
+    """
+    The name of the geom, which is empty if the scene does not name it.
+    """
+
+    body_name: str
+    """
+    The name of the body the geom belongs to.
+    """
+
+    def error_message(self) -> str:
+        """
+        Says where in the scene the geom is, in addition to
+        :meth:`UnsupportedGeometryType.error_message`.
+        """
+        geom = f"Geom '{self.geom_name}'" if self.geom_name else "An unnamed geom"
+        return f"{geom} of body '{self.body_name}': {super().error_message()}"
+
+
+@dataclass(kw_only=True)
 class ScrewJointUnsupportedByMujocoError(UsageError):
     """
     Raised when a connection that rotates and translates at once is exported to MuJoCo,

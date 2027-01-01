@@ -1,0 +1,8 @@
+<mujoco>
+  <worldbody>
+    <body name="arm">
+      <geom name="shoulder" type="sphere" size="0.05"/>
+      <geom name="forearm" type="capsule" size="0.05 0.2"/>
+    </body>
+  </worldbody>
+</mujoco>
