@@ -114,3 +114,30 @@ mistakes:
   - what: the first estimate of the press divided by the hand's length where it should have multiplied, so it never felt more than 13 N and the arm never gave way
     found_by: comparing it with a known push of 40 N on the hand
     evidence: [records/invalid/give_way_moment_scaled_wrong_way]
+door_step_repaired:
+  question: Does the door step end with an arm that gives way, and does it still fail on a door that is blocked?
+  code: {branch: robocasa-road/a-step-ends-at-the-end-stop, plan: PLAN_DOOR.md}
+  causes:
+    - cause: the step asks for an exact hand pose behind the end stop, and an arm that gives way never gets there
+      one_change: done once the hinge is at its goal and the hand gets no closer
+      result: free door with arm_gives_way without error 5 of 5; before 0 of 5
+      how_sure: high
+      evidence: [records/door_step_repaired/other_starts+arm_gives_way, records/door_open/arm_gives_way]
+    - cause: the step reads the hinge from the controller's own belief, not from the simulated door
+      seen: with the old code and a hinge that stops half way the hand slips off, the door stands at 0.525, and the step says done
+      one_change: read the hinge where the simulation measures it (MeasuredJointPosition, already in the code)
+      result: blocked door is a failure that names the hinge, 10 of 10
+      how_sure: high for the new code; the fault in the old code was seen in one run and in a unit test
+      evidence: [records/door_step_tries/old_code_door_jams, records/door_step_repaired]
+  results:
+    other_starts: {done: 5, door_open: 5, net_force_median: 230}
+    other_starts+arm_gives_way: {done: 5, door_open: 5, net_force_median: 141}
+    other_starts+door_jams: {done: 0, fails_naming_the_hinge: 5, net_force_median: 389, net_force_range: [310, 678]}
+    other_starts+door_jams+arm_gives_way: {done: 0, fails_naming_the_hinge: 5, net_force_median: 350, net_force_range: [312, 654]}
+    rack_out_with_arm_gives_way: {seeds: [120, 121, 122], done: 3, damage: 0}
+  forecasts_that_were_wrong:
+    - the arm that gives way presses less on the blocked door; 350 against 389 N with a spread of 310 to 678 N shows no clear difference
+  not_known:
+    - whether the hand should be thrown off the handle at all; the door is opened at full speed and hits the block
+    - whether five stands are five separate tries; the results differ only a little from stand to stand on the free door
+  how_sure: high for this door, one kitchen
