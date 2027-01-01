@@ -1,0 +1,33 @@
+# Forecast, written before any new run
+
+From reading the 40 stored runs (seeds 200 to 209), their code, and the food's size in the composed kitchens. Nothing was run for it.
+
+Of the 40 runs 2 are done, 7 stop at the rack and 31 at the food. Three of the error messages do not say what went wrong:
+
+- "Fingers driven to their widest position" comes up while the hand still hangs above the food, empty. The food is not involved yet.
+- "Nothing touched the tray within 0.160 m" comes up after the hand went down 3 to 8 cm, not 16. The lowering ends early only on a touch. So there was a touch, and it was gone when the check looked one moment later.
+- Two of the ten "nothing touched" runs (seed 207) are not at the tray. There the hand comes down onto the food.
+
+## What I think explains the 31
+
+| | Cause | Runs | Seeds |
+| --- | --- | --- | --- |
+| A | The empty hand does not open to within 1 mm of its widest, and that counts as a failure | 10 | 200, 205, 208, 209 |
+| B | The fingers stop at the food's overall width. Where they stand the food is thinner (a drumstick's bone, a fish), so they hold it loosely or not at all | 11 | 202, 203, 206 |
+| C | A touch ends the lowering, and the check afterwards asks whether it touches *now* | 6, and maybe the 4 of seed 203 instead of B | 204, 207 |
+| D | The food is wider than the hand, along the side chosen | 3 | 205, 209 |
+| - | Done, but not accepted | 1 | 200 |
+
+A and B together would be 21 of 31, with C 27.
+
+Behind each other: D stands behind A on seeds 205 and 209, and behind C on 207. So A alone should change the error there but not make the job succeed.
+
+## What one change each should do
+
+- **A, accept the opening within 3 mm:** seed 200 succeeds; 205 and 209 then fail as too wide; 208 (78 mm in a hand of 79 mm) gets further and fails at the food.
+- **B, close to the food's width between the fingers:** 202 and 206 hold the food. 203 holds it firmly.
+- **C, remember the touch:** 204 and 207 get past the lowering. 207 then fails as too wide.
+- **D, grasp across the narrowest side:** 205 (78 mm) and 207 (75 mm) fit, 209 (88 mm) does not fit any way from above.
+- All four together: most seeds but 209 succeed.
+
+**I am wrong if** a change leaves the seeds it is for failing at the same step with the same error, or if a change it is not for helps as much.
