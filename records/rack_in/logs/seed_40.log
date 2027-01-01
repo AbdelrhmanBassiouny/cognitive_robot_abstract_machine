@@ -1,0 +1,32 @@
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:macros.py::57 <module> No private macro file found!
+WARNING:macros.py::58 <module> It is recommended to use a private macro file
+WARNING:__init__.py::40 <module> Could not load the mink-based whole-body IK. Make sure you install related import properly (e.g. pip install mink==0.0.5), otherwise you will not be able to use the default IK controller setting for GR1 robot.
+WARNING:macros.py::28 <module> No private macro file found!
+WARNING:macros.py::29 <module> It is recommended to use a private macro file
+WARNING:macros.py::30 <module> To setup, run: python /opt/cram/robocasa_repo/robocasa/scripts/setup_macros.py
+WARNING: mimicgen environments not imported since mimicgen is not installed!
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+INFO:experiments.robocasa_atomic_tasks.tasks:PickPlaceCounterToOven: Place the steak on the rack of the oven.
+INFO:experiments.robocasa_atomic_tasks.episode:Physical simulation started in 10 s
+base before [ 0.60368245 -1.45768532  0.        ]
+base after [ 1.57153679 -1.17500293  0.        ]
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 1101 boxes around 169 obstacles, path of 5 points, in 1.7 s
+RETREATS began [('BackAwayWhileThereIsRoomAction', 0.3)] base went since [0.048] succeeded True near after [(0.008, 'mobilebase0_wheeled_base', 'island_panel_cab_right_island_group_1_door_main'), (0.03, 'mobilebase0_wheeled_base', 'dishwasher_island_group_door'), (0.03, 'mobilebase0_wheeled_base', 'dishwasher_island_group_main'), (0.037, 'mobilebase0_wheeled_base', 'island_panel_cab_right_island_group_1_main'), (0.069, 'gripper0_right_right_gripper', 'oven_main_group_door'), (0.077, 'gripper0_right_leftfinger', 'oven_main_group_door'), (0.077, 'mobilebase0_wheeled_base', 'island_panel_cab_right_island_group_base_main'), (0.085, 'gripper0_right_finger_joint1_tip', 'oven_main_group_door')]
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 1376 boxes around 154 obstacles, path of 10 points, in 2.2 s

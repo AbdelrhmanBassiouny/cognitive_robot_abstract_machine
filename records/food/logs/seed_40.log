@@ -1,0 +1,35 @@
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:macros.py::57 <module> No private macro file found!
+WARNING:macros.py::58 <module> It is recommended to use a private macro file
+WARNING:__init__.py::40 <module> Could not load the mink-based whole-body IK. Make sure you install related import properly (e.g. pip install mink==0.0.5), otherwise you will not be able to use the default IK controller setting for GR1 robot.
+WARNING:macros.py::28 <module> No private macro file found!
+WARNING:macros.py::29 <module> It is recommended to use a private macro file
+WARNING:macros.py::30 <module> To setup, run: python /opt/cram/robocasa_repo/robocasa/scripts/setup_macros.py
+WARNING: mimicgen environments not imported since mimicgen is not installed!
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+INFO:experiments.robocasa_atomic_tasks.tasks:PickPlaceCounterToOven: Place the steak on the rack of the oven.
+INFO:experiments.robocasa_atomic_tasks.episode:Physical simulation started in 10 s
+base before [ 0.60368245 -1.45768532  0.        ]
+base after [ 1.57153679 -1.17500293  0.        ]
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 1101 boxes around 169 obstacles, path of 5 points, in 1.7 s
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 1376 boxes around 154 obstacles, path of 10 points, in 1.9 s
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 443 boxes around 252 obstacles, path of 7 points, in 1.4 s
+WAY BACK asked 0.2 base [ 1.288 -1.288  0.   ] backwards is [ 0.06 -1.   -0.  ] near before [(0.024, 'robot0_link0', 'oven_main_group_door'), (0.028, 'gripper0_right_leftfinger', 'obj_main'), (0.035, 'robot0_link1', 'oven_main_group_door'), (0.036, 'gripper0_right_finger_joint1_tip', 'obj_main'), (0.04, 'gripper0_right_right_gripper', 'oven_main_group_main'), (0.04, 'robot0_link0', 'handle'), (0.04, 'robot0_link7', 'oven_main_group_main'), (0.058, 'gripper0_right_right_gripper', 'obj_main')]
+WAY BACK went 0.127 succeeded False near after [(0.016, 'mobilebase0_wheeled_base', 'island_panel_cab_right_island_group_1_door_main'), (0.037, 'mobilebase0_wheeled_base', 'dishwasher_island_group_door'), (0.038, 'mobilebase0_wheeled_base', 'dishwasher_island_group_main'), (0.045, 'mobilebase0_wheeled_base', 'island_panel_cab_right_island_group_1_main'), (0.085, 'mobilebase0_wheeled_base', 'island_panel_cab_right_island_group_base_main'), (0.103, 'gripper0_right_leftfinger', 'oven_tray_main'), (0.11, 'gripper0_right_finger_joint1_tip', 'oven_tray_main'), (0.115, 'gripper0_right_leftfinger', 'obj_main')]
+CARRYING ON after the way back stopped early

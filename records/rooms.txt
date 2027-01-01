@@ -1,0 +1,15 @@
+ROOM 7 at least 0.5 in 36 s
+ROOM 9 at least 1.0 in 30 s
+ROOM 2 at least 0.5 in 22 s
+ROOM 3 at least 1.0 in 20 s
+ROOM 4 at least 0.3 in 19 s
+ROOM 5 at least 1.0 in 21 s
+ROOM 6 at least 1.0 in 22 s
+ROOM 8 at least 1.0 in 24 s
+ROOM 10 at least 1.0 in 30 s
+ROOM 11 at least 1.0 in 24 s
+ROOM 12 at least 0.4 in 34 s
+ROOM 13 at least 1.0 in 29 s
+ROOM 14 at least 0.15 in 14 s
+ROOM 15 at least 0.3 in 27 s
+ROOM 16 at least 1.0 in 24 s

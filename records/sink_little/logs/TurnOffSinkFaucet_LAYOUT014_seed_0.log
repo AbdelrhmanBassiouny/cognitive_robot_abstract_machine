@@ -1,0 +1,65 @@
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:macros.py::57 <module> No private macro file found!
+WARNING:macros.py::58 <module> It is recommended to use a private macro file
+WARNING:__init__.py::40 <module> Could not load the mink-based whole-body IK. Make sure you install related import properly (e.g. pip install mink==0.0.5), otherwise you will not be able to use the default IK controller setting for GR1 robot.
+WARNING:macros.py::28 <module> No private macro file found!
+WARNING:macros.py::29 <module> It is recommended to use a private macro file
+WARNING:macros.py::30 <module> To setup, run: python /opt/cram/robocasa_repo/robocasa/scripts/setup_macros.py
+WARNING: mimicgen environments not imported since mimicgen is not installed!
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+INFO:experiments.robocasa_atomic_tasks.tasks:TurnOffSinkFaucet: Turn off the sink faucet.
+INFO:experiments.robocasa_atomic_tasks.episode:Physical simulation started in 6 s
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 554 boxes around 50 obstacles, path of 3 points, in 1.3 s
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 554 boxes around 50 obstacles, path of 3 points, in 1.3 s
+WAY BACK asked 0.03 base [ 3.158 -1.312  0.   ]
+WAY BACK asked 0.03 base [ 3.158 -1.312  0.   ]
+WAY BACK went 0.025 of 0.03 plan succeeded True failure None near after [(0.054, 'mobilebase0_wheeled_base', 'stove_main_group_1_main'), (0.056, 'mobilebase0_wheeled_base', 'stove_main_group_1_door'), (0.109, 'mobilebase0_wheeled_base', 'stove_main_group_1_rack0')]
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 580 boxes around 59 obstacles, path of 2 points, in 1.4 s
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 580 boxes around 59 obstacles, path of 2 points, in 1.2 s
+WAY BACK asked 0.03 base [ 2.888 -1.284  0.   ]
+WAY BACK asked 0.03 base [ 2.888 -1.284  0.   ]
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 580 boxes around 59 obstacles, path of 2 points, in 1.7 s
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 580 boxes around 59 obstacles, path of 2 points, in 1.2 s
+WAY BACK asked 0.03 base [ 2.887 -1.288  0.   ]
+WAY BACK asked 0.03 base [ 2.887 -1.288  0.   ]
+WAY BACK went 0.004 of 0.03 plan succeeded False failure LeaveTheSinkAction ran out of actions to try. | Suggestion: Widen the domains of the statement, or check why its actions fail. near after [(0.05, 'mobilebase0_wheeled_base', 'stove_main_group_1_main'), (0.052, 'mobilebase0_wheeled_base', 'stove_main_group_1_door'), (0.105, 'mobilebase0_wheeled_base', 'stove_main_group_1_rack0'), (0.134, 'gripper0_right_right_gripper', 'counter_1_island_group_1_main'), (0.144, 'gripper0_right_leftfinger', 'counter_1_island_group_1_main')]
+Traceback (most recent call last):
+  File "/opt/cram/bin/sink_back_off.py", line 43, in <module>
+    runpy.run_path("experiments/scripts/robocasa_atomic_tasks/run_task.py", run_name="__main__")
+  File "<frozen runpy>", line 286, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "experiments/scripts/robocasa_atomic_tasks/run_task.py", line 83, in <module>
+    succeeded = task.run()
+                ^^^^^^^^^^
+  File "CHECKOUT/cognitive_robot_abstract_machine/experiments/src/experiments/robocasa_atomic_tasks/tasks.py", line 169, in run
+    self.solve(episode)
+  File "CHECKOUT/cognitive_robot_abstract_machine/experiments/src/experiments/robocasa_atomic_tasks/sink.py", line 213, in solve
+    ).raise_if_failed()
+      ^^^^^^^^^^^^^^^^^
+  File "CHECKOUT/cognitive_robot_abstract_machine/coraplex/src/coraplex/plans/executors.py", line 118, in raise_if_failed
+    raise self.failure
+coraplex.plans.failures.EmptyUnderspecified: LeaveTheSinkAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.

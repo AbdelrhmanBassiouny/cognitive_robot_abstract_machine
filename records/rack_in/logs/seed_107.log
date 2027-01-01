@@ -1,0 +1,77 @@
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:macros.py::57 <module> No private macro file found!
+WARNING:macros.py::58 <module> It is recommended to use a private macro file
+WARNING:__init__.py::40 <module> Could not load the mink-based whole-body IK. Make sure you install related import properly (e.g. pip install mink==0.0.5), otherwise you will not be able to use the default IK controller setting for GR1 robot.
+WARNING:macros.py::28 <module> No private macro file found!
+WARNING:macros.py::29 <module> It is recommended to use a private macro file
+WARNING:macros.py::30 <module> To setup, run: python /opt/cram/robocasa_repo/robocasa/scripts/setup_macros.py
+WARNING: mimicgen environments not imported since mimicgen is not installed!
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+INFO:experiments.robocasa_atomic_tasks.tasks:PickPlaceCounterToOven: Place the potato on the rack of the oven.
+INFO:experiments.robocasa_atomic_tasks.episode:Physical simulation started in 8 s
+base before [ 0.59559285 -1.45938421  0.        ]
+base after [ 1.60628416 -1.21959547  0.        ]
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 747 boxes around 151 obstacles, path of 4 points, in 1.5 s
+RETREATS began [('BackAwayWhileThereIsRoomAction', 0.3)] base went since [0.28] succeeded True near after [(0.008, 'mobilebase0_wheeled_base', 'island_panel_cab_right_island_group_1_door_main'), (0.033, 'mobilebase0_wheeled_base', 'dishwasher_island_group_door'), (0.033, 'mobilebase0_wheeled_base', 'dishwasher_island_group_main'), (0.037, 'mobilebase0_wheeled_base', 'island_panel_cab_right_island_group_1_main'), (0.077, 'mobilebase0_wheeled_base', 'island_panel_cab_right_island_group_base_main'), (0.079, 'gripper0_right_rightfinger', 'oven_main_group_door'), (0.086, 'gripper0_right_finger_joint2_tip', 'oven_main_group_door'), (0.113, 'gripper0_right_leftfinger', 'oven_main_group_door')]
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 990 boxes around 158 obstacles, path of 9 points, in 1.8 s
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 381 boxes around 231 obstacles, path of 6 points, in 1.3 s
+Traceback (most recent call last):
+  File "/opt/cram/bin/food_back_off.py", line 77, in <module>
+    runpy.run_path(os.environ.get("BASE_SCRIPT", "/opt/cram/bin/moved_by_hand.py"), run_name="__main__")
+  File "<frozen runpy>", line 286, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/opt/cram/bin/moved_by_hand.py", line 45, in <module>
+    runpy.run_path("experiments/scripts/robocasa_atomic_tasks/run_oven_chain.py", run_name="__main__")
+  File "<frozen runpy>", line 286, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "experiments/scripts/robocasa_atomic_tasks/run_oven_chain.py", line 58, in <module>
+    chain.run()
+  File "CHECKOUT/cognitive_robot_abstract_machine/experiments/src/experiments/robocasa_atomic_tasks/tasks.py", line 169, in run
+    self.solve(episode)
+  File "CHECKOUT/cognitive_robot_abstract_machine/experiments/src/experiments/robocasa_atomic_tasks/oven_chain.py", line 273, in solve
+    job.solve(episode)
+  File "CHECKOUT/cognitive_robot_abstract_machine/experiments/src/experiments/robocasa_atomic_tasks/pick_place.py", line 223, in solve
+    ).perform()
+      ^^^^^^^^^
+  File "CHECKOUT/cognitive_robot_abstract_machine/experiments/src/experiments/robocasa_atomic_tasks/counter_to_oven.py", line 170, in perform
+    self.attempt().raise_if_failed()
+  File "CHECKOUT/cognitive_robot_abstract_machine/coraplex/src/coraplex/plans/executors.py", line 118, in raise_if_failed
+    raise self.failure
+  File "CHECKOUT/cognitive_robot_abstract_machine/coraplex/src/coraplex/plans/executors.py", line 369, in attempt
+    self._run()
+  File "CHECKOUT/cognitive_robot_abstract_machine/coraplex/src/coraplex/plans/executors.py", line 686, in _run
+    super()._run()
+  File "CHECKOUT/cognitive_robot_abstract_machine/coraplex/src/coraplex/plans/executors.py", line 546, in _run
+    self.tick()
+  File "CHECKOUT/cognitive_robot_abstract_machine/cramph/src/cramph/executor.py", line 538, in tick
+    self.statechart.tick()
+  File "CHECKOUT/cognitive_robot_abstract_machine/cramph/src/cramph/statechart.py", line 899, in tick
+    changes = self.compiler.compiled_tick.settle()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "CHECKOUT/cognitive_robot_abstract_machine/cramph/src/cramph/compiled_tick.py", line 497, in settle
+    self._collect_tick_observations()
+  File "CHECKOUT/cognitive_robot_abstract_machine/cramph/src/cramph/compiled_tick.py", line 625, in _collect_tick_observations
+    tick_observation = self._nodes[index].on_tick()
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "CHECKOUT/cognitive_robot_abstract_machine/experiments/src/experiments/robocasa_atomic_tasks/skills.py", line 1720, in on_tick
+    raise NothingTouched(
+experiments.robocasa_atomic_tasks.exceptions.NothingTouched: None of obj_main, gripper0_right_rightfinger, gripper0_right_finger_joint2_tip, gripper0_right_finger_joint1_tip, gripper0_right_leftfinger touched any of oven_tray_main within 0.160 m.
+Suggestion: Start lower or above the bodies to touch, or let the tool frame go further down.

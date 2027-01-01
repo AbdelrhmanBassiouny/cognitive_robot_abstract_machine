@@ -1,0 +1,39 @@
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:macros.py::57 <module> No private macro file found!
+WARNING:macros.py::58 <module> It is recommended to use a private macro file
+WARNING:__init__.py::40 <module> Could not load the mink-based whole-body IK. Make sure you install related import properly (e.g. pip install mink==0.0.5), otherwise you will not be able to use the default IK controller setting for GR1 robot.
+WARNING:macros.py::28 <module> No private macro file found!
+WARNING:macros.py::29 <module> It is recommended to use a private macro file
+WARNING:macros.py::30 <module> To setup, run: python /opt/cram/robocasa_repo/robocasa/scripts/setup_macros.py
+WARNING: mimicgen environments not imported since mimicgen is not installed!
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+INFO:experiments.robocasa_atomic_tasks.tasks:PickPlaceCounterToOven: Place the steak on the rack of the oven.
+INFO:experiments.robocasa_atomic_tasks.episode:Physical simulation started in 8 s
+base before [ 0.60367271 -1.45724962  0.        ]
+base after [ 1.5233301  -1.20538268  0.        ]
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 963 boxes around 167 obstacles, path of 5 points, in 1.7 s
+RETREATS began [('BackAwayWhileThereIsRoomAction', 0.3)] base went since [0.059] succeeded True near after [(0.008, 'mobilebase0_wheeled_base', 'island_panel_cab_right_island_group_1_door_main'), (0.027, 'mobilebase0_wheeled_base', 'dishwasher_island_group_door'), (0.028, 'mobilebase0_wheeled_base', 'dishwasher_island_group_main'), (0.037, 'mobilebase0_wheeled_base', 'island_panel_cab_right_island_group_1_main'), (0.064, 'gripper0_right_right_gripper', 'oven_main_group_door'), (0.07, 'gripper0_right_leftfinger', 'oven_main_group_door'), (0.077, 'mobilebase0_wheeled_base', 'island_panel_cab_right_island_group_base_main'), (0.078, 'gripper0_right_finger_joint1_tip', 'oven_main_group_door')]
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 1351 boxes around 146 obstacles, path of 9 points, in 1.9 s
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 547 boxes around 243 obstacles, path of 6 points, in 1.5 s
+WAY BACK asked 0.2 base [ 1.462 -1.227  0.   ] backwards is [ 0.06 -1.   -0.  ] near before [(0.028, 'robot0_link7', 'oven_main_group_main'), (0.039, 'gripper0_right_right_gripper', 'oven_main_group_main'), (0.044, 'gripper0_right_leftfinger', 'obj_main'), (0.049, 'gripper0_right_finger_joint1_tip', 'obj_main'), (0.067, 'robot0_link6', 'oven_main_group_main'), (0.075, 'gripper0_right_rightfinger', 'obj_main'), (0.078, 'gripper0_right_finger_joint2_tip', 'obj_main'), (0.079, 'gripper0_right_rightfinger', 'oven_tray_main')]
+WAY BACK went 0.178 succeeded False near after [(0.016, 'mobilebase0_wheeled_base', 'island_panel_cab_right_island_group_1_door_main'), (0.032, 'mobilebase0_wheeled_base', 'dishwasher_island_group_door'), (0.032, 'mobilebase0_wheeled_base', 'dishwasher_island_group_main'), (0.045, 'mobilebase0_wheeled_base', 'island_panel_cab_right_island_group_1_main'), (0.085, 'mobilebase0_wheeled_base', 'island_panel_cab_right_island_group_base_main'), (0.093, 'gripper0_right_rightfinger', 'oven_main_group_door'), (0.1, 'gripper0_right_finger_joint2_tip', 'oven_main_group_door'), (0.101, 'gripper0_right_leftfinger', 'oven_main_group_rack0')]
+CARRYING ON after the way back stopped early
+INFO:experiments.robocasa_atomic_tasks.stands:12 stands facing [ 0.85  -0.984  0.8  ]
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 1104 boxes around 163 obstacles, path of 2 points, in 1.9 s
+RETREATS began [('BackAwayFromTheOvenAction', 0.2), ('BackAwayFromTheOvenAction', 0.3)] base went since [0.493, 0.296] succeeded True near after [(0.068, 'gripper0_right_right_gripper', 'oven_main_group_door'), (0.093, 'gripper0_right_leftfinger', 'oven_main_group_door'), (0.107, 'gripper0_right_finger_joint1_tip', 'oven_main_group_door'), (0.114, 'gripper0_right_right_gripper', 'handle'), (0.124, 'robot0_link7', 'oven_main_group_door'), (0.14, 'gripper0_right_leftfinger', 'handle'), (0.15, 'gripper0_right_finger_joint1_tip', 'handle'), (0.165, 'robot0_link7', 'handle')]

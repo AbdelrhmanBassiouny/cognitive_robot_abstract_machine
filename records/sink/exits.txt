@@ -1,0 +1,11 @@
+TurnOffSinkFaucet LAYOUT005 seed_0 exit 1
+TurnOffSinkFaucet LAYOUT006 seed_0 exit 1
+TurnOffSinkFaucet LAYOUT004 seed_0 exit 1
+TurnOffSinkFaucet LAYOUT003 seed_0 exit 1
+TurnOffSinkFaucet LAYOUT007 seed_0 exit 0
+TurnOffSinkFaucet LAYOUT009 seed_0 exit 1
+TurnOnSinkFaucet LAYOUT004 seed_0 exit 0
+AdjustWaterTemperature LAYOUT004 seed_0 exit 1
+TurnOffSinkFaucet LAYOUT014 seed_0 exit 1
+TurnSinkSpout LAYOUT004 seed_0 exit 0
+TurnOnSinkFaucet LAYOUT014 seed_0 exit 1
