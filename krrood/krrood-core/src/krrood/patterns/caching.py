@@ -201,7 +201,8 @@ class MemoizationCache:
         frozen dataclass, which refuses assignments to its fields but holds a cache that
         is none of them.
 
-        :param owner: The receiver of a memoized call, which has no cache yet.
+        :param owner: The receiver of memoized calls. A cache it already holds, such as
+            one a shallow copy shares with its original, is replaced.
         :param cache: The cache the owner keeps from now on.
         """
         if (

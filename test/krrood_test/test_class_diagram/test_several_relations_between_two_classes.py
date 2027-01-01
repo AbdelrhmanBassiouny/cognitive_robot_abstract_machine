@@ -1,6 +1,10 @@
 import pytest
 
-from krrood.class_diagrams.class_diagram import ClassDiagram, Inheritance
+from krrood.class_diagrams.class_diagram import (
+    Association,
+    ClassDiagram,
+    Inheritance,
+)
 
 from ..dataset.example_classes import (
     DoubleKRROODPositionAggregator,
@@ -72,6 +76,58 @@ def test_only_inherited_associations_are_left_out(diagram):
         for association in diagram.associations
         if association.source == subclass
     } - inherited
+
+
+def outgoing_associations(*, diagram: ClassDiagram, clazz: type) -> set[str]:
+    """
+    :return: The names of the fields of a class that the diagram has a relation for.
+    """
+    return {
+        relation.wrapped_field.name
+        for relation in diagram.get_out_edges(
+            cls=diagram.get_wrapped_class(clazz=clazz)
+        )
+        if isinstance(relation, Association)
+    }
+
+
+def test_reading_the_subdiagram_leaves_the_relations_of_the_diagram(
+    diagram: ClassDiagram,
+) -> None:
+    """
+    Reading the relations of the smaller diagram first does not take the inherited ones
+    from the diagram it was made of.
+    """
+    subclass = KRROODPositionsSubclassWithAnotherKRROODPosition
+    subdiagram = diagram.to_subdiagram_without_inherited_associations(
+        include_field_name=True
+    )
+
+    kept = outgoing_associations(diagram=subdiagram, clazz=subclass)
+
+    inherited = outgoing_associations(diagram=diagram, clazz=KRROODPositions)
+    assert inherited
+    assert outgoing_associations(diagram=diagram, clazz=subclass) == kept | inherited
+
+
+def test_a_diagram_read_before_does_not_change_its_subdiagram(
+    diagram: ClassDiagram,
+) -> None:
+    """
+    The smaller diagram leaves inherited relations out, whatever was read of the diagram
+    it is made of.
+    """
+    subclass = KRROODPositionsSubclassWithAnotherKRROODPosition
+    every = outgoing_associations(diagram=diagram, clazz=subclass)
+    inherited = outgoing_associations(diagram=diagram, clazz=KRROODPositions)
+
+    subdiagram = diagram.to_subdiagram_without_inherited_associations(
+        include_field_name=True
+    )
+
+    assert (
+        outgoing_associations(diagram=subdiagram, clazz=subclass) == every - inherited
+    )
 
 
 # %% changing the relations
