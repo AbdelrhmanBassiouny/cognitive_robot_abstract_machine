@@ -141,3 +141,11 @@ door_step_repaired:
     - whether the hand should be thrown off the handle at all; the door is opened at full speed and hits the block
     - whether five stands are five separate tries; the results differ only a little from stand to stand on the free door
   how_sure: high for this door, one kitchen
+memory_design:
+  question: Can RoboCasa's own doors, drawers and racks test a memory of how hard things are to move?
+  seen: all 330 sliding parts of 226 oven, stove, dishwasher, fridge and toaster oven models need a slow pull of 1.0 N; 209 turning doors differ by weight and size
+  cause: nearly all joints carry the same friction, damping and spring numbers; only mass and shape differ
+  conclusion: no, hidden friction, seals, springs, blocks and locks have to be added
+  how_sure: high, read from every model; microwaves have no joint named door and were left out, cabinets are built by code from a few templates with one setting each
+  not_known: [whether the whole robot could hold and open these things, how long one try with only a hand takes]
+  evidence: [records/variety, helpers/variety.py, helpers/pull_force.py]
