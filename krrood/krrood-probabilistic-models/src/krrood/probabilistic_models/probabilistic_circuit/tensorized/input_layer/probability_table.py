@@ -98,6 +98,36 @@ class ProbabilityTable(HasParameterArrays, Generic[StoredLogProbabilities], ABC)
         raise NotImplementedError
 
     @classmethod
+    @abstractmethod
+    def from_log_entries(
+        cls,
+        *,
+        rows: NodeIndices,
+        columns: StateIndices,
+        log_probabilities: TableEntryValues,
+        shape: MatrixShape2D,
+    ) -> Self:
+        """
+        :param rows: The node of every entry.
+        :param columns: The state of every entry.
+        :param log_probabilities: The log-probability of every entry.
+        :param shape: The number of nodes and the number of states.
+        :return: The table that holds these entries, the probabilities of entries at the
+            same place added up, and zero everywhere else.
+        """
+        raise NotImplementedError
+
+    @abstractmethod
+    def log_entries(
+        self,
+    ) -> tuple[NodeIndices, StateIndices, TableEntryValues]:
+        """
+        :return: The node, the state and the log-probability of every entry above
+            ``-inf``, including those whose probability is too small for a float.
+        """
+        raise NotImplementedError
+
+    @classmethod
     def from_table(cls, *, table: ProbabilityTable) -> Self:
         """
         :param table: A table of any type.
@@ -422,6 +452,23 @@ class DenseProbabilityTable(ProbabilityTable[NodeStateValues]):
         rows, columns = np.nonzero(np.isfinite(self.log_probabilities))
         return rows, columns, np.exp(self.log_probabilities[rows, columns])
 
+    @classmethod
+    def from_log_entries(
+        cls,
+        *,
+        rows: NodeIndices,
+        columns: StateIndices,
+        log_probabilities: TableEntryValues,
+        shape: MatrixShape2D,
+    ) -> Self:
+        dense = np.full(shape.to_tuple(), -np.inf, dtype=log_probabilities.dtype)
+        np.logaddexp.at(dense, (rows, columns), log_probabilities)
+        return cls(log_probabilities=dense)
+
+    def log_entries(self) -> tuple[NodeIndices, StateIndices, TableEntryValues]:
+        rows, columns = np.nonzero(np.isfinite(self.log_probabilities))
+        return rows, columns, self.log_probabilities[rows, columns]
+
     @property
     def number_of_nodes(self) -> int:
         return self.log_probabilities.shape[0]
@@ -627,6 +674,41 @@ class SparseProbabilityTable(ProbabilityTable[csr_array]):
             self.rows_of_entries,
             self.probabilities.indices.astype(np.int64),
             self.probabilities.data,
+        )
+
+    @classmethod
+    def from_log_entries(
+        cls,
+        *,
+        rows: NodeIndices,
+        columns: StateIndices,
+        log_probabilities: TableEntryValues,
+        shape: MatrixShape2D,
+    ) -> Self:
+        places, place_of_entry = np.unique(
+            rows * shape.number_of_columns + columns, return_inverse=True
+        )
+        totals = np.full(len(places), -np.inf, dtype=log_probabilities.dtype)
+        np.logaddexp.at(totals, place_of_entry, log_probabilities)
+        return cls(
+            log_probabilities=csr_array(
+                (
+                    totals,
+                    (
+                        places // shape.number_of_columns,
+                        places % shape.number_of_columns,
+                    ),
+                ),
+                shape=shape.to_tuple(),
+            )
+        )
+
+    def log_entries(self) -> tuple[NodeIndices, StateIndices, TableEntryValues]:
+        are_possible = np.isfinite(self.log_probabilities.data)
+        return (
+            self.rows_of_entries[are_possible],
+            self.log_probabilities.indices.astype(np.int64)[are_possible],
+            self.log_probabilities.data[are_possible],
         )
 
     @functools.cached_property

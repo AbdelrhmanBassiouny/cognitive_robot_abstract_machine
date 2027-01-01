@@ -38,6 +38,9 @@ from krrood.probabilistic_models.probabilistic_circuit.tensorized.array_types im
     SampleNodeValues,
     VariableValues,
 )
+from krrood.probabilistic_models.probabilistic_circuit.tensorized.exceptions import (
+    UndefinedScalingError,
+)
 from krrood.probabilistic_models.probabilistic_circuit.tensorized.inner_layer.base import (
     Layer,
 )
@@ -417,6 +420,16 @@ class BinomialLayer(UnivariateInputLayer):
         self.offset = self.offset + self.node_variable_values(
             values=translation
         ).astype(np.int64)
+
+    def apply_scaling_own(self, *, scaling: VariableValues) -> None:
+        """
+        A scaled binomial distribution is no binomial distribution.
+
+        :raises UndefinedScalingError: If the scaling of the variable of a node is not
+            one.
+        """
+        if np.any(self.node_variable_values(values=scaling) != 1):
+            raise UndefinedScalingError(layer_type=type(self))
 
     # %% nodes
 

@@ -39,8 +39,11 @@ from krrood.probabilistic_models.probabilistic_circuit.tensorized.array_types im
     SampleNodeValues,
     StateMask,
     States,
+    TableEntryValues,
+    VariableValues,
 )
 from krrood.probabilistic_models.probabilistic_circuit.tensorized.exceptions import (
+    NonIntegerStatesError,
     UndefinedCumulativeDistributionError,
 )
 from krrood.probabilistic_models.probabilistic_circuit.tensorized.inner_layer.base import (
@@ -615,3 +618,102 @@ class IntegerLayer(DiscreteLayer):
         centered states under the table of every node.
         """
         return self.table.dot(values=(self.float_states - center) ** order)
+
+    # %% transformations
+
+    def apply_translation_own(self, *, translation: VariableValues) -> None:
+        """
+        Move the states of every node by the translation of its variable.
+        """
+        self.replace_states(
+            factors=np.ones(self.number_of_nodes),
+            offsets=self.node_variable_values(values=translation),
+        )
+
+    def apply_scaling_own(self, *, scaling: VariableValues) -> None:
+        """
+        Multiply the states of every node by the scaling of its variable.
+        """
+        self.replace_states(
+            factors=self.node_variable_values(values=scaling),
+            offsets=np.zeros(self.number_of_nodes),
+        )
+
+    def replace_states(self, *, factors: NodeValues, offsets: NodeValues) -> None:
+        """
+        Multiply the states that have a probability under a node by the factor of that
+        node and add its offset, in-place.
+
+        :param factors: The factor of every node.
+        :param offsets: The offset of every node.
+        :raises NonIntegerStatesError: If one of the new states is no integer of 64
+            bits.
+        """
+        if np.all(factors == 1) and np.all(offsets == 0):
+            return
+        host_table = self.table.copy_with_parameters(
+            parameters=[
+                self.host_copy(array=parameter) for parameter in self.parameters
+            ]
+        )
+        rows, columns, log_probabilities = host_table.log_entries()
+        states, new_columns = np.unique(
+            self.transformed_states(
+                states=self.states[columns],
+                factors=factors[rows],
+                offsets=offsets[rows],
+            ),
+            return_inverse=True,
+        )
+        table = type(self.table).from_log_entries(
+            rows=rows,
+            columns=new_columns,
+            log_probabilities=log_probabilities,
+            shape=MatrixShape2D(
+                number_of_rows=self.number_of_nodes, number_of_columns=len(states)
+            ),
+        )
+        self.states = states
+        self.table = table.copy_with_parameters(
+            parameters=[
+                self.namespace.asarray(
+                    parameter, dtype=self.floating_point_type, device=self.device
+                )
+                for parameter in table.parameters
+            ]
+        )
+
+    @staticmethod
+    def transformed_states(
+        *,
+        states: States,
+        factors: TableEntryValues,
+        offsets: TableEntryValues,
+        rounding_steps: int = 4,
+        largest_tolerance: float = 0.125,
+    ) -> States:
+        """
+        :param states: States of the variable.
+        :param factors: What to multiply every state by.
+        :param offsets: What to add to every product.
+        :param rounding_steps: How many neighboring floats a result may be away from an
+            integer to count as that integer.
+        :param largest_tolerance: The largest distance to an integer that counts as
+            rounding, as a share of the distance between the results of two neighboring
+            states, or of one if that is smaller.
+        :return: The new states.
+        :raises NonIntegerStatesError: If a new state is no integer of 64 bits.
+        """
+        with np.errstate(invalid="ignore"):
+            products = states * factors
+            results = products + offsets
+            integers = np.rint(results)
+            tolerances = np.minimum(
+                rounding_steps * np.spacing(np.abs(products) + np.abs(offsets)),
+                largest_tolerance * np.minimum(np.abs(factors), 1),
+            )
+            are_integers = np.abs(results - integers) <= tolerances
+        are_integers &= np.abs(integers) < float(np.iinfo(np.int64).max)
+        if not np.all(are_integers):
+            raise NonIntegerStatesError(states=np.unique(results[~are_integers]))
+        return integers.astype(np.int64)

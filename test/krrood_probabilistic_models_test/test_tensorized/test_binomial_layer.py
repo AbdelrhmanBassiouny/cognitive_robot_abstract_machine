@@ -30,6 +30,9 @@ from krrood.probabilistic_models.exceptions import (
 from krrood.probabilistic_models.learning.structure.row_kernel_mixture import (
     RowKernelMixture,
 )
+from krrood.probabilistic_models.probabilistic_circuit.tensorized.exceptions import (
+    UndefinedScalingError,
+)
 from krrood.probabilistic_models.probabilistic_circuit.tensorized.input_layer.binomial_layer import (
     BinomialLayer,
     TruncatedBinomialLayer,
@@ -410,6 +413,28 @@ def test_a_translation_moves_the_offsets(layer, distributions):
     assert translated.offset.tolist() == [
         distribution.offset + 3 for distribution in distributions
     ]
+
+
+def test_a_scaling_of_the_variable_is_refused(layer):
+    """
+    A scaled binomial distribution is no binomial distribution, so the layer refuses to
+    be scaled.
+    """
+    with pytest.raises(UndefinedScalingError):
+        layer.apply_scaling_own(scaling=np.array([2.0]))
+
+
+def test_a_scaling_of_other_variables_keeps_the_layer(layer, distributions, values):
+    """
+    A layer whose own variable is scaled by one stays the same.
+    """
+    layer.apply_scaling_own(scaling=np.array([1.0, 2.0]))
+    assert np.array_equal(
+        layer.log_likelihood_of_nodes(events=values),
+        BinomialLayer.from_distributions(
+            variable_index=0, distributions=distributions
+        ).log_likelihood_of_nodes(events=values),
+    )
 
 
 def test_a_circuit_of_binomial_leaves_converts_to_binomial_layers():
