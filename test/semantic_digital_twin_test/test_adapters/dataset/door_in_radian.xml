@@ -1,0 +1,9 @@
+<mujoco model="door">
+  <compiler angle="radian" eulerseq="ZYX"/>
+  <worldbody>
+    <body name="door" pos="0 0 1" euler="0.1 0.2 0.3">
+      <joint name="hinge" type="hinge" axis="0 0 1" range="-1.57 0.78"/>
+      <geom type="box" size="0.1 0.2 0.3" axisangle="1 0 0 0.7"/>
+    </body>
+  </worldbody>
+</mujoco>

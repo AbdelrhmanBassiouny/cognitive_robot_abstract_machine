@@ -1,0 +1,11 @@
+<mujoco model="hinge_cabinet">
+  <worldbody>
+    <body name="hinge_cabinet_main">
+      <geom type="box" size="0.3 0.3 0.4"/>
+      <body name="hinge_cabinet_door">
+        <joint name="hinge_cabinet_door_hinge" type="hinge" axis="0 0 1" range="-1.57 0"/>
+        <geom type="box" size="0.3 0.01 0.4"/>
+      </body>
+    </body>
+  </worldbody>
+</mujoco>
