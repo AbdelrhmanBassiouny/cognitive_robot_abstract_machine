@@ -1,3 +1,7 @@
+"""
+The sentence of a query, and the noun a query inside another expression reads as.
+"""
+
 from __future__ import annotations
 
 from dataclasses import replace
@@ -802,13 +806,9 @@ class QueryAssembler(Assembler[Query, QueryPlan]):
         )
         if rendered is None:
             return selected, []
-        post_noun: list[VerbalizationFragment] = list(rendered.inline_modifiers)
-        if rendered.relative_clauses:
-            post_noun.append(
-                oxford_comma(rendered.relative_clauses, Conjunctions.AND.as_fragment())
-            )
-        if post_noun:
-            selected = PhraseFragment(parts=[selected, *post_noun])
+        adjacent_modifiers = rendered.adjacent_modifiers()
+        if adjacent_modifiers:
+            selected = PhraseFragment(parts=[selected, *adjacent_modifiers])
         residual = (
             PhraseFragment(parts=[Keywords.SUCH_THAT.as_fragment(), rendered.residual])
             if rendered.residual is not None
