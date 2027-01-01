@@ -10,7 +10,7 @@ pytest.importorskip("robosuite", reason="robosuite is not installed")
 
 from cramph.data_types import ObservationStateValue
 from experiments.robocasa_atomic_tasks.exceptions import RackNotLeftIn
-from experiments.robocasa_atomic_tasks.oven import SlideOvenRack
+from experiments.robocasa_atomic_tasks.oven import PullOvenRackOut, SlideOvenRack
 from experiments.robocasa_atomic_tasks.oven_kitchen import OvenKitchen, OvenState
 from experiments.robocasa_atomic_tasks.oven_rack_push import (
     PushStage,
@@ -26,6 +26,24 @@ def test_the_panda_omron_pulls_the_oven_rack_out_in_physics():
     task = SlideOvenRack(robot=RobotModel.PANDA_OMRON, physics=True)
 
     assert task.run()
+
+
+@pytest.mark.parametrize(
+    "seed", [pytest.param(90, id="room behind"), pytest.param(60, id="little room")]
+)
+def test_the_panda_omron_pulls_the_rack_with_a_tray_on_it_out_from_fully_in(seed: int):
+    pull = PullOvenRackOut()
+    kitchen = OvenKitchen(
+        robot=RobotModel.PANDA_OMRON,
+        physics=True,
+        seed=seed,
+        jobs=[pull],
+        start=OvenState(rack_share=0.0),
+    )
+
+    kitchen.run()
+
+    assert kitchen.judge_job(job=pull).accomplished
 
 
 # %% pushing the rack in
