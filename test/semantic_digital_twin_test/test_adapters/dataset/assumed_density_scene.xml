@@ -1,0 +1,9 @@
+<mujoco>
+  <worldbody>
+    <body name="crate">
+      <freejoint/>
+      <geom type="box" size="0.1 0.1 0.1"/>
+      <geom type="box" size="0.2 0.2 0.2" contype="0" conaffinity="0" group="2"/>
+    </body>
+  </worldbody>
+</mujoco>

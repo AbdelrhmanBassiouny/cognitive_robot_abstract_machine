@@ -1,0 +1,64 @@
+<mujoco>
+  <default>
+    <default class="wood">
+      <geom density="600"/>
+    </default>
+    <default class="visual">
+      <geom type="box" size="0.2 0.2 0.2" mass="0" contype="0" conaffinity="0" group="2"/>
+    </default>
+  </default>
+  <asset>
+    <mesh name="elongated_box" file="elongated_box.obj"/>
+  </asset>
+  <worldbody>
+    <body name="mass_of_a_geom">
+      <freejoint/>
+      <geom type="box" size="0.1 0.1 0.1" mass="1"/>
+    </body>
+    <body name="density_of_a_geom" pos="1 0 0">
+      <freejoint/>
+      <geom type="box" size="0.1 0.2 0.3" density="250"/>
+    </body>
+    <body name="density_of_a_default_class" pos="2 0 0">
+      <freejoint/>
+      <geom class="wood" type="cylinder" size="0.1 0.2"/>
+    </body>
+    <body name="several_geoms" pos="3 0 0">
+      <freejoint/>
+      <geom type="box" size="0.1 0.2 0.3" pos="0.4 0 0.1" quat="0.9238795 0 0 0.3826834" mass="2"/>
+      <geom type="sphere" size="0.1" pos="0 0.5 0" density="3000"/>
+      <geom type="sphere" size="0.1"/>
+    </body>
+    <body name="weightless_visual" pos="4 0 0">
+      <freejoint/>
+      <geom class="visual"/>
+      <geom type="box" size="0.1 0.1 0.1"/>
+      <body name="weightless_part" pos="0 0 0.3">
+        <geom class="visual"/>
+      </body>
+    </body>
+    <body name="mesh" pos="5 0 0">
+      <freejoint/>
+      <geom type="mesh" mesh="elongated_box" mass="0.5"/>
+    </body>
+    <body name="shell" pos="6 0 0">
+      <freejoint/>
+      <geom type="sphere" size="0.1" shellinertia="true"/>
+    </body>
+    <body name="inertial_and_geom" pos="7 0 0">
+      <freejoint/>
+      <inertial pos="0.1 0 0" quat="0.9238795 0 0 0.3826834" mass="3" diaginertia="0.1 0.2 0.25"/>
+      <geom type="sphere" size="0.1" mass="2"/>
+    </body>
+    <body name="full_inertial" pos="8 0 0">
+      <freejoint/>
+      <inertial pos="0.1 0 0" mass="3" fullinertia="0.1 0.2 0.25 0.01 0.02 0.03"/>
+      <geom type="sphere" size="0.1" mass="2"/>
+    </body>
+    <body name="weighed_visual">
+      <freejoint/>
+      <geom type="box" size="0.1 0.1 0.1" density="10" contype="0" conaffinity="0"/>
+      <geom type="sphere" size="0.1" pos="0.2 0 0" density="10"/>
+    </body>
+  </worldbody>
+</mujoco>

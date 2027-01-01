@@ -1,0 +1,15 @@
+<mujoco model="hinged_cabinet">
+  <!-- Weighed as robosuite weighs its scenes: by the colliding geoms of group 0. -->
+  <compiler angle="radian" inertiagrouprange="0 0" autolimits="true"/>
+  <worldbody>
+    <body name="cabinet">
+      <geom type="box" size="0.3 0.3 0.4" density="10"/>
+      <geom type="box" size="0.3 0.3 0.4" group="1" contype="0" conaffinity="0" mass="1e-8"/>
+      <body name="door" pos="0.3 -0.3 0">
+        <joint name="door_hinge" type="hinge" axis="0 0 1" range="0 1.5"/>
+        <geom type="box" size="0.01 0.3 0.4" pos="0 0.3 0" density="10"/>
+        <geom type="box" size="0.01 0.3 0.4" pos="0 0.3 0" group="1" contype="0" conaffinity="0" mass="1e-8"/>
+      </body>
+    </body>
+  </worldbody>
+</mujoco>

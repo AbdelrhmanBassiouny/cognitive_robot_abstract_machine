@@ -147,28 +147,13 @@ def _mjcf_document_from_element_copy(element: ET.Element) -> str:
 
 def _parse_robosuite_mjcf(parser: MJCFParser) -> World:
     """
-    Relabels a robosuite/RoboCasa-composed MJCF parser's collision-only geoms, then
-    parses it.
+    Parse a document composed by robosuite or RoboCasa, whose geoms of group 0 only
+    collide and are never drawn.
 
-    Robosuite's own convention (its ``robosuite.utils.mjcf_utils.sort_elements``) treats a geom
-    with an unset or ``0``-valued ``group`` as collision-only ("contact_geoms"), reserving
-    ``group 1`` for visual geoms ("visual_geoms") - the opposite of this project's own MJCF
-    convention, where :attr:`~GeomVisibilityAndCollisionType.VISIBLE_AND_COLLIDABLE_1` (group 0)
-    is visible. MuJoCo compiles an omitted ``group`` attribute to 0 either way, so the two
-    conventions are indistinguishable by group number alone once parsed: RoboCasa's own
-    collision-decomposition proxy geoms (arbitrary debug colors, never meant to be rendered)
-    must be relabelled to this project's :attr:`~GeomVisibilityAndCollisionType.ONLY_COLLIDABLE`
-    group before the shared, convention-agnostic :class:`MJCFParser` sees them, or they would be
-    parsed as visible and rendered on top of the real materials.
-
-    :param parser: The parser, already constructed from a robosuite/RoboCasa-composed MJCF
-        document, to relabel and parse.
+    :param parser: The parser of the document.
     :return: The parsed world.
     """
-    for body in parser.spec.bodies:
-        for geom in body.geoms:
-            if geom.group == GeomVisibilityAndCollisionType.VISIBLE_AND_COLLIDABLE_1:
-                geom.group = GeomVisibilityAndCollisionType.ONLY_COLLIDABLE
+    parser.default_geom_group = GeomVisibilityAndCollisionType.ONLY_COLLIDABLE
     return parser.create_world()
 
 
