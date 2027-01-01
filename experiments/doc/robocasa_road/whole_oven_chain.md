@@ -49,3 +49,14 @@ I guess lower than the product because rack and tray now stand where the robot l
 - no silent failure at all in 15 runs.
 
 With so few runs, only a large gap between product and chain means anything: 5 of 5 still allows a true rate of 48 %.
+
+## Added after one try, before the first counted run
+
+One chain on seed 2, not counted: the door opened, then the rack pull ended with an error, with the arm pressed against the oven's front. The rack pull *alone* on seed 2 works, and so it does on seeds 70 and 72, as on the earlier machine. So the setup is right, and the pull seems to fail because of what comes before it. I leave my guesses above as they are, but now fear that they are far too high.
+
+If most chains end at the rack, the later jobs are hardly tested. So after the 15 chains I run, **on the same 15 seeds, once each**, two parts on their own:
+
+- **Rack out alone**, from an open oven with the rack in.
+- **The last four jobs**, from an open oven with the rack out.
+
+These never count for the chain. They give the product of the single jobs on the *same* seeds, which is fairer than rates from other seeds. I expect rack out alone on 13 or 14 of 15, the last four jobs on 5 of 5 in A and 4 or 5 of 10 in B.
