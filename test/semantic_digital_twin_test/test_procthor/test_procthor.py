@@ -410,5 +410,19 @@ def test_door_referring_to_missing_wall_is_rejected():
     assert error.value.wall_id == door["wall1"]
 
 
+def test_a_door_is_printed_with_the_bounds_of_its_hole():
+    door = ProcthorDoor(
+        door_dict={
+            "assetId": "Doorway_1",
+            "id": "door|1|2",
+            "holePolygon": [{"x": 1.5, "y": 2.0}, {"x": 0.5, "y": 0.0}],
+        },
+        parent_wall_width=3.0,
+        world_T_parent_wall=HomogeneousTransformationMatrix3Dimensional(),
+    )
+
+    assert "x_min=0.5, y_min=0.0, x_max=1.5, y_max=2.0" in repr(door)
+
+
 if __name__ == "__main__":
     unittest.main()

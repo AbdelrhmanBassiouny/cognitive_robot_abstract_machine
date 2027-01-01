@@ -89,22 +89,22 @@ class ProcthorDoor:
     Name of the door, constructed from the assetId and room numbers.
     """
 
-    min_x: float = field(init=False)
+    x_min: float = field(init=False)
     """
     Minimum x-coordinate of the door's hole polygon.
     """
 
-    min_y: float = field(init=False)
+    y_min: float = field(init=False)
     """
     Minimum y-coordinate of the door's hole polygon.
     """
 
-    max_x: float = field(init=False)
+    x_max: float = field(init=False)
     """
     Maximum x-coordinate of the door's hole polygon.
     """
 
-    max_y: float = field(init=False)
+    y_max: float = field(init=False)
     """
     Maximum y-coordinate of the door's hole polygon.
     """
