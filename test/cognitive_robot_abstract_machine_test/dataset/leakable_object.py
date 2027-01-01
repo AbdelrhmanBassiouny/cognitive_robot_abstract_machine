@@ -21,6 +21,12 @@ class LeakableObject:
     Tells one of them from another.
     """
 
+    linked_object: LeakableObject | None = field(default=None, repr=False)
+    """
+    Another object this one keeps in memory, which is itself where only a garbage
+    collection is to release it.
+    """
+
 
 @dataclass(kw_only=True)
 class ObjectMakingItsOwnInstances:

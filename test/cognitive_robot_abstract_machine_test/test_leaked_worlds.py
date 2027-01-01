@@ -10,9 +10,12 @@ ones that survived.
 from __future__ import annotations
 
 import copy
+import weakref
 from dataclasses import dataclass
 
 import pytest
+
+from krrood.symbol_graph.symbol_graph import GarbageCollectionPause
 
 from ..living_worlds import (
     BEFORE_THE_FIRST_TEST,
@@ -180,6 +183,45 @@ def test_a_module_within_the_limit_is_let_through(
     assert living_worlds.surviving_worlds() == (
         WorldsLeftBehind(test=stand_in_test_names.leaking_test, worlds=len(kept)),
     )
+
+
+def test_worlds_only_garbage_still_holds_are_let_through(
+    living_worlds: LivingWorlds, stand_in_test_names: StandInTestNames
+):
+    """
+    Worlds that only a reference cycle keeps in memory are collected before a module is
+    failed for them.
+    """
+    limit = 2
+    with GarbageCollectionPause():
+        for _ in range(limit + 1):
+            in_a_cycle = LeakableObject()
+            in_a_cycle.linked_object = in_a_cycle
+        del in_a_cycle
+
+        living_worlds.enforce_limit(
+            module=stand_in_test_names.finished_module, limit=limit
+        )
+
+    assert living_worlds.surviving_worlds() == ()
+
+
+def test_garbage_is_not_collected_for_a_module_within_the_limit(
+    living_worlds: LivingWorlds, stand_in_test_names: StandInTestNames
+):
+    """
+    A module that is within the limit before a collection is within it afterwards, so
+    the collection is left out.
+    """
+    with GarbageCollectionPause():
+        in_a_cycle = LeakableObject()
+        in_a_cycle.linked_object = in_a_cycle
+        reference = weakref.ref(in_a_cycle)
+        del in_a_cycle
+
+        living_worlds.enforce_limit(module=stand_in_test_names.finished_module, limit=1)
+
+        assert reference() is not None
 
 
 def test_the_reported_limit_is_the_enforced_one(
