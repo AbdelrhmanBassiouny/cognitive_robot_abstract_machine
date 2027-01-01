@@ -213,11 +213,13 @@ class HyperrectangleArray:
 
     def scaled(self, *, factors: np.ndarray) -> HyperrectangleArray:
         """
-        :param factors: What to multiply every variable by.
+        :param factors: What to multiply every variable by. A negative one makes the
+            lower bound of its variable the upper one.
         :return: The scaled hyperrectangles.
         """
         return HyperrectangleArray(
-            interval=self.interval * factors[:, None], bounds=self.bounds
+            interval=np.sort(self.interval * factors[:, None], axis=-1),
+            bounds=np.where(factors[:, None] < 0, self.bounds[..., ::-1], self.bounds),
         )
 
     def broadcast_to(self, *, number_of_hyperrectangles: int) -> HyperrectangleArray:

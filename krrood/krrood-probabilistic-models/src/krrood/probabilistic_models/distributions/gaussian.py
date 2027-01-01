@@ -187,11 +187,11 @@ class GaussianDistribution(ContinuousDistribution):
 
     def apply_scaling(self, *, scaling: VariableMap[Variable, float]) -> None:
         """
-        Multiplies the :attr:`location` and the :attr:`scale` by the scaling of the
-        variable.
+        Multiplies the :attr:`location` by the scaling of the variable and the
+        :attr:`scale` by its absolute value.
         """
         self.location *= scaling[self.variable]
-        self.scale *= scaling[self.variable]
+        self.scale *= abs(scaling[self.variable])
 
 
 @dataclass(kw_only=True)
@@ -321,8 +321,8 @@ class TruncatedGaussianDistribution(
 
     def apply_scaling(self, *, scaling: VariableMap[Variable, float]) -> None:
         """
-        Multiplies the :attr:`interval`, the :attr:`location` and the :attr:`scale` by
-        the scaling of the variable.
+        Scales the :attr:`interval`, the :attr:`location` and the :attr:`scale` by the
+        scaling of the variable.
         """
         super().apply_scaling(scaling=scaling)
         GaussianDistribution.apply_scaling(self, scaling=scaling)
