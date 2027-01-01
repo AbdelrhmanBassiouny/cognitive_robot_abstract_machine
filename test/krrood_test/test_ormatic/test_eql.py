@@ -4,6 +4,9 @@ Tests of translating entity queries over mapped classes into SQL.
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from dataclasses import dataclass
+
 import pytest
 from typing_extensions import TYPE_CHECKING
 
@@ -17,13 +20,17 @@ from ..dataset.example_classes import KRROODPosition, KRROODPose, NestedAction
 from ..dataset.semantic_world_like_classes import (
     World,
     Body,
+    Cabinet,
     FixedConnection,
     PrismaticConnection,
     Handle,
     Container,
+    Drawer,
     MoveAction,
     GraspConfig,
 )
+from krrood.entity_query_language.core.base_expressions import SymbolicExpression
+from krrood.entity_query_language.query.query import SetOf
 from krrood.entity_query_language.factories import (
     a,
     entity,
@@ -47,6 +54,7 @@ from krrood.entity_query_language.factories import (
     exists,
 )
 from krrood.ormatic.data_access_objects.helper import to_data_access_object
+from krrood.ormatic.data_access_objects.to_dao import ToDataAccessObjectState
 from krrood.ormatic.eql_interface import (
     eql_to_sql,
     UnsupportedNestedQueryError,
@@ -1711,6 +1719,490 @@ def test_exists_in_where_clause(session, database):
     assert len(results) == 2
     result_robot_xs = {r.robot_x for r in results}
     assert result_robot_xs == {1.0, 2.0}
+
+
+# %% comparisons of related objects
+
+
+@dataclass(kw_only=True)
+class StoredCabinet:
+    """
+    Drawers and the connections between their parts, which are also stored in a
+    database.
+    """
+
+    drawers: list[Drawer]
+    """
+    Three drawers, each with a handle and a container of its own.
+    """
+
+    fixed_connections: list[FixedConnection]
+    """
+    Connections whose child is a handle.
+    """
+
+    prismatic_connections: list[PrismaticConnection]
+    """
+    Connections whose child is a container.
+    """
+
+    def drawer(self) -> Drawer:
+        """
+        :return: A variable over the drawers.
+        """
+        return variable(Drawer, domain=self.drawers)
+
+    def fixed_connection(self) -> FixedConnection:
+        """
+        :return: A variable over the fixed connections.
+        """
+        return variable(FixedConnection, domain=self.fixed_connections)
+
+    def prismatic_connection(self) -> PrismaticConnection:
+        """
+        :return: A variable over the prismatic connections.
+        """
+        return variable(PrismaticConnection, domain=self.prismatic_connections)
+
+    def handle(self) -> Handle:
+        """
+        :return: A variable over the handles.
+        """
+        return variable(Handle, domain=[drawer.handle for drawer in self.drawers])
+
+    def container(self) -> Container:
+        """
+        :return: A variable over the containers.
+        """
+        return variable(Container, domain=[drawer.container for drawer in self.drawers])
+
+    # %% queries whose variables share database tables
+
+    def child_and_parent_containers(self) -> SetOf:
+        """
+        :return: The containers a prismatic connection relates.
+        """
+        connection = self.prismatic_connection()
+        child, parent = self.container(), self.container()
+        return set_of(child, parent).where(
+            connection.child == child, connection.parent == parent
+        )
+
+    def handles_of_different_containers(self) -> SetOf:
+        """
+        :return: The pairs of handles connected to different containers.
+        """
+        first_connection, second_connection = (
+            self.fixed_connection(),
+            self.fixed_connection(),
+        )
+        first_handle, second_handle = self.handle(), self.handle()
+        return set_of(first_handle, second_handle).where(
+            first_connection.child == first_handle,
+            second_connection.child == second_handle,
+            first_connection.parent != second_connection.parent,
+        )
+
+    def containers_in_order(self) -> SetOf:
+        """
+        :return: The pairs of containers whose names are in alphabetical order.
+        """
+        first, second = self.container(), self.container()
+        return set_of(first, second).where(first.name < second.name)
+
+    def parts_of_the_last_connection(self) -> SetOf:
+        """
+        :return: The pairs of a handle and a container of which the last fixed connection
+            has at least one.
+        """
+        connection = self.fixed_connection()
+        handle, container = self.handle(), self.container()
+        return set_of(handle, container).where(
+            or_(handle == connection.child, container == connection.parent),
+            connection.parent.name == "container 2",
+        )
+
+    def handles_beside_a_container(self) -> SetOf:
+        """
+        :return: Every handle, since the last container exists.
+        """
+        handle = self.handle()
+        return set_of(handle).where(self.container().name == "container 2")
+
+
+@pytest.fixture
+def stored_cabinet(session, database) -> StoredCabinet:
+    """
+    A cabinet in which the first handle is connected to the container of its drawer, the
+    second one to the container of the third drawer and the third one to nothing.
+    """
+    world = World(id=1)
+    handles = [Handle(name=f"handle {index}", world=world) for index in range(3)]
+    containers = [
+        Container(name=f"container {index}", world=world) for index in range(3)
+    ]
+    cabinet = StoredCabinet(
+        drawers=[
+            Drawer(handle=handle, container=container, world=world)
+            for handle, container in zip(handles, containers, strict=True)
+        ],
+        fixed_connections=[
+            FixedConnection(parent=containers[0], child=handles[0], world=world),
+            FixedConnection(parent=containers[2], child=handles[1], world=world),
+        ],
+        prismatic_connections=[
+            PrismaticConnection(parent=containers[1], child=containers[0], world=world)
+        ],
+    )
+    state = ToDataAccessObjectState()
+    session.add_all(
+        to_data_access_object(source_object=stored_object, state=state)
+        for stored_object in (
+            *cabinet.drawers,
+            *cabinet.fixed_connections,
+            *cabinet.prismatic_connections,
+        )
+    )
+    session.commit()
+    return cabinet
+
+
+@pytest.mark.parametrize(
+    "condition, handle_names",
+    [
+        pytest.param(
+            lambda drawer, fixed, prismatic: and_(
+                drawer.handle == fixed.child, drawer.container == fixed.parent
+            ),
+            ["handle 0"],
+            id="two comparisons with one variable",
+        ),
+        pytest.param(
+            lambda drawer, fixed, prismatic: and_(
+                drawer.handle == fixed.child, fixed.parent == prismatic.child
+            ),
+            ["handle 0"],
+            id="chain starting at the selected variable",
+        ),
+        pytest.param(
+            lambda drawer, fixed, prismatic: and_(
+                fixed.parent == prismatic.child, drawer.handle == fixed.child
+            ),
+            ["handle 0"],
+            id="chain ending at the selected variable",
+        ),
+        pytest.param(
+            lambda drawer, fixed, prismatic: and_(
+                drawer.handle == fixed.child, not_(drawer.container == fixed.parent)
+            ),
+            ["handle 1"],
+            id="negated comparison",
+        ),
+        pytest.param(
+            lambda drawer, fixed, prismatic: or_(
+                drawer.handle == fixed.child, drawer.container == fixed.parent
+            ),
+            ["handle 0", "handle 1", "handle 2"],
+            id="either of two comparisons",
+        ),
+        pytest.param(
+            lambda drawer, fixed, prismatic: or_(
+                drawer.handle == fixed.child, drawer.handle.name == "handle 2"
+            ),
+            ["handle 0", "handle 1", "handle 2", "handle 2"],
+            id="comparison or a value",
+        ),
+    ],
+)
+def test_comparisons_of_attributes_of_two_variables(
+    session,
+    stored_cabinet,
+    condition: Callable[
+        [Drawer, FixedConnection, PrismaticConnection], SymbolicExpression
+    ],
+    handle_names: list[str],
+):
+    """
+    Every comparison of related objects restricts the rows of a translated query the way
+    it restricts the objects of the same query evaluated in Python.
+    """
+    drawer = stored_cabinet.drawer()
+    query = an(
+        entity(drawer).where(
+            condition(
+                drawer,
+                stored_cabinet.fixed_connection(),
+                stored_cabinet.prismatic_connection(),
+            )
+        )
+    )
+
+    stored_drawers = eql_to_sql(query, session).evaluate()
+
+    assert sorted(row.handle.name for row in stored_drawers) == handle_names
+    assert sorted(match.handle.name for match in query.evaluate()) == handle_names
+
+
+def test_two_comparisons_of_two_selected_variables(session, stored_cabinet):
+    """
+    The second comparison of two selected variables restricts the rows as well.
+    """
+    drawer = stored_cabinet.drawer()
+    connection = stored_cabinet.fixed_connection()
+    query = an(
+        set_of(drawer, connection).where(
+            drawer.handle == connection.child, drawer.container == connection.parent
+        )
+    )
+
+    [row] = eql_to_sql(query, session).evaluate()
+
+    assert row[drawer].handle.name == "handle 0"
+    assert row[connection].child.name == "handle 0"
+
+
+@pytest.mark.parametrize(
+    "build_query, names",
+    [
+        (
+            StoredCabinet.child_and_parent_containers,
+            [("container 0", "container 1")],
+        ),
+        (
+            StoredCabinet.handles_of_different_containers,
+            [("handle 0", "handle 1"), ("handle 1", "handle 0")],
+        ),
+        (
+            StoredCabinet.containers_in_order,
+            [
+                ("container 0", "container 1"),
+                ("container 0", "container 2"),
+                ("container 1", "container 2"),
+            ],
+        ),
+        (
+            StoredCabinet.parts_of_the_last_connection,
+            [
+                ("handle 0", "container 2"),
+                ("handle 1", "container 0"),
+                ("handle 1", "container 1"),
+                ("handle 1", "container 2"),
+                ("handle 2", "container 2"),
+            ],
+        ),
+        (
+            StoredCabinet.handles_beside_a_container,
+            [("handle 0",), ("handle 1",), ("handle 2",)],
+        ),
+    ],
+)
+def test_every_variable_reads_rows_of_its_own(
+    session,
+    stored_cabinet,
+    build_query: Callable[[StoredCabinet], SetOf],
+    names: list[tuple[str, ...]],
+):
+    """
+    Variables whose objects are stored in the same database tables stand for different
+    objects in a translated query, as they do in Python.
+    """
+    query = an(build_query(stored_cabinet))
+
+    stored_rows = eql_to_sql(query, session).evaluate()
+
+    for rows in (stored_rows, query.evaluate()):
+        assert (
+            sorted(tuple(part.name for part in row.values()) for row in rows) == names
+        )
+
+
+def test_selected_attributes_of_unrelated_variables(session, stored_cabinet):
+    """
+    Attributes of variables of different classes come from different rows, also where
+    both classes are stored in one table.
+    """
+    handle, container = stored_cabinet.handle(), stored_cabinet.container()
+    query = an(
+        set_of(handle.name, container.name).where(container.name == "container 2")
+    )
+
+    rows = eql_to_sql(query, session).evaluate()
+
+    assert sorted(tuple(row.values()) for row in rows) == [
+        ("handle 0", "container 2"),
+        ("handle 1", "container 2"),
+        ("handle 2", "container 2"),
+    ]
+
+
+def test_selected_relationship_of_a_compared_variable(session, stored_cabinet):
+    """
+    The selected objects belong to the variable they are read from, also where that
+    variable is joined to another one of the same class.
+    """
+    drawer, other_drawer = stored_cabinet.drawer(), stored_cabinet.drawer()
+    query = an(
+        entity(drawer.handle).where(
+            other_drawer.container == drawer.container, drawer.handle.name > "handle 0"
+        )
+    )
+
+    stored_handles = eql_to_sql(query, session).evaluate()
+
+    for handles in (stored_handles, query.evaluate()):
+        assert sorted(handle.name for handle in handles) == ["handle 1", "handle 2"]
+
+
+def test_grouping_by_a_variable_counts_for_each_of_its_objects(session, stored_cabinet):
+    """
+    A query grouped by a variable has one row for each of its objects.
+    """
+    drawer, connection = stored_cabinet.drawer(), stored_cabinet.fixed_connection()
+    query = an(
+        set_of(drawer, count(connection))
+        .where(drawer.handle == connection.child)
+        .grouped_by(drawer)
+    )
+
+    stored_rows = eql_to_sql(query, session).evaluate()
+
+    for rows in (stored_rows, query.evaluate()):
+        assert [list(row.values())[1] for row in rows] == [1, 1]
+
+
+def test_comparison_that_is_required_and_an_alternative(session, stored_cabinet):
+    """
+    A comparison that is stated twice, once as an alternative, decides the alternative.
+    """
+    drawer, connection = stored_cabinet.drawer(), stored_cabinet.fixed_connection()
+    is_connected = drawer.handle == connection.child
+    query = an(
+        entity(drawer).where(
+            is_connected, or_(is_connected, drawer.handle.name == "handle 0")
+        )
+    )
+
+    stored_drawers = eql_to_sql(query, session).evaluate()
+
+    for drawers in (stored_drawers, query.evaluate()):
+        assert sorted(drawer.handle.name for drawer in drawers) == [
+            "handle 0",
+            "handle 1",
+        ]
+
+
+def test_exists_over_the_class_of_the_selected_variable(session, stored_cabinet):
+    """
+    The variable of an ``exists`` stands for other objects than the selected one.
+    """
+    container, other_container = stored_cabinet.container(), stored_cabinet.container()
+    query = an(
+        entity(container).where(
+            exists(other_container, other_container.name < container.name)
+        )
+    )
+
+    stored_containers = eql_to_sql(query, session).evaluate()
+
+    for containers in (stored_containers, query.evaluate()):
+        assert sorted(container.name for container in containers) == [
+            "container 1",
+            "container 2",
+        ]
+
+
+@pytest.mark.parametrize(
+    "conditions, handle_names",
+    [
+        pytest.param(
+            lambda drawer, fixed: [
+                exists(fixed, fixed.child == drawer.handle),
+                drawer.container == fixed.parent,
+            ],
+            ["handle 0"],
+            id="exists before the other condition",
+        ),
+        pytest.param(
+            lambda drawer, fixed: [
+                drawer.handle == fixed.child,
+                exists(fixed, fixed.parent == drawer.container),
+            ],
+            ["handle 0"],
+            id="exists after the other condition",
+        ),
+        pytest.param(
+            lambda drawer, fixed: [exists(drawer, drawer.handle.name == "handle 1")],
+            ["handle 1"],
+            id="exists over the selected variable",
+        ),
+    ],
+)
+def test_exists_over_a_variable_the_query_reads_as_well(
+    session,
+    stored_cabinet,
+    conditions: Callable[[Drawer, FixedConnection], list[SymbolicExpression]],
+    handle_names: list[str],
+):
+    """
+    The variable of an ``exists`` stands for the same object in the rest of the query.
+    """
+    drawer = stored_cabinet.drawer()
+    query = an(
+        entity(drawer).where(*conditions(drawer, stored_cabinet.fixed_connection()))
+    )
+
+    stored_drawers = eql_to_sql(query, session).evaluate()
+
+    for drawers in (stored_drawers, query.evaluate()):
+        assert [drawer.handle.name for drawer in drawers] == handle_names
+
+
+def test_attribute_of_a_query_with_conditions_is_rejected(session, stored_cabinet):
+    """
+    The conditions of a query of which only an attribute is read are not dropped.
+    """
+    drawer = stored_cabinet.drawer()
+    last_drawer = an(entity(drawer).where(drawer.handle.name == "handle 2"))
+
+    with pytest.raises(UnsupportedNestedQueryError):
+        eql_to_sql(an(entity(last_drawer.handle)), session)
+
+
+def test_search_for_a_variable_in_a_collection_is_rejected(session, stored_cabinet):
+    """
+    A stored object cannot be searched for in a collection of stored objects.
+    """
+    drawer, cabinet = stored_cabinet.drawer(), variable(Cabinet, domain=[])
+    query = an(entity(drawer).where(contains(cabinet.drawers, drawer)))
+
+    with pytest.raises(UnsupportedQueryTypeError):
+        eql_to_sql(query, session)
+
+
+def test_comparison_of_the_selected_variable_or_a_value(session, stored_cabinet):
+    """
+    A row that fails a comparison of the selected variable is kept when the alternative
+    holds.
+    """
+    handle = stored_cabinet.handle()
+    query = an(
+        entity(handle)
+        .where(
+            or_(
+                handle == stored_cabinet.fixed_connection().child,
+                handle.name == "handle 2",
+            )
+        )
+        .distinct()
+    )
+
+    stored_handles = eql_to_sql(query, session).evaluate()
+
+    assert sorted(row.name for row in stored_handles) == [
+        "handle 0",
+        "handle 1",
+        "handle 2",
+    ]
 
 
 # %% match patterns
