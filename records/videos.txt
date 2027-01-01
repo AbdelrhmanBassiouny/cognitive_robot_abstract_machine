@@ -1,3 +1,4 @@
 Replays, not counted. Each is one minute long, whatever the run took, so the speed is not the real one.
 whole_chain_seed_104.mp4: the chain as counted. The door opens, then the rack pull fails from beside the door.
 moved_by_hand_seed_108.mp4: NOT a run of the robot on its own. The base is set back by hand, in one jump, before the rack pull. Then all six jobs are done.
+In whole_chain_seed_104.mp4 the open door hides the place where the arm presses on the oven's front.
