@@ -1,0 +1,73 @@
+# What was seen, what it could come from, the one change that tested it, and what came out.
+# how_sure: high (tested on several seeds, nothing against it), medium, low.
+# A cause is ruled out only as the single cause; still_standing names what else was there meanwhile.
+question: Why does the robot press hard on the oven door while it pulls the rack out, and does an arm that gives way stop it?
+code: {branch: robocasa-road/arm-that-gives-way, commit: a54a474529}
+seeds: {looking_for_the_cause: [60, 61, 62, 70, 75, 76], counted: 120 to 129}
+steps:
+  - step: letting go of the bar
+    seen: >
+      The palm presses on the door in 5 of 6 runs, 70 to 428 N. In seeds 70 and 75 the presses on the door are above
+      70 N for 77 and 92 s. The motor of wrist joint 6 pushes at its limit of 12 Nm for 23 to 123 s in every run.
+      When letting go starts, its set point is 0.21 to 0.56 rad ahead of the joint; 0.024 rad is all the motor can use.
+    evidence: [records/cause/as_it_is]
+    causes:
+      - cause: a push stored in the set points of the arm during the pull turns the palm into the door
+        one_change: relax_once, tell every arm joint once to stay where it is, just before the hand lets go
+        result: no palm press in seeds 60, 62, 75, 76; seed 70 still 183 N, for 55 s on the door
+        conclusion: a main cause, but not the only one; while letting go the push can build up anew
+        how_sure: high
+        still_standing: [the push building up anew while wiping off the bar, little room between palm and door]
+        evidence: [records/cause/relax_once]
+      - cause: a set point may run ahead of a blocked joint without limit
+        one_change: no_wind_up, no set point further ahead than its motor can use, all the time
+        result: no palm press while letting go in the 4 runs that got there; seed 70 failed in the second try at the bar (594 N on the door, tray pressed, error)
+        conclusion: a cause, but this change alone is not safe; the motor can still push at its full limit
+        how_sure: medium, one failure in 5 runs, its own cause was not looked for
+        still_standing: [motors at their full limit, the base driving back]
+        evidence: [records/cause/no_wind_up]
+      - cause: wiping off the bar with one finger still closed levers the palm into the door
+        one_change: both_fingers, open both fingers at once before the hand wipes off the bar
+        result: no door press in seeds 60 and 62, but about 270 N on the rack, and the rack slides 1 cm back in
+        conclusion: a cause too; the change moves the press from the door to the rack
+        how_sure: medium, 2 seeds
+        still_standing: [the stored push]
+        evidence: [records/cause/both_fingers]
+      - cause: whatever makes the hand press, nothing in the arm gives way to it
+        one_change: arm_gives_way, ease all arm joints together while the press worked out from their torques is above 70 N
+        result: no palm press on the door in seeds 60, 70, 75, 76
+        conclusion: works without knowing which of the causes above is at work
+        how_sure: see the counted runs
+        still_standing: [the stored push below 70 N, the base driving back]
+        evidence: [records/cause/arm_gives_way, records/cause/give_way]
+  - step: pulling the rack along its path
+    seen: The arm's link 6 knocks the door once, 315 N, above 70 N for 0.2 s (seed 76).
+    evidence: [records/cause/as_it_is/seed_76.press.gz]
+    causes:
+      - cause: the base is told to drive back towards the oven at about 0.1 m/s, about 0.1 s before the knock
+        one_change: none made
+        result: seen just before every knock looked at (seed 76 twice, seeds 60 and 62 with no_wind_up)
+        conclusion: likely, not tested
+        how_sure: medium
+      - cause: the arm does not give way
+        one_change: arm_gives_way
+        result: the knock stays, 198 N, 0.1 s above 70 N
+        conclusion: not the single cause; the arm is looked at every 20 ms and the base does not give way
+        how_sure: medium
+        still_standing: [the base driving back]
+        evidence: [records/cause/arm_gives_way/seed_76.press.gz]
+      - cause: the stored push
+        one_change: relax_once and no_wind_up
+        result: relax_once acts only later, so it changes nothing here; no_wind_up gives 79 N in seed 76 but knocks of 188 and 118 N in seeds 60 and 62 that had none
+        conclusion: not the single cause
+        how_sure: medium
+        still_standing: [the base driving back]
+        evidence: [records/cause/relax_once, records/cause/no_wind_up]
+not_tested:
+  - too little room between palm and door at the tilt of the grasp
+  - holds weighted above collision avoidance
+  - the pull going 1 cm past where the rack is fully out
+mistakes:
+  - what: the first estimate of the press divided by the hand's length where it should have multiplied, so it never felt more than 13 N and the arm never gave way
+    found_by: comparing it with a known push of 40 N on the hand
+    evidence: [records/invalid/give_way_moment_scaled_wrong_way]

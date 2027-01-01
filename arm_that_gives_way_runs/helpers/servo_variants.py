@@ -108,3 +108,18 @@ def arm_gives_way():
         atexit.register(lambda: print("GIVE_WAY", "limit", arm.largest_press, "eased ticks", arm.eased_ticks, "hardest felt", round(arm.hardest_felt_press)))
         return arm
     giving_way.ArmGivingWay.from_grip = classmethod(from_grip)
+
+
+def no_drive_back():
+    """While the rack is pulled, the base is never told to drive towards the oven (along +y in this kitchen)."""
+    import press
+    original = MujocoSynchronizer._actuator_controls
+
+    def controls(self):
+        result = original(self)
+        if press.running() == "pull the rack along its path":
+            [name] = [n for n in result if n.endswith("base_y_vel_servo")]
+            result[name] = min(result[name], 0.0)
+        return result
+
+    MujocoSynchronizer._actuator_controls = controls
