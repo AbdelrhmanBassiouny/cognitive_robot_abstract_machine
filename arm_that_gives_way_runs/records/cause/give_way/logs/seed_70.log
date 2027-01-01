@@ -1,0 +1,56 @@
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+[robosuite WARNING] No private macro file found! (macros.py:57)
+WARNING:macros.py::57 <module> No private macro file found!
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:58)
+WARNING:macros.py::58 <module> It is recommended to use a private macro file
+[robosuite WARNING] To setup, run: python /opt/cram/robosuite_repo/robosuite/scripts/setup_macros.py (macros.py:59)
+WARNING:macros.py::59 <module> To setup, run: python /opt/cram/robosuite_repo/robosuite/scripts/setup_macros.py
+[robosuite WARNING] Could not import robosuite_models. Some robots may not be available. If you want to use these robots, please install robosuite_models from source (https://github.com/ARISE-Initiative/robosuite_models) or through pip install. (__init__.py:30)
+WARNING:__init__.py::30 <module> Could not import robosuite_models. Some robots may not be available. If you want to use these robots, please install robosuite_models from source (https://github.com/ARISE-Initiative/robosuite_models) or through pip install.
+[robosuite WARNING] Could not load the mink-based whole-body IK. Make sure you install related import properly (e.g. pip install mink==0.0.5), otherwise you will not be able to use the default IK controller setting for GR1 robot. (__init__.py:40)
+WARNING:__init__.py::40 <module> Could not load the mink-based whole-body IK. Make sure you install related import properly (e.g. pip install mink==0.0.5), otherwise you will not be able to use the default IK controller setting for GR1 robot.
+[robosuite WARNING] No private macro file found! (macros.py:28)
+WARNING:macros.py::28 <module> No private macro file found!
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:29)
+WARNING:macros.py::29 <module> It is recommended to use a private macro file
+[robosuite WARNING] To setup, run: python /opt/cram/robocasa_repo/robocasa/scripts/setup_macros.py (macros.py:30)
+WARNING:macros.py::30 <module> To setup, run: python /opt/cram/robocasa_repo/robocasa/scripts/setup_macros.py
+WARNING: mimicgen environments not imported since mimicgen is not installed!
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+[robosuite INFO] Loading controller configuration from: /opt/cram/robosuite_repo/robosuite/controllers/config/robots/default_pandaomron.json (composite_controller_factory.py:121)
+INFO:robosuite_logs:Loading controller configuration from: /opt/cram/robosuite_repo/robosuite/controllers/config/robots/default_pandaomron.json
+INFO:experiments.robocasa_atomic_tasks.tasks:PickPlaceCounterToOven: Place the fish on the rack of the oven.
+INFO:experiments.robocasa_atomic_tasks.episode:Physical simulation started in 7 s
+FELT 1.0 ['robot0_joint1_servo', 'robot0_joint2_servo', 'robot0_joint3_servo', 'robot0_joint4_servo', 'robot0_joint5_servo', 'robot0_joint6_servo', 'robot0_joint7_servo'] gripper0_right_eef robot0_link7 lever 0.203 tau [0.0, -0.0, 0.0, 0.0, 0.0, 0.0, 0.0] wrench [-0.0, -0.0, 0.0, 0.0, 0.0, 0.0] sv [0.85, 0.719, 0.256, 0.222, 0.116, 0.057]
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 987 boxes around 168 obstacles, path of 4 points, in 1.7 s
+FELT 4.88  gripper0_right_eef robot0_link7 lever 0.203 tau [3.0, 10.0, -6.0, 4.0, -2.0, -1.0, -3.0] wrench [-7.1, 31.5, -17.1, -11.5, 7.3, 10.7] sv [0.739, 0.562, 0.331, 0.182, 0.037, 0.035]
+FELT 8.87  gripper0_right_eef robot0_link7 lever 0.203 tau [-1.0, -2.0, 11.0, 0.0, -1.0, -6.0, 1.0] wrench [0.3, -1.3, -32.4, 2.8, -0.6, -4.4] sv [0.811, 0.555, 0.331, 0.23, 0.135, 0.019]
+FELT 12.87  gripper0_right_eef robot0_link7 lever 0.203 tau [-5.0, 0.0, -20.0, -17.0, 7.0, 12.0, -0.0] wrench [23.7, 1.3, 67.9, -0.2, -0.1, 2.6] sv [0.778, 0.509, 0.33, 0.233, 0.133, 0.028]
+FELT 16.87  gripper0_right_eef robot0_link7 lever 0.203 tau [-7.0, -8.0, 5.0, -18.0, 8.0, -7.0, 1.0] wrench [46.9, 5.6, -26.8, -8.8, 19.4, 15.2] sv [0.767, 0.494, 0.337, 0.249, 0.142, 0.042]
+FELT 20.87  gripper0_right_eef robot0_link7 lever 0.203 tau [-3.0, 0.0, -0.0, -2.0, 4.0, -1.0, 2.0] wrench [10.6, 2.1, -4.3, -1.9, 20.0, 1.4] sv [0.815, 0.525, 0.348, 0.214, 0.137, 0.049]
+FELT 24.87  gripper0_right_eef robot0_link7 lever 0.203 tau [10.0, 2.0, 32.0, 5.0, -3.0, -12.0, -2.0] wrench [13.0, -40.7, -56.8, 15.9, -22.5, 1.9] sv [0.822, 0.54, 0.341, 0.213, 0.139, 0.049]
+FELT 28.86  gripper0_right_eef robot0_link7 lever 0.203 tau [4.0, 4.0, 8.0, -1.0, 1.0, -2.0, 1.0] wrench [11.6, -22.7, 1.1, 5.1, 2.3, -2.3] sv [0.82, 0.539, 0.339, 0.215, 0.141, 0.045]
+FELT 32.85  gripper0_right_eef robot0_link7 lever 0.203 tau [12.0, 11.0, 22.0, 17.0, 0.0, -12.0, 0.0] wrench [-5.8, -39.4, -38.8, 1.5, 2.5, -1.1] sv [0.818, 0.535, 0.34, 0.216, 0.141, 0.044]
+FELT 36.85  gripper0_right_eef robot0_link7 lever 0.203 tau [8.0, 5.0, 21.0, 12.0, 1.0, -11.0, 0.0] wrench [-1.7, -27.0, -47.9, 2.4, 2.2, -0.8] sv [0.82, 0.54, 0.339, 0.216, 0.141, 0.045]
+FELT 40.84  gripper0_right_eef robot0_link7 lever 0.203 tau [20.0, 24.0, 10.0, 11.0, 0.0, -0.0, 0.0] wrench [0.1, -71.8, 55.8, 3.4, -2.0, -3.1] sv [0.824, 0.546, 0.339, 0.218, 0.141, 0.046]
+FELT 44.84  gripper0_right_eef robot0_link7 lever 0.203 tau [-0.0, 0.0, 0.0, -0.0, -0.0, 0.0, 0.0] wrench [-1.0, -0.6, 1.0, -0.0, -3.4, -2.0] sv [0.826, 0.551, 0.338, 0.225, 0.142, 0.045]
+FELT 48.82  gripper0_right_eef robot0_link7 lever 0.203 tau [0.0, -0.0, 0.0, 0.0, -0.0, -0.0, -0.0] wrench [0.3, 0.2, -0.7, 0.0, 0.8, 0.7] sv [0.823, 0.553, 0.337, 0.228, 0.142, 0.043]
+FELT 52.81  gripper0_right_eef robot0_link7 lever 0.203 tau [-0.0, -0.0, -0.0, -0.0, -0.0, 0.0, -0.0] wrench [-0.0, 0.0, 0.1, -0.1, -0.2, -0.0] sv [0.823, 0.553, 0.337, 0.228, 0.142, 0.043]
+FELT 56.81  gripper0_right_eef robot0_link7 lever 0.203 tau [0.0, 0.0, -0.0, 0.0, 0.0, 0.0, -0.0] wrench [0.0, 0.0, -0.0, -0.0, 0.2, 0.1] sv [0.823, 0.553, 0.337, 0.228, 0.142, 0.043]
+GIVE_WAY {'eased': 1424, 'ticks': 5670, 'hardest': np.float64(370.6831392309318)}
