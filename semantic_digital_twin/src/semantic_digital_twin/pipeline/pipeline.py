@@ -7,16 +7,13 @@ from __future__ import annotations
 import logging
 import re
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing_extensions import Callable, TYPE_CHECKING
-
-import numpy as np
 
 from krrood_spatial_math.spatial_types import Point3Dimensional
 from krrood_spatial_math.spatial_types import (
     HomogeneousTransformationMatrix3Dimensional,
 )
-from semantic_digital_twin.world_description.geometry import Mesh
 from semantic_digital_twin.world_description.world_entity import Body
 
 if TYPE_CHECKING:
@@ -97,56 +94,60 @@ class BodyFilter(Step):
 @dataclass(kw_only=True)
 class CenterLocalGeometryAndPreserveWorldPose(Step):
     """
-    Adjusts the vertices of the collision meshes of each body in the world so that the
-    origin is at the center of the mesh, and then updates the parent connection of the
-    body to preserve the original world pose.
+    Moves the origin of each body to the center of the bounding box of its collision
+    shapes, while its shapes, collision spheres and center of mass stay in place.
 
-    An example where this is useful is when parsing FBX files where all bodies in the
-    resulting world have an origin at (0, 0, 0), even through the collision meshes are
-    not centered around that point.
+    .. note:: Poses relative to the root change if the root has collision shapes.
+    .. warning:: A body on a turning joint keeps its place only while the joint is at
+        zero. The cameras and lights attached to a body are moved with its origin.
     """
 
     def _apply(self, *, world: World) -> World:
         for body in world.bodies_topologically_sorted:
-            vertices = []
-
-            for coll in body.collision:
-                if isinstance(coll, Mesh):
-                    mesh = coll.mesh
-                    if mesh.vertices.shape[0] > 0:
-                        vertices.append(mesh.vertices.copy())
-
-            if len(vertices) == 0:
+            if not body.collision or body.collision.combined_mesh.is_empty:
                 logging.warning(
-                    f"Body {body.name.name} has no vertices in visual or collision shapes, skipping."
+                    f"Body {body.name.name} has no vertices in its collision shapes, skipping."
                 )
                 continue
 
-            # Compute the axis-aligned bounding box center of all vertices
-            all_vertices = np.vstack(vertices)
-            mins = all_vertices.min(axis=0)
-            maxs = all_vertices.max(axis=0)
-            center = (mins + maxs) / 2.0
-
-            for coll in body.collision:
-                if isinstance(coll, Mesh):
-                    m = coll.mesh
-                    if m.vertices.shape[0] > 0:
-                        m.vertices -= center
-
+            center = body.collision.combined_mesh.bounds.mean(axis=0)
             old_origin_T_new_origin = (
                 HomogeneousTransformationMatrix3Dimensional.from_point_rotation_matrix(
                     point=Point3Dimensional(*center)
                 )
             )
-
-            if body.parent_connection:
-                parent_T_old_origin = (
-                    body.parent_connection.parent_T_connection_expression
+            new_origin_T_old_origin = old_origin_T_new_origin.inverse()
+            body.update_shapes(
+                visual=body.visual.copy_with_moved_shapes(
+                    transformation=new_origin_T_old_origin
+                ),
+                collision=body.collision.copy_with_moved_shapes(
+                    transformation=new_origin_T_old_origin
+                ),
+            )
+            body.update_collision_spheres(
+                collision_spheres=body.collision_spheres.copy_with_moved_shapes(
+                    transformation=new_origin_T_old_origin
+                )
+            )
+            if body.inertial is not None:
+                body.update_inertial(
+                    inertial=replace(
+                        body.inertial,
+                        center_of_mass=new_origin_T_old_origin
+                        @ body.inertial.center_of_mass,
+                    )
                 )
 
+            if body.parent_connection:
+                connection_T_old_origin = (
+                    body.parent_connection.connection_T_child_expression
+                )
                 body.parent_connection.update_parent_T_connection(
-                    parent_T_connection=parent_T_old_origin @ old_origin_T_new_origin
+                    parent_T_connection=body.parent_connection.parent_T_connection_expression
+                    @ connection_T_old_origin
+                    @ old_origin_T_new_origin
+                    @ connection_T_old_origin.inverse()
                 )
 
             for child in world.compute_child_kinematic_structure_entities(
@@ -156,7 +157,7 @@ class CenterLocalGeometryAndPreserveWorldPose(Step):
                     child.parent_connection.parent_T_connection_expression
                 )
                 child.parent_connection.update_parent_T_connection(
-                    parent_T_connection=old_origin_T_new_origin.inverse()
+                    parent_T_connection=new_origin_T_old_origin
                     @ old_origin_T_child_origin
                 )
         return world

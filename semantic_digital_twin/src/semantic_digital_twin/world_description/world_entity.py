@@ -715,6 +715,19 @@ class Body(KinematicStructureEntity):
         collision_spheres.transform_all_shapes_to_own_frame()
         self.collision_spheres = collision_spheres
 
+    @synchronized_attribute_modification
+    def update_inertial(self, *, inertial: Inertial | None) -> None:
+        """
+        Replace the :attr:`inertial` of this body, recorded in the world's modification
+        history like :meth:`update_shapes`.
+
+        :param inertial: The new inertia properties, whose center of mass is taken
+            relative to the body; ``None`` if they are unknown.
+        """
+        if inertial is not None:
+            inertial.center_of_mass.reference_frame = self
+        self.inertial = inertial
+
     @property
     def combined_mesh(self) -> trimesh.Trimesh | None:
         """
