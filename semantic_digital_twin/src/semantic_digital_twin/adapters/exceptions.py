@@ -69,6 +69,42 @@ class UnexpectedArrayShape(ParsingError):
 
 
 @dataclass(kw_only=True)
+class UnsupportedJointType(ParsingError):
+    """
+    Raised when a parsed joint uses a type that has no connection counterpart.
+    """
+
+    joint_name: str = field(kw_only=True)
+    """
+    The name of the joint that could not be mapped.
+    """
+
+    joint_type: str = field(kw_only=True)
+    """
+    The joint type that is not supported.
+    """
+
+    supported_types: list[str] = field(kw_only=True, default_factory=list)
+    """
+    The joint types that can be mapped to connections.
+    """
+
+    def error_message(self) -> str:
+        """
+        Names the joint and its type, unlike :meth:`ParsingError.error_message`.
+        """
+        return f"Joint '{self.joint_name}' has unsupported type '{self.joint_type}'."
+
+    def suggest_correction(self) -> str:
+        """
+        Lists the types to choose from, unlike :meth:`ParsingError.suggest_correction`.
+        """
+        if not self.supported_types:
+            return ""
+        return f"Use one of the supported types: {', '.join(sorted(self.supported_types))}."
+
+
+@dataclass(kw_only=True)
 class ScrewJointUnsupportedByMujocoError(UsageError):
     """
     Raised when a connection that rotates and translates at once is exported to MuJoCo,

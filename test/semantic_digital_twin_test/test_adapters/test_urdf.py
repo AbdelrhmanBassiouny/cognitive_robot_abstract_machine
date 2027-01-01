@@ -13,6 +13,7 @@ import pytest
 from scipy.spatial.transform import Rotation
 from urdf_parser_py import urdf as urdfpy
 
+from semantic_digital_twin.adapters.exceptions import UnsupportedJointType
 from semantic_digital_twin.adapters.package_resolver import (
     CompositePathResolver,
     PackageUriResolver,
@@ -413,3 +414,23 @@ def test_movable_joint_without_axis_is_rejected():
 def test_joint_with_zero_length_axis_is_rejected():
     with pytest.raises(ZeroLengthURDFJointAxisError, match="base_to_slider"):
         URDFParser(urdf=_slider_urdf('<axis xyz="0 0 0"/>')).create_world()
+
+
+# %% joint types without a connection
+
+
+@pytest.mark.parametrize("joint_type", ["planar", "unknown"])
+def test_a_joint_type_without_a_connection_is_rejected(joint_type):
+    parser = URDFParser.from_file(
+        file_path=os.path.join(
+            os.path.dirname(os.path.abspath(__file__)),
+            "dataset",
+            f"{joint_type}_joint.urdf",
+        )
+    )
+
+    with pytest.raises(UnsupportedJointType) as raised:
+        parser.create_world()
+
+    assert raised.value.joint_name == "table_to_cup"
+    assert raised.value.joint_type == joint_type

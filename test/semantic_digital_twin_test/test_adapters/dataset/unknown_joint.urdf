@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<robot name="cup_on_a_table">
+  <link name="table"/>
+  <link name="cup"/>
+  <joint name="table_to_cup" type="unknown">
+    <parent link="table"/>
+    <child link="cup"/>
+    <axis xyz="0 0 1"/>
+  </joint>
+</robot>
