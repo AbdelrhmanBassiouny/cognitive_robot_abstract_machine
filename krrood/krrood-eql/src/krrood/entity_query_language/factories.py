@@ -631,7 +631,8 @@ def alternative(*conditions: ConditionType) -> SymbolicExpression:
     Add an alternative branch (logical ElseIf) to the current condition tree.
 
     Each provided condition is chained with AND, and the resulting branch is connected
-    via ElseIf to the current node, representing an alternative path.
+    via ElseIf to the current node, representing an alternative path. After a
+    :func:`next_rule`, it is an alternative to that rule only.
 
     :param conditions: Conditions to chain with AND and attach as an alternative.
     :returns: The newly created branch node for further chaining.
@@ -644,7 +645,8 @@ def next_rule(*conditions: ConditionType) -> SymbolicExpression:
     Add a consequent rule that gets always executed after the current rule.
 
     Each provided condition is chained with AND, and the resulting branch is connected
-    via Next to the current node, representing the next path.
+    via Next to the current node, representing the next path, which the alternatives
+    after it continue.
 
     :param conditions: Conditions to chain with AND and attach as an alternative.
     :returns: The newly created branch node for further chaining.
