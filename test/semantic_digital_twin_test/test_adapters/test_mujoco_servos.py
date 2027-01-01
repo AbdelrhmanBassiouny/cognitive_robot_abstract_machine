@@ -10,6 +10,7 @@ from datetime import timedelta
 
 import mujoco
 import pytest
+from typing_extensions import Iterator
 
 from ...pytest_environment import runs_in_continuous_integration
 
@@ -39,6 +40,7 @@ from semantic_digital_twin.world_description.degree_of_freedom import (
 from semantic_digital_twin.world_description.geometry import Box, Scale
 from semantic_digital_twin.world_description.shape_collection import ShapeCollection
 from semantic_digital_twin.world_description.world_entity import (
+    Actuator,
     Body,
     PositionServo,
     VelocityServo,
@@ -423,3 +425,84 @@ def test_a_blocked_servoed_joint_keeps_being_pushed_towards_its_set_point():
         simulation.stop_simulation()
 
     assert control == pytest.approx(set_point + further)
+
+
+# %% a servo added while the simulation runs
+
+
+@dataclass(kw_only=True)
+class RunningPendulum:
+    """
+    A pendulum world and its running simulation.
+    """
+
+    pendulum: PendulumWorld
+    """
+    The world of the pendulum.
+    """
+
+    simulation: MujocoSim
+    """
+    The simulation of that world.
+    """
+
+    def add_servo(self, *, servo: Actuator) -> None:
+        """
+        :param servo: The servo to put on the hinge while the simulation runs.
+        """
+        servo.add_dof(dof=self.pendulum.hinge.raw_dof)
+        with self.pendulum.world.modify_world():
+            self.pendulum.world.add_actuator(actuator=servo)
+
+    def run(self, *, seconds: float) -> float:
+        """
+        :param seconds: How long to simulate.
+        :return: The angle MuJoCo has turned the hinge to then.
+        """
+        self.simulation.step_simulation(duration=timedelta(seconds=seconds))
+        return self.simulation.simulator.get_joint_value(joint_name="hinge").result
+
+
+@pytest.fixture
+def running_pendulum() -> Iterator[RunningPendulum]:
+    """
+    :return: A pendulum without a servo in a simulation that has already run.
+    """
+    pendulum = _pendulum_world()
+    simulation = MujocoSim(world=pendulum.world, headless=True)
+    simulation.start_stepped_simulation()
+    simulation.step_simulation(duration=timedelta(seconds=0.1))
+    yield RunningPendulum(pendulum=pendulum, simulation=simulation)
+    simulation.stop_simulation()
+
+
+def test_a_position_servo_added_to_a_running_simulation_reaches_its_set_point(
+    running_pendulum,
+):
+    hinge = running_pendulum.pendulum.hinge
+    running_pendulum.add_servo(
+        servo=PositionServo(
+            name=PrefixedName(name="hinge_servo"),
+            gains=ServoGains(stiffness=50.0, damping=5.0, torque_limit=2.0),
+        )
+    )
+
+    hinge.position = 0.5
+
+    assert running_pendulum.run(seconds=2) == pytest.approx(0.5, abs=0.02)
+
+
+def test_a_velocity_servo_added_to_a_running_simulation_moves_at_its_set_point(
+    running_pendulum,
+):
+    hinge = running_pendulum.pendulum.hinge
+    running_pendulum.add_servo(
+        servo=VelocityServo(
+            name=PrefixedName(name="hinge_servo"),
+            gains=VelocityServoGains(damping=5.0, torque_limit=2.0),
+        )
+    )
+
+    hinge.velocity = 0.2
+
+    assert running_pendulum.run(seconds=2) == pytest.approx(0.2 * 2, abs=0.02)

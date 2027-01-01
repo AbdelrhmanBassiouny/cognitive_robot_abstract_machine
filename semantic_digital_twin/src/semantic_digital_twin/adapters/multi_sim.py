@@ -4254,6 +4254,30 @@ class MujocoActuatorSpawner(MujocoEntitySpawner, ActuatorSpawner):
         )
 
 
+@dataclass(kw_only=True)
+class MujocoPositionServoSpawner(MujocoActuatorSpawner):
+    """
+    A spawner to spawn the MuJoCo actuator that realises a position servo.
+    """
+
+    entity_type: ClassVar[type[PositionServo]] = PositionServo
+    """
+    The type of the entity to spawn.
+    """
+
+
+@dataclass(kw_only=True)
+class MujocoVelocityServoSpawner(MujocoActuatorSpawner):
+    """
+    A spawner to spawn the MuJoCo actuator that realises a velocity servo.
+    """
+
+    entity_type: ClassVar[type[VelocityServo]] = VelocityServo
+    """
+    The type of the entity to spawn.
+    """
+
+
 @dataclass(eq=False, kw_only=True)
 class _MultiSimStateCallback(StateChangeCallback):
     """
