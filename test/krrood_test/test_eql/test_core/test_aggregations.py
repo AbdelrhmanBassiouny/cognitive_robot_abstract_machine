@@ -363,6 +363,51 @@ def test_count_with_duplicates(handles_and_containers_world):
         assert result[count] == expected[(result[cabinet], result[cabinet_drawer])]
 
 
+@pytest.mark.parametrize(
+    "values, repeated_value", [(["handle", "door", "handle"], "handle"), ([5, 7, 5], 5)]
+)
+def test_every_count_of_a_grouped_by_variable_counts_the_rows_of_the_group(
+    values, repeated_value
+):
+    value = variable(type(repeated_value), domain=values)
+    query = (
+        set_of(value, value_count := eql.count(value))
+        .grouped_by(value)
+        .having(eql.count(value) > 1)
+    )
+    [group] = query.tolist()
+    assert (group[value], group[value_count]) == (repeated_value, 2)
+
+
+def test_counts_of_two_grouped_by_variables():
+    numbers = variable(
+        NamedNumbers,
+        domain=[
+            NamedNumbers(name="handle", numbers=[1, 1]),
+            NamedNumbers(name="door", numbers=[1]),
+        ],
+    )
+    number = flat_variable(numbers.numbers)
+    query = set_of(
+        numbers.name,
+        name_count := eql.count(numbers.name),
+        number_count := eql.count(number),
+    ).grouped_by(numbers.name, number)
+    assert [(group[name_count], group[number_count]) for group in query.tolist()] == [
+        (2, 2),
+        (1, 1),
+    ]
+
+
+def test_distinct_count_of_a_grouped_by_variable():
+    word = variable(str, domain=["handle", "door", "handle"])
+    query = set_of(word, word_count := eql.count(word, distinct=True)).grouped_by(word)
+    assert [(group[word], group[word_count]) for group in query.tolist()] == [
+        ("handle", 1),
+        ("door", 1),
+    ]
+
+
 def test_max_count_grouped_by(handles_and_containers_world):
     world = handles_and_containers_world
     cabinet = variable(Cabinet, domain=world.views)
