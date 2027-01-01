@@ -2702,7 +2702,13 @@ class TurnTheWaterColdWithAFingerAction(SwingsTheFaucetLeverWithTheBase):
         return position <= self.swing_goal()
 
     def create_steps_away_from_the_lever(self) -> list[StatechartNode | Match]:
-        return [a(BackOffAction)(distance=self.retreat_distance)]
+        # Trying it first in a copy of the world would fail on the finger at the lever.
+        return [
+            Deferred(
+                name="back off from the lever",
+                task=BackOffAction(distance=self.retreat_distance),
+            )
+        ]
 
     def create_steps_once_the_preconditions_hold(self) -> list[StatechartNode | Match]:
         gripper = self.arm.end_effector
