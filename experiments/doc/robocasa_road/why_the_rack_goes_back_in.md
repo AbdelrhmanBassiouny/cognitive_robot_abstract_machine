@@ -60,3 +60,20 @@ To test it I start from a pull that prescribes only the path of the bar, and put
 - **A rule is a cause** if P is done on at least 4 of 5 and putting the rule back alone brings it to 1 of 5 or fewer. With 2 or 3 of 5 it plays a part. With 4 or 5 it does not matter.
 - **The idea is wrong** if P is done on 3 of 5 or fewer.
 - Tried before, not counted: P and a version with the tilt fully free, on seeds 90 and 91. P was done on both, the other on one.
+
+## Added during the second round, before any run of the third
+
+The first three runs of **P** already break my rule: all three count as *not done*. But they are not what I thought of. The rack came fully out, RoboCasa's check says yes, and the arm pressed 0 N on the oven's front. The plan then failed in its **last step**: with its hand off the rack, the robot is told to back away another 30 cm. The base already stood against the kitchen island and pushed it with about 700 N until the plan gave up.
+
+So there may be **two separate causes**: the recipe of the pull, and a fixed way back that does not ask whether there is room.
+
+Third round, seeds 60 to 64 again, one run each, 10 runs:
+
+| Name | What changes | I expect |
+| --- | --- | --- |
+| **P + room** | P, and the robot backs away only as far as it can without touching anything | 4 of 5 |
+| **Old pull + room** | the old pull with the new way back | 0 of 5 |
+
+- **Both causes are shown, and both are needed**, if *P* alone and *old pull + room* are each done on at most 1 of 5, and *P + room* on at least 4.
+- **I am wrong** if *P + room* is done on 3 or fewer.
+- The second round still runs to its end. Since P itself stumbles over the last step, I judge its put-back rules by a weaker sign as well: does RoboCasa's check say the rack is out? I chose that sign after seeing the first three runs, so it counts for less.
