@@ -245,6 +245,12 @@ otherwise the first present of `name` / `id` / `label` / `key` / `uuid` (`Robot`
 reads *"a specific Robot with name 'R2D2'"*). With none of those, it falls back to a bare *"a
 specific Robot"*.
 
+Objects in a list, tuple or set read the same way, inside the brackets of the collection:
+
+```{code-cell} ipython3
+print(verbalize_expression(m.assigned_to == robots[:2]))
+```
+
 ## Factoring Repeated Comparisons
 
 Two comparisons that check the same fields on two parallel parts of an object — here a period's begin

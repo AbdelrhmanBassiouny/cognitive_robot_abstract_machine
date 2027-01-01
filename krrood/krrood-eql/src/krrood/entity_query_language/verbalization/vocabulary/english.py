@@ -612,12 +612,16 @@ class Specificity(VocabEnum):
 class Punctuation(VocabEnum):
     """
     Structural punctuation tokens — role-less, like the brackets around a tuple
-    (*"(v1, v2)"*) and the comma in a coordinated list (*"a, b, or c"*).
+    (*"(v1, v2)"*), a list or a set, and the comma in a coordinated list (*"a, b, or c"*).
     """
 
     COMMA = PunctuationWord(text=",", spacing=Spacing.LEFT)
     OPEN_PAREN = PunctuationWord(text="(", spacing=Spacing.RIGHT)
     CLOSE_PAREN = PunctuationWord(text=")", spacing=Spacing.LEFT)
+    OPEN_SQUARE_BRACKET = PunctuationWord(text="[", spacing=Spacing.RIGHT)
+    CLOSE_SQUARE_BRACKET = PunctuationWord(text="]", spacing=Spacing.LEFT)
+    OPEN_BRACE = PunctuationWord(text="{", spacing=Spacing.RIGHT)
+    CLOSE_BRACE = PunctuationWord(text="}", spacing=Spacing.LEFT)
 
 
 class Pronouns(VocabEnum):
