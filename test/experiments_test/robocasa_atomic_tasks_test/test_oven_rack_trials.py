@@ -45,10 +45,6 @@ def test_every_drawn_trial_lies_within_the_space(
             ),
             (parameters.touch_tolerance, space.touch_tolerance),
             (parameters.first_tilt, space.first_tilt),
-            (parameters.first_pull, space.first_pull),
-            (parameters.second_tilt, space.second_tilt),
-            (parameters.second_pull, space.second_pull),
-            (parameters.third_pull, space.third_pull),
         ):
             assert bounds.lower <= value < bounds.upper
 

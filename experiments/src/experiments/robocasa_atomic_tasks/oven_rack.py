@@ -1,9 +1,9 @@
 """
 Pulling the oven's rack fully out with the PandaOmron in a physical simulation: the
 gripper comes down onto the rack's front bar at a slant, grips it near the corner nearer
-the robot, pulls, turns about the bar until it comes from straight above, pulls on, lets
-the base pull the last bit, and lets go by opening the finger the bar does not lean on
-and wiping the hand up and outwards off the bar, so that what it drags comes out too.
+the robot, pulls it along the rack's path with the whole body, and lets go by opening
+the finger the bar does not lean on and wiping the hand up and outwards off the bar, so
+that what it drags comes out too.
 
 Each step is planned from the world as the step before left it.
 """
@@ -31,7 +31,12 @@ from experiments.robocasa_atomic_tasks.skills import (
     ReachThroughFreeSpaceAction,
 )
 from giskardpy.motion_statechart.monitors.progress_monitors import Stalled
-from giskardpy.motion_statechart.tasks.cartesian_tasks import HoldPose
+from giskardpy.motion_statechart.tasks.cartesian_tasks import (
+    CartesianOrientation,
+    CartesianPoseStraight,
+    CartesianPositionStraight,
+    HoldPose,
+)
 from giskardpy.motion_statechart.tasks.joint_tasks import JointPositionList, JointState
 from giskardpy.motion_statechart.weights import DefaultWeights
 from krrood_spatial_math.spatial_types import (
@@ -352,6 +357,26 @@ class HandlesTheOvenRack(SequentialAction, ABC):
             grasp_pose=world_T_grasp.pose
         )
 
+    def displaced_tool_pose(self, *, offset: np.ndarray) -> Pose3Dimensional:
+        """
+        :param offset: A displacement in the world's root frame, in metres.
+        :return: The pose of the tool frame as it is, displaced by the offset.
+        """
+        tool_frame = self.handling.arm.end_effector.tool_frame
+        world_T_tool = tool_frame.global_pose.to_np().copy()
+        world_T_tool[:3, 3] += offset
+        return HomogeneousTransformationMatrix3Dimensional(
+            world_T_tool, reference_frame=self.world.root
+        ).pose
+
+    def tool_chain(self) -> KinematicChain:
+        """
+        :return: The chain of everything that may move the tool frame.
+        """
+        return KinematicChain(
+            root=self.controlled_root, tip=self.handling.arm.end_effector.tool_frame
+        )
+
     def move_the_tool_by(
         self, *, offset: np.ndarray, speed: float, hold_base: bool
     ) -> MoveTheToolInAStraightLineAction:
@@ -363,14 +388,9 @@ class HandlesTheOvenRack(SequentialAction, ABC):
         :return: A new action moving the tool frame in a straight line by the offset,
             turned as it is.
         """
-        arm = self.handling.arm
-        world_T_tool = arm.end_effector.tool_frame.global_pose.to_np().copy()
-        world_T_tool[:3, 3] += offset
         return MoveTheToolInAStraightLineAction(
-            arm=arm,
-            target_pose=HomogeneousTransformationMatrix3Dimensional(
-                world_T_tool, reference_frame=self.world.root
-            ).pose,
+            arm=self.handling.arm,
+            target_pose=self.displaced_tool_pose(offset=offset),
             cruise_linear_velocity=speed,
             hold_base=hold_base,
         )
@@ -565,55 +585,14 @@ class TakeHoldOfTheRackBarAction(HandlesTheOvenRack):
 
 
 @dataclass(eq=False, repr=False, kw_only=True)
-class PullTheRackBarAction(HandlesTheOvenRack):
+class PullTheRackAlongItsPathAction(HandlesTheOvenRack):
     """
-    Moves the gripper straight to the grasp point as the bar stands, moved out by
-    :attr:`distance`, at :attr:`tilt`, at most to where the rack is fully out; a
-    distance of 0 turns the gripper about the bar where it is.
-    """
+    Pulls the bar straight out by the rest of the rack's travel and :attr:`overshoot`; a
+    rack already fully out is left as it is.
 
-    tilt: float
-    """
-    How far below the horizontal the gripper comes onto the bar, in radians.
-    """
-
-    distance: float
-    """
-    How far the bar is pulled out, in metres.
-    """
-
-    speed: float
-    """
-    How fast the tool frame moves, in m/s.
-    """
-
-    hold_base: bool = False
-    """
-    Whether the base stands still meanwhile.
-    """
-
-    def create_steps(self) -> list[StatechartNode]:
-        rack = self.handling.rack
-        target = (
-            self.grasp_position()
-            + min(self.distance, rack.travel_left()) * rack.pull_direction()
-        )
-        return [
-            MoveTheToolInAStraightLineAction(
-                arm=self.handling.arm,
-                target_pose=self.tool_goal(position=target, tilt=self.tilt),
-                cruise_linear_velocity=self.speed,
-                hold_base=self.hold_base,
-            )
-        ]
-
-
-@dataclass(eq=False, repr=False, kw_only=True)
-class PullTheRestWithTheBaseAction(HandlesTheOvenRack):
-    """
-    Pulls the bar straight out by the rest of the rack's travel and :attr:`overshoot`,
-    the base driving back while the arm and the torso hold still; a rack already fully
-    out is left as it is.
+    Only the path of the tool frame is binding. The gripper keeps its tilt as far as
+    nothing is in the way, and turns about the bar rather than touch anything; the base,
+    the torso and the arm are all free to move.
     """
 
     overshoot: float
@@ -631,14 +610,22 @@ class PullTheRestWithTheBaseAction(HandlesTheOvenRack):
         travel_left = rack.travel_left()
         if travel_left <= 0.0:
             return [RackAlreadyThere()]
+        goal = self.displaced_tool_pose(
+            offset=(travel_left + self.overshoot) * rack.pull_direction()
+        )
+        chain = self.tool_chain()
         return [
             Parallel(
                 nodes=[
-                    self.hold(connections=[*self.arm_joints, self.torso]),
-                    self.move_the_tool_by(
-                        offset=(travel_left + self.overshoot) * rack.pull_direction(),
-                        speed=self.speed,
-                        hold_base=False,
+                    CartesianPositionStraight(
+                        kinematic_chain=chain,
+                        goal_point=goal.position,
+                        cruise_velocity=self.speed,
+                    ),
+                    CartesianOrientation(
+                        kinematic_chain=chain,
+                        goal_orientation=goal.rotation_matrix,
+                        weight=DefaultWeights.WEIGHT_BELOW_COLLISION_AVOIDANCE,
                     ),
                 ]
             )
@@ -789,14 +776,38 @@ class BackAwayFromTheOvenAction(HandlesTheOvenRack):
             Parallel(
                 nodes=[
                     self.hold(connections=[*self.arm_joints, *fingers, self.torso]),
-                    self.move_the_tool_by(
-                        offset=self.distance * self.handling.rack.pull_direction(),
-                        speed=self.speed,
-                        hold_base=False,
-                    ),
+                    self.retreat(),
                 ]
             )
         ]
+
+    def retreat(self) -> StatechartNode:
+        """
+        :return: A new node moving the tool frame out of the oven by :attr:`distance`.
+        """
+        return self.move_the_tool_by(
+            offset=self.distance * self.handling.rack.pull_direction(),
+            speed=self.speed,
+            hold_base=False,
+        )
+
+
+@dataclass(eq=False, repr=False, kw_only=True)
+class BackAwayWhileThereIsRoomAction(BackAwayFromTheOvenAction):
+    """
+    Differs from :class:`BackAwayFromTheOvenAction` in stopping before the robot touches
+    anything behind it, short of :attr:`distance`.
+    """
+
+    def retreat(self) -> StatechartNode:
+        return CartesianPoseStraight(
+            kinematic_chain=self.tool_chain(),
+            goal_pose=self.displaced_tool_pose(
+                offset=self.distance * self.handling.rack.pull_direction()
+            ),
+            cruise_linear_velocity=self.speed,
+            weight=DefaultWeights.WEIGHT_BELOW_COLLISION_AVOIDANCE,
+        )
 
 
 @dataclass(eq=False, repr=False, kw_only=True)
@@ -906,44 +917,18 @@ class PullTheOvenRackOutAction(SequentialAction):
 
     first_tilt: float = np.radians(34)
     """
-    How far below the horizontal the gripper comes onto the bar and pulls first, in
+    How far below the horizontal the gripper comes onto the bar and starts to pull, in
     radians.
-    """
-
-    first_pull: float = 0.064
-    """
-    How far the gripper pulls the bar at :attr:`first_tilt`, in metres.
-    """
-
-    second_tilt: float = np.radians(66.5)
-    """
-    How far below the horizontal the gripper turns about the bar before it pulls again,
-    in radians.
-    """
-
-    second_pull: float = 0.071
-    """
-    How far the gripper pulls the bar at :attr:`second_tilt`, in metres.
-    """
-
-    third_pull: float = 0.015
-    """
-    How far the arm pulls the bar once the gripper comes from straight above, in metres.
     """
 
     final_overshoot: float = 0.01
     """
-    How far beyond where the rack is fully out the base pulls the bar, in metres.
+    How far beyond where the rack is fully out the gripper pulls the bar, in metres.
     """
 
-    pulling_speed: float = 0.05
+    pulling_speed: float = 0.03
     """
-    How fast the tool frame pulls the bar while the arm moves, in m/s.
-    """
-
-    base_pulling_speed: float = 0.03
-    """
-    How fast the tool frame pulls the bar while the base alone moves, in m/s.
+    How fast the tool frame pulls the bar, in m/s.
     """
 
     wipe_out: float = 0.025
@@ -969,7 +954,12 @@ class PullTheOvenRackOutAction(SequentialAction):
 
     retreat_distance: float = 0.3
     """
-    How far the robot backs away from the oven in the end, in metres.
+    How far the robot backs away from the oven in the end at most, in metres.
+    """
+
+    retreat_speed: float = 0.05
+    """
+    How fast the robot backs away from the oven, in m/s.
     """
 
     fully_out_slack: float = 0.005
@@ -1045,12 +1035,12 @@ class PullTheOvenRackOutAction(SequentialAction):
                             handling=handling, height=self.lift_height
                         ),
                     ),
-                    DeferredGivenUpOnAStall(
+                    self.until_it_stalls(
                         name="back away",
-                        task=BackAwayFromTheOvenAction(
+                        step=BackAwayWhileThereIsRoomAction(
                             handling=handling,
                             distance=self.retreat_distance,
-                            speed=self.pulling_speed,
+                            speed=self.retreat_speed,
                         ),
                     ),
                 ],
@@ -1060,63 +1050,10 @@ class PullTheOvenRackOutAction(SequentialAction):
     def pulling_steps(self, *, handling: RackHandling) -> list[StatechartNode]:
         """
         :param handling: What the steps share.
-        :return: New steps taking hold of the bar and pulling the rack out: at
-            :attr:`first_tilt`, turning to :attr:`second_tilt` and pulling, turning
-            until the gripper comes from straight above and pulling, and the rest with
-            the base, the gripper touching the door and the arm brushing the
-            temperature knob meanwhile. A pull that stops short counts as done.
+        :return: New steps taking hold of the bar at :attr:`first_tilt` and pulling the
+            rack out along its path, the gripper touching nothing but the rack
+            meanwhile. A pull that stops short counts as done.
         """
-        from_above = np.pi / 2
-        pulls = [
-            self.until_it_stalls(
-                name="pull at the first tilt",
-                step=PullTheRackBarAction(
-                    handling=handling,
-                    tilt=self.first_tilt,
-                    distance=self.first_pull,
-                    speed=self.pulling_speed,
-                ),
-            )
-        ]
-        for tilt, distance in (
-            (self.second_tilt, self.second_pull),
-            (from_above, self.third_pull),
-        ):
-            pulls.append(
-                self.until_it_stalls(
-                    name=f"turn about the bar to {np.degrees(tilt):.0f} degrees",
-                    step=PullTheRackBarAction(
-                        handling=handling,
-                        tilt=tilt,
-                        distance=0.0,
-                        speed=self.pulling_speed,
-                        hold_base=True,
-                    ),
-                )
-            )
-            if distance == 0.0:
-                continue
-            pulls.append(
-                self.until_it_stalls(
-                    name=f"pull at {np.degrees(tilt):.0f} degrees",
-                    step=PullTheRackBarAction(
-                        handling=handling,
-                        tilt=tilt,
-                        distance=distance,
-                        speed=self.pulling_speed,
-                    ),
-                )
-            )
-        pulls.append(
-            self.until_it_stalls(
-                name="pull the rest with the base",
-                step=PullTheRestWithTheBaseAction(
-                    handling=handling,
-                    overshoot=self.final_overshoot,
-                    speed=self.base_pulling_speed,
-                ),
-            )
-        )
         return [
             DeferredGivenUpOnAStall(
                 name="take hold of the bar",
@@ -1130,9 +1067,17 @@ class PullTheOvenRackOutAction(SequentialAction):
             ),
             TouchingAllowedAction(
                 handling=handling,
-                gripper_may_touch=[self.rack.body, self.rack.door],
-                arm_may_touch=self.rack.temperature_knob_bodies(),
-                steps=pulls,
+                gripper_may_touch=[self.rack.body],
+                steps=[
+                    self.until_it_stalls(
+                        name="pull the rack along its path",
+                        step=PullTheRackAlongItsPathAction(
+                            handling=handling,
+                            overshoot=self.final_overshoot,
+                            speed=self.pulling_speed,
+                        ),
+                    )
+                ],
             ),
         ]
 

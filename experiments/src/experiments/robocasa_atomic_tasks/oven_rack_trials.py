@@ -70,27 +70,6 @@ class OvenRackParameters(TrialParameters):
     radians.
     """
 
-    first_pull: float
-    """
-    How far the gripper pulls the bar at :attr:`first_tilt`, in metres.
-    """
-
-    second_tilt: float
-    """
-    How far below the horizontal the gripper turns about the bar before it pulls again,
-    in radians.
-    """
-
-    second_pull: float
-    """
-    How far the gripper pulls the bar at :attr:`second_tilt`, in metres.
-    """
-
-    third_pull: float
-    """
-    How far the arm pulls the bar once the gripper comes from straight above, in metres.
-    """
-
     lift_height: float
     """
     How far the open hand lifts off the bar before the robot backs away, in metres.
@@ -138,34 +117,6 @@ class OvenRackSpace(ParameterSpace[OvenRackParameters]):
     The values of :attr:`OvenRackParameters.first_tilt`.
     """
 
-    first_pull: Bounds[float] = field(
-        default_factory=lambda: Bounds(lower=0.055, upper=0.08)
-    )
-    """
-    The values of :attr:`OvenRackParameters.first_pull`.
-    """
-
-    second_tilt: Bounds[float] = field(
-        default_factory=lambda: Bounds(lower=np.radians(60), upper=np.radians(75))
-    )
-    """
-    The values of :attr:`OvenRackParameters.second_tilt`.
-    """
-
-    second_pull: Bounds[float] = field(
-        default_factory=lambda: Bounds(lower=0.04, upper=0.09)
-    )
-    """
-    The values of :attr:`OvenRackParameters.second_pull`.
-    """
-
-    third_pull: Bounds[float] = field(
-        default_factory=lambda: Bounds(lower=0.0, upper=0.03)
-    )
-    """
-    The values of :attr:`OvenRackParameters.third_pull`.
-    """
-
     lift_height: Bounds[float] = field(
         default_factory=lambda: Bounds(lower=0.075, upper=0.115)
     )
@@ -192,18 +143,6 @@ class OvenRackSpace(ParameterSpace[OvenRackParameters]):
             ),
             *self.conditions_within(
                 value=parameters.first_tilt, bounds=self.first_tilt
-            ),
-            *self.conditions_within(
-                value=parameters.first_pull, bounds=self.first_pull
-            ),
-            *self.conditions_within(
-                value=parameters.second_tilt, bounds=self.second_tilt
-            ),
-            *self.conditions_within(
-                value=parameters.second_pull, bounds=self.second_pull
-            ),
-            *self.conditions_within(
-                value=parameters.third_pull, bounds=self.third_pull
             ),
             *self.conditions_within(
                 value=parameters.lift_height, bounds=self.lift_height
@@ -296,10 +235,6 @@ class OvenRackPerformer(TrialPerformer[OvenRackParameters, OvenRackTrial]):
             surroundings_buffer_zone_distance=parameters.surroundings_buffer_zone_distance,
             touch_tolerance=parameters.touch_tolerance,
             first_tilt=parameters.first_tilt,
-            first_pull=parameters.first_pull,
-            second_tilt=parameters.second_tilt,
-            second_pull=parameters.second_pull,
-            third_pull=parameters.third_pull,
             lift_height=parameters.lift_height,
         )
         outcome = episode.run([action])
