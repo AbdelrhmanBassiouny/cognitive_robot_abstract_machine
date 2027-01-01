@@ -1,5 +1,6 @@
 """The one change each test makes, applied to the code as it is."""
 from servo_variants import relax_once, no_wind_up, give_way, both_fingers, arm_gives_way, no_drive_back
+from door_variants import other_starts, door_jams
 import numpy as np
 from experiments.robocasa_atomic_tasks import oven_rack
 from experiments.robocasa_atomic_tasks.oven_kitchen import OvenKitchen
