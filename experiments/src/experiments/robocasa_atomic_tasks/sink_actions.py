@@ -2388,7 +2388,10 @@ class TurnOffTheFaucetWithAFingerAction(FaucetMovedWithAFingerAction):
                 lift_joint=self.lift_joint,
                 retreat_distance=self.retreat_distance,
             ),
-            a(LeaveTheSinkAction)(arm=self.arm, basin=self.basin),
+            Deferred(
+                name="leave the sink",
+                task=LeaveTheSinkAction(arm=self.arm, basin=self.basin),
+            ),
         ]
 
     def raise_unless_the_lever_is_down(self) -> None:
@@ -2470,7 +2473,10 @@ class SwingsTheFaucetLeverWithTheBase(FaucetMovedWithAFingerAction, ABC):
                 function=self.raise_unless_the_lever_is_swung_far_enough,
             ),
             *self.create_steps_away_from_the_lever(),
-            a(LeaveTheSinkAction)(arm=self.arm, basin=self.basin),
+            Deferred(
+                name="leave the sink",
+                task=LeaveTheSinkAction(arm=self.arm, basin=self.basin),
+            ),
         ]
 
     def raise_unless_the_lever_is_swung_far_enough(self) -> None:
@@ -3142,7 +3148,10 @@ class TurnTheSpoutWithTheGripperAction(WorksAtTheSink):
                     exit_distance=self.exit_distance,
                 ),
             ),
-            a(LeaveTheSinkAction)(arm=self.arm, basin=self.basin),
+            Deferred(
+                name="leave the sink",
+                task=LeaveTheSinkAction(arm=self.arm, basin=self.basin),
+            ),
         ]
 
     def raise_unless_the_spout_is_turned(self) -> None:

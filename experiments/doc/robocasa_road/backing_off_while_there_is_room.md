@@ -9,8 +9,8 @@ After many jobs the robot drives its base straight back to get clear of what it 
 | | Runs |
 | --- | --- |
 | **Food job** (open the door, pull the rack out, put the food on the tray) | seeds 200 to 209, never used before; 2 times; old and new: 40 runs |
-| **Sink tasks**: water on, water off, turn the spout, set the temperature | seed 0; layout 14 (about 8 cm of room) and the roomy layouts 4 and 7; 2 times; old and new: 48 runs |
-| **Layout 14 again, without the look for room** | An earlier check refuses to start there. It is not part of this repair, so it is switched off in memory to reach the way back: 16 runs |
+| **Sink tasks**: water on, water off, turn the spout, set the temperature | seeds 0 and 1; layout 14 (about 8 cm of room) and the roomy layouts 4 and 7; 2 times; old and new: 96 runs |
+| **Layout 14 again, without the look for room** | An earlier check refuses to start there. It is not part of this repair, so it is switched off in memory to reach the way back: 32 runs |
 
 **Done by hand in every food run:** the base is set back to where it stood at the start before the rack is pulled, as in the earlier reports. Without that the rack pull fails first. So the food numbers say nothing about the whole oven job on its own.
 
@@ -33,3 +33,5 @@ After many jobs the robot drives its base straight back to get clear of what it 
 - After a shortened way back the next step fails because the hand is still caught. Then 2 cm is too little.
 
 Two uncounted tries of the new code came first, to test the measuring itself: food with the known seed 40 (went 11.6 of 20 cm) and water on in layout 14 without the look (went 3.1 of 30 cm). Both succeeded, with no press.
+
+**Changed after a first round.** The sink tasks with seed 0 ran once with a first version of the repair. That round is not counted. It showed that leaving the sink was given 5 seconds in all, however well it went, so a way back that stopped short was cut off. The repair was changed for that and everything starts again. So seed 0 at the sink is no longer unseen; seed 1 was added because it is. No food run had ended.
