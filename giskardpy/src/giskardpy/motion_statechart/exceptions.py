@@ -19,6 +19,7 @@ if TYPE_CHECKING:
     from giskardpy.motion_statechart.monitors.grasp_monitors import StillGrasping
     from giskardpy.motion_statechart.monitors.progress_monitors import (
         BlockedPositionLimit,
+        JointShortOfItsGoal,
         StillProgressing,
     )
     from semantic_digital_twin.datastructures.definitions import GripperState
@@ -207,11 +208,22 @@ class NoProgressError(MotionStatechartError):
     The tasks that had stopped approaching their goal when the stall was detected.
     """
 
+    joints_short_of_their_goal: list[JointShortOfItsGoal] = field(default_factory=list)
+    """
+    The joints of the environment, such as a door's hinge, that came to rest before they
+    were where a stalled task was to move them.
+    """
+
     def error_message(self) -> str:
         names = ", ".join(task.unique_name for task in self.stalled_tasks)
+        stopped_short = "".join(
+            f" {short.joint.name} no longer moves and stands at {short.position:.3f}, "
+            f"not at its goal {short.goal_position:.3f}."
+            for short in self.joints_short_of_their_goal
+        )
         return (
             f"{names or self.progress_monitor.monitored_node.unique_name} stopped "
-            f"approaching a goal for {self.progress_monitor.timeout}."
+            f"approaching a goal for {self.progress_monitor.timeout}.{stopped_short}"
         )
 
     def suggest_correction(self) -> str:

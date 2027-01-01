@@ -8,6 +8,7 @@ from math import radians
 import numpy as np
 import pytest
 
+from giskardpy.motion_statechart.exceptions import NoProgressError
 from giskardpy.motion_statechart.weights import DefaultWeights
 from cramph.data_types import LifeCycleValue, ObservationStateValue
 from semantic_digital_twin.world_description.connections import ActiveConnection1DOF
@@ -67,6 +68,7 @@ from krrood_spatial_math.spatial_types import (
     HomogeneousTransformationMatrix3Dimensional,
     Vector3Dimensional,
     Point3Dimensional,
+    Pose3Dimensional,
 )
 from semantic_digital_twin.robots.robot_parts import EndEffector
 from semantic_digital_twin.world import World
@@ -1132,6 +1134,106 @@ class TestArticulateGraspedMechanism:
         assert set(open_goal._observation_expression.free_variables()) == {
             part.observation_variable for part in open_goal.nodes
         }
+
+    @staticmethod
+    def _run_against_a_tip_held_back(
+        *,
+        world: World,
+        weight_of_the_mechanism: DefaultWeights,
+        weight_of_the_grip: DefaultWeights,
+        accepts_inexact_grip: bool,
+    ) -> ArticulateGraspedMechanism:
+        """
+        Move a mechanism while something stronger holds the tip where it is, until the
+        mechanism is where it is to go or the motion is given up on.
+
+        :return: The goal that moved the mechanism.
+        """
+        mechanism, tip = (
+            world.get_body_by_name(name=name) for name in ("robot", "robot2")
+        )
+        with world.modify_world():
+            world.set_dofs_has_hardware_interface(
+                dofs=mechanism.parent_connection.active_dofs, value=False
+            )
+        executor = StatechartExecutor(
+            context=StatechartContext(world=world), extensions=[MotionControl()]
+        )
+        statechart = Statechart(context=executor.context)
+        moving = ArticulateGraspedMechanism(
+            environment_link=mechanism,
+            tip_link=tip,
+            goal_position=mechanism.parent_connection.dof.limits.upper.position,
+            mechanism_weight=weight_of_the_mechanism,
+            grasp_weight=weight_of_the_grip,
+            accepts_inexact_grip=accepts_inexact_grip,
+        )
+        holding_back = CartesianPose(
+            kinematic_chain=KinematicChain(root=world.root, tip=tip),
+            goal_pose=Pose3Dimensional(reference_frame=tip),
+            weight=DefaultWeights.WEIGHT_MAXIMUM,
+        )
+        progressing = StillProgressing(monitored_node=moving)
+        statechart.add_nodes(
+            nodes=[moving, holding_back, progressing, progressing.cancel_motion()]
+        )
+        statechart.add_node(node=EndMotion.when_true(node=moving))
+        executor.compile(statechart=statechart)
+        executor.tick_until_end(timeout=2000)
+        return moving
+
+    def test_a_mechanism_at_its_goal_is_enough_where_an_inexact_grip_is_accepted(
+        self, *, prismatic_bot2: World
+    ):
+        """
+        The mechanism is at its end stop and the tip gets no closer to the exact grip,
+        so nothing is left to wait for.
+        """
+        moving = self._run_against_a_tip_held_back(
+            world=prismatic_bot2,
+            weight_of_the_mechanism=DefaultWeights.WEIGHT_ABOVE_COLLISION_AVOIDANCE,
+            weight_of_the_grip=DefaultWeights.WEIGHT_BELOW_COLLISION_AVOIDANCE,
+            accepts_inexact_grip=True,
+        )
+
+        joint = moving.environment_link.parent_connection
+        assert joint.position == pytest.approx(
+            joint.dof.limits.upper.position, abs=moving.threshold
+        )
+
+    def test_a_mechanism_at_its_goal_is_not_enough_by_default(
+        self, *, prismatic_bot2: World
+    ):
+        with pytest.raises(NoProgressError) as stalled:
+            self._run_against_a_tip_held_back(
+                world=prismatic_bot2,
+                weight_of_the_mechanism=DefaultWeights.WEIGHT_ABOVE_COLLISION_AVOIDANCE,
+                weight_of_the_grip=DefaultWeights.WEIGHT_BELOW_COLLISION_AVOIDANCE,
+                accepts_inexact_grip=ArticulateGraspedMechanism.accepts_inexact_grip,
+            )
+
+        assert stalled.value.joints_short_of_their_goal == []
+
+    def test_a_mechanism_stuck_on_its_way_is_named_by_the_failure(
+        self, *, prismatic_bot2: World
+    ):
+        """
+        Accepting an inexact grip must not hide that the mechanism never got there.
+        """
+        with pytest.raises(NoProgressError) as stalled:
+            self._run_against_a_tip_held_back(
+                world=prismatic_bot2,
+                weight_of_the_mechanism=DefaultWeights.WEIGHT_BELOW_COLLISION_AVOIDANCE,
+                weight_of_the_grip=DefaultWeights.WEIGHT_ABOVE_COLLISION_AVOIDANCE,
+                accepts_inexact_grip=True,
+            )
+
+        joint = prismatic_bot2.get_body_by_name(name="robot").parent_connection
+        [short] = stalled.value.joints_short_of_their_goal
+        assert short.joint is joint
+        assert short.position == joint.position
+        assert short.goal_position == joint.dof.limits.upper.position
+        assert str(joint.name) in str(stalled.value)
 
     def test_open(self, *, pr2_world_copy, tmp_path):
         """
