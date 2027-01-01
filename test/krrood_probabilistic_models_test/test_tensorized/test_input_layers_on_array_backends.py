@@ -15,7 +15,7 @@ import jax.numpy as jnp
 import numpy as np
 import pytest
 from scipy.stats import norm
-from krrood.random_events.interval import Bound, closed, open
+from krrood.random_events.interval import Bound, closed, open, reals
 from krrood.random_events.product_algebra import SimpleEvent
 from krrood.random_events.set import Set
 from krrood.random_events.sigma_algebra import AbstractCompositeSet
@@ -26,6 +26,9 @@ from typing_extensions import Any, Callable
 from krrood.probabilistic_models.learning.parameters.expectation_maximization.tensorized_expectation_maximization import (
     NodeCountQueryCache,
 )
+from krrood.probabilistic_models.adapters.rustworkx_tensorized.rustworkx_to_tensorized import (
+    RustworkxCircuitToLayeredCircuitConverter,
+)
 from krrood.probabilistic_models.distributions.binomial import (
     BinomialDistribution,
     TruncatedBinomialDistribution,
@@ -33,6 +36,11 @@ from krrood.probabilistic_models.distributions.binomial import (
 from krrood.probabilistic_models.distributions.distributions import (
     IntegerDistribution,
     SymbolicDistribution,
+)
+from krrood.probabilistic_models.distributions.gaussian import GaussianDistribution
+from krrood.probabilistic_models.probabilistic_circuit.rx.probabilistic_circuit import (
+    ProbabilisticCircuit,
+    leaf,
 )
 from krrood.probabilistic_models.probabilistic_circuit.tensorized.input_layer.base import (
     UnivariateInputLayer,
@@ -488,6 +496,50 @@ def test_moment_of_nodes_on_every_backend(ordered_input_layer_case, array_backen
         ),
         array_backend,
     )
+
+
+@pytest.mark.parametrize("support", [reals(), closed(-20, 20)])
+@pytest.mark.parametrize("interval", [closed(15, 16), closed(-16, -15)])
+def test_a_probability_too_small_for_single_precision_is_impossible(
+    support, interval, array_backend
+):
+    """
+    Truncating single precision Gaussians to an interval whose probability only double
+    precision can hold is impossible, on both sides of the mean.
+    """
+    variable = Continuous(name="x")
+    unit_circuit = ProbabilisticCircuit()
+    leaf(GaussianDistribution(variable=variable, location=0.0, scale=1.0), unit_circuit)
+    circuit = (
+        RustworkxCircuitToLayeredCircuitConverter.convert(data=unit_circuit)
+        .log_truncated(
+            event=SimpleEvent.from_data({variable: support}).as_composite_set()
+        )
+        .distribution.to_namespace(
+            namespace=array_backend, floating_point_type=array_backend.float32
+        )
+    )
+    truncation = circuit.log_truncated(
+        event=SimpleEvent.from_data({variable: interval}).as_composite_set()
+    )
+    assert truncation.distribution is None
+    assert truncation.log_probability == -np.inf
+
+
+def test_a_probability_within_a_truncated_gaussian_never_exceeds_one(array_backend):
+    """
+    An interval that starts on the other side of the mean than the support, but covers
+    nearly all of it, has at most the probability one.
+    """
+    layer = TruncatedGaussianLayer(
+        node_variables=np.zeros(1, dtype=np.int64),
+        interval=array_backend.asarray([[-1e-8, 2.22]], dtype=array_backend.float32),
+        bounds=np.array([[int(Bound.CLOSED), int(Bound.CLOSED)]]),
+        location=array_backend.asarray([0.0], dtype=array_backend.float32),
+        log_scale=array_backend.asarray([0.0], dtype=array_backend.float32),
+    )
+    [probability] = layer.probability_between(bounds=np.array([1e-20, 2.22]))
+    assert float(probability) == 1.0
 
 
 # %% numeric queries compile with jax

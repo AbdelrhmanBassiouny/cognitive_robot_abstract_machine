@@ -71,6 +71,28 @@ class GaussianDistribution(ContinuousDistribution):
         """
         return norm.cdf(events[:, 0], loc=self.location, scale=self.scale)
 
+    def survival_function(self, *, events: npt.NDArray) -> npt.NDArray:
+        """
+        :param events: The events, one per row.
+        :return: The probability of a value above every event, which stays precise far
+            above the location, where the cumulative probability rounds to one.
+        """
+        return norm.sf(events[:, 0], loc=self.location, scale=self.scale)
+
+    def probabilities_between(self, *, bounds: npt.NDArray) -> npt.NDArray:
+        """
+        Like :meth:`ContinuousDistribution.probabilities_between`, but precise far above
+        the location too.
+        """
+        probabilities = super().probabilities_between(bounds=bounds)
+        above_location = bounds[:, 0] > self.location
+        if above_location.any():
+            survival = self.survival_function(
+                events=bounds[above_location].reshape(-1, 1)
+            ).reshape(-1, 2)
+            probabilities[above_location] = survival[:, 0] - survival[:, 1]
+        return probabilities
+
     def univariate_log_mode(self) -> UnivariateLogMode:
         return UnivariateLogMode(
             assignment=singleton(self.location),
@@ -143,10 +165,9 @@ class GaussianDistribution(ContinuousDistribution):
     def log_conditional_from_simple_interval_if_not_singleton(
         self, *, interval: SimpleInterval
     ) -> LogTruncation[ContinuousDistribution]:
-        cdf_values = self.cumulative_distribution_function(
-            events=simple_interval_as_array(interval).reshape(-1, 1)
+        [probability] = self.probabilities_between(
+            bounds=simple_interval_as_array(interval).reshape(1, 2)
         )
-        probability: float = cdf_values[1] - cdf_values[0]
         if probability <= 0.0:
             return LogTruncation.impossible()
 
@@ -235,6 +256,16 @@ class TruncatedGaussianDistribution(
         :return: The cumulative probability of every event.
         """
         return self.truncated_normal.cdf(events[:, 0])
+
+    def survival_function(self, *, events: npt.NDArray) -> npt.NDArray:
+        """
+        See :meth:`GaussianDistribution.survival_function`, here within the truncation
+        interval.
+
+        :param events: The events, one per row.
+        :return: The probability of a value above every event.
+        """
+        return self.truncated_normal.sf(events[:, 0])
 
     def univariate_log_mode(self) -> UnivariateLogMode:
         """

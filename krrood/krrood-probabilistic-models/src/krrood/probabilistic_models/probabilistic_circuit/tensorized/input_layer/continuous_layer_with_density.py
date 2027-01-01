@@ -290,10 +290,7 @@ class ContinuousLayerWithConstrainedSupport(ContinuousLayerWithDensity, ABC):
         lower, upper = float(interval.lower), float(interval.upper)
         left_bound, right_bound = int(interval.left), int(interval.right)
 
-        cumulative = self.cumulative_distribution_of_nodes_from_column(
-            values=np.array([lower, upper])
-        )
-        probability = cumulative[1] - cumulative[0]
+        probability = self.probability_between(bounds=np.array([lower, upper]))
         alive = probability > 0
 
         # the bounds of the intersection: the tighter side wins, and where the two

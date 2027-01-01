@@ -146,6 +146,21 @@ class HasLocationAndScale:
             values=values, location=self.location, scale=self.scale
         )
 
+    def normal_probability_between(
+        self, *, lower: NodeValues, upper: NodeValues
+    ) -> NodeValues:
+        """
+        :param lower: The lower bounds, which broadcast against the nodes.
+        :param upper: The upper bounds, which broadcast against the nodes.
+        :return: The probability the Gaussian of every node gives the values between the
+            bounds.
+        """
+        return NormalDistributionFunctions.from_arrays(
+            self.location, self.scale
+        ).probability_between(
+            lower=lower, upper=upper, location=self.location, scale=self.scale
+        )
+
     def has_equal_parameters(self, *, other: Self) -> bool:
         """
         :param other: A layer that :meth:`LeafLayer.concatenate` may join with this one.
@@ -188,6 +203,14 @@ class GaussianLayer(HasLocationAndScale, ContinuousLayerWithDensity):
         return self.normal_cumulative_distribution(
             values=self.float_column(values=values)
         )
+
+    def probability_between(self, *, bounds: SampleColumn) -> NodeValues:
+        """
+        Like :meth:`AbstractContinuousLayer.probability_between`, but precise far above
+        the location too.
+        """
+        lower, upper = self.float_column(values=bounds)
+        return self.normal_probability_between(lower=lower, upper=upper)
 
     def raw_moments(self, *, order: int) -> list[NodeValues]:
         r"""
@@ -319,10 +342,7 @@ class GaussianLayer(HasLocationAndScale, ContinuousLayerWithDensity):
             node.
         """
         lower, upper = float(interval.lower), float(interval.upper)
-        cumulative = self.cumulative_distribution_of_nodes_from_column(
-            values=np.array([lower, upper])
-        )
-        probability = cumulative[1] - cumulative[0]
+        probability = self.probability_between(bounds=np.array([lower, upper]))
         alive = probability > 0
         log_probabilities = np.where(
             alive, np.log(np.where(alive, probability, 1.0)), -np.inf
@@ -401,23 +421,12 @@ class TruncatedGaussianLayer(
         return 4 * self.number_of_nodes
 
     @property
-    def cumulative_distribution_to_lower(self) -> NodeValues:
-        """
-        :return: The untruncated cumulative distribution at the lower bound of every
-            node.
-        """
-        return self.normal_cumulative_distribution(values=self.lower)
-
-    @property
     def normalizing_constant(self) -> NodeValues:
         """
         :return: The probability of the support of every node under its untruncated
             Gaussian.
         """
-        return (
-            self.normal_cumulative_distribution(values=self.upper)
-            - self.cumulative_distribution_to_lower
-        )
+        return self.normal_probability_between(lower=self.lower, upper=self.upper)
 
     def log_likelihood_of_nodes_from_column(
         self, *, values: SampleColumn
@@ -439,14 +448,31 @@ class TruncatedGaussianLayer(
             self.lower <= column,
             self.lower < column,
         )
-        untruncated = self.normal_cumulative_distribution(values=column)
         result = (
-            untruncated - self.cumulative_distribution_to_lower
-        ) / self.normalizing_constant
+            self.normal_probability_between(lower=self.lower, upper=column)
+            / self.normalizing_constant
+        )
         return self.namespace.where(
             left_included,
             self.namespace.minimum(self.namespace.maximum(result, 0.0), 1.0),
             0.0,
+        )
+
+    def probability_between(self, *, bounds: SampleColumn) -> NodeValues:
+        """
+        Like :meth:`AbstractContinuousLayer.probability_between`, but precise far above
+        the location too.
+        """
+        lower, upper = (
+            self.namespace.minimum(
+                self.namespace.maximum(bound, self.lower), self.upper
+            )
+            for bound in self.float_column(values=bounds)
+        )
+        return self.namespace.minimum(
+            self.normal_probability_between(lower=lower, upper=upper)
+            / self.normalizing_constant,
+            1.0,
         )
 
     def sample_of_nodes(
