@@ -124,6 +124,19 @@ def test_a_statement_backing_off_stops_short_of_what_stands_behind():
     assert 0.06 < scene.distance_gone() < scene.gap
 
 
+def test_a_statement_backs_off_for_as_long_as_the_base_gets_further():
+    """
+    A statement gives up on an action that gets nowhere for 5 s; backing off this far
+    takes longer than that, but gets somewhere all the time.
+    """
+    scene = RobotBeforeAWall.from_gap(gap=3.0)
+
+    outcome = scene.outcome_of(step=a(BackOffAction)(distance=2.0))
+
+    assert outcome.succeeded, outcome.failure
+    assert scene.distance_gone() == pytest.approx(2.0, abs=0.01)
+
+
 # %% no room at all
 
 

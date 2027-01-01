@@ -641,7 +641,7 @@ class BackOffAction(MovesAsFarAsItGoes, SequentialAction):
     metres; less than :attr:`distance`.
     """
 
-    stall_timeout: timedelta = timedelta(seconds=2)
+    stall_timeout: timedelta = timedelta(seconds=1)
     """
     How long the base may go without getting further back before it has come as far as
     it can; shorter than what a statement running this action gives it.
@@ -654,8 +654,7 @@ class BackOffAction(MovesAsFarAsItGoes, SequentialAction):
             world_T_goal, reference_frame=self.world.root
         ).pose
         return [
-            self.until_it_stalls(
-                name="back off as far as there is room",
+            self.move_until_it_stalls(
                 step=DriveTheBaseAction(goal_pose=goal_pose),
                 timeout=self.stall_timeout,
             ),

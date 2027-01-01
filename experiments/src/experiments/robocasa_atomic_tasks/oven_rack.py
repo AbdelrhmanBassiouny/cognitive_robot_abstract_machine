@@ -1082,6 +1082,19 @@ class PullTheOvenRackOutAction(MovesAsFarAsItGoes, SequentialAction):
             ),
         ]
 
+    @staticmethod
+    def until_it_stalls(*, name: str, step: StatechartNode) -> Deferred:
+        """
+        :param name: What the step does.
+        :param step: A step that moves the bar or the hand along it.
+        :return: A new node running the step once its turn comes, done once it reached
+            its goal or stopped approaching it, having moved the bar or the hand as far
+            as they go.
+        """
+        return Deferred(
+            name=name, task=MovesAsFarAsItGoes.move_until_it_stalls(step=step)
+        )
+
     def failed_step(self) -> str | None:
         """
         :return: The name of the innermost step that failed or was interrupted in the
