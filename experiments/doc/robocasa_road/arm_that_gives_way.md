@@ -63,6 +63,8 @@ its answer. We did not change the code to rescue this result.
 - It looks every 20 ms, so a knock is over before it can act.
 - Speeding up the arm feels like a small press too.
 - The simulated arm is free of friction errors and noise in its torques. A real one is not.
+- The same seed is not the same run twice: seed 123 as it is pressed the door with 175, 201 and 431 N in three
+  runs. Take the worst of ten as a rough number.
 - One kitchen, one oven, one robot.
 
 An arm that gives way is known practice: Jain and Kemp (2010) opened doors and drawers they had no model of with a
