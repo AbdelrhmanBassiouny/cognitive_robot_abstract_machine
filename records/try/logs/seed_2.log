@@ -1,0 +1,181 @@
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+[robosuite WARNING] No private macro file found! (macros.py:57)
+WARNING:macros.py::57 <module> No private macro file found!
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:58)
+WARNING:macros.py::58 <module> It is recommended to use a private macro file
+[robosuite WARNING] To setup, run: python /opt/cram/robosuite_repo/robosuite/scripts/setup_macros.py (macros.py:59)
+WARNING:macros.py::59 <module> To setup, run: python /opt/cram/robosuite_repo/robosuite/scripts/setup_macros.py
+[robosuite WARNING] Could not import robosuite_models. Some robots may not be available. If you want to use these robots, please install robosuite_models from source (https://github.com/ARISE-Initiative/robosuite_models) or through pip install. (__init__.py:30)
+WARNING:__init__.py::30 <module> Could not import robosuite_models. Some robots may not be available. If you want to use these robots, please install robosuite_models from source (https://github.com/ARISE-Initiative/robosuite_models) or through pip install.
+[robosuite WARNING] Could not load the mink-based whole-body IK. Make sure you install related import properly (e.g. pip install mink==0.0.5), otherwise you will not be able to use the default IK controller setting for GR1 robot. (__init__.py:40)
+WARNING:__init__.py::40 <module> Could not load the mink-based whole-body IK. Make sure you install related import properly (e.g. pip install mink==0.0.5), otherwise you will not be able to use the default IK controller setting for GR1 robot.
+[robosuite WARNING] No private macro file found! (macros.py:28)
+WARNING:macros.py::28 <module> No private macro file found!
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:29)
+WARNING:macros.py::29 <module> It is recommended to use a private macro file
+[robosuite WARNING] To setup, run: python /opt/cram/robocasa_repo/robocasa/scripts/setup_macros.py (macros.py:30)
+WARNING:macros.py::30 <module> To setup, run: python /opt/cram/robocasa_repo/robocasa/scripts/setup_macros.py
+WARNING: mimicgen environments not imported since mimicgen is not installed!
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+[robosuite INFO] Loading controller configuration from: /opt/cram/robosuite_repo/robosuite/controllers/config/robots/default_pandaomron.json (composite_controller_factory.py:121)
+INFO:robosuite_logs:Loading controller configuration from: /opt/cram/robosuite_repo/robosuite/controllers/config/robots/default_pandaomron.json
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/e7b2a7899631161540e74964e1759f48_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/b2bed52938b0023e643d255340ffa485_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/350b8ba4619db2c47c2590771ac25b96_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/6d41d70f55e37075f198cb76a757f750_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/13e0694dbe4976c1d6586c7319bbb76d_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/e05dc37fd634b510a95c3073727e7330_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/a54b0d27e234c1b66bf79024c115c53d_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/d174415d3a535aecae19125ae19fa079_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/304194ccdff573bbda6287dcd8dd23a0_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/4092003dbf95f8b682b833af359f4600_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/1a0e30d7c0157ee063b7941d4c749cb3_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/2ed872c191dfadce090c6091d8366594_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/67812d9fb51a6a37704f5a68e7945a66_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/c5b665d105129df808a5aedcf8bc86cd_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/d2fa3662142914cc23c6fae7cf540db6_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/dee1882b889e6bb8ff121e023f0bc7a2_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/59862d50441d76c8c2039853d72e966e_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/2253362da664f7fa348922e5bce3d4a3_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/37431aa366db6bc65ce3526b0bbce1b8_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/8da3390928b87f1b85b4957f001a074d_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/b016a1c631f73b1e005e95da54f99a7b_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/a9a4faf4bb08b1f48d60c83f69e862ea_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/a660023e1b302ffe7056cbdc062b4572_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/b60fc8d9fc96c758d0cbf19e8a6c1eaf_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/6ebd22e66ef529a49ef85ff77cbd37c9_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/c5affd8b6f07b0132fb8c63874cfad4a_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/cd3b39f9dcb50e3d685b9d612c3ba4b3_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/273fa44bd10d024196fc37511336196d_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/4d50539d0e3221450197a34a0ca1b148_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/a6f558d859fd9e67e375751db8a0bf6b_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/29086836c144e7cc69c7821f9c72eb9e_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/5ff2989aabe140d5972414cdcb6e406f_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/beda3290d709479d3be7fd955176291d.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/d36af9440e1e460c3b59687843a7d1a7.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/38fab4050d602bac34e273b8bae76142.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/3ac528d959aa35610d9b51721ae9e72d.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/19c98e324b1e070bc2a9a5f5ce707bf2.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/95c78ceceb7c7ed1e3ce9a54f7488bbc.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/81dfc5c549245d8f34647680f9c0a139.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/eeb82d06225333dfdbf7493249ea3e15.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/01f66039430324f2bec7c8e1858076f3.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/1b53238d3e151bd4fa3e1164240d7b97.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/8de288097b626fa0e681edc9d70d58f8_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/fa2f43ec751a53b3375158c7fb760b3c_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/b08e0c6b9a1771ce59cbc49ece9b3f42_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/67546cdcaa179122fdf2f78068df5e4d_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/334c4d7caea00235b2e5af39945cc01c_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/b6a109d8ed5fdfe58641ff48b0d7e09f_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/bc9b2ca632f0425f7d891fa0baa09a9f_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/987934566f9f58114465e548c5a9d754_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/9de9f62161e4ee0b8761c7cd41f37530_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/4a50874531de156c5a0e9eb78c66106d_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/b265da2f3e2e5cb753b653ed96a2aeae_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/cc73ab2c1a696ead1f3f174da5c9f7a7_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/871fd45c51e5b09967035b5850be3234_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/a97def92c7bf98357b3e8789c30ce9fd_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/828344dfdd1b9a3dcf98680f1de1047f_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/4906a4b287d321eeecede2afe277023d_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/11450dbf9294ce0e80fcdfe012a5a5e4_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/ed9848a4bd5b97829cce143ae540e023_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/686be909e59529dd208cea10d5bb1771_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/8ea78be8b520be6239f70591e6b83c6e_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/468f52e3384384b9b4373bf890f8219d_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/f2fe473c10dc26145ff58466e1e650cd_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/faca6baaf38dcf9576c7d15b180ac80c_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/47bb21672ebdaa9b942cc1ec1a0467a9_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/9e55830d17b46e1a5f7bbaea1810c27d_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/ee6a6b7cff44b981baabf19a9486cc03_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/43b19ec38fba7594be31b342ce030b52_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/08aafd43c46bcbffff0166d3a3b674c0_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/fcf2ba46cacd7159a42ae2c642b80727_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/be7dd5bf6b10a38da23ff03742f7400e_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/1dea7972c3a5911c2be19bcf1fab017f_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/4284ef15920f9005113b896754a55dce_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/23ff3bc6d2acb8b11a1d78ea5c964114_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/145d8385d0d1d58346048809f41c704d_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/373caee807f6ca0bc507e54b5c9d404d_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/c1973268b253249240412d361e09ecf7_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/f8d10bd26214ddc2937e39d451d4dcba_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/16d7c94f8f0347794b99b76bcef13ba6_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/a2cdc134c99cb64c74d61fdb288539b6_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/266b9b88d264de7793edfb83e529ddce_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/7cb5734cf27bf9343eb84a38a9cb6e0b_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/1c3ef267261c064a41170d0e0f1e307a_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/2413bee3784cce71c0d9174c881bde29_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/c8b7e9c481b6ca991b31cd2ec81fd398_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/b06800d763e9996b72d8642b1e1a81b3_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/2f14c3abc1b2da3cfb950b682ad5c404_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/63204f57adb8681e46b2bcfdaee7801d_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/5db4d6ae74f2d6943f133968d6916cad_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/2c7cb4d7aa30aaf3bd6ffc9aca52b115_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/def6cf533f8155fcbd9280c71b6ae8a6_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/663769ea81136dae89e47168ab86b7ec_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/758ec1bb9550fbcc5d33184d3ec0e5f2_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/edf662c32e9780eb9c58cf4edb6d5a37_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/fe62c41c52d912dde096c49ee80237c3_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/7ec37d7934d7c1a86f44859c19da78ff_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/03cd6ecfceaa7f6e851ec9e786abcf13_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/d82768767c74d35891eb47ab7a48533c_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/7b8ca93dd08a3130f0fd128f4db6fa3a_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/8b32f18c7e510fedc63ccbd0808d8d8d_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/e68e71cf311d90ea38431eae0a69a821_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/02aa60a921b5c40c85e54ab3f27c3f72_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/7967287579dd371e360e2befb9abfc1f_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/cb6c0d6d9041fcb8d5bf61420868f88f_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/102b3897e34abe9d56610622cd6de547_undecomposed.obj".
+INFO:experiments.robocasa_atomic_tasks.tasks:PickPlaceCounterToOven: Place the corn on the rack of the oven.
+INFO:experiments.robocasa_atomic_tasks.episode:Physical simulation started in 6 s
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 864 boxes around 105 obstacles, path of 2 points, in 1.5 s
+Traceback (most recent call last):
+  File "/home/user/cognitive_robot_abstract_machine/coraplex/src/coraplex/plans/executors.py", line 369, in attempt
+    self._run()
+  File "/home/user/cognitive_robot_abstract_machine/coraplex/src/coraplex/plans/executors.py", line 686, in _run
+    super()._run()
+  File "/home/user/cognitive_robot_abstract_machine/coraplex/src/coraplex/plans/executors.py", line 546, in _run
+    self.tick()
+  File "/home/user/cognitive_robot_abstract_machine/cramph/src/cramph/executor.py", line 538, in tick
+    self.statechart.tick()
+  File "/home/user/cognitive_robot_abstract_machine/cramph/src/cramph/statechart.py", line 914, in tick
+    self._end_if_cancelled()
+  File "/home/user/cognitive_robot_abstract_machine/cramph/src/cramph/statechart.py", line 1030, in _end_if_cancelled
+    cancelling_node.raise_pending_exception()
+  File "/home/user/cognitive_robot_abstract_machine/cramph/src/cramph/node.py", line 3294, in raise_pending_exception
+    raise exception
+giskardpy.motion_statechart.exceptions.CollisionViolatedError: Violated collision constraints: 
+('robot0_link6', 'oven_main_group_main'): -0.00046152138368220374 < 0.0
+
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/user/cognitive_robot_abstract_machine/experiments/scripts/robocasa_atomic_tasks/run_oven_chain.py", line 58, in <module>
+    chain.run()
+  File "/home/user/cognitive_robot_abstract_machine/experiments/src/experiments/robocasa_atomic_tasks/tasks.py", line 169, in run
+    self.solve(episode)
+  File "/home/user/cognitive_robot_abstract_machine/experiments/src/experiments/robocasa_atomic_tasks/oven_chain.py", line 273, in solve
+    job.solve(episode)
+  File "/home/user/cognitive_robot_abstract_machine/experiments/src/experiments/robocasa_atomic_tasks/oven.py", line 91, in solve
+    episode.run([step]).raise_if_failed()
+  File "/home/user/cognitive_robot_abstract_machine/coraplex/src/coraplex/plans/executors.py", line 118, in raise_if_failed
+    raise self.failure
+coraplex.plans.failures.MotionViolatedCollisionAvoidance: Violated collision constraints: 
+('robot0_link6', 'oven_main_group_main'): -0.00046152138368220374 < 0.0
+

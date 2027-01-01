@@ -1,0 +1,45 @@
+/opt/cram/bin/whole.sh /opt/cram/runs/whole_chain 40
+/opt/cram/bin/whole.sh /opt/cram/runs/whole_chain 42
+/opt/cram/bin/whole.sh /opt/cram/runs/whole_chain 43
+/opt/cram/bin/whole.sh /opt/cram/runs/whole_chain 44
+/opt/cram/bin/whole.sh /opt/cram/runs/whole_chain 49
+/opt/cram/bin/whole.sh /opt/cram/runs/whole_chain 100
+/opt/cram/bin/whole.sh /opt/cram/runs/whole_chain 101
+/opt/cram/bin/whole.sh /opt/cram/runs/whole_chain 102
+/opt/cram/bin/whole.sh /opt/cram/runs/whole_chain 103
+/opt/cram/bin/whole.sh /opt/cram/runs/whole_chain 104
+/opt/cram/bin/whole.sh /opt/cram/runs/whole_chain 105
+/opt/cram/bin/whole.sh /opt/cram/runs/whole_chain 106
+/opt/cram/bin/whole.sh /opt/cram/runs/whole_chain 107
+/opt/cram/bin/whole.sh /opt/cram/runs/whole_chain 108
+/opt/cram/bin/whole.sh /opt/cram/runs/whole_chain 109
+/opt/cram/bin/alone.sh /opt/cram/runs/rack_out_alone 40 'rack out'
+/opt/cram/bin/alone.sh /opt/cram/runs/rack_out_alone 42 'rack out'
+/opt/cram/bin/alone.sh /opt/cram/runs/rack_out_alone 43 'rack out'
+/opt/cram/bin/alone.sh /opt/cram/runs/rack_out_alone 44 'rack out'
+/opt/cram/bin/alone.sh /opt/cram/runs/rack_out_alone 49 'rack out'
+/opt/cram/bin/alone.sh /opt/cram/runs/rack_out_alone 100 'rack out'
+/opt/cram/bin/alone.sh /opt/cram/runs/rack_out_alone 101 'rack out'
+/opt/cram/bin/alone.sh /opt/cram/runs/rack_out_alone 102 'rack out'
+/opt/cram/bin/alone.sh /opt/cram/runs/rack_out_alone 103 'rack out'
+/opt/cram/bin/alone.sh /opt/cram/runs/rack_out_alone 104 'rack out'
+/opt/cram/bin/alone.sh /opt/cram/runs/rack_out_alone 105 'rack out'
+/opt/cram/bin/alone.sh /opt/cram/runs/rack_out_alone 106 'rack out'
+/opt/cram/bin/alone.sh /opt/cram/runs/rack_out_alone 107 'rack out'
+/opt/cram/bin/alone.sh /opt/cram/runs/rack_out_alone 108 'rack out'
+/opt/cram/bin/alone.sh /opt/cram/runs/rack_out_alone 109 'rack out'
+/opt/cram/bin/alone.sh /opt/cram/runs/last_four_jobs 40 'food onto the tray' 'rack in' 'door shut' 'oven on'
+/opt/cram/bin/alone.sh /opt/cram/runs/last_four_jobs 42 'food onto the tray' 'rack in' 'door shut' 'oven on'
+/opt/cram/bin/alone.sh /opt/cram/runs/last_four_jobs 43 'food onto the tray' 'rack in' 'door shut' 'oven on'
+/opt/cram/bin/alone.sh /opt/cram/runs/last_four_jobs 44 'food onto the tray' 'rack in' 'door shut' 'oven on'
+/opt/cram/bin/alone.sh /opt/cram/runs/last_four_jobs 49 'food onto the tray' 'rack in' 'door shut' 'oven on'
+/opt/cram/bin/alone.sh /opt/cram/runs/last_four_jobs 100 'food onto the tray' 'rack in' 'door shut' 'oven on'
+/opt/cram/bin/alone.sh /opt/cram/runs/last_four_jobs 101 'food onto the tray' 'rack in' 'door shut' 'oven on'
+/opt/cram/bin/alone.sh /opt/cram/runs/last_four_jobs 102 'food onto the tray' 'rack in' 'door shut' 'oven on'
+/opt/cram/bin/alone.sh /opt/cram/runs/last_four_jobs 103 'food onto the tray' 'rack in' 'door shut' 'oven on'
+/opt/cram/bin/alone.sh /opt/cram/runs/last_four_jobs 104 'food onto the tray' 'rack in' 'door shut' 'oven on'
+/opt/cram/bin/alone.sh /opt/cram/runs/last_four_jobs 105 'food onto the tray' 'rack in' 'door shut' 'oven on'
+/opt/cram/bin/alone.sh /opt/cram/runs/last_four_jobs 106 'food onto the tray' 'rack in' 'door shut' 'oven on'
+/opt/cram/bin/alone.sh /opt/cram/runs/last_four_jobs 107 'food onto the tray' 'rack in' 'door shut' 'oven on'
+/opt/cram/bin/alone.sh /opt/cram/runs/last_four_jobs 108 'food onto the tray' 'rack in' 'door shut' 'oven on'
+/opt/cram/bin/alone.sh /opt/cram/runs/last_four_jobs 109 'food onto the tray' 'rack in' 'door shut' 'oven on'

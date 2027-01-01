@@ -1,0 +1,137 @@
+== /opt/cram/runs/whole_chain
+
+# seed_40 at the end: door open=y rack out=n food onto the tray=n rack in=y door shut=n oven on=n | sim 35 cpu 40
+DOOR_OPEN          y  door -0.000>1.050 (-0.000..1.050) rack 0.000>0.000 (0.000..0.000) sim 19 cpu 20
+    any press {'door': (1518, 'gripper0_right_finger_joint2_tip'), 'rack0': (2, 'oven_tray_main')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (1, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'door_joint': 1.0, 'Handle001_joint': 0.06, 'lever_joint': 0.3}
+RACK_OUT           n! door 1.050>1.050 (1.050..1.050) rack 0.000>-0.004 (-0.014..0.000) sim 16 cpu 20
+    any press {'door': (0, None), 'rack0': (1350, 'gripper0_right_leftfinger')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (1, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (1040, 'gripper0_right_leftfinger') tray (0, '') oven front (1522, 'robot0_link5')
+    moved {'Handle001_joint': 0.04, 'lever_joint': 0.16}
+    ERROR MotionViolatedCollisionAvoidance: Violated collision constraints:  ('robot0_link3', 'oven_main_group_door'): -0.00047734548830114963 < 0.0 
+
+# seed_42 at the end: door open=y rack out=n food onto the tray=n rack in=y door shut=n oven on=n | sim 33 cpu 45
+DOOR_OPEN          y  door -0.000>1.050 (-0.000..1.052) rack 0.000>0.000 (0.000..0.000) sim 19 cpu 23
+    any press {'door': (995, 'gripper0_right_finger_joint2_tip'), 'rack0': (0, 'oven_tray_main')} {'obj_main': (1, 'obj_container_main'), 'obj_container_main': (1, 'counter_main_main_group_main'), 'oven_tray_main': (0, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'door_joint': 1.0, 'Handle001_joint': 0.06, 'lever_joint': 0.3}
+RACK_OUT           n! door 1.050>1.050 (1.050..1.050) rack 0.000>-0.006 (-0.015..0.000) sim 15 cpu 21
+    any press {'door': (0, None), 'rack0': (1366, 'gripper0_right_leftfinger')} {'obj_main': (1, 'obj_container_main'), 'obj_container_main': (1, 'counter_main_main_group_main'), 'oven_tray_main': (0, 'oven_main_group_rack0')} | robot on door (0, '') rack (1030, 'gripper0_right_leftfinger') tray (0, '') oven front (1518, 'robot0_link5')
+    moved {'Handle001_joint': 0.04, 'lever_joint': 0.15}
+    ERROR MotionViolatedCollisionAvoidance: Violated collision constraints:  ('robot0_link6', 'oven_main_group_main'): -0.0047587298590668105 < -0.004 
+
+# seed_43 at the end: door open=y rack out=n food onto the tray=n rack in=y door shut=n oven on=n | sim 40 cpu 49
+DOOR_OPEN          y  door -0.000>1.050 (-0.000..1.052) rack 0.000>0.000 (0.000..0.000) sim 19 cpu 20
+    any press {'door': (994, 'gripper0_right_finger_joint2_tip'), 'rack0': (2, 'oven_tray_main')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'door_joint': 1.0, 'Handle001_joint': 0.06, 'lever_joint': 0.3}
+RACK_OUT           n! door 1.050>1.050 (1.050..1.050) rack 0.000>-0.020 (-0.020..0.000) sim 21 cpu 29
+    any press {'door': (524, 'robot0_link3'), 'rack0': (1437, 'gripper0_right_leftfinger')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (1224, 'gripper0_right_leftfinger') tray (0, '') oven front (1527, 'robot0_link5')
+    moved {'rack0_joint': -0.05, 'Handle001_joint': 0.05, 'lever_joint': 0.2}
+    ERROR MotionViolatedCollisionAvoidance: Violated collision constraints:  ('robot0_link3', 'oven_main_group_door'): -0.005856674004980088 < 0.0 ('robot0_link4', 'oven_main_group_door'): -0.002780688813371407 < 0.0 
+
+# seed_44 at the end: door open=y rack out=n food onto the tray=n rack in=n door shut=n oven on=n | sim 114 cpu 146
+DOOR_OPEN          y  door -0.000>1.050 (-0.000..1.050) rack 0.000>0.000 (0.000..0.000) sim 19 cpu 19
+    any press {'door': (989, 'gripper0_right_finger_joint2_tip'), 'rack0': (2, 'oven_tray_main')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'door_joint': 1.0, 'Handle001_joint': 0.06, 'lever_joint': 0.3}
+RACK_OUT           n! door 1.050>1.050 (1.050..1.050) rack 0.000>0.099 (-0.009..0.099) sim 94 cpu 127
+    any press {'door': (0, None), 'rack0': (865, 'gripper0_right_leftfinger')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (32, 'oven_main_group_rack0')} | robot on door (0, '') rack (861, 'gripper0_right_leftfinger') tray (28, 'gripper0_right_right_gripper') oven front (2133, 'robot0_link5')
+    moved {'rack0_joint': 0.31, 'Handle001_joint': 0.16, 'lever_joint': 0.44}
+    ERROR MotionDidNotFinish: Motion did not finish, following motions did not succeed: Sequence#0 (FAILED), PullTheOvenRackOutAction#1 (FAILED), pull the rack out, try 1#2 (FAILED), ExternalCollisionAvoidance#10 (RUNNING), ExternalCollisionAvoidance/task#11 (RUNNING), SelfCollisionAvoidance#13 (RUNNING), SelfCollisionAvoidance/task#14 (R
+
+# seed_49 at the end: door open=y rack out=n food onto the tray=n rack in=y door shut=n oven on=n | sim 35 cpu 38
+DOOR_OPEN          y  door -0.000>1.050 (-0.000..1.050) rack 0.000>0.000 (0.000..0.000) sim 19 cpu 19
+    any press {'door': (984, 'gripper0_right_finger_joint2_tip'), 'rack0': (2, 'oven_tray_main')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'door_joint': 1.0, 'Handle001_joint': 0.06, 'lever_joint': 0.3}
+RACK_OUT           n! door 1.050>1.050 (1.050..1.050) rack 0.000>-0.010 (-0.014..0.000) sim 16 cpu 19
+    any press {'door': (0, None), 'rack0': (1279, 'gripper0_right_leftfinger')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (1189, 'gripper0_right_leftfinger') tray (0, '') oven front (2013, 'robot0_link5')
+    moved {'rack0_joint': -0.03, 'Handle001_joint': 0.04, 'lever_joint': 0.16}
+    ERROR MotionViolatedCollisionAvoidance: Violated collision constraints:  ('robot0_link6', 'oven_main_group_main'): -0.00043393232391371285 < 0.0 
+
+# seed_100 at the end: door open=y rack out=n food onto the tray=n rack in=y door shut=n oven on=n | sim 38 cpu 43
+DOOR_OPEN          y  door -0.000>1.050 (-0.000..1.050) rack 0.000>0.000 (0.000..0.000) sim 19 cpu 20
+    any press {'door': (1007, 'gripper0_right_finger_joint2_tip'), 'rack0': (3, 'oven_tray_main')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (3, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'door_joint': 1.0, 'Handle001_joint': 0.06, 'lever_joint': 0.3}
+RACK_OUT           n! door 1.050>1.050 (1.050..1.050) rack 0.000>-0.016 (-0.018..0.000) sim 19 cpu 24
+    any press {'door': (0, None), 'rack0': (1529, 'gripper0_right_right_gripper')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (4, 'oven_main_group_rack0')} | robot on door (0, '') rack (1687, 'gripper0_right_right_gripper') tray (0, '') oven front (1908, 'robot0_link5')
+    moved {'rack0_joint': -0.05, 'Handle001_joint': 0.05, 'lever_joint': 0.18}
+    ERROR MotionViolatedCollisionAvoidance: Violated collision constraints:  ('robot0_link5', 'oven_main_group_main'): -0.00040221261777509203 < 0.0 
+
+# seed_101 at the end: door open=y rack out=n food onto the tray=n rack in=y door shut=n oven on=n | sim 40 cpu 46
+DOOR_OPEN          y  door -0.000>1.050 (-0.000..1.051) rack 0.000>0.000 (0.000..0.000) sim 19 cpu 19
+    any press {'door': (972, 'gripper0_right_finger_joint2_tip'), 'rack0': (3, 'oven_tray_main')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (1, 'counter_main_main_group_main'), 'oven_tray_main': (3, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'door_joint': 1.0, 'Handle001_joint': 0.06, 'lever_joint': 0.3}
+RACK_OUT           n! door 1.050>1.050 (1.050..1.050) rack 0.000>-0.019 (-0.019..0.000) sim 21 cpu 27
+    any press {'door': (254, 'robot0_link3'), 'rack0': (1195, 'gripper0_right_leftfinger')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (1, 'counter_main_main_group_main'), 'oven_tray_main': (4, 'oven_main_group_rack0')} | robot on door (0, '') rack (1156, 'gripper0_right_leftfinger') tray (0, '') oven front (1544, 'robot0_link5')
+    moved {'rack0_joint': -0.05, 'Handle001_joint': 0.05, 'lever_joint': 0.2}
+    ERROR MotionViolatedCollisionAvoidance: Violated collision constraints:  ('robot0_link3', 'oven_main_group_door'): -0.0041905981359544224 < 0.0 
+
+# seed_102 at the end: door open=y rack out=n food onto the tray=n rack in=y door shut=n oven on=n | sim 34 cpu 43
+DOOR_OPEN          y  door -0.000>1.050 (-0.000..1.053) rack 0.000>0.000 (0.000..0.000) sim 19 cpu 22
+    any press {'door': (970, 'gripper0_right_finger_joint2_tip'), 'rack0': (2, 'oven_tray_main')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (1, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'door_joint': 1.0, 'Handle001_joint': 0.06, 'lever_joint': 0.3}
+RACK_OUT           n! door 1.050>1.050 (1.050..1.050) rack 0.000>-0.006 (-0.015..0.000) sim 15 cpu 21
+    any press {'door': (0, None), 'rack0': (1318, 'gripper0_right_leftfinger')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (1, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (1191, 'gripper0_right_leftfinger') tray (0, '') oven front (1558, 'robot0_link5')
+    moved {'Handle001_joint': 0.04, 'lever_joint': 0.15}
+    ERROR MotionViolatedCollisionAvoidance: Violated collision constraints:  ('robot0_link6', 'oven_main_group_main'): -0.004288009561401565 < -0.004 
+
+# seed_103 at the end: door open=y rack out=n food onto the tray=n rack in=y door shut=n oven on=n | sim 38 cpu 45
+DOOR_OPEN          y  door -0.000>1.050 (-0.000..1.050) rack 0.000>0.000 (0.000..0.000) sim 19 cpu 20
+    any press {'door': (1002, 'gripper0_right_finger_joint2_tip'), 'rack0': (2, 'oven_tray_main')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (1, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'door_joint': 1.0, 'Handle001_joint': 0.06, 'lever_joint': 0.3}
+RACK_OUT           n! door 1.050>1.050 (1.050..1.050) rack 0.000>-0.015 (-0.017..0.000) sim 19 cpu 25
+    any press {'door': (0, None), 'rack0': (1512, 'gripper0_right_right_gripper')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (1, 'counter_main_main_group_main'), 'oven_tray_main': (3, 'oven_main_group_rack0')} | robot on door (0, '') rack (1297, 'gripper0_right_right_gripper') tray (0, '') oven front (1904, 'robot0_link5')
+    moved {'rack0_joint': -0.05, 'Handle001_joint': 0.05, 'lever_joint': 0.18}
+    ERROR MotionViolatedCollisionAvoidance: Violated collision constraints:  ('robot0_link5', 'oven_main_group_main'): -0.00025197366961769566 < 0.0 
+
+# seed_104 at the end: door open=y rack out=n food onto the tray=n rack in=y door shut=n oven on=n | sim 38 cpu 45
+DOOR_OPEN          y  door -0.000>1.050 (-0.000..1.053) rack 0.000>0.000 (0.000..0.000) sim 19 cpu 21
+    any press {'door': (1006, 'gripper0_right_finger_joint2_tip'), 'rack0': (2, 'oven_tray_main')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'door_joint': 1.0, 'Handle001_joint': 0.06, 'lever_joint': 0.3}
+RACK_OUT           n! door 1.050>1.050 (1.050..1.050) rack 0.000>-0.016 (-0.016..0.000) sim 19 cpu 25
+    any press {'door': (0, None), 'rack0': (1588, 'gripper0_right_right_gripper')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (3, 'oven_main_group_rack0')} | robot on door (0, '') rack (1591, 'gripper0_right_right_gripper') tray (0, '') oven front (1851, 'robot0_link5')
+    moved {'rack0_joint': -0.06, 'Handle001_joint': 0.05, 'lever_joint': 0.18}
+    ERROR MotionViolatedCollisionAvoidance: Violated collision constraints:  ('robot0_link5', 'oven_main_group_main'): -0.0003450099706700774 < 0.0 
+
+# seed_105 at the end: door open=y rack out=n food onto the tray=n rack in=n door shut=n oven on=n | sim 35 cpu 47
+DOOR_OPEN          y  door -0.000>1.050 (-0.000..1.051) rack 0.000>0.000 (0.000..0.000) sim 19 cpu 22
+    any press {'door': (944, 'gripper0_right_finger_joint2_tip'), 'rack0': (2, 'oven_tray_main')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (1, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'door_joint': 1.0, 'Handle001_joint': 0.06, 'lever_joint': 0.3}
+RACK_OUT           n! door 1.050>1.050 (1.050..1.050) rack 0.000>0.080 (-0.002..0.104) sim 16 cpu 24
+    any press {'door': (0, None), 'rack0': (701, 'gripper0_right_right_gripper')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (1, 'counter_main_main_group_main'), 'oven_tray_main': (288, 'oven_main_group_rack0')} | robot on door (0, '') rack (330, 'gripper0_right_right_gripper') tray (0, '') oven front (2314, 'robot0_link5')
+    DAMAGE [('oven_tray_main', 'PRESSED_HARD', 287.56)]
+    moved {'rack0_joint': 0.25, 'Handle001_joint': 0.04, 'lever_joint': 0.16}
+    ERROR MotionDidNotFinish: Motion did not finish, following motions did not succeed: Sequence#0 (FAILED), PullTheOvenRackOutAction#1 (FAILED), pull the rack out, try 1#2 (FAILED), ExternalCollisionAvoidance#10 (RUNNING), ExternalCollisionAvoidance/task#11 (RUNNING), SelfCollisionAvoidance#13 (RUNNING), SelfCollisionAvoidance/task#14 (R
+
+# seed_106 at the end: door open=y rack out=n food onto the tray=n rack in=y door shut=n oven on=n | sim 31 cpu 39
+DOOR_OPEN          y  door -0.000>1.050 (-0.000..1.050) rack 0.000>0.000 (0.000..0.000) sim 19 cpu 23
+    any press {'door': (946, 'gripper0_right_finger_joint2_tip'), 'rack0': (3, 'oven_tray_main')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (3, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'door_joint': 1.0, 'Handle001_joint': 0.06, 'lever_joint': 0.3}
+RACK_OUT           n! door 1.050>1.050 (1.050..1.050) rack 0.000>-0.002 (-0.003..0.000) sim 11 cpu 16
+    any press {'door': (0, None), 'rack0': (333, 'gripper0_right_leftfinger')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (3, 'oven_main_group_rack0')} | robot on door (0, '') rack (239, 'gripper0_right_leftfinger') tray (0, '') oven front (2214, 'robot0_link5')
+    moved {'Handle001_joint': 0.03, 'lever_joint': 0.12}
+    ERROR MotionViolatedCollisionAvoidance: Violated collision constraints:  ('gripper0_right_right_gripper', 'oven_main_group_main'): -0.004591592271828551 < -0.004 
+
+# seed_107 at the end: door open=y rack out=n food onto the tray=n rack in=n door shut=n oven on=n | sim 46 cpu 58
+DOOR_OPEN          y  door -0.000>1.050 (-0.000..1.053) rack 0.000>0.000 (0.000..0.000) sim 19 cpu 22
+    any press {'door': (944, 'gripper0_right_finger_joint2_tip'), 'rack0': (3, 'oven_tray_main')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (1, 'counter_main_main_group_main'), 'oven_tray_main': (3, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'door_joint': 1.0, 'Handle001_joint': 0.06, 'lever_joint': 0.3}
+RACK_OUT           n! door 1.050>1.050 (1.050..1.050) rack 0.000>0.083 (-0.002..0.100) sim 27 cpu 37
+    any press {'door': (0, None), 'rack0': (382, 'gripper0_right_right_gripper')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (1, 'counter_main_main_group_main'), 'oven_tray_main': (3, 'oven_main_group_rack0')} | robot on door (0, '') rack (262, 'gripper0_right_right_gripper') tray (0, '') oven front (2073, 'robot0_link5')
+    moved {'rack0_joint': 0.26, 'Handle001_joint': 0.06, 'lever_joint': 0.24}
+    ERROR MotionDidNotFinish: Motion did not finish, following motions did not succeed: Sequence#0 (FAILED), PullTheOvenRackOutAction#1 (FAILED), pull the rack out, try 1#2 (FAILED), ExternalCollisionAvoidance#10 (RUNNING), ExternalCollisionAvoidance/task#11 (RUNNING), SelfCollisionAvoidance#13 (RUNNING), SelfCollisionAvoidance/task#14 (R
+
+# seed_108 at the end: door open=y rack out=n food onto the tray=n rack in=y door shut=n oven on=n | sim 30 cpu 38
+DOOR_OPEN          y  door -0.000>1.050 (-0.000..1.052) rack 0.000>0.000 (0.000..0.000) sim 19 cpu 22
+    any press {'door': (983, 'gripper0_right_finger_joint2_tip'), 'rack0': (2, 'oven_tray_main')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'door_joint': 1.0, 'Handle001_joint': 0.06, 'lever_joint': 0.3}
+RACK_OUT           n! door 1.050>1.050 (1.050..1.050) rack 0.000>-0.006 (-0.006..0.000) sim 11 cpu 16
+    any press {'door': (0, None), 'rack0': (801, 'gripper0_right_leftfinger')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (376, 'gripper0_right_leftfinger') tray (0, '') oven front (1943, 'robot0_link5')
+    moved {'Handle001_joint': 0.03, 'lever_joint': 0.12}
+    ERROR MotionViolatedCollisionAvoidance: Violated collision constraints:  ('gripper0_right_right_gripper', 'oven_main_group_main'): -0.004114266351817775 < -0.004 
+
+# seed_109 at the end: door open=y rack out=n food onto the tray=n rack in=y door shut=n oven on=n | sim 32 cpu 39
+DOOR_OPEN          y  door -0.000>1.050 (-0.000..1.053) rack 0.000>0.000 (0.000..0.000) sim 19 cpu 21
+    any press {'door': (963, 'gripper0_right_finger_joint2_tip'), 'rack0': (2, 'oven_tray_main')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (2, 'oven_main_group_rack0')} | robot on door (0, '') rack (0, '') tray (0, '') oven front (0, '')
+    moved {'door_joint': 1.0, 'Handle001_joint': 0.06, 'lever_joint': 0.3}
+RACK_OUT           n! door 1.050>1.050 (1.050..1.050) rack 0.000>0.000 (-0.002..0.000) sim 13 cpu 17
+    any press {'door': (0, None), 'rack0': (163, 'gripper0_right_leftfinger')} {'obj_main': (0, 'obj_container_main'), 'obj_container_main': (0, 'counter_main_main_group_main'), 'oven_tray_main': (62, 'gripper0_right_leftfinger')} | robot on door (0, '') rack (146, 'gripper0_right_leftfinger') tray (0, '') oven front (1936, 'robot0_link7')
+    moved {'Handle001_joint': 0.03, 'lever_joint': 0.14}
+    ERROR MotionViolatedCollisionAvoidance: Violated collision constraints:  ('gripper0_right_leftfinger', 'oven_tray_main'): -0.0057593921315529355 < -0.004 
