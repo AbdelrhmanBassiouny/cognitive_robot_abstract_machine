@@ -84,6 +84,13 @@ throws the hand off the handle, too short for the arm to act. The failure is sai
 - The simulated arm is free of friction errors and noise in its torques. A real one is not.
 - The same seed is not the same run twice: seed 123 as it is pressed the door with 175, 201 and 431 N in three
   runs. Take the worst of ten as a rough number.
+- **It cannot feel a force that cancels inside the hand.** While the door swings, one fingertip presses on the handle with 300 to
+  2845 N, in all 30 door runs, before and after the repair. Added as vectors it is only about 100 to 400 N, and the arm
+  feels only that (up to 678 N in knocks on the blocked door).
+  The fingers slide 2 mm along the bar and one tip catches on a small side step between two pieces of the handle: the
+  bar pushes it out, friction holds it in. The hand does turn with the handle, and the two fingers squeeze each other
+  with only 91 to 200 N. Finger motors at 20 instead of 70 N bring 901 N down to 500 N, but the catch stays (one run).
+  That a smooth bar or less friction removes it, and that a real pad would slip or give, are guesses. Not repaired.
 - One kitchen, one oven, one robot.
 
 An arm that gives way is known practice: Jain and Kemp (2010) opened doors and drawers they had no model of with a
