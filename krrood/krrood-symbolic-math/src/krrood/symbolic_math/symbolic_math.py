@@ -24,6 +24,7 @@ import copy
 import inspect
 import math
 import operator
+import os
 import sys
 import threading
 import weakref
@@ -45,6 +46,7 @@ from krrood.adapters.deserialized_object_tracker import DeserializedObjectTracke
 from krrood.adapters.json_serializer import SubclassJSONSerializer, from_json, to_json
 from krrood.patterns.field_metadata import JSONMetadata
 from krrood.symbolic_math.exceptions import (
+    CasadiBypassesLockError,
     HasFreeVariablesError,
     DuplicateVariablesError,
     WrongNumberOfArgsError,
@@ -64,25 +66,28 @@ EPS: float = sys.float_info.epsilon * 4.0
 
 class CasadiLock:
     """
-    Serialises every construction and copy of a CasADi expression.
+    Lets one thread at a time build and give up CasADi expressions.
 
-    CasADi reference-counts the nodes its expressions share without atomics, so two
-    threads building or copying expressions that reach the same node corrupt those
-    counts and crash the process natively. Every code path that creates or copies an
-    expression from more than one thread must hold this lock.
+    All expressions of a process share one node per constant. Without this lock, a
+    thread may free a node that CasADi has just handed to another thread.
 
     .. note::
-        Take it innermost. A memoized call already copies its cached expression under
-        this lock, so acquiring a memoization lock while holding this one would order
-        the two locks both ways round.
+        :meth:`guard_casadi` makes CasADi itself take this lock, once per call. Never
+        wait for another lock while holding it, nor in a finalizer or a CasADi callback.
     """
 
     _lock: ClassVar[threading.RLock] = threading.RLock()
     """
-    The single lock every CasADi expression is built and copied under.
+    The single lock of the process, because its expressions share their constants.
 
-    Reentrant because building an expression composes other expressions, and copying one
-    copies the expressions it contains.
+    Reentrant because a thread that holds it, or a callback that CasADi runs, may itself
+    call CasADi.
+    """
+
+    _abandoned_objects: ClassVar[list[Any]] = []
+    """
+    The native objects that nothing refers to any more, until a thread that holds the
+    lock deletes them.
     """
 
     def __enter__(self) -> CasadiLock:
@@ -102,6 +107,99 @@ class CasadiLock:
         Lets the next thread into CasADi.
         """
         self._lock.release()
+
+    @classmethod
+    def guard_casadi(cls) -> None:
+        """
+        Makes every call into CasADi take this lock, and every CasADi object be deleted
+        by a thread that holds it.
+
+        Exempt are the calls that touch no expression node and have to be fast: reading
+        a shape, and binding and evaluating a compiled function through its buffer.
+
+        :raises CasadiBypassesLockError: if CasADi has no classes whose deletion could be
+            guarded.
+        """
+        casadi_classes = [
+            member
+            for member in vars(ca.casadi).values()
+            if isinstance(member, type) and "__swig_destroy__" in vars(member)
+        ]
+        if not casadi_classes:
+            raise CasadiBypassesLockError(casadi_version=ca.__version__)
+        native_functions = vars(ca._casadi)
+        exempt_functions = {
+            ca._casadi._function_buffer_eval,
+            ca._casadi.FunctionBuffer_set_arg,
+            ca._casadi.FunctionBuffer_set_res,
+            ca._casadi.GenSX_size1,
+            ca._casadi.GenSX_size2,
+            ca._casadi.GenDM_size1,
+            ca._casadi.GenDM_size2,
+        }
+        native_functions.update(
+            {
+                name: cls._guard_call(call=function)
+                for name, function in native_functions.items()
+                if callable(function) and function not in exempt_functions
+            }
+        )
+        delete_native_object = cls._guard_deletion()
+        for casadi_class in casadi_classes:
+            casadi_class.__del__ = delete_native_object
+        if sys.platform != "win32":
+            os.register_at_fork(
+                before=cls._lock.acquire,
+                after_in_parent=cls._lock.release,
+                after_in_child=cls._lock.release,
+            )
+
+    @classmethod
+    def _guard_call(cls, *, call: Callable[..., Any]) -> Callable[..., Any]:
+        """
+        :param call: A function of CasADi's native module.
+        :return: The same function, holding this lock while it runs.
+        """
+        lock = cls._lock
+        abandoned_objects = cls._abandoned_objects
+
+        @wraps(call)
+        def guarded_call(*arguments: Any) -> Any:
+            """
+            Calls the native function while holding the lock.
+            """
+            with lock:
+                if abandoned_objects:
+                    abandoned_objects.clear()
+                return call(*arguments)
+
+        return guarded_call
+
+    @classmethod
+    def _guard_deletion(cls) -> Callable[[Any], None]:
+        """
+        :return: A finalizer that never waits: if another thread holds this lock, it
+            leaves the native object to the next call into CasADi.
+        """
+        lock = cls._lock
+        abandoned_objects = cls._abandoned_objects
+
+        def delete_native_object(casadi_object: Any) -> None:
+            """
+            Deletes the native object now or, while another thread is inside CasADi,
+            later.
+            """
+            abandoned_objects.append(vars(casadi_object).pop("this", None))
+            if lock.acquire(blocking=False):
+                try:
+                    abandoned_objects.clear()
+                finally:
+                    lock.release()
+
+        return delete_native_object
+
+
+CasadiLock.guard_casadi()
 
 
 @dataclass(kw_only=True)

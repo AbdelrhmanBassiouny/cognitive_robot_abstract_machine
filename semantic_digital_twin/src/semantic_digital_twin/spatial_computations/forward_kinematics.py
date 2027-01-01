@@ -13,7 +13,6 @@ import rustworkx.visit
 
 from krrood.patterns.caching import copy_memoize, memoize, clear_memoization_cache
 from krrood.symbolic_math.symbolic_math import (
-    CasadiLock,
     CompiledFunction,
     Matrix,
     VariableParameters,
@@ -169,14 +168,13 @@ class ForwardKinematicsManager(ModelChangeCallback):
         root_chain, tip_chain = self._world.compute_split_chain_of_connections(
             root=root, tip=tip
         )
-        with CasadiLock():
-            fk = HomogeneousTransformationMatrix3Dimensional()
-            connection: Connection
-            for connection in root_chain:
-                tip_T_root = connection.origin_expression.inverse()
-                fk = fk.dot(other=tip_T_root)
-            for connection in tip_chain:
-                fk = fk.dot(other=connection.origin_expression)
+        fk = HomogeneousTransformationMatrix3Dimensional()
+        connection: Connection
+        for connection in root_chain:
+            tip_T_root = connection.origin_expression.inverse()
+            fk = fk.dot(other=tip_T_root)
+        for connection in tip_chain:
+            fk = fk.dot(other=connection.origin_expression)
         fk.reference_frame = root
         fk.child_frame = tip
         return fk
