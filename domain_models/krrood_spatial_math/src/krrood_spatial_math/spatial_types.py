@@ -1351,13 +1351,26 @@ class RotationMatrix(
         roll = 0 if roll is None else roll
         pitch = 0 if pitch is None else pitch
         yaw = 0 if yaw is None else yaw
-        # Every sine and cosine is built once, and through ca.SX.unary, because casadi's
-        # overloaded functions spend most of their time choosing the overload.
-        sin_roll, cos_roll, sin_pitch, cos_pitch, sin_yaw, cos_yaw = (
-            sm.Scalar.from_casadi_sx(casadi_sx=ca.SX.unary(operation, sm.to_sx(angle)))
-            for angle in (roll, pitch, yaw)
-            for operation in (ca.OP_SIN, ca.OP_COS)
-        )
+        result = cls(reference_frame=reference_frame)
+        result.casadi_sx = cls._matrix_from_rpy(
+            roll=sm.Scalar(roll), pitch=sm.Scalar(pitch), yaw=sm.Scalar(yaw)
+        ).casadi_sx
+        return result
+
+    @staticmethod
+    @sm.substitution_cache
+    def _matrix_from_rpy(
+        *, roll: sm.Scalar, pitch: sm.Scalar, yaw: sm.Scalar
+    ) -> sm.Matrix:
+        """
+        :param roll: The angle to turn around the x-axis, in radians.
+        :param pitch: The angle to turn around the y-axis, in radians.
+        :param yaw: The angle to turn around the z-axis, in radians.
+        :return: The 4x4 matrix of :meth:`from_rpy`.
+        """
+        sin_roll, cos_roll = sm.sin(roll), sm.cos(roll)
+        sin_pitch, cos_pitch = sm.sin(pitch), sm.cos(pitch)
+        sin_yaw, cos_yaw = sm.sin(yaw), sm.cos(yaw)
         rotation = [
             [
                 cos_yaw * cos_pitch,
@@ -1375,9 +1388,7 @@ class RotationMatrix(
         for row_index, row in enumerate(rotation):
             for column_index, entry in enumerate(row):
                 s[row_index, column_index] = entry.casadi_sx
-        result = cls(reference_frame=reference_frame)
-        result.casadi_sx = s
-        return result
+        return sm.Matrix.from_casadi_sx(casadi_sx=s)
 
     def inverse(self) -> RotationMatrix:
         """
@@ -2659,7 +2670,23 @@ class AxisAngle(
         :param rotation_matrix: The rotation to describe.
         :return: The rotation the matrix describes, with an angle in [0, pi].
         """
-        rotation = rotation_matrix.generic_matrix[:3, :3]
+        x, y, z, angle = cls._axis_and_angle_from_rotation(
+            rotation=rotation_matrix.generic_matrix[:3, :3]
+        )
+        return cls(
+            axis=Vector3Dimensional(x=x, y=y, z=z),
+            angle=angle,
+            reference_frame=rotation_matrix.reference_frame,
+        )
+
+    @staticmethod
+    @sm.substitution_cache
+    def _axis_and_angle_from_rotation(*, rotation: sm.Matrix) -> sm.Vector:
+        """
+        :param rotation: The 3x3 matrix of a rotation.
+        :return: The entries of the unit axis of :meth:`from_rotation_matrix`, followed by
+            its angle.
+        """
         cosine = (rotation.trace() - 1) / 2
         # the guards keep the derivative finite where acos has none
         angle = sm.if_greater_eq(
@@ -2705,9 +2732,7 @@ class AxisAngle(
         axis = sm.if_greater_zero(
             cosine, axis_within_quarter_turn, axis_beyond_quarter_turn
         )
-        return cls(
-            axis=axis, angle=angle, reference_frame=rotation_matrix.reference_frame
-        )
+        return sm.Vector([axis.x, axis.y, axis.z, angle])
 
     @property
     def axis(self) -> Vector3Dimensional:
