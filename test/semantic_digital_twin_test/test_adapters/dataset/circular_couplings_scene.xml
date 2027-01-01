@@ -1,0 +1,32 @@
+<mujoco>
+  <compiler angle="radian"/>
+  <worldbody>
+    <body name="source">
+      <joint name="source_joint" type="slide" axis="1 0 0"/>
+      <geom type="box" size="0.1 0.1 0.1"/>
+    </body>
+    <body name="first">
+      <joint name="first_joint" type="slide" axis="1 0 0"/>
+      <geom type="box" size="0.1 0.1 0.1"/>
+    </body>
+    <body name="second">
+      <joint name="second_joint" type="slide" axis="1 0 0"/>
+      <geom type="box" size="0.1 0.1 0.1"/>
+    </body>
+    <body name="other_source">
+      <joint name="other_source_joint" type="slide" axis="1 0 0"/>
+      <geom type="box" size="0.1 0.1 0.1"/>
+    </body>
+    <body name="twice_coupled">
+      <joint name="twice_coupled_joint" type="slide" axis="1 0 0"/>
+      <geom type="box" size="0.1 0.1 0.1"/>
+    </body>
+  </worldbody>
+  <equality>
+    <joint joint1="first_joint" joint2="source_joint" polycoef="0.1 2 0 0 0"/>
+    <joint joint1="second_joint" joint2="first_joint"/>
+    <joint joint1="first_joint" joint2="second_joint"/>
+    <joint joint1="twice_coupled_joint" joint2="source_joint" polycoef="0.3 1 0 0 0"/>
+    <joint joint1="twice_coupled_joint" joint2="other_source_joint" polycoef="0 -1 0 0 0"/>
+  </equality>
+</mujoco>

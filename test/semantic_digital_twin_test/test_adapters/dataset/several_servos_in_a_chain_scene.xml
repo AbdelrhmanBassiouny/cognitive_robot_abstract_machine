@@ -1,0 +1,49 @@
+<mujoco>
+  <default>
+    <geom mass="1" contype="0" conaffinity="0"/>
+  </default>
+  <worldbody>
+    <body name="left">
+      <joint name="left_joint" type="slide" axis="1 0 0"/>
+      <geom type="box" size="0.1 0.1 0.1"/>
+    </body>
+    <body name="right">
+      <joint name="right_joint" type="slide" axis="1 0 0"/>
+      <geom type="box" size="0.1 0.1 0.1"/>
+    </body>
+    <body name="idle_tip">
+      <joint name="idle_tip_joint" type="slide" axis="1 0 0"/>
+      <geom type="box" size="0.1 0.1 0.1"/>
+    </body>
+    <body name="servoed_tip">
+      <joint name="servoed_tip_joint" type="slide" axis="1 0 0"/>
+      <geom type="box" size="0.1 0.1 0.1"/>
+    </body>
+    <body name="idle_leader">
+      <joint name="idle_leader_joint" type="slide" axis="1 0 0"/>
+      <geom type="box" size="0.1 0.1 0.1"/>
+    </body>
+    <body name="first_geared">
+      <joint name="first_geared_joint" type="slide" axis="1 0 0"/>
+      <geom type="box" size="0.1 0.1 0.1"/>
+    </body>
+    <body name="second_geared">
+      <joint name="second_geared_joint" type="slide" axis="1 0 0"/>
+      <geom type="box" size="0.1 0.1 0.1"/>
+    </body>
+  </worldbody>
+  <equality>
+    <joint joint1="right_joint" joint2="left_joint" polycoef="0 -1 0 0 0"/>
+    <joint joint1="idle_tip_joint" joint2="right_joint" polycoef="0.1 1 0 0 0"/>
+    <joint joint1="servoed_tip_joint" joint2="right_joint"/>
+    <joint joint1="first_geared_joint" joint2="idle_leader_joint" polycoef="0 49 0 0 0"/>
+    <joint joint1="second_geared_joint" joint2="idle_leader_joint" polycoef="0 49 0 0 0"/>
+  </equality>
+  <actuator>
+    <position name="left_servo" joint="left_joint"/>
+    <position name="right_servo" joint="right_joint"/>
+    <position name="tip_servo" joint="servoed_tip_joint"/>
+    <position name="first_geared_servo" joint="first_geared_joint"/>
+    <position name="second_geared_servo" joint="second_geared_joint"/>
+  </actuator>
+</mujoco>
