@@ -13,6 +13,11 @@ first, which may end the idea.
 held, direction, speed, highest force allowed. *Felt:* the force at every centimetre. *Came of it:* open, blocked and
 where, slipped off, knocked something. *Expected:* what the memory said before the try, and how sure it was.
 
+**What it can feel.** Only the net force at the hand, through the arm's joints. A force that cancels inside the hand is not
+felt: one fingertip caught on the oven handle pressed with 901 N while the arm felt 25 N. So the memory cannot learn
+or limit it, and must not claim a grip is gentle. Only the simulation sees it: we report it, the memory never gets it.
+To learn it, the robot needs feeling fingertips.
+
 **What is learned.** Two relations over continuous values, not a table of numbers:
 
 1. *How hard should it feel here?* Force = friction + spring + weight × lever + something that sticks at the start. What
@@ -30,12 +35,12 @@ equally good, it takes the one it knows least about.
 range widens. If one thing suddenly feels different, its own older tries count less. A faulty measurement is marked
 and left out.
 
-**Never try just to learn:** more than 70 N at the hand; going on after the thing has stopped; anything with a loose or
+**Never try just to learn:** more than 70 N net at the hand; going on after the thing has stopped; anything with a loose or
 breakable thing in or on it; anything near a person; any job nobody asked for.
 
 **Reused.** From `grasp_learning`: the store of tries, the learner, picking what most likely works, a share of random tries,
-the stopping rule. From the oven jobs: trial records, and since #771 an honest "blocked at 0.525". From
-`confidence_aware_eql`: saying "I do not know this kind of thing". **Missing:** the force along the way, learning across
+the stopping rule. From the oven jobs: trial records, and an honest "blocked" (#771). From
+`confidence_aware_eql`: saying "I do not know this". **Missing:** the force along the way, learning across
 kinds, and keeping what was expected.
 
 ## What others did
@@ -56,8 +61,8 @@ that gives both answers in readable terms and takes conclusions back when a hing
 I read the joints of its ovens, stoves, dishwashers, fridges and toaster ovens:
 
 - **All 330 sliding parts (racks, trays, drawers) need the same slow pull, 1.0 N.** There is nothing to learn.
-- The 209 turning doors differ more, by weight and size. In every kind, half of them need under about 20 N. Some pull down with
-  over 300 N, which looks unreal.
+- The 209 turning doors differ more, by weight and size. In every kind, half of them need under about 20 N. Some
+  pull down with over 300 N, which looks unreal.
 - Shapes, sizes and handles do vary, so RoboCasa can give the looks.
 
 We would have to add what cannot be seen: friction (up to the 60 N of Jain and Kemp), sticky seals, springs, blocks, locks.
@@ -86,7 +91,7 @@ rule, written by someone who does not know the design.
 These are guesses. With 120 things, a lead of about 10 points can be told from chance.
 
 - **Useless if** it is not 10 points ahead of the best rival. By my own forecast it fails this.
-- **Readable terms are a guess to test too.** I expect them to help on sizes outside what was learned, not inside.
+- **The readable terms are a guess too.** I expect them to help only on sizes outside what was learned.
 
 ## The strongest reason not to build it
 
