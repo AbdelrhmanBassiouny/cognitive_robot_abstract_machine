@@ -1,16 +1,18 @@
 """
 Composable result-stream transformers for the Entity Query Language.
 
-A query produces a stream of result rows from its cartesian product; ordering and
-quantification are expressed as :class:`ResultTransformer` stages applied to that
-stream. A query owns an ordered list of transformers and runs them in sequence, so each
-stage stays single-responsibility and the query node itself stays thin and inspectable.
+A query produces a stream of result rows from its cartesian product; ordering,
+quantification and the limit are expressed as :class:`ResultTransformer` stages applied
+to that stream. A query owns an ordered list of transformers and runs them in sequence,
+so each stage stays single-responsibility and the query node itself stays thin and
+inspectable.
 """
 
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
+from itertools import islice
 
 from typing_extensions import Any, Callable, Iterator, TYPE_CHECKING
 
@@ -134,3 +136,21 @@ class Quantification(ResultTransformer):
             quantified_expression=self.owner,
             done=True,
         )
+
+
+@dataclass(kw_only=True)
+class Limit(ResultTransformer):
+    """
+    Ends a query's results after a number of rows, taking no further row from the
+    earlier stages.
+    """
+
+    maximum_number_of_results: int
+    """
+    The number of rows after which the results end.
+    """
+
+    def transform(
+        self, *, results: Iterator[OperationResult]
+    ) -> Iterator[OperationResult]:
+        yield from islice(results, self.maximum_number_of_results)

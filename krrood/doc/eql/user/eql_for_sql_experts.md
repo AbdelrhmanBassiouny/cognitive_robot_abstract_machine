@@ -51,7 +51,7 @@ In SQL, all filtering happens in the `WHERE` or `HAVING` clause. EQL also mainta
 | `GROUP BY` | `.grouped_by()` | Defines the grouping keys.                     |
 | `HAVING`   | `.having()`     | Filters aggregated groups *after* calculation. |
 | `ORDER BY` | `.ordered_by()` | Sorts the final result set.                    |
-| `LIMIT`    | `.limit()`      | Restricts the number of returned rows.         |
+| `LIMIT`    | `.limit()`      | Restricts the number of returned rows, also of a nested query. |
 
 ## Result Cardinality
 
