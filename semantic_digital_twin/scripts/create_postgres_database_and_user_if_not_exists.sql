@@ -1,6 +1,33 @@
 -- create_postgres_database_and_user_if_not_exists.sql (PostgreSQL, idempotent, psql-compatible)
--- Usage (as postgres superuser):
---   sudo -u postgres psql -f create_postgres_database_and_user_if_not_exists.sql -v db_name="semantic_digital_twin"  -v user_name="semantic_digital_twin" -v user_password="a_strong_password_here"
+--
+-- Must run as a PostgreSQL superuser. Feed the script through standard input rather
+-- than with -f: the postgres system user cannot read files in a private home directory.
+--
+-- Usage, from the repository root:
+--   sudo -u postgres psql \
+--     -v db_name="semantic_digital_twin" \
+--     -v user_name="semantic_digital_twin" \
+--     -v user_password="a_strong_password_here" \
+--     < semantic_digital_twin/scripts/create_postgres_database_and_user_if_not_exists.sql
+--
+-- All three -v variables are required.
+
+-- 0) Stop with the name of a variable that was not given
+\if :{?db_name}
+\else
+  \set ON_ERROR_STOP on
+  DO $$ BEGIN RAISE EXCEPTION 'missing variable db_name: pass it with -v db_name=<value>'; END $$;
+\endif
+\if :{?user_name}
+\else
+  \set ON_ERROR_STOP on
+  DO $$ BEGIN RAISE EXCEPTION 'missing variable user_name: pass it with -v user_name=<value>'; END $$;
+\endif
+\if :{?user_password}
+\else
+  \set ON_ERROR_STOP on
+  DO $$ BEGIN RAISE EXCEPTION 'missing variable user_password: pass it with -v user_password=<value>'; END $$;
+\endif
 
 -- 1) Create database if it does not exist (PostgreSQL has no CREATE DATABASE IF NOT EXISTS)
 SELECT 'CREATE DATABASE ' || quote_ident(:'db_name')
