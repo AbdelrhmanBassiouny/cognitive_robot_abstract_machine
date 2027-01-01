@@ -13,9 +13,11 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
+from datetime import timedelta
 
 import numpy as np
 
+from coraplex.plans.context_extensions import RobotAccess
 from coraplex.robot_plans.actions.base import GoalAction, SequentialAction
 from coraplex.robot_plans.actions.core.navigation import NavigateAction
 from coraplex.robot_plans.actions.core.robot_body import (
@@ -27,7 +29,7 @@ from coraplex.robot_plans.mixins import HasGraspApproach, MovesToolCenterPoint
 from cramph.composites import Deferred, Parallel
 from cramph.data_types import ObservationStateValue
 from cramph.monitors import CountSimulationTimeSeconds
-from cramph.node import EndedByOwner, StatechartNode
+from cramph.node import EndedByOwner, StatechartNode, SucceedsOnObservingTrue
 from cramph.threaded_nodes import FunctionCall
 from experiments.robocasa_atomic_tasks.exceptions import (
     FaucetNotTurnedOff,
@@ -35,6 +37,7 @@ from experiments.robocasa_atomic_tasks.exceptions import (
     HandleHasNoBar,
     LeverNotSwungFarEnough,
     LeverSwungAside,
+    NoRoomToBackOff,
     ObjectStillInTheSink,
     PostureDoesNotFitTheArm,
     PreconditionsNotMet,
@@ -45,15 +48,18 @@ from experiments.robocasa_atomic_tasks.geometry import ApproachFrame
 from experiments.robocasa_atomic_tasks.skills import (
     DriveJoint,
     HoldsBase,
+    MovesAsFarAsItGoes,
     MoveTheToolInAStraightLineAction,
     ReachThroughFreeSpaceAction,
     StandAction,
 )
+from experiments.robocasa_atomic_tasks.stands import RobotClearance
 from giskardpy.motion_statechart.tasks.cartesian_tasks import (
     CartesianPose,
     HoldPose,
     RigidCoupling,
 )
+from giskardpy.motion_statechart.tasks.drive_tasks import HolonomicBaseGoal
 from giskardpy.motion_statechart.tasks.joint_tasks import JointPositionList, JointState
 from krrood.entity_query_language.factories import (
     a,
@@ -600,31 +606,109 @@ class WorksAtTheSink(HasASinkBasin, HasPreconditions, ABC):
 
 
 @dataclass(eq=False, repr=False, kw_only=True)
-class BackOffAction(NavigateAction):
+class DriveTheBaseAction(GoalAction):
+    """
+    Drives the base to a pose, in a plan tried in a copy of the world too, where a
+    :class:`NavigateAction` is set down at its goal through what stands in between.
+    """
+
+    goal_pose: Pose3Dimensional
+    """
+    Where the base drives to.
+    """
+
+    def create_goal(self) -> StatechartNode:
+        return HolonomicBaseGoal(
+            mobile_base=self.robot.mobile_base, goal_pose=self.goal_pose
+        )
+
+
+@dataclass(eq=False, repr=False, kw_only=True)
+class BackOffAction(MovesAsFarAsItGoes, SequentialAction):
     """
     Drives the robot's base straight backwards from where it stands when the action is
-    expanded.
+    expanded, as far as there is room, and fails where that is too little to get clear.
     """
 
     distance: float
     """
-    How far the base backs off, in metres.
+    How far the base backs off where there is room, in metres.
     """
 
-    planar_goal_pose: Pose2Dimensional = field(init=False, default=None)
+    least_distance: float = 0.02
     """
-    Where the base backs off to, set when the action is expanded.
+    How far the base has to get for the robot to be clear of what it stood at, in
+    metres; less than :attr:`distance`.
     """
 
-    def create_goal(self) -> StatechartNode:
-        world_T_base = self.robot.root.global_pose.to_np().copy()
-        world_T_base[:3, 3] -= self.distance * world_T_base[:3, 0]
-        self.planar_goal_pose = Pose2Dimensional.from_pose(
-            pose=HomogeneousTransformationMatrix3Dimensional(
-                world_T_base, reference_frame=self.world.root
-            ).pose
+    stall_timeout: timedelta = timedelta(seconds=1)
+    """
+    How long the base may go without getting further back before it has come as far as
+    it can; shorter than what a statement running this action gives it.
+    """
+
+    def create_steps(self) -> list[StatechartNode]:
+        world_T_goal = self.robot.root.global_pose.to_np().copy()
+        world_T_goal[:3, 3] -= self.distance * world_T_goal[:3, 0]
+        goal_pose = HomogeneousTransformationMatrix3Dimensional(
+            world_T_goal, reference_frame=self.world.root
+        ).pose
+        return [
+            self.move_until_it_stalls(
+                step=DriveTheBaseAction(goal_pose=goal_pose),
+                timeout=self.stall_timeout,
+            ),
+            CheckAfterBackingOff(
+                goal_pose=goal_pose,
+                distance=self.distance,
+                least_distance=self.least_distance,
+            ),
+        ]
+
+
+@dataclass(eq=False, repr=False, kw_only=True)
+class CheckAfterBackingOff(SucceedsOnObservingTrue, StatechartNode):
+    """
+    Succeeds if the base got far enough back, and otherwise fails the plan with
+    :class:`~experiments.robocasa_atomic_tasks.exceptions.NoRoomToBackOff`.
+    """
+
+    goal_pose: Pose3Dimensional
+    """
+    Where the base was to back off to.
+    """
+
+    distance: float
+    """
+    How far from its start that is, in metres.
+    """
+
+    least_distance: float
+    """
+    See :attr:`BackOffAction.least_distance`.
+    """
+
+    reach: float = 0.1
+    """
+    How close a body is to the robot to be named as in its way, in metres.
+    """
+
+    def on_tick(self) -> ObservationStateValue:
+        """
+        :raises NoRoomToBackOff: If the base went less than :attr:`least_distance`.
+        """
+        world = self.context.world
+        robot = self.context.require_extension(extension_type=RobotAccess).robot
+        base_V_goal = (self.goal_pose.to_np() - robot.root.global_pose.to_np())[:2, 3]
+        distance_gone = self.distance - float(np.linalg.norm(base_V_goal))
+        if distance_gone >= self.least_distance:
+            return ObservationStateValue.TRUE
+        close = RobotClearance(world=world, robot=robot).bodies_too_close(self.reach)
+        raise NoRoomToBackOff(
+            distance_gone=distance_gone,
+            least_distance=self.least_distance,
+            bodies_in_the_way=sorted({pair.other.name.name for pair in close}),
         )
-        return super().create_goal()
 
 
 # %% leaving the sink
@@ -2304,7 +2388,10 @@ class TurnOffTheFaucetWithAFingerAction(FaucetMovedWithAFingerAction):
                 lift_joint=self.lift_joint,
                 retreat_distance=self.retreat_distance,
             ),
-            a(LeaveTheSinkAction)(arm=self.arm, basin=self.basin),
+            Deferred(
+                name="leave the sink",
+                task=LeaveTheSinkAction(arm=self.arm, basin=self.basin),
+            ),
         ]
 
     def raise_unless_the_lever_is_down(self) -> None:
@@ -2386,7 +2473,10 @@ class SwingsTheFaucetLeverWithTheBase(FaucetMovedWithAFingerAction, ABC):
                 function=self.raise_unless_the_lever_is_swung_far_enough,
             ),
             *self.create_steps_away_from_the_lever(),
-            a(LeaveTheSinkAction)(arm=self.arm, basin=self.basin),
+            Deferred(
+                name="leave the sink",
+                task=LeaveTheSinkAction(arm=self.arm, basin=self.basin),
+            ),
         ]
 
     def raise_unless_the_lever_is_swung_far_enough(self) -> None:
@@ -2612,7 +2702,13 @@ class TurnTheWaterColdWithAFingerAction(SwingsTheFaucetLeverWithTheBase):
         return position <= self.swing_goal()
 
     def create_steps_away_from_the_lever(self) -> list[StatechartNode | Match]:
-        return [a(BackOffAction)(distance=self.retreat_distance)]
+        # Trying it first in a copy of the world would fail on the finger at the lever.
+        return [
+            Deferred(
+                name="back off from the lever",
+                task=BackOffAction(distance=self.retreat_distance),
+            )
+        ]
 
     def create_steps_once_the_preconditions_hold(self) -> list[StatechartNode | Match]:
         gripper = self.arm.end_effector
@@ -3058,7 +3154,10 @@ class TurnTheSpoutWithTheGripperAction(WorksAtTheSink):
                     exit_distance=self.exit_distance,
                 ),
             ),
-            a(LeaveTheSinkAction)(arm=self.arm, basin=self.basin),
+            Deferred(
+                name="leave the sink",
+                task=LeaveTheSinkAction(arm=self.arm, basin=self.basin),
+            ),
         ]
 
     def raise_unless_the_spout_is_turned(self) -> None:
