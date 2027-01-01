@@ -1,0 +1,4 @@
+<?xml version="1.0"?>
+<robot version="1.0" name="lift_table">
+  <link name="base_link"/>
+</robot>

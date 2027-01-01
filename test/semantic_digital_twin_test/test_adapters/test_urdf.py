@@ -7,6 +7,7 @@ from __future__ import annotations
 import os.path
 from dataclasses import dataclass
 from math import pi
+from xml.etree import ElementTree
 
 import numpy as np
 import pytest
@@ -108,6 +109,23 @@ def test_visual_geometry_is_left_out_where_the_link_already_collides():
     assert [shape.scale for shape in base_with_backup.collision.shapes] == [
         shape.scale for shape in base_as_written.collision.shapes
     ]
+
+
+# %% name of the robot
+
+
+@pytest.mark.parametrize("file_name", ["version_before_name.urdf", "escaped_name.urdf"])
+def test_names_are_prefixed_with_the_name_of_the_robot(file_name):
+    """
+    The name of the robot is read as XML, wherever it stands in its element.
+    """
+    file_path = os.path.join(os.path.dirname(VISUAL_ONLY_LINK_URDF), file_name)
+    robot_name = ElementTree.parse(file_path).getroot().get("name")
+
+    world = URDFParser.from_file(file_path=file_path).create_world()
+
+    assert world.name == robot_name
+    assert world.root.name == PrefixedName(name="base_link", prefix=robot_name)
 
 
 # %% material colors
