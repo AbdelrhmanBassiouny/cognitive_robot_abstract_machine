@@ -5,12 +5,21 @@ Tests that a model change updates only the Bullet objects of the bodies it conce
 from __future__ import annotations
 
 from collections.abc import Callable
+from concurrent.futures import Future, ThreadPoolExecutor, wait
+from dataclasses import dataclass, field
 
 import giskardpy_bullet_bindings as bullet
 import pytest
 
 from krrood_spatial_math.spatial_types import (
     HomogeneousTransformationMatrix3Dimensional,
+)
+from semantic_digital_twin.collision_checking.collision_detector import (
+    CollisionCheckingResult,
+)
+from semantic_digital_twin.collision_checking.collision_matrix import (
+    CollisionCheck,
+    CollisionMatrix,
 )
 from semantic_digital_twin.collision_checking.pybullet_collision_detector import (
     BulletCollisionDetector,
@@ -228,3 +237,78 @@ def test_objects_are_added_at_the_pose_of_their_body(world_of_boxes: World):
     detector.sync_world_model()
 
     assert added_at == pytest.approx([0.0, 0.5, 1.0])
+
+
+# %% a check while another thread changes the model
+
+
+@dataclass(eq=False, kw_only=True)
+class DetectorCheckedDuringItsUpdate(BulletCollisionDetector):
+    """
+    A detector that another thread asks for a check while it replaces the objects of a
+    changed body.
+    """
+
+    other_thread: ThreadPoolExecutor
+    """
+    Runs the check outside the thread that changes the world.
+    """
+
+    collision_matrix: CollisionMatrix | None = None
+    """
+    What the other thread checks during the next update, or ``None`` for no check.
+    """
+
+    check: Future[CollisionCheckingResult] | None = field(default=None, init=False)
+    """
+    The check the other thread was asked for.
+    """
+
+    seconds_given_to_check: float = 0.2
+    """
+    How long the update pauses for the check to finish or to start waiting.
+    """
+
+    def _add_bullet_objects(self, *, body: Body) -> list[bullet.CollisionObject]:
+        """
+        Overrides :meth:`BulletCollisionDetector._add_bullet_objects`: asks for the
+        check before the first objects are added.
+        """
+        if self.collision_matrix is not None and self.check is None:
+            self.check = self.other_thread.submit(
+                self.check_collisions, collision_matrix=self.collision_matrix
+            )
+            wait([self.check], timeout=self.seconds_given_to_check)
+        return super()._add_bullet_objects(body=body)
+
+
+def test_a_check_waits_for_the_model_change_of_another_thread(world_of_boxes: World):
+    """
+    A check made during a model change sees the changed body, and so does the same check
+    made afterwards.
+    """
+    box = world_of_boxes.get_body_by_name(name="box_0")
+    neighbour = world_of_boxes.get_body_by_name(name="box_1")
+    with ThreadPoolExecutor(max_workers=1) as other_thread:
+        detector = DetectorCheckedDuringItsUpdate(
+            _world=world_of_boxes, other_thread=other_thread
+        )
+        distance_before = distance_between(detector, box, neighbour)
+        detector.collision_matrix = CollisionMatrix(
+            collision_checks={
+                CollisionCheck.create_and_validate(
+                    body_a=box, body_b=neighbour, distance=1.0
+                )
+            }
+        )
+        with world_of_boxes.modify_world():
+            enlarge_in_place(box)
+            add_box(world=world_of_boxes, name="late_box", x=2.0)
+        during = detector.check.result()
+        afterwards = detector.check_collisions(
+            collision_matrix=detector.collision_matrix
+        )
+
+    assert [
+        contact.distance for contact in during.contacts + afterwards.contacts
+    ] == pytest.approx([distance_before - 0.1] * 2, abs=1e-3)
