@@ -130,8 +130,11 @@ class VerbalizationResultGenerator:
         }
 
     def generate(self) -> str:
-        """:return: the Python source of a module declaring ``results``, one
-        :class:`VerbalizationResult` per covered callable."""
+        """
+        :return: The Python source of a module declaring ``results``, one
+            :class:`VerbalizationResult` per covered callable, with its imports in
+            alphabetical order.
+        """
         results = self.covered_results()
         imports = get_imports_from_types(
             [
@@ -142,7 +145,7 @@ class VerbalizationResultGenerator:
         entries = [self._entry(result=result) for result in results]
         return self.code_generator.render(
             template_name="verbalization_results.py.jinja",
-            imports=imports,
+            imports=sorted(imports),
             entries=entries,
         )
 

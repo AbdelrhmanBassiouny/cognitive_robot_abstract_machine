@@ -9,6 +9,7 @@ testing here is the generation logic itself, against a small controlled domain.
 
 from __future__ import annotations
 
+import ast
 from pathlib import Path
 
 import krrood
@@ -40,6 +41,25 @@ def test_generated_results_pass_their_own_snapshot_verification():
     )
     round_trip_snapshot.assert_results_cover_every_callable()
     round_trip_snapshot.assert_declared_results_render_as_stated()
+
+
+def test_generated_module_imports_in_alphabetical_order():
+    """
+    The order of the imports is the generator's own, so that the generated module is the
+    same whichever version of Ruff formats it.
+    """
+    generator = VerbalizationResultGenerator(
+        snapshot=VerbalizationResultsOfPackage(package=krrood, results=())
+    )
+
+    module = ast.parse(generator.generate())
+
+    imported_modules = [
+        statement.module
+        for statement in module.body
+        if isinstance(statement, ast.ImportFrom)
+    ]
+    assert imported_modules == sorted(imported_modules)
 
 
 # %% literal example values instead of placeholder variables
