@@ -1,3 +1,7 @@
+"""
+What an instantiated variable leaves to say until after its fields.
+"""
+
 from __future__ import annotations
 
 import uuid
@@ -39,6 +43,14 @@ class BindingScope:
     for it on subsequent encounters, so a pre-rendered field reference is reused rather
     than re-verbalized.
     """
+
+    @property
+    def has_open_constraint_frame(self) -> bool:
+        """
+        :return: Whether an instantiated variable is being verbalized that says the
+            constraints deferred to it.
+        """
+        return bool(self.constraint_frames)
 
     def push_constraint_frame(self) -> None:
         """
