@@ -149,3 +149,29 @@ memory_design:
   how_sure: high, read from every model; microwaves have no joint named door and were left out, cabinets are built by code from a few templates with one setting each
   not_known: [whether the whole robot could hold and open these things, how long one try with only a hand takes]
   evidence: [records/variety, helpers/variety.py, helpers/pull_force.py]
+fingertip_press:
+  question: Why does one fingertip press on the door handle with 300 to 2845 N while the door swings?
+  seen: in all 30 door runs the number is the sum of the contact forces of one fingertip; added as vectors the same fingertip gives 104 to 238 N, once 395 N, and 652 to 678 N in three knocks on the blocked door; the two fingers squeeze each other with only 91 to 200 N
+  causes:
+    - cause: the fingertip is caught on a small side step between two collision pieces of the handle; the bar pushes the tip out, friction on the side of the step holds it in, and both forces grow together and cancel inside the one fingertip
+      seen: above 300 N only while the tip also touches a side face; 283 of 384 readings with a side face, 0 of 7441 without; with the force directions recorded the bar pushes out with 346 N and the side face pulls in with 330 N, its friction at the limit of 2
+      how_sure: high for seed 130, a guess for the other runs, where only sums were recorded
+      evidence: [records/fingertip_press/every_contact+other_starts, records/fingertip_press/every_contact+loose_fingers+other_starts, helpers/step_touch.py, helpers/tip_balance.py]
+    - cause: the handle turns while the wrist does not follow
+      result: refuted; the fingers turn against the handle by at most 0.013 rad. They do slide along the bar, 2 mm until the catch and 6.5 mm in the whole swing
+      how_sure: high for seed 130
+    - cause: the two fingers press against each other through the handle
+      result: refuted as the main part; 91 to 200 N of squeeze in the free door runs
+      how_sure: high
+    - cause: only the simulation makes the force this large
+      seen: the handle is 32 overlapping pieces, so one contact point is counted up to twice; the tip sinks in by only 0.66 mm; its friction is 2
+      how_sure: a guess; a real pad would give or slip
+  tried:
+    - one_change: finger motors hold with 20 N instead of 70 N during the swing
+      result: the door still opens, 500 N instead of 901 N (mean over 20 ms), as long above 300 N; it does not remove the catch
+      how_sure: medium, one seed
+    - one_change: one smooth box in place of the handle's pieces
+      result: not tested; in both runs the fingers never touched the changed handle, so the change itself was faulty
+  runs: five of five used; one good record, one with looser fingers, two with the faulty smooth bar, and one thrown away because it watched the wrong handle
+  not_known: [whether a smooth bar removes it, whether a smaller friction removes it, how the 2000 to 2845 N runs split up]
+  repaired: no
