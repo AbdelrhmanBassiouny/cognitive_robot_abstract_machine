@@ -1,5 +1,69 @@
 # The whole oven job, from a closed oven: how often does it work?
 
+# Results
+
+**Never: 0 of 5 on the known seeds (A), 0 of 10 on the new ones (B).** All 15 chains stop at the same place, the second job. The door opens, then the robot fails to pull the rack out. Yet on the same seeds the parts alone work well: multiplied, they promise 4 of 5 and 6.3 of 10.
+
+| | A: chain | A: part alone | B: chain | B: part alone |
+| --- | --- | --- | --- | --- |
+| Door open | 5 of 5 | the same runs | 10 of 10 | the same runs |
+| Rack out | **0 of 5** | 4 of 5 | **0 of 10** | 9 of 10 |
+| Last four jobs | never reached | 5 of 5 | never reached | 7 of 10 |
+| **Whole** | **0 of 5** (0 to 52 %) | 80 % by product | **0 of 10** (0 to 31 %) | 63 % by product |
+
+On 11 of the 15 seeds both parts work alone. None of those 11 chains works.
+
+## How the jobs disturb each other
+
+**1. The door job leaves the robot in the wrong place.** It ends 0.9 to 1.0 m to the left of where a run starts, beside the open door. The return to the start posture brings back arm, torso and gripper, but not the base. The rack pull has no stand of its own: it starts from wherever the robot is, and takes the end of the bar that is nearer. From there the arm presses on the oven's front.
+
+**2. Behind that waits a second one.** In a test I set the base back *by hand* before the pull. This is no repair and does not count. The rack then came out on 13 of 15, as often as alone, so the place is the cause. But the whole was done on only 1 of 5 (A) and 2 of 10 (B):
+
+- On 2 seeds the rack pull failed, the hand touching the door.
+- On 2 seeds the food job failed as it does alone.
+- **On 8 seeds the food was already let go of on the tray, and then the robot could not back away by its fixed 20 cm.** Alone this never happened. The chain leaves the base in another place after the pull, mostly further back. What it runs into I did not find out.
+- The 3 chains that got past the food did everything else.
+
+On seed 109 the food job also drew the rack back by 2 cm, enough for RoboCasa's check to say no. The robot did not notice.
+
+## Did the robot notice?
+
+- **In the 15 counted chains, yes, always, with an error.** There was no silent failure and no earlier result was destroyed. But it noticed late: up to 15 seconds after the arm first hit the oven, and once 83.
+- The error says what touched what. It never says "I am standing in the wrong place", which was known before the pull began.
+
+## Hardest presses, and damage
+
+| | Chain | Parts alone |
+| --- | --- | --- |
+| Arm on the oven's front, rack pull | **1518 to 2314 N, in all 15** | never touched |
+| Rack | 163 to 1588 N | 124 to 300 N |
+| Door | 944 to 1518 N, a fingertip on the handle while opening | 45 to 1786 N in the pull |
+| Tray | 288 N (seed 105), else up to 62 N | up to 35 N |
+
+Nothing fell or tipped over. The press on the tray on seed 105 is the only damage by our limits.
+
+## Time
+
+A chain ended after 30 to 114 s in the simulation and 38 to 146 s of computing. The three complete chains of the test took 228 to 237 s, and 6.5 to 7.5 minutes of computing.
+
+## Against what I expected
+
+I guessed 3 of 5 and 3 of 10, and was far too high. I feared small shifts of rack and tray. What broke the chain was where the robot itself stands. That all 15 fail the same way, and that no failure was silent, surprised me.
+
+## Limits
+
+- One kitchen, one oven, one robot, one simulator. The robot is told where everything is.
+- The 15 failures are one fault seen 15 times, not 15 findings.
+- The single jobs start from a tidy kitchen set up by the simulation. That is why they look so good.
+- The later jobs were seen in a chain only with the base moved by hand.
+- One uncounted try ran beside three of the runs of "rack out alone".
+
+## Run it again
+
+Reports, logs, versions, scripts and videos are on the branch [experiment/whole-oven-chain-runs](https://github.com/AbdelrhmanBassiouny/cognitive_robot_abstract_machine/tree/experiment/whole-oven-chain-runs). One chain, about 1 to 8 minutes:
+
+`python experiments/scripts/robocasa_atomic_tasks/run_oven_chain.py report.json --seed 100 --start-posture-between-jobs --jobs "door open" "rack out" "food onto the tray" "rack in" "door shut" "oven on"`
+
 # The measure
 
 Written and pushed before the first run.
