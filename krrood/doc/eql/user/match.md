@@ -19,7 +19,7 @@ describe complex object relationships in a declarative way that mirrors the stru
 (When you pass a *symbolic expression* instead, `an()`/`the()` act as result quantifiers — see
 [Result Quantifiers](result_quantifiers.md).)
 
-## Describing a pattern with `an(Type)`
+## Describing a pattern with `a(Type)`
 
 Calling `an()` with a *type* describes a pattern for an object's attributes. You can specify both
 the expected type and the values for its fields.
@@ -41,8 +41,8 @@ instance with any value there, and a generative backend generates one, as its
 
 `...` stands for elements of a list, tuple or set, or for the value of a field that holds
 no collection: there a selective backend reads it as any value, and a generative backend
-generates it even where it would leave the field unset. `an(Type)(x=...)` on a field holding
-a collection, and `an(Type)(...)`, raise `MisplacedEllipsis`.
+generates it even where it would leave the field unset. `a(Type)(x=...)` on a field holding
+a collection, and `a(Type)(...)`, raise `MisplacedEllipsis`.
 
 In a list, every `...` stands for any number of elements at its place, none included:
 `[an(ExampleGripper), ...]` matches a list of one gripper too. The elements stated around
@@ -110,7 +110,7 @@ robot.where(robot.battery >= 50)   # an attribute of the matched instance
 robot.where(robot == known_robot)  # the instance itself
 ```
 
-The **first** parentheses after `an(Type)` always state the pattern, so a matched class
+The **first** parentheses after `a(Type)` always state the pattern, so a matched class
 whose instances are callable is called through a **second** pair - and an empty pattern
 still takes its own:
 
@@ -137,8 +137,8 @@ r = an(ExampleRobot)(name="R2D2").from_(domain=world.robots)
 ```
 
 ```{hint}
-Use `an(Type)(field=value).from_(domain=...)` as the entry point for your structural queries when you need to
-specify a domain, and `an(Type)` for nested child attributes. Use `the(...)` instead of `an(...)`
+Use `a(Type)(field=value).from_(domain=...)` as the entry point for your structural queries when you need to
+specify a domain, and `a(Type)` for nested child attributes. Use `the(...)` instead of `an(...)`
 when exactly one solution is expected.
 ```
 

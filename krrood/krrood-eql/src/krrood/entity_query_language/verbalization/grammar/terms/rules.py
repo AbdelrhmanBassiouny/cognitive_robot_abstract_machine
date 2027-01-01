@@ -112,18 +112,17 @@ class VariableRule(PhraseRule):
     def _domain_choice(
         *, node: Variable, context: RuleContext
     ) -> VerbalizationFragment | None:
-        """In value position, a domain-constrained value-type variable says its candidate set —
-        *"one of OPTION_A, OPTION_B, or OPTION_C"* (an enum) / *"one of 1, or 2"* (a primitive), or
-        just the value for a singleton domain. ``None`` (use the type-name noun) unless the type is
-        an ``enum`` / primitive value type and its domain is a small, bounded set — an entity type's
-        domain is the inferred population and is never listed.
+        """
+        Say the values a value-typed variable may take, *"one of 'Sales' or 'Eng'"*, or its one value
+        when there is only one.
 
         :param node: The variable in value position.
         :param context: The per-node context (for value lexicalisation).
-        :return: The candidate-set fragment, or ``None`` to fall back to the noun form.
+        :return: The candidate-set fragment, or ``None`` when the type is no enum or primitive, or its
+            domain is unbounded or too large to list.
 
         >>> employee = variable(Employee, [])
-        >>> verbalize_expression(a(entity(employee).where(employee.department == variable(str, ["Sales", "Eng"]))))
+        >>> verbalize_expression(an(entity(employee).where(employee.department == variable(str, ["Sales", "Eng"]))))
         "Find an Employee whose department is one of 'Sales' or 'Eng'"
         """
         type_ = node._type_
@@ -200,7 +199,7 @@ class LiteralRule(PhraseRule):
         identity head plus the qualifying detail :meth:`_identifying_fields` supplies:
 
         >>> robot = variable(Robot, [])
-        >>> verbalize_expression(a(entity(robot).where(robot == Robot(name="R2D2", battery=80, operational=True))))
+        >>> verbalize_expression(an(entity(robot).where(robot == Robot(name="R2D2", battery=80, operational=True))))
         "Find a Robot such that the Robot is a specific Robot with name 'R2D2'"
         """
         value = node._value_
@@ -239,7 +238,7 @@ class LiteralRule(PhraseRule):
         specific Robot"*):
 
         >>> robot = variable(Robot, [])
-        >>> verbalize_expression(a(entity(robot).where(robot == Robot(name="R2D2", battery=80, operational=True))))
+        >>> verbalize_expression(an(entity(robot).where(robot == Robot(name="R2D2", battery=80, operational=True))))
         "Find a Robot such that the Robot is a specific Robot with name 'R2D2'"
         """
         names = LiteralRule._declared_identifying_names(value=value)

@@ -151,7 +151,7 @@ class CoreferenceProcessor(RealizationPass):
         >>> from krrood.entity_query_language.verbalization.verbalizer import EQLVerbalizer
         >>> from krrood.entity_query_language.verbalization.fragments.base import flatten_fragment_to_plain_text
         >>> robot = variable(Robot, [])
-        >>> query = a(entity(robot))
+        >>> query = an(entity(robot))
         >>> shared = MicroplanningServices.from_expression(expression=robot)
         >>> flatten_fragment_to_plain_text(EQLVerbalizer().build(expression=query, services=shared))
         'Find a Robot'
@@ -174,7 +174,7 @@ class CoreferenceProcessor(RealizationPass):
         instead re-name the whole *a Mission*):
 
         >>> mission = variable(Mission, [])
-        >>> verbalize_expression(a(entity(mission).where(mission.assigned_to.battery > 50)))
+        >>> verbalize_expression(an(entity(mission).where(mission.assigned_to.battery > 50)))
         'Find a Mission such that the battery of the Robot to which it is assigned is greater than 50'
         """
         if self.discourse.is_scope(source=fragment.source):
@@ -375,7 +375,7 @@ class CoreferenceProcessor(RealizationPass):
         advances the centre to that Robot:
 
         >>> mission = variable(Mission, [])
-        >>> verbalize_expression(a(entity(mission).where(mission.assigned_to.battery > 50)))
+        >>> verbalize_expression(an(entity(mission).where(mission.assigned_to.battery > 50)))
         'Find a Mission such that the battery of the Robot to which it is assigned is greater than 50'
         """
         reduced_quantity = self._reduced_selected_quantity(
@@ -441,7 +441,7 @@ class CoreferenceProcessor(RealizationPass):
         *to which it is assigned* is the Mission subject, pied-piped into the relative clause:
 
         >>> mission = variable(Mission, [])
-        >>> verbalize_expression(a(entity(mission).where(mission.assigned_to.battery > 50)))
+        >>> verbalize_expression(an(entity(mission).where(mission.assigned_to.battery > 50)))
         'Find a Mission such that the battery of the Robot to which it is assigned is greater than 50'
         """
         for index in reversed(range(len(parts))):
@@ -470,7 +470,7 @@ class CoreferenceProcessor(RealizationPass):
         why the next clause's attribute reads *its battery* rather than *the battery of the Robot*:
 
         >>> mission = variable(Mission, [])
-        >>> verbalize_expression(a(entity(mission).where(and_(mission.assigned_to.operational, mission.assigned_to.battery > 50))))
+        >>> verbalize_expression(an(entity(mission).where(and_(mission.assigned_to.operational, mission.assigned_to.battery > 50))))
         'Find a Mission such that the Robot to which it is assigned is operational, and its battery is greater than 50'
         """
         relation = self._outermost_relation(parts=parts)
@@ -482,23 +482,15 @@ class CoreferenceProcessor(RealizationPass):
     def _relational_possessive(
         self, *, possessive_chain: PossessiveChain
     ) -> VerbalizationFragment | None:
-        """An attribute reached *through* the local centre reads as *"its <attribute>"* rather than
-        re-naming the referent — after *"the Robot to which it is assigned is operational"* a
-        following *"the battery of the Robot"* becomes *"its battery"*.
-
-        The centre is the *subject* of the clause just said (see :meth:`_chain_topic`), so *"its"*
-        binds where a reader binds it — to that subject — and never to an attribute that merely
-        happened to be named more recently.
+        """
+        Say an attribute of the subject of the preceding clause as *"its battery"* instead of
+        *"the battery of the Robot"*.
 
         :return: The pronominalised tail, or ``None`` when the chain's relational referent is not the
-            current centre (leaving the subject / possessive forms to apply).
-
-        This is the step that produces the second clause's *its battery*: the Robot was made the
-        centre by the first clause, so its following attribute pronominalises instead of repeating
-        *the battery of the Robot*:
+            current centre.
 
         >>> mission = variable(Mission, [])
-        >>> verbalize_expression(a(entity(mission).where(and_(mission.assigned_to.operational, mission.assigned_to.battery > 50))))
+        >>> verbalize_expression(an(entity(mission).where(and_(mission.assigned_to.operational, mission.assigned_to.battery > 50))))
         'Find a Mission such that the Robot to which it is assigned is operational, and its battery is greater than 50'
         """
         relation = self._outermost_relation(parts=possessive_chain.parts)
@@ -554,26 +546,15 @@ class CoreferenceProcessor(RealizationPass):
         return self._rebuilt(noun_phrase=noun_phrase)
 
     def _distinguished(self, *, noun_phrase: NounPhrase) -> NounPhrase:
-        """Stamp the disambiguating feature (:class:`~…microplanning.referring.Distinguisher`) on a
-        referent whose noun is shared with another referent, assigned lazily in the order referents
-        are first encountered during this walk
-        (:meth:`~…microplanning.referring.DistinguisherIndex.distinguisher_for`) — a relational
-        referent arrives as a definite *"the Robot to which …"* and, if it is the second of a
-        collision, becomes *"the other Robot to which …"*; a variable arrives indefinite and
-        becomes *"another Robot"*.
+        """
+        Mark a referent whose noun another referent shares, so it reads *"another Robot"*. A head
+        marked this way that carries a relative clause sets that clause off by commas.
 
-        :return: *noun_phrase* unchanged when it is alone in its noun group, else stamped with
-            ``alternative`` or ``ordinal`` — its own definiteness is untouched, so the determiner
-            pass realises *"another"*/*"a second"* on an indefinite first mention and *"the
-            other"*/*"the second"* on a definite one. A distinguished head that also carries a
-            relative clause becomes non-restrictive, set off by commas — it is now identified by
-            its distinguisher, not solely by the clause.
-
-        It is the step that tells the two same-noun Robots apart: the second-encountered gets its
-        pair distinguisher — *"another"* in *"a Robot … another Robot"*:
+        :return: *noun_phrase* unchanged when it is alone in its noun group, else with its
+            distinguisher and its own definiteness.
 
         >>> robot_one, robot_two = variable(Robot, []), variable(Robot, [])
-        >>> verbalize_expression(a(entity(robot_one).where(robot_one.battery > robot_two.battery)))
+        >>> verbalize_expression(an(entity(robot_one).where(robot_one.battery > robot_two.battery)))
         'Find a Robot whose battery is greater than the battery of another Robot'
         """
         if noun_phrase.referent_id is None:
@@ -629,7 +610,7 @@ class CoreferenceProcessor(RealizationPass):
         >>> from krrood.entity_query_language.verbalization.verbalizer import EQLVerbalizer
         >>> from krrood.entity_query_language.verbalization.fragments.base import flatten_fragment_to_plain_text
         >>> robot = variable(Robot, [])
-        >>> query, shared = a(entity(robot)), MicroplanningServices.from_expression(expression=robot)
+        >>> query, shared = an(entity(robot)), MicroplanningServices.from_expression(expression=robot)
         >>> _ = EQLVerbalizer().build(expression=query, services=shared)
         >>> flatten_fragment_to_plain_text(EQLVerbalizer().build(expression=query, services=shared))
         'Find the Robot'

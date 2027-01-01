@@ -282,7 +282,7 @@ An underspecified `an(...)` construction asks the system to *make* something rat
 becomes a *"has no"* line):
 
 ```{code-cell} ipython3
-from krrood.entity_query_language.factories import an
+from krrood.entity_query_language.factories import a
 
 @dataclass
 class Point:
@@ -290,7 +290,7 @@ class Point:
     y: float
     z: float
 
-print(verbalize_expression(an(Point)(x=1, y=2, z=3)))
+print(verbalize_expression(a(Point)(x=1, y=2, z=3)))
 ```
 
 ## Aggregations

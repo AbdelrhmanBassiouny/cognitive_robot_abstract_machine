@@ -792,25 +792,21 @@ class EQLTranslator:
 
     def _translate_set_of(self) -> None:
         """
-        Translate logic for set_of() queries.
-
-        Supports two cases:
-
-        Case 1 — Attribute variables:
+        Select the columns of a ``set_of`` query. Attributes select their own columns:
 
         .. code-block:: python
 
             b = variable(type_=Body, domain=[])
-            query = an(set_of(b.size, b.name))
+            query = a(set_of(b.size, b.name))
             # → SELECT size, name FROM BodyDAO
 
-        Case 2 — Entity variables:
+        Entity variables select every column of their tables:
 
         .. code-block:: python
 
             C = variable(Container, domain=world.bodies)
             H = variable(Handle, domain=world.bodies)
-            query = an(set_of(C, H).where(C == FC.parent))
+            query = a(set_of(C, H).where(C == FC.parent))
             # → SELECT ContainerDAO.*, HandleDAO.* FROM ... JOIN ...
         """
         selected = self.select_like._selected_variables_

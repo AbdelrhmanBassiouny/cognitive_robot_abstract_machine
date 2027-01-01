@@ -97,7 +97,7 @@ fixed_conns = [
 
 A `Drawer` is inferred wherever a `FixedConnection` shares a parent with a
 `PrismaticConnection`'s child, and its other end connects to a `Handle`.
-We use `an(Type)(attribute=value).from_(domain=...)` to express this structural constraint directly in the
+We use `a(Type)(attribute=value).from_(domain=...)` to express this structural constraint directly in the
 variable definition rather than a separate `.where()` clause. A keyword names any attribute
 of the type, a field or a property alike; a generative backend, which builds instances, can
 use only the keywords the type's constructor takes.
@@ -117,7 +117,7 @@ drawers = inference(ExampleDrawer)(
 print(f"Inferred {len(drawers)} drawer(s): {drawers}")
 ```
 
-The `an(Type)(attribute=value).from_(domain=...)` call implicitly generates two equality conditions that must hold for
+The `a(Type)(attribute=value).from_(domain=...)` call implicitly generates two equality conditions that must hold for
 each candidate `FixedConnection`:
 
 1. `fixed_conn.parent == prismatic_conn.child`
@@ -274,7 +274,7 @@ for the first drawer from the drawer rule above.
 ### Which conditions were satisfied?
 
 Returns all satisfied condition expressions, including `LogicalOperator` wrappers produced by
-`an(Type)(attribute=value).from_(domain=...)` and the inference root.
+`a(Type)(attribute=value).from_(domain=...)` and the inference root.
 
 ```{code-cell} ipython3
 conditions = expl.get_satisfied_condition_expressions_for_the_instance().tolist()
