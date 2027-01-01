@@ -6,15 +6,39 @@ from __future__ import annotations
 
 import glob
 import os
+import re
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
-
+from enum import StrEnum
+from pathlib import Path
 
 from semantic_digital_twin.exceptions import (
     ParsingError,
     PackageResolutionError,
     PathResolutionError,
 )
+
+
+# %% names ROS gives to what describes its packages
+
+
+class ROSPackageDescription(StrEnum):
+    """
+    Where ROS looks up which packages exist and what they are called.
+    """
+
+    PACKAGE_PATH_VARIABLE = "ROS_PACKAGE_PATH"
+    """
+    The environment variable listing the directories that are or hold packages.
+    """
+
+    MANIFEST_FILE = "package.xml"
+    """
+    The file in the directory of a package that states the package's name.
+    """
+
+
+# %% finding the directory of a package
 
 
 class PackageLocator(ABC):
@@ -49,19 +73,50 @@ class AmentPackageLocator(PackageLocator):
 @dataclass(kw_only=True)
 class ROSPackagePathLocator(PackageLocator):
     """
-    Resolves packages using ROS_PACKAGE_PATH.
+    Resolves packages using ``ROS_PACKAGE_PATH``, whose entries are packages or
+    directories that contain packages.
+
+    A directory whose manifest names the package takes precedence over one that is only
+    called like it.
     """
 
     def resolve(self, *, package_name: str) -> str:
-        for root in os.environ.get("ROS_PACKAGE_PATH", "").split(":"):
-            if not root:
-                continue
-            for candidate in [root, os.path.join(root, package_name)]:
-                if os.path.isdir(candidate) and root.endswith(package_name):
-                    return candidate
+        variable = ROSPackageDescription.PACKAGE_PATH_VARIABLE
+        entries = [
+            Path(entry)
+            for entry in os.environ.get(variable, "").split(os.pathsep)
+            if entry
+        ]
+        stated_names = {
+            directory: self._name_in_manifest(directory=directory)
+            for entry in entries
+            for directory in (entry, entry / package_name)
+            if directory.is_dir()
+        }
+        for directory, stated_name in stated_names.items():
+            if stated_name == package_name:
+                return str(directory)
+        for directory, stated_name in stated_names.items():
+            if stated_name is None and directory.name == package_name:
+                return str(directory)
         raise PackageResolutionError(
-            package_name=package_name, details="not found in ROS_PACKAGE_PATH"
+            package_name=package_name, details=f"not found in {variable}"
         )
+
+    def _name_in_manifest(self, *, directory: Path) -> str | None:
+        """
+        :param directory: The directory that may be a package.
+        :return: The package name its manifest states, or None if it states none.
+        """
+        manifest = directory / ROSPackageDescription.MANIFEST_FILE
+        if not manifest.is_file():
+            return None
+        # ROS allows only ASCII characters in a package name, so any other character of the
+        # manifest can be replaced whatever encoding it uses.
+        text = manifest.read_text(encoding="utf-8", errors="replace")
+        text = re.sub(r"<!--.*?-->", "", text, flags=re.DOTALL)
+        name = re.search(r"<name\s*>\s*([^<\s]+)\s*</name\s*>", text)
+        return name.group(1) if name else None
 
 
 @dataclass(kw_only=True)
