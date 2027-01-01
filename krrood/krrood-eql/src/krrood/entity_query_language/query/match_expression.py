@@ -160,10 +160,15 @@ class AbstractMatchExpression(MatchAssignedValue, Generic[T], ABC):
         :return: All attribute matches where the assigned variable is a variable, or
             where the pattern assigns an expression derived from one, such as its
             attribute or its flattened values. These matches are typically the leaves of
-            a match expression.
+            a match expression, so a pattern stated for an element of a collection,
+            which is matched by the element's variable, is not among them.
         """
         self.resolve()
         for expression in self._descendants_:
+            if expression.ranges_over_elements and isinstance(
+                expression.assigned_value, AbstractMatchExpression
+            ):
+                continue
             if isinstance(expression.assigned_variable, Variable) or isinstance(
                 expression.assigned_value, CanBehaveLikeAVariable
             ):

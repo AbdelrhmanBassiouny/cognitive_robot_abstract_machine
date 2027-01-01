@@ -41,7 +41,11 @@ from krrood.entity_query_language.core.base_expressions import (
     HasExpression,
     SymbolicExpression,
 )
-from krrood.entity_query_language.core.variable import Variable, Literal
+from krrood.entity_query_language.core.variable import (
+    ExpressionDomain,
+    Variable,
+    Literal,
+)
 from krrood.entity_query_language.core.mapped_variable import Attribute
 from krrood.entity_query_language.operators.comparator import Comparator
 from krrood.entity_query_language.operators.aggregators import (
@@ -1723,8 +1727,14 @@ class EQLTranslator:
         :param exists_node: The EQL Exists node (variable + condition).
         :return: A SQLAlchemy EXISTS expression.
         :raises NoDAOFoundForTypeError: When the existential variable type has no DAO.
+        :raises UnsupportedQueryTypeError: When the existential variable ranges over the
+            values of another expression, which the subquery cannot be restricted to.
         """
         existential_variable = exists_node.variable
+        if isinstance(existential_variable, Variable) and isinstance(
+            existential_variable._values_domain_, ExpressionDomain
+        ):
+            raise UnsupportedQueryTypeError(query=exists_node)
         condition = exists_node.condition
         dao_class = self._require_dao_class(domain_type=existential_variable._type_)
         sub_where = self._translate_exists_condition(condition=condition)

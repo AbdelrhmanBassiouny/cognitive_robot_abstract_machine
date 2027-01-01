@@ -37,6 +37,65 @@ A field the pattern does not state takes any value: a selective backend finds ev
 instance with any value there, and a generative backend generates one, as its
 `unstated_field_treatment` says (see [Underspecified Queries](underspecified.md)).
 
+## Some element of a collection
+
+On a field declared to hold a collection, a single value or a nested pattern describes *some
+element* of it:
+
+```{code-cell} ipython3
+from dataclasses import dataclass, field
+from krrood.entity_query_language.factories import a, an
+
+@dataclass(kw_only=True, eq=False)
+class ExampleCourse:
+    name: str
+
+@dataclass(kw_only=True, eq=False)
+class ExampleStudent:
+    name: str
+    courses: list[ExampleCourse] = field(default_factory=list)
+
+logic, planning = ExampleCourse(name="Logic"), ExampleCourse(name="Planning")
+students = [
+    ExampleStudent(name="Alice", courses=[planning, logic]),
+    ExampleStudent(name="Bob", courses=[planning]),
+    ExampleStudent(name="Carol"),
+]
+
+takes_logic = an(ExampleStudent)(courses=logic).from_(domain=students)
+takes_planning = an(ExampleStudent)(courses=a(ExampleCourse)(name="Planning")).from_(domain=students)
+takes_any_course = an(ExampleStudent)(courses=a(ExampleCourse)).from_(domain=students)
+print([student.name for student in takes_logic.evaluate()])
+print([student.name for student in takes_planning.evaluate()])
+print([student.name for student in takes_any_course.evaluate()])
+```
+
+Each student is found once, however many courses match, and one with no courses, or `None`
+instead of a collection, is not found. A variable stated for two collections of one pattern
+stands for an element they share, and the owner is found once per shared element.
+
+The elements of a dictionary are its keys, so a single value or pattern is matched against the
+keys, never the values.
+
+A collection still describes the whole field. Anything that can be iterated is a collection,
+such as a list, a `deque`, a `range`, `dictionary.values()` or an array, except a string, bytes
+or a class, which are single values.
+
+An expression whose values are collections or whose type is not known, such as
+`variable_from([...])` over plain values, describes the whole field too. Give it a type, as in
+`variable(ExampleCourse, domain=[...])`, to describe an element.
+A type that allows `None`, as in `variable(Optional[ExampleCourse], domain=[...])`, does not
+count as one.
+
+The field has to be declared as a `list`, `tuple`, `set`, `frozenset`, `SortedSet`, `dict` or an
+abstract collection such as `Sequence`, alone or together with `None`; a property has to declare
+the collection alone. On a field declared as a `deque`, or as one value *or* a collection, such
+as `int | list[int]`, a single value or a pattern is compared with the whole value: `1` matches
+`1`, but not `[1]`.
+
+A pattern of some element is not translated to SQL: `eql_to_sql` raises
+`UnsupportedQueryTypeError`.
+
 ## Any number of elements with `...`
 
 `...` stands for elements of a list, tuple or set, or for the value of a field that holds
@@ -78,6 +137,8 @@ print(list(last_part_a_gripper.evaluate()) == [gripper_last])
 A set has no order: each pattern it states is matched by a distinct element, and a `...` in
 it allows further elements besides them. Without `...`, the set holds exactly the stated
 elements. A list stated for a set field raises `SequencePatternForUnorderedCollection`.
+`ProbabilisticBackend` samples a set of one pattern; two patterns of one set give their fields
+the same variable names, which raises `AmbiguousVariableName`.
 
 ```{code-cell} ipython3
 @dataclass(kw_only=True, eq=False)
