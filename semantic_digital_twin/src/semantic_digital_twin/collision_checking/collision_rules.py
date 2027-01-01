@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from abc import ABC
 from collections import defaultdict
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from itertools import combinations
 from itertools import product
 from typing_extensions import TYPE_CHECKING, Self, Callable, Any
@@ -251,18 +251,22 @@ class AvoidExternalCollisions(AvoidCollisionRule, SubclassJSONSerializer):
 
     @classmethod
     def _from_json(cls, *, data: dict[str, Any], **kwargs) -> Self:
+        """
+        Restores a rule, leaving a distance that ``data`` lacks to the default of its
+        field.
+        """
         tracker = WorldEntityWithIDKwargsTracker.from_kwargs(from_json_kwargs=kwargs)
         robot = tracker.get(key=from_json(data["robot"], **kwargs))
         body_subset_ids = from_json(data["body_subset"], **kwargs)
         body_subset = None
         if body_subset_ids is not None:
             body_subset = {tracker.get(key=body_id) for body_id in body_subset_ids}
-        return cls(
-            robot=robot,
-            body_subset=body_subset,
-            buffer_zone_distance=from_json(data["buffer_zone_distance"], **kwargs),
-            violated_distance=from_json(data["violated_distance"], **kwargs),
-        )
+        distances = {
+            distance_field.name: from_json(data[distance_field.name], **kwargs)
+            for distance_field in fields(AvoidCollisionRule)
+            if distance_field.init and distance_field.name in data
+        }
+        return cls(robot=robot, body_subset=body_subset, **distances)
 
 
 @dataclass(kw_only=True)

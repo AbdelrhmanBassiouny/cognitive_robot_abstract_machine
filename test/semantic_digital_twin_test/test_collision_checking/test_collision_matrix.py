@@ -1683,6 +1683,29 @@ class TestCollisionRuleEquality:
         assert create_rule(robot, 0.3) != create_rule(robot, 0.2)
 
 
+# %% rules stored without their distances
+
+
+@pytest.mark.parametrize(
+    "missing_distance", ["buffer_zone_distance", "violated_distance"]
+)
+def test_a_rule_stored_without_a_distance_is_read_with_its_default(
+    *, cylinder_bot_world, missing_distance
+):
+    robot = cylinder_bot_world.get_semantic_annotations_by_type(
+        semantic_annotation_type=MinimalRobot
+    )[0]
+    distances = {"buffer_zone_distance": 0.3, "violated_distance": 0.1}
+    data = to_json(AvoidExternalCollisions(robot=robot, **distances))
+    del data[missing_distance]
+    del distances[missing_distance]
+    tracker = WorldEntityWithIDKwargsTracker.from_world(world=cylinder_bot_world)
+
+    restored_rule = from_json(data, **tracker.create_kwargs())
+
+    assert restored_rule == AvoidExternalCollisions(robot=robot, **distances)
+
+
 # %% a rule listed again after another rule
 
 
