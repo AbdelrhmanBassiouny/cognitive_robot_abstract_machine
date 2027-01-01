@@ -188,8 +188,17 @@ def test_variable_of_attribute_missing_from_the_pattern_raises():
 # %% translating between model samples and bindings
 
 
-def test_model_sample_from_bindings_inverts_bindings_from_model_samples():
-    query = an(EnumAction)(obj=Body(name="body"))
+@pytest.mark.parametrize(
+    "query",
+    [
+        pytest.param(an(EnumAction)(obj=Body(name="body")), id="symbolic variable"),
+        pytest.param(
+            a(KRROODPosition)(x=0.0, y=0.0, z=variable(float, [1.0, 2.0])),
+            id="numeric variable assigned a domain",
+        ),
+    ],
+)
+def test_model_sample_from_bindings_inverts_bindings_from_model_samples(query):
     parameters = UnderspecifiedParameters(statement=query)
     model = parameters.resolve_conditioned_and_truncated_model(
         model=FullyFactorizedRegistry().get_model(parameters=parameters)
