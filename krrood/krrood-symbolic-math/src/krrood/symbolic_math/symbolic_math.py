@@ -853,40 +853,6 @@ class SymbolicMathType(ABC):
                 )
         return Jd
 
-    def jacobian_ddot(
-        self,
-        *,
-        variables: Iterable[FloatVariable],
-        variables_dot: Iterable[FloatVariable],
-        variables_ddot: Iterable[FloatVariable],
-    ) -> Matrix:
-        """
-        Compute the second-order total derivative of the Jacobian matrix.
-
-        This function computes the Jacobian matrix of the given expressions with respect
-        to specified variables and further calculates the second-order total derivative
-        for each element in the Jacobian matrix with respect to the provided variables,
-        their first-order derivatives, and their second-order derivatives.
-
-        :param variables: An iterable of symbolic variables representing the primary
-            variables with respect to which the Jacobian and derivatives are calculated.
-        :param variables_dot: An iterable of symbolic variables representing the first-
-            order derivatives of the primary variables.
-        :param variables_ddot: An iterable of symbolic variables representing the
-            second-order derivatives of the primary variables.
-        :return: A symbolic matrix representing the second-order total derivative of the
-            Jacobian matrix of the provided expressions.
-        """
-        Jdd = self.jacobian(variables=variables)
-        for i in range(Jdd.shape[0]):
-            for j in range(Jdd.shape[1]):
-                Jdd[i, j] = Jdd[i, j].second_order_total_derivative(
-                    variables=variables,
-                    variables_dot=variables_dot,
-                    variables_ddot=variables_ddot,
-                )
-        return Jdd
-
     def total_derivative(
         self,
         *,
@@ -910,47 +876,6 @@ class SymbolicMathType(ABC):
         return Vector.from_casadi_sx(
             casadi_sx=ca.jtimes(self.casadi_sx, to_sx(variables), to_sx(variables_dot))
         )
-
-    def second_order_total_derivative(
-        self,
-        *,
-        variables: Iterable[FloatVariable],
-        variables_dot: Iterable[FloatVariable],
-        variables_ddot: Iterable[FloatVariable],
-    ) -> Vector:
-        """
-        Computes the second-order total derivative of an expression with respect to a
-        set of variables.
-
-        This function takes an expression and computes its second-order total derivative
-        using provided variables, their first-order derivatives, and their second-order
-        derivatives. The computation internally constructs a Hessian matrix of the
-        expression and multiplies it by a vector that combines the provided derivative
-        data.
-
-        :param variables: Iterable containing the variables with respect to which the
-            derivative is calculated.
-        :param variables_dot: Iterable containing the first-order derivatives of the
-            variables.
-        :param variables_ddot: Iterable containing the second-order derivatives of the
-            variables.
-        :return: The computed second-order total derivative, returned as an
-            `SymbolicMathType`.
-        """
-        variables = to_sx(variables)
-        variables_dot = to_sx(variables_dot)
-        variables_ddot = to_sx(variables_ddot)
-        v = []
-        for i in range(variables.shape[0]):
-            for j in range(variables.shape[0]):
-                if i == j:
-                    v.append(variables_ddot[i])
-                else:
-                    v.append(variables_dot[i] * variables_dot[j])
-        v = Vector(v)
-        H = Matrix(ca.hessian(to_sx(self), variables)[0])
-        H = H.reshape(new_shape=(1, len(H) ** 2))
-        return H.dot(other=v)
 
 
 # %% JSON serialization
