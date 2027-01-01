@@ -788,3 +788,32 @@ def test_count_range_all_unknowns():
     interval: SimpleInterval = result[0]
     assert interval.lower == 0
     assert interval.upper == 3
+
+
+# %% aggregating nothing
+
+
+def test_a_query_is_evaluated_over_nothing_whatever_its_variables_hold():
+    number = variable(int, domain=[1, 2])
+    largest, total = eql.max(number, default=0), eql.sum(number)
+    query = a(set_of(largest, total, eql.count(number), eql.count_all()))
+
+    [row] = query._evaluate_over_nothing_()
+
+    assert list(row.values()) == [0, None, 0, 0]
+
+
+@pytest.mark.parametrize("default, expected", [(0, []), (5, [[5]])])
+def test_having_reads_the_default_over_nothing(default, expected):
+    number = variable(int, domain=[1, 2])
+    largest = eql.max(number, default=default)
+    query = a(set_of(largest)).having(largest > 3)
+
+    assert [list(row.values()) for row in query._evaluate_over_nothing_()] == expected
+
+
+def test_no_group_exists_over_nothing():
+    number = variable(int, domain=[1, 2])
+    query = a(set_of(number, eql.max(number, default=0))).grouped_by(number)
+
+    assert query._evaluate_over_nothing_() == []

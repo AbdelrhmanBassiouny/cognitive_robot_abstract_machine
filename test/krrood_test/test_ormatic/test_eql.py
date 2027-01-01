@@ -4,6 +4,10 @@ Tests of translating entity queries over mapped classes into SQL.
 
 from __future__ import annotations
 
+import math
+import sys
+
+import numpy as np
 import pytest
 from typing_extensions import TYPE_CHECKING
 
@@ -13,7 +17,14 @@ from sqlalchemy.orm import aliased
 from sqlalchemy.dialects import postgresql
 
 from krrood.entity_query_language.exceptions import MultipleSolutionFound
-from ..dataset.example_classes import KRROODPosition, KRROODPose, NestedAction
+from ..dataset.example_classes import (
+    EnumAction,
+    GraspAttempt,
+    KRROODPosition,
+    KRROODPose,
+    NestedAction,
+    TestEnum,
+)
 from ..dataset.semantic_world_like_classes import (
     World,
     Body,
@@ -24,6 +35,7 @@ from ..dataset.semantic_world_like_classes import (
     MoveAction,
     GraspConfig,
 )
+from ..dataset.single_value_classes import StoredInt64
 from krrood.entity_query_language.factories import (
     a,
     entity,
@@ -40,6 +52,7 @@ from krrood.entity_query_language.factories import (
     not_,
     max,
     min,
+    mode,
     sum,
     average,
     set_of,
@@ -48,11 +61,14 @@ from krrood.entity_query_language.factories import (
 )
 from krrood.ormatic.data_access_objects.helper import to_data_access_object
 from krrood.ormatic.eql_interface import (
+    EQLTranslator,
     eql_to_sql,
+    UnsupportedAggregationDefaultError,
+    UnsupportedAggregationKeyError,
     UnsupportedNestedQueryError,
     UnsupportedQueryTypeError,
 )
-from krrood.entity_query_language.query.query import UnificationDict
+from krrood.entity_query_language.query.query import SetOf, UnificationDict
 
 if TYPE_CHECKING:
     from ..dataset.ormatic_interface import NestedActionDAO
@@ -655,6 +671,221 @@ def test_having_with_max(session, database):
     assert len(results) == 2
     sizes = sorted([r.size for r in results])
     assert sizes == [20, 30]
+
+
+# %% options of an aggregation
+
+
+@pytest.fixture
+def bodies_sharing_a_size(session, database) -> list[Body]:
+    """
+    Store three bodies, two of which have the same size.
+
+    :return: The stored bodies, as Python objects.
+    """
+    bodies = [
+        Body(name="Body1", size=10),
+        Body(name="Body2", size=10),
+        Body(name="Body3", size=20),
+    ]
+    session.add_all([to_data_access_object(source_object=body) for body in bodies])
+    session.commit()
+    return bodies
+
+
+@pytest.mark.parametrize("aggregate", [count, sum, average])
+def test_a_distinct_aggregation_takes_equal_values_once(
+    session, bodies_sharing_a_size, aggregate
+):
+    stored_body = variable(type_=Body, domain=[])
+    body = variable(type_=Body, domain=bodies_sharing_a_size)
+    evaluated_in_python = a(set_of(aggregate(body.size, distinct=True)))
+
+    [row] = eql_to_sql(
+        a(set_of(aggregate(stored_body.size, distinct=True))), session
+    ).evaluate()
+
+    [expected_row] = evaluated_in_python.tolist()
+    assert list(row.values()) == pytest.approx(list(expected_row.values()))
+
+
+def test_a_distinct_count_of_objects_counts_each_object(session, bodies_sharing_a_size):
+    body = variable(type_=Body, domain=[])
+
+    query = a(set_of(count(body, distinct=True))).where(body.size > 0)
+
+    [row] = eql_to_sql(query, session).evaluate()
+
+    assert list(row.values()) == [len(bodies_sharing_a_size)]
+
+
+@pytest.mark.parametrize("aggregate", [sum, average, max, min])
+@pytest.mark.parametrize("default", [-1, 0.5, sys.maxsize, math.inf, np.int64(7)])
+def test_an_aggregation_over_nothing_gives_its_default(
+    session, bodies_sharing_a_size, aggregate, default
+):
+    body = variable(type_=Body, domain=[])
+    query = a(set_of(aggregate(body.size, default=default))).where(body.size > 100)
+
+    [row] = eql_to_sql(query, session).evaluate()
+
+    [value] = row.values()
+    assert value is default
+
+
+@pytest.mark.parametrize(
+    "stored_objects, get_attribute, aggregate, default",
+    [
+        (
+            [StoredInt64(value=np.int64(1)), StoredInt64(value=np.int64(2))],
+            lambda stored: stored.value,
+            average,
+            np.int64(0),
+        ),
+        (
+            [StoredInt64(value=np.int64(1)), StoredInt64(value=np.int64(2))],
+            lambda stored: stored.value,
+            max,
+            -1,
+        ),
+        (
+            [
+                GraspAttempt(arm=1.0, grasped=True),
+                GraspAttempt(arm=1.0, grasped=False),
+            ],
+            lambda stored: stored.grasped,
+            average,
+            False,
+        ),
+        (
+            [Body(name="Body1", size=1), Body(name="Body2", size=2)],
+            lambda stored: stored.size,
+            max,
+            0.5,
+        ),
+    ],
+)
+def test_a_default_does_not_change_what_an_aggregation_finds(
+    session, database, stored_objects, get_attribute, aggregate, default
+):
+    session.add_all(
+        [to_data_access_object(source_object=stored) for stored in stored_objects]
+    )
+    session.commit()
+    attribute = get_attribute(variable(type_=type(stored_objects[0]), domain=[]))
+
+    [row] = eql_to_sql(
+        a(set_of(aggregate(attribute, default=default))), session
+    ).evaluate()
+
+    [row_without_default] = eql_to_sql(
+        a(set_of(aggregate(attribute))), session
+    ).evaluate()
+    [value], [expected] = row.values(), row_without_default.values()
+    assert value == expected
+    assert type(value) is type(expected)
+
+
+@pytest.mark.parametrize(
+    "found_name, expected",
+    [("Body1", TestEnum.OPTION_B), ("Body2", TestEnum.OPTION_A)],
+)
+def test_the_default_of_an_aggregation_can_be_an_enum_member(
+    session, database, found_name, expected
+):
+    stored_action = EnumAction(obj=Body(name="Body1", size=10), enum=TestEnum.OPTION_B)
+    session.add(to_data_access_object(source_object=stored_action))
+    session.commit()
+    action = variable(type_=EnumAction, domain=[])
+    query = a(set_of(max(action.enum, default=TestEnum.OPTION_A))).where(
+        action.obj.name == found_name
+    )
+
+    [row] = eql_to_sql(query, session).evaluate()
+
+    assert list(row.values()) == [expected]
+
+
+@pytest.mark.parametrize("minimum_size", [0, 100])
+@pytest.mark.parametrize("threshold", [0, 15, 1000])
+def test_having_compares_the_default_of_an_aggregation_over_nothing(
+    session, bodies_sharing_a_size, minimum_size, threshold
+):
+    default = 500
+
+    def select_largest_size(body: Body) -> SetOf:
+        largest_size = max(body.size, default=default)
+        return (
+            a(set_of(largest_size, count_all()))
+            .where(body.size > minimum_size)
+            .having(largest_size > threshold)
+        )
+
+    rows = eql_to_sql(
+        select_largest_size(variable(type_=Body, domain=[])), session
+    ).evaluate()
+
+    expected_rows = select_largest_size(
+        variable(type_=Body, domain=bodies_sharing_a_size)
+    ).tolist()
+    assert [list(row.values()) for row in rows] == [
+        list(row.values()) for row in expected_rows
+    ]
+
+
+def test_groups_never_give_the_default_of_an_aggregation(
+    session, bodies_sharing_a_size
+):
+    body = variable(type_=Body, domain=[])
+    size_above_threshold = case_when(body.size > 15, body.size)
+    query = a(set_of(body.size, max(size_above_threshold, default=-1))).grouped_by(
+        body.size
+    )
+
+    rows = eql_to_sql(query, session).evaluate()
+
+    assert [list(row.values()) for row in rows] == [[10, None], [20, 20]]
+
+
+def test_an_expression_around_a_default_is_refused_over_nothing(
+    session, bodies_sharing_a_size
+):
+    body = variable(type_=Body, domain=[])
+    is_large = case_when(max(body.size, default=0) > 15, 1, 0)
+
+    def select_bodies_above(size: int) -> EQLTranslator:
+        return eql_to_sql(a(set_of(is_large)).where(body.size > size), session)
+
+    [row] = select_bodies_above(0).evaluate()
+    assert list(row.values()) == [1]
+    with pytest.raises(UnsupportedAggregationDefaultError):
+        select_bodies_above(100).evaluate()
+
+
+def test_an_extreme_of_whole_objects_is_refused(session, database):
+    body = variable(type_=Body, domain=[])
+
+    with pytest.raises(UnsupportedQueryTypeError):
+        eql_to_sql(a(set_of(max(body, distinct=True))).where(body.size > 0), session)
+
+
+def test_an_aggregation_without_a_counterpart_is_refused(session, database):
+    body = variable(type_=Body, domain=[])
+
+    with pytest.raises(UnsupportedQueryTypeError):
+        eql_to_sql(a(set_of(mode(body.size))), session)
+
+
+@pytest.mark.parametrize("aggregate", [max, min])
+def test_an_aggregation_with_a_key_function_is_refused(session, aggregate):
+    body = variable(type_=Body, domain=[])
+    query = a(set_of(aggregate(body.size, key=lambda size: -size)))
+
+    with pytest.raises(UnsupportedAggregationKeyError):
+        eql_to_sql(query, session)
+
+
+# %% aggregations in a having clause
 
 
 def test_having_with_min(session, database):

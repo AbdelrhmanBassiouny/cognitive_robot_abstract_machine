@@ -327,6 +327,21 @@ class Query(
             return self._expression_.evaluate()
         return MultiArityExpressionThatPerformsACartesianProduct.evaluate(self)
 
+    def _evaluate_over_nothing_(self) -> list[Any]:
+        """
+        :return: The results this query has when nothing satisfies its ``where``
+            conditions, whatever the domains of its variables hold. A query with group
+            keys has none, since it has no groups then.
+        """
+        product = self.build()._expression_
+        grouped_by = product._grouped_by_expression_
+        if grouped_by is None or grouped_by.variables_to_group_by:
+            return []
+        return [
+            product._process_result_(result=result)
+            for result in product._evaluate_(sources=grouped_by.create_empty_group())
+        ]
+
     def _reroot_conditions_(
         self, *conditions: ConditionType
     ) -> tuple[ConditionType, ...]:
