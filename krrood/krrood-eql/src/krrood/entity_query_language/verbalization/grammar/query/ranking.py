@@ -1,3 +1,7 @@
+"""
+The phrase a limited query ranks its selection with.
+"""
+
 from __future__ import annotations
 
 from abc import abstractmethod
@@ -155,7 +159,8 @@ class RankingForm(SpecificityRule):
 class LeadingRankForm(RankingForm):
     """The default: the quality (+ count) leads the noun, with no key named — *"the first two
     Robots"*, *"the highest Robot"*, *"the top three Robots"*. Covers no-ordering, ordering by the
-    selection itself, and the unrelated-key fallback (key suppressed).
+    selection itself or by a reported column, and an unrelated key, which leaves the direction to
+    the ORDER BY clause.
 
     >>> robot = variable(Robot, [])
     >>> verbalize_expression(entity(robot).limit(n=2))
@@ -176,11 +181,17 @@ class LeadingRankForm(RankingForm):
     def render(cls, *, request: RankingRequest) -> RankingSurface:
         """:return: The quality (+ count) leading the noun, with no key named.
 
-        It emits the leading qualifier *"first two"* placed before the head, with no trailing key
-        modifier — so the class example's ranking reads *"the first two Robots"*.
+        >>> robot = variable(Robot, [])
+        >>> verbalize_expression(entity(robot).ordered_by(variable=robot, descending=True).limit(n=2))
+        'Find the top two Robots'
         """
         n = request.plan.limit_number
-        quality = _quality(request.plan.direction, n).as_fragment()
+        direction = (
+            SortDirection.NONE
+            if request.plan.relation is RankingKeyRelation.OTHER
+            else request.plan.direction
+        )
+        quality = _quality(direction, n).as_fragment()
         pre_head = quality if n == 1 else PhraseFragment(parts=[quality, _cardinal(n)])
         return RankingSurface(
             pre_head=pre_head,

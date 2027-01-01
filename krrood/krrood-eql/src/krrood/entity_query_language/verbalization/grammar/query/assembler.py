@@ -1,3 +1,7 @@
+"""
+The sentence of a query, and the noun a query inside another expression reads as.
+"""
+
 from __future__ import annotations
 
 from dataclasses import replace
@@ -37,6 +41,7 @@ from krrood.entity_query_language.verbalization.grammar.query.planner import (
     QueryPlanner,
     SortDirection,
     RankingKeyRelation,
+    RankingPlan,
     ReportKind,
     ReportPlan,
     SelectionKind,
@@ -190,7 +195,7 @@ class QueryAssembler(Assembler[Query, QueryPlan]):
             plan=plan,
             selection=self._set_of_selection(node=node, plan=plan),
             where_items=[self._where_clause(plan=plan)],
-            find_header=self._set_of_header(plan=plan),
+            find_header=self._verb(plan=plan),
         )
 
     def _assemble_ranked_report(
@@ -351,6 +356,7 @@ class QueryAssembler(Assembler[Query, QueryPlan]):
         'Report, for the top three Employees by salary, their departments and their names'
         """
         subject = self._tuple_subject(node=node, plan=plan)
+        ranking = self._said_ranking(node=node, plan=plan)
         if subject is None:
             return self._query_body(
                 node=node,
@@ -359,14 +365,8 @@ class QueryAssembler(Assembler[Query, QueryPlan]):
                     variables=node._selected_variables_
                 ),
                 where_items=[self._where_clause(plan=plan)],
-                find_header=self._set_of_header(plan=plan),
+                find_header=self._ranked_tuples_header(ranking=ranking),
             )
-        ranking = replace(
-            plan.ranking,
-            relation=self._key_relation_to(
-                subject=subject, order_key=plan.ranking.order_key
-            ),
-        )
         surface = ranking_surface(RankingRequest(plan=ranking))
         subject_noun = NounPhrase(
             head=RoleFragment.for_variable(
@@ -639,14 +639,10 @@ class QueryAssembler(Assembler[Query, QueryPlan]):
         """
         return replace(fragment, text=fragment.text[:1].upper() + fragment.text[1:])
 
-    def _set_of_header(self, *, plan: QueryPlan) -> VerbalizationFragment:
-        """:return: The set-of header — *"Find the <top three>"* when a ``limit`` ranks the tuples
-        (the order key is suppressed; it is a visible tuple element), else the plain verb
-        (*"Find"* / *"Report"*). The literal *"sets of"* is intentionally dropped — the selection
-        carries the set shape.
-
-        It emits only the leading *"Find the bottom three"* header; the parenthesised tuple after it
-        is the separately rendered selection:
+    def _ranked_tuples_header(self, *, ranking: RankingPlan) -> VerbalizationFragment:
+        """
+        :param ranking: The ranking of a query that selects tuples.
+        :return: *"Find the <top three>"*, which the tuple follows.
 
         >>> employee = variable(Employee, [])
         >>> department = variable(Department, [])
@@ -654,14 +650,11 @@ class QueryAssembler(Assembler[Query, QueryPlan]):
         ...     variable=employee.salary).limit(n=3)))
         'Find the bottom three (the salary of an Employee, the name of a Department)'
         """
-        if plan.ranking is None:
-            return self._verb(plan=plan)
-        surface = ranking_surface(RankingRequest(plan=plan.ranking))
         return PhraseFragment(
             parts=[
                 Keywords.FIND.as_fragment(),
                 Articles.THE.as_fragment(),
-                surface.pre_head,
+                ranking_surface(RankingRequest(plan=ranking)).pre_head,
             ]
         )
 
@@ -880,31 +873,61 @@ class QueryAssembler(Assembler[Query, QueryPlan]):
     def _trailing_clauses(
         self, *, node: Query, plan: QueryPlan
     ) -> list[VerbalizationFragment | None]:
-        """:return: The post-selection clauses, in canonical reading order (``None`` when absent).
-
-        The standalone *"ordered by …"* clause is suppressed when a ranking selection already
-        conveys the ordering — i.e. a ``limit`` on a plain-variable (SUBJECT) selection. Ordering
-        without a ``limit`` keeps the clause; a limited set-of keeps it too (no ranking selection).
+        """
+        :param node: The query being rendered.
+        :param plan: The query plan.
+        :return: The clauses after the selection in reading order, ``None`` for one that is absent
+            or that the selection already says.
 
         >>> employee = variable(Employee, [])
         >>> verbalize_expression(an(entity(employee).ordered_by(variable=employee.salary)))
         'Report Employees ordered by their salaries from lowest to highest'
         """
         composer = ClauseComposer(context=self.context)
-        ranked = plan.ranking is not None and plan.kind in (
-            SelectionKind.SUBJECT,
-            SelectionKind.SET_OF,
+        ranking = self._said_ranking(node=node, plan=plan)
+        ranking_says_ordering = (
+            ranking is not None and ranking.relation is not RankingKeyRelation.OTHER
         )
-        # A grouped report fronts its grouping as "For each …", so the trailing "grouped by" clause
-        # would merely repeat it.
+        # A grouped report fronts its grouping and its HAVING as "For each … whose …".
         fronts_grouping = plan.report is not None and plan.report.is_grouped
         return [
             None if fronts_grouping else composer.grouped_by(node=node),
-            # A grouped report fronts its HAVING onto the group key ("For each department whose …"),
-            # so the trailing filter would repeat it.
             None if fronts_grouping else composer.having(node=node),
-            None if ranked else composer.ordered_by(node=node),
+            None if ranking_says_ordering else composer.ordered_by(node=node),
         ]
+
+    def _said_ranking(self, *, node: Query, plan: QueryPlan) -> RankingPlan | None:
+        """
+        :param node: The query being rendered.
+        :param plan: The query plan.
+        :return: The ranking the selection of *node* is said with, related to what the selection
+            names: the selected variable, or the variable and the columns of a tuple. ``None`` when
+            the selection says no ranking.
+
+        >>> query = entity(variable(Employee, []))
+        >>> verbalize_expression(query.ordered_by(variable=variable(Robot, []).battery).limit(n=3))
+        'Find the first three Employees ordered by the battery of a Robot from lowest to highest'
+        """
+        ranking = plan.ranking
+        if ranking is None:
+            return None
+        if plan.kind is not SelectionKind.SET_OF:
+            is_grouped = plan.report is not None and plan.report.is_grouped
+            is_ranked = plan.kind is SelectionKind.SUBJECT and not is_grouped
+            return ranking if is_ranked else None
+        subject = self._tuple_subject(node=node, plan=plan)
+        relation = (
+            RankingKeyRelation.OTHER
+            if subject is None
+            else self._key_relation_to(subject=subject, order_key=ranking.order_key)
+        )
+        is_column = any(
+            self._is_order_key(selection=selection, order_key=ranking.order_key)
+            for selection in node._selected_variables_
+        )
+        if relation is RankingKeyRelation.OTHER and is_column:
+            relation = RankingKeyRelation.COLUMN
+        return replace(ranking, relation=relation)
 
     def _where_clause(self, *, plan: QueryPlan) -> VerbalizationFragment | None:
         """:return: *"such that <condition>"*, or ``None`` when the query has no WHERE.
