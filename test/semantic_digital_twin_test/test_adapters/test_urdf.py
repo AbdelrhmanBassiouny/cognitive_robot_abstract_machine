@@ -13,6 +13,7 @@ import pytest
 from scipy.spatial.transform import Rotation
 from urdf_parser_py import urdf as urdfpy
 
+from semantic_digital_twin.adapters.exceptions import CircularMimicJointsError
 from semantic_digital_twin.adapters.package_resolver import (
     CompositePathResolver,
     PackageUriResolver,
@@ -413,3 +414,43 @@ def test_movable_joint_without_axis_is_rejected():
 def test_joint_with_zero_length_axis_is_rejected():
     with pytest.raises(ZeroLengthURDFJointAxisError, match="base_to_slider"):
         URDFParser(urdf=_slider_urdf('<axis xyz="0 0 0"/>')).create_world()
+
+
+# %% joints that mimic a joint that mimics another
+
+
+def _dataset_parser(file_name: str) -> URDFParser:
+    """
+    :return: The parser of a description in the dataset of these tests.
+    """
+    return URDFParser.from_file(
+        file_path=os.path.join(
+            os.path.dirname(os.path.abspath(__file__)), "dataset", file_name
+        )
+    )
+
+
+def test_a_joint_follows_the_joint_its_mimicked_joint_follows():
+    parser = _dataset_parser("chained_mimic_joints.urdf")
+    second_mimic = parser.parsed.joint_map["second_joint"].mimic
+    third_mimic = parser.parsed.joint_map["third_joint"].mimic
+    world = parser.create_world()
+    first, second, third = [
+        world.get_connection_by_name(name=name)
+        for name in ("first_joint", "second_joint", "third_joint")
+    ]
+
+    first.position = 0.3
+
+    assert world.degrees_of_freedom == [first.raw_dof]
+    assert second.position == pytest.approx(
+        second_mimic.multiplier * first.position + second_mimic.offset
+    )
+    assert third.position == pytest.approx(
+        third_mimic.multiplier * second.position + third_mimic.offset
+    )
+
+
+def test_joints_that_mimic_each_other_in_a_circle_are_rejected():
+    with pytest.raises(CircularMimicJointsError):
+        _dataset_parser("circular_mimic_joints.urdf").create_world()

@@ -130,3 +130,30 @@ class DisabledPairsWithoutMatchingReasons(UsageError):
             sorted(body.name.name for body in collision_check.bodies())
             for collision_check in collision_checks
         ]
+
+
+@dataclass(kw_only=True)
+class CircularMimicJointsError(UsageError):
+    """
+    Raised when joints are told to mimic each other in a circle, so that none of them is
+    left to be followed.
+    """
+
+    joint_name: str
+    """
+    The name of the joint whose mimicking closes the circle.
+    """
+
+    mimicked_joint_name: str
+    """
+    The name of the joint it was told to mimic, which already follows it.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"Joint '{self.joint_name}' cannot mimic joint "
+            f"'{self.mimicked_joint_name}', which already moves with it."
+        )
+
+    def suggest_correction(self) -> str:
+        return "let at least one of the joints mimic no other joint."
