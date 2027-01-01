@@ -60,3 +60,9 @@ If most chains end at the rack, the later jobs are hardly tested. So after the 1
 - **The last four jobs**, from an open oven with the rack out.
 
 These never count for the chain. They give the product of the single jobs on the *same* seeds, which is fairer than rates from other seeds. I expect rack out alone on 13 or 14 of 15, the last four jobs on 5 of 5 in A and 4 or 5 of 10 in B.
+
+## Added after the 15 counted chains, before the cause test
+
+All 15 chains ended at the rack pull. In all of them the door job left the robot standing 0.9 to 1.0 m to the left of where a run starts, beside the open door. The pull has no stand of its own: it begins from where the robot happens to stand.
+
+**Cause test, never counted for the chain:** the same chains on the same 15 seeds, but before the pull the base is set back *by hand* to where it stood at the start of the run. This is no repair, a real robot cannot do it. It shows whether the place alone is the cause, and lets the later jobs be seen in a chain. The place is the cause if the rack comes out on at least 12 of 15. I expect 13 of 15 racks, and the whole on 4 of 5 in A and 4 of 10 in B.
