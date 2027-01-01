@@ -2427,6 +2427,14 @@ class TestQuaternion:
         result = Quaternion.from_iterable(data=source.casadi_sx)
         assert result.casadi_sx is not source.casadi_sx
 
+    def test_rpy_are_the_angles_the_quaternion_was_built_from(self):
+        angles = (0.1, 0.2, 0.3)
+        roll, pitch, yaw = angles
+
+        quaternion = Quaternion.from_rpy(roll=roll, pitch=pitch, yaw=yaw)
+
+        np.testing.assert_allclose([float(angle) for angle in quaternion.rpy], angles)
+
     @pytest.mark.parametrize("q1", quaternions)
     @pytest.mark.parametrize("q2", quaternions)
     @pytest.mark.parametrize("t", numbers)

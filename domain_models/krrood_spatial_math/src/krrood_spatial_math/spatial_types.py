@@ -2510,7 +2510,7 @@ class Quaternion(
         """
         :return: roll, pitch, yaw
         """
-        return self.to_coordinate_change().rpy
+        return self.to_coordinate_change().rotation_matrix.rpy
 
     def dot(self, *, other: Quaternion) -> sm.Scalar:
         """
