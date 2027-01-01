@@ -15,6 +15,7 @@ from enum import StrEnum
 
 from typing_extensions import Iterator
 
+from experiments.robocasa_atomic_tasks.giving_way import ArmGivingWay
 from experiments.robocasa_atomic_tasks.body_loads import BodyLoad, BodyLoadWatch
 from experiments.robocasa_atomic_tasks.damage import Damage, DamageCheck
 from experiments.robocasa_atomic_tasks.doors import CloseOven, OpenOven
@@ -230,6 +231,12 @@ class OvenChain(OvenKitchen):
     This counts as part of the job it precedes.
     """
 
+    arm_gives_way: bool = False
+    """
+    Whether the arm gives way once its hand presses harder than one of its fingers can,
+    see :class:`~experiments.robocasa_atomic_tasks.giving_way.ArmGivingWay`.
+    """
+
     noticeable_share: float = 0.02
     """
     From which share of its travel on a joint of the kitchen counts as moved.
@@ -252,6 +259,10 @@ class OvenChain(OvenKitchen):
     def solve(self, episode: RoboCasaEpisode) -> None:
         # springs and loose things come to rest first, so no job is blamed for them
         episode.let_physics_run()
+        if self.arm_gives_way:
+            episode.executor_extensions.append(
+                ArmGivingWay.from_grip(arm=episode.arm, simulation=episode.simulation)
+            )
         self.damage_check = DamageCheck(
             bodies=BodyLoadWatch.find_loose_bodies(
                 world=episode.world, robot=episode.robot
