@@ -1,0 +1,2 @@
+new_code exit 0
+old_code exit 1

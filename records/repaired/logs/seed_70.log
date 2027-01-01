@@ -1,0 +1,51 @@
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+[robosuite WARNING] No private macro file found! (macros.py:57)
+WARNING:macros.py::57 <module> No private macro file found!
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:58)
+WARNING:macros.py::58 <module> It is recommended to use a private macro file
+[robosuite WARNING] To setup, run: python /opt/cram/robosuite_repo/robosuite/scripts/setup_macros.py (macros.py:59)
+WARNING:macros.py::59 <module> To setup, run: python /opt/cram/robosuite_repo/robosuite/scripts/setup_macros.py
+[robosuite WARNING] Could not import robosuite_models. Some robots may not be available. If you want to use these robots, please install robosuite_models from source (https://github.com/ARISE-Initiative/robosuite_models) or through pip install. (__init__.py:30)
+WARNING:__init__.py::30 <module> Could not import robosuite_models. Some robots may not be available. If you want to use these robots, please install robosuite_models from source (https://github.com/ARISE-Initiative/robosuite_models) or through pip install.
+[robosuite WARNING] Could not load the mink-based whole-body IK. Make sure you install related import properly (e.g. pip install mink==0.0.5), otherwise you will not be able to use the default IK controller setting for GR1 robot. (__init__.py:40)
+WARNING:__init__.py::40 <module> Could not load the mink-based whole-body IK. Make sure you install related import properly (e.g. pip install mink==0.0.5), otherwise you will not be able to use the default IK controller setting for GR1 robot.
+WARNING: mimicgen environments not imported since mimicgen is not installed!
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+[robosuite INFO] Loading controller configuration from: /opt/cram/robosuite_repo/robosuite/controllers/config/robots/default_pandaomron.json (composite_controller_factory.py:121)
+INFO:robosuite_logs:Loading controller configuration from: /opt/cram/robosuite_repo/robosuite/controllers/config/robots/default_pandaomron.json
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/41513bac27ded6f7f64508e761437229_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/a65770f47b48dff6e25072bce2c0e15b_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/ce5baa5bfb23cf1a639309d836f03f8c_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/f68dd0a1d034ac3eecae5e9523649c72_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/7ae8eb1dd25ebf46f1b46a9c4811b6d1_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/2ee50b4b096d075f4f0a71769d6c591e_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/012930d246e75f7ad1445c1c73a79f55_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/5e3173d92b73afcf9eed48abcc9a3c26_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/5726a868e0c74833eed7cfea73d5e866_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/0e2a727b789ca8265a10049b8cfd8ad6_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/ce396678a31af8bb64cc15928cc01491_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/b316eb89b332fd57e47665876c214500_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/9168c7233298c9ad1e7d0db53d593cbd_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/a97ff9336834d512f534848f4d5a4852_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/00b44ae1b419353b4a35b36041e9a6d1_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/2c5bf0ae8aaec1461470ba5114ca61c1_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/95b9a9f2738b58d0397fa5b918625d5e.obj".
+INFO:experiments.robocasa_atomic_tasks.tasks:PickPlaceCounterToOven: Place the fish on the rack of the oven.
+INFO:experiments.robocasa_atomic_tasks.episode:Physical simulation started in 8 s
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 987 boxes around 168 obstacles, path of 4 points, in 1.8 s

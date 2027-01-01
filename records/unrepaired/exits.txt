@@ -1,0 +1,10 @@
+seed_71 exit 1
+seed_70 exit 1
+seed_72 exit 1
+seed_73 exit 1
+seed_75 exit 1
+seed_74 exit 0
+seed_76 exit 1
+seed_77 exit 1
+seed_79 exit 1
+seed_78 exit 1

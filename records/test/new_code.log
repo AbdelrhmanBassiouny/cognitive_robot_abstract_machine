@@ -1,0 +1,23 @@
+[robosuite WARNING] No private macro file found! (macros.py:57)
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:58)
+[robosuite WARNING] To setup, run: python /opt/cram/robosuite_repo/robosuite/scripts/setup_macros.py (macros.py:59)
+[robosuite WARNING] Could not import robosuite_models. Some robots may not be available. If you want to use these robots, please install robosuite_models from source (https://github.com/ARISE-Initiative/robosuite_models) or through pip install. (__init__.py:30)
+[robosuite WARNING] Could not load the mink-based whole-body IK. Make sure you install related import properly (e.g. pip install mink==0.0.5), otherwise you will not be able to use the default IK controller setting for GR1 robot. (__init__.py:40)
+Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING: mimicgen environments not imported since mimicgen is not installed!
+Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-7.4.4, pluggy-1.7.0
+rootdir: /opt/cram/co_path
+configfile: pytest.ini
+plugins: ament-flake8-0.17.5, ament-pep257-0.17.5, ament-lint-0.17.5, typeguard-4.7.0, rerunfailures-16.1, platformdirs-4.16.0, asyncio-0.23.8, repeat-0.9.4, colcon-core-0.21.4, xdist-3.9.0, hypothesis-6.179.0, anyio-4.16.0, order-1.5.0, dash-4.5.2, cov-7.1.0, huggingface_hub-2.8.0
+asyncio: mode=Mode.STRICT
+collected 7 items / 5 deselected / 2 selected
+
+test/experiments_test/robocasa_atomic_tasks_test/test_slide_oven_rack.py [robosuite INFO] Loading controller configuration from: /opt/cram/robosuite_repo/robosuite/controllers/config/robots/default_pandaomron.json (composite_controller_factory.py:121)
+.[robosuite INFO] Loading controller configuration from: /opt/cram/robosuite_repo/robosuite/controllers/config/robots/default_pandaomron.json (composite_controller_factory.py:121)
+.
+
+================= 2 passed, 5 deselected in 231.43s (0:03:51) ==================

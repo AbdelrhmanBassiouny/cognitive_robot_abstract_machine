@@ -1,0 +1,223 @@
+[robosuite WARNING] No private macro file found! (macros.py:57)
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:58)
+[robosuite WARNING] To setup, run: python /opt/cram/robosuite_repo/robosuite/scripts/setup_macros.py (macros.py:59)
+[robosuite WARNING] Could not import robosuite_models. Some robots may not be available. If you want to use these robots, please install robosuite_models from source (https://github.com/ARISE-Initiative/robosuite_models) or through pip install. (__init__.py:30)
+[robosuite WARNING] Could not load the mink-based whole-body IK. Make sure you install related import properly (e.g. pip install mink==0.0.5), otherwise you will not be able to use the default IK controller setting for GR1 robot. (__init__.py:40)
+Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING: mimicgen environments not imported since mimicgen is not installed!
+Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-7.4.4, pluggy-1.7.0
+rootdir: /opt/cram/co_test
+configfile: pytest.ini
+plugins: ament-flake8-0.17.5, ament-pep257-0.17.5, ament-lint-0.17.5, typeguard-4.7.0, rerunfailures-16.1, platformdirs-4.16.0, asyncio-0.23.8, repeat-0.9.4, colcon-core-0.21.4, xdist-3.9.0, hypothesis-6.179.0, anyio-4.16.0, order-1.5.0, dash-4.5.2, cov-7.1.0, huggingface_hub-2.8.0
+asyncio: mode=Mode.STRICT
+collected 7 items / 5 deselected / 2 selected
+
+test/experiments_test/robocasa_atomic_tasks_test/test_slide_oven_rack.py [robosuite INFO] Loading controller configuration from: /opt/cram/robosuite_repo/robosuite/controllers/config/robots/default_pandaomron.json (composite_controller_factory.py:121)
+F[robosuite INFO] Loading controller configuration from: /opt/cram/robosuite_repo/robosuite/controllers/config/robots/default_pandaomron.json (composite_controller_factory.py:121)
+F
+
+=================================== FAILURES ===================================
+_ test_the_panda_omron_pulls_the_rack_with_a_tray_on_it_out_from_fully_in[room behind] _
+
+self = PhysicallySimulatedPlanExecutor(context=StatechartContext(world=World(degrees_of_freedom=[DegreeOfFreedom(name=Prefixe...mantic_digital_twin.adapters.multi_sim.MujocoSim object at 0x7f9def65f1d0>, leaves_the_environment_to_the_physics=True)
+
+    def attempt(self) -> PlanOutcome:
+        """
+        Run the compiled plan until it ended, and report how.
+    
+        :return: The outcome, holding why the plan failed if it did:
+            :class:`MotionMadeNoProgress` when the plan stopped approaching its goal,
+            :class:`MotionViolatedCollisionAvoidance` when it brought bodies closer to
+            each other than collision avoidance allows, :class:`MotionWasInfeasible`
+            when the controller found no motion satisfying every constraint at once,
+            :class:`MotionExceededSimulationTimeLimit` when a simulated plan ran longer
+            than :attr:`SimulatedPlanExecutor.simulation_time_limit`,
+            :class:`CandidateLimitReached` or :class:`EmptyUnderspecified` when an
+            underspecified action ran out of actions to try, and
+            :class:`MotionDidNotFinish` otherwise.
+        :raises PlanNotCompiled: If no plan was compiled.
+        """
+        if self.statechart is None:
+            raise PlanNotCompiled()
+        try:
+>           self._run()
+
+/home/user/cognitive_robot_abstract_machine/coraplex/src/coraplex/plans/executors.py:369: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/home/user/cognitive_robot_abstract_machine/coraplex/src/coraplex/plans/executors.py:686: in _run
+    super()._run()
+/home/user/cognitive_robot_abstract_machine/coraplex/src/coraplex/plans/executors.py:546: in _run
+    self.tick()
+/home/user/cognitive_robot_abstract_machine/cramph/src/cramph/executor.py:538: in tick
+    self.statechart.tick()
+/home/user/cognitive_robot_abstract_machine/cramph/src/cramph/statechart.py:914: in tick
+    self._end_if_cancelled()
+/home/user/cognitive_robot_abstract_machine/cramph/src/cramph/statechart.py:1030: in _end_if_cancelled
+    cancelling_node.raise_pending_exception()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = External Collision Violated#12
+
+    def raise_pending_exception(self) -> None:
+        """
+        Raises the exception this node started with in the current tick, if any.
+        """
+        if self._pending_exception is None:
+            return
+        exception = self._pending_exception
+        self._pending_exception = None
+>       raise exception
+E       giskardpy.motion_statechart.exceptions.CollisionViolatedError: Violated collision constraints: 
+E       ('robot0_link7', 'oven_main_group_rack0'): -0.004015864417623721 < -0.004
+
+/home/user/cognitive_robot_abstract_machine/cramph/src/cramph/node.py:3294: CollisionViolatedError
+
+The above exception was the direct cause of the following exception:
+
+seed = 90
+
+    @pytest.mark.parametrize(
+        "seed", [pytest.param(90, id="room behind"), pytest.param(60, id="little room")]
+    )
+    def test_the_panda_omron_pulls_the_rack_with_a_tray_on_it_out_from_fully_in(seed: int):
+        pull = PullOvenRackOut()
+        kitchen = OvenKitchen(
+            robot=RobotModel.PANDA_OMRON,
+            physics=True,
+            seed=seed,
+            jobs=[pull],
+            start=OvenState(rack_share=0.0),
+        )
+    
+>       kitchen.run()
+
+test/experiments_test/robocasa_atomic_tasks_test/test_slide_oven_rack.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+experiments/src/experiments/robocasa_atomic_tasks/tasks.py:169: in run
+    self.solve(episode)
+experiments/src/experiments/robocasa_atomic_tasks/oven_kitchen.py:145: in solve
+    job.solve(episode)
+experiments/src/experiments/robocasa_atomic_tasks/oven.py:91: in solve
+    episode.run([step]).raise_if_failed()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PlanOutcome(failure=MotionViolatedCollisionAvoidance(print_stack_trace=True, raised_from=CollisionViolatedError(print_...c901cab93'), resolve=<bound method DegreeOfFreedomVariable.resolve of ...>, dof=...)), has_hardware_interface=True)})))
+
+    def raise_if_failed(self) -> None:
+        """
+        :raises PlanFailure: :attr:`failure`, if the plan failed.
+        """
+        if self.failure is not None:
+>           raise self.failure
+E           coraplex.plans.failures.MotionViolatedCollisionAvoidance: Violated collision constraints: 
+E           ('robot0_link7', 'oven_main_group_rack0'): -0.004015864417623721 < -0.004
+
+/home/user/cognitive_robot_abstract_machine/coraplex/src/coraplex/plans/executors.py:118: MotionViolatedCollisionAvoidance
+------------------------------ Captured log call -------------------------------
+INFO     robosuite_logs:composite_controller_factory.py:121 Loading controller configuration from: /opt/cram/robosuite_repo/robosuite/controllers/config/robots/default_pandaomron.json
+_ test_the_panda_omron_pulls_the_rack_with_a_tray_on_it_out_from_fully_in[little room] _
+
+self = PhysicallySimulatedPlanExecutor(context=StatechartContext(world=World(degrees_of_freedom=[DegreeOfFreedom(name=Prefixe...mantic_digital_twin.adapters.multi_sim.MujocoSim object at 0x7f9dee916690>, leaves_the_environment_to_the_physics=True)
+
+    def attempt(self) -> PlanOutcome:
+        """
+        Run the compiled plan until it ended, and report how.
+    
+        :return: The outcome, holding why the plan failed if it did:
+            :class:`MotionMadeNoProgress` when the plan stopped approaching its goal,
+            :class:`MotionViolatedCollisionAvoidance` when it brought bodies closer to
+            each other than collision avoidance allows, :class:`MotionWasInfeasible`
+            when the controller found no motion satisfying every constraint at once,
+            :class:`MotionExceededSimulationTimeLimit` when a simulated plan ran longer
+            than :attr:`SimulatedPlanExecutor.simulation_time_limit`,
+            :class:`CandidateLimitReached` or :class:`EmptyUnderspecified` when an
+            underspecified action ran out of actions to try, and
+            :class:`MotionDidNotFinish` otherwise.
+        :raises PlanNotCompiled: If no plan was compiled.
+        """
+        if self.statechart is None:
+            raise PlanNotCompiled()
+        try:
+>           self._run()
+
+/home/user/cognitive_robot_abstract_machine/coraplex/src/coraplex/plans/executors.py:369: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/home/user/cognitive_robot_abstract_machine/coraplex/src/coraplex/plans/executors.py:686: in _run
+    super()._run()
+/home/user/cognitive_robot_abstract_machine/coraplex/src/coraplex/plans/executors.py:546: in _run
+    self.tick()
+/home/user/cognitive_robot_abstract_machine/cramph/src/cramph/executor.py:538: in tick
+    self.statechart.tick()
+/home/user/cognitive_robot_abstract_machine/cramph/src/cramph/statechart.py:914: in tick
+    self._end_if_cancelled()
+/home/user/cognitive_robot_abstract_machine/cramph/src/cramph/statechart.py:1030: in _end_if_cancelled
+    cancelling_node.raise_pending_exception()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = External Collision Violated#12
+
+    def raise_pending_exception(self) -> None:
+        """
+        Raises the exception this node started with in the current tick, if any.
+        """
+        if self._pending_exception is None:
+            return
+        exception = self._pending_exception
+        self._pending_exception = None
+>       raise exception
+E       giskardpy.motion_statechart.exceptions.CollisionViolatedError: Violated collision constraints: 
+E       ('robot0_link7', 'oven_main_group_rack0'): -0.004922347917869787 < -0.004
+
+/home/user/cognitive_robot_abstract_machine/cramph/src/cramph/node.py:3294: CollisionViolatedError
+
+The above exception was the direct cause of the following exception:
+
+seed = 60
+
+    @pytest.mark.parametrize(
+        "seed", [pytest.param(90, id="room behind"), pytest.param(60, id="little room")]
+    )
+    def test_the_panda_omron_pulls_the_rack_with_a_tray_on_it_out_from_fully_in(seed: int):
+        pull = PullOvenRackOut()
+        kitchen = OvenKitchen(
+            robot=RobotModel.PANDA_OMRON,
+            physics=True,
+            seed=seed,
+            jobs=[pull],
+            start=OvenState(rack_share=0.0),
+        )
+    
+>       kitchen.run()
+
+test/experiments_test/robocasa_atomic_tasks_test/test_slide_oven_rack.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+experiments/src/experiments/robocasa_atomic_tasks/tasks.py:169: in run
+    self.solve(episode)
+experiments/src/experiments/robocasa_atomic_tasks/oven_kitchen.py:145: in solve
+    job.solve(episode)
+experiments/src/experiments/robocasa_atomic_tasks/oven.py:91: in solve
+    episode.run([step]).raise_if_failed()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PlanOutcome(failure=MotionViolatedCollisionAvoidance(print_stack_trace=True, raised_from=CollisionViolatedError(print_...a47833c3f'), resolve=<bound method DegreeOfFreedomVariable.resolve of ...>, dof=...)), has_hardware_interface=True)})))
+
+    def raise_if_failed(self) -> None:
+        """
+        :raises PlanFailure: :attr:`failure`, if the plan failed.
+        """
+        if self.failure is not None:
+>           raise self.failure
+E           coraplex.plans.failures.MotionViolatedCollisionAvoidance: Violated collision constraints: 
+E           ('robot0_link7', 'oven_main_group_rack0'): -0.004922347917869787 < -0.004
+
+/home/user/cognitive_robot_abstract_machine/coraplex/src/coraplex/plans/executors.py:118: MotionViolatedCollisionAvoidance
+------------------------------ Captured log call -------------------------------
+INFO     robosuite_logs:composite_controller_factory.py:121 Loading controller configuration from: /opt/cram/robosuite_repo/robosuite/controllers/config/robots/default_pandaomron.json
+=========================== short test summary info ============================
+FAILED test/experiments_test/robocasa_atomic_tasks_test/test_slide_oven_rack.py::test_the_panda_omron_pulls_the_rack_with_a_tray_on_it_out_from_fully_in[room behind]
+FAILED test/experiments_test/robocasa_atomic_tasks_test/test_slide_oven_rack.py::test_the_panda_omron_pulls_the_rack_with_a_tray_on_it_out_from_fully_in[little room]
+================= 2 failed, 5 deselected in 459.78s (0:07:39) ==================
