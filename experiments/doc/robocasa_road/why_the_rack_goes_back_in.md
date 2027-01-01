@@ -39,3 +39,24 @@ Seeds 60 to 64, rack fully in, door open, one run each: *as it is*, *no turn*, *
 ## What I expect
 
 *As it is* 0 of 5. *No turn* 3 of 5 (1 to 5): the turn may have been put in because there is little room between oven and kitchen island, so without it the robot may run out of room. *Base free* 1 of 5. *No tray* 0 of 5. Grip ruled out.
+
+## Added after the first 20 runs, before any run of the second round
+
+None of the three changes alone gave even one finished pull (0 of 5 each, as is *as it is*). By the rule above, **no single cause is shown.** But my yes-or-no measure hid something. Without the turn the arm never touched the oven's front (0 N on all five, against 363 to 559 N). It then failed elsewhere: the forearm lay on the open door, or the base met the kitchen island behind it.
+
+New idea: **the plan prescribes too much.** To pull a rack, only the path of the bar is needed. The plan also fixes how steep the hand is at each moment, and it holds the arm stiff for the last stretch. Between the oven's front above, the open door below and the island behind, such a fixed recipe does not fit.
+
+To test it I start from a pull that prescribes only the path of the bar, and put back one old rule at a time. In *bar's path only* the whole body moves, the hand would like to keep its tilt but gives way where the robot would touch something, and the hand stays off the door.
+
+| Name | What is put back | I expect |
+| --- | --- | --- |
+| **P** bar's path only | nothing | 4 of 5 |
+| **P + turns** | after 6.4 cm the hand is told to turn to 66 and then to 90 degrees, the base standing still | 1 of 5 |
+| **P + strict tilt** | the hand must keep its 34 degrees, also where the robot then touches something | 1 of 5 |
+| **P + stiff arm** | after 15 cm the arm is held stiff and only the base pulls | 1 of 5 |
+| **P + door allowed** | the hand may touch the door, so nothing keeps it away | 3 of 5 |
+
+- Seeds 60 to 64 again, one run each, 25 runs. They are now known seeds, so they show the cause, not how good the repair is. That is counted on new seeds afterwards.
+- **A rule is a cause** if P is done on at least 4 of 5 and putting the rule back alone brings it to 1 of 5 or fewer. With 2 or 3 of 5 it plays a part. With 4 or 5 it does not matter.
+- **The idea is wrong** if P is done on 3 of 5 or fewer.
+- Tried before, not counted: P and a version with the tilt fully free, on seeds 90 and 91. P was done on both, the other on one.
