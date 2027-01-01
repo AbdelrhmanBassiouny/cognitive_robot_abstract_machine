@@ -14,6 +14,7 @@ from sqlalchemy.orm import RelationshipProperty
 from krrood.exceptions import DataclassException
 
 if TYPE_CHECKING:
+    from krrood.entity_query_language.query.query import Query
     from krrood.ormatic.data_access_objects.alternative_mappings import FunctionMapping
     from krrood.ormatic.data_access_objects.conversion_order import (
         ConversionOrderConstraint,
@@ -293,4 +294,47 @@ class UnsupportedResultLoadingError(DataclassException, ValueError):
         return (
             "Keep the subclass loading and the result content of the set_of query at "
             "their defaults, or select one variable with entity()."
+        )
+
+
+@dataclass(kw_only=True)
+class EQLTranslationError(DataclassException):
+    """
+    Base class for errors raised when an EQL expression cannot be translated into
+    SQLAlchemy.
+    """
+
+    def suggest_correction(self) -> str:
+        """
+        :return: Nothing, unless a subclass knows what to do instead.
+        """
+        return ""
+
+
+@dataclass(kw_only=True)
+class UnsupportedDistinctnessError(EQLTranslationError, TypeError):
+    """
+    Raised when a query keeps one result for each value of something, and comparing
+    every value it selects, as SQL does, could keep other results.
+    """
+
+    query: Query
+    """
+    The query whose distinct results cannot be found by comparing its rows.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"The results of {self.query} are distinct by {self.query._distinct_on}, "
+            f"but SQL compares every value the query selects, which can keep other "
+            f"results."
+        )
+
+    def suggest_correction(self) -> str:
+        """
+        :return: How to get the distinct results otherwise.
+        """
+        return (
+            "Call distinct() without arguments to compare every selected value, or load "
+            "the objects and evaluate the query on them in Python."
         )

@@ -52,6 +52,7 @@ from krrood.ormatic.eql_interface import (
     UnsupportedNestedQueryError,
     UnsupportedQueryTypeError,
 )
+from krrood.ormatic.exceptions import UnsupportedDistinctnessError
 from krrood.entity_query_language.query.query import UnificationDict
 
 if TYPE_CHECKING:
@@ -511,6 +512,91 @@ def test_translate_distinct(session, database):
 
     results = translator.evaluate()
     assert len(results) == 2
+
+
+def test_distinct_selected_attributes_give_each_row_once(session, database):
+    from ..dataset.ormatic_interface import BodyDAO
+
+    session.add_all([BodyDAO(name="Body", size=10), BodyDAO(name="Body", size=10)])
+    session.commit()
+    body = variable(type_=Body, domain=[])
+    query = a(set_of(body.name, body.size).distinct(body.name, body.size))
+
+    [row] = eql_to_sql(query, session).evaluate()
+
+    assert list(row.values()) == ["Body", 10]
+
+
+@pytest.mark.parametrize(
+    "build_query",
+    [
+        pytest.param(
+            lambda body: a(set_of(body, body.name).distinct(body)),
+            id="object_determines_its_attribute",
+        ),
+        pytest.param(
+            lambda body: a(entity(body).distinct(body, body.name)),
+            id="attribute_of_the_selected_object",
+        ),
+        pytest.param(
+            lambda body: a(
+                set_of(body.name, count_all()).grouped_by(body.name).distinct(body.name)
+            ),
+            id="what_the_results_are_grouped_by",
+        ),
+        pytest.param(
+            lambda body: a(
+                set_of(body.name, count(body))
+                .grouped_by(body.name)
+                .distinct(body.name, count(body))
+            ),
+            id="aggregation_stated_twice",
+        ),
+        pytest.param(
+            lambda body: a(set_of(max(body.size)).distinct(max(body.size))),
+            id="aggregation_of_everything",
+        ),
+    ],
+)
+def test_results_distinct_by_what_determines_the_rest_agree_with_python(
+    session, database, build_query
+):
+    bodies = [Body(name="Body", size=10), Body(name="Body", size=20)]
+    session.add_all([to_data_access_object(source_object=body) for body in bodies])
+    session.commit()
+
+    rows = eql_to_sql(build_query(variable(type_=Body, domain=[])), session).evaluate()
+
+    results_in_python = build_query(variable(type_=Body, domain=bodies)).tolist()
+    assert len(rows) == len(results_in_python)
+
+
+@pytest.mark.parametrize(
+    "build_query",
+    [
+        pytest.param(lambda body: a(entity(body).distinct(body.name)), id="object"),
+        pytest.param(
+            lambda body: a(
+                set_of(count(body.size)).grouped_by(body.name).distinct(body.name)
+            ),
+            id="group_that_is_not_selected",
+        ),
+        pytest.param(
+            lambda body: a(set_of(body.name, body.size).distinct(body.name)),
+            id="attributes",
+        ),
+    ],
+)
+def test_results_distinct_by_what_does_not_determine_the_rest_are_refused(
+    session, database, build_query
+):
+    """
+    ``SELECT DISTINCT`` compares whole rows, so it would keep two objects of one name.
+    """
+    query = build_query(variable(type_=Body, domain=[]))
+
+    with pytest.raises(UnsupportedDistinctnessError):
+        eql_to_sql(query, session)
 
 
 def test_translate_not(session, database):

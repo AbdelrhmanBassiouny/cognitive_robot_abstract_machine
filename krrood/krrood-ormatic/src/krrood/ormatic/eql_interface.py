@@ -8,6 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 from typing_extensions import Callable, Any, Iterable
 import operator
+import uuid
 
 import sqlalchemy.inspection
 from sqlalchemy import (
@@ -39,6 +40,7 @@ from krrood.entity_query_language.operators.logical_quantifiers import (
 )
 from krrood.entity_query_language.core.base_expressions import (
     HasExpression,
+    Selectable,
     SymbolicExpression,
 )
 from krrood.entity_query_language.core.variable import Variable, Literal
@@ -55,7 +57,6 @@ from krrood.entity_query_language.operators.aggregators import (
 )
 
 from krrood.entity_query_language.operators.conditionals import CaseWhen
-from krrood.exceptions import DataclassException
 from krrood.ormatic.data_access_objects.relationships import (
     RelationshipInformationKey,
 )
@@ -68,6 +69,8 @@ from krrood.ormatic.data_access_objects.helper import (
     get_part_class,
 )
 from krrood.ormatic.exceptions import (
+    EQLTranslationError,
+    UnsupportedDistinctnessError,
     NoDAOFoundForTypeError,
     NoDAOFoundForSelectionError,
     UnsupportedResultLoadingError,
@@ -78,17 +81,6 @@ from krrood.ormatic.result_loading import (
     ResultLoading,
     SelectedObjectRestriction,
 )
-
-
-@dataclass(kw_only=True)
-class EQLTranslationError(DataclassException):
-    """
-    Base class for errors raised when an EQL expression cannot be translated into
-    SQLAlchemy.
-    """
-
-    def suggest_correction(self) -> str:
-        return ""
 
 
 @dataclass(kw_only=True)
@@ -953,7 +945,64 @@ class EQLTranslator:
             self.sql_query = self.sql_query.limit(self.eql_query._limit_)
 
         if self.eql_query._distinct_on:
-            self.sql_query = self.sql_query.distinct()
+            self._apply_distinctness()
+
+    def _apply_distinctness(self) -> None:
+        """
+        Keep one of the rows that are equal in everything the query selects.
+
+        :raises UnsupportedDistinctnessError: When comparing the selected rows would
+            keep other results than the query asks for.
+        """
+        selected = self.eql_query._selected_variables_
+        distinct_on = self.eql_query._distinct_on
+        if not self._is_determined(
+            values=selected, determining_values=distinct_on
+        ) or not self._is_determined(values=distinct_on, determining_values=selected):
+            raise UnsupportedDistinctnessError(query=self.eql_query)
+        self.sql_query = self.sql_query.distinct()
+
+    def _is_determined(
+        self,
+        *,
+        values: Iterable[Selectable],
+        determining_values: Iterable[Selectable],
+    ) -> bool:
+        """
+        :return: Whether two results of the query that agree in every determining value
+            agree in every one of the values: an object determines its attributes, what
+            the results are grouped by determines the whole result, and aggregations
+            without a grouping have a single result.
+        """
+        determining_ids = {value._id_ for value in determining_values}
+        grouping = self.eql_query._grouped_by_builder_
+        if grouping is None and any(
+            isinstance(value, Aggregator)
+            for value in self.eql_query._selected_variables_
+        ):
+            return True
+        decides_the_group = grouping is not None and all(
+            self._is_reached_from_any(value=value, expression_ids=determining_ids)
+            for value in grouping.variables_to_group_by
+        )
+        return decides_the_group or all(
+            self._is_reached_from_any(value=value, expression_ids=determining_ids)
+            for value in values
+        )
+
+    @staticmethod
+    def _is_reached_from_any(
+        *, value: SymbolicExpression, expression_ids: set[uuid.UUID]
+    ) -> bool:
+        """
+        :return: Whether the value is one of the identified expressions, or an attribute
+            reached from one of them.
+        """
+        while value._id_ not in expression_ids:
+            if not isinstance(value, Attribute):
+                return False
+            value = value._child_
+        return True
 
     def evaluate(self) -> list[Any]:
         """
