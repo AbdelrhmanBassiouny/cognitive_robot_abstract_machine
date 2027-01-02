@@ -27,8 +27,8 @@ Plans that only move, without physics, do not use the width in coraplex.
 | counter to stand mixer | 1 grasp fits, never reached | 4 fit, hand closed on the food, then stopped |
 | counter to toaster oven | 2 fit, never reached | 6 fit, hand closed on the food, then stopped |
 | pack dessert | none fits | 6 fit, hand closed on the food, then stopped |
-| counter to stove | none fits | 1 fits, never reached |
-| counter to drawer | none fits | 1 fits, never reached |
+| counter to stove | none fits | 1 fits, never reached: pair not sure, see below |
+| counter to drawer | none fits | 1 fits, never reached: pair not sure, see below |
 | fridge shelf to drawer | 1 fits, never reached | 9 fit, never reached |
 | sink to plate, seeds 0 and 1 | stopped at the sink | stopped at the sink |
 | counter to sink | a can | a pear: not comparable |
@@ -42,6 +42,12 @@ Plans that only move, without physics, do not use the width in coraplex.
 - Counter to sink: the same task and seed gave a can in one run and a pear in another. I do not know why; three later
   starts all gave the can. In the counts of the food job the food had the same size in every
   pair where both runs reached it, so they stand.
-- The forecast held: nothing worse, one or two further than before (it was three), no job done.
+- Counter to stove and counter to drawer: the kind of food is the same in both runs (eggplant, ladle), but the grasps that
+  fit do not agree with the widths I measured for these tasks. So it may be another eggplant or ladle, and these two pairs
+  say nothing about the change. In the three jobs that got further, the grasps that fit before and now and the width the
+  hand closed to do agree with the measured widths.
+- The forecast was nothing worse, one or two jobs further, no job done. It was three jobs further; the rest held.
 
-Not checked: the PR2, whose model is not installed here; other seeds.
+Not checked: the PR2, whose model is not installed here; other seeds; and, by running, toaster oven to counter and fridge
+drawer to shelf, where the widths say that more grasps fit now. The widths were measured in 57 of 58 tasks; sink to counter
+failed in the measuring script, but it filters no grasps by width.
