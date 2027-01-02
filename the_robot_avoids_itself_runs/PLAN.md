@@ -41,6 +41,31 @@ If H or I has one, the one with the most room is run once with physics. Forecast
 
 Time for one control step: 5 to 25 % longer.
 
+# Second forecast, with one pair left out
+
+Written and pushed before any run with it.
+
+**What changed.** The first form of the rule asked 3 cm between all own parts that physics can press together. Link 5 (forearm) and link 7 (flange) are never more than 22 mm apart once joint 6 is above about 1.2 rad, where the arm works. So the robot found no place to stand and all nine tasks refused, see `RESULTS.md`. Now this one pair is not checked. Link 5 and the hand still are.
+
+**The reason is geometry, not our runs.** Two other robots here with this arm (`franka_mobile_fr3_duo`, GARMI) leave the pair out too.
+
+**What it may cost.** With joint 6 below about 0.7 rad the two can touch and the planner does not see it. So every run prints, at each physics step, the smallest joint 6 and any press between the two (`helpers/five_seven.py`, line `FIVE_SEVEN`).
+
+| Question | Forecast |
+| --- | --- |
+| The nine tasks that were done before: none fails twice | 70 % |
+| Old kitchen, whole job, 300, 302, 303: all done | 75 % |
+| G 406: the same jobs done | 75 % |
+| H and I, fixed way, door fully open | 30 % each |
+| E, fixed way, door fully open | 10 % |
+| A way in the model: H, I, C, F | 45 %, 60 %, 15 %, 10 % |
+| If H or I has a way: it opens the door in physics | 50 % |
+| Joint 6 below 0.7 rad in any run | 25 % |
+| A press between link 5 and link 7 in any run | 5 % |
+| One control step is longer by | 5 to 25 % |
+
+Stop rule: a job that was done and now fails twice stops the work. If another pair can never keep 3 cm, I report it with its largest possible distance and do not leave it out myself.
+
 ## What the next step needs
 
 - Scripts: `helpers/`, the others in `one_plan_runs/helpers/`. Kitchens as layout, style, seed: A 7 1 400, B 4 13 401, C 42 54 402, D 12 1 403, E 31 10 404, F 34 24 405, G 9 1 406, H 29 1 407, I 15 1 408, J 35 20 409.
