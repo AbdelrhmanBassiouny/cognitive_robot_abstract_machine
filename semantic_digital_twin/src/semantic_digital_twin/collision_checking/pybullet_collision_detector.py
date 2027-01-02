@@ -564,10 +564,10 @@ class BulletCollisionDetector(CollisionDetector):
             body with collision spheres has one object per sphere.
         """
         return {
-            object_pair: check.distance
-            for check in collision_matrix.collision_checks
+            object_pair: distance
+            for bodies, distance in collision_matrix.checked_distances.items()
             for object_pair in product(
-                *(self.body_to_bullet_objects[body] for body in check.bodies())
+                *(self.body_to_bullet_objects[body] for body in bodies)
             )
         }
 

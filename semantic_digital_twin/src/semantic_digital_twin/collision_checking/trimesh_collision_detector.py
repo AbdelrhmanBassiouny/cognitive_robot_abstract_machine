@@ -104,10 +104,7 @@ class FCLCollisionDetector(CollisionDetector):
         :return: A list of Collision objects representing the detected collisions.
         """
         result = []
-        for collision_check in collision_matrix.collision_checks:
-            body_a = collision_check.body_a
-            body_b = collision_check.body_b
-            distance = collision_check.distance
+        for (body_a, body_b), distance in collision_matrix.checked_distances.items():
             if (
                 body_a not in self._collision_objects
                 or body_b not in self._collision_objects
