@@ -113,3 +113,15 @@ Written before the check. I know that the touching shapes in our model have Robo
 | F opens with little torque in both | 70 % |
 | Ovens of the 21 that touch while opening, in RoboCasa's own | 3, between 2 and 6 |
 | Ovens of the 21 that are stuck, in RoboCasa's own | 1, between 1 and 3 |
+
+## What ends the back-off after the hot water (forecast, before looking)
+
+Seen so far: the lever is hot, the hand comes out, the base's back-off is ended early, the nearest checked pair is at 34 mm.
+
+- 45 %: the "no progress" rule fires, because the arm is pushed away from itself or from the sink while the base should move.
+- 20 %: a violated distance or collision monitor ends it.
+- 15 %: the time limit of the step or job.
+- 10 %: the solver refuses.
+- 10 %: something else.
+- The rule is right to refuse (the way really comes too near the own body): 20 %.
+- One small change follows from the cause: 50 %.
