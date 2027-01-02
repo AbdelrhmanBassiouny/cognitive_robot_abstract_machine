@@ -4,7 +4,7 @@ Helpers that read literals and resolve the domain a variable is created with.
 
 from __future__ import annotations
 
-from typing_extensions import Any
+from typing_extensions import Any, Iterator
 
 from krrood.entity_query_language.cache_data import InstanceFilteredDomain
 from krrood.entity_query_language.core.mapped_variable import HasSymbolicOperations
@@ -43,7 +43,11 @@ def _resolve_domain(type_: type[T], domain: DomainType | None) -> DomainType | N
     if isinstance(domain, HasSymbolicOperations):
         return domain
     if domain is not None and is_iterable(domain):
-        return InstanceFilteredDomain(type_=type_, domain=domain)
+        filtered_domain = InstanceFilteredDomain(type_=type_, domain=domain)
+        # An iterator can be read only once, and so can what is filtered from it.
+        return (
+            iter(filtered_domain) if isinstance(domain, Iterator) else filtered_domain
+        )
     if domain is None and issubclass(type_, Symbol):
         return InstancesOfType(type_=type_)
     return domain

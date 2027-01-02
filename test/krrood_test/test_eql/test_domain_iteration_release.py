@@ -89,3 +89,15 @@ def test_re_enterable_lazy_iterable_replays_after_source_release():
 
     assert list(lazy_iterable) == [0, 1, 2, 3]
     assert list(lazy_iterable) == [0, 1, 2, 3]
+
+
+def test_a_one_shot_domain_read_in_part_keeps_every_value():
+    """
+    A domain that can be read only once loses no value when an evaluation stops early
+    and a later one reads on.
+    """
+    numbers = [1, 2, 3, 4]
+    query = variable(int, domain=iter(numbers))
+
+    assert query.first() == numbers[0]
+    assert query.tolist() == numbers
