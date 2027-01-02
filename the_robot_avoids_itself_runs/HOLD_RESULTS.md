@@ -14,7 +14,7 @@ Each finger presses with at most 70 N, and the friction in the physics is 2. So 
 | E, 6.8 kg | 37 N | 13 % | yes | holds, to 0.98 rad |
 | G, 7.3 kg | 43 N | 15 % | yes | holds, door open |
 
-"Needed" is worked out before the pull, from weight, spring, damping, friction and inertia of the door, at the speed of the run and with 0.2 s to get up to speed. Friction would have to be below 1.2 for B to slip by itself, and below 0.35 for E and G.
+"Needed" is worked out before the pull, from weight, spring, damping, friction and inertia of the door, at the speed of the run and with 0.2 s to get up to speed. Friction would have to be below 1.2 for B to slip by itself, and below about 0.3 for E and G.
 
 ## Where the 250 N come from
 
