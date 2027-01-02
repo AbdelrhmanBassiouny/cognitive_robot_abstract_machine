@@ -27,8 +27,16 @@ from experiments.robocasa_atomic_tasks.robots import (
     PR2Robot,
     RobotModel,
 )
+from experiments.robocasa_atomic_tasks.stands import RobotClearance
 from semantic_digital_twin.adapters.mjcf import MJCFParser
-from semantic_digital_twin.datastructures.definitions import GripperState
+from semantic_digital_twin.collision_checking.collision_matrix import CollisionCheck
+from semantic_digital_twin.collision_checking.collision_rules import (
+    AllowCollisionBetweenFingers,
+)
+from semantic_digital_twin.datastructures.definitions import (
+    GripperState,
+    StaticJointState,
+)
 from semantic_digital_twin.robots.pr2 import PR2
 from semantic_digital_twin.robots.robot_parts import ServoedRobotPart
 from krrood_spatial_math.spatial_types import (
@@ -330,3 +338,75 @@ def test_the_video_eye_is_hidden_from_the_panda_omron_video(panda_omron):
 )
 def test_a_robot_model_picks_its_robot(model, task_robot_type):
     assert isinstance(model.task_robot(), task_robot_type)
+
+
+# %% keeping off itself
+
+
+@pytest.fixture
+def robosuite_panda_omron_with_base_motion(monkeypatch) -> mujoco.MjModel:
+    """
+    The PandaOmron as RoboCasa simulates it: its base still moves on joints of its own.
+    """
+    monkeypatch.setattr(
+        PandaOmronDescription,
+        "_remove_base_motion",
+        staticmethod(lambda document: None),
+    )
+    return mujoco.MjModel.from_xml_string(PandaOmronDescription().document())
+
+
+def test_it_keeps_off_itself_where_robocasa_simulates_contacts(
+    panda_omron, robosuite_panda_omron_with_base_motion
+):
+    """
+    With a margin wider than the robot, MuJoCo reports a contact for every pair of
+    bodies it does not leave out, unless its midphase skips those far from each other.
+    """
+    model = robosuite_panda_omron_with_base_motion
+    model.geom_margin[:] = 10
+    model.opt.disableflags |= mujoco.mjtDisableBit.mjDSBL_MIDPHASE
+    data = mujoco.MjData(model)
+    mujoco.mj_forward(model, data)
+    simulated_pairs = {
+        frozenset(model.body(model.geom_bodyid[geom]).name for geom in contact.geom)
+        for contact in data.contact
+    }
+    fingers = AllowCollisionBetweenFingers(robot=panda_omron)
+    fingers.update(world=panda_omron._world)
+    pairs_of_fingers = {
+        names_of_bodies(check) for check in fingers.allowed_collision_pairs
+    }
+
+    collision_manager = panda_omron._world.collision_manager
+    collision_manager.update_collision_matrix()
+
+    assert {
+        names_of_bodies(check)
+        for check in collision_manager.collision_matrix.collision_checks
+    } == simulated_pairs - pairs_of_fingers - {
+        frozenset({PandaOmronBody.FOREARM, PandaOmronBody.FLANGE})
+    }
+
+
+def test_it_keeps_clear_of_itself_with_its_arm_parked(panda_omron):
+    """
+    The robot can stand somewhere at all: with its arm parked, none of its own bodies is
+    nearer to another than it has to keep.
+    """
+    world = panda_omron._world
+    world.collision_manager.update_collision_matrix()
+    for arm in panda_omron.all_arms:
+        arm.get_joint_state_by_type(state_type=StaticJointState.PARK).apply_to(
+            world=world
+        )
+
+    assert RobotClearance(world=world, robot=panda_omron).keeps_clear()
+
+
+def names_of_bodies(check: CollisionCheck) -> frozenset[str]:
+    """
+    :param check: A pair of bodies.
+    :return: Their names, in no order.
+    """
+    return frozenset({check.body_a.name.name, check.body_b.name.name})
