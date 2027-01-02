@@ -9,6 +9,7 @@ from dataclasses import dataclass
 
 import numpy as np
 import trimesh
+from scipy.spatial import ConvexHull
 
 from krrood_spatial_math.spatial_types import (
     HomogeneousTransformationMatrix3Dimensional,
@@ -162,13 +163,54 @@ class HorizontalFootprint:
         :return: Its footprint, with the axes found by the principal components of its
             vertices' horizontal positions.
         """
-        vertices = trimesh.transformations.transform_points(
-            body.collision.combined_mesh.vertices, body.global_pose.to_np()
-        )
+        vertices = cls._vertices_of(body=body)
         horizontal = vertices[:, :2] - vertices[:, :2].mean(axis=0)
         _, axes = np.linalg.eigh(np.cov(horizontal.T))
-        long_axis = np.append(axes[:, 1], 0.0)
-        narrow_axis = np.append(axes[:, 0], 0.0)
+        return cls._measured_along(
+            vertices=vertices, long_axis=axes[:, 1], narrow_axis=axes[:, 0]
+        )
+
+    @classmethod
+    def along_each_side(cls, *, body: Body) -> list[HorizontalFootprint]:
+        """
+        :param body: A body with collision geometry, where it is now.
+        :return: Its footprint measured along each side of its convex outline seen from
+            above, the narrowest first. Across no other horizontal direction is the
+            body narrower.
+        """
+        vertices = cls._vertices_of(body=body)
+        footprints = [
+            cls._measured_along(
+                vertices=vertices,
+                long_axis=np.array([-normal[1], normal[0]]),
+                narrow_axis=normal,
+            )
+            for normal in ConvexHull(vertices[:, :2]).equations[:, :2]
+        ]
+        return sorted(footprints, key=lambda footprint: footprint.width)
+
+    @staticmethod
+    def _vertices_of(*, body: Body) -> np.ndarray:
+        """
+        :param body: A body with collision geometry.
+        :return: The vertices of that geometry in the world's root frame.
+        """
+        return trimesh.transformations.transform_points(
+            body.collision.combined_mesh.vertices, body.global_pose.to_np()
+        )
+
+    @classmethod
+    def _measured_along(
+        cls, *, vertices: np.ndarray, long_axis: np.ndarray, narrow_axis: np.ndarray
+    ) -> HorizontalFootprint:
+        """
+        :param vertices: The vertices of a body in the world's root frame.
+        :param long_axis: The horizontal part of :attr:`long_axis`.
+        :param narrow_axis: The horizontal part of :attr:`narrow_axis`.
+        :return: The footprint of the body along these axes.
+        """
+        long_axis = np.append(long_axis, 0.0)
+        narrow_axis = np.append(narrow_axis, 0.0)
         along_long, along_narrow = vertices @ long_axis, vertices @ narrow_axis
         middle = (along_long.max() + along_long.min()) / 2 * long_axis + (
             along_narrow.max() + along_narrow.min()

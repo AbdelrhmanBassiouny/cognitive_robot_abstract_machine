@@ -466,6 +466,50 @@ class NothingTouched(PlanFailure):
         )
 
 
+# %% taking hold
+
+
+@dataclass(kw_only=True)
+class NoGraspFits(PlanFailure):
+    """
+    Raised when an object is wider than the gripper opens across every side it could be
+    taken by.
+    """
+
+    body: Body
+    """
+    The object.
+    """
+
+    narrowest_width: float
+    """
+    How wide the object is across its narrowest side, in metres.
+    """
+
+    opening: float
+    """
+    How far apart the gripper's fingertips stand when it is open, in metres.
+    """
+
+    def error_message(self) -> str:
+        """
+        :return: The object, its narrowest width and how far the gripper opens.
+        """
+        return (
+            f"{self.body.name.name} is {self.narrowest_width:.3f} m wide across its "
+            f"narrowest side, but the gripper opens only {self.opening:.3f} m."
+        )
+
+    def suggest_correction(self) -> str:
+        """
+        :return: That another way of holding or another gripper is needed.
+        """
+        return (
+            "Hold the object another way than across its sides, or use a gripper that "
+            "opens wider."
+        )
+
+
 # %% backing off
 
 

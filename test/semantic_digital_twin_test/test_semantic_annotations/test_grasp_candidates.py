@@ -1216,6 +1216,46 @@ def test_a_diagonal_grasp_meets_the_box_across_its_shadow(milk):
     assert diagonal.width_along_closing_axis == pytest.approx(expected)
 
 
+def test_a_diagonal_grasp_meets_an_object_that_is_no_box_across_its_own_shadow():
+    """
+    Two cubes that touch at an edge are as wide across the line between them as one
+    cube, although their common bounding box is twice as wide there.
+    """
+    edge = 0.04
+    body = Body(name=PrefixedName(name="two_cubes", prefix="grasp_candidates"))
+    body.collision = ShapeCollection(
+        shapes=[
+            Box(
+                scale=Scale(x=edge, y=edge, z=edge),
+                origin=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
+                    x=side * edge / 2, y=side * edge / 2, reference_frame=body
+                ),
+            )
+            for side in (-1, 1)
+        ],
+        reference_frame=body,
+    )
+    annotation = Milk(root=body)
+    world = World()
+    with world.modify_world():
+        world.add_kinematic_structure_entity(kinematic_structure_entity=body)
+        world.add_semantic_annotation(semantic_annotation=annotation)
+    across = GraspCandidate(
+        graspable=annotation,
+        grasp_pose=Pose3Dimensional(
+            orientation=RotationMatrix.from_vectors(
+                x=Vector3Dimensional.NEGATIVE_Z(),
+                y=Vector3Dimensional(
+                    x=np.sqrt(0.5), y=-np.sqrt(0.5), z=0, reference_frame=body
+                ),
+            ).quaternion,
+            reference_frame=body,
+        ),
+    )
+
+    assert across.width_along_closing_axis == pytest.approx(edge * np.sqrt(2))
+
+
 def test_an_object_without_collision_has_no_width_to_measure():
     """
     An object without collision geometry has no width along the closing axis to measure.
