@@ -125,7 +125,7 @@ class OvenDoorTask(ManipulateFixtureDoors):
         if not self.physics:
             return episode
         for door in self.doors(episode):
-            RoboCasaDoorHandleSplitter().split_handle_off(door=door)
+            RoboCasaDoorHandleSplitter().ensure_handle(door=door)
         return episode
 
 

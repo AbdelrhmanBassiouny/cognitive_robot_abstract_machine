@@ -111,7 +111,7 @@ class OvenKitchen(RoboCasaAtomicTask):
         environment.fxtr = environment.oven
         if self.physics:
             for door in CloseOven().doors(episode):
-                RoboCasaDoorHandleSplitter().split_handle_off(door=door)
+                RoboCasaDoorHandleSplitter().ensure_handle(door=door)
         self.put_the_oven_into_its_start_state(episode=episode)
         return episode
 

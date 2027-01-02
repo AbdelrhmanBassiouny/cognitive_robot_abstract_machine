@@ -1,6 +1,6 @@
 """
-Giving a RoboCasa door a handle of its own, split off the door's shape where RoboCasa
-lets the handle collide as a cylinder.
+Giving a RoboCasa door a handle of its own, split off the door's shape where a collision
+shape stands off the door's panel.
 """
 
 from __future__ import annotations
@@ -11,6 +11,7 @@ import trimesh
 from numpy.typing import NDArray
 
 from experiments.robocasa_atomic_tasks.door_handles import RoboCasaDoorHandleSplitter
+from experiments.robocasa_atomic_tasks.exceptions import DoorHasNoHandle
 from krrood_spatial_math.spatial_types import (
     HomogeneousTransformationMatrix3Dimensional,
 )
@@ -153,6 +154,58 @@ def test_a_door_without_a_collision_cylinder_has_no_handle_faces(
     door = door_in_a_world(collides_as_a_cylinder=False)
 
     assert splitter.handle_face_centers(door=door) is None
+
+
+# %% a handle modelled with boxes
+
+
+def add_box(
+    *, door: Door, x: float, y: float, z: float, size: tuple[float, float, float]
+) -> Box:
+    """
+    :return: A new collision box of the door, its middle at a place in the door's frame.
+    """
+    body = door.root
+    box = Box(
+        scale=Scale(x=size[0], y=size[1], z=size[2]),
+        origin=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
+            x=x, y=y, z=z, reference_frame=body
+        ),
+    )
+    with door._world.modify_world():
+        body.update_shapes(
+            visual=body.visual,
+            collision=ShapeCollection(
+                shapes=[*body.collision, box], reference_frame=body
+            ),
+        )
+    return box
+
+
+def test_a_box_handle_is_split_off_and_what_holds_it_stays_with_the_door(
+    splitter: RoboCasaDoorHandleSplitter,
+):
+    door = door_in_a_world(collides_as_a_cylinder=False)
+    frame = add_box(door=door, x=-0.015, y=0, z=-0.2, size=(0.01, 0.6, 0.1))
+    bar_box = add_box(door=door, x=-0.05, y=0, z=0.2, size=(0.02, 0.4, 0.02))
+    post = add_box(door=door, x=-0.025, y=0.2, z=0.2, size=(0.03, 0.02, 0.02))
+    thin_end = add_box(door=door, x=-0.048, y=0.25, z=0.2, size=(0.01, 0.1, 0.02))
+
+    handle = splitter.ensure_handle(door=door)
+
+    assert door.handle is handle
+    assert len(handle.root.visual.combined_mesh.faces) == len(bar().faces)
+    kept = door.root.collision.shapes
+    assert all(shape in kept for shape in (frame, post, thin_end))
+    assert bar_box not in kept
+
+
+def test_a_plate_lying_on_the_panel_is_no_handle(splitter: RoboCasaDoorHandleSplitter):
+    door = door_in_a_world(collides_as_a_cylinder=False)
+    add_box(door=door, x=-0.015, y=0, z=0, size=(0.02, 0.5, 0.4))
+
+    with pytest.raises(DoorHasNoHandle):
+        splitter.ensure_handle(door=door)
 
 
 # %% splitting the handle off
