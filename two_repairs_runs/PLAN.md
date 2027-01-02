@@ -69,3 +69,13 @@ The stand finder is made to have the point that is *gripped* ahead of the right 
 Rule: a stand is taken into the 15 seeds if both seeds end well with less than 300 N on anything but the rack. If several do, the one with the smallest press. If only `back_to_start` does, I say so; it is a place that fits by luck, as the run does not choose it for the rack.
 
 Forecast: `right_end` works, `left_end` fails at the forearm as before, `back_to_start` works.
+
+## 3c. The rule for the stand, and the count
+
+Written before the runs. `back_to_start` and `right_end_far` ended well on both seeds (most on the door: 108 and 81 N, 132 and 40 N). `right_end` and `left_end` failed on both. The stands that work are *beside* the way the rack comes out, the others are *in front of* it, over the let-down door.
+
+So the rule in the code is: among the clear stands facing either end of the bar, take those where the base is not in the way of the rack, and of them the one nearest to the end it reaches for. It has no number of its own. On seeds 100, 40 and 42 it gives x 1.453, y -1.32, yaw 1.97. This is 0.10 m from `right_end_far` and was never run before.
+
+- Runs: door open then rack out, seeds 100 to 109, 40, 42, 43, 44, 49. Then the rack alone, seeds 70 to 79, which worked before this change.
+- For: both jobs accomplished without error in 12 or more of 15, and at most one of the ten lost alone. Against: 7 or fewer of 15. Between: I report the count and the cause, and do not call it repaired.
+- Forecast: 13 of 15, and 9 of 10 alone.
