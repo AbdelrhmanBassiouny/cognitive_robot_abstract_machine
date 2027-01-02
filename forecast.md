@@ -44,3 +44,10 @@ New change E: the opening sends each finger to its own open position. Nothing el
 Forecast for E: seeds 200, 205, 208 and 209 get past the opening. Then 205 and 209 stop because the food is too wide
 for the hand (D stands), 208 gets to the grasp, and 200 is done. With E and D together, 205 holds its food and 209 does
 not fit. I am wrong if any of the four still stops at the opening.
+
+## Forecast for the combinations, written before they ran
+
+All changes together (B, C, D, E): 200, 204, 205, 206, 207 and 208 are done, 209 is not (88 mm at its narrowest).
+B without D could also make 205 and 209 fit, because then the width between the fingers is what is compared with the
+opening. On unseen seeds 210, 211 and 212 the unchanged job fails on at least two, and all changes together are done on
+at least two of those that get past the rack.
