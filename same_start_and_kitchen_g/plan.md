@@ -44,3 +44,11 @@ Before them, composed only: does the order of the counter tops change the start 
 | something else | 8 % |
 | it is little room and not a fault of the change | 75 % |
 | run 4 fails at closing the door | 85 % |
+
+## After the first three runs
+
+All three fail, run 1 included, so neither #783 nor #781 is needed for the failure. It is the failure the 1 January code already had
+in its second run: in the rack job, while the hand is drawn off the rack's bar, the forearm lies on the open door.
+
+Runs 5 to 7: the unchanged 1 January code (83386d8a3, no fixed order) three more times with seed 406. Is it a job that mostly worked?
+Forecast: 1 of 3 done (none 35 %, one 35 %, two or three 30 %); each failure is the same touch 80 %.
