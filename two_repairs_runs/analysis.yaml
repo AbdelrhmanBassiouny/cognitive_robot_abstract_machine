@@ -1,0 +1,83 @@
+# What was seen, what it could come from, the one change that tested it, and what came out.
+# The rule of each step was written in PLAN.md before its runs. All runs: 2 January 2027.
+# certainty: high (several seeds, nothing against it), medium, low. N are the hardest presses.
+question: Can the fingers stop storing up a push, and can the robot pull the rack out after it opened the door itself?
+code:
+  bounded_fingers: {branch: robocasa-road/bounded-finger-set-points, commit: 88ca349eaa, pull_request: 776}
+  place_to_stand: {branch: robocasa-road/a-place-to-stand-for-the-rack-pull, commit: bae0ba2f7e}
+steps:
+  - id: bound_first_form
+    date: 2027-01-02
+    plan: section 1 and 2
+    seen: With the set point kept near the finger at every tick, seed 70 loses the rack although only the fingers are bounded.
+    causes_considered: [bound on the arm makes the pull weak, chance, the lift presses, bound on the fingers makes the grip weak]
+    rule: {cause: bounded fingers hold weaker, for: weaker finger far below its force without the bound, against: the same force, rule_written: after eight runs, before the next form}
+    changed_to_test: bound on the fingers only
+    result: seed 70 lost in 2 of 2 (622 and 580 N on the door); weaker finger 4 to 11 N on average, 48 to 55 N without the bound
+    conclusion: nothing commands the fingers during the pull, the stored push is what holds the bar
+    certainty: high
+    evidence: [records/bound/as_it_is_a, records/bound/as_it_is_b]
+  - id: bound_second_form
+    date: 2027-01-02
+    plan: section 1b
+    seen: same
+    causes_considered: [the set point follows a finger that is pushed away]
+    rule: {cause: only the following makes the grip weak, for: no rack lost and 35 N or more, against: below 20 N, rule_written: before the runs}
+    changed_to_test: limit commands only, leave the set point alone otherwise
+    result: seed 70 lost in 2 of 2 (534 and 604 N), seed 75 lost (615 N), seeds 72, 120, 121 fine; 11 N or 33 N
+    conclusion: refuted, the bound itself is too weak for this pull
+    certainty: high
+    evidence: [records/newform]
+  - id: bound_only_while_the_food_is_moved
+    date: 2027-01-02
+    plan: section 1c
+    seen: food job stops while letting go because a finger's command ran away
+    causes_considered: [stored push]
+    rule: {cause: stored push, for: seeds 200 and 208 get past the opening of the hand, against: one stops there, rule_written: before the runs}
+    changed_to_test: bound on for the food job only
+    result: 200 and 208 done; without the bound 200 done and 208 stopped
+    conclusion: kept, draft 776
+    certainty: medium, two seeds
+    evidence: [records/fingers, records/food_final]
+  - id: arm_bound_on_seed_70
+    date: 2027-01-02
+    plan: section 2, last two of ten runs in section 1b
+    seen: on 31 December the bound on all joints ended seed 70 with 594 N on the door
+    causes_considered: [the arm, the lift, the fingers, chance]
+    rule: {cause: the fingers and not the arm, for: arm bounded and fingers free ends well twice, against: one of them loses the rack, rule_written: before the runs}
+    changed_to_test: bound on the arm only, fingers free
+    result: 2 of 2 good, 0 N on the door; with the fingers bounded too 1 of 2 lost
+    conclusion: the fingers caused it
+    certainty: medium, one seed twice
+    evidence: [records/newform/old_bound_on_the_arm_only_a, records/newform/old_bound_on_the_arm_only_b, records/bound]
+  - id: stand_facing_the_middle_of_the_bar
+    date: 2027-01-02
+    plan: section 3
+    seen: the door job leaves the base 0.9 to 1.0 m too far left, 0 of 15 racks came out on 31 December
+    causes_considered: [no place to stand of its own]
+    rule: {cause: none, for: 12 or more of 15, against: 7 or fewer, rule_written: before the runs}
+    changed_to_test: drive to the stand of the push, which faces the middle of the bar
+    result: 0 of 7 without an error; stopped early, 5 more runs invalid (stopped by me or out of memory)
+    conclusion: wrong stand, the robot is in front of the let-down door and the forearm hits the oven
+    certainty: high
+    evidence: [records/stand_chain_first_form]
+  - id: which_stand
+    date: 2027-01-02
+    plan: section 3b
+    causes_considered: [wrong end of the bar, in front of the rack's way instead of beside it]
+    rule: {cause: the stand, for: both seeds end well below 300 N on anything but the rack, against: otherwise, rule_written: before the runs}
+    changed_to_test: four stands, seeds 100 and 40
+    result: {right_end: 0 of 2, left_end: 0 of 2, back_to_start: 2 of 2 (108 and 81 N), right_end_far: 2 of 2 (132 and 40 N)}
+    conclusion: beside the way works, in front of it does not, whichever end is gripped
+    certainty: medium, two seeds each
+    note: the 900 to 2100 N on the handle come from the door job before, not from the pull
+    evidence: [records/which]
+  - id: stand_beside_the_way
+    date: 2027-01-02
+    plan: section 3c
+    rule: {cause: the robot stood in the way, for: 12 or more of 15 and at most one of ten lost alone, against: 7 or fewer, rule_written: before the runs}
+    changed_to_test: nearest clear stand facing an end of the bar with the base out of the rack's way
+    result: 15 of 15 after the door job, 10 of 10 alone, no error; hardest press on the door in the pull 12 to 140 N
+    conclusion: repaired for these two jobs in a row
+    certainty: high for this kitchen, unknown for others
+    evidence: [records/stand_chain, records/stand_alone]
