@@ -43,6 +43,7 @@ from cramph.exceptions import ExecutionFailure
 from cramph.data_types import TransitionKind
 from cramph.node import DerivedConditionVariable, NodeRebuild, StatechartNode
 from cramph.statechart import Statechart
+from giskardpy.motion_statechart.graph_node import ConvergingTask
 from giskardpy.motion_statechart.monitors.progress_monitors import Stalled
 from semantic_digital_twin.reasoning.robot_predicates import (
     fractions_of_rays_between_fingers_hitting_bodies,
@@ -92,8 +93,16 @@ class PlanChildChooser(ChildChooser[GenericChoosingNode], ABC):
         Differs from :meth:`~cramph.composites.ChildChooser.failure_monitors_for` in
         giving up on `child` once nothing below it approaches its goal.
 
-        :return: A monitor firing once nothing below `child` approaches its goal.
+        :return: A monitor firing once nothing below `child` approaches its goal; none
+            if every motion below `child` is still to be chosen, since each is watched
+            once it is.
         """
+        below = [child, *child.descendants]
+        motions_are_chosen_later = any(
+            isinstance(descendant, StatementNode) for descendant in below
+        ) and not any(isinstance(descendant, ConvergingTask) for descendant in below)
+        if motions_are_chosen_later:
+            return []
         return [Stalled(monitored_node=child)]
 
 
