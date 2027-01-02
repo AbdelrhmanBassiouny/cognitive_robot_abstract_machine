@@ -46,3 +46,14 @@ Chance that a way is found:
 | I | 30 % | 55 % |
 
 If two kitchens are then run with physics: 35 % each that both jobs are done. The likely reason to fail is a movement the trial does not know: weight, giving way, and the rack held only by friction.
+
+## Two runs with physics: choice and forecast
+
+Written and pushed after round 1 and before these runs.
+
+- Ways were found in G, H and I. G already works with the fixed way, so the failed kitchens with a way are H and I.
+- In each, the way with the largest smallest distance is run once:
+  - **H, number 141:** 3.5 mm, between hand and door. Front hold turned 30 degrees, stand right before the handle, 0.6 m back, turned 0.5 rad.
+  - **I, number 51:** -1.7 mm, the hand into the door while it takes the handle. Front hold turned 45 degrees, same stand, turned 0.9 rad.
+- The arm gives way, and its posture is not reset between the jobs, as in the model. The rack action may take hold of the bar twice, as it does in the repository; the model allowed one pull.
+- Forecast: the door is let down, 65 % in H and 60 % in I; both jobs are done, 40 % in H and 35 % in I.

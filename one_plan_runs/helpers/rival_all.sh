@@ -1,0 +1,2 @@
+#!/bin/bash
+O=/opt/cram/runs/rival; printf '%s\n' "402 42 54" "405 34 24" "407 29 1" "400 7 1" "403 12 1" "406 9 1" "408 15 1" "402 42 54 0.6" "405 34 24 0.96" "407 29 1 0.88" "408 15 1 0.88" "400 7 1 0.84" "403 12 1 0.84" "406 9 1 0.84" | xargs -P3 -I{} bash -c 'set -- {}; s=${4:-full}; timeout 4200 bash /opt/cram/bin/one_plan.sh $1 $2 $3 '$O'/rounds.jsonl 5000 2700 $4 > '$O'/run_$1_$s.log 2>&1; echo "$1 $s exit $?" >> '$O'/exits.txt'

@@ -1,7 +1,7 @@
 """python one_plan.py SEED LAYOUT STYLE OUT LIMIT SECONDS [SHARE] : tries "door open" and "rack out" as one plan in the model only, with the repository's ActionTrial as it is.
 A way is a stand for the door, a hold of its handle and a stand for the rack. The present way goes first, the others in a shuffled order that repeats.
 The smallest distance is measured afterwards on the recorded movement, from outside; there the rack follows the hand, which it does not in the trial."""
-import itertools, json, logging, math, random, sys, time
+import itertools, json, logging, math, os, random, sys, time
 from dataclasses import dataclass
 import numpy as np
 from trimesh.collision import CollisionManager
@@ -71,6 +71,19 @@ def ways_of(ep, door, handle, rack, dj, rj, full):
     return doors, racks, now
 
 
+def holds_of(handle):
+    """The handle's own four holds, and its front hold turned 30, 45 and 60 degrees; and the front hold."""
+    holds = handle.grasp_candidates(); front = HandleApproach.FROM_THE_FRONT.closest_grasp(handle=handle)
+    for degrees in (30, 45, 60):  # the front hold turned about the bar, so that the hand comes from higher up
+        g = front.world_T_grasp.to_np(); turned = {}
+        for sign in (1, -1):
+            a = sign * math.radians(degrees); axis = g[:3, 2]; K = np.array([[0, -axis[2], axis[1]], [axis[2], 0, -axis[0]], [-axis[1], axis[0], 0]])
+            R = np.eye(3) + math.sin(a) * K + (1 - math.cos(a)) * K @ K; turned[(R @ g[:3, 0])[2]] = (R @ g[:3, 0], R @ g[:3, 1])
+        approach, closing = turned[min(turned)]
+        holds.append(KitchenGrasps.grasp_at(graspable=handle, position=g[:3, 3], approach=approach, closing=closing))
+    return holds, front
+
+
 def shapes(bodies): return [(b, s.mesh, s.origin.to_np()) for b in bodies for s in b.collision]
 
 
@@ -132,14 +145,7 @@ if __name__ == "__main__":
         [rj] = [ep.joints.connection(n) for n in PullOvenRackOut().joint_names(ep)]; rack = PullOvenRackOut().rack(episode=ep); handle = door.handle; full = ep.joints.world_position_at_share(dj.name.name, 1.0)
         goal = None if len(sys.argv) < 8 or sys.argv[7] == 'look' else float(ep.joints.world_position_at_share(dj.name.name, float(sys.argv[7])))
         door_stands, rack_stands, rack_now = ways_of(ep, door, handle, rack, dj, rj, full if goal is None else goal)
-        holds = handle.grasp_candidates(); front = HandleApproach.FROM_THE_FRONT.closest_grasp(handle=handle)
-        for degrees in (30, 45, 60):  # the front hold turned about the bar, so that the hand comes from higher up
-            g = front.world_T_grasp.to_np(); turned = {}
-            for sign in (1, -1):
-                a = sign * math.radians(degrees); axis = g[:3, 2]; K = np.array([[0, -axis[2], axis[1]], [axis[2], 0, -axis[0]], [-axis[1], axis[0], 0]])
-                R = np.eye(3) + math.sin(a) * K + (1 - math.cos(a)) * K @ K; turned[(R @ g[:3, 0])[2]] = (R @ g[:3, 0], R @ g[:3, 1])
-            approach, closing = turned[min(turned)]
-            holds.append(KitchenGrasps.grasp_at(graspable=handle, position=g[:3, 3], approach=approach, closing=closing))
+        holds, front = holds_of(handle)
         frame = np.linalg.inv(door.root.global_pose.to_np())
         describe = lambda g: np.round((frame @ g.world_T_grasp.to_np())[:3, 0], 1).tolist() + np.round((frame @ g.world_T_grasp.to_np())[:3, 1], 1).tolist()
         now = StandBeforeTheHandle.left_of_the_handle
@@ -151,6 +157,7 @@ if __name__ == "__main__":
         copy = trial._copy(); movement = Movement(_world=copy)
         base = ep.robot.root; began = time.time(); tried = []; found = []
         for number, ((stand, stand_pose), hold, rack_stand) in enumerate(ways[:limit]):
+            if number < int(os.environ.get("FIRST", 0)): continue  # goes on where an earlier run was stopped
             if time.time() - began > seconds: break
             from coraplex.robot_plans.actions.core.navigation import NavigateAction
             action = DoorThenRackAction(
