@@ -15,10 +15,14 @@ from coraplex.robot_plans.actions.core.robot_body import (
     MoveTorsoAction,
     SetGripperAction,
 )
+from experiments.robocasa_atomic_tasks.counter_to_oven import (
+    MoveFromTheCounterOntoTheOvenTray,
+)
 from experiments.robocasa_atomic_tasks.doors import OpenOven
 from experiments.robocasa_atomic_tasks.episode import RoboCasaEpisode
 from experiments.robocasa_atomic_tasks.oven import PreheatOven
 from experiments.robocasa_atomic_tasks.oven_chain import OvenChain, OvenJob
+from experiments.robocasa_atomic_tasks.pick_place import PickPlaceCounterToOven
 from experiments.robocasa_atomic_tasks.oven_kitchen import OvenState
 from experiments.robocasa_atomic_tasks.robots import RobotModel
 from krrood.patterns.classproperty import classproperty
@@ -183,6 +187,33 @@ def test_a_job_that_raises_is_reported_and_ends_the_chain(chain):
 
     [report] = chain.reports
     assert report.plan_failure.startswith(KnobStuck.__name__)
+
+
+# %% the fingers' set points
+
+
+def test_only_the_set_points_of_the_fingers_are_bounded_while_the_food_is_moved(
+    chain, monkeypatch
+):
+    bounded_servos = []
+
+    def note_the_bounded_servos(move: MoveFromTheCounterOntoTheOvenTray) -> None:
+        synchronizer = move.episode.simulation.synchronizer
+        bounded_servos.extend(synchronizer.servos_with_bounded_set_points)
+
+    monkeypatch.setattr(
+        MoveFromTheCounterOntoTheOvenTray, "perform", note_the_bounded_servos
+    )
+    chain.jobs = [PickPlaceCounterToOven()]
+
+    chain.run()
+
+    gripper = chain.episode.arm.end_effector
+    assert {
+        degree_of_freedom.id
+        for servo in bounded_servos
+        for degree_of_freedom in servo.dofs
+    } == {finger.raw_dof.id for finger in gripper.finger_connections}
 
 
 # %% the posture between jobs

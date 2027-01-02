@@ -88,6 +88,14 @@ class ServoGains:
     The largest torque, or force, the servo may exert.
     """
 
+    @property
+    def full_torque_distance(self) -> float:
+        """
+        How far ahead of a resting joint the commanded position must lie for the servo
+        to exert its torque limit, in radians, or metres where the joint is prismatic.
+        """
+        return self.torque_limit / self.stiffness
+
 
 @dataclass(kw_only=True)
 class JointServo:
