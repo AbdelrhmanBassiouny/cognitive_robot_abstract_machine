@@ -33,7 +33,7 @@ How far the door moved by itself, in radians; *shut* means never more than 0.005
 | 054 | shut | shut | shut | 0.0 |
 | **stay shut** | **11** | **20** | **20** | |
 
-- Ovens 031 and 036 fell fully open by themselves with the old code.
+- Ovens 031 and 036 fell fully open by themselves with the old code. For 031 I saw no contact; I looked only four times a second, so a short push can be missed.
 - **The one left, 038 (kitchen F), is RoboCasa's own:** its shapes touch by 0.1 mm also with the handle left on.
 - One run each; the robot did not move, so nothing but the door's model is tested.
 
