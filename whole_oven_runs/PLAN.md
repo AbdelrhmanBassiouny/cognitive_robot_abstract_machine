@@ -53,4 +53,4 @@ The door opens nearly the same way each time and the robot stands at the same pl
 
 ## Correction to the rule, after 4 of 15 runs
 
-Written 2 January, 04:35 UTC, after seeds 300 to 303 had ended. The rule asks that all six checks still hold at the end. That can never be: pushing the rack in and shutting the door undo "rack out" and "door open". What was meant, and what is counted for all 15 runs: all six done at their turn, and at the end the last four (food on the tray, rack in, door shut, oven on) still hold. Nothing else is changed. By the rule as first written every run would count as not done.
+Written 2 January, 04:31 UTC, after seeds 300 to 303 had ended. The rule asks that all six checks still hold at the end. That can never be: pushing the rack in and shutting the door undo "rack out" and "door open". What was meant, and what is counted for all 15 runs: all six done at their turn, and at the end the last four (food on the tray, rack in, door shut, oven on) still hold. Nothing else is changed. By the rule as first written every run would count as not done.

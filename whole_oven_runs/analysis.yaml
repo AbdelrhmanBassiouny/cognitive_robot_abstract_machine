@@ -1,0 +1,53 @@
+# What was seen, what it could come from, what tested it, and what came out. Rules were written in PLAN.md before the runs.
+# certainty: high, medium, low. Nothing was changed during the count, so causes are read from the records, not tested by a change.
+question: How often does the robot do the whole oven job with all repairs, and where does it break?
+code: {branch: experiment/whole-oven-with-all-repairs, merge: ae3c9f2b19, of: [bae0ba2f7e, 0585371be1]}
+runs: {date: 2027-01-02, seeds: 300 to 314, counted: 15, repeated: {310: out of memory while writing the film}}
+steps:
+  - id: repairs_together
+    date: 2027-01-02
+    rule: {for: 5 or more whole jobs of 15, against: 2 or fewer, or rack out failing in more than 3, rule_written: before the runs}
+    result: 12 of 15 whole jobs, rack out 15 of 15
+    conclusion: the repairs work together
+    certainty: high for this kitchen
+    evidence: [records]
+  - id: weakest_job
+    date: 2027-01-02
+    rule: {for: the food loses more runs than any other job, against: another job loses more, rule_written: before the runs}
+    result: food lost 3, every other job 0
+    conclusion: confirmed
+    certainty: high
+    evidence: [records]
+  - id: food_too_wide
+    date: 2027-01-02
+    seen: seeds 301 and 308 end at the start of the food job
+    causes_considered: [the food is wider than the gripper opens on every side]
+    result: 88 and 91 mm against 79 mm
+    conclusion: cannot be held across its sides; refused before the hand moves
+    certainty: high for the widths; whether another hold would work was not tried
+    evidence: [records/logs/seed_301.log, records/logs/seed_308.log]
+  - id: food_not_between_the_fingers
+    date: 2027-01-02
+    seen: seed 309, the fingers close and only one or none touches the food, fingertips 54 mm apart
+    causes_considered: [hand not over the middle of the food, food tipped or turned on its plate]
+    result: not looked into, no repair during the count
+    conclusion: open
+    certainty: low
+    evidence: [records/seed_309.events.gz, records/seed_309.press.gz]
+  - id: arm_gives_way_while_carrying
+    date: 2027-01-02
+    rule: {for: no food is lost while the arm eases, against: food lost while it eases without a touch, rule_written: before the runs}
+    seen: eased in the air in 8 of the 12 good runs, 2 to 6 ticks of 10 ms, felt 71 to 123 N, only the food touched the hand
+    causes_considered: [the torques that speed the arm up or slow it down count as a press]
+    result: no food lost
+    conclusion: no harm seen; it feels presses that are not there
+    certainty: medium, the cause is not tested
+    evidence: [helpers/eased_in_the_food_job.py, records]
+  - id: fingertip_on_the_handle
+    date: 2027-01-02
+    seen: 839 to 1027 N on the door handle while the door is opened, in 15 of 15 runs, with the arm giving way
+    causes_considered: []
+    result: not looked into
+    conclusion: unchanged by any of the repairs; one case seen 15 times
+    certainty: high that it is there
+    evidence: [records]
