@@ -31,3 +31,19 @@ Written before the runs. The pull now drives to the best stand in front of the r
 - Against: 7 or fewer. Between: it helps, but something else is still wrong there, and I look at each failure.
 - Also against: rack out alone loses more than one seed.
 - Forecast: 12 of 15 in the chain, 9 or 10 of 10 alone. I fear the drive round the open door most.
+
+## 1b. The first form of the bound made the grip weak
+
+Written 2 January after eight runs of step 2 and before any run of the new form.
+
+Seen: with the bound on the fingers *only* seed 70 lost the bar and then pressed 622 N on the door. During the pull the weaker finger held with 4 to 11 N on average in all six runs with the bound, and with 48 to 55 N in the eight runs without it. So the fault of seed 70 sits in the fingers, not in the arm.
+
+Why: the set point was kept near the finger at every tick, also while nothing was commanded. When the bar pushed a finger away, the set point went along, and the finger no longer pushed back.
+
+New form: only a *command* is limited. A command never takes the set point further ahead than the servo can use. A finger that is pushed away keeps its set point and comes back.
+
+- Runs: rack out alone with the new form on the fingers, seeds 70 (twice), 72, 75, 120, 121. Food alone with it, seeds 200 and 208.
+- For: no rack run loses the bar or presses more than 300 N on the door in a second hold, the weaker finger holds with at least 35 N on average, and both food runs get past the opening of the hand.
+- Against: a weaker finger below 20 N on average, or a food run that stops at the opening of the hand.
+- Forecast: 45 N, all six racks out, both food runs done.
+- Last two runs of step 2: seed 70 twice with the *old* form on the arm only and the fingers free. If the arm's bound is harmless, both end well. I expect both to end well.
