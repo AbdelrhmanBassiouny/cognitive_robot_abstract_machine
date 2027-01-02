@@ -32,8 +32,8 @@ class RoboCasaDoorHandleSplitter:
     Splits the handle off a RoboCasa door into a body annotated as the door's handle.
 
     The handle is what the door's look has around its bar, the collision shape furthest
-    off the door's panel. The door stays solid wherever RoboCasa has it solid, also
-    where its look has a gap.
+    off the door's panel. The door keeps the other collision shapes RoboCasa gives it,
+    and no more, whatever its look.
     """
 
     margin: float = 0.01
@@ -46,7 +46,7 @@ class RoboCasaDoorHandleSplitter:
         default_factory=lambda: VHACDMeshDecomposer(max_convex_hulls=32)
     )
     """
-    Gives the handle and the rest of the door collision shapes from their looks.
+    Gives the handle collision shapes from its look.
     """
 
     def ensure_handle(self, *, door: Door) -> Handle:
@@ -82,10 +82,7 @@ class RoboCasaDoorHandleSplitter:
         with door.root._world.modify_world():
             door.root.update_shapes(
                 visual=door.root.visual,
-                collision=ShapeCollection(
-                    shapes=[*door.root.collision, *solid_door],
-                    reference_frame=door.root,
-                ),
+                collision=ShapeCollection(shapes=solid_door, reference_frame=door.root),
             )
         return handle
 
