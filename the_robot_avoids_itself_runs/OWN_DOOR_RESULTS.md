@@ -18,7 +18,7 @@ Torque on the door's joint to open it at a steady speed, with the weight of the 
 
 - The touching shapes, a box of the door and the two front walls, have the same size, place, friction (1.0), margin (0) and softness in both models.
 - 260 N is what the robot pulled with when its fingers slid off (about 250 N). Its two pads bear 280 N at the very best, along their faces only. So the grip gives way just about there.
-- The door wedges itself between the walls: 0.2 mm is enough for a press of 1500 to 2900 N, and friction does the rest.
+- Why it touches: the hinge sits 8 mm above the door's lower edge and 18 mm in front of its back. So that edge swings back while the door opens, and it reaches furthest back at 0.43 rad. There it is 0.2 mm inside the front of the two walls. That is where the torque is highest. This small overlap makes a press of 1500 to 2900 N, and friction does the rest.
 
 ## All 21 ovens, RoboCasa's own program
 
