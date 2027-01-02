@@ -4,6 +4,7 @@ Grounding underspecified actions into executable ones.
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
+from datetime import timedelta
 from enum import Enum
 from uuid import UUID, uuid4
 
@@ -22,7 +23,7 @@ from cramph.composites import (
 from cramph.context import ContextExtension
 from cramph.data_types import LifeCycleValue, ObservationStateValue
 from cramph.exceptions import MissingExecutorExtensionError
-from cramph.monitors import CountTicks
+from cramph.monitors import CountSimulationTimeSeconds, CountTicks
 from cramph.node import FailsOnObservingFalse, StatechartNode, SucceedsOnObservingTrue
 
 from coraplex.datastructures.enums import ActionTrialVisualization
@@ -46,13 +47,14 @@ from coraplex.robot_plans.actions.base import SequentialAction
 from coraplex.robot_plans.actions.core.navigation import NavigateAction
 from coraplex.robot_plans.actions.core.pick_up import PickUpAction, ReachAction
 from cramph.visualization import RvizVisualization
+from giskardpy.motion_statechart.monitors.progress_monitors import Stalled
 from giskardpy.motion_statechart.monitors.overwrite_state_monitors import SetOdometry
 from giskardpy.motion_statechart.tasks.cartesian_tasks import (
     CartesianPosition,
     CartesianPositionStraight,
 )
 from semantic_digital_twin.datastructures.prefixed_name import PrefixedName
-from semantic_digital_twin.robots.robot_parts import Arm
+from semantic_digital_twin.robots.robot_parts import AbstractRobot, Arm
 from semantic_digital_twin.robots.stretch import Stretch
 from semantic_digital_twin.semantic_annotations.semantic_annotations import (
     Handle,
@@ -70,7 +72,13 @@ from semantic_digital_twin.world_description.connections import (
     ScrewAxisConnection,
 )
 from semantic_digital_twin.world_description.world_entity import Body
-from ...plan_running import run_plan, simulated_executor, statechart_of, with_grounding
+from ...plan_running import (
+    robot_extensions,
+    run_plan,
+    simulated_executor,
+    statechart_of,
+    with_grounding,
+)
 from coraplex.plans.context_extensions import StatementGrounding
 from coraplex.plans.executors import KinematicallySimulatedPlanExecutor
 from coraplex.robot_plans.actions.core.placing import PlaceAction
@@ -260,6 +268,42 @@ class RecordingAction(SequentialAction):
                 fail_on_attempt_number=self.fail_on_attempt_number,
                 reported_failure=self.reported_failure,
             )
+        ]
+
+
+# %% mimics an action whose steps are all chosen later
+
+
+@dataclass(eq=False, repr=False, kw_only=True)
+class WaitingAction(SequentialAction):
+    """
+    Waits for some simulated time, with nothing in it that approaches a goal.
+    """
+
+    waiting_time: timedelta
+    """
+    How long the action waits.
+    """
+
+    def create_steps(self) -> list[StatechartNode]:
+        return [CountSimulationTimeSeconds(seconds=self.waiting_time.total_seconds())]
+
+
+@dataclass(eq=False, repr=False, kw_only=True)
+class StepsChosenLaterAction(SequentialAction):
+    """
+    Waits in steps that are statements, each chosen only once its turn comes.
+    """
+
+    waiting_times: tuple[timedelta, ...]
+    """
+    How long each step waits.
+    """
+
+    def create_steps(self) -> list[StatechartNode | Match]:
+        return [
+            a(WaitingAction)(waiting_time=waiting_time)
+            for waiting_time in self.waiting_times
         ]
 
 
@@ -745,6 +789,44 @@ def test_a_trial_catches_its_copy_up_with_what_the_world_gained(
         == body.name
     )
     trial.discard()
+
+
+# %% when a chosen candidate is given up on
+
+
+def test_an_action_of_steps_chosen_later_may_outlast_the_stall_timeout(
+    cylinder_bot_world: World,
+) -> None:
+    """
+    Each step stays below the stall timeout and only together they exceed it, so none of
+    them stalls and neither does the action they make up.
+    """
+    [robot] = cylinder_bot_world.get_semantic_annotations_by_type(
+        semantic_annotation_type=AbstractRobot
+    )
+    waiting_time = 0.6 * Stalled(monitored_node=CountTicks(ticks=1)).timeout
+    plan = StatementNode(
+        statement=a(StepsChosenLaterAction)(waiting_times=(waiting_time, waiting_time))
+    )
+
+    run_plan(plan, robot_extensions(robot))
+
+    assert plan.life_cycle_state == LifeCycleValue.SUCCEEDED
+
+
+def test_a_step_chosen_later_is_given_up_on_at_the_stall_timeout(
+    cylinder_bot_world: World,
+) -> None:
+    [robot] = cylinder_bot_world.get_semantic_annotations_by_type(
+        semantic_annotation_type=AbstractRobot
+    )
+    waiting_time = 1.2 * Stalled(monitored_node=CountTicks(ticks=1)).timeout
+    plan = StatementNode(
+        statement=a(StepsChosenLaterAction)(waiting_times=(waiting_time,))
+    )
+
+    with pytest.raises(EmptyUnderspecified):
+        run_plan(plan, robot_extensions(robot))
 
 
 # %% how many candidates a step tries
