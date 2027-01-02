@@ -82,3 +82,7 @@ Change G: each finger's set point stays within 3.5 mm of where the finger is, wh
 Forecast for G: 200, 205 and 208 open within about a second. 205 alone then stops as too wide. The fingers close
 where the food fits. With B, C and G together 200, 205, 208 and 212 are done, and 209 still is not. I am wrong if a
 finger still stands still at the start of a step.
+
+## Last three runs, forecast before they ran
+
+G alone on 210 and 211, where the unchanged job works: both stay done. C, D and G on 207: the food is held and carried.
