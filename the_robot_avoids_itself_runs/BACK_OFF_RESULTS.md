@@ -40,4 +40,12 @@ An action whose motions are all chosen later gets no such watch. Each of its ste
 
 `robocasa_atomic_tasks_test` without the stored runs, once: 168 passed, 15 failed, 1 error. Before: 165, 16, 1.
 
-Three tests of turning the spout failed in that run and had passed before. Repeated: they fail in 1 of 6 runs with the old code and in 3 of 6 with the rule and repair. In the failing runs the hand does not start in the sink. RoboCasa puts the robot at one of two places with the same seed, 20 cm apart to the side, before any of our code runs; we then step it back 45 cm from one of them. The old code gets both places too. What makes RoboCasa choose differently with the same seed is not known. It is not Python's hash seed. In short checks the old code got the bad place in 2 of 12 starts, and the code with the rule in most, which I can not explain; RoboCasa's choice is made before the rule exists.
+Three tests of turning the spout failed in that run and had passed before. Repeated: they fail in 1 of 6 runs with the old code and in 3 of 6 with the rule and repair. In the failing runs the hand does not start in the sink. RoboCasa puts the robot at one of two places with the same seed, 20 cm apart to the side, before any of our code runs; we then step it back 45 cm from one of them. The old code gets both places too. What makes RoboCasa choose differently with the same seed is not known. It is not Python's hash seed. In separate starts the old code got the bad place in 2 of 12, and the code with the rule in 15 of 16. I can not explain that: RoboCasa's choice is made before the rule exists.
+
+## Does the timer still hit a motion followed by steps chosen later?
+
+No. The watch stays on then, because it knows a motion. But its timer runs only while a motion it knows is running and short of its goal (`AnyMonitoredTaskShortOfItsGoal`). Once that motion has arrived the timer stops, and each later step has its own watch. One short test (`helpers/test_motion_then_later_steps.py`): a motion of 30 cm, then two steps of 4 s each. The watch was on, with the motion in it, and the action succeeded after 8.95 s. It was run on #784 only.
+
+## Raw records
+
+See `records/README.md`, which also says what was not kept: the full tick series of the back-off, the robot's place in the repeated spout tests, and the full test outputs.

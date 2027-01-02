@@ -41,3 +41,7 @@ Nothing of this is built. All three need one thing first: the speed is a field o
 | **Always pull slowly** | nothing | only the parameter | about 6 s more for each door |
 
 Always slow is the simplest and would have been enough here. Feeling works best when the pull also starts slowly and gets faster only while the force stays low: then a late reaction does no harm.
+
+## Raw records
+
+All three runs are in `records/slow`, see `records/README.md`. Nothing of them is missing.
