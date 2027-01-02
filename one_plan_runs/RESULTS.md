@@ -4,9 +4,11 @@
 
 **Short answer.** In the model the robot finds a way in A, G, H and I with the door fully open, and in D when the door is opened 84 %. It finds none in C and F. Two of the failed kitchens, H and I, were run once with physics. **Both failed:** the door stopped about 70 % open and the rack was never reached. With the fixed way the same doors came to 94 %.
 
+**Corrected the same day.** The arm ran into the robot's own base, see `CAUSE_RESULTS.md`. The model does not check the robot against itself. All ways of H and six of the eight in I go through the robot's own body, and the other two of I have the hand inside the oven. So H and I have no real way so far.
+
 ## In the model only
 
-A way is found only in the model here. Distances are measured from outside on the recorded movement; a minus means one body is inside the other. Hand and handle, and hand and rack, are left out. Time is computing time of the tries until the first way, with two or three runs at once.
+A way is found only in the model here. Distances are measured from outside on the recorded movement; a minus means one body is inside the other. Hand and handle, and hand and rack, are left out. **The distances are between robot and kitchen only, not between the robot and itself.** Time is computing time of the tries until the first way, with two or three runs at once.
 
 | Kitchen | Door | Tries | Ways | First way | Time to it | Best way: smallest distance |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -41,12 +43,13 @@ G already works with the fixed way, so it is not a failed kitchen. It was tried 
 
 - Both stop with "no progress" while pulling the door down.
 - In both the second arm joint is at its limit. It is in the model too, and there the door goes on opening.
-- In the model the hand stays on the handle whatever happens. With physics only the fingers hold it, and the arm gives way. The cause was not tested apart, so this is the likely reason, not a proven one.
+- In the model the hand stays on the handle whatever happens. With physics only the fingers hold it. I first gave that as the likely reason. It is wrong: with the hand fastened to the handle both doors stop at the same place (`CAUSE_RESULTS.md`).
 - In I the hand also pressed on the door with up to 216 N while taking the handle. That is the place where the model has the hand 1.7 mm inside the door.
 - No loose thing was damaged.
 
 ## What the trial lacks
 
+- The robot's own body: it lets the arm go through the robot's own base, up to 110 mm deep. This is what stopped both physics runs.
 - Weight, friction and giving way: a hand that holds only by its fingers.
 - A distance. It says yes or no, so a way with the hand 16 mm inside the door counts as well as one with 3.5 mm of room. It also lets the hand go into door and walls while it takes the handle (H: 25 mm into a wall).
 - The rack does not come along, and the base does not drive, it is placed.

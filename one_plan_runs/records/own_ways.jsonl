@@ -1,0 +1,55 @@
+{"seed": 408, "way": "408_4_full", "least_mm": -97.6, "parts": ["robot0_link6", "mobilebase0_support"], "at": [156, 1.044], "first_5mm_inside": [117, 0.905]}
+{"seed": 406, "way": "406_3_full", "least_mm": 94.1, "parts": ["robot0_link6", "robot0_link0"], "at": [147, 1.047], "first_5mm_inside": null}
+{"seed": 408, "way": "408_51_full", "least_mm": -95.8, "parts": ["robot0_link6", "mobilebase0_support"], "at": [144, 1.05], "first_5mm_inside": [99, 0.791]}
+{"seed": 406, "way": "406_24_full", "least_mm": 98.2, "parts": ["robot0_link5", "mobilebase0_fixed_support"], "at": [156, 1.049], "first_5mm_inside": null}
+{"seed": 408, "way": "408_166_full", "least_mm": 161.7, "parts": ["robot0_link3", "robot0_link0"], "at": [138, 1.044], "first_5mm_inside": null}
+{"seed": 407, "way": "407_57_full", "least_mm": -108.1, "parts": ["gripper0_right_leftfinger", "mobilebase0_fixed_support"], "at": [150, 1.041], "first_5mm_inside": [135, 1.041]}
+{"seed": 406, "way": "406_26_full", "least_mm": 160.8, "parts": ["robot0_link3", "robot0_link0"], "at": [108, 1.04], "first_5mm_inside": null}
+{"seed": 408, "way": "408_189_full", "least_mm": 161.7, "parts": ["robot0_link3", "robot0_link0"], "at": [150, 1.044], "first_5mm_inside": null}
+{"seed": 407, "way": "407_69_full", "least_mm": -83.2, "parts": ["robot0_link6", "mobilebase0_support"], "at": [129, 1.049], "first_5mm_inside": [96, 1.035]}
+{"seed": 406, "way": "406_34_full", "least_mm": 157.8, "parts": ["robot0_link5", "mobilebase0_fixed_support"], "at": [138, 1.042], "first_5mm_inside": null}
+{"seed": 408, "way": "408_308_full", "least_mm": -52.5, "parts": ["robot0_link5", "mobilebase0_support"], "at": [153, 1.049], "first_5mm_inside": [150, 1.049]}
+{"seed": 407, "way": "407_79_full", "least_mm": -34.5, "parts": ["robot0_link6", "mobilebase0_fixed_support"], "at": [231, 1.049], "first_5mm_inside": [222, 1.049]}
+{"seed": 406, "way": "406_79_full", "least_mm": 40.7, "parts": ["robot0_link6", "mobilebase0_fixed_support"], "at": [150, 1.045], "first_5mm_inside": null}
+{"seed": 408, "way": "408_340_full", "least_mm": -97.1, "parts": ["robot0_link6", "mobilebase0_support"], "at": [156, 1.044], "first_5mm_inside": [117, 0.905]}
+{"seed": 407, "way": "407_92_full", "least_mm": -46.6, "parts": ["robot0_link6", "mobilebase0_support"], "at": [165, 1.049], "first_5mm_inside": [129, 0.909]}
+{"seed": 406, "way": "406_96_full", "least_mm": 80.8, "parts": ["robot0_link5", "mobilebase0_support"], "at": [195, 1.041], "first_5mm_inside": null}
+{"seed": 408, "way": "408_367_full", "least_mm": -67.8, "parts": ["robot0_link6", "mobilebase0_support"], "at": [156, 1.049], "first_5mm_inside": [150, 1.049]}
+{"seed": 407, "way": "407_120_full", "least_mm": -60.6, "parts": ["robot0_link6", "mobilebase0_support"], "at": [141, 1.04], "first_5mm_inside": [108, 1.04]}
+{"seed": 406, "way": "406_98_full", "least_mm": 100.9, "parts": ["robot0_link5", "robot0_link0"], "at": [171, 1.04], "first_5mm_inside": null}
+{"seed": 407, "way": "407_141_full", "least_mm": -76.3, "parts": ["robot0_link6", "mobilebase0_support"], "at": [171, 1.049], "first_5mm_inside": [90, 0.758]}
+{"seed": 408, "way": "408_437_full", "least_mm": -57.9, "parts": ["robot0_link5", "mobilebase0_fixed_support"], "at": [141, 1.05], "first_5mm_inside": [129, 0.937]}
+{"seed": 406, "way": "406_125_full", "least_mm": 74.5, "parts": ["robot0_link6", "robot0_link0"], "at": [111, 1.047], "first_5mm_inside": null}
+{"seed": 407, "way": "407_184_full", "least_mm": -81.6, "parts": ["gripper0_right_right_gripper", "mobilebase0_fixed_support"], "at": [171, 1.047], "first_5mm_inside": [162, 1.047]}
+{"seed": 407, "way": "407_195_full", "least_mm": -109.6, "parts": ["gripper0_right_leftfinger", "mobilebase0_support"], "at": [165, 1.049], "first_5mm_inside": [150, 1.049]}
+{"seed": 408, "way": "physics I_51", "least_mm": -0.3, "parts": ["robot0_link6", "mobilebase0_fixed_support"], "at": [23.02, 0.73], "first_5mm_inside": null}
+{"seed": 407, "way": "physics H_141", "least_mm": 1.7, "parts": ["robot0_link6", "mobilebase0_fixed_support"], "at": [16.72, 0.776], "first_5mm_inside": null}
+{"seed": 408, "way": "physics I_fixed", "least_mm": 0.2, "parts": ["robot0_link6", "mobilebase0_fixed_support"], "at": [20.62, 0.802], "first_5mm_inside": null}
+{"seed": 407, "way": "physics H_fixed", "least_mm": -0.0, "parts": ["robot0_link6", "mobilebase0_fixed_support"], "at": [22.72, 0.914], "first_5mm_inside": null}
+{"seed": 405, "way": "physics F_fixed", "least_mm": 11.2, "parts": ["robot0_link6", "mobilebase0_wheeled_base"], "at": [11.52, 1.11], "first_5mm_inside": null}
+{"seed": 406, "way": "physics G_fixed", "least_mm": 94.3, "parts": ["robot0_link6", "mobilebase0_fixed_support"], "at": [19.12, 1.05], "first_5mm_inside": null}
+{"seed": 400, "way": "400_23_0.84", "least_mm": 111.9, "parts": ["robot0_link6", "robot0_link0"], "at": [126, 0.882], "first_5mm_inside": null}
+{"seed": 400, "way": "400_47_full", "least_mm": 130.6, "parts": ["robot0_link6", "robot0_link0"], "at": [123, 1.047], "first_5mm_inside": null}
+{"seed": 400, "way": "400_54_full", "least_mm": 0.0, "parts": ["robot0_link5", "robot0_link0"], "at": [117, 1.049], "first_5mm_inside": null}
+{"seed": 400, "way": "400_54_0.84", "least_mm": 0.0, "parts": ["robot0_link6", "robot0_link0"], "at": [117, 0.872], "first_5mm_inside": null}
+{"seed": 400, "way": "400_117_0.84", "least_mm": 48.6, "parts": ["robot0_link5", "robot0_link0"], "at": [228, 0.873], "first_5mm_inside": null}
+{"seed": 400, "way": "400_124_full", "least_mm": 72.4, "parts": ["robot0_link6", "robot0_link0"], "at": [129, 1.05], "first_5mm_inside": null}
+{"seed": 400, "way": "400_132_full", "least_mm": -27.6, "parts": ["gripper0_right_right_gripper", "mobilebase0_support"], "at": [144, 1.048], "first_5mm_inside": [141, 1.048]}
+{"seed": 400, "way": "400_228_full", "least_mm": 0.0, "parts": ["robot0_link5", "robot0_link0"], "at": [117, 1.049], "first_5mm_inside": null}
+{"seed": 400, "way": "400_231_0.84", "least_mm": 154.1, "parts": ["robot0_link5", "robot0_link0"], "at": [120, 0.872], "first_5mm_inside": null}
+{"seed": 400, "way": "400_231_full", "least_mm": 80.0, "parts": ["robot0_link6", "robot0_link0"], "at": [129, 1.05], "first_5mm_inside": null}
+{"seed": 400, "way": "400_241_0.84", "least_mm": 81.8, "parts": ["robot0_link6", "robot0_link0"], "at": [330, 0.873], "first_5mm_inside": null}
+{"seed": 400, "way": "400_278_0.84", "least_mm": 129.5, "parts": ["robot0_link6", "robot0_link0"], "at": [129, 0.881], "first_5mm_inside": null}
+{"seed": 400, "way": "400_281_full", "least_mm": 0.0, "parts": ["robot0_link6", "robot0_link0"], "at": [150, 1.047], "first_5mm_inside": null}
+{"seed": 400, "way": "400_295_0.84", "least_mm": 161.6, "parts": ["robot0_link3", "robot0_link0"], "at": [111, 0.88], "first_5mm_inside": null}
+{"seed": 400, "way": "400_305_0.84", "least_mm": 0.0, "parts": ["robot0_link5", "robot0_link0"], "at": [129, 0.872], "first_5mm_inside": null}
+{"seed": 400, "way": "400_448_full", "least_mm": 218.2, "parts": ["robot0_link3", "robot0_link0"], "at": [219, 1.05], "first_5mm_inside": null}
+{"seed": 403, "way": "403_40_0.84", "least_mm": 78.4, "parts": ["robot0_link5", "mobilebase0_support"], "at": [189, 0.873], "first_5mm_inside": null}
+{"seed": 403, "way": "403_46_0.84", "least_mm": 72.2, "parts": ["robot0_link5", "mobilebase0_support"], "at": [168, 0.873], "first_5mm_inside": null}
+{"seed": 403, "way": "403_73_0.84", "least_mm": 113.8, "parts": ["robot0_link5", "mobilebase0_support"], "at": [171, 0.873], "first_5mm_inside": null}
+{"seed": 403, "way": "403_104_0.84", "least_mm": 68.5, "parts": ["robot0_link6", "mobilebase0_fixed_support"], "at": [123, 0.881], "first_5mm_inside": null}
+{"seed": 400, "way": "physics A_fixed", "least_mm": 92.3, "parts": ["robot0_link6", "mobilebase0_fixed_support"], "at": [16.82, 1.05], "first_5mm_inside": null}
+{"seed": 403, "way": "403_123_0.84", "least_mm": 160.7, "parts": ["robot0_link3", "robot0_link0"], "at": [96, 0.868], "first_5mm_inside": null}
+{"seed": 403, "way": "403_125_0.84", "least_mm": 134.4, "parts": ["robot0_link6", "mobilebase0_support"], "at": [153, 0.876], "first_5mm_inside": null}
+{"seed": 403, "way": "403_145_0.84", "least_mm": -19.3, "parts": ["robot0_link6", "mobilebase0_support"], "at": [84, 0.837], "first_5mm_inside": [84, 0.837]}
+{"seed": 403, "way": "403_263_0.84", "least_mm": 153.0, "parts": ["gripper0_right_right_gripper", "mobilebase0_fixed_support"], "at": [684, 0.872], "first_5mm_inside": null}
