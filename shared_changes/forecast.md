@@ -38,3 +38,13 @@ If both fail before any changed step, the run says nothing, and I say so.
 
 No job gets worse. One or two of the first group get further than before. Most of these jobs are not done in physics with
 either code, as they were written for a robot that only moves without physics.
+
+# After the 18 runs, before the two kept for repeating
+
+No pair was done, old or new, so nothing needs repeating. But with the new code every pick-up that closed on the food ended
+in "violated collision constraints" between fingers and food. With the old code the hand closed once, too wide, lifted
+nothing and raised no such error. So the question is whether gripping food makes this error in the old code too.
+
+The two runs left: old code, seed 0, `PickPlaceCounterToCabinet` and `PickPlaceCounterToMicrowave`, where the old width is
+within 1 mm of the new one. If the error comes there too once the fingers press, it was there before. If the food is lifted
+without it, the new width may cause it.
