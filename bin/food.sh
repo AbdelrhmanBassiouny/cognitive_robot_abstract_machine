@@ -1,0 +1,3 @@
+#!/bin/bash
+# food.sh SEED VARIANT... 
+timeout 2400 bash /opt/cram/bin/ff.sh /opt/cram/bin/food_trials.py /opt/cram/food/out "$@" >> /opt/cram/food/$1.log 2>&1; echo "exit $? $*" >> /opt/cram/food/done.log

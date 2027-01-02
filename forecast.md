@@ -66,3 +66,19 @@ Change F: the finger joints have no dry friction in the simulation. It is a test
 Forecast for F: 205 and 208 open both fingers without E. 205 alone then stops as too wide. With B, C and F together the
 fingers close on 205 and 208. I am wrong if a finger still does not start, or if the recorded set point is already more
 than 1 mm ahead while the finger stands still.
+
+## Third correction: the friction explanation is wrong, written before the runs with change G
+
+The recorded set points refute it in the way named above: the fingers stand still while their set points are far ahead.
+On seed 205 a finger with 40 mm of travel was sent to +1698 mm, the other to -307 mm. (The stiffness is also 20000 N/m,
+not 1000, so dry friction would hold a finger back by only 0.05 mm.) With F the hand of 205 opened only because the
+stored command was counted back just before the 5 s limit. The simulation adapter adds every commanded movement to the
+set point and never bounds the sum. A finger that is held back, by its end stop or by the other finger, stores up
+command, and the next step has to count it back before the finger moves. This is the same kind of fault as the push
+stored in the arm.
+
+Change G: each finger's set point stays within 3.5 mm of where the finger is, which still gives the full 70 N.
+
+Forecast for G: 200, 205 and 208 open within about a second. 205 alone then stops as too wide. The fingers close
+where the food fits. With B, C and G together 200, 205, 208 and 212 are done, and 209 still is not. I am wrong if a
+finger still stands still at the start of a step.

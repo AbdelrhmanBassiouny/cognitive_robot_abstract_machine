@@ -7,6 +7,7 @@ python food_trials.py FOLDER SEED VARIANT...     a variant is letters joined by 
   D  the hand grasps across the narrowest side of the food instead of across its principal axis
   E  the opening sends each finger to its own open position instead of giving only the distance between the two
   F  the fingers slide without dry friction in the simulation (a test of the explanation, not a repair)
+  G  the set point of each finger stays within 3.5 mm of where the finger is, which still gives the full 70 N
 Each call does the door and the rack first (base set back by hand before the rack); all its variants then start from that same moment.
 """
 import json, os, sys, time
@@ -101,6 +102,22 @@ def create_finger_task(self):
 
 
 MoveGripper.create_finger_task = create_finger_task
+from semantic_digital_twin.adapters import multi_sim
+holder = next(c for c in vars(multi_sim).values() if isinstance(c, type) and "_move_position_set_points" in vars(c))
+move_set_points = holder._move_position_set_points
+
+
+def _move_position_set_points(self, *, positions, previous_positions):
+    move_set_points(self, positions=positions, previous_positions=previous_positions)
+    if "G" not in on: return
+    for actuator in self._world.actuators:
+        [dof] = actuator.dofs
+        if dof.id in self._position_set_points and any(j in str(dof.name) for j in FINGERS):
+            at = float(positions[self._world.state._index[dof.id]]); log["bounded"] = True
+            self._position_set_points[dof.id] = min(max(self._position_set_points[dof.id], at - 0.0035), at + 0.0035)
+
+
+holder._move_position_set_points = _move_position_set_points
 original_gripper_goal = MoveFingers.create_gripper_goal.__func__
 
 
@@ -200,7 +217,7 @@ def solve(self, episode):
                 failure = f"{type(error).__name__}: {error}"
             e.let_physics_run()
         done = chain.judge_job(job=self).accomplished
-        r = dict(seed=seed, variant=variant, done=bool(done), failure=failure and failure[:500], failed_step=None if failure is None else len(log["steps"]), closing=log.get("closing"), steps=log.pop("steps"), end=scene(e), seconds=round(time.time() - since))
+        r = dict(bounded=log.pop("bounded", False), fingers=log.get("fingers"), seed=seed, variant=variant, done=bool(done), failure=failure and failure[:500], failed_step=None if failure is None else len(log["steps"]), closing=log.get("closing"), steps=log.pop("steps"), end=scene(e), seconds=round(time.time() - since))
         json.dump(r, open(f"{folder}/{seed}_{variant}.json", "w"))
         print("TRIAL", seed, variant, "DONE" if done else "not done", "|", len(r["steps"]), r["steps"][-1]["step"], "|", (failure or "").replace("\n", " ")[:170], "|", r["closing"], flush=True)
     os._exit(0)
