@@ -202,7 +202,10 @@ class MoveFromTheCounterOntoTheOvenTray:
         held = self.graspable.root
         opening = gripper.separation_when_open
         grasps = self.episode.grasps.across_each_side_from_straight_above(
-            graspable=self.graspable
+            graspable=self.graspable,
+            hand_closing_axis=gripper.body_T_grasp_when_closed(
+                body=self.episode.world.root
+            ).to_np()[:3, 1],
         )
         fitting = self.episode.grasps.keep_the_grasps_that_fit(grasps, opening)
         if not fitting:

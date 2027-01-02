@@ -135,13 +135,16 @@ class KitchenGrasps:
         return grasps
 
     def across_each_side_from_straight_above(
-        self, *, graspable: IsGraspable
+        self, *, graspable: IsGraspable, hand_closing_axis: np.ndarray
     ) -> list[GraspCandidate]:
         """
         :param graspable: The object.
+        :param hand_closing_axis: The axis the hand closes along as it stands, in the
+            world's root frame.
         :return: Grasps coming straight down onto the top of the object above its middle,
             the fingers closing across each side of its outline seen from above, the
-            narrowest first.
+            narrowest first. Of the two ways round a side can be taken, each is the one
+            that turns ``hand_closing_axis`` less.
         """
         top = self.bounds.of_body(graspable.root).upper[2]
         return [
@@ -149,7 +152,8 @@ class KitchenGrasps:
                 graspable=graspable,
                 position=np.append(footprint.middle[:2], top),
                 approach=np.array([0.0, 0.0, -1.0]),
-                closing=footprint.narrow_axis,
+                closing=np.copysign(1.0, footprint.narrow_axis @ hand_closing_axis)
+                * footprint.narrow_axis,
             )
             for footprint in HorizontalFootprint.along_each_side(body=graspable.root)
         ]

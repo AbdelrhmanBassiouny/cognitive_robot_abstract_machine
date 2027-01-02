@@ -34,16 +34,16 @@ from semantic_digital_twin.world_description.world_entity import Body
 # %% an object that is no box
 
 
-def object_shaped_like_an_l(*, edge: float) -> Milk:
+def object_shaped_like_an_l(*, world: World, edge: float, yaw: float = 0.3) -> Milk:
     """
+    :param world: The world the object is added to.
     :param edge: The edge of each of the three cubes the object is made of.
-    :return: An object in a world of its own that is twice the edge wide across its
+    :param yaw: How far the object is turned about the vertical, in radians.
+    :return: An object fixed to the root of the world that is twice the edge wide across its
         straight sides, and wider across the narrow one of its principal axes.
     """
-    world = World()
+    root = world.root
     with world.modify_world():
-        root = Body(name=PrefixedName(name="kitchen"))
-        world.add_kinematic_structure_entity(kinematic_structure_entity=root)
         body = Body(name=PrefixedName(name="l_shape"))
         body.collision = ShapeCollection(
             shapes=[
@@ -62,7 +62,7 @@ def object_shaped_like_an_l(*, edge: float) -> Milk:
                 parent=root,
                 child=body,
                 parent_T_connection_expression=HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
-                    x=1.0, z=0.9, yaw=0.3, reference_frame=root
+                    x=1.0, z=0.9, yaw=yaw, reference_frame=root
                 ),
             )
         )
@@ -84,10 +84,11 @@ def grasps_from_above(graspable: Milk) -> KitchenGrasps:
 
 def test_the_sides_are_offered_the_narrowest_first():
     edge = 0.038
-    graspable = object_shaped_like_an_l(edge=edge)
+    world = PandaOmron.from_description()._world
+    graspable = object_shaped_like_an_l(world=world, edge=edge)
 
     grasps = grasps_from_above(graspable).across_each_side_from_straight_above(
-        graspable=graspable
+        graspable=graspable, hand_closing_axis=np.array([1.0, 0.0, 0.0])
     )
 
     widths = [grasp.width_along_closing_axis for grasp in grasps]
@@ -150,20 +151,20 @@ class EpisodeThatStopsAtTheFirstStep:
         return PlanOutcome(failure=HandStopped())
 
 
-def job_of_taking(
-    *, graspable: Milk, robot: PandaOmron
+def job_of_taking_an_l_shape(
+    *, edge: float, yaw: float = 0.3
 ) -> MoveFromTheCounterOntoTheOvenTray:
     """
-    :param graspable: The object to take.
-    :param robot: The robot that takes it.
-    :return: The job, in an episode that stops at the first step.
+    :param edge: The edge of each of the three cubes the object is made of.
+    :param yaw: How far the object is turned about the vertical, in radians.
+    :return: The job of taking the object, in an episode that stops at the first step.
     """
+    robot = PandaOmron.from_description()
+    graspable = object_shaped_like_an_l(world=robot._world, edge=edge, yaw=yaw)
     [arm] = robot.all_arms
     return MoveFromTheCounterOntoTheOvenTray(
         episode=EpisodeThatStopsAtTheFirstStep(
-            arm=arm,
-            grasps=grasps_from_above(graspable),
-            world=graspable.root._world,
+            arm=arm, grasps=grasps_from_above(graspable), world=robot._world
         ),
         graspable=graspable,
         plate=graspable.root,
@@ -172,35 +173,46 @@ def job_of_taking(
     )
 
 
-def test_the_hand_reaches_across_a_side_that_fits(panda_omron: PandaOmron):
-    graspable = object_shaped_like_an_l(edge=0.038)
-    job = job_of_taking(graspable=graspable, robot=panda_omron)
-    opening = job.episode.arm.end_effector.separation_when_open
-    assert HorizontalFootprint.from_body(graspable.root).width > opening
+def test_the_hand_reaches_across_a_side_that_fits():
+    edge = 0.038
+    job = job_of_taking_an_l_shape(edge=edge)
+    gripper = job.episode.arm.end_effector
+    principal_width = HorizontalFootprint.from_body(job.graspable.root).width
+    assert 2 * edge < gripper.separation_when_open < principal_width
 
     outcome = job.attempt()
 
     assert isinstance(outcome.failure, HandStopped)
     [reach] = job.episode.asked_for
-    [narrowest, *_] = job.episode.grasps.across_each_side_from_straight_above(
-        graspable=graspable
+    world_T_reach = reach.goal.to_np()
+    closing_axis = world_T_reach[:3, :3] @ gripper.fingertips.closing_axis.to_np()[:3]
+    object_sides = job.graspable.root.global_pose.to_np()[:3, :2]
+    assert max(abs(closing_axis @ object_sides)) == pytest.approx(1.0)
+
+
+@pytest.mark.parametrize("yaw", [0.3, 0.3 + np.pi / 2, 0.3 + np.pi, 0.3 - np.pi / 2])
+def test_the_hand_never_turns_more_than_a_quarter_to_take_a_side(yaw: float):
+    job = job_of_taking_an_l_shape(edge=0.038, yaw=yaw)
+    gripper = job.episode.arm.end_effector
+    tool_V_closing = gripper.fingertips.closing_axis.to_np()[:3]
+    closing_axis_before = (
+        gripper.tool_frame.global_pose.to_np()[:3, :3] @ tool_V_closing
     )
-    assert narrowest.width_along_closing_axis < opening
-    expected = job.pose_above_the_object(grasp=narrowest)
-    np.testing.assert_allclose(reach.goal.to_np(), expected.to_np(), atol=1e-9)
+
+    job.attempt()
+
+    [reach] = job.episode.asked_for
+    assert reach.goal.to_np()[:3, :3] @ tool_V_closing @ closing_axis_before >= 0.0
 
 
-def test_an_object_too_wide_on_every_side_is_refused_before_the_hand_moves(
-    panda_omron: PandaOmron,
-):
+def test_an_object_too_wide_on_every_side_is_refused_before_the_hand_moves():
     edge = 0.05
-    graspable = object_shaped_like_an_l(edge=edge)
-    job = job_of_taking(graspable=graspable, robot=panda_omron)
+    job = job_of_taking_an_l_shape(edge=edge)
 
     outcome = job.attempt()
 
     assert isinstance(outcome.failure, NoGraspFits)
-    assert outcome.failure.body is graspable.root
+    assert outcome.failure.body is job.graspable.root
     assert outcome.failure.narrowest_width == pytest.approx(2 * edge)
     assert outcome.failure.opening == job.episode.arm.end_effector.separation_when_open
     assert job.episode.asked_for == []
