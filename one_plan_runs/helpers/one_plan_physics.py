@@ -2,7 +2,8 @@
 HOLD is the number of the hold in holds_of. The arm gives way; the arm is not brought back to its start posture in between, as in the model."""
 import os, sys
 report, seed, os.environ["LAYOUT"], os.environ["STYLE"], *numbers = sys.argv[1:]
-side, back, turn, hold, rack_x, rack_y = map(float, numbers)
+fixed = numbers == ["fixed"]  # the repository's own way
+if not fixed: side, back, turn, hold, rack_x, rack_y = map(float, numbers)
 import experiments.robocasa_atomic_tasks.oven_chain  # noqa: the version checks are relaxed first
 from experiments.robocasa_atomic_tasks import oven_rack
 from experiments.robocasa_atomic_tasks.doors import CloseOven, OpenOven
@@ -11,10 +12,11 @@ from experiments.robocasa_atomic_tasks.oven import PullOvenRackOut
 from experiments.robocasa_atomic_tasks.oven_rack import PullTheOvenRackOutAction
 from experiments.robocasa_atomic_tasks.skills import OpenByTheHandleAction
 import runpy
-import press, variants
+import press, variants, weld
 from one_plan import holds_of, ways_of
 
 variants.apply("kitchen"); press.install([oven_rack.PullTheOvenRackOutAction]); chosen = {}
+if "WELD" in os.environ: weld.install()  # test only: the hand fastened to the handle (1), or only the press on the own body recorded (0)
 
 
 def let_the_door_down(self, ep):
@@ -31,9 +33,10 @@ def pull_the_rack_out(self, ep):
     ep.run([PullTheOvenRackOutAction(arm=ep.arm, rack=self.rack(episode=ep), stand=chosen["rack"])]).raise_if_failed()
 
 
-OpenOven.solve, PullOvenRackOut.solve = let_the_door_down, pull_the_rack_out
+if not fixed: OpenOven.solve, PullOvenRackOut.solve = let_the_door_down, pull_the_rack_out
 sys.argv = ["run_oven_chain.py", report, "--seed", seed, "--time-limit", "5400", "--jobs", "door open", "rack out", "--arm-gives-way"]
 try:
     runpy.run_path("experiments/scripts/robocasa_atomic_tasks/run_oven_chain.py", run_name="__main__")
 finally:
     press.write(report.replace(".json", ".press.gz"))
+    if "WELD" in os.environ: weld.write(report.replace(".json", ".own.gz"))
