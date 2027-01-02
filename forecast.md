@@ -38,3 +38,34 @@ the rack, so it is not run.
 
 One run per seed cannot tell one or two seeds of difference from chance in general. But both runs of a seed start from
 the same moment, so a changed result can be followed to the step where the two part.
+
+# After the first runs, written before the second ones
+
+Result of the first runs: check seeds 200, 202, 203, 204, 205, 206, 210, 211 and 212 done, 208 cause 1, 209 refused, 207
+stopped at the oven door and was done when repeated. On 213 to 222, one was done without the repairs (214) and the same
+one with them. So on the count that was announced, **the repairs did not win a seed**, and by the rule above I was wrong.
+
+Three things I had not foreseen:
+
+- **The hand can be turned half a turn too far.** On 215 the repaired code took the same side as the old code but with
+  the hand the other way round (6 degrees instead of -173), and the wrist met its limit. The old code pointed the right
+  way by luck. Repaired now: of the two ways round, take the one that turns the hand less.
+- **The runs of one seed do not start from the same moment.** The food does, but the hand is up to 2 cm off after the
+  rack pull. So old against new on one seed is partly chance.
+- **The door or the rack stops about a third of the runs before the food job**, with and without the repairs, when the
+  hand comes too close to the door.
+
+Because seed 215 led to the repair of the turn, 213 to 222 no longer count as unseen for the code as it is now.
+
+## What is run now
+
+With the turn repaired (`with2`): 207, 215, 216 and 222 as a check. Then the count on ten new seeds, 223 to 232, with
+all repairs and without any, once each.
+
+## Forecast
+
+- 215 gets past the reach. 222 takes the food the other way round than before and is done. 216 still cannot be carried.
+- On 223 to 232 six or seven seeds reach the food job. Of those, one or two are done without the repairs and three or
+  four with them. One or two fail from cause 1, in either column.
+
+I am wrong if 215 still stops at the wrist, or if the repairs win no more of the new seeds than they lose.
