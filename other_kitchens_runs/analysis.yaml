@@ -1,0 +1,74 @@
+# What was seen, what it could come from, what tested it, and what came out. Rules were written in PLAN.md before the runs.
+# certainty: high, medium, low. Nothing was changed during the count. Causes are read from the records and checked in the model, not tested by a change.
+question: Where does the whole oven job break outside its one kitchen, and of what kind are the causes?
+code: {branch: experiment/whole-oven-with-all-repairs, commit: 83386d8a3a}
+runs: {date: 2027-01-02, seeds: 400 to 419, counted: 20, kitchens: 10, repeated: {}}
+groups: {1: a number that fits only the old kitchen, 2: assumed and not checked, 3: could not be known before trying, 4: no way with this robot}
+steps:
+  - id: ovens_by_reading
+    date: 2027-01-02
+    result: 21 ovens over 60 styles; the code finds the handle on 3 of them (9 styles), and both handle and a front bar on 1
+    conclusion: most kitchens fail before anything moves
+    certainty: high
+    evidence: [survey/kitchens.jsonl, survey/styles_of_ovens.json]
+  - id: whole_job_elsewhere
+    date: 2027-01-02
+    forecast: 2 of 20
+    result: 2 of 20, both in kitchen G
+    conclusion: the chain fits one oven at one height range, with the right floor around it
+    certainty: high for the count; the ten kitchens are not a fair sample
+    evidence: [records]
+  - id: no_handle_known
+    kitchens: {B: [401, 411], E: [404, 414], J: [409, 419]}
+    seen: AttributeError, NoneType has no attribute root, at 0 s
+    group: 2
+    certainty: high
+    evidence: [records/logs/seed_401.log]
+  - id: stand_too_close_to_a_cabinet
+    kitchens: {D: [403, 413]}
+    seen: the base turns, drifts away from its goal and stops short of it
+    causes_considered: [the fixed stand is nearer to the cabinet than the distance kept]
+    result: 3.6 cm at the stand, 5 cm kept; 31 free postures elsewhere or there reach the handle
+    group: 1
+    certainty: high
+    evidence: [helpers/stand_look.py, records/reach.jsonl]
+  - id: door_not_held_to_the_stop
+    kitchens: {F: [405, 415], H: [407, 417], I: [408, 418]}
+    seen: the door stops at 94 to 97 percent, torso at its bottom, an arm joint at its limit; RoboCasa's check is met
+    causes_considered: [the hand held from the front cannot go so low, another stand would do, the door is too heavy]
+    result: in the model no stand of 90 reaches the last bit with the front hold; a turned hand touches the door
+    group: 1
+    conclusion: the goal "to the stop" is more than the job needs and, held this way, than the robot can do
+    certainty: high for the limit, medium for the group (2 is defensible; 4 if the door had to be held to the stop)
+    evidence: [records/reach.jsonl, records/seed_405.press.gz]
+  - id: hand_stays_in_the_handle
+    kitchens: {C: [402, 412]}
+    seen: door fully open, hand cannot back out 12 cm, torso at its bottom, handle pressed with 640 N
+    causes_considered: [the way back leads down, where the arm cannot go]
+    result: front hold not reached at 3, 6 or 12 cm; hand turned by 90 degrees, 15 free postures at 12 cm
+    group: 2
+    certainty: high for the limit, medium for the group; the whole motion with a turned hand was not checked
+    evidence: [records/reach.jsonl]
+  - id: rack_stops_short
+    kitchens: {A: [400, 410]}
+    seen: the rack stops at 0.27 and 0.28 of 0.32 m; the base stops moving back though 10 cm behind it are free
+    causes_considered: [the island behind the robot, the rack sticks, the robot is caught between the open door and the rack]
+    against: {island: nothing within 10 cm behind, rack sticks: same oven and rack came out twice in G}
+    result: arm's foot 8 mm and hand 6 mm from the door; 24 free postures hold the rack fully out
+    group: 2
+    certainty: medium
+    evidence: [records/reach_rack.jsonl, records/seed_400.press.gz]
+  - id: nothing_unknowable
+    rule: {against my forecast: two or more failures of group 3, rule_written: before the runs}
+    result: 0 of 18
+    conclusion: no case here needs learning from experience; the simulation has little that could give one
+    certainty: high for these first faults; what would fail later in the chain was not seen
+    evidence: [records]
+  - id: same_seed_other_end
+    date: 2027-01-02
+    seen: seed 406 (kitchen G) did the whole job in the count and failed at pushing the rack in when run again for its film; link 5 came 1 mm into the door
+    causes_considered: [two same runs drift apart, filming changes the run]
+    result: same until 29.9 s, 1 mm apart at 40.6 s, 1 cm at 44.3 s, all before the rack was out
+    conclusion: G has very little room to spare; not counted
+    certainty: high that it happened; why same runs drift apart is looked into elsewhere
+    evidence: [records/seed_406.press.gz, records/films_not_counted/seed_406.press.gz]
