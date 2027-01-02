@@ -3,8 +3,9 @@ own  = RoboCasa's program alone: its environment, its compiled model, its solver
 ours = the same kitchen as our code compiles it, with our solver settings.
 No robot touches anything. 1) the door is put at every angle, no physics step: what of its solid shapes touches the oven? 2) a slowly growing torque on the door's joint opens it at 0.2 rad/s:
 how much torque does each angle take, beside the door's own weight? Done with the model's own solver settings and with those of the other side."""
-import importlib.metadata, json, sys
+import json, os, sys
 import mujoco, numpy as np
+SPEED = float(os.environ.get("SPEED", "0.2"))
 out, side, spec = sys.argv[1:4]; layout, style, seed, oven = spec.split(":"); layout, style, seed = int(layout), int(style), int(seed)
 if side == "own":
     real, real_np = mujoco.__version__, np.__version__
@@ -29,7 +30,7 @@ else:
     joint = [str(n) for n in CloseOven().joint_names(ep)]
     with ep.executed(chain.collision_avoidance, True): ep.let_physics_run()
     m, d = M[0]; mujoco.mj_step = step
-    joint = [m.joint(i).name for i in range(m.njnt) if any(m.joint(i).name.endswith(j.split("/")[-1]) for j in joint)]
+    joint = [m.joint(i).name for i in range(m.njnt) if any(m.joint(i).name == j.split("/")[-1] for j in joint)]
 assert len(joint) == 1, joint
 j = m.joint(joint[0]).id; dof, adr = m.jnt_dofadr[j], m.jnt_qposadr[j]; b = m.jnt_bodyid[j]; name = lambda i: m.body(i).name
 def under(x, top):
@@ -63,12 +64,12 @@ def settings(o): return dict(integrator=int(o.integrator), cone=int(o.cone), imp
 def put(values):
     for k, v in values.items():
         if k != "margin": setattr(m.opt, {"noslip": "noslip_iterations"}.get(k, k), v)
-mine = settings(m.opt); others = dict(own=dict(integrator=int(mujoco.mjtIntegrator.mjINT_IMPLICITFAST), cone=int(mujoco.mjtCone.mjCONE_ELLIPTIC), impratio=10.0, timestep=0.002), ours=dict(integrator=0, cone=0, impratio=1.0, timestep=0.002))[side]
+mine = settings(m.opt); others = dict(own=dict(integrator=int(mujoco.mjtIntegrator.mjINT_IMPLICITFAST), cone=int(mujoco.mjtCone.mjCONE_ELLIPTIC), impratio=10.0, timestep=0.002), ours=dict(integrator=0, cone=int(mujoco.mjtCone.mjCONE_ELLIPTIC), impratio=20.0, timestep=0.002))[side]
 def open_slowly(most=400.0):
     mujoco.mj_resetData(m, d); d.qpos[:] = start; d.qpos[adr] = 0; d.qvel[:] = 0; total = 0.0; rows = {}; worst = {}; force = np.zeros(6); stuck = None; still = 0
     hold = np.array([i for i in range(m.nv) if i != dof]); inertia = None
     while d.time < 60:
-        speed = opening * d.qvel[dof]; total += 100 * (0.2 - speed) * m.opt.timestep; torque = total + 20 * (0.2 - speed)
+        speed = opening * d.qvel[dof]; total += 100 * (SPEED - speed) * m.opt.timestep; torque = total + 20 * (SPEED - speed)
         d.qfrc_applied[:] = 0; d.qfrc_applied[dof] = opening * (min(torque, most)) + d.qfrc_bias[dof]  # the weight is carried, so what is left is what resists
         mujoco.mj_step(m, d)
         angle = opening * d.qpos[adr]; k = round(float(np.floor(angle / 0.05) * 0.05), 2); rows[k] = max(rows.get(k, -999), round(float(min(torque, most)), 1))
@@ -82,6 +83,6 @@ def open_slowly(most=400.0):
             still += 1
             if still * m.opt.timestep > 1: break
     return dict(reached=round(float(angle), 3), seconds=round(float(d.time), 1), most_torque=max(rows.values()), torque_by_angle=rows, press=worst)
-rec = dict(oven=oven, side=side, kitchen=spec, fixture=fixture, mujoco=getattr(mujoco, "mj_versionString")(), joint=joint[0], span=span, damping=float(m.dof_damping[dof]), mass=float(m.body_subtreemass[b]), solid=sum(1 for g in range(m.ngeom) if m.geom_bodyid[g] in own and (m.geom_contype[g] or m.geom_conaffinity[g])), settings=mine, touch=touch, slow=open_slowly())
+rec = dict(speed=SPEED, oven=oven, side=side, kitchen=spec, fixture=fixture, mujoco=getattr(mujoco, "mj_versionString")(), joint=joint[0], span=span, damping=float(m.dof_damping[dof]), mass=float(m.body_subtreemass[b]), solid=sum(1 for g in range(m.ngeom) if m.geom_bodyid[g] in own and (m.geom_contype[g] or m.geom_conaffinity[g])), settings=mine, touch=touch, slow=open_slowly())
 put(others); rec["slow_with_the_other_settings"] = open_slowly()
 print("OWN_DOOR", json.dumps(rec)); open(out, "a").write(json.dumps(rec) + "\n")

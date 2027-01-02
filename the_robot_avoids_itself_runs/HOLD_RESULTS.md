@@ -39,7 +39,7 @@ So something holds the door back from that angle on, and it is not the robot. I 
 
 - After the hand has slid off in B, the heavy door does not fall. It creeps from 0.38 to 0.43 rad in 6 s. That is a stuck door.
 - E was stuck on collision pieces that we had added to the door. #783 took them away, and E no longer slips.
-- In B the touching shapes are the ones the door keeps since #783, which are RoboCasa's own. I did not test B's door in RoboCasa's own program.
+- In B the touching shapes are RoboCasa's own, and the door is stuck in RoboCasa's own program too: see `OWN_DOOR_RESULTS.md`.
 
 ## Corrections
 
