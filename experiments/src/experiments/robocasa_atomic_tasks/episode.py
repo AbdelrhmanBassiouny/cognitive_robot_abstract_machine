@@ -113,7 +113,7 @@ from semantic_digital_twin.world_description.connections import (
     ActiveConnection1DOF,
 )
 from semantic_digital_twin.world_description.geometry import CoordinateBounds
-from semantic_digital_twin.world_description.world_entity import Body
+from semantic_digital_twin.world_description.world_entity import Body, PositionServo
 
 with robocasa_version_assertions_relaxed():
     from robocasa.models.scenes.scene_registry import LayoutType, StyleType
@@ -685,24 +685,45 @@ class RoboCasaEpisode:
 
         :param force: The force, in newtons.
         """
-        gripper = self.arm.end_effector
+        synchronizer = self.simulation.synchronizer
+        for servo in self.finger_servos:
+            self.simulation.simulator.set_actuator_force_range(
+                actuator_name=synchronizer.element_names.element_name(entity=servo),
+                force_range=np.array([-force, force]),
+            )
+
+    @contextmanager
+    def bound_finger_set_points(self) -> Iterator[None]:
+        """
+        Within the context, the fingers of the arm's gripper store up no push in the
+        physical simulation: a finger held back by its end stop or by an object moves
+        the other way as soon as it is commanded to, see
+        :meth:`~semantic_digital_twin.adapters.multi_sim.MujocoSynchronizer.bound_set_points`.
+        """
+        with self.simulation.synchronizer.bound_set_points(servos=self.finger_servos):
+            yield
+
+    @property
+    def finger_servos(self) -> list[PositionServo]:
+        """
+        The servos driving the fingers of the arm's gripper.
+        """
+        gripper_bodies = self.arm.end_effector.bodies
         finger_degrees_of_freedom = {
             degree_of_freedom.id
             for connection in self.world.connections
-            if connection.child in gripper.bodies
+            if connection.child in gripper_bodies
             for degree_of_freedom in connection.dofs
         }
-        synchronizer = self.simulation.synchronizer
-        for actuator in self.world.actuators:
-            if not any(
+        return [
+            actuator
+            for actuator in self.world.actuators
+            if isinstance(actuator, PositionServo)
+            and any(
                 degree_of_freedom.id in finger_degrees_of_freedom
                 for degree_of_freedom in actuator.dofs
-            ):
-                continue
-            self.simulation.simulator.set_actuator_force_range(
-                actuator_name=synchronizer.element_names.element_name(entity=actuator),
-                force_range=np.array([-force, force]),
             )
+        ]
 
     # %% finding what RoboCasa refers to
 

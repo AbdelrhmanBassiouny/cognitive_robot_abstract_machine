@@ -4519,6 +4519,13 @@ class MujocoSynchronizer(MultiSimSynchronizer):
     drift apart while an obstacle holds the joint back.
     """
 
+    servos_with_bounded_set_points: set[PositionServo] = field(
+        init=False, default_factory=set
+    )
+    """
+    The position servos whose set points :meth:`bound_set_points` bounds.
+    """
+
     def __post_init__(self):
         super().__post_init__()
         self.simulator.read_data_from_simulator = self._sim_to_world
@@ -4542,6 +4549,48 @@ class MujocoSynchronizer(MultiSimSynchronizer):
         finally:
             self.connections_left_to_the_physics -= left
             self.read_simulation_into_world()
+
+    @contextmanager
+    def bound_set_points(self, *, servos: Iterable[PositionServo]) -> Iterator[None]:
+        """
+        Within the context, no command sends ``servos`` further ahead of their joints
+        than it takes to exert their torque limit, nor are they further ahead at its
+        start. A joint held back by an obstacle then turns back as soon as it is
+        commanded to; any other first has to be commanded all the way back.
+
+        .. warning:: A gripper holds less firmly within the context: once its two
+            fingers are pushed aside together, one of them hardly presses any more.
+
+        :param servos: The position servos to bound.
+        """
+        bounded = set(servos) - self.servos_with_bounded_set_points
+        self.servos_with_bounded_set_points |= bounded
+        for servo in bounded:
+            [degree_of_freedom] = servo.dofs
+            if degree_of_freedom.id in self._position_set_points:
+                self._position_set_points[degree_of_freedom.id] = (
+                    self._nearest_usable_set_point(
+                        servo=servo,
+                        set_point=self._position_set_points[degree_of_freedom.id],
+                    )
+                )
+        try:
+            yield
+        finally:
+            self.servos_with_bounded_set_points -= bounded
+
+    def _nearest_usable_set_point(
+        self, *, servo: PositionServo, set_point: float
+    ) -> float:
+        """
+        :param servo: A position servo.
+        :param set_point: A set point of the servo.
+        :return: The set point nearest to it that lies no further from where the servo's
+            joint is than it takes to exert the servo's torque limit.
+        """
+        position = self._simulated_actuator(servo=servo).length[0]
+        furthest = servo.gains.full_torque_distance
+        return float(numpy.clip(set_point, position - furthest, position + furthest))
 
     def simulated_position(self, *, connection: ActiveConnection1DOF) -> float:
         """
@@ -4790,7 +4839,8 @@ class MujocoSynchronizer(MultiSimSynchronizer):
     ) -> None:
         """
         Move the set point of every position servo by as much as the world's position of
-        its degree of freedom was commanded to move since the last notification.
+        its degree of freedom was commanded to move since the last notification, within
+        the bounds of those in :attr:`servos_with_bounded_set_points`.
 
         :param positions: The current ``world.state`` positions.
         :param previous_positions: The positions as of the last notification.
@@ -4804,9 +4854,16 @@ class MujocoSynchronizer(MultiSimSynchronizer):
             set_point = self._position_set_points.get(
                 degree_of_freedom.id, previous_positions[index]
             )
-            self._position_set_points[degree_of_freedom.id] = float(
-                set_point + positions[index] - previous_positions[index]
-            )
+            commanded = set_point + positions[index] - previous_positions[index]
+            if actuator in self.servos_with_bounded_set_points:
+                usable = self._nearest_usable_set_point(
+                    servo=actuator, set_point=commanded
+                )
+                # a joint pushed out of the bounds keeps its set point and comes back
+                commanded = numpy.clip(
+                    commanded, min(set_point, usable), max(set_point, usable)
+                )
+            self._position_set_points[degree_of_freedom.id] = float(commanded)
 
     def _actuator_names_by_degree_of_freedom(self) -> dict[Any, str]:
         """

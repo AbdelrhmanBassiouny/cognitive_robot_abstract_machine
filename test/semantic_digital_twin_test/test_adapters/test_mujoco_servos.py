@@ -5,11 +5,13 @@ rather than teleported, and for a joint without a servo being left to the physic
 
 from __future__ import annotations
 
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import timedelta
 
 import mujoco
 import pytest
+from typing_extensions import Iterator
 
 from ...pytest_environment import runs_in_continuous_integration
 
@@ -423,6 +425,136 @@ def test_a_blocked_servoed_joint_keeps_being_pushed_towards_its_set_point():
         simulation.stop_simulation()
 
     assert control == pytest.approx(set_point + further)
+
+
+@contextmanager
+def _running_simulation(pendulum: PendulumWorld) -> Iterator[MujocoSim]:
+    """
+    :param pendulum: A pendulum.
+    :return: Its simulation, running within the context.
+    """
+    simulation = MujocoSim(world=pendulum.world, headless=True)
+    simulation.start_stepped_simulation()
+    try:
+        yield simulation
+    finally:
+        simulation.stop_simulation()
+
+
+def _command_by(
+    simulation: MujocoSim, *, pendulum: PendulumWorld, angle: float, times: int = 1
+) -> None:
+    """
+    Command the pendulum's hinge to turn and let the physics run after each command.
+
+    :param simulation: The pendulum's running simulation.
+    :param pendulum: The pendulum.
+    :param angle: How far each command turns the hinge, in radians.
+    :param times: How many commands are given.
+    """
+    for _ in range(times):
+        pendulum.world.state[pendulum.hinge.raw_dof.id].position += angle
+        pendulum.world.notify_state_change()
+        simulation.step_simulation(duration=timedelta(milliseconds=100))
+
+
+@pytest.mark.skipif(
+    not runs_in_continuous_integration(), reason="MuJoCo tests only run in CI"
+)
+def test_a_servo_with_a_bounded_set_point_is_commanded_no_further_than_its_full_torque_takes():
+    pendulum = _blocked_servoed_pendulum_world()
+    [servo] = pendulum.world.actuators
+
+    with _running_simulation(pendulum) as simulation:
+        synchronizer = simulation.synchronizer
+        with synchronizer.bound_set_points(servos=[servo]):
+            _command_by(simulation, pendulum=pendulum, angle=0.1, times=20)
+            stuck = synchronizer.simulated_position(connection=pendulum.hinge)
+            control = simulation.simulator.get_actuator(
+                actuator_name="hinge_servo"
+            ).result.ctrl[0]
+            torque = synchronizer.exerted_torque(servo=servo)
+
+    assert control == pytest.approx(
+        stuck + servo.gains.torque_limit / servo.gains.stiffness, abs=1e-3
+    )
+    assert torque == pytest.approx(servo.gains.torque_limit, rel=0.05)
+
+
+@pytest.mark.skipif(
+    not runs_in_continuous_integration(), reason="MuJoCo tests only run in CI"
+)
+@pytest.mark.parametrize("bounded", [True, False])
+def test_a_long_blocked_joint_turns_back_at_once_only_with_a_bounded_set_point(
+    bounded: bool,
+):
+    """
+    Bounding the set point also drops the push stored up before.
+    """
+    pendulum = _blocked_servoed_pendulum_world()
+    step_back = 0.1
+
+    with _running_simulation(pendulum) as simulation:
+        synchronizer = simulation.synchronizer
+        _command_by(simulation, pendulum=pendulum, angle=0.1, times=20)
+        stuck = synchronizer.simulated_position(connection=pendulum.hinge)
+        with synchronizer.bound_set_points(
+            servos=pendulum.world.actuators if bounded else []
+        ):
+            _command_by(simulation, pendulum=pendulum, angle=-step_back)
+            simulation.step_simulation(duration=timedelta(seconds=1))
+        after = synchronizer.simulated_position(connection=pendulum.hinge)
+
+    assert (stuck - after > step_back / 4) == bounded
+
+
+@pytest.mark.skipif(
+    not runs_in_continuous_integration(), reason="MuJoCo tests only run in CI"
+)
+def test_a_joint_with_a_bounded_set_point_comes_back_after_it_was_pushed_away():
+    """
+    A push harder than the servo's torque limit moves the joint but not where it was
+    commanded to, however small the commands are that it gets meanwhile.
+    """
+    pendulum = _servoed_pendulum_world()
+    [servo] = pendulum.world.actuators
+    jitter = 1e-6
+
+    with _running_simulation(pendulum) as simulation:
+        synchronizer = simulation.synchronizer
+        resting = synchronizer.simulated_position(connection=pendulum.hinge)
+        joint = simulation.simulator._mj_data.joint("hinge")
+        positions = []
+        with synchronizer.bound_set_points(servos=[servo]):
+            for push in (1.5 * servo.gains.torque_limit, 0.0):
+                joint.qfrc_applied[0] = push
+                for _ in range(5):
+                    _command_by(simulation, pendulum=pendulum, angle=jitter)
+                    _command_by(simulation, pendulum=pendulum, angle=-jitter)
+                positions.append(
+                    synchronizer.simulated_position(connection=pendulum.hinge)
+                )
+
+    pushed, released = positions
+    assert pushed - resting > servo.gains.full_torque_distance
+    assert released == pytest.approx(resting, abs=servo.gains.full_torque_distance / 10)
+
+
+@pytest.mark.skipif(
+    not runs_in_continuous_integration(), reason="MuJoCo tests only run in CI"
+)
+def test_set_points_are_bounded_only_within_the_context():
+    pendulum = _servoed_pendulum_world()
+    [servo] = pendulum.world.actuators
+
+    with _running_simulation(pendulum) as simulation:
+        synchronizer = simulation.synchronizer
+        with synchronizer.bound_set_points(servos=[servo]):
+            bounded = set(synchronizer.servos_with_bounded_set_points)
+        afterwards = set(synchronizer.servos_with_bounded_set_points)
+
+    assert bounded == {servo}
+    assert afterwards == set()
 
 
 # %% the torque a position servo exerts, and easing it

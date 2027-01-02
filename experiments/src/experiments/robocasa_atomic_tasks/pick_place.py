@@ -209,18 +209,20 @@ class PickPlaceCounterToOven(OntoReceptacle):
         """
         Differs from :meth:`PickAndPlaceTask.solve` in moving the object from its plate
         onto the tray by :class:`~experiments.robocasa_atomic_tasks.counter_to_oven.Move
-        FromTheCounterOntoTheOvenTray` when the episode is simulated physically.
+        FromTheCounterOntoTheOvenTray` when the episode is simulated physically, the
+        fingers storing up no push meanwhile.
         """
         if not episode.physically_simulated:
             super().solve(episode)
             return
-        MoveFromTheCounterOntoTheOvenTray(
-            episode=episode,
-            graspable=episode.graspable(self.picked_object),
-            plate=episode.object_body(RoboCasaObjectName.OBJECT_CONTAINER),
-            tray=episode.object_body(self.receptacle),
-            oven=episode.fixture_body(episode.environment.oven),
-        ).perform()
+        with episode.bound_finger_set_points():
+            MoveFromTheCounterOntoTheOvenTray(
+                episode=episode,
+                graspable=episode.graspable(self.picked_object),
+                plate=episode.object_body(RoboCasaObjectName.OBJECT_CONTAINER),
+                tray=episode.object_body(self.receptacle),
+                oven=episode.fixture_body(episode.environment.oven),
+            ).perform()
 
 
 @dataclass
