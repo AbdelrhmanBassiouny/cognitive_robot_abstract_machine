@@ -180,6 +180,14 @@ class WorldEntityWithID(WorldEntity, SubclassJSONSerializer, HasID):
     def __hash__(self):
         return self._hash
 
+    @property
+    def name_and_id(self) -> tuple[str, UUID]:
+        """
+        A key that sorts entities the same way in every run, as long as their names
+        differ: a world that is built again has the same names, but other ids.
+        """
+        return str(self.name), self.id
+
     def to_json(self, **kwargs) -> dict[str, Any]:
         """
         Like :meth:`SubclassJSONSerializer.to_json`, plus every dataclass field; a world
