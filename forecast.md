@@ -31,3 +31,16 @@ Behind each other: D stands behind A on seeds 205 and 209, and behind C on 207. 
 - All four together: most seeds but 209 succeed.
 
 **I am wrong if** a change leaves the seeds it is for failing at the same step with the same error, or if a change it is not for helps as much.
+
+## Correction after the first runs, written before the runs it is about
+
+Cause A was described wrongly. On seed 205 change A did not help: both runs with it stopped at the same step with the
+same error as the unchanged run. The samples show why. The hand is not 1 mm short. One finger is fully open (40.0 mm)
+and the other has not moved at all (0.0 mm). The opening gives only the distance between the fingertips as its goal, so
+the two fingers open one after the other. Sometimes the second one starts about a second later, and sometimes never.
+
+New change E: the opening sends each finger to its own open position. Nothing else changes.
+
+Forecast for E: seeds 200, 205, 208 and 209 get past the opening. Then 205 and 209 stop because the food is too wide
+for the hand (D stands), 208 gets to the grasp, and 200 is done. With E and D together, 205 holds its food and 209 does
+not fit. I am wrong if any of the four still stops at the opening.
