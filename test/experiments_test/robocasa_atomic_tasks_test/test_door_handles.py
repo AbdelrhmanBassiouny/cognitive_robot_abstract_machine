@@ -235,6 +235,17 @@ def test_the_door_stays_solid_without_its_handle(
     assert solid_door in door.root.collision.shapes
 
 
+def test_the_door_gets_no_solid_shape_it_did_not_have(
+    splitter: RoboCasaDoorHandleSplitter,
+):
+    door = door_in_a_world()
+    solid_door = [shape for shape in door.root.collision if isinstance(shape, Box)]
+
+    splitter.split_handle_off(door=door)
+
+    assert door.root.collision.shapes == solid_door
+
+
 def test_a_door_with_a_handle_is_not_split_again(
     splitter: RoboCasaDoorHandleSplitter,
 ):
