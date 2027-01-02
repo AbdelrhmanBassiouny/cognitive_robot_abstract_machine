@@ -1,6 +1,6 @@
 # The robot avoids itself: results of part (a)
 
-**Later: the wider tests found one step that now fails, see `WIDER_TESTS.md`.**
+**Later: the wider tests found one step that failed (`WIDER_TESTS.md`). Its cause is found and repaired, and kitchen G turned out to fail often with and without the rule: see `BACK_OFF_RESULTS.md`.**
 
 2 January 2027. One run each unless said. The forecasts are in `PLAN.md`, pushed before the runs. How the first form of the rule stopped every task is in `FIRST_STOP.md`.
 

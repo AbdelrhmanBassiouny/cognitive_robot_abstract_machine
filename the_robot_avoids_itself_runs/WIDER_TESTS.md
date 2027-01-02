@@ -2,6 +2,8 @@
 
 **With the new rule the robot no longer leaves the sink after turning the water hot: 0 of 12 tests pass, before 7 of 12. This meets the stop rule (a job that was done and now fails twice). Nothing was tuned and no pull request was opened.**
 
+**Later: the cause is found and repaired, see `BACK_OFF_RESULTS.md`.**
+
 Tests of `robocasa_atomic_tasks_test` without the stored runs, once each: 165 passed and 16 failed before, 166 passed and 17 failed with the change (one error in both, a robot of another package). The tests that differed were repeated. The first round is left out below, because it chose them.
 
 | Test | Before | With the change |

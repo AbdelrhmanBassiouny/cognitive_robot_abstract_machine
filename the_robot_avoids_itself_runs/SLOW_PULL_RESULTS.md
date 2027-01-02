@@ -16,7 +16,7 @@
 - The two runs in B are the same to the last digit. So they are one result, not two. They say nothing about how often it works from other starts.
 - 150 N is what the door alone was found to need at this speed (67 N m over 0.44 m). The door model told it beforehand.
 - After the rubbing the force goes down, and rises again to 143 N near the end, where the arm carries the heavy door.
-- G's failure while closing also happens at normal speed, see `WIDER_TESTS.md`. It is not caused by the slow pull.
+- G's failure while closing also happens at normal speed, see `BACK_OFF_RESULTS.md`. It is not caused by the slow pull.
 - The rack step in B had never been reached before. Why the hand touches the oven there is not looked into.
 
 ## Forecast

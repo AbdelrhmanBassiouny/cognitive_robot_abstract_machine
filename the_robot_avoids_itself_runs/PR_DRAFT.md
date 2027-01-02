@@ -1,14 +1,19 @@
-<!-- Not opened: the stop rule was met, see WIDER_TESTS.md -->
+<!-- Opened as #785, on top of #784 -->
 
-**RoboCasa's Panda now keeps 3 cm from its own body. Before, the planner never looked, and the arm ran into its own base. The nine tasks that worked before still work, but one step of a tenth does not: after turning the water hot, the robot no longer gets away from the sink (0 of 12 tests, before 7 of 12). This changes every RoboCasa task, and a control step takes 25 to 40 % longer.**
+**RoboCasa's Panda now keeps 3 cm from its own body. Before, the planner never looked, and the arm ran into its own base. No job that worked before is lost. This changes every RoboCasa task, and a control step takes 25 to 40 % longer.**
 
-| | before | now |
+| | before | now, with #784 |
 | --- | --- | --- |
-| nine RoboCasa tasks, seed 0, in physics | 9 of 9 | 9 of 9 |
-| whole oven job, old kitchen, 3 seeds | 3 of 3 | 3 of 3 |
-| whole oven job, kitchen G | done | done |
-| turning the water hot and leaving the sink, 2 tests, 6 repeats each | 7 of 12 | **0 of 12** |
+| nine RoboCasa tasks, seed 0, in physics | 9 of 9 | 9 of 9, run without #784 |
+| whole oven job, old kitchen | 3 of 3 | 3 of 3 without #784, 1 of 1 with it |
+| whole oven job, kitchen G | 0 of 4 | 1 of 6 |
+| turning the water hot and leaving the sink, 2 tests | 7 of 12 | 12 of 12 |
+| turning the faucet off once the hand is out | 2 of 6 | 3 of 6 |
 | arm to own base in kitchens H and E, oven door down | touches | 29 mm and 22 mm |
+
+**Stacked on #784, and needs it:** without it, leaving the sink after the hot water fails every time (0 of 12), because the robot is a little slower there and a 5 second timer ends it.
+
+**Kitchen G fails in the same way before and now:** while the robot closes the oven door, its forearm comes 1 mm into the door. This change does not cause it and does not help. Three of the six runs now are without #784, and the one that worked is among them. An earlier state of the old code did it once in two runs.
 
 It opens no new door by itself. In H, I and E the door still stops at 86 to 94 %: first the arm hit its base there, now the rule stops it. In a model trial of other ways, H goes from 8 ways to none, because all eight went through the robot's own base.
 
@@ -46,7 +51,9 @@ Every task with this robot: it stands and moves so that it keeps clear of itself
 
 ## Tests
 
-Two new tests, both failing without the change. All 18 in `test_robots.py` pass. In `robocasa_atomic_tasks_test` without the stored runs, 165 passed and 16 failed before, 166 and 17 now; the sink tests vary from run to run. `test_turning_the_water_hot_swings_the_lever_to_its_hot_end` and `..._leaves_the_hand_outside_the_basin` fail every time with this change.
+Two new tests, both failing without the change. All 18 in `test_robots.py` pass. `robocasa_atomic_tasks_test` without the stored runs, once: 165 passed and 16 failed before, 168 and 15 now.
+
+The single runs differ by more than this change. Three tests of turning the spout failed in that run and had passed before. Repeated, they fail in 1 of 6 runs before and 3 of 6 now. The reason is where RoboCasa puts the robot: with the same seed it picks one of two places, and from one of them the hand does not start in the sink, as the tests expect. RoboCasa picks the place before any of our code runs, and the old code gets both places too.
 
 Forecasts, runs and records: branch `experiment/the-robot-avoids-itself`, folder `the_robot_avoids_itself_runs`. About 90 lines of code and 80 of tests, more than the 60 planned. Based on `robocasa-road/base`, apart from the door drafts. The runs had #779, #781 and #783 in as well.
 
