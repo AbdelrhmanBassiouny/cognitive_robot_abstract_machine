@@ -78,6 +78,19 @@ Since then B, E and J: **it would have been wrong on B**, where our own model ja
   difference is a sign: "the model said yes, the door did not move". **This is where learning from tries would belong**, once the check has
   taken away the failures that need no learning. So far that is one run, E.
 
+## Before keeping a lesson: could the model be wrong?
+
+In B the robot would have learned "this door is stuck", and that lesson would be our own mistake. Cheap questions come first:
+
+- **Is the model at peace with itself?** Let it run with the robot still. A door that moves by itself, or sits 2 cm inside the oven, is a
+  wrong model. This alone would have found B and J, before any touch.
+- **Did the surprise start before the robot touched it?** B's door stood ajar before the touch, so the robot did not cause it.
+- **Where does the surprise follow?** If it comes back with other doors of the same model but not with another way of modelling
+  this door, blame the model, not the door.
+
+Until these are answered, keep what was *seen* ("pulled with 70 N, did not move, model in doubt"), not what it *means*. On a real robot the
+simulation is not the thing itself: there only the last two questions help, and the second needs a look at the door before the touch.
+
 ## What would show the idea wrong
 
 First replay, no new runs: the check on the 20 old runs, told nothing about how they ended.
