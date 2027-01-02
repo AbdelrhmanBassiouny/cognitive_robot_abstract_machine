@@ -1,5 +1,7 @@
 # The robot avoids itself: results of part (a)
 
+**Later: the wider tests found one step that now fails, see `WIDER_TESTS.md`.**
+
 2 January 2027. One run each unless said. The forecasts are in `PLAN.md`, pushed before the runs. How the first form of the rule stopped every task is in `FIRST_STOP.md`.
 
 **Short answer.** Nothing that worked before broke. In physics the arm now keeps about 2 to 3 cm from its own base, where the old code runs into it. But no more doors open: in H, I and E the arm still stops short of the door's end, now because of the rule and not because of a crash. The fixed place to stand is the limit there.
