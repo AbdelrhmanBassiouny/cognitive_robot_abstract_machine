@@ -26,13 +26,14 @@ steps:
     conclusion: cannot be held across its sides; refused before the hand moves
     certainty: high for the widths; whether another hold would work was not tried
     evidence: [records/logs/seed_301.log, records/logs/seed_308.log]
-  - id: food_not_between_the_fingers
+  - id: food_slipped_out
     date: 2027-01-02
-    seen: seed 309, the fingers close and only one or none touches the food, fingertips 54 mm apart
-    causes_considered: [hand not over the middle of the food, food tipped or turned on its plate]
-    result: not looked into, no repair during the count
-    conclusion: open
-    certainty: low
+    seen: seed 309, both fingers touch the fish with 9 and 14 N at 108.2 s; the hand starts to rise at 108.26 s and touches nothing from 108.34 s; the fish stays on its plate; the robot notices at 108.88 s
+    causes_considered: [the fingers press above the widest part of the fish, the fingers are told to go only 1 to 2 mm further than the fish lets them]
+    for: [both fingers push the fish down, 2 to 3 N each, while they close; the press falls from 14 to 2 N within 0.04 s of rising]
+    result: read from the records, no test
+    conclusion: the fish was held too high and too weakly; which of the two counts more is open
+    certainty: high that it slipped, medium for the cause
     evidence: [records/seed_309.events.gz, records/seed_309.press.gz]
   - id: arm_gives_way_while_carrying
     date: 2027-01-02

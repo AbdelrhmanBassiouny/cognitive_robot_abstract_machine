@@ -21,7 +21,7 @@ The chain breaks only at the food. Each time the robot noticed and said why.
 | --- | --- |
 | 301 | Food too wide: 88 mm on its narrowest side, the gripper opens 79 mm. Known before the hand moved. |
 | 308 | The same, 91 mm. |
-| 309 | The fingers closed, but not both touched the food (fingertips 54 mm apart). The hand did not lift. I did not look for the cause. |
+| 309 | The fish slipped out as the hand rose. Both fingers had touched it, with 9 and 14 N, but above its widest part, so they pushed it down as well as together; 0.05 s after the hand began to rise it was gone from the fingers. (Corrected: I first wrote that the hand did not lift. It rose 10 cm, without the fish, and then the robot noticed.) |
 
 So of the 13 foods that fit, 12 were done. No food was lost while it was carried.
 
