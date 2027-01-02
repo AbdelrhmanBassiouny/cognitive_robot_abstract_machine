@@ -108,10 +108,23 @@ class SlideOvenRack(DoorShareTask):
     def rack_pull(self, *, episode: RoboCasaEpisode) -> PullTheOvenRackOutAction:
         """
         :param episode: The episode the task is performed in.
-        :return: A new action pulling the oven's rack fully out in the episode.
+        :return: A new action pulling the oven's rack fully out in the episode, from the
+            stand nearest to an end of its front bar where the robot, with its torso as
+            high as the pull has it, leaves the rack's way free.
         """
+        rack = self.rack(episode=episode)
+        [torso_joint] = episode.robot.mobile_base.torso.active_connections
+        with episode.world.reset_state_context():
+            torso_joint.position = PullTheOvenRackOutAction.torso_height
+            stand = episode.stands.nearest_stand_beside_the_way(
+                moving_body=rack.body,
+                direction=rack.pull_direction(),
+                points=rack.grasp_points(
+                    corner_inset=PullTheOvenRackOutAction.corner_inset
+                ),
+            )
         return PullTheOvenRackOutAction(
-            arm=episode.arm, rack=self.rack(episode=episode)
+            arm=episode.arm, rack=rack, stand=Pose2Dimensional.from_pose(pose=stand)
         )
 
     def rack_push(self, *, episode: RoboCasaEpisode) -> PushTheOvenRackInAction:

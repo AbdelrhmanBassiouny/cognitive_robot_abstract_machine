@@ -283,7 +283,7 @@ class PushTheOvenRackInAction(SequentialAction):
             arm=self.arm,
             rack=self.rack,
             grasp_point=self.rack.grasp_point(
-                corner_inset=self.corner_inset, nearer_to=self.robot.root
+                corner_inset=self.corner_inset, stand=self.stand
             ),
             surroundings_buffer_zone_distance=self.surroundings_buffer_zone_distance,
             touch_tolerance=self.touch_tolerance,
