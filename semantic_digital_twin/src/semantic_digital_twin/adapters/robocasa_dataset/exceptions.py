@@ -7,12 +7,18 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
+from typing_extensions import TYPE_CHECKING
 
 from krrood.exceptions import DataclassException
 from semantic_digital_twin.adapters.robocasa_dataset.semantics import (
     RoboCasaKitchenApplianceCategory,
     RoboCasaObjectCategory,
 )
+
+if TYPE_CHECKING:
+    from semantic_digital_twin.adapters.robocasa_dataset.sampled_objects import (
+        SampledObjects,
+    )
 
 
 @dataclass(kw_only=True)
@@ -153,3 +159,26 @@ class RoboCasaObjectHasNoCollisionError(DataclassException, ValueError):
 
     def suggest_correction(self) -> str:
         return ""
+
+
+@dataclass(kw_only=True)
+class RunsWithDifferentObjectsError(DataclassException, ValueError):
+    """
+    Raised when two runs are compared for which RoboCasa sampled different objects.
+    """
+
+    first: SampledObjects
+    """
+    The objects of the one run.
+    """
+
+    second: SampledObjects
+    """
+    The objects of the other run.
+    """
+
+    def error_message(self) -> str:
+        return f"The runs had different objects: {self.first} and {self.second}."
+
+    def suggest_correction(self) -> str:
+        return "Compare runs of the same code version and seed, or leave this pair out."

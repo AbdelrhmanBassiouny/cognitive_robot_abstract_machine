@@ -30,6 +30,9 @@ from experiments.robocasa_atomic_tasks.pick_place import PickPlaceCounterToOven
 from experiments.robocasa_atomic_tasks.robocasa_names import RoboCasaObjectName
 from experiments.robocasa_atomic_tasks.tasks import RoboCasaAtomicTask
 from giskardpy.motion_statechart.tasks.joint_tasks import JointPositionList
+from semantic_digital_twin.adapters.robocasa_dataset.sampled_objects import (
+    SampledObjects,
+)
 from semantic_digital_twin.datastructures.joint_state import JointState
 from semantic_digital_twin.world_description.connections import ActiveConnection1DOF
 
@@ -182,6 +185,13 @@ class OvenChainReport:
     seed: int
     """
     The seed of the kitchen.
+    """
+
+    sampled_objects: SampledObjects
+    """
+    The food and the other objects RoboCasa put into the kitchen.
+
+    Two runs say something about each other only where these are the same.
     """
 
     jobs: list[JobReport]
@@ -392,6 +402,9 @@ class OvenChain(OvenKitchen):
         """
         return OvenChainReport(
             seed=self.seed,
+            sampled_objects=SampledObjects.from_environment(
+                environment=self.episode.environment
+            ),
             jobs=self.reports,
             accomplished_at_the_end={
                 name.value: self.judge_job(job=job).accomplished
