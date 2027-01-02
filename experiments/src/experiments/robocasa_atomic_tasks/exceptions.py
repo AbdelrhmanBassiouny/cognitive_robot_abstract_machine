@@ -510,6 +510,38 @@ class NoGraspFits(PlanFailure):
         )
 
 
+@dataclass(kw_only=True)
+class NotBetweenTheFingers(PlanFailure):
+    """
+    Raised when the fingers closed, but not both of them touch what they were to hold.
+    """
+
+    body: Body
+    """
+    What the fingers were to hold.
+    """
+
+    separation: float
+    """
+    How far apart the fingertips stand, in metres.
+    """
+
+    def error_message(self) -> str:
+        """
+        :return: What is not held and how far the fingers closed.
+        """
+        return (
+            f"{self.body.name.name} is not held: not both fingers touch it, and the "
+            f"fingertips stand {self.separation:.3f} m apart."
+        )
+
+    def suggest_correction(self) -> str:
+        """
+        :return: That the hand has to close somewhere else.
+        """
+        return "Lower the hand further or close it nearer to the middle of the object."
+
+
 # %% backing off
 
 

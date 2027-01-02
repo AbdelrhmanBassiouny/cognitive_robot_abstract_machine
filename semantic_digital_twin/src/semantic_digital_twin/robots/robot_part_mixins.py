@@ -151,6 +151,20 @@ class HasFingers(
         ]
         return thumb
 
+    @property
+    def bodies_of_each_finger(self) -> list[list[Body]]:
+        """
+        For each of :attr:`fingers`, its bodies with collision geometry, without those
+        that all fingers share, such as the palm they start from.
+        """
+        shared = set.intersection(
+            *(set(finger.bodies_with_collision) for finger in self.fingers)
+        )
+        return [
+            [body for body in finger.bodies_with_collision if body not in shared]
+            for finger in self.fingers
+        ]
+
 
 # %% the fingertips a gripper closes with
 

@@ -50,11 +50,15 @@ from cramph.node import (
     StatechartNode,
     SucceedsOnObservingTrue,
 )
-from experiments.robocasa_atomic_tasks.exceptions import NothingTouched
+from experiments.robocasa_atomic_tasks.exceptions import (
+    NotBetweenTheFingers,
+    NothingTouched,
+)
 from experiments.robocasa_atomic_tasks.free_space import FreeSpacePathPlanner
 from experiments.robocasa_atomic_tasks.geometry import ApproachFrame, BodyBounds
 from experiments.robocasa_atomic_tasks.grasps import KitchenGrasps
 from giskardpy.motion_statechart.graph_node import MotionNodeArtifacts
+from giskardpy.motion_statechart.mixins import HasTwoFingerGripperParameter
 from giskardpy.motion_statechart.monitors.progress_monitors import (
     Stalled,
     StillProgressing,
@@ -63,6 +67,7 @@ from giskardpy.motion_statechart.tasks.cartesian_tasks import CartesianPose, Hol
 from giskardpy.motion_statechart.tasks.grasped_mechanism import (
     ArticulateGraspedMechanism,
 )
+from giskardpy.motion_statechart.tasks.gripper import MoveGripper
 from giskardpy.motion_statechart.tasks.joint_tasks import JointPositionList, JointState
 from giskardpy.motion_statechart.weights import DefaultWeights
 from krrood.entity_query_language.factories import a, flat_variable, variable
@@ -1743,6 +1748,100 @@ class TouchCheckAfterLowering(SucceedsOnObservingTrue, BodyContactNode):
             body_names=[body.name.name for body in self.bodies],
             other_names=[body.name.name for body in self.others],
             distance=self.distance,
+        )
+
+
+# %% holding between two fingers
+
+
+@dataclass(eq=False, repr=False, kw_only=True)
+class TwoFingerContactNode(StatechartNode, HasTwoFingerGripperParameter, ABC):
+    """
+    A node looking at whether both fingers of a gripper touch a body, as
+    :class:`BodyContacts` tells it in the world the node runs in.
+    """
+
+    body: Body
+    """
+    The body between the fingers.
+    """
+
+    def are_both_fingers_touching(self) -> bool:
+        """
+        :return: Whether each of the two fingers touches :attr:`body` right now.
+        """
+        contacts = BodyContacts(world=self.context.world)
+        return all(
+            contacts.touch(finger_bodies, [self.body])
+            for finger_bodies in self.two_finger_gripper.bodies_of_each_finger
+        )
+
+
+@dataclass(eq=False, repr=False, kw_only=True)
+class BothFingersTouch(EndedByOwner, TwoFingerContactNode):
+    """
+    Observes whether both fingers of a gripper touch a body.
+    """
+
+    def on_tick(self) -> ObservationStateValue:
+        """
+        :return: Whether both fingers touch :attr:`body` on this tick.
+        """
+        if self.are_both_fingers_touching():
+            return ObservationStateValue.TRUE
+        return ObservationStateValue.FALSE
+
+
+@dataclass(eq=False, repr=False, kw_only=True)
+class HeldCheck(SucceedsOnObservingTrue, TwoFingerContactNode):
+    """
+    Succeeds if both fingers of a gripper touch a body, and otherwise fails the plan
+    with :class:`~experiments.robocasa_atomic_tasks.exceptions.NotBetweenTheFingers`.
+    """
+
+    def on_tick(self) -> ObservationStateValue:
+        """
+        :raises NotBetweenTheFingers: If one of the fingers does not touch
+            :attr:`body`.
+        """
+        if self.are_both_fingers_touching():
+            return ObservationStateValue.TRUE
+        raise NotBetweenTheFingers(
+            body=self.body,
+            separation=self.two_finger_gripper.fingertips.separation,
+        )
+
+
+@dataclass(eq=False, repr=False, kw_only=True)
+class CloseUntilBothFingersTouchAction(GoalAction, HasTwoFingerGripperParameter):
+    """
+    Closes a two-finger gripper until both fingers touch a body between them, or until
+    it is shut where they do not.
+    """
+
+    body: Body
+    """
+    The body to close on.
+    """
+
+    def create_goal(self) -> StatechartNode:
+        return Parallel(
+            name="close until both fingers touch",
+            nodes=[
+                MoveGripper(
+                    name="shut the gripper",
+                    two_finger_gripper=self.two_finger_gripper,
+                    width=self.two_finger_gripper.separation_in(
+                        state_type=GripperState.CLOSE
+                    ),
+                ),
+                BothFingersTouch(
+                    name="both fingers touch",
+                    two_finger_gripper=self.two_finger_gripper,
+                    body=self.body,
+                ),
+            ],
+            minimum_success=1,
         )
 
 
