@@ -86,3 +86,17 @@ finger still stands still at the start of a step.
 ## Last three runs, forecast before they ran
 
 G alone on 210 and 211, where the unchanged job works: both stay done. C, D and G on 207: the food is held and carried.
+
+## How the forecasts came out
+
+| Forecast | Result |
+| --- | --- |
+| A, opening accepted within 3 mm | Wrong. No help on 205; not run on the others after that |
+| B, width between the fingers | Right on 202 (done) and 206 (held, then stopped by C). 203 worked unchanged, so nothing learned there |
+| C, remember the touch | Right: 204 done, 207 got past the lowering and was then too wide |
+| D, narrowest side | 205 fits and is done with B, C and G. 207 fits but slips out. 209 does not fit |
+| E, a goal for each finger | Right about the opening on all four seeds, wrong about the rest: the hand did not close |
+| F, no dry friction | The explanation is wrong. The opening of 205 was luck of timing |
+| G, bounded set points | Right: 200 and 208 done by it alone, 205 and 209 then too wide, 210 and 211 still done. 212 not run: its second start ended at the oven door |
+| C, D and G on 207 | Wrong: the broccoli still slips out at the lift |
+| Unseen seeds: at least two of three fail unchanged | Wrong: one of three failed |

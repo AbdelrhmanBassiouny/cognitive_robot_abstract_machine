@@ -1,0 +1,93 @@
+# The analysis behind "why the food job fails", step by step, causes that turned out wrong included.
+# certainty: high = seen directly and repeated or confirmed by a change; medium = seen directly, few cases; low = read or inferred only.
+title: Why the robot fails to put the food on the oven tray
+date: 2027-01-02
+code: {tested: 447c4ddf5}
+links:
+  key: https://github.com/AbdelrhmanBassiouny/cognitive_robot_abstract_machine/tree/experiment/why-the-food-job-fails-runs
+  runs_explained: https://github.com/AbdelrhmanBassiouny/cognitive_robot_abstract_machine/tree/experiment/back-off-while-there-is-room-runs
+changes:
+  A: the opening counts as done within 3 mm
+  B: close to the width between the fingers
+  C: accept a touch seen while lowering
+  D: grasp across the narrowest side
+  E: a goal for each finger when opening
+  F: no dry friction in the finger joints
+  G: finger set points stay within 3.5 mm of the finger
+
+steps:
+  - id: count
+    seen: 40 runs on seeds 200 to 209; 2 done, 7 stop at the rack, 31 at the food.
+    causes_considered: []
+    changed_to_test: Nothing; the logs and records were read.
+    result: Fingers to their limit 10, nothing touched 10, pose not reached 7, too wide 3, not done without an error 1. Of the ten "nothing touched", 2 (seed 207) happen when coming down on the food, not at the tray.
+    conclusion: The error often names a later step than the one that went wrong.
+    certainty: high
+    evidence: {key: forecast.md}
+
+  - id: hand-does-not-open
+    seen: The empty hand hangs over the food and the opening is given up, 10 runs (200, 205, 208, 209).
+    causes_considered:
+      - {cause: The hand opens 1 mm short of its widest, verdict: wrong}
+      - {cause: The task gives only the distance between the fingers, verdict: wrong, note: a goal per finger opens the hand but it then does not close}
+      - {cause: Dry friction holds the finger, verdict: wrong, note: it stands still with its set point far ahead}
+      - {cause: The set point of a held-back finger grows without bound and has to be counted back, verdict: right}
+    changed_to_test: A, E, F and G, one at a time.
+    result: A no help on 205. E opens all four, none is done. F opens 205 by luck of timing. G opens all in about a second; 200 and 208 are done by it alone, 210 and 211 still work.
+    conclusion: _move_position_set_points in the simulation adapter never bounds its sum.
+    certainty: high
+    evidence: {key: records/trials, files: [205_A, 205_E, 205_F, 205_G, 200_G, 208_G, 210_G, 211_G, 209_B+C+D+G]}
+    caveat: Tested for the fingers only. The unchanged run of 205 did not record set points; the 205 numbers are from the run with F, and 204_C shows the same with friction.
+
+  - id: empty-hand-lifted
+    seen: A hand pose is not reached while carrying, 7 runs (202, 206).
+    causes_considered:
+      - {cause: The pose is out of reach, verdict: wrong}
+      - {cause: The fingers stop at the food's overall width and never touch it, verdict: right}
+    changed_to_test: B.
+    result: 202 done. 206 held and carried, then stopped at the next cause; done with B and C.
+    conclusion: The width is measured on the whole food, not where the fingers stand.
+    certainty: high
+    evidence: {key: records/trials, files: [202_base, 202_B, 206_base, 206_B, 206_B+C]}
+
+  - id: touch-forgotten
+    seen: The lowering ends early and then reports that nothing was touched, 6 runs (204, 207).
+    causes_considered:
+      - {cause: Nothing was touched, verdict: wrong}
+      - {cause: The touch ended before the second check, verdict: right}
+    changed_to_test: C.
+    result: 204 unchanged failed twice and was done with C. 207 got past the lowering and was then too wide.
+    conclusion: The check must accept the touch that ended the lowering.
+    certainty: high
+    evidence: {key: records/trials, files: [204_base, 204_base@2, 204_C, 207_base, 207_C]}
+
+  - id: too-wide
+    seen: The fingers are asked wider than they open, 3 runs (205, 209).
+    causes_considered:
+      - {cause: The food does not fit on any side, verdict: partly, note: only 209}
+      - {cause: The side comes from the spread of the surface points, not from the true narrowest width, verdict: right, note: 205 and 207}
+    changed_to_test: D.
+    result: 205 done with B, C, D and G; without D it slips. 209 still 88 mm. 207 fits with 75 mm and slips out at the lift, also with G.
+    conclusion: Size could be compared before the hand moves. 207 and 209 need another way of holding.
+    certainty: medium
+    evidence: {key: records/trials, files: [205_B+C+G, 205_B+C+D+G, 207_C+D, 207_C+D+G, 209_B+C+D+G]}
+
+  - id: not-explained
+    seen: 203 loses the food in all 4 recorded runs, 200 ends once without an error and not done.
+    causes_considered:
+      - {cause: The fingers close to the wrong width on 203, verdict: open}
+    changed_to_test: B and C on 203.
+    result: 203 was done unchanged as well, so the changes say nothing.
+    conclusion: Open.
+    certainty: low
+    evidence: {key: records/trials, files: [203_base, 203_B, 203_C]}
+
+  - id: tray-out-of-reach
+    seen: On unseen seed 212 the food is held firmly and the hand does not get to the tray; the lift is at its lowest.
+    causes_considered:
+      - {cause: The tray cannot be reached with that grasp from there, verdict: open}
+    changed_to_test: Nothing; the second start of 212 ended at the oven door.
+    result: None.
+    conclusion: A possible fifth cause.
+    certainty: low
+    evidence: {key: records/trials, files: [212_base]}
