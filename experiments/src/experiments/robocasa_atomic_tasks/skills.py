@@ -1705,8 +1705,8 @@ class BodiesTouch(EndedByOwner, BodyContactNode):
 @dataclass(eq=False, repr=False, kw_only=True)
 class TouchCheckAfterLowering(SucceedsOnObservingTrue, BodyContactNode):
     """
-    Succeeds if a body of one group touches a body of another once the tool was lowered,
-    and otherwise fails the plan with
+    Succeeds if a body of one group touched a body of another while the tool was lowered
+    or touches it now, and otherwise fails the plan with
     :class:`~experiments.robocasa_atomic_tasks.exceptions.NothingTouched`.
     """
 
@@ -1715,12 +1715,29 @@ class TouchCheckAfterLowering(SucceedsOnObservingTrue, BodyContactNode):
     How far the tool frame was lowered at most, in metres.
     """
 
+    touching_while_lowering: BodiesTouch | None = None
+    """
+    The observation that ended the lowering where the bodies touched, which counts even
+    if they have come apart again since; ``None`` if only a touch now counts.
+    """
+
+    @property
+    def has_touched_while_lowering(self) -> bool:
+        """
+        Whether :attr:`touching_while_lowering` last observed the bodies touching.
+        """
+        return (
+            self.touching_while_lowering is not None
+            and self.touching_while_lowering.last_observation_state
+            == ObservationStateValue.TRUE
+        )
+
     def on_tick(self) -> ObservationStateValue:
         """
-        :raises NothingTouched: If no body of :attr:`bodies` touches one of
-            :attr:`others`.
+        :raises NothingTouched: If no body of :attr:`bodies` touched one of
+            :attr:`others` while lowering, and none does now.
         """
-        if self.is_touching():
+        if self.has_touched_while_lowering or self.is_touching():
             return ObservationStateValue.TRUE
         raise NothingTouched(
             body_names=[body.name.name for body in self.bodies],
@@ -1883,14 +1900,13 @@ class LowerTheToolUntilTouchingAction(MovesTheToolVertically, SequentialAction):
     """
 
     def create_steps(self) -> list[StatechartNode]:
+        touching = BodiesTouch(name="touching", bodies=self.bodies, others=self.others)
         return [
             Parallel(
                 name="lower until touching",
                 nodes=[
                     self.vertical_tool_goal(-self.distance, self.linear_velocity),
-                    BodiesTouch(
-                        name="touching", bodies=self.bodies, others=self.others
-                    ),
+                    touching,
                 ],
                 minimum_success=1,
             ),
@@ -1899,6 +1915,7 @@ class LowerTheToolUntilTouchingAction(MovesTheToolVertically, SequentialAction):
                 bodies=self.bodies,
                 others=self.others,
                 distance=self.distance,
+                touching_while_lowering=touching,
             ),
         ]
 
