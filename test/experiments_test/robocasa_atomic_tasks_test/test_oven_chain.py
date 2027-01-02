@@ -5,6 +5,7 @@ when its plan raises.
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field
 
 import pytest
@@ -21,7 +22,11 @@ from experiments.robocasa_atomic_tasks.oven import PreheatOven
 from experiments.robocasa_atomic_tasks.oven_chain import OvenChain, OvenJob
 from experiments.robocasa_atomic_tasks.oven_kitchen import OvenState
 from experiments.robocasa_atomic_tasks.robots import RobotModel
+from krrood.adapters.json_serializer import from_json, to_json
 from krrood.patterns.classproperty import classproperty
+from semantic_digital_twin.adapters.robocasa_dataset.sampled_objects import (
+    SampledObjects,
+)
 from semantic_digital_twin.datastructures.definitions import GripperState, TorsoState
 
 # %% jobs that need no robot
@@ -172,6 +177,17 @@ def test_the_report_of_a_job_says_which_joint_it_moved(chain):
     assert report.damages == []
     [share] = report.moved_joints.values()
     assert abs(share) == pytest.approx(chain.jobs[0].temperature_share, abs=0.01)
+
+
+def test_the_report_of_a_run_names_the_objects_it_was_done_with(chain):
+    chain.jobs = [KnobThatTurnsByItself()]
+    chain.run()
+
+    report = from_json(json.loads(json.dumps(to_json(chain.create_report()))))
+
+    assert report.sampled_objects == SampledObjects.from_environment(
+        environment=chain.episode.environment
+    )
 
 
 def test_a_job_that_raises_is_reported_and_ends_the_chain(chain):
