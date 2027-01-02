@@ -19,3 +19,15 @@ Rack out alone, the code of the draft, eight runs (ten allowed): seed 70 two tim
 - Guess 2, "it was chance": for = with the arm bounded at least one of the two runs of seed 70 ends well.
 - Guess 3, "the lift does the pressing": for = with the lift bounded too, a second hold presses clearly less on the door. Against = it presses as much. No answer = no second hold.
 - Forecast: chance. I expect one of two bad ones at most, and the lift to press as hard with the bound as without, as a bounded servo still gives its full force.
+
+## 3. A place to stand for the rack pull
+
+Written before the runs. The pull now drives to the best stand in front of the rack's front bar first, the way the push does. No number was added. Nothing is moved by hand.
+
+- **Chain of two:** door open, rack out, back to the start posture between them, seeds 40, 42, 43, 44, 49 and 100 to 109, once each. Before: 0 of 15 (counted on 31 December, same seeds).
+- **Rack out alone:** seeds 70 to 79, once each, to see what the new stand costs where the old place was good. Before, with the code of the earlier draft: see `arm_that_gives_way_runs`.
+- Written down: RoboCasa's check, error, hardest press on door and rack.
+- For: at least 12 of 15 racks come out in the chain. That is the count that setting the base back by hand was held to (13 of 15).
+- Against: 7 or fewer. Between: it helps, but something else is still wrong there, and I look at each failure.
+- Also against: rack out alone loses more than one seed.
+- Forecast: 12 of 15 in the chain, 9 or 10 of 10 alone. I fear the drive round the open door most.
