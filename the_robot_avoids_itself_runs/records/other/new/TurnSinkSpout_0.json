@@ -1,1 +1,1 @@
-{"task": "TurnSinkSpout", "seed": 0, "done": false, "failure": "NoClearStandingPoseBehindTheStart: The robot collides with the kitchen everywhere up to 1.0 m behind its start pose @1=6.12323e-17, @2=1, @3=0, \n[[@1, -1, @3, 1.10143], \n [@2, @1, @3, -0.798424], \n [@3, @3, @2, @3], \n [@3, @3, @3, @2]].\nSuggestion: Allow the robot to step back further, or compose another episode.", "seconds": 14}
+{"task": "TurnSinkSpout", "seed": 0, "done": true, "seconds": 68}
