@@ -1,0 +1,1 @@
+{"task": "StartCoffeeMachine", "seed": 0, "done": false, "failure": "MotionViolatedCollisionAvoidance: Violated collision constraints: \n('gripper0_right_right_gripper', 'wall_left_room_main'): -0.0016642849916607746 < 0.0\n('gripper0_right_rightfinger', 'wall_left_room_main'): -0.00528288464402623 < 0.0\n", "seconds": 269}

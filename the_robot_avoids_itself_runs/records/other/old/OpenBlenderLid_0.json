@@ -1,0 +1,1 @@
+{"task": "OpenBlenderLid", "seed": 0, "done": false, "failure": "EmptyUnderspecified: StandAndPickUpAction ran out of actions to try.\nSuggestion: Widen the domains of the statement, or check why its actions fail.", "seconds": 46}
