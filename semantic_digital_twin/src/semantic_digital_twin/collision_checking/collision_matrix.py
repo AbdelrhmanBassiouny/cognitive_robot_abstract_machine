@@ -177,9 +177,22 @@ class CollisionMatrix:
     @property
     def checked_distances(self) -> dict[tuple[Body, Body], float | None]:
         """
-        :return: The distance every body pair of the matrix is checked at.
+        :return: The distance every body pair of the matrix is checked at. The pairs, and
+            the two bodies of each, are in the order of their names, which is the same
+            in every run.
         """
-        return {check.bodies(): check.distance for check in self.collision_checks}
+        distances = {
+            tuple(
+                sorted(check.bodies(), key=lambda body: body.name_and_id)
+            ): check.distance
+            for check in self.collision_checks
+        }
+        return dict(
+            sorted(
+                distances.items(),
+                key=lambda item: [body.name_and_id for body in item[0]],
+            )
+        )
 
     def apply_buffer(self, *, buffer: float) -> None:
         """

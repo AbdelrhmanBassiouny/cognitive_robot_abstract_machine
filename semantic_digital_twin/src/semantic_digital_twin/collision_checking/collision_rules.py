@@ -524,7 +524,9 @@ class AllowDefaultInCollision(AllowCollisionRule):
                 )
             )
             self.allowed_collision_pairs = {
-                CollisionCheck(body_a=closest_point.body_a, body_b=closest_point.body_b)
+                CollisionCheck.create_for_bodies_with_collision(
+                    body_a=closest_point.body_a, body_b=closest_point.body_b
+                )
                 for closest_point in closest_points.contacts
             }
 
@@ -591,7 +593,7 @@ class AllowAlwaysInCollision(AllowCollisionRule):
                     )
                 )
                 for closest_point in closest_points.contacts:
-                    collision_check = CollisionCheck(
+                    collision_check = CollisionCheck.create_for_bodies_with_collision(
                         body_a=closest_point.body_a, body_b=closest_point.body_b
                     )
                     counts[collision_check] += 1
@@ -709,7 +711,7 @@ class AllowNeverInCollision(AllowCollisionRule):
         """
         closest_distances: dict[CollisionCheck, float] = {}
         for contact in closest_points.contacts:
-            collision_check = CollisionCheck(
+            collision_check = CollisionCheck.create_for_bodies_with_collision(
                 body_a=contact.body_a, body_b=contact.body_b
             )
             closest_distances[collision_check] = min(

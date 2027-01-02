@@ -1,4 +1,5 @@
 import itertools
+from uuid import UUID
 
 import pytest
 
@@ -14,7 +15,13 @@ from semantic_digital_twin.collision_checking.trimesh_collision_detector import 
 from krrood_spatial_math.spatial_types import (
     HomogeneousTransformationMatrix3Dimensional,
 )
+from semantic_digital_twin.datastructures.prefixed_name import PrefixedName
 from semantic_digital_twin.testing import world_setup_simple
+from semantic_digital_twin.world import World
+from semantic_digital_twin.world_description.connections import FixedConnection
+from semantic_digital_twin.world_description.geometry import Box, Scale
+from semantic_digital_twin.world_description.shape_collection import ShapeCollection
+from semantic_digital_twin.world_description.world_entity import Body
 import numpy as np
 
 collision_detectors = [BulletCollisionDetector, FCLCollisionDetector]
@@ -141,3 +148,62 @@ def test_all_collisions(world_setup_simple, collision_detector):
     ).contacts
     assert len(collisions) == 1
     assert {collisions[0].body_a, collisions[0].body_b} == {body1, body2}
+
+
+# %% the same order in every run
+
+
+@pytest.mark.parametrize("collision_detector", collision_detectors)
+@pytest.mark.parametrize("ids", [(1, 2, 3), (3, 2, 1)])
+def test_contacts_are_ordered_by_the_names_of_their_bodies(collision_detector, ids):
+    """
+    The ids differ in every run, so an order that followed them would make two runs of
+    the same program add up the same numbers in another order.
+    """
+    boxes = [
+        Body(
+            name=PrefixedName(name=name),
+            id=UUID(int=id_number),
+            collision=ShapeCollection(shapes=[Box(scale=Scale(x=0.1, y=0.1, z=0.1))]),
+        )
+        for name, id_number in zip("abc", ids)
+    ]
+    world = World()
+    with world.modify_world():
+        for child, x in zip(boxes[1:], [1, 3]):
+            world.add_connection(
+                connection=FixedConnection(
+                    parent=boxes[0],
+                    child=child,
+                    parent_T_connection_expression=(
+                        HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(x=x)
+                    ),
+                )
+            )
+
+    contacts = (
+        collision_detector(_world=world)
+        .check_collisions(
+            collision_matrix=CollisionMatrix.create_all_checks(distance=10, world=world)
+        )
+        .contacts
+    )
+
+    assert [(contact.body_a, contact.body_b) for contact in contacts] == list(
+        itertools.combinations(boxes, 2)
+    )
+
+
+@pytest.mark.parametrize("ids", [(1, 2), (2, 1)])
+def test_entities_sort_by_name_whatever_their_ids(ids):
+    first = Body(name=PrefixedName(name="a"), id=UUID(int=ids[0]))
+    second = Body(name=PrefixedName(name="b"), id=UUID(int=ids[1]))
+
+    assert sorted([second, first], key=lambda body: body.name_and_id) == [first, second]
+
+
+def test_entities_of_the_same_name_sort_by_id():
+    first = Body(name=PrefixedName(name="a"), id=UUID(int=1))
+    second = Body(name=PrefixedName(name="a"), id=UUID(int=2))
+
+    assert sorted([second, first], key=lambda body: body.name_and_id) == [first, second]
