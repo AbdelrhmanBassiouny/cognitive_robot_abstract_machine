@@ -1,0 +1,1 @@
+{"task": "LowerHeat", "seed": 0, "done": false, "failure": "MotionViolatedCollisionAvoidance: Violated collision constraints: \n('robot0_link5', 'counter_main_main_group_main'): -0.0007282549610079709 < 0.0\n", "seconds": 604}

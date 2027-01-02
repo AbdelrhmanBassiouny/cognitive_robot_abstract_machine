@@ -1,0 +1,1 @@
+{"task": "TurnOnMicrowave", "seed": 0, "done": false, "failure": "MotionViolatedCollisionAvoidance: Violated collision constraints: \n('robot0_link7', 'counter_right_main_group_main'): -0.0006337258015860002 < 0.0\n", "seconds": 427}

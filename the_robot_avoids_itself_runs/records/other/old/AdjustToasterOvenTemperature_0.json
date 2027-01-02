@@ -1,0 +1,1 @@
+{"task": "AdjustToasterOvenTemperature", "seed": 0, "done": false, "failure": "MotionMadeNoProgress: JointPositionList#2 stopped approaching a goal for 0:00:05.\nSuggestion: Check whether the goal is reachable, whether another task of equal or higher weight is opposing it, or whether the robot is at a joint limit.", "seconds": 75}

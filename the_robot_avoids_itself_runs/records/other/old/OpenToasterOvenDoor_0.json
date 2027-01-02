@@ -1,0 +1,1 @@
+{"task": "OpenToasterOvenDoor", "seed": 0, "done": false, "failure": "EmptyUnderspecified: StandAndOperateMechanismAction ran out of actions to try.\nSuggestion: Widen the domains of the statement, or check why its actions fail.", "seconds": 100}
