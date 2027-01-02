@@ -27,8 +27,8 @@ Plans that only move, without physics, do not use the width in coraplex.
 | counter to stand mixer | 1 grasp fits, never reached | 4 fit, hand closed on the food, then stopped |
 | counter to toaster oven | 2 fit, never reached | 6 fit, hand closed on the food, then stopped |
 | pack dessert | none fits | 6 fit, hand closed on the food, then stopped |
-| counter to stove | none fits | 1 fits, never reached: pair not sure, see below |
-| counter to drawer | none fits | 1 fits, never reached: pair not sure, see below |
+| counter to stove | none fits | 1 fits, never reached |
+| counter to drawer | none fits | 1 fits, never reached |
 | fridge shelf to drawer | 1 fits, never reached | 9 fit, never reached |
 | sink to plate, seeds 0 and 1 | stopped at the sink | stopped at the sink |
 | counter to sink | a can | a pear: not comparable |
@@ -39,13 +39,12 @@ Plans that only move, without physics, do not use the width in coraplex.
   gives the same error in counter to microwave, so the change did not bring it in. I did not look for its cause.
 - The touch rule was never reached: both sink runs stopped before the plate. So for the sink job it is checked by reading
   only.
-- Counter to sink: the same task and seed gave a can in one run and a pear in another. I do not know why; three later
-  starts all gave the can. In the counts of the food job the food had the same size in every
+- Counter to sink: the same task and seed gave a can in one run and a pear in another. Why: see
+  `same_seed/result.md`. In the counts of the food job the food had the same size in every
   pair where both runs reached it, so they stand.
-- Counter to stove and counter to drawer: the kind of food is the same in both runs (eggplant, ladle), but the grasps that
-  fit do not agree with the widths I measured for these tasks. So it may be another eggplant or ladle, and these two pairs
-  say nothing about the change. In the three jobs that got further, the grasps that fit before and now and the width the
-  hand closed to do agree with the measured widths.
+- Counter to stove and counter to drawer: it is the same food in both runs, see `same_seed/result.md`. But the grasps that
+  fit in the runs are not the ones I measured without physics, and I do not know why. In the three jobs that got further,
+  the grasps and the width the hand closed to do agree with the measured widths.
 - The forecast was nothing worse, one or two jobs further, no job done. It was three jobs further; the rest held.
 
 Not checked: the PR2, whose model is not installed here; other seeds; and, by running, toaster oven to counter and fridge
