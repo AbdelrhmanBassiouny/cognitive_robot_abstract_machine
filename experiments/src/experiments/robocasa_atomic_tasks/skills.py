@@ -14,6 +14,7 @@ from __future__ import annotations
 
 from abc import ABC
 from dataclasses import dataclass, field
+from datetime import timedelta
 
 import numpy as np
 from scipy.spatial.transform import Rotation, Slerp
@@ -49,15 +50,24 @@ from cramph.node import (
     StatechartNode,
     SucceedsOnObservingTrue,
 )
-from experiments.robocasa_atomic_tasks.exceptions import NothingTouched
+from experiments.robocasa_atomic_tasks.exceptions import (
+    NotBetweenTheFingers,
+    NothingTouched,
+)
 from experiments.robocasa_atomic_tasks.free_space import FreeSpacePathPlanner
 from experiments.robocasa_atomic_tasks.geometry import ApproachFrame, BodyBounds
 from experiments.robocasa_atomic_tasks.grasps import KitchenGrasps
 from giskardpy.motion_statechart.graph_node import MotionNodeArtifacts
+from giskardpy.motion_statechart.mixins import HasTwoFingerGripperParameter
+from giskardpy.motion_statechart.monitors.progress_monitors import (
+    Stalled,
+    StillProgressing,
+)
 from giskardpy.motion_statechart.tasks.cartesian_tasks import CartesianPose, HoldPose
 from giskardpy.motion_statechart.tasks.grasped_mechanism import (
     ArticulateGraspedMechanism,
 )
+from giskardpy.motion_statechart.tasks.gripper import MoveGripper
 from giskardpy.motion_statechart.tasks.joint_tasks import JointPositionList, JointState
 from giskardpy.motion_statechart.weights import DefaultWeights
 from krrood.entity_query_language.factories import a, flat_variable, variable
@@ -1714,8 +1724,8 @@ class BodiesTouch(EndedByOwner, BodyContactNode):
 @dataclass(eq=False, repr=False, kw_only=True)
 class TouchCheckAfterLowering(SucceedsOnObservingTrue, BodyContactNode):
     """
-    Succeeds if a body of one group touches a body of another once the tool was lowered,
-    and otherwise fails the plan with
+    Succeeds if a body of one group touched a body of another while the tool was lowered
+    or touches it now, and otherwise fails the plan with
     :class:`~experiments.robocasa_atomic_tasks.exceptions.NothingTouched`.
     """
 
@@ -1724,17 +1734,154 @@ class TouchCheckAfterLowering(SucceedsOnObservingTrue, BodyContactNode):
     How far the tool frame was lowered at most, in metres.
     """
 
+    touching_while_lowering: BodiesTouch | None = None
+    """
+    The observation that ended the lowering where the bodies touched, which counts even
+    if they have come apart again since; ``None`` if only a touch now counts.
+    """
+
+    @property
+    def has_touched_while_lowering(self) -> bool:
+        """
+        Whether :attr:`touching_while_lowering` last observed the bodies touching.
+        """
+        return (
+            self.touching_while_lowering is not None
+            and self.touching_while_lowering.last_observation_state
+            == ObservationStateValue.TRUE
+        )
+
     def on_tick(self) -> ObservationStateValue:
         """
-        :raises NothingTouched: If no body of :attr:`bodies` touches one of
-            :attr:`others`.
+        :raises NothingTouched: If no body of :attr:`bodies` touched one of
+            :attr:`others` while lowering, and none does now.
         """
-        if self.is_touching():
+        if self.has_touched_while_lowering or self.is_touching():
             return ObservationStateValue.TRUE
         raise NothingTouched(
             body_names=[body.name.name for body in self.bodies],
             other_names=[body.name.name for body in self.others],
             distance=self.distance,
+        )
+
+
+# %% holding between two fingers
+
+
+@dataclass(eq=False, repr=False, kw_only=True)
+class TwoFingerContactNode(StatechartNode, HasTwoFingerGripperParameter, ABC):
+    """
+    A node looking at whether both fingers of a gripper touch a body, as
+    :class:`BodyContacts` tells it in the world the node runs in.
+    """
+
+    body: Body
+    """
+    The body between the fingers.
+    """
+
+    def are_both_fingers_touching(self) -> bool:
+        """
+        :return: Whether each of the two fingers touches :attr:`body` right now.
+        """
+        contacts = BodyContacts(world=self.context.world)
+        return all(
+            contacts.touch(finger_bodies, [self.body])
+            for finger_bodies in self.two_finger_gripper.bodies_of_each_finger
+        )
+
+
+@dataclass(eq=False, repr=False, kw_only=True)
+class BothFingersTouch(EndedByOwner, TwoFingerContactNode):
+    """
+    Observes whether both fingers of a gripper touch a body.
+    """
+
+    def on_tick(self) -> ObservationStateValue:
+        """
+        :return: Whether both fingers touch :attr:`body` on this tick.
+        """
+        if self.are_both_fingers_touching():
+            return ObservationStateValue.TRUE
+        return ObservationStateValue.FALSE
+
+
+@dataclass(eq=False, repr=False, kw_only=True)
+class HeldCheck(SucceedsOnObservingTrue, TwoFingerContactNode):
+    """
+    Succeeds if both fingers of a gripper touch a body, and otherwise fails the plan
+    with :class:`~experiments.robocasa_atomic_tasks.exceptions.NotBetweenTheFingers`.
+    """
+
+    def on_tick(self) -> ObservationStateValue:
+        """
+        :raises NotBetweenTheFingers: If one of the fingers does not touch
+            :attr:`body`.
+        """
+        if self.are_both_fingers_touching():
+            return ObservationStateValue.TRUE
+        raise NotBetweenTheFingers(
+            body=self.body,
+            separation=self.two_finger_gripper.fingertips.separation,
+        )
+
+
+@dataclass(eq=False, repr=False, kw_only=True)
+class CloseUntilBothFingersTouchAction(GoalAction, HasTwoFingerGripperParameter):
+    """
+    Closes a two-finger gripper until both fingers touch a body between them, or until
+    it is shut where they do not.
+    """
+
+    body: Body
+    """
+    The body to close on.
+    """
+
+    def create_goal(self) -> StatechartNode:
+        return Parallel(
+            name="close until both fingers touch",
+            nodes=[
+                MoveGripper(
+                    name="shut the gripper",
+                    two_finger_gripper=self.two_finger_gripper,
+                    width=self.two_finger_gripper.separation_in(
+                        state_type=GripperState.CLOSE
+                    ),
+                ),
+                BothFingersTouch(
+                    name="both fingers touch",
+                    two_finger_gripper=self.two_finger_gripper,
+                    body=self.body,
+                ),
+            ],
+            minimum_success=1,
+        )
+
+
+# %% moving as far as there is room
+
+
+@dataclass(eq=False, repr=False, kw_only=True)
+class MovesAsFarAsItGoes(StatechartNode, ABC):
+    """
+    An action with steps that are done where they stop getting closer to their goal,
+    even short of it.
+    """
+
+    @staticmethod
+    def move_until_it_stalls(
+        *, step: StatechartNode, timeout: timedelta = StillProgressing.timeout
+    ) -> Parallel:
+        """
+        :param step: A step that moves the robot.
+        :param timeout: How long the step may go without getting closer to its goal.
+        :return: A new node running the step, done once it reached its goal or stopped
+            approaching it.
+        """
+        return Parallel(
+            nodes=[step, Stalled(monitored_node=step, timeout=timeout)],
+            minimum_success=1,
         )
 
 
@@ -1866,14 +2013,13 @@ class LowerTheToolUntilTouchingAction(MovesTheToolVertically, SequentialAction):
     """
 
     def create_steps(self) -> list[StatechartNode]:
+        touching = BodiesTouch(name="touching", bodies=self.bodies, others=self.others)
         return [
             Parallel(
                 name="lower until touching",
                 nodes=[
                     self.vertical_tool_goal(-self.distance, self.linear_velocity),
-                    BodiesTouch(
-                        name="touching", bodies=self.bodies, others=self.others
-                    ),
+                    touching,
                 ],
                 minimum_success=1,
             ),
@@ -1882,6 +2028,7 @@ class LowerTheToolUntilTouchingAction(MovesTheToolVertically, SequentialAction):
                 bodies=self.bodies,
                 others=self.others,
                 distance=self.distance,
+                touching_while_lowering=touching,
             ),
         ]
 

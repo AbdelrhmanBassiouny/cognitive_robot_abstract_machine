@@ -1,3 +1,7 @@
+"""
+What can go wrong while the robots perform RoboCasa's atomic tasks.
+"""
+
 from __future__ import annotations
 
 from abc import ABC
@@ -460,6 +464,118 @@ class NothingTouched(PlanFailure):
             "Start lower or above the bodies to touch, or let the tool frame go further "
             "down."
         )
+
+
+# %% taking hold
+
+
+@dataclass(kw_only=True)
+class NoGraspFits(PlanFailure):
+    """
+    Raised when an object is wider than the gripper opens across every side it could be
+    taken by.
+    """
+
+    body: Body
+    """
+    The object.
+    """
+
+    narrowest_width: float
+    """
+    How wide the object is across its narrowest side, in metres.
+    """
+
+    opening: float
+    """
+    How far apart the gripper's fingertips stand when it is open, in metres.
+    """
+
+    def error_message(self) -> str:
+        """
+        :return: The object, its narrowest width and how far the gripper opens.
+        """
+        return (
+            f"{self.body.name.name} is {self.narrowest_width:.3f} m wide across its "
+            f"narrowest side, but the gripper opens only {self.opening:.3f} m."
+        )
+
+    def suggest_correction(self) -> str:
+        """
+        :return: That another way of holding or another gripper is needed.
+        """
+        return (
+            "Hold the object another way than across its sides, or use a gripper that "
+            "opens wider."
+        )
+
+
+@dataclass(kw_only=True)
+class NotBetweenTheFingers(PlanFailure):
+    """
+    Raised when the fingers closed, but not both of them touch what they were to hold.
+    """
+
+    body: Body
+    """
+    What the fingers were to hold.
+    """
+
+    separation: float
+    """
+    How far apart the fingertips stand, in metres.
+    """
+
+    def error_message(self) -> str:
+        """
+        :return: What is not held and how far the fingers closed.
+        """
+        return (
+            f"{self.body.name.name} is not held: not both fingers touch it, and the "
+            f"fingertips stand {self.separation:.3f} m apart."
+        )
+
+    def suggest_correction(self) -> str:
+        """
+        :return: That the hand has to close somewhere else.
+        """
+        return "Lower the hand further or close it nearer to the middle of the object."
+
+
+# %% backing off
+
+
+@dataclass(kw_only=True)
+class NoRoomToBackOff(PlanFailure):
+    """
+    Raised when the base could not get clear of what the robot stands at, because there
+    was no room behind it.
+    """
+
+    distance_gone: float
+    """
+    How far the base went back, in metres.
+    """
+
+    least_distance: float
+    """
+    How far back it had to go at least, in metres.
+    """
+
+    bodies_in_the_way: list[str]
+    """
+    The names of the bodies close to the robot where it stopped.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"The base went back {self.distance_gone:.3f} m, less than the "
+            f"{self.least_distance:.3f} m it needs to get clear. Close to the robot: "
+            f"{', '.join(self.bodies_in_the_way) or 'nothing'}."
+        )
+
+    def suggest_correction(self) -> str:
+        return "Stand where there is room behind the base, or clear what is in the way."
 
 
 # %% where the robot starts

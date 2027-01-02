@@ -26,6 +26,7 @@ import krrood.symbolic_math.symbolic_math as sm
 from cramph.node import EndedByOwner, NodeArtifacts, StatechartNode
 from experiments.robocasa_atomic_tasks.geometry import ApproachFrame
 from experiments.robocasa_atomic_tasks.skills import (
+    MovesAsFarAsItGoes,
     MoveTheToolInAStraightLineAction,
     RaiseTheToolAction,
     ReachThroughFreeSpaceAction,
@@ -874,7 +875,7 @@ class UnlessTheRackIsInAction(UnlessTheRackIsThereAction):
 
 
 @dataclass(eq=False, repr=False, kw_only=True)
-class PullTheOvenRackOutAction(SequentialAction):
+class PullTheOvenRackOutAction(MovesAsFarAsItGoes, SequentialAction):
     """
     Drives to a stand, pulls the oven's rack fully out by its front bar, taking hold of
     the bar again up to :attr:`pulls` times while it stops short, and lets go of it.
@@ -1108,10 +1109,7 @@ class PullTheOvenRackOutAction(SequentialAction):
             as they go.
         """
         return Deferred(
-            name=name,
-            task=Parallel(
-                nodes=[step, Stalled(monitored_node=step)], minimum_success=1
-            ),
+            name=name, task=MovesAsFarAsItGoes.move_until_it_stalls(step=step)
         )
 
     def failed_step(self) -> str | None:

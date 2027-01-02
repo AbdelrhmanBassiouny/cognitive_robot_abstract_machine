@@ -10,6 +10,7 @@ Each step is a plan of its own, planned from the world as the step before left i
 from __future__ import annotations
 
 from dataclasses import dataclass
+from itertools import chain
 
 import numpy as np
 
@@ -19,24 +20,29 @@ from coraplex.robot_plans.actions.core.robot_body import (
     SetGripperAction,
 )
 from experiments.robocasa_atomic_tasks.episode import RoboCasaEpisode
-from experiments.robocasa_atomic_tasks.geometry import (
-    ApproachFrame,
-    HorizontalFootprint,
-)
+from experiments.robocasa_atomic_tasks.exceptions import NoGraspFits
+from experiments.robocasa_atomic_tasks.geometry import HorizontalFootprint
 from experiments.robocasa_atomic_tasks.sink_actions import BackOffAction
 from experiments.robocasa_atomic_tasks.skills import (
     CarryThroughFreeSpaceAction,
+    CloseUntilBothFingersTouchAction,
+    HeldCheck,
     LowerTheToolUntilTouchingAction,
     RaiseTheToolAction,
     ReachThroughFreeSpaceAction,
 )
 from giskardpy.motion_statechart.tasks.joint_tasks import JointPositionList, JointState
-from krrood_spatial_math.spatial_types import Point3Dimensional, Pose3Dimensional
+from krrood_spatial_math.spatial_types import (
+    HomogeneousTransformationMatrix3Dimensional,
+    Point3Dimensional,
+    Pose3Dimensional,
+)
 from semantic_digital_twin.collision_checking.collision_rules import (
     AllowCollisionBetweenGroups,
     AvoidCollisionBetweenGroups,
 )
 from semantic_digital_twin.datastructures.definitions import GripperState
+from semantic_digital_twin.grasping.grasp_candidates import GraspCandidate
 from semantic_digital_twin.semantic_annotations.mixins import IsGraspable
 from semantic_digital_twin.world_description.connections import ActiveConnection1DOF
 from semantic_digital_twin.world_description.world_entity import Body
@@ -96,7 +102,8 @@ class MoveFromTheCounterOntoTheOvenTray:
 
     squeeze: float = 0.001
     """
-    How far past the object's width each finger is sent as it closes, in metres.
+    How far past the surface it touches each finger is sent to press on the object, in
+    metres.
     """
 
     counter_buffer_zone_distance: float = 0.002
@@ -183,22 +190,38 @@ class MoveFromTheCounterOntoTheOvenTray:
 
     def take_hold_of_the_object(self) -> PlanOutcome:
         """
-        Reach above the middle of the object, open the hand, lower it until it touches
-        the object, the plate or a fixture around it, which the hand may touch
-        meanwhile, raise it by :attr:`finger_gap_above_the_plate`, close the fingers
-        across the narrow side of the object and lift it.
+        Lower the open hand until it touches, close the fingers until both press on the
+        narrowest side that fits between them, and lift the object if they hold it.
+        Where no side fits, the robot does not move and the failure is a
+        :class:`~experiments.robocasa_atomic_tasks.exceptions.NoGraspFits`.
 
         :return: How the last step run ended; the steps after a failed one are not run.
         """
         arm = self.episode.arm
         gripper = arm.end_effector
         held = self.graspable.root
-        footprint = HorizontalFootprint.from_body(held)
+        opening = gripper.separation_when_open
+        grasps = self.episode.grasps.across_each_side_from_straight_above(
+            graspable=self.graspable,
+            hand_closing_axis=gripper.body_T_grasp_when_closed(
+                body=self.episode.world.root
+            ).to_np()[:3, 1],
+        )
+        fitting = self.episode.grasps.keep_the_grasps_that_fit(grasps, opening)
+        if not fitting:
+            return PlanOutcome(
+                failure=NoGraspFits(
+                    body=held,
+                    narrowest_width=grasps[0].width_along_closing_axis,
+                    opening=opening,
+                )
+            )
+        grasp = fitting[0]
         hand = set(gripper.bodies_with_collision)
         reaching = self.episode.run(
             [
                 ReachThroughFreeSpaceAction(
-                    goal=self.pose_above_the_object(footprint),
+                    goal=self.pose_above_the_object(grasp=grasp),
                     arm=arm,
                     surroundings_buffer=self.surroundings_buffer_zone_distance,
                 )
@@ -252,14 +275,19 @@ class MoveFromTheCounterOntoTheOvenTray:
                     lambda: RaiseTheToolAction(
                         arm=arm, height=self.finger_gap_above_the_plate, hold_base=True
                     ),
+                    lambda: CloseUntilBothFingersTouchAction(
+                        two_finger_gripper=gripper, body=held
+                    ),
                     lambda: MoveFingersToWidthAction(
                         two_finger_gripper=gripper,
-                        width=footprint.width,
+                        width=gripper.fingertips.separation,
                         squeeze=self.squeeze,
                     ),
+                    lambda: HeldCheck(two_finger_gripper=gripper, body=held),
                     lambda: RaiseTheToolAction(
                         arm=arm, height=self.lift_height, hold_base=True
                     ),
+                    lambda: HeldCheck(two_finger_gripper=gripper, body=held),
                 ]
             )
 
@@ -309,7 +337,10 @@ class MoveFromTheCounterOntoTheOvenTray:
                     ),
                     lambda: LowerTheToolUntilTouchingAction(
                         arm=arm,
-                        bodies=[held, *self.finger_bodies()],
+                        bodies=[
+                            held,
+                            *chain.from_iterable(gripper.bodies_of_each_finger),
+                        ],
                         others=[self.tray],
                         distance=self.carry_height + self.lowering_overshoot,
                         hold_base=True,
@@ -329,24 +360,18 @@ class MoveFromTheCounterOntoTheOvenTray:
                 ]
             )
 
-    def pose_above_the_object(self, footprint: HorizontalFootprint) -> Pose3Dimensional:
+    def pose_above_the_object(self, *, grasp: GraspCandidate) -> Pose3Dimensional:
         """
-        :param footprint: The footprint of the object.
-        :return: The tool frame goal :attr:`reach_height` above the top of the object,
-            pointing straight down with the fingers closing across its narrow side.
+        :param grasp: A grasp coming straight down onto the top of the object.
+        :return: The tool frame goal :attr:`reach_height` above the grasp, turned like
+            it.
         """
-        world = self.episode.world
-        top = self.episode.bounds.of_body(self.graspable.root).upper[2]
-        position = np.array(
-            [footprint.middle[0], footprint.middle[1], top + self.reach_height]
-        )
-        world_T_grasp = ApproachFrame(
-            position=position,
-            approach=np.array([0.0, 0.0, -1.0]),
-            closing=footprint.narrow_axis,
-        ).in_reference_frame(world.root)
+        world_T_reach = grasp.world_T_grasp.to_np()
+        world_T_reach[2, 3] += self.reach_height
         return self.episode.arm.end_effector.tool_frame_goal_for_grasp(
-            grasp_pose=world_T_grasp.pose
+            grasp_pose=HomogeneousTransformationMatrix3Dimensional(
+                world_T_reach, reference_frame=self.episode.world.root
+            ).pose
         )
 
     def point_above_the_tray(self) -> Point3Dimensional:
@@ -424,13 +449,3 @@ class MoveFromTheCounterOntoTheOvenTray:
         return JointPositionList(
             goal_state=JointState(connections=[wrist], target_values=[target])
         )
-
-    def finger_bodies(self) -> list[Body]:
-        """
-        :return: The bodies of the gripper's fingers, without the palm they all share.
-        """
-        fingers = [
-            set(finger.bodies_with_collision)
-            for finger in self.episode.arm.end_effector.fingers
-        ]
-        return list(set.union(*fingers) - set.intersection(*fingers))
