@@ -1,0 +1,14 @@
+{"seed": 408, "way": "408_166_full", "least_mm": 161.7, "parts": ["robot0_link3", "robot0_link0"], "at": [138, 1.045], "first_5mm_inside": null}
+{"seed": 408, "way": "408_189_full", "least_mm": 161.8, "parts": ["robot0_link3", "robot0_link0"], "at": [147, 1.045], "first_5mm_inside": null}
+{"seed": 408, "way": "408_303_full", "least_mm": 28.7, "parts": ["robot0_link6", "robot0_link0"], "at": [183, 1.049], "first_5mm_inside": null}
+{"seed": 408, "way": "408_308_full", "least_mm": 30.9, "parts": ["robot0_link6", "mobilebase0_support"], "at": [147, 1.049], "first_5mm_inside": null}
+{"seed": 408, "way": "408_367_full", "least_mm": 30.6, "parts": ["robot0_link6", "mobilebase0_support"], "at": [159, 1.049], "first_5mm_inside": null}
+{"seed": 408, "way": "408_395_full", "least_mm": 29.5, "parts": ["robot0_link6", "robot0_link0"], "at": [180, 1.049], "first_5mm_inside": null}
+{"seed": 408, "way": "408_437_full", "least_mm": 30.3, "parts": ["robot0_link5", "robot0_link0"], "at": [120, 0.804], "first_5mm_inside": null}
+{"seed": 408, "way": "physics I_fixed", "least_mm": 29.0, "parts": ["robot0_link6", "mobilebase0_wheeled_base"], "at": [21.12, 0.942], "first_5mm_inside": null}
+{"seed": 408, "way": "physics I_166", "least_mm": 139.2, "parts": ["robot0_link6", "robot0_link0"], "at": [23.32, -0.001], "first_5mm_inside": null}
+{"seed": 408, "way": "physics I_308", "least_mm": 128.8, "parts": ["robot0_link6", "robot0_link0"], "at": [34.12, 0.0], "first_5mm_inside": null}
+{"seed": 407, "way": "physics H_fixed", "least_mm": 29.0, "parts": ["robot0_link6", "mobilebase0_wheeled_base"], "at": [20.32, 0.941], "first_5mm_inside": null}
+{"seed": 407, "way": "physics H_fixed_old", "least_mm": -0.0, "parts": ["robot0_link6", "mobilebase0_fixed_support"], "at": [22.72, 0.914], "first_5mm_inside": null}
+{"seed": 404, "way": "physics E_fixed", "least_mm": 21.8, "parts": ["robot0_link6", "mobilebase0_wheeled_base"], "at": [22.22, 0.94], "first_5mm_inside": null}
+{"seed": 404, "way": "physics E_fixed_old", "least_mm": -0.5, "parts": ["robot0_link6", "mobilebase0_wheeled_base"], "at": [22.42, 0.967], "first_5mm_inside": null}

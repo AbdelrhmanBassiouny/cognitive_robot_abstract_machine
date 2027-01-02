@@ -1,0 +1,7 @@
+{"seed": 408, "way": "408_166_full", "least_mm": 161.7, "parts": ["robot0_link3", "robot0_link0"], "at": [138, 1.045], "first_5mm_inside": null}
+{"seed": 408, "way": "408_189_full", "least_mm": 161.8, "parts": ["robot0_link3", "robot0_link0"], "at": [147, 1.045], "first_5mm_inside": null}
+{"seed": 408, "way": "408_303_full", "least_mm": 28.7, "parts": ["robot0_link6", "robot0_link0"], "at": [183, 1.049], "first_5mm_inside": null}
+{"seed": 408, "way": "408_308_full", "least_mm": 30.9, "parts": ["robot0_link6", "mobilebase0_support"], "at": [147, 1.049], "first_5mm_inside": null}
+{"seed": 408, "way": "408_367_full", "least_mm": 30.6, "parts": ["robot0_link6", "mobilebase0_support"], "at": [159, 1.049], "first_5mm_inside": null}
+{"seed": 408, "way": "408_395_full", "least_mm": 29.5, "parts": ["robot0_link6", "robot0_link0"], "at": [180, 1.049], "first_5mm_inside": null}
+{"seed": 408, "way": "408_437_full", "least_mm": 30.3, "parts": ["robot0_link5", "robot0_link0"], "at": [120, 0.804], "first_5mm_inside": null}
