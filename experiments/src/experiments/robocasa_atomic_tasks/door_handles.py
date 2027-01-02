@@ -82,9 +82,7 @@ class RoboCasaDoorHandleSplitter:
         with door.root._world.modify_world():
             door.root.update_shapes(
                 visual=door.root.visual,
-                collision=ShapeCollection(
-                    shapes=solid_door, reference_frame=door.root
-                ),
+                collision=ShapeCollection(shapes=solid_door, reference_frame=door.root),
             )
         return handle
 
