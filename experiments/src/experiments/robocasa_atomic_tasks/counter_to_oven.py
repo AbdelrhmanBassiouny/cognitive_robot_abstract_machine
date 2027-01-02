@@ -10,6 +10,7 @@ Each step is a plan of its own, planned from the world as the step before left i
 from __future__ import annotations
 
 from dataclasses import dataclass
+from itertools import chain
 
 import numpy as np
 
@@ -24,6 +25,8 @@ from experiments.robocasa_atomic_tasks.geometry import HorizontalFootprint
 from experiments.robocasa_atomic_tasks.sink_actions import BackOffAction
 from experiments.robocasa_atomic_tasks.skills import (
     CarryThroughFreeSpaceAction,
+    CloseUntilBothFingersTouchAction,
+    HeldCheck,
     LowerTheToolUntilTouchingAction,
     RaiseTheToolAction,
     ReachThroughFreeSpaceAction,
@@ -99,7 +102,8 @@ class MoveFromTheCounterOntoTheOvenTray:
 
     squeeze: float = 0.001
     """
-    How far past the object's width each finger is sent as it closes, in metres.
+    How far past the surface it touches each finger is sent to press on the object, in
+    metres.
     """
 
     counter_buffer_zone_distance: float = 0.002
@@ -186,9 +190,9 @@ class MoveFromTheCounterOntoTheOvenTray:
 
     def take_hold_of_the_object(self) -> PlanOutcome:
         """
-        Lower the open hand until it touches, close the fingers across the narrowest side
-        of the object that fits between them, and lift it. Where no side fits, the robot
-        does not move and the failure is a
+        Lower the open hand until it touches, close the fingers until both press on the
+        narrowest side that fits between them, and lift the object if they hold it.
+        Where no side fits, the robot does not move and the failure is a
         :class:`~experiments.robocasa_atomic_tasks.exceptions.NoGraspFits`.
 
         :return: How the last step run ended; the steps after a failed one are not run.
@@ -268,14 +272,19 @@ class MoveFromTheCounterOntoTheOvenTray:
                     lambda: RaiseTheToolAction(
                         arm=arm, height=self.finger_gap_above_the_plate, hold_base=True
                     ),
+                    lambda: CloseUntilBothFingersTouchAction(
+                        two_finger_gripper=gripper, body=held
+                    ),
                     lambda: MoveFingersToWidthAction(
                         two_finger_gripper=gripper,
-                        width=grasp.width_along_closing_axis,
+                        width=gripper.fingertips.separation,
                         squeeze=self.squeeze,
                     ),
+                    lambda: HeldCheck(two_finger_gripper=gripper, body=held),
                     lambda: RaiseTheToolAction(
                         arm=arm, height=self.lift_height, hold_base=True
                     ),
+                    lambda: HeldCheck(two_finger_gripper=gripper, body=held),
                 ]
             )
 
@@ -325,7 +334,10 @@ class MoveFromTheCounterOntoTheOvenTray:
                     ),
                     lambda: LowerTheToolUntilTouchingAction(
                         arm=arm,
-                        bodies=[held, *self.finger_bodies()],
+                        bodies=[
+                            held,
+                            *chain.from_iterable(gripper.bodies_of_each_finger),
+                        ],
                         others=[self.tray],
                         distance=self.carry_height + self.lowering_overshoot,
                         hold_base=True,
@@ -434,13 +446,3 @@ class MoveFromTheCounterOntoTheOvenTray:
         return JointPositionList(
             goal_state=JointState(connections=[wrist], target_values=[target])
         )
-
-    def finger_bodies(self) -> list[Body]:
-        """
-        :return: The bodies of the gripper's fingers, without the palm they all share.
-        """
-        fingers = [
-            set(finger.bodies_with_collision)
-            for finger in self.episode.arm.end_effector.fingers
-        ]
-        return list(set.union(*fingers) - set.intersection(*fingers))
