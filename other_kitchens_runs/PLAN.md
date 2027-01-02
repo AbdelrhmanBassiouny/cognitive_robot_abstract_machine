@@ -10,24 +10,25 @@ Written and pushed before the first run, 2 January 2027. What is said here about
 
 - RoboCasa has 60 layouts. It allows its oven tasks in **15**: 2, 4, 7, 9, 12, 15, 17, 18, 29, 31, 34, 35, 37, 39, 42.
 - The style chooses the oven. The 60 styles use **21 different ovens**. Each has a door, a rack and a temperature knob.
-- That gives 900 kitchens. I measured 85 pairs of layout and oven. For 4 pairs RoboCasa found no place for its things within 45 s.
+- That gives 900 kitchens. I measured 119 of them, every layout and every oven at least once. For 7 more, RoboCasa found no place for its things within 45 s.
 
-**In what they are all alike:** every door is hinged at its bottom edge and comes down. Every rack slides straight out. Hinge and rack resist the same.
+**In what they are all alike:** every door is hinged at its bottom edge and comes down. Every rack slides straight out. The racks resist the same, and the hinges too, but for Oven031 (five times the damping).
 
 **In what they differ:**
 
 | | the kitchen of all runs so far | the others |
 | --- | --- | --- |
-| Height of the handle | 1.07 m | high: 1.01 to 1.19 m (layouts 2, 4, 7, 9). Low: 0.80 to 0.90 m (the other eleven) |
-| Height of the rack | 0.80 m | 0.54 to 1.02 m |
+| Height of the handle | 1.07 m | high: 1.01 to 1.29 m (layouts 2, 4, 7, 9). Low: 0.80 to 0.90 m (the other eleven) |
+| Height of the rack | 0.80 m | 0.54 to 1.12 m |
 | Door, hinge to top | 0.50 m | 0.37 to 0.56 m |
+| Weight of the door | 6.6 kg | 3.5 to 32 kg (Oven051 32, Oven052 24, Oven038 15) |
 | Width of the door | 0.75 m | 0.59 to 0.75 m |
-| Free floor before the oven | over 4 m | 1.2 to 1.6 m in 6 layouts, where an island or a wall stands |
+| Free floor before the oven | over 4 m | 1.2 to 1.6 m in 7 layouts (4, 7, 15, 18, 31, 35, 42), mostly an island |
 | Free floor to the robot's left | 1.85 m | 0.40 m in 15, 18, 39; 0.75 m in 12 |
 | Free floor to its right | over 4 m | 0.40 m in 34 |
 | Counter with the food | 0.6 m to the right of the oven, same wall | other side (34, 42), 1.4 to 1.7 m away (15, 18, 29), another wall (9, 12), the island behind the robot (31) |
 | Knob | above the door, to the left | above the door, left or right; on Oven050 below the door |
-| Rack levels | one | one on 9 ovens, two on 12 |
+| Rack levels | one | one on 8 ovens, two on 13 |
 
 **Really different ovens, as the robot's code sees them.** The code finds the handle only if RoboCasa models it as a cylinder. It finds the rack's front bar as the box that reaches furthest out.
 
@@ -105,3 +106,7 @@ My forecast for the sorting of about 18 failures: 2 is the largest (about 11), t
 - A box handle gets past the door, or a plate rack comes out.
 - All low kitchens work: then height does not matter as I think.
 - Two or more failures of kind 3: then there is a real case for learning from experience here.
+
+## Correction while the runs were going
+
+After run 401 had ended, before I looked at any other, I corrected numbers in the first section (how many kitchens were measured, the greatest heights, which layouts have little floor, ovens with two racks) and added the weight of the doors, which I had overlooked. Forecast, kitchens, rules and seeds are unchanged.

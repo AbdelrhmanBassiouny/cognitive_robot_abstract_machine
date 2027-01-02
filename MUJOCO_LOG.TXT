@@ -4237,3 +4237,9 @@ WARNING: Nan, Inf or huge value in QVEL at DOF 0. The simulation is unstable. Ti
 Sun Oct 18 23:57:33 2026
 WARNING: Nan, Inf or huge value in QACC at DOF 17. The simulation is unstable. Time = 0.0090.
 
+WARNING Sat Jan  2 05:59:21 2027: obj_decoder: invalid or missing face texture coordinate in '/opt/cram/robocasa_repo/robocasa/models/assets/fixtures/handles/CabinetHandle007/visuals/CabinetHandle007.obj'; discarding texture coordinates
+
+WARNING Sat Jan  2 05:59:21 2027: obj_decoder: invalid or missing face texture coordinate in '/opt/cram/robocasa_repo/robocasa/models/assets/fixtures/handles/CabinetHandle007/visuals/CabinetHandle007.obj'; discarding texture coordinates
+
+WARNING Sat Jan  2 05:59:21 2027: obj_decoder: invalid or missing face texture coordinate in '/opt/cram/robocasa_repo/robocasa/
+
