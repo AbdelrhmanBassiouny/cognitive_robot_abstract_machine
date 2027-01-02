@@ -98,3 +98,18 @@ Only the first could say no to a way before it is tried.
 | The pull in the record is more than twice what the door needs, in B | 75 % |
 
 If 1 fails and 2 is right, the load comes from the way the robot pulls and not from the door. Then the missing piece is a model of that load.
+
+# Is B's door stuck in RoboCasa's own program too? Forecast
+
+Written before the check. I know that the touching shapes in our model have RoboCasa's numbers, but I have not looked at RoboCasa's own compiled model.
+
+**The check** (`helpers/own_door.py`). Once RoboCasa's program alone, with its own compiled model and solver settings and none of our modules loaded, once the same kitchen as our code compiles it. No robot touches anything. First the door is put at every angle and the contacts are listed. Then a slowly growing torque on its joint opens it, with the door's weight carried, so that what is left is what resists. *Stuck* means: it takes more than 60 N m (about 140 N at the handle) somewhere on the way. Each model is also run with the solver settings of the other, to tell the model from the settings. First on B, J and F, then on all 21 ovens if the way is the same.
+
+| Question | Forecast |
+| --- | --- |
+| B is stuck in RoboCasa's own program | 80 % |
+| If not, it is a solver setting of ours and not the shapes | 60 % |
+| J opens with little torque in both | 75 % |
+| F opens with little torque in both | 70 % |
+| Ovens of the 21 that touch while opening, in RoboCasa's own | 3, between 2 and 6 |
+| Ovens of the 21 that are stuck, in RoboCasa's own | 1, between 1 and 3 |
