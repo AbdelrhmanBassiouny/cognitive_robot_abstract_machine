@@ -125,3 +125,26 @@ Seen so far: the lever is hot, the hand comes out, the base's back-off is ended 
 - 10 %: something else.
 - The rule is right to refuse (the way really comes too near the own body): 20 %.
 - One small change follows from the cause: 50 %.
+
+Found: none of the first four. The watch on "leave the sink" is a plain 5 s timer, because that action holds only steps that are chosen later. The old code needs 4.93 s, the new one 4.99 s or more.
+
+Repair, and its forecast (written before the runs): an action whose motions are all chosen later gets no such watch; each of its steps has its own.
+
+- 12 of 12 hot-water tests with rule and repair: 85 %.
+- "Faucet off once the hand is out", 6 times: at least 5 with rule and repair 65 %; the base stays below 5: 60 %.
+- Kitchen G and the old kitchen done: 90 % each.
+
+# A slow pull on B's door: forecast
+
+The door's asked speed goes from the present one to 0.2 rad/s, by a change in the run helper only. Code and way as in B's last run, with the repair above.
+
+| Question | Forecast |
+| --- | --- |
+| B opens fully at least once in two runs | 55 % |
+| B opens fully both times | 45 % |
+| most force at the handle in B, while it rubs | 180 N, between 140 and 230 |
+| the hand stays within 10 mm of its place on the handle up to 0.57 rad | 60 % |
+| after the door is open, the way still fails later (the robot's own base, as in H and E) | 35 % |
+| G still opens | 92 % |
+
+What may go wrong: the commanded door runs ahead of the real one, so that the pull still grows to what the fingers bear.
