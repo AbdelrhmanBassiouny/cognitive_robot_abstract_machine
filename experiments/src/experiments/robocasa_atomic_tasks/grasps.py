@@ -10,7 +10,11 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from experiments.robocasa_atomic_tasks.geometry import ApproachFrame, BodyBounds
+from experiments.robocasa_atomic_tasks.geometry import (
+    ApproachFrame,
+    BodyBounds,
+    HorizontalFootprint,
+)
 from semantic_digital_twin.grasping.grasp_candidates import GraspCandidate
 from semantic_digital_twin.semantic_annotations.mixins import IsGraspable
 from semantic_digital_twin.semantic_annotations.semantic_annotations import Handle
@@ -129,6 +133,26 @@ class KitchenGrasps:
                     continue
                 grasps.append(self.grasp_at(graspable, position, approach, closing))
         return grasps
+
+    def across_each_side_from_straight_above(
+        self, *, graspable: IsGraspable
+    ) -> list[GraspCandidate]:
+        """
+        :param graspable: The object.
+        :return: Grasps coming straight down onto the top of the object above its middle,
+            the fingers closing across each side of its outline seen from above, the
+            narrowest first.
+        """
+        top = self.bounds.of_body(graspable.root).upper[2]
+        return [
+            self.grasp_at(
+                graspable=graspable,
+                position=np.append(footprint.middle[:2], top),
+                approach=np.array([0.0, 0.0, -1.0]),
+                closing=footprint.narrow_axis,
+            )
+            for footprint in HorizontalFootprint.along_each_side(body=graspable.root)
+        ]
 
     def approaching_along_the_kitchen(
         self,
