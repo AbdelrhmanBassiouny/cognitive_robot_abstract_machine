@@ -47,3 +47,10 @@ New form: only a *command* is limited. A command never takes the set point furth
 - Against: a weaker finger below 20 N on average, or a food run that stops at the opening of the hand.
 - Forecast: 45 N, all six racks out, both food runs done.
 - Last two runs of step 2: seed 70 twice with the *old* form on the arm only and the fingers free. If the arm's bound is harmless, both end well. I expect both to end well.
+
+## 1c. The bound only while the food is moved
+
+Written before the runs. The new form failed its own rule: on seeds 70 and 75 the rack was lost, the weaker finger held 11 N. So the bound is now switched on only for the food job and off again after it. It also drops a push stored up in an earlier job. The rack pull runs as before this work.
+
+- Runs: food alone, seeds 200 and 208, once more with the committed code. The chains of step 3 show the rack pull.
+- For: both get past the opening of the hand. Against: one stops there.
