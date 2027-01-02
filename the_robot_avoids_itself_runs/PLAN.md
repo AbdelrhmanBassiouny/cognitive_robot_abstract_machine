@@ -74,3 +74,27 @@ Stop rule: a job that was done and now fails twice stops the work. If another pa
 - State, 16:00 UTC, before the next four runs. Whole jobs 300, 302, 303 and G all done as before. H and I stop at 0.984 of 1.05 rad, as before. E reaches 0.985 of 1.15 rad, but the *old* code reaches 0.978 twice too: the slip at 0.22 rad came from a run with an earlier state of the code. So E no longer slips, and that is not thanks to this change. The model finds no way for H, F and C, and 7 for I.
 - Four extra runs and their forecast. I, way 166 (most room to the own body, 162 mm, but it failed at the handle before): door opens fully, 15 %. I, way 308 (most room of the others, 31 mm): door opens fully, 50 %. B, fixed way, old and new once each, only to know whether its slip is still there with this state of the code: slips in both, 60 %.
 - Part (a) is finished: `RESULTS.md`. Next: part (b), the hold calculation without physics runs, forecast first. Note for it: with this state of the code E no longer slips (0.98 rad, old and new), B stops at 0.435 rad. Records: `records/whole/old/seed_401` (B), `seed_404` (E), `records/whole/new/seed_406` (G).
+
+# Part (b): does the hold bear the pull? Forecast
+
+Written before the calculation. I have seen the recorded finger forces of B, E and G, but not the friction values, the shape of the handles or what the doors need.
+
+**The cases changed.** With this state of the code E holds: in both codes it gets to 0.98 rad without slipping. So a right calculation says no to B and yes to E and G. E with the earlier code (slip at 0.22 rad) is a second thing to look at, if the cause is in what differs.
+
+**The calculation.** As in the papers on forceful manipulation (Holladay, Lozano-Perez, Rodriguez 2019, 2021): each finger pad presses with the finger force and bears a force along the pad and a turning about its normal, inside an ellipsoid (limit surface) given by the friction and the size of the touching patch. The load on it is worked out twice:
+
+1. *Before the pull*, from the door alone: weight, friction and damping of its joint, over the lever arm.
+2. *After the pull*, from the record: the force between fingers and handle that was really there.
+
+Only the first could say no to a way before it is tried.
+
+| Question | Forecast |
+| --- | --- |
+| 1 says no to B | 25 % |
+| 1 says yes to E and to G | 80 % |
+| 1 is right for all three | 20 % |
+| 2 shows B over the limit just before the slip | 70 % |
+| 2 shows E and G inside it | 60 % |
+| The pull in the record is more than twice what the door needs, in B | 75 % |
+
+If 1 fails and 2 is right, the load comes from the way the robot pulls and not from the door. Then the missing piece is a model of that load.
