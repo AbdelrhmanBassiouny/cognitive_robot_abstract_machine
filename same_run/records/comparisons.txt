@@ -1,0 +1,43 @@
+== asis_a asis_b
+{'stopped': True, 'ticks': 1500, 'seconds': 60, 'changes': [], 'reports': [('rack out', False, 15.00000000000201, 'Enough: ')]} 
+ {'stopped': True, 'ticks': 1500, 'seconds': 65, 'changes': [], 'reports': [('rack out', False, 15.00000000000201, 'Enough: ')]}
+7553 7553 events; {'collisions': 1549, 'solver made': 4, 'solver input': 1500, 'solver output': 1500, 'commands': 1500, 'simulator': 1500}
+same sequence of steps up to event 7553 tick 1500
+first distance of one pair that differs: (0, 0, [(['gripper0_right_finger_joint2_tip', 'stack_3_main_group_2_main'], 6.938893903907228e-17), (['mobilebase0_fixed_support', 'stack_3_main_group_2_door_main'], 2.7755575615628914e-17), (['mobilebase0_wheeled_base', 'stack_3_main_group_base_main'], 1.3877787807814457e-17)], 6, 'pairs in one only', 0)
+event      0 tick     0 ('collisions', 'pairs') ('same pairs in another order', False, 'same but for A, B', True, 56, 56)
+event      0 tick     0 ('collisions', 'distances') 0.12331147649815377
+event      0 tick     0 ('collisions', 'points') 0.9275356926918858
+event     49 tick     0 ('solver made', 'constraints') ('same things', False, 61, 61, [('SelfCollisionAvoidance/task#14/robot0_base/mobilebase0_support/0', 'SelfCollisionAvoidance/task#14/mobilebase0_support/robot0_base/0'), ('SelfCollisionAvoidance/task#14/robot0_base/robot0_link1/0', 'SelfCollisionAvoidance/task#14/robot0_link1/robot0_base/0')])
+event     49 tick     0 ('solver made', 'variables') ('same things', False, 700, 700, [('group_a_P_point_on_a(robot0_base, mobilebase0_support, 0).x', 'group_a_P_point_on_a(mobilebase0_support, robot0_base, 0).x'), ('group_a_P_point_on_a(robot0_base, mobilebase0_support, 0).y', 'group_a_P_point_on_a(mobilebase0_support, robot0_base, 0).y')])
+event   2673 tick   524 ('solver input', 'float_variables') nan
+event   2684 tick   526 ('solver output', 'command') 1.0433875985427221e-12
+event   2685 tick   526 ('commands', 'ctrl') 6.938893903907228e-18
+event   2686 tick   527 ('simulator', 'qvel') 3.469446951953614e-18
+event   2686 tick   527 ('simulator', 'warmstart') 8.881784197001252e-16
+event   2688 tick   527 ('solver input', 'world_state') 1.0433875985427221e-12
+event   2711 tick   532 ('simulator', 'qpos') 1.3552527156068805e-20
+event   3291 tick   648 ('simulator', 'depths') 4.235164736271502e-22
+== sorted_a sorted_b
+{'done': False, 'ticks': 5807, 'seconds': 292, 'changes': ['sorted_checks'], 'reports': [('rack out', True, 59.07000000002745, 'None')]} 
+ {'done': False, 'ticks': 5807, 'seconds': 278, 'changes': ['sorted_checks'], 'reports': [('rack out', True, 59.07000000002745, 'None')]}
+29082 29082 events; {'collisions': 5852, 'solver made': 10, 'solver input': 5803, 'solver output': 5803, 'commands': 5807, 'simulator': 5807}
+same sequence of steps up to event 29082 tick 5807
+first distance of one pair that differs: None
+event     49 tick     0 ('solver made', 'constraints') ('same things', False, 61, 61, [('SelfCollisionAvoidance/task#14/robot0_base/mobilebase0_support/0', 'SelfCollisionAvoidance/task#14/mobilebase0_support/robot0_base/0'), ('SelfCollisionAvoidance/task#14/robot0_base/robot0_link1/0', 'SelfCollisionAvoidance/task#14/robot0_link1/robot0_base/0')])
+event     49 tick     0 ('solver made', 'variables') ('same things', False, 700, 700, [('group_a_P_point_on_a(robot0_base, mobilebase0_support, 0).x', 'group_a_P_point_on_a(mobilebase0_support, robot0_base, 0).x'), ('group_a_P_point_on_a(robot0_base, mobilebase0_support, 0).y', 'group_a_P_point_on_a(mobilebase0_support, robot0_base, 0).y')])
+== repaired_a repaired_b
+{'done': False, 'ticks': 5807, 'seconds': 153, 'changes': [], 'reports': [('rack out', True, 59.07000000002745, 'None')]} 
+ {'done': False, 'ticks': 5807, 'seconds': 146, 'changes': [], 'reports': [('rack out', True, 59.07000000002745, 'None')]}
+29082 29082 events; {'collisions': 5852, 'solver made': 10, 'solver input': 5803, 'solver output': 5803, 'commands': 5807, 'simulator': 5807}
+same sequence of steps up to event 29082 tick 5807
+first distance of one pair that differs: None
+event     49 tick     0 ('solver made', 'constraints') ('same things', False, 61, 61, [('SelfCollisionAvoidance/task#14/mobilebase0_support/robot0_base/0', 'SelfCollisionAvoidance/task#14/robot0_base/mobilebase0_support/0'), ('SelfCollisionAvoidance/task#14/robot0_base/robot0_link6/0', 'SelfCollisionAvoidance/task#14/robot0_link6/robot0_base/0')])
+event     49 tick     0 ('solver made', 'variables') ('same things', False, 700, 700, [('group_a_P_point_on_a(mobilebase0_support, robot0_base, 0).x', 'group_a_P_point_on_a(robot0_base, mobilebase0_support, 0).x'), ('group_a_P_point_on_a(mobilebase0_support, robot0_base, 0).y', 'group_a_P_point_on_a(robot0_base, mobilebase0_support, 0).y')])
+== door40_a door40_b
+{'done': False, 'ticks': 1815, 'seconds': 59, 'changes': ['sorted_regions'], 'reports': [('door open', True, 19.14999999999971, 'None')]} 
+ {'done': False, 'ticks': 1815, 'seconds': 49, 'changes': ['sorted_regions'], 'reports': [('door open', True, 19.14999999999971, 'None')]}
+9053 9053 events; {'collisions': 1834, 'solver made': 1, 'solver input': 1794, 'solver output': 1794, 'commands': 1815, 'simulator': 1815}
+same sequence of steps up to event 9053 tick 1815
+first distance of one pair that differs: None
+event     40 tick     0 ('solver made', 'constraints') ('same things', False, 114, 114, [('SelfCollisionAvoidance/task#51/robot0_link1/robot0_base/0', 'SelfCollisionAvoidance/task#51/robot0_base/robot0_link1/0'), ('SelfCollisionAvoidance/task#51/robot0_link2/robot0_base/0', 'SelfCollisionAvoidance/task#51/robot0_base/robot0_link2/0')])
+event     40 tick     0 ('solver made', 'variables') ('same things', False, 920, 920, [('group_a_P_point_on_a(robot0_link1, robot0_base, 0).x', 'group_a_P_point_on_a(robot0_base, robot0_link1, 0).x'), ('group_a_P_point_on_a(robot0_link1, robot0_base, 0).y', 'group_a_P_point_on_a(robot0_base, robot0_link1, 0).y')])

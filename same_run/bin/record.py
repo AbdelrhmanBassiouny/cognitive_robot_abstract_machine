@@ -1,6 +1,6 @@
 """Do the rack job alone and write every number the control loop hands on, in full precision.
 python record.py OUT SEED LAST_TICK CHANGE...    CHANGE: see changes.py"""
-import sys, types, pickle, gzip, time, traceback, hashlib
+import os, sys, types, pickle, gzip, time, traceback, hashlib
 m = types.ModuleType("experiments.robocasa_atomic_tasks.task_run_database"); m.TaskRunDatabase = None; sys.modules[m.__name__] = m
 import numpy as np
 out, seed, last = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
@@ -40,7 +40,7 @@ def computed(self, *, world_state, life_cycle_state, float_variables):
     add("solver output", command=r); return r
 QPController.compute_command = computed
 solved = None
-chain = OvenChain(chain=[OvenJob.RACK_OUT], seed=seed, robot=RobotModel.PANDA_OMRON)
+chain = OvenChain(chain=[OvenJob[j] for j in os.environ.get("JOBS", "RACK_OUT").split(",")], seed=seed, robot=RobotModel.PANDA_OMRON)
 end = {}
 try: end["done"] = chain.run()
 except Enough: end["stopped"] = True

@@ -11,6 +11,7 @@ The page is `experiments/doc/robocasa_road/three_repairs_of_the_food_job.md` on 
   seed without a JSON file ended at the door or the rack, before the food job.
 - `shared_changes`: do two of the changes break other jobs? `forecast.md`, `result.md`, records and scripts.
 - `same_seed`: why the same task and seed can give another food, and who is hit. `result.md`, records and scripts.
+- `same_run`: why two runs in the same kitchen part, and that a fixed order of the collision pairs stops it. `forecast.md`, `result.md`, records and scripts.
 - `bin`: the scripts. `repair_trial.sh VERSION SEED` does one run, `repair_show.py` and `food_show.py` print the steps.
 
 In every run the base was set back by hand before the rack pull.

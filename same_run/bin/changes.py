@@ -16,3 +16,8 @@ def sorted_checks():
         checks = sorted(collision_matrix.collision_checks, key=lambda c: (name(c.body_a), name(c.body_b)))
         return {pair: c.distance for c in checks for pair in product(*(self.body_to_bullet_objects[b] for b in c.bodies()))}
     p.BulletCollisionDetector.collision_matrix_to_bullet_query = query
+def sorted_regions():
+    "RoboCasa's counter tops are put in the order of where they are, so a seed always gives the same food and place."
+    from robocasa.models.fixtures.counter import Counter
+    regions = Counter.get_reset_regions
+    Counter.get_reset_regions = lambda self, *a, **k: dict(sorted(regions(self, *a, **k).items(), key=lambda r: [*map(float, r[1]["offset"]), *map(float, r[1]["size"])]))
