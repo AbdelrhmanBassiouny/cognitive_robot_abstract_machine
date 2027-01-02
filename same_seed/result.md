@@ -21,7 +21,8 @@ same two foods as in the earlier runs. In 24 plain starts on four seeds, two see
 | Sink tasks in layouts 4 and 7 | water on, water off and the spout are hit: things beside the sink change sides. The temperature task is not |
 | Sink tasks in layout 14 | not hit |
 
-The robot's start was the same in every sink kitchen.
+The robot's start was the same in layouts 4, 7 and 14. In the first kitchen the spout task gives two places, 20 cm apart
+(corrected later).
 
 ## What we can pin from our side, without changing RoboCasa
 
