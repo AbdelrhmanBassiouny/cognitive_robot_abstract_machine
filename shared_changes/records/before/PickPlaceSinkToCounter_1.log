@@ -1,0 +1,138 @@
+INFO:OpenGL.acceleratesupport:No OpenGL_accelerate module loaded: No module named 'OpenGL_accelerate'
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_all_body_names is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_body is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_body_position is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_body_quaternion is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_bodies_positions is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_bodies_quaternions is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_body_joints is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_geom_friction is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function set_geom_friction is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function set_actuator_force_range is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function set_body_position is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function set_bodies_positions is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function set_body_quaternion is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function set_bodies_quaternions is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_all_joint_names is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_joint is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_joint_value is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_joints_values is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function set_joint_value is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function set_joints_values is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_all_actuator_names is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_actuator is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_actuators_lengths is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function set_actuator_control is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function attach is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function detach is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_children_ids is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_contact_bodies is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_body_root_name is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_contact_points is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function ray_test is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function ray_test_batch is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function save is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function load is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function capture_rgb is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function capture_depth is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function capture_segmentation is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function enable_contact is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function add_entity is registered
+[robosuite WARNING] No private macro file found! (macros.py:57)
+WARNING:robosuite_logs:No private macro file found!
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:58)
+WARNING:robosuite_logs:It is recommended to use a private macro file
+[robosuite WARNING] To setup, run: python /opt/cram/robosuite_repo/robosuite/scripts/setup_macros.py (macros.py:59)
+WARNING:robosuite_logs:To setup, run: python /opt/cram/robosuite_repo/robosuite/scripts/setup_macros.py
+[robosuite WARNING] Could not import robosuite_models. Some robots may not be available. If you want to use these robots, please install robosuite_models from source (https://github.com/ARISE-Initiative/robosuite_models) or through pip install. (__init__.py:30)
+WARNING:robosuite_logs:Could not import robosuite_models. Some robots may not be available. If you want to use these robots, please install robosuite_models from source (https://github.com/ARISE-Initiative/robosuite_models) or through pip install.
+[robosuite WARNING] Could not load the mink-based whole-body IK. Make sure you install related import properly (e.g. pip install mink==0.0.5), otherwise you will not be able to use the default IK controller setting for GR1 robot. (__init__.py:40)
+WARNING:robosuite_logs:Could not load the mink-based whole-body IK. Make sure you install related import properly (e.g. pip install mink==0.0.5), otherwise you will not be able to use the default IK controller setting for GR1 robot.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+[robosuite WARNING] No private macro file found! (macros.py:28)
+WARNING:robosuite_logs:No private macro file found!
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:29)
+WARNING:robosuite_logs:It is recommended to use a private macro file
+[robosuite WARNING] To setup, run: python /opt/cram/robocasa_repo/robocasa/scripts/setup_macros.py (macros.py:30)
+WARNING:robosuite_logs:To setup, run: python /opt/cram/robocasa_repo/robocasa/scripts/setup_macros.py
+WARNING: mimicgen environments not imported since mimicgen is not installed!
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+[robosuite INFO] Loading controller configuration from: /opt/cram/robosuite_repo/robosuite/controllers/config/robots/default_pandaomron.json (composite_controller_factory.py:121)
+INFO:robosuite_logs:Loading controller configuration from: /opt/cram/robosuite_repo/robosuite/controllers/config/robots/default_pandaomron.json
+INFO:experiments.robocasa_atomic_tasks.tasks:PickPlaceSinkToCounter: Pick the lemon wedge from the sink and place it on the plate located on the counter.
+INFO:experiments.robocasa_atomic_tasks.episode:Physical simulation started in 5 s
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 359 boxes around 66 obstacles, path of 3 points, in 0.8 s
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 359 boxes around 66 obstacles, path of 3 points, in 0.8 s
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 449 boxes around 64 obstacles, path of 2 points, in 0.9 s
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 447 boxes around 38 obstacles, path of 2 points, in 0.9 s
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 447 boxes around 38 obstacles, path of 2 points, in 0.8 s
+INFO:experiments.robocasa_atomic_tasks.sink_to_plate:Taking the object out of the sink failed in attempt 1: MotionMadeNoProgress
+WARNING:experiments.robocasa_atomic_tasks.episode:Getting clear of gripper0_right_right_gripper-sink_main_group_main
+WARNING:experiments.robocasa_atomic_tasks.episode:Getting clear failed after MotionViolatedCollisionAvoidance: Violated collision constraints: 
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 1045 boxes around 93 obstacles, path of 3 points, in 1.2 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#8, CartesianPose/orientation#9 stopped approaching a goal for 0:00:05.
+Suggestion: Check whether the goal is reachable, whether another task of equal or higher weight is opposing it, or whether the robot is at a joint limit.
+INFO:experiments.robocasa_atomic_tasks.sink_to_plate:Taking the object out of the sink failed in attempt 2: MotionViolatedCollisionAvoidance
+WARNING:experiments.robocasa_atomic_tasks.episode:Getting clear of gripper0_right_finger_joint1_tip-sink_main_group_main, gripper0_right_leftfinger-sink_main_group_main, gripper0_right_right_gripper-sink_main_group_main
+WARNING:experiments.robocasa_atomic_tasks.episode:Getting clear failed after MotionMadeNoProgress: JointPositionList#2 stopped approaching a goal for 0:00:05.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 502 boxes around 74 obstacles, path of 2 points, in 0.9 s
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 502 boxes around 74 obstacles, path of 2 points, in 0.9 s
+INFO:experiments.robocasa_atomic_tasks.sink_to_plate:Taking the object out of the sink failed in attempt 3: MotionMadeNoProgress
+Traceback (most recent call last):
+  File "/home/user/cognitive_robot_abstract_machine/coraplex/src/coraplex/plans/executors.py", line 369, in attempt
+    self._run()
+  File "/home/user/cognitive_robot_abstract_machine/coraplex/src/coraplex/plans/executors.py", line 686, in _run
+    super()._run()
+  File "/home/user/cognitive_robot_abstract_machine/coraplex/src/coraplex/plans/executors.py", line 546, in _run
+    self.tick()
+  File "/home/user/cognitive_robot_abstract_machine/cramph/src/cramph/executor.py", line 538, in tick
+    self.statechart.tick()
+  File "/home/user/cognitive_robot_abstract_machine/cramph/src/cramph/statechart.py", line 914, in tick
+    self._end_if_cancelled()
+  File "/home/user/cognitive_robot_abstract_machine/cramph/src/cramph/statechart.py", line 1030, in _end_if_cancelled
+    cancelling_node.raise_pending_exception()
+  File "/home/user/cognitive_robot_abstract_machine/cramph/src/cramph/node.py", line 3294, in raise_pending_exception
+    raise exception
+giskardpy.motion_statechart.exceptions.NoProgressError: CartesianPoseStraight/position#9, CartesianPoseStraight/orientation#10 stopped approaching a goal for 0:00:05.
+Suggestion: Check whether the goal is reachable, whether another task of equal or higher weight is opposing it, or whether the robot is at a joint limit.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/opt/cram/bin/shared_run.py", line 29, in <module>
+    try: rec["done"] = bool(task.run())
+                            ^^^^^^^^^^
+  File "/opt/cram/before_repairs/experiments/src/experiments/robocasa_atomic_tasks/tasks.py", line 169, in run
+    self.solve(episode)
+  File "/opt/cram/before_repairs/experiments/src/experiments/robocasa_atomic_tasks/pick_place.py", line 180, in solve
+    ).perform()
+      ^^^^^^^^^
+  File "/opt/cram/before_repairs/experiments/src/experiments/robocasa_atomic_tasks/sink_to_plate.py", line 171, in perform
+    self.take_the_object_out()
+  File "/opt/cram/before_repairs/experiments/src/experiments/robocasa_atomic_tasks/sink_to_plate.py", line 212, in take_the_object_out
+    outcome.raise_if_failed()
+  File "/home/user/cognitive_robot_abstract_machine/coraplex/src/coraplex/plans/executors.py", line 118, in raise_if_failed
+    raise self.failure
+coraplex.plans.failures.MotionMadeNoProgress: CartesianPoseStraight/position#9, CartesianPoseStraight/orientation#10 stopped approaching a goal for 0:00:05.
+Suggestion: Check whether the goal is reachable, whether another task of equal or higher weight is opposing it, or whether the robot is at a joint limit.
+RESULT {"task": "PickPlaceSinkToCounter", "seed": 1, "fits": [], "closes": [], "touch": [], "holds": [], "done": false, "failure": "MotionMadeNoProgress: CartesianPoseStraight/position#9, CartesianPoseStraight/orientation#10 stopped approaching a goal for 0:00:05.\nSuggestion: Check whether the goal is reachable, whether another task of equal or higher weight is opposing it, or whether the robot is at a joint limit.", "seconds": 167}

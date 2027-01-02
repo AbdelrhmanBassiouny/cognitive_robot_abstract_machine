@@ -1,0 +1,1 @@
+{"task": "PickPlaceCounterToSink", "seed": 0, "fits": [[0, 2, 3, 4, 5, 7], []], "closes": [[0.0749, -0.0, 0.71, -0.71]], "touch": [], "holds": [false], "done": false, "failure": "EmptyUnderspecified: StandAndPickUpAction ran out of actions to try.\nSuggestion: Widen the domains of the statement, or check why its actions fail.", "seconds": 70}

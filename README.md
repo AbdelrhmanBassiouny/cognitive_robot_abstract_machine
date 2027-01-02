@@ -9,6 +9,7 @@ The page is `experiments/doc/robocasa_road/three_repairs_of_the_food_job.md` on 
   `records/with2`: final version, `6287a4946`. `records/first207`: a first start of seed 207 that ended at the oven door.
 - In each folder `SEED_base.json` is the run step by step, `SEED.log` its output and `SEED.code` the code it loaded. A
   seed without a JSON file ended at the door or the rack, before the food job.
+- `shared_changes`: do two of the changes break other jobs? `forecast.md`, `result.md`, records and scripts.
 - `bin`: the scripts. `repair_trial.sh VERSION SEED` does one run, `repair_show.py` and `food_show.py` print the steps.
 
 In every run the base was set back by hand before the rack pull.

@@ -1,0 +1,224 @@
+INFO:OpenGL.acceleratesupport:No OpenGL_accelerate module loaded: No module named 'OpenGL_accelerate'
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_all_body_names is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_body is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_body_position is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_body_quaternion is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_bodies_positions is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_bodies_quaternions is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_body_joints is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_geom_friction is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function set_geom_friction is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function set_actuator_force_range is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function set_body_position is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function set_bodies_positions is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function set_body_quaternion is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function set_bodies_quaternions is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_all_joint_names is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_joint is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_joint_value is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_joints_values is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function set_joint_value is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function set_joints_values is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_all_actuator_names is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_actuator is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_actuators_lengths is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function set_actuator_control is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function attach is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function detach is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_children_ids is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_contact_bodies is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_body_root_name is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_contact_points is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function ray_test is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function ray_test_batch is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function save is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function load is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function capture_rgb is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function capture_depth is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function capture_segmentation is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function enable_contact is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function add_entity is registered
+[robosuite WARNING] No private macro file found! (macros.py:57)
+WARNING:robosuite_logs:No private macro file found!
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:58)
+WARNING:robosuite_logs:It is recommended to use a private macro file
+[robosuite WARNING] To setup, run: python /opt/cram/robosuite_repo/robosuite/scripts/setup_macros.py (macros.py:59)
+WARNING:robosuite_logs:To setup, run: python /opt/cram/robosuite_repo/robosuite/scripts/setup_macros.py
+[robosuite WARNING] Could not import robosuite_models. Some robots may not be available. If you want to use these robots, please install robosuite_models from source (https://github.com/ARISE-Initiative/robosuite_models) or through pip install. (__init__.py:30)
+WARNING:robosuite_logs:Could not import robosuite_models. Some robots may not be available. If you want to use these robots, please install robosuite_models from source (https://github.com/ARISE-Initiative/robosuite_models) or through pip install.
+[robosuite WARNING] Could not load the mink-based whole-body IK. Make sure you install related import properly (e.g. pip install mink==0.0.5), otherwise you will not be able to use the default IK controller setting for GR1 robot. (__init__.py:40)
+WARNING:robosuite_logs:Could not load the mink-based whole-body IK. Make sure you install related import properly (e.g. pip install mink==0.0.5), otherwise you will not be able to use the default IK controller setting for GR1 robot.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+[robosuite WARNING] No private macro file found! (macros.py:28)
+WARNING:robosuite_logs:No private macro file found!
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:29)
+WARNING:robosuite_logs:It is recommended to use a private macro file
+[robosuite WARNING] To setup, run: python /opt/cram/robocasa_repo/robocasa/scripts/setup_macros.py (macros.py:30)
+WARNING:robosuite_logs:To setup, run: python /opt/cram/robocasa_repo/robocasa/scripts/setup_macros.py
+WARNING: mimicgen environments not imported since mimicgen is not installed!
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+[robosuite INFO] Loading controller configuration from: /opt/cram/robosuite_repo/robosuite/controllers/config/robots/default_pandaomron.json (composite_controller_factory.py:121)
+INFO:robosuite_logs:Loading controller configuration from: /opt/cram/robosuite_repo/robosuite/controllers/config/robots/default_pandaomron.json
+[robosuite INFO] Loading controller configuration from: /opt/cram/robosuite_repo/robosuite/controllers/config/robots/default_pandaomron.json (composite_controller_factory.py:121)
+INFO:robosuite_logs:Loading controller configuration from: /opt/cram/robosuite_repo/robosuite/controllers/config/robots/default_pandaomron.json
+[robosuite INFO] Loading controller configuration from: /opt/cram/robosuite_repo/robosuite/controllers/config/robots/default_pandaomron.json (composite_controller_factory.py:121)
+INFO:robosuite_logs:Loading controller configuration from: /opt/cram/robosuite_repo/robosuite/controllers/config/robots/default_pandaomron.json
+[robosuite INFO] Loading controller configuration from: /opt/cram/robosuite_repo/robosuite/controllers/config/robots/default_pandaomron.json (composite_controller_factory.py:121)
+INFO:robosuite_logs:Loading controller configuration from: /opt/cram/robosuite_repo/robosuite/controllers/config/robots/default_pandaomron.json
+[robosuite INFO] Loading controller configuration from: /opt/cram/robosuite_repo/robosuite/controllers/config/robots/default_pandaomron.json (composite_controller_factory.py:121)
+INFO:robosuite_logs:Loading controller configuration from: /opt/cram/robosuite_repo/robosuite/controllers/config/robots/default_pandaomron.json
+[robosuite INFO] Loading controller configuration from: /opt/cram/robosuite_repo/robosuite/controllers/config/robots/default_pandaomron.json (composite_controller_factory.py:121)
+INFO:robosuite_logs:Loading controller configuration from: /opt/cram/robosuite_repo/robosuite/controllers/config/robots/default_pandaomron.json
+[robosuite INFO] Loading controller configuration from: /opt/cram/robosuite_repo/robosuite/controllers/config/robots/default_pandaomron.json (composite_controller_factory.py:121)
+INFO:robosuite_logs:Loading controller configuration from: /opt/cram/robosuite_repo/robosuite/controllers/config/robots/default_pandaomron.json
+[robosuite INFO] Loading controller configuration from: /opt/cram/robosuite_repo/robosuite/controllers/config/robots/default_pandaomron.json (composite_controller_factory.py:121)
+INFO:robosuite_logs:Loading controller configuration from: /opt/cram/robosuite_repo/robosuite/controllers/config/robots/default_pandaomron.json
+INFO:experiments.robocasa_atomic_tasks.tasks:PickPlaceFridgeShelfToDrawer: Pick the mushroom from the fridge shelf and place it in the fridge drawer.
+INFO:experiments.robocasa_atomic_tasks.episode:Physical simulation started in 5 s
+INFO:experiments.robocasa_atomic_tasks.stands:12 stands facing [ 4.729 -0.584  1.099]
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'fridge_main_group_fridge_door'): -0.005359837359584742 < 0.0
+
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'fridge_main_group_fridge_door_Clear'): -0.0030828971356835675 < 0.0
+
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'fridge_main_group_fridge_door'): -0.0032078422289033843 < 0.0
+
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'fridge_main_group_fridge_door'): -0.002681548779035059 < 0.0
+
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link4', 'fridge_main_group_fridge_door_Clear'): -0.0011994737609547575 < 0.0
+
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link4', 'fridge_main_group_fridge_door_Clear'): -0.0019089977972284783 < 0.0
+
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'fridge_main_group_fridge_door'): -0.00339617826468746 < 0.0
+
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'fridge_main_group_fridge_drawer0'): -0.0009312775665989439 < 0.0
+
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'fridge_main_group_fridge_drawer0'): -0.0035607764600309308 < 0.0
+
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'fridge_main_group_fridge_door'): -0.005990166822321977 < 0.0
+
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'fridge_main_group_fridge_door'): -0.00264130249151238 < 0.0
+
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=False) in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'fridge_main_group_fridge_door'): -0.0036130156463947453 < 0.0
+
+WARNING:experiments.robocasa_atomic_tasks.episode:Reaching through free space after EmptyUnderspecified: StandAndPickUpAction ran out of actions to try.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 374 boxes around 62 obstacles, path of 2 points, in 0.8 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link4', 'fridge_main_group_fridge_door_Clear'): -0.0003422750748915556 < 0.0
+
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 361 boxes around 53 obstacles, path of 2 points, in 0.8 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link4', 'fridge_main_group_fridge_door_Clear'): -0.0004836336628735844 < 0.0
+
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 409 boxes around 63 obstacles, path of 2 points, in 0.8 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/orientation#6 stopped approaching a goal for 0:00:05.
+Suggestion: Check whether the goal is reachable, whether another task of equal or higher weight is opposing it, or whether the robot is at a joint limit.
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 374 boxes around 62 obstacles, path of 2 points, in 0.8 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link4', 'fridge_main_group_fridge_door_Clear'): -7.63187958082931e-06 < 0.0
+
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 340 boxes around 51 obstacles, path of 2 points, in 0.8 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'fridge_main_group_fridge_door_Clear'): -0.00010601908951434705 < 0.0
+
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 361 boxes around 53 obstacles, path of 2 points, in 0.8 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link4', 'fridge_main_group_fridge_door_Clear'): -0.00018157842782977763 < 0.0
+
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 374 boxes around 62 obstacles, path of 2 points, in 0.8 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'fridge_main_group_fridge_door'): -0.0023899517299759824 < 0.0
+
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 432 boxes around 66 obstacles, path of 2 points, in 0.8 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'fridge_main_group_fridge_drawer0'): -0.002151168537255048 < 0.0
+
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 409 boxes around 63 obstacles, path of 2 points, in 0.8 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'fridge_main_group_fridge_door'): -0.004221996163032701 < 0.0
+
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 425 boxes around 74 obstacles, path of 2 points, in 0.8 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link4', 'fridge_main_group_fridge_door_Clear'): -0.00010106673926323822 < 0.0
+
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 374 boxes around 62 obstacles, path of 2 points, in 0.8 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'fridge_main_group_fridge_door'): -0.0006048754519871428 < 0.0
+
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 423 boxes around 64 obstacles, path of 2 points, in 0.8 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'fridge_main_group_fridge_door'): -0.004111185707521869 < 0.0
+
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+Traceback (most recent call last):
+  File "/opt/cram/bin/shared_run.py", line 29, in <module>
+    try: rec["done"] = bool(task.run())
+                            ^^^^^^^^^^
+  File "/opt/cram/before_repairs/experiments/src/experiments/robocasa_atomic_tasks/tasks.py", line 169, in run
+    self.solve(episode)
+  File "/opt/cram/before_repairs/experiments/src/experiments/robocasa_atomic_tasks/tasks.py", line 365, in solve
+    episode.pick_up(graspable)
+  File "/opt/cram/before_repairs/experiments/src/experiments/robocasa_atomic_tasks/episode.py", line 806, in pick_up
+    self.reach_and_pick_up(graspable)
+  File "/opt/cram/before_repairs/experiments/src/experiments/robocasa_atomic_tasks/episode.py", line 841, in reach_and_pick_up
+    ).raise_if_failed()
+      ^^^^^^^^^^^^^^^^^
+  File "/home/user/cognitive_robot_abstract_machine/coraplex/src/coraplex/plans/executors.py", line 118, in raise_if_failed
+    raise self.failure
+coraplex.plans.failures.EmptyUnderspecified: StandAndPickUpAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+RESULT {"task": "PickPlaceFridgeShelfToDrawer", "seed": 0, "fits": [[5]], "closes": [], "touch": [], "holds": [], "done": false, "failure": "EmptyUnderspecified: StandAndPickUpAction ran out of actions to try.\nSuggestion: Widen the domains of the statement, or check why its actions fail.", "seconds": 80}

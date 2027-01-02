@@ -1,0 +1,1 @@
+{"task": "PickPlaceSinkToCounter", "seed": 0, "fits": [], "closes": [], "touch": [], "holds": [], "done": false, "failure": "MotionViolatedCollisionAvoidance: Violated collision constraints: \n('gripper0_right_leftfinger', 'obj_main'): -0.0041177627708756 < 0.0\n('gripper0_right_rightfinger', 'obj_main'): -0.003974423953089749 < 0.0\n", "seconds": 93}

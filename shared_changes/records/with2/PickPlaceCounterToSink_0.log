@@ -1,0 +1,366 @@
+INFO:OpenGL.acceleratesupport:No OpenGL_accelerate module loaded: No module named 'OpenGL_accelerate'
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_all_body_names is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_body is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_body_position is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_body_quaternion is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_bodies_positions is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_bodies_quaternions is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_body_joints is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_geom_friction is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function set_geom_friction is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function set_actuator_force_range is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function set_body_position is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function set_bodies_positions is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function set_body_quaternion is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function set_bodies_quaternions is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_all_joint_names is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_joint is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_joint_value is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_joints_values is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function set_joint_value is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function set_joints_values is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_all_actuator_names is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_actuator is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_actuators_lengths is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function set_actuator_control is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function attach is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function detach is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_children_ids is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_contact_bodies is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_body_root_name is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function get_contact_points is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function ray_test is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function ray_test_batch is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function save is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function load is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function capture_rgb is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function capture_depth is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function capture_segmentation is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function enable_contact is registered
+INFO:physics_simulators.base_simulator:[Base Simulation] Function add_entity is registered
+[robosuite WARNING] No private macro file found! (macros.py:57)
+WARNING:robosuite_logs:No private macro file found!
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:58)
+WARNING:robosuite_logs:It is recommended to use a private macro file
+[robosuite WARNING] To setup, run: python /opt/cram/robosuite_repo/robosuite/scripts/setup_macros.py (macros.py:59)
+WARNING:robosuite_logs:To setup, run: python /opt/cram/robosuite_repo/robosuite/scripts/setup_macros.py
+[robosuite WARNING] Could not import robosuite_models. Some robots may not be available. If you want to use these robots, please install robosuite_models from source (https://github.com/ARISE-Initiative/robosuite_models) or through pip install. (__init__.py:30)
+WARNING:robosuite_logs:Could not import robosuite_models. Some robots may not be available. If you want to use these robots, please install robosuite_models from source (https://github.com/ARISE-Initiative/robosuite_models) or through pip install.
+[robosuite WARNING] Could not load the mink-based whole-body IK. Make sure you install related import properly (e.g. pip install mink==0.0.5), otherwise you will not be able to use the default IK controller setting for GR1 robot. (__init__.py:40)
+WARNING:robosuite_logs:Could not load the mink-based whole-body IK. Make sure you install related import properly (e.g. pip install mink==0.0.5), otherwise you will not be able to use the default IK controller setting for GR1 robot.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+[robosuite WARNING] No private macro file found! (macros.py:28)
+WARNING:robosuite_logs:No private macro file found!
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:29)
+WARNING:robosuite_logs:It is recommended to use a private macro file
+[robosuite WARNING] To setup, run: python /opt/cram/robocasa_repo/robocasa/scripts/setup_macros.py (macros.py:30)
+WARNING:robosuite_logs:To setup, run: python /opt/cram/robocasa_repo/robocasa/scripts/setup_macros.py
+WARNING: mimicgen environments not imported since mimicgen is not installed!
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:semantic_digital_twin.adapters.robocasa_dataset.mujoco_compat:Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+[robosuite INFO] Loading controller configuration from: /opt/cram/robosuite_repo/robosuite/controllers/config/robots/default_pandaomron.json (composite_controller_factory.py:121)
+INFO:robosuite_logs:Loading controller configuration from: /opt/cram/robosuite_repo/robosuite/controllers/config/robots/default_pandaomron.json
+[robosuite INFO] Loading controller configuration from: /opt/cram/robosuite_repo/robosuite/controllers/config/robots/default_pandaomron.json (composite_controller_factory.py:121)
+INFO:robosuite_logs:Loading controller configuration from: /opt/cram/robosuite_repo/robosuite/controllers/config/robots/default_pandaomron.json
+INFO:experiments.robocasa_atomic_tasks.tasks:PickPlaceCounterToSink: Pick the pear from the counter and place it in the sink.
+INFO:experiments.robocasa_atomic_tasks.episode:Physical simulation started in 5 s
+INFO:experiments.robocasa_atomic_tasks.stands:12 stands facing [ 1.928 -0.458  0.942]
+WARNING:experiments.robocasa_atomic_tasks.episode:Attempt 1 failed after MotionViolatedCollisionAvoidance: Violated collision constraints: 
+WARNING:experiments.robocasa_atomic_tasks.episode:Getting clear of gripper0_right_finger_joint1_tip-obj_main, gripper0_right_finger_joint2_tip-obj_main, gripper0_right_leftfinger-obj_main, gripper0_right_right_gripper-obj_main, gripper0_right_rightfinger-obj_main
+WARNING:experiments.robocasa_atomic_tasks.episode:Attempt 2 failed after MotionViolatedCollisionAvoidance: Violated collision constraints: 
+WARNING:experiments.robocasa_atomic_tasks.episode:Getting clear of gripper0_right_finger_joint1_tip-obj_main, gripper0_right_finger_joint2_tip-obj_main, gripper0_right_leftfinger-obj_main, gripper0_right_rightfinger-obj_main
+WARNING:experiments.robocasa_atomic_tasks.episode:Attempt 3 failed after MotionViolatedCollisionAvoidance: Violated collision constraints: 
+WARNING:experiments.robocasa_atomic_tasks.episode:Reaching through free space after MotionViolatedCollisionAvoidance: Violated collision constraints: 
+WARNING:experiments.robocasa_atomic_tasks.episode:Getting clear of gripper0_right_finger_joint1_tip-obj_main, gripper0_right_finger_joint2_tip-obj_main, gripper0_right_leftfinger-obj_main, gripper0_right_rightfinger-obj_main
+WARNING:experiments.robocasa_atomic_tasks.episode:Attempt 1 failed after MotionViolatedCollisionAvoidance: Violated collision constraints: 
+WARNING:experiments.robocasa_atomic_tasks.episode:Getting clear of gripper0_right_finger_joint1_tip-obj_main, gripper0_right_finger_joint2_tip-obj_main, gripper0_right_leftfinger-obj_main, gripper0_right_rightfinger-obj_main
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 355 boxes around 50 obstacles, path of 2 points, in 0.9 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#8 stopped approaching a goal for 0:00:05.
+Suggestion: Check whether the goal is reachable, whether another task of equal or higher weight is opposing it, or whether the robot is at a joint limit.
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 355 boxes around 50 obstacles, path of 2 points, in 0.9 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#8 stopped approaching a goal for 0:00:05.
+Suggestion: Check whether the goal is reachable, whether another task of equal or higher weight is opposing it, or whether the robot is at a joint limit.
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 350 boxes around 47 obstacles, path of 2 points, in 0.8 s
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 350 boxes around 47 obstacles, path of 2 points, in 0.8 s
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 487 boxes around 81 obstacles, path of 2 points, in 0.9 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#8, CartesianPose/orientation#9 stopped approaching a goal for 0:00:05. Blocked: CartesianPose/position#8 drives mobilebase0_joint_torso_height into its lower position limit; CartesianPose/orientation#9 drives robot0_joint2 into its upper position limit.
+Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 457 boxes around 79 obstacles, path of 2 points, in 0.9 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#8, CartesianPose/orientation#9 stopped approaching a goal for 0:00:05. Blocked: CartesianPose/position#8 drives mobilebase0_joint_torso_height into its lower position limit; CartesianPose/position#8 drives robot0_joint2 into its lower position limit; CartesianPose/position#8 drives robot0_joint3 into its lower position limit; CartesianPose/orientation#9 drives robot0_joint2 into its lower position limit.
+Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at.
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:No free space within 0.12 m of the start (0.004 m) or the goal (0.127 m)
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#3, CartesianPose/orientation#4 stopped approaching a goal for 0:00:05. Blocked: CartesianPose/position#3 drives mobilebase0_joint_torso_height into its lower position limit; CartesianPose/position#3 drives robot0_joint2 into its lower position limit; CartesianPose/position#3 drives robot0_joint3 into its lower position limit; CartesianPose/orientation#4 drives robot0_joint2 into its lower position limit.
+Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at.
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 442 boxes around 77 obstacles, path of 3 points, in 0.9 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#8, CartesianPose/orientation#9 stopped approaching a goal for 0:00:05. Blocked: CartesianPose/position#8 drives mobilebase0_joint_torso_height into its lower position limit; CartesianPose/position#8 drives robot0_joint2 into its lower position limit; CartesianPose/position#8 drives robot0_joint3 into its lower position limit; CartesianPose/orientation#9 drives robot0_joint2 into its lower position limit.
+Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at.
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 442 boxes around 77 obstacles, path of 3 points, in 0.9 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#8, CartesianPose/orientation#9 stopped approaching a goal for 0:00:05. Blocked: CartesianPose/position#8 drives mobilebase0_joint_torso_height into its lower position limit; CartesianPose/position#8 drives robot0_joint2 into its upper position limit; CartesianPose/orientation#9 drives robot0_joint2 into its upper position limit.
+Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at.
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 454 boxes around 79 obstacles, path of 2 points, in 0.9 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#5, CartesianPose/orientation#6 stopped approaching a goal for 0:00:05. Blocked: CartesianPose/position#5 drives mobilebase0_joint_torso_height into its lower position limit; CartesianPose/orientation#6 drives robot0_joint2 into its upper position limit.
+Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at.
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 442 boxes around 77 obstacles, path of 2 points, in 1.0 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#5, CartesianPose/orientation#6 stopped approaching a goal for 0:00:05. Blocked: CartesianPose/position#5 drives mobilebase0_joint_torso_height into its lower position limit; CartesianPose/position#5 drives robot0_joint2 into its lower position limit; CartesianPose/position#5 drives robot0_joint3 into its lower position limit; CartesianPose/orientation#6 drives robot0_joint2 into its lower position limit.
+Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at.
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:No free space within 0.12 m of the start (0.000 m) or the goal (0.127 m)
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#3, CartesianPose/orientation#4 stopped approaching a goal for 0:00:05. Blocked: CartesianPose/position#3 drives mobilebase0_joint_torso_height into its lower position limit; CartesianPose/position#3 drives robot0_joint2 into its lower position limit; CartesianPose/position#3 drives robot0_joint3 into its lower position limit; CartesianPose/orientation#4 drives robot0_joint2 into its lower position limit.
+Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at.
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 525 boxes around 82 obstacles, path of 3 points, in 1.1 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#11 stopped approaching a goal for 0:00:05. Blocked: CartesianPose/position#11 drives mobilebase0_joint_torso_height into its lower position limit; CartesianPose/position#11 drives robot0_joint2 into its upper position limit.
+Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at.
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 525 boxes around 82 obstacles, path of 3 points, in 0.9 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#11, CartesianPose/orientation#12 stopped approaching a goal for 0:00:05. Blocked: CartesianPose/position#11 drives mobilebase0_joint_torso_height into its lower position limit; CartesianPose/position#11 drives robot0_joint2 into its upper position limit.
+Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at.
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 525 boxes around 82 obstacles, path of 4 points, in 1.0 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#11, CartesianPose/orientation#12 stopped approaching a goal for 0:00:05.
+Suggestion: Check whether the goal is reachable, whether another task of equal or higher weight is opposing it, or whether the robot is at a joint limit.
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 525 boxes around 82 obstacles, path of 3 points, in 1.0 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#11, CartesianPose/orientation#12 stopped approaching a goal for 0:00:05. Blocked: CartesianPose/position#11 drives mobilebase0_joint_torso_height into its lower position limit; CartesianPose/position#11 drives robot0_joint2 into its lower position limit; CartesianPose/position#11 drives robot0_joint3 into its lower position limit; CartesianPose/orientation#12 drives robot0_joint2 into its lower position limit.
+Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at.
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:No free space within 0.12 m of the start (0.005 m) or the goal (0.127 m)
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#3, CartesianPose/orientation#4 stopped approaching a goal for 0:00:05. Blocked: CartesianPose/position#3 drives mobilebase0_joint_torso_height into its lower position limit; CartesianPose/position#3 drives robot0_joint2 into its lower position limit; CartesianPose/position#3 drives robot0_joint3 into its lower position limit; CartesianPose/orientation#4 drives robot0_joint2 into its lower position limit.
+Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at.
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 442 boxes around 77 obstacles, path of 3 points, in 0.9 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#8, CartesianPose/orientation#9 stopped approaching a goal for 0:00:05. Blocked: CartesianPose/position#8 drives mobilebase0_joint_torso_height into its lower position limit; CartesianPose/position#8 drives robot0_joint2 into its lower position limit; CartesianPose/position#8 drives robot0_joint3 into its lower position limit; CartesianPose/orientation#9 drives robot0_joint2 into its lower position limit.
+Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at.
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 442 boxes around 77 obstacles, path of 3 points, in 0.9 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#8, CartesianPose/orientation#9 stopped approaching a goal for 0:00:05. Blocked: CartesianPose/position#8 drives mobilebase0_joint_torso_height into its lower position limit; CartesianPose/position#8 drives robot0_joint2 into its upper position limit; CartesianPose/orientation#9 drives robot0_joint2 into its upper position limit.
+Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at.
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 454 boxes around 79 obstacles, path of 2 points, in 1.2 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'counter_main_main_group_main'): -0.0005824850681113694 < 0.0
+
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 350 boxes around 77 obstacles, path of 2 points, in 0.9 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#5, CartesianPose/orientation#6 stopped approaching a goal for 0:00:05. Blocked: CartesianPose/position#5 drives mobilebase0_joint_torso_height into its lower position limit; CartesianPose/position#5 drives robot0_joint3 into its lower position limit; CartesianPose/orientation#6 drives robot0_joint2 into its lower position limit; CartesianPose/orientation#6 drives robot0_joint6 into its upper position limit.
+Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at.
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:No free space within 0.12 m of the start (0.000 m) or the goal (0.127 m)
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#3 stopped approaching a goal for 0:00:05. Blocked: CartesianPose/position#3 drives mobilebase0_joint_torso_height into its lower position limit; CartesianPose/position#3 drives robot0_joint2 into its lower position limit; CartesianPose/position#3 drives robot0_joint3 into its lower position limit.
+Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at.
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 540 boxes around 87 obstacles, path of 3 points, in 1.0 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#11, CartesianPose/orientation#12 stopped approaching a goal for 0:00:05. Blocked: CartesianPose/position#11 drives mobilebase0_joint_torso_height into its lower position limit; CartesianPose/position#11 drives robot0_joint2 into its lower position limit; CartesianPose/position#11 drives robot0_joint3 into its lower position limit; CartesianPose/orientation#12 drives robot0_joint2 into its lower position limit.
+Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at.
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 540 boxes around 87 obstacles, path of 3 points, in 1.0 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#11, CartesianPose/orientation#12 stopped approaching a goal for 0:00:05. Blocked: CartesianPose/position#11 drives mobilebase0_joint_torso_height into its lower position limit; CartesianPose/position#11 drives robot0_joint2 into its upper position limit; CartesianPose/orientation#12 drives robot0_joint2 into its upper position limit.
+Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at.
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 574 boxes around 89 obstacles, path of 2 points, in 1.0 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#8, CartesianPose/orientation#9 stopped approaching a goal for 0:00:05. Blocked: CartesianPose/position#8 drives mobilebase0_joint_torso_height into its lower position limit; CartesianPose/orientation#9 drives robot0_joint2 into its upper position limit.
+Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at.
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 540 boxes around 87 obstacles, path of 2 points, in 1.0 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#8, CartesianPose/orientation#9 stopped approaching a goal for 0:00:05. Blocked: CartesianPose/position#8 drives mobilebase0_joint_torso_height into its lower position limit; CartesianPose/position#8 drives robot0_joint2 into its lower position limit; CartesianPose/position#8 drives robot0_joint3 into its lower position limit.
+Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at.
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:No free space within 0.12 m of the start (0.002 m) or the goal (0.127 m)
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#3 stopped approaching a goal for 0:00:05. Blocked: CartesianPose/position#3 drives mobilebase0_joint_torso_height into its lower position limit; CartesianPose/position#3 drives robot0_joint2 into its lower position limit; CartesianPose/position#3 drives robot0_joint3 into its lower position limit.
+Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at.
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 492 boxes around 80 obstacles, path of 3 points, in 0.9 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link5', 'counter_main_main_group_main'): -0.0002567352684433571 < 0.0
+
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 492 boxes around 80 obstacles, path of 3 points, in 0.9 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#11, CartesianPose/orientation#12 stopped approaching a goal for 0:00:05. Blocked: CartesianPose/position#11 drives mobilebase0_joint_torso_height into its lower position limit; CartesianPose/position#11 drives robot0_joint2 into its upper position limit; CartesianPose/orientation#12 drives robot0_joint2 into its upper position limit.
+Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at.
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 492 boxes around 80 obstacles, path of 4 points, in 0.9 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#11, CartesianPose/orientation#12 stopped approaching a goal for 0:00:05.
+Suggestion: Check whether the goal is reachable, whether another task of equal or higher weight is opposing it, or whether the robot is at a joint limit.
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 492 boxes around 80 obstacles, path of 3 points, in 0.9 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#11, CartesianPose/orientation#12 stopped approaching a goal for 0:00:05. Blocked: CartesianPose/position#11 drives mobilebase0_joint_torso_height into its lower position limit; CartesianPose/position#11 drives robot0_joint2 into its lower position limit; CartesianPose/position#11 drives robot0_joint3 into its lower position limit; CartesianPose/orientation#12 drives robot0_joint2 into its lower position limit.
+Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at.
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:No free space within 0.12 m of the start (0.001 m) or the goal (0.127 m)
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#3 stopped approaching a goal for 0:00:05. Blocked: CartesianPose/position#3 drives mobilebase0_joint_torso_height into its lower position limit; CartesianPose/position#3 drives robot0_joint2 into its lower position limit; CartesianPose/position#3 drives robot0_joint3 into its lower position limit.
+Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at.
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 457 boxes around 79 obstacles, path of 3 points, in 0.9 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#11, CartesianPose/orientation#12 stopped approaching a goal for 0:00:05. Blocked: CartesianPose/position#11 drives mobilebase0_joint_torso_height into its lower position limit; CartesianPose/position#11 drives robot0_joint2 into its lower position limit; CartesianPose/orientation#12 drives robot0_joint2 into its lower position limit.
+Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at.
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 457 boxes around 79 obstacles, path of 3 points, in 0.9 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#11, CartesianPose/orientation#12 stopped approaching a goal for 0:00:05. Blocked: CartesianPose/position#11 drives mobilebase0_joint_torso_height into its lower position limit; CartesianPose/position#11 drives robot0_joint2 into its upper position limit; CartesianPose/orientation#12 drives robot0_joint2 into its upper position limit.
+Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at.
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 487 boxes around 81 obstacles, path of 2 points, in 0.9 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#8, CartesianPose/orientation#9 stopped approaching a goal for 0:00:05. Blocked: CartesianPose/position#8 drives mobilebase0_joint_torso_height into its lower position limit; CartesianPose/orientation#9 drives robot0_joint2 into its upper position limit.
+Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at.
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 347 boxes around 77 obstacles, path of 2 points, in 0.8 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#8, CartesianPose/orientation#9 stopped approaching a goal for 0:00:05. Blocked: CartesianPose/position#8 drives mobilebase0_joint_torso_height into its lower position limit; CartesianPose/position#8 drives robot0_joint2 into its lower position limit; CartesianPose/position#8 drives robot0_joint3 into its lower position limit; CartesianPose/orientation#9 drives robot0_joint2 into its lower position limit.
+Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at.
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:No free space within 0.12 m of the start (0.004 m) or the goal (0.127 m)
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#3 stopped approaching a goal for 0:00:05. Blocked: CartesianPose/position#3 drives mobilebase0_joint_torso_height into its lower position limit; CartesianPose/position#3 drives robot0_joint2 into its lower position limit; CartesianPose/position#3 drives robot0_joint3 into its lower position limit.
+Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at.
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 442 boxes around 77 obstacles, path of 3 points, in 0.9 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#8 stopped approaching a goal for 0:00:05. Blocked: CartesianPose/position#8 drives mobilebase0_joint_torso_height into its lower position limit; CartesianPose/position#8 drives robot0_joint2 into its lower position limit; CartesianPose/position#8 drives robot0_joint3 into its lower position limit.
+Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at.
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 442 boxes around 77 obstacles, path of 3 points, in 0.9 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#8, CartesianPose/orientation#9 stopped approaching a goal for 0:00:05. Blocked: CartesianPose/position#8 drives mobilebase0_joint_torso_height into its lower position limit; CartesianPose/position#8 drives robot0_joint2 into its upper position limit; CartesianPose/orientation#9 drives robot0_joint2 into its upper position limit.
+Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at.
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 454 boxes around 79 obstacles, path of 2 points, in 0.9 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: Violated collision constraints: 
+('robot0_link6', 'counter_main_main_group_main'): -0.0012570416993342836 < 0.0
+
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 442 boxes around 77 obstacles, path of 2 points, in 0.9 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#5, CartesianPose/orientation#6 stopped approaching a goal for 0:00:05. Blocked: CartesianPose/position#5 drives mobilebase0_joint_torso_height into its lower position limit; CartesianPose/orientation#6 drives robot0_joint1 into its upper position limit; CartesianPose/orientation#6 drives robot0_joint2 into its upper position limit; CartesianPose/orientation#6 drives robot0_joint5 into its upper position limit; CartesianPose/orientation#6 drives robot0_joint6 into its upper position limit.
+Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at.
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:No free space within 0.12 m of the start (0.000 m) or the goal (0.127 m)
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#3, CartesianPose/orientation#4 stopped approaching a goal for 0:00:05. Blocked: CartesianPose/position#3 drives mobilebase0_joint_torso_height into its lower position limit; CartesianPose/position#3 drives robot0_joint2 into its lower position limit; CartesianPose/position#3 drives robot0_joint3 into its lower position limit; CartesianPose/orientation#4 drives robot0_joint2 into its lower position limit.
+Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at.
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 442 boxes around 77 obstacles, path of 3 points, in 0.9 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#8, CartesianPose/orientation#9 stopped approaching a goal for 0:00:05. Blocked: CartesianPose/position#8 drives mobilebase0_joint_torso_height into its lower position limit; CartesianPose/position#8 drives robot0_joint2 into its lower position limit; CartesianPose/position#8 drives robot0_joint3 into its lower position limit; CartesianPose/orientation#9 drives robot0_joint2 into its lower position limit.
+Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at.
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 442 boxes around 77 obstacles, path of 3 points, in 0.9 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#8, CartesianPose/orientation#9 stopped approaching a goal for 0:00:05. Blocked: CartesianPose/position#8 drives mobilebase0_joint_torso_height into its lower position limit; CartesianPose/position#8 drives robot0_joint2 into its upper position limit.
+Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at.
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 454 boxes around 79 obstacles, path of 3 points, in 1.0 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#5, CartesianPose/orientation#6 stopped approaching a goal for 0:00:05.
+Suggestion: Check whether the goal is reachable, whether another task of equal or higher weight is opposing it, or whether the robot is at a joint limit.
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 442 boxes around 77 obstacles, path of 2 points, in 0.9 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#5, CartesianPose/orientation#6 stopped approaching a goal for 0:00:05. Blocked: CartesianPose/position#5 drives mobilebase0_joint_torso_height into its lower position limit; CartesianPose/position#5 drives robot0_joint3 into its lower position limit; CartesianPose/orientation#6 drives robot0_joint2 into its lower position limit; CartesianPose/orientation#6 drives robot0_joint6 into its upper position limit.
+Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at.
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:No free space within 0.12 m of the start (0.000 m) or the goal (0.127 m)
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#3 stopped approaching a goal for 0:00:05. Blocked: CartesianPose/position#3 drives mobilebase0_joint_torso_height into its lower position limit; CartesianPose/position#3 drives robot0_joint2 into its lower position limit; CartesianPose/position#3 drives robot0_joint3 into its lower position limit.
+Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at.
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 612 boxes around 90 obstacles, path of 3 points, in 1.0 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#11, CartesianPose/orientation#12 stopped approaching a goal for 0:00:05. Blocked: CartesianPose/position#11 drives mobilebase0_joint_torso_height into its lower position limit; CartesianPose/position#11 drives robot0_joint2 into its upper position limit; CartesianPose/orientation#12 drives robot0_joint2 into its upper position limit.
+Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at.
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 612 boxes around 90 obstacles, path of 3 points, in 1.2 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#11, CartesianPose/orientation#12 stopped approaching a goal for 0:00:05. Blocked: CartesianPose/position#11 drives mobilebase0_joint_torso_height into its lower position limit; CartesianPose/position#11 drives robot0_joint2 into its upper position limit.
+Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at.
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 612 boxes around 90 obstacles, path of 4 points, in 1.0 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#11, CartesianPose/orientation#12 stopped approaching a goal for 0:00:05.
+Suggestion: Check whether the goal is reachable, whether another task of equal or higher weight is opposing it, or whether the robot is at a joint limit.
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 612 boxes around 90 obstacles, path of 3 points, in 1.2 s
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#11, CartesianPose/orientation#12 stopped approaching a goal for 0:00:05. Blocked: CartesianPose/position#11 drives mobilebase0_joint_torso_height into its lower position limit; CartesianPose/position#11 drives robot0_joint2 into its lower position limit; CartesianPose/position#11 drives robot0_joint3 into its lower position limit.
+Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at.
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+INFO:experiments.robocasa_atomic_tasks.free_space:No free space within 0.12 m of the start (0.002 m) or the goal (0.127 m)
+INFO:coraplex.plans.underspecified:ReachThroughFreeSpaceAction#None in StatementNode failed its trial: CartesianPose/position#3, CartesianPose/orientation#4 stopped approaching a goal for 0:00:05. Blocked: CartesianPose/position#3 drives mobilebase0_joint_torso_height into its lower position limit; CartesianPose/position#3 drives robot0_joint2 into its lower position limit; CartesianPose/position#3 drives robot0_joint3 into its lower position limit; CartesianPose/orientation#4 drives robot0_joint2 into its lower position limit.
+Suggestion: The goal lies beyond what these joints can reach from this configuration. Move the robot so that the motion does not need to drive them past their limits, for example by moving its base, or turn a joint whose range spans more than a full turn a full turn away from the limit it lies at.
+INFO:coraplex.plans.underspecified:StandAndPickUpAction(through_free_space=True) in StatementNode failed its trial: ReachThroughFreeSpaceAction ran out of actions to try.
+Suggestion: Widen the domains of the statement, or check why its actions fail.
+Traceback (most recent call last):
+  File "/opt/cram/bin/shared_run.py", line 29, in <module>
+    try: rec["done"] = bool(task.run())
+                            ^^^^^^^^^^
+  File "/opt/cram/with2_repairs/experiments/src/experiments/robocasa_atomic_tasks/tasks.py", line 169, in run
+    self.solve(episode)
+  File "/opt/cram/with2_repairs/experiments/src/experiments/robocasa_atomic_tasks/tasks.py", line 365, in solve
+    episode.pick_up(graspable)
+  File "/opt/cram/with2_repairs/experiments/src/experiments/robocasa_atomic_tasks/episode.py", line 806, in pick_up
+    self.reach_and_pick_up(graspable)
+  File "/opt/cram/with2_repairs/experiments/src/experiments/robocasa_atomic_tasks/episode.py", line 841, in reach_and_pick_up
+    ).raise_if_failed()
+      ^^^^^^^^^^^^^^^^^
+  File "/home/user/cognitive_robot_abstract_machine/coraplex/src/coraplex/plans/executors.py", line 118, in raise_if_failed
+    raise self.failure
+coraplex.plans.failures.CandidateLimitReached: StandAndPickUpAction tried 50 candidates without one of them succeeding.
+Suggestion: Allow more candidates, through the step's own limit or the context's candidates_to_try, or check whether any candidate can succeed at all.
+RESULT {"task": "PickPlaceCounterToSink", "seed": 0, "fits": [[0, 1, 2, 4, 5]], "closes": [[0.0618, -0.0, 0.71, -0.71], [0.0618, 0.0, 0.53, -0.85], [0.0618, 0.01, 0.57, -0.82], [0.0618, 0.67, 0.3, -0.68]], "touch": [], "holds": [], "done": false, "failure": "CandidateLimitReached: StandAndPickUpAction tried 50 candidates without one of them succeeding.\nSuggestion: Allow more candidates, through the step's own limit or the context's candidates_to_try, or check whether any candidate can succeed at all.", "seconds": 282}
