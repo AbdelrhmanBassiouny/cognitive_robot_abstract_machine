@@ -37,13 +37,13 @@ So something holds the door back from that angle on, and it is not the robot. I 
 | E, G and also A, C, D, H, I, this code | nowhere | never, in E and G |
 | F, J | from 0 to 0.15 rad, 0.1 and 0.2 mm | not looked at |
 
-- After the hand has slid off in B, the heavy door does not fall. It creeps from 0.38 to 0.43 rad in 6 s. That is a stuck door.
-- E was stuck on collision pieces that we had added to the door. #783 took them away, and E no longer slips.
-- In B the touching shapes are RoboCasa's own, and the door is stuck in RoboCasa's own program too: see `OWN_DOOR_RESULTS.md`.
+- After the hand has slid off in B, the heavy door does not fall. It creeps from 0.38 to 0.43 rad in 6 s. That is a very stiff door.
+- E was held by collision pieces that we had added to the door. #783 took them away, and E no longer slips.
+- In B the touching shapes are RoboCasa's own, and the door is just as stiff in RoboCasa's own program: see `OWN_DOOR_RESULTS.md`. Pulled slowly it opens: see `SLOW_PULL_RESULTS.md`.
 
 ## Corrections
 
-- "In B the grip on the flat handle is the reason" and "in E the slip comes first", in `one_plan_runs/CAUSE_RESULTS.md`, are wrong about the cause. The fingers do slide off, but because the door is stuck. Fastening the hand hid that: it let the robot pull harder than friction allows.
+- "In B the grip on the flat handle is the reason" and "in E the slip comes first", in `one_plan_runs/CAUSE_RESULTS.md`, are wrong about the cause. The fingers do slide off, but because the door is too stiff at that speed. Fastening the hand hid that: it let the robot pull harder than friction allows.
 - The flat handle as such is not the problem in these two.
 
 ## Forecast
@@ -57,7 +57,7 @@ So something holds the door back from that angle on, and it is not the robot. I 
 | The record shows E and G inside it | 60 % | yes while moving: E never at the limit, G 4 % of the time, for moments |
 | The pull in B is more than twice what the door needs | 75 % | yes: about 250 N against the other way |
 
-I had expected the missing piece to be how the robot pulls. It was wrong: the robot pulls as it should until the door gets stuck.
+I had expected the missing piece to be how the robot pulls. It was wrong: the robot pulls as it should until the door rubs, but too fast for a door that gets stiffer with speed.
 
 ## What this means for learning
 
