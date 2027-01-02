@@ -1,0 +1,34 @@
+# What was seen, what it could come from, what tested it, and what came out.
+# certainty: high, medium, low. Nothing was changed after the runs.
+question: With the handle found, where does the whole oven job break next in kitchens B, E and J?
+code: {branch: experiment/box-handles-in-three-kitchens, parts: [83386d8a3a, "#779", "#781"]}
+runs: {date: 2027-01-02, counted: 3, seeds: [401, 404, 409], repeated: {}}
+steps:
+  - id: handles_by_composing
+    result: 21 of 21 ovens, the bar RoboCasa names as the handle
+    certainty: high
+    evidence: [records/handles_of_21_ovens.jsonl]
+  - id: door_jammed
+    kitchen: B
+    seen: door ajar at 0.146 rad before it is touched, never moves, hand slips off
+    causes_considered: [the door is too heavy, the door is jammed by added collision pieces]
+    tested_by: simulation alone for 2 s, with and without the handle cut off
+    result: jammed only with the handle cut off; pieces 2.1 cm inside the oven body
+    conclusion: the handle splitter makes the jam
+    certainty: high
+    evidence: [helpers/settle_look.py, records/seed_401.json.gz]
+  - id: slip_off_a_flat_bar
+    kitchen: E
+    seen: held for 1.6 s, door to 0.218 rad, hand tilts 7 degrees, slips off
+    causes_considered: [the hand cannot turn about a flat bar, the grip is too shallow]
+    ruled_out: [the jam of B, the door touches nothing]
+    conclusion: open
+    certainty: low
+    evidence: [helpers/box_look.py, records/seed_404.press.gz]
+  - id: finger_not_round_the_bar
+    kitchen: J
+    seen: finger on the door with 500 to 600 N, link 7 into the glass
+    causes_considered: [only 2.1 cm behind the bar, the door creeps open because of the splitter]
+    result: the creeping comes from the splitter; which of the two stopped the hand is not separated
+    certainty: {creeping: high, stop: low}
+    evidence: [helpers/settle_look.py, helpers/box_look.py, records/seed_409.press.gz]
