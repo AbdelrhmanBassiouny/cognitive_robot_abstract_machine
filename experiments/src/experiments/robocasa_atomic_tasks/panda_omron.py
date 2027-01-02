@@ -21,6 +21,7 @@ from semantic_digital_twin.adapters.mjcf import MJCFParser
 from semantic_digital_twin.collision_checking.collision_rules import (
     AllowCollisionAcrossOneJoint,
     AllowCollisionBetweenFingers,
+    AllowCollisionBetweenGroups,
     AvoidExternalCollisions,
     AvoidSelfCollisions,
 )
@@ -631,6 +632,9 @@ class PandaOmron(AbstractRobot, HasMobileBase[PandaOmronMobileBase]):
         """
         Avoid collisions with everything, the robot itself included, except between its
         bodies that RoboCasa's physics lets touch and between its fingers.
+
+        The forearm and the flange are not checked either: they are never as far apart
+        as the rule asks.
         """
         collision_manager = self._world.collision_manager
         collision_manager.add_ignore_collision_rule(
@@ -638,6 +642,20 @@ class PandaOmron(AbstractRobot, HasMobileBase[PandaOmronMobileBase]):
         )
         collision_manager.add_ignore_collision_rule(
             rule=AllowCollisionBetweenFingers(robot=self)
+        )
+        collision_manager.add_ignore_collision_rule(
+            rule=AllowCollisionBetweenGroups(
+                body_group_a=[
+                    self._world.get_body_in_branch_by_name(
+                        branch_root=self.root, name=PandaOmronBody.FOREARM
+                    )
+                ],
+                body_group_b=[
+                    self._world.get_body_in_branch_by_name(
+                        branch_root=self.root, name=PandaOmronBody.FLANGE
+                    )
+                ],
+            )
         )
         collision_manager.extend_default_rules(
             rules=[
