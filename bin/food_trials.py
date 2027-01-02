@@ -6,6 +6,7 @@ python food_trials.py FOLDER SEED VARIANT...     a variant is letters joined by 
   C  the check after lowering also accepts a touch that was seen while lowering
   D  the hand grasps across the narrowest side of the food instead of across its principal axis
   E  the opening sends each finger to its own open position instead of giving only the distance between the two
+  F  the fingers slide without dry friction in the simulation (a test of the explanation, not a repair)
 Each call does the door and the rack first (base set back by hand before the rack); all its variants then start from that same moment.
 """
 import json, os, sys, time
@@ -37,6 +38,11 @@ class Watch(PhysicsWatch):
     step = None
 
     def take_in_step(self, *, model, data):
+        if "fingers" not in log:
+            log["fingers"] = [dict(joint=j, friction=float(model.dof_frictionloss[model.joint(j).dofadr[0]]), damping=float(model.dof_damping[model.joint(j).dofadr[0]]), armature=float(model.dof_armature[model.joint(j).dofadr[0]]), actuators=[dict(gain=model.actuator_gainprm[a][:3].tolist(), bias=model.actuator_biasprm[a][:3].tolist(), force=model.actuator_forcerange[a].tolist()) for a in range(model.nu) if model.actuator_trnid[a][0] == model.joint(j).id]) for j in FINGERS]
+            print("FINGERS", log["fingers"], flush=True)
+        for j in FINGERS:
+            model.dof_frictionloss[model.joint(j).dofadr[0]] = 0.0 if "F" in on else log["fingers"][FINGERS.index(j)]["friction"]
         food, tray = log["food_name"], log["tray_name"]
         force, pairs = np.zeros(6), {}
         for c in range(data.ncon):
@@ -54,6 +60,7 @@ class Watch(PhysicsWatch):
         if data.time - self.last >= 0.1:
             self.last = data.time
             s["samples"].append([round(data.time, 2), *[round(float(data.joint(j).qpos[0]), 5) for j in FINGERS], *[round(float(x), 4) for x in data.body(food).xpos], *[round(float(x), 4) for x in data.body("gripper0_right_right_gripper").xpos]])
+            s.setdefault("drive", []).append([[round(float(data.ctrl[a]), 5), round(float(data.actuator_force[a]), 3), round(float(data.joint(j).qvel[0]), 5)] for j in FINGERS for a in range(model.nu) if model.actuator_trnid[a][0] == model.joint(j).id])
 
 
 original_run = episode_module.RoboCasaEpisode.run

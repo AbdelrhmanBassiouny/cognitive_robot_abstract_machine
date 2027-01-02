@@ -51,3 +51,18 @@ All changes together (B, C, D, E): 200, 204, 205, 206, 207 and 208 are done, 209
 B without D could also make 205 and 209 fit, because then the width between the fingers is what is compared with the
 opening. On unseen seeds 210, 211 and 212 the unchanged job fails on at least two, and all changes together are done on
 at least two of those that get past the rack.
+
+## Second correction, written before the runs with change F
+
+The combinations with E were worse than forecast. In all of them the grip step ended after about one second with the
+fingers still wide open, also where nothing was in their way (208) and where the unchanged job had closed them (210,
+211). The unchanged run of 202 shows the same. In the runs that do close, the fingers also stand still for up to half a
+second and more before they start. So there is one fault behind the opening and the closing: a finger at rest starts
+late, sometimes later than the step is willing to wait. The finger joints have dry friction of 1 N and a stiffness of
+1000 N/m, so a finger at rest does not move until its set point is 1 mm ahead of it.
+
+Change F: the finger joints have no dry friction in the simulation. It is a test of this explanation, not a repair.
+
+Forecast for F: 205 and 208 open both fingers without E. 205 alone then stops as too wide. With B, C and F together the
+fingers close on 205 and 208. I am wrong if a finger still does not start, or if the recorded set point is already more
+than 1 mm ahead while the finger stands still.
