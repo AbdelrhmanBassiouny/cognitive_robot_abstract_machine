@@ -29,6 +29,7 @@ from experiments.robocasa_atomic_tasks.skills import (
     MoveTheToolInAStraightLineAction,
     RaiseTheToolAction,
     ReachThroughFreeSpaceAction,
+    StandAction,
 )
 from giskardpy.motion_statechart.monitors.progress_monitors import Stalled
 from giskardpy.motion_statechart.tasks.cartesian_tasks import (
@@ -44,6 +45,7 @@ from krrood_spatial_math.spatial_types import (
     Point3Dimensional,
     Pose3Dimensional,
 )
+from krrood_spatial_math.spatial_types_2_dimensional import Pose2Dimensional
 from semantic_digital_twin.adapters.multi_sim import MujocoSynchronizer
 from semantic_digital_twin.collision_checking.collision_matrix import CollisionRule
 from semantic_digital_twin.collision_checking.collision_rules import (
@@ -157,32 +159,41 @@ class OvenRack:
             ),
         )
 
-    def grasp_point(self, *, corner_inset: float, nearer_to: Body) -> Point3Dimensional:
+    def grasp_points(self, *, corner_inset: float) -> list[np.ndarray]:
         """
-        :param corner_inset: How far in from the end of the front bar the point lies, in
-            metres.
-        :param nearer_to: The body whose nearer end of the bar is taken.
-        :return: The point on the middle line of :meth:`front_bar` that far in from its
-            end nearer the body, in the rack's frame.
+        :param corner_inset: How far in from the ends of the front bar the points lie,
+            in metres.
+        :return: The points on the middle line of :meth:`front_bar` that far in from
+            its two ends, in the world's root frame.
         """
         bar = self.front_bar()
-        rack_T_bar = bar.origin.to_np()
+        world_T_bar = self.body.global_pose.to_np() @ bar.origin.to_np()
         half_lengths = np.array([bar.scale.x, bar.scale.y, bar.scale.z]) / 2
         long_axis = int(np.argmax(half_lengths))
-        along = rack_T_bar[:3, long_axis]
-        ends = [
-            rack_T_bar[:3, 3] + sign * (half_lengths[long_axis] - corner_inset) * along
-            for sign in (-1.0, 1.0)
+        to_the_end = (half_lengths[long_axis] - corner_inset) * world_T_bar[
+            :3, long_axis
         ]
-        world_T_rack = self.body.global_pose.to_np()
-        near = nearer_to.global_pose.to_np()[:3, 3]
+        middle = world_T_bar[:3, 3]
+        return [middle - to_the_end, middle + to_the_end]
+
+    def grasp_point(
+        self, *, corner_inset: float, stand: Pose2Dimensional
+    ) -> Point3Dimensional:
+        """
+        :param corner_inset: See :meth:`grasp_points`.
+        :param stand: Where the robot grasps the bar from, in the world's root frame.
+        :return: The one of :meth:`grasp_points` nearer the stand, in the rack's frame.
+        """
+        standing_position = np.array([float(stand.x), float(stand.y)])
         nearest = min(
-            ends,
-            key=lambda end: np.linalg.norm(
-                (world_T_rack[:3, :3] @ end + world_T_rack[:3, 3] - near)[:2]
-            ),
+            self.grasp_points(corner_inset=corner_inset),
+            key=lambda point: np.linalg.norm(point[:2] - standing_position),
         )
-        return Point3Dimensional(*nearest, reference_frame=self.body)
+        root = self.body._world.root
+        return self.body._world.transform(
+            spatial_object=Point3Dimensional(*nearest, reference_frame=root),
+            target_frame=self.body,
+        )
 
 
 @dataclass(kw_only=True)
@@ -865,10 +876,10 @@ class UnlessTheRackIsInAction(UnlessTheRackIsThereAction):
 @dataclass(eq=False, repr=False, kw_only=True)
 class PullTheOvenRackOutAction(SequentialAction):
     """
-    Pulls the oven's rack fully out by its front bar, taking hold of the bar again up to
-    :attr:`pulls` times while it stops short, and lets go of it.
+    Drives to a stand, pulls the oven's rack fully out by its front bar, taking hold of
+    the bar again up to :attr:`pulls` times while it stops short, and lets go of it.
 
-    The defaults are those of the PandaOmron, standing where the episode composed it.
+    The defaults are those of the PandaOmron.
 
     .. note:: The base should move with the arm, as the robot's full body controlled.
     """
@@ -881,6 +892,11 @@ class PullTheOvenRackOutAction(SequentialAction):
     rack: OvenRack
     """
     The rack that is pulled out.
+    """
+
+    stand: Pose2Dimensional
+    """
+    Where the robot stands before it reaches for the bar.
     """
 
     corner_inset: float = 0.03
@@ -991,12 +1007,13 @@ class PullTheOvenRackOutAction(SequentialAction):
             arm=self.arm,
             rack=self.rack,
             grasp_point=self.rack.grasp_point(
-                corner_inset=self.corner_inset, nearer_to=self.robot.root
+                corner_inset=self.corner_inset, stand=self.stand
             ),
             surroundings_buffer_zone_distance=self.surroundings_buffer_zone_distance,
             touch_tolerance=self.touch_tolerance,
         )
         return [
+            StandAction(planar_goal_pose=self.stand),
             *(
                 Deferred(
                     name=f"pull the rack out, try {number}",

@@ -492,6 +492,28 @@ class NoClearStandingPoseBehindTheStart(DataclassException):
         return "Allow the robot to step back further, or compose another episode."
 
 
+@dataclass(kw_only=True)
+class NoStandBesideTheWay(DataclassException):
+    """
+    Raised when the robot collides with the kitchen, or stands in the way of a body it
+    is to move, wherever it stands facing that body.
+    """
+
+    moving_body: Body
+    """
+    The body the robot is to move.
+    """
+
+    def error_message(self) -> str:
+        return (
+            f"The robot has no stand that is clear of the kitchen and beside the way "
+            f"{self.moving_body.name} moves along."
+        )
+
+    def suggest_correction(self) -> str:
+        return "Try more stands, or clear the floor beside the way of the body."
+
+
 # %% finding RoboCasa's counterpart of a body
 
 

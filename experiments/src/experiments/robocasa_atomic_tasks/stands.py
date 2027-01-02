@@ -7,10 +7,14 @@ from __future__ import annotations
 
 import logging
 import math
+from collections.abc import Iterator
 from dataclasses import dataclass, field
+from itertools import islice
 
 import numpy as np
 
+from experiments.robocasa_atomic_tasks.exceptions import NoStandBesideTheWay
+from experiments.robocasa_atomic_tasks.geometry import BodyBounds
 from semantic_digital_twin.robots.robot_parts import AbstractRobot
 from krrood_spatial_math.spatial_types import (
     HomogeneousTransformationMatrix3Dimensional,
@@ -214,6 +218,53 @@ class StandFinder:
             kitchen, those deviating least from the best distance, offset and turn
             first.
         """
+        with self.world.reset_state_context():
+            stands = list(
+                islice(self._visit_stands_facing(point=point), self.candidates.number)
+            )
+        logger.info("%d stands facing %s", len(stands), np.round(point, 3))
+        return stands
+
+    def nearest_stand_beside_the_way(
+        self, *, moving_body: Body, direction: np.ndarray, points: list[np.ndarray]
+    ) -> Pose3Dimensional:
+        """
+        :param moving_body: The body the robot is to move.
+        :param direction: The horizontal unit vector the body moves along, in the
+            world's root frame.
+        :param points: The points the robot may reach for, in the world's root frame.
+        :return: The stand facing one of the points, and nearest to it, where the robot
+            keeps clear of the kitchen and its base out of the way of the body.
+        :raises NoStandBesideTheWay: If there is no such stand.
+        """
+        sideways = np.array([-direction[1], direction[0], 0.0])
+        way = (
+            BodyBounds(self.world).of_body(moving_body).extent_along(direction=sideways)
+        )
+        stands, distances = [], []
+        with self.world.reset_state_context():
+            for point in points:
+                for stand in self._visit_stands_facing(point=point):
+                    base = self.robot.mobile_base.bounding_box.to_array_bounds()
+                    across_the_way = base.extent_along(direction=sideways)
+                    if not across_the_way.intersection_with(other=way).is_empty():
+                        continue
+                    stands.append(stand)
+                    distances.append(
+                        math.dist((float(stand.x), float(stand.y)), point[:2])
+                    )
+        if not stands:
+            raise NoStandBesideTheWay(moving_body=moving_body)
+        return stands[int(np.argmin(distances))]
+
+    def _visit_stands_facing(self, *, point: np.ndarray) -> Iterator[Pose3Dimensional]:
+        """
+        Move the robot to one candidate after another.
+
+        :param point: The point to reach, in the world's root frame.
+        :return: The stands among :attr:`candidates` where the robot keeps clear of the
+            kitchen, best first, each while the robot stands there.
+        """
         candidates = self.candidates
         start_facing = self.start_pose.to_np()[:2, 0]
         base_angle = math.atan2(-start_facing[1], -start_facing[0])
@@ -232,33 +283,23 @@ class StandFinder:
                 + candidates.offsets_to_the_left.index(candidate[2])
             ),
         )
-        stands = []
-        with self.world.reset_state_context():
-            for turn, distance, offset in ranked:
-                angle = base_angle + turn
-                front = np.array([math.cos(angle), math.sin(angle)])
-                left_of_the_robot = np.array([front[1], -front[0]])
-                position = (
-                    np.asarray(point[:2])
-                    + distance * front
-                    + offset * left_of_the_robot
-                )
-                world_T_stand = (
-                    HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
-                        x=position[0],
-                        y=position[1],
-                        z=base_height,
-                        yaw=angle + math.pi,
-                        reference_frame=self.world.root,
-                    )
-                )
-                drive.origin = world_T_stand
-                if self.clearance.keeps_clear(arm_margin=self.arm_margin):
-                    stands.append(world_T_stand.pose)
-                if len(stands) >= candidates.number:
-                    break
-        logger.info("%d stands facing %s", len(stands), np.round(point, 3))
-        return stands
+        for turn, distance, offset in ranked:
+            angle = base_angle + turn
+            front = np.array([math.cos(angle), math.sin(angle)])
+            left_of_the_robot = np.array([front[1], -front[0]])
+            position = (
+                np.asarray(point[:2]) + distance * front + offset * left_of_the_robot
+            )
+            world_T_stand = HomogeneousTransformationMatrix3Dimensional.from_xyz_rpy(
+                x=position[0],
+                y=position[1],
+                z=base_height,
+                yaw=angle + math.pi,
+                reference_frame=self.world.root,
+            )
+            drive.origin = world_T_stand
+            if self.clearance.keeps_clear(arm_margin=self.arm_margin):
+                yield world_T_stand.pose
 
     def stand_clear_of_the_start(
         self, step: float = 0.05, maximum_distance: float = 1.0
