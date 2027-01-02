@@ -105,5 +105,5 @@ So for F, H and I the hand cannot hold the handle to the very end, whatever the 
 
 - The first 6 runs had one past the door (400), so the rule to stop did not apply.
 - No run was repeated or stopped for memory. Time 0 to 800 s of computing each.
-- Films, run once more after the count and not counted: `films/kitchen_G_rack_in_fails_seed_406_repeated.mp4` (ended differently from the counted run, see above) and `films/kitchen_H_door_stops_seed_407.mp4` (ended as the counted run). Their reports are in `records/films_not_counted/`.
+- Films, run once more after the count and not counted: `films/kitchen_G_rack_in_fails_seed_406_repeated.mp4` (ended differently from the counted run, see above) and `films/kitchen_H_door_stops_seed_407.mp4` (ended as the counted run). The camera rides on the robot, so the hand is often outside the picture, in H most of the time. Their reports are in `records/films_not_counted/`.
 - `helpers/` holds the scripts, `records/` every run, `records/reach.jsonl` and `reach_rack.jsonl` the checks in the model.
