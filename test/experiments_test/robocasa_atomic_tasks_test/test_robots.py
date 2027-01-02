@@ -27,12 +27,16 @@ from experiments.robocasa_atomic_tasks.robots import (
     PR2Robot,
     RobotModel,
 )
+from experiments.robocasa_atomic_tasks.stands import RobotClearance
 from semantic_digital_twin.adapters.mjcf import MJCFParser
 from semantic_digital_twin.collision_checking.collision_matrix import CollisionCheck
 from semantic_digital_twin.collision_checking.collision_rules import (
     AllowCollisionBetweenFingers,
 )
-from semantic_digital_twin.datastructures.definitions import GripperState
+from semantic_digital_twin.datastructures.definitions import (
+    GripperState,
+    StaticJointState,
+)
 from semantic_digital_twin.robots.pr2 import PR2
 from semantic_digital_twin.robots.robot_parts import ServoedRobotPart
 from krrood_spatial_math.spatial_types import (
@@ -380,7 +384,24 @@ def test_it_keeps_off_itself_where_robocasa_simulates_contacts(
     assert {
         names_of_bodies(check)
         for check in collision_manager.collision_matrix.collision_checks
-    } == simulated_pairs - pairs_of_fingers
+    } == simulated_pairs - pairs_of_fingers - {
+        frozenset({PandaOmronBody.FOREARM, PandaOmronBody.FLANGE})
+    }
+
+
+def test_it_keeps_clear_of_itself_with_its_arm_parked(panda_omron):
+    """
+    The robot can stand somewhere at all: with its arm parked, none of its own bodies is
+    nearer to another than it has to keep.
+    """
+    world = panda_omron._world
+    world.collision_manager.update_collision_matrix()
+    for arm in panda_omron.all_arms:
+        arm.get_joint_state_by_type(state_type=StaticJointState.PARK).apply_to(
+            world=world
+        )
+
+    assert RobotClearance(world=world, robot=panda_omron).keeps_clear()
 
 
 def names_of_bodies(check: CollisionCheck) -> frozenset[str]:
