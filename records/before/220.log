@@ -1,0 +1,78 @@
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+[robosuite WARNING] No private macro file found! (macros.py:57)
+WARNING:macros.py::57 <module> No private macro file found!
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:58)
+WARNING:macros.py::58 <module> It is recommended to use a private macro file
+[robosuite WARNING] To setup, run: python /opt/cram/robosuite_repo/robosuite/scripts/setup_macros.py (macros.py:59)
+WARNING:macros.py::59 <module> To setup, run: python /opt/cram/robosuite_repo/robosuite/scripts/setup_macros.py
+[robosuite WARNING] Could not import robosuite_models. Some robots may not be available. If you want to use these robots, please install robosuite_models from source (https://github.com/ARISE-Initiative/robosuite_models) or through pip install. (__init__.py:30)
+WARNING:__init__.py::30 <module> Could not import robosuite_models. Some robots may not be available. If you want to use these robots, please install robosuite_models from source (https://github.com/ARISE-Initiative/robosuite_models) or through pip install.
+[robosuite WARNING] Could not load the mink-based whole-body IK. Make sure you install related import properly (e.g. pip install mink==0.0.5), otherwise you will not be able to use the default IK controller setting for GR1 robot. (__init__.py:40)
+WARNING:__init__.py::40 <module> Could not load the mink-based whole-body IK. Make sure you install related import properly (e.g. pip install mink==0.0.5), otherwise you will not be able to use the default IK controller setting for GR1 robot.
+[robosuite WARNING] No private macro file found! (macros.py:28)
+WARNING:macros.py::28 <module> No private macro file found!
+[robosuite WARNING] It is recommended to use a private macro file (macros.py:29)
+WARNING:macros.py::29 <module> It is recommended to use a private macro file
+[robosuite WARNING] To setup, run: python /opt/cram/robocasa_repo/robocasa/scripts/setup_macros.py (macros.py:30)
+WARNING:macros.py::30 <module> To setup, run: python /opt/cram/robocasa_repo/robocasa/scripts/setup_macros.py
+WARNING: mimicgen environments not imported since mimicgen is not installed!
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::39 robocasa_version_assertions_relaxed Spoofing mujoco.__version__ (4.0.1) as 3.3.1 so RoboCasa's version assertion passes.
+WARNING:mujoco_compat.py::48 robocasa_version_assertions_relaxed Spoofing numpy.__version__ (2.2.6) as 2.2.5 so RoboCasa's version assertion passes.
+[robosuite INFO] Loading controller configuration from: /opt/cram/robosuite_repo/robosuite/controllers/config/robots/default_pandaomron.json (composite_controller_factory.py:121)
+INFO:robosuite_logs:Loading controller configuration from: /opt/cram/robosuite_repo/robosuite/controllers/config/robots/default_pandaomron.json
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/cfa831162f58a308e233f4a06fc42e72_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/daa32f6ef5fee44eb04a979802ba90b8_undecomposed.obj".
+INFO:root:Saved obj to "/root/.cache/semantic_digital_twin/convex_decompositions/057a206328058d664062f3ab7f181936_undecomposed.obj".
+INFO:experiments.robocasa_atomic_tasks.tasks:PickPlaceCounterToOven: Place the steak on the rack of the oven.
+INFO:experiments.robocasa_atomic_tasks.episode:Physical simulation started in 7 s
+INFO:experiments.robocasa_atomic_tasks.free_space:Free space of 1075 boxes around 155 obstacles, path of 4 points, in 2.1 s
+Traceback (most recent call last):
+  File "/home/user/cognitive_robot_abstract_machine/coraplex/src/coraplex/plans/executors.py", line 369, in attempt
+    self._run()
+  File "/home/user/cognitive_robot_abstract_machine/coraplex/src/coraplex/plans/executors.py", line 686, in _run
+    super()._run()
+  File "/home/user/cognitive_robot_abstract_machine/coraplex/src/coraplex/plans/executors.py", line 546, in _run
+    self.tick()
+  File "/home/user/cognitive_robot_abstract_machine/cramph/src/cramph/executor.py", line 538, in tick
+    self.statechart.tick()
+  File "/home/user/cognitive_robot_abstract_machine/cramph/src/cramph/statechart.py", line 914, in tick
+    self._end_if_cancelled()
+  File "/home/user/cognitive_robot_abstract_machine/cramph/src/cramph/statechart.py", line 1030, in _end_if_cancelled
+    cancelling_node.raise_pending_exception()
+  File "/home/user/cognitive_robot_abstract_machine/cramph/src/cramph/node.py", line 3294, in raise_pending_exception
+    raise exception
+giskardpy.motion_statechart.exceptions.CollisionViolatedError: Violated collision constraints: 
+('gripper0_right_right_gripper', 'oven_main_group_door'): -0.000869305810261169 < 0.0
+
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/opt/cram/bin/food_trials.py", line 254, in <module>
+    chain.run()
+  File "/opt/cram/before_repairs/experiments/src/experiments/robocasa_atomic_tasks/tasks.py", line 169, in run
+    self.solve(episode)
+  File "/opt/cram/before_repairs/experiments/src/experiments/robocasa_atomic_tasks/oven_chain.py", line 273, in solve
+    job.solve(episode)
+  File "/opt/cram/before_repairs/experiments/src/experiments/robocasa_atomic_tasks/oven.py", line 91, in solve
+    episode.run([step]).raise_if_failed()
+  File "/home/user/cognitive_robot_abstract_machine/coraplex/src/coraplex/plans/executors.py", line 118, in raise_if_failed
+    raise self.failure
+coraplex.plans.failures.MotionViolatedCollisionAvoidance: Violated collision constraints: 
+('gripper0_right_right_gripper', 'oven_main_group_door'): -0.000869305810261169 < 0.0
+

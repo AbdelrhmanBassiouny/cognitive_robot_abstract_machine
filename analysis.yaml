@@ -1,0 +1,107 @@
+# The analysis behind the three repairs of the food job, causes that turned out wrong included.
+# certainty: high = seen directly and repeated or confirmed by a change; medium = seen directly, few cases; low = read or inferred only.
+title: Do three repairs bring the food onto the oven tray?
+date: 2027-01-02
+code: {without: ff90c9593, first_version: d689c83db, final_version: 6287a4946}
+links:
+  key: https://github.com/AbdelrhmanBassiouny/cognitive_robot_abstract_machine/tree/experiment/food-job-repairs-runs
+  analysis_before: https://github.com/AbdelrhmanBassiouny/cognitive_robot_abstract_machine/tree/experiment/why-the-food-job-fails-runs
+changes:
+  a: choose a side that fits before the hand moves
+  b: close until both fingers touch, check the hold before and after the lift
+  c: the touch that ended the lowering counts
+  turn: of the two ways round a side can be taken, the one that turns the hand less
+
+# rule_written: before = pushed in forecast.md before the runs it is about; after = put into words once the results were known, so it is weaker.
+steps:
+  - id: check-on-known-seeds
+    date: "2027-01-02"
+    rule:
+      - cause: "the repairs (a, b, c) remove causes 2, 3 and 4"
+        for: "202, 203, 204, 206, 210 and 211 done, 209 refused before the hand moves"
+        against: "a seed done before is not done now and cause 1 is not the reason"
+        rule_written: before
+    seen: Without the repairs 3 of 12 check seeds were done.
+    causes_considered: []
+    changed_to_test: a, b and c together.
+    result: 9 of 12 done. 208 stops at the opening, 209 is refused, 207 stopped at the oven door and was done when repeated. 200, 205 and 212 were done although not forecast.
+    conclusion: The repairs work on the seeds they were built on. 200 and 205 got past the opening by chance, since cause 1 was not repaired.
+    certainty: medium
+    evidence: {key: records/with}
+
+  - id: first-count-on-new-seeds
+    date: "2027-01-02"
+    rule:
+      - cause: "the repairs help on new seeds"
+        for: "they win more of 213 to 222 than they lose"
+        against: "they win none, or no more than they lose"
+        rule_written: before
+    seen: 1 done without (214), 1 done with (214).
+    causes_considered:
+      - {cause: Both runs of a seed start from the same moment, verdict: wrong, note: the hand is up to 2 cm off after the rack pull}
+      - {cause: The runs often end before the food job, verdict: right, note: "213, 218 and 219 with the repairs; 218, 219 and 220 without"}
+      - {cause: The chosen side is taken half a turn round, verdict: right, note: "215 met the limit of the wrist, 222 let go and the food rolled off the tray"}
+    changed_to_test: Nothing in this step.
+    result: No seed won.
+    conclusion: The forecast was wrong. One reason is a mistake in repair a.
+    certainty: high
+    evidence: {key: records, files: [before, with]}
+
+  - id: way-round
+    date: "2027-01-02"
+    rule:
+      - cause: "hand half a turn round (turn)"
+        for: "215 gets past the reach and 222 is done"
+        against: "215 still stops at the wrist"
+        rule_written: before
+    seen: On 215 the hand should turn to 6 degrees, where the old code took -173 for the same side.
+    causes_considered:
+      - {cause: The hand is asked to turn half a turn too far, verdict: right}
+    changed_to_test: turn.
+    result: 215 got past the reach and then could not bring the held food to the tray. 222 done.
+    conclusion: The way round matters and is now chosen.
+    certainty: high
+    evidence: {key: records/with2, files: [215_base, 222_base]}
+
+  - id: second-count-on-new-seeds
+    date: "2027-01-02"
+    rule:
+      - cause: "the repairs help on new seeds"
+        for: "they win more of 223 to 232 than they lose"
+        against: "they win no more than they lose"
+        rule_written: before
+      - cause: "cause 1, the finger command that runs away"
+        for: "a finger stands still while its set point is over 5 mm away, and the step ends before it has moved"
+        against: "the step ends after the fingers moved as asked"
+        rule_written: before
+    seen: 4 done without, 6 with. Won 224, 229 and 230, lost 226.
+    causes_considered:
+      - {cause: Cause 1 explains failures on new seeds, verdict: wrong, note: 0 of the failures; it only makes the opening slow}
+      - {cause: 226 was lost by the repairs, verdict: wrong, note: it stopped at the oven door before the repaired code ran}
+    changed_to_test: a, b, c and turn together.
+    result: 3 of the 8 seeds where both reached the food done without, 6 with.
+    conclusion: The repairs help, but the count is small and partly chance.
+    certainty: medium
+    evidence: {key: records, files: [before, with2]}
+
+  - id: what-is-left
+    date: "2027-01-02"
+    rule:
+      - cause: "food lost on the way"
+        for: "the touches of the fingers end during the turn or the carry and the food lies elsewhere"
+        against: "the food is between the fingers until the end"
+        rule_written: after
+      - cause: "held food does not reach the tray"
+        for: "the food is between the fingers when the carry gives up"
+        against: "the food is gone before"
+        rule_written: after
+    seen: Final version, runs that reached the food and were not done.
+    causes_considered:
+      - {cause: Food lost on the way, verdict: right, note: "216, 223 and 232"}
+      - {cause: Held food does not reach the tray, verdict: right, note: 207 and 215; why the arm stops there is open}
+      - {cause: The check after the lift takes one moment of touch as held, verdict: right, note: "232: finger 2 touched in 4 of 10 steps while the food fell"}
+    changed_to_test: Nothing.
+    result: None.
+    conclusion: The hold while turning and carrying comes next, then the reach to the tray.
+    certainty: medium
+    evidence: {key: records/with2, files: [207_base, 215_base, 216_base, 223_base, 232_base]}

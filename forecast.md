@@ -69,3 +69,27 @@ all repairs and without any, once each.
   four with them. One or two fail from cause 1, in either column.
 
 I am wrong if 215 still stops at the wrist, or if the repairs win no more of the new seeds than they lose.
+
+# Result of the second runs
+
+| seed | without (`before`) | with all (`with2`) |
+| --- | --- | --- |
+| 223 | lost while lifting | lost while carrying |
+| 224 | touch on the tray forgotten | done |
+| 225 | done | done |
+| 226 | done | stopped at the oven door, before the food job |
+| 227 | stopped at the oven door | stopped at the oven door |
+| 228 | done | done |
+| 229 | dropped while carrying | done |
+| 230 | touch on the tray forgotten | done |
+| 231 | done | done |
+| 232 | lost while turning | lost just after the lift |
+
+- 4 done without, 6 with. Won 224, 229, 230; lost 226. So the repairs won more than they lost, as forecast.
+- 9 without and 8 with reached the food, more than forecast. Both counts are higher than forecast too (4, not 1 or 2;
+  6, not 3 or 4).
+- No failure was cause 1. I had forecast one or two in either column: wrong.
+- 215 got past the reach, then the held food did not reach the tray. 222 done. 216 lost while carrying. All as forecast.
+- 207 held its food and could not bring it to the tray.
+
+The limit on the finger command of pull request #776 was in none of these runs.
