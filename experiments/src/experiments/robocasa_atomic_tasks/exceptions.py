@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from coraplex.plans.failures import PlanFailure
 from krrood.exceptions import DataclassException
 from krrood_spatial_math.spatial_types import Pose3Dimensional
+from semantic_digital_twin.semantic_annotations.semantic_annotations import Door
 from semantic_digital_twin.world_description.connections import ActiveConnection1DOF
 from semantic_digital_twin.world_description.world_entity import Body
 
@@ -576,3 +577,24 @@ class ObjectStillInTheSink(PlanFailure):
 
     def suggest_correction(self) -> str:
         return "Take the object out again, by this grasp or another one."
+
+
+# %% doors
+
+
+@dataclass(kw_only=True)
+class DoorHasNoHandle(DataclassException):
+    """
+    Raised when a door is to get a handle, but none of its shapes stands off its panel.
+    """
+
+    door: Door
+    """
+    The door.
+    """
+
+    def error_message(self) -> str:
+        return f"No shape of {self.door.root.name} stands off its panel as a handle."
+
+    def suggest_correction(self) -> str:
+        return "Move the door without its handle, or annotate the handle by hand."
