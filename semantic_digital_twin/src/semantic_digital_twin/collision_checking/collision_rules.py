@@ -144,6 +144,24 @@ class AllowCollisionRule(CollisionRule, ABC):
             self.allowed_collision_bodies = set()
         super().update(world=world)
 
+    @staticmethod
+    def _highest_ancestor_reached_without_controlled_connection(
+        *,
+        body: Body,
+    ) -> KinematicStructureEntity:
+        """
+        :param body: The body to start from.
+        :return: The highest ancestor of `body`, or `body` itself, that no controlled
+            connection separates from `body`. Two bodies are connected by a chain
+            without a controlled connection exactly if they share this ancestor.
+        """
+        ancestor = body
+        parent_connection = ancestor.parent_connection
+        while parent_connection is not None and not parent_connection.is_controlled:
+            ancestor = parent_connection.parent
+            parent_connection = ancestor.parent_connection
+        return ancestor
+
 
 @dataclass(kw_only=True)
 class AvoidCollisionBetweenGroups(AvoidCollisionRule):
@@ -848,23 +866,42 @@ class AllowCollisionForAdjacentPairs(AllowCollisionRule):
                     )
                 )
 
-    @staticmethod
-    def _highest_ancestor_reached_without_controlled_connection(
-        *,
-        body: Body,
-    ) -> KinematicStructureEntity:
-        """
-        :param body: The body to start from.
-        :return: The highest ancestor of `body`, or `body` itself, that no controlled
-            connection separates from `body`. Two bodies are connected by a chain
-            without a controlled connection exactly if they share this ancestor.
-        """
-        ancestor = body
-        parent_connection = ancestor.parent_connection
-        while parent_connection is not None and not parent_connection.is_controlled:
-            ancestor = parent_connection.parent
-            parent_connection = ancestor.parent_connection
-        return ancestor
+
+@dataclass(kw_only=True)
+class AllowCollisionAcrossOneJoint(AllowCollisionRule):
+    """
+    Allows collisions between every two bodies of a robot that only one controlled joint
+    separates, which are the pairs MuJoCo leaves out as parent and child.
+
+    .. note:: :class:`AllowCollisionForAdjacentPairs` allows only the two bodies the joint
+        connects, not those fixed to them.
+    """
+
+    robot: AbstractRobot = field(kw_only=True)
+    """
+    The robot whose bodies may touch.
+    """
+
+    def _update(self, *, world: World) -> None:
+        bodies_by_ancestor = defaultdict(list)
+        for body in self.robot.bodies_with_collision:
+            bodies_by_ancestor[
+                self._highest_ancestor_reached_without_controlled_connection(body=body)
+            ].append(body)
+        self.allowed_collision_pairs = {
+            CollisionCheck.create_for_bodies_with_collision(
+                body_a=body_above, body_b=body_below
+            )
+            for ancestor, bodies_below in bodies_by_ancestor.items()
+            if ancestor.parent_connection is not None
+            for body_above in bodies_by_ancestor.get(
+                self._highest_ancestor_reached_without_controlled_connection(
+                    body=ancestor.parent_connection.parent
+                ),
+                [],
+            )
+            for body_below in bodies_below
+        }
 
 
 @dataclass(kw_only=True)

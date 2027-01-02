@@ -19,7 +19,10 @@ from typing_extensions import Self
 
 from semantic_digital_twin.adapters.mjcf import MJCFParser
 from semantic_digital_twin.collision_checking.collision_rules import (
+    AllowCollisionAcrossOneJoint,
+    AllowCollisionBetweenFingers,
     AvoidExternalCollisions,
+    AvoidSelfCollisions,
 )
 from semantic_digital_twin.datastructures.definitions import (
     GripperState,
@@ -626,13 +629,23 @@ class PandaOmron(AbstractRobot, HasMobileBase[PandaOmronMobileBase]):
 
     def _setup_collision_rules(self) -> None:
         """
-        Avoid collisions with everything but the robot itself, whose description states
-        which of its own bodies may touch.
+        Avoid collisions with everything, the robot itself included, except between its
+        bodies that RoboCasa's physics lets touch and between its fingers.
         """
-        self._world.collision_manager.extend_default_rules(
+        collision_manager = self._world.collision_manager
+        collision_manager.add_ignore_collision_rule(
+            rule=AllowCollisionAcrossOneJoint(robot=self)
+        )
+        collision_manager.add_ignore_collision_rule(
+            rule=AllowCollisionBetweenFingers(robot=self)
+        )
+        collision_manager.extend_default_rules(
             rules=[
                 AvoidExternalCollisions(
                     buffer_zone_distance=0.05, violated_distance=0.0, robot=self
+                ),
+                AvoidSelfCollisions(
+                    buffer_zone_distance=0.03, violated_distance=0.0, robot=self
                 ),
             ]
         )
