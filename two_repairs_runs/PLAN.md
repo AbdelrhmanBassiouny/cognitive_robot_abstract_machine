@@ -54,3 +54,18 @@ Written before the runs. The new form failed its own rule: on seeds 70 and 75 th
 
 - Runs: food alone, seeds 200 and 208, once more with the committed code. The chains of step 3 show the rack pull.
 - For: both get past the opening of the hand. Against: one stops there.
+
+## 3b. Which stand?
+
+Written after the first six chains and before the next runs. The first form of the repair, the best stand facing the *middle* of the bar, failed its own rule: 1 rack of 6 came out, and that one with an error. The robot stood in front of the oven and gripped the left end of the bar, which then lay straight ahead of its middle, not of its right shoulder. The forearm hit the oven's front, and the hand missed the bar. The pull that works stands 0.78 m to the right, beside the open door, and grips the right end.
+
+The stand finder is made to have the point that is *gripped* ahead of the right shoulder. So I try, on seeds 100 and 40, door open then rack out:
+
+- `right_end`: face the grasp point at the right end of the bar
+- `left_end`: face the grasp point at the left end
+- `back_to_start`: drive back to where the run started, the place that is known to work
+- `right_end_far`: as `right_end`, but the free stand that is furthest to the right
+
+Rule: a stand is taken into the 15 seeds if both seeds end well with less than 300 N on anything but the rack. If several do, the one with the smallest press. If only `back_to_start` does, I say so; it is a place that fits by luck, as the run does not choose it for the rack.
+
+Forecast: `right_end` works, `left_end` fails at the forearm as before, `back_to_start` works.
