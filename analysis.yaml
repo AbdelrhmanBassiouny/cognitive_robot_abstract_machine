@@ -15,8 +15,19 @@ changes:
   F: no dry friction in the finger joints
   G: finger set points stay within 3.5 mm of the finger
 
+# date: when the step's runs were made (UTC; the first step: when the stored runs were read).
+# rule: which result speaks for a cause and which against.
+# rule_written: before = pushed in forecast.md, in the commit named, before the runs it is about;
+#               after = put into words only on 2027-01-02, once the results were known, so it is weaker.
+
 steps:
   - id: count
+    date: "2027-01-01"
+    rule:
+      - cause: "All runs"
+        for: "not a test, a count; each run goes to the first step where something went wrong"
+        against: "-"
+        rule_written: "after"
     seen: 40 runs on seeds 200 to 209; 2 done, 7 stop at the rack, 31 at the food.
     causes_considered: []
     changed_to_test: Nothing; the logs and records were read.
@@ -26,6 +37,24 @@ steps:
     evidence: {key: forecast.md}
 
   - id: hand-does-not-open
+    date: "2027-01-02, 00:03 to 01:17"
+    rule:
+      - cause: "1 mm short (A)"
+        for: "the seeds get past the opening"
+        against: "they stop at the same step with the same error"
+        rule_written: "before, db6acfb8e"
+      - cause: "one shared goal (E)"
+        for: "200, 205, 208 and 209 get past the opening, 208 reaches the grasp and 200 is done"
+        against: "any of the four still stops at the opening"
+        rule_written: "before, a8ba31b10"
+      - cause: "dry friction (F)"
+        for: "205 and 208 open without E"
+        against: "a finger still does not start, or its set point is already over 1 mm ahead while it stands still"
+        rule_written: "before, de297aa6a"
+      - cause: "set point without bound (G)"
+        for: "200, 205 and 208 open within about a second"
+        against: "a finger still stands still at the start of a step"
+        rule_written: "before, c802c94f0"
     seen: The empty hand hangs over the food and the opening is given up, 10 runs (200, 205, 208, 209).
     causes_considered:
       - {cause: The hand opens 1 mm short of its widest, verdict: wrong}
@@ -40,6 +69,16 @@ steps:
     caveat: Tested for the fingers only. The unchanged run of 205 did not record set points; the 205 numbers are from the run with F, and 204_C shows the same with friction.
 
   - id: empty-hand-lifted
+    date: "2027-01-02, 00:05 to 00:12"
+    rule:
+      - cause: "wrong width (B)"
+        for: "202 and 206 hold the food"
+        against: "they fail at the same step with the same error"
+        rule_written: "before, db6acfb8e"
+      - cause: "pose out of reach"
+        for: "the hand fails to get there with the food held too"
+        against: "the same pose is reached once the food is held"
+        rule_written: "after"
     seen: A hand pose is not reached while carrying, 7 runs (202, 206).
     causes_considered:
       - {cause: The pose is out of reach, verdict: wrong}
@@ -51,6 +90,16 @@ steps:
     evidence: {key: records/trials, files: [202_base, 202_B, 206_base, 206_B, 206_B+C]}
 
   - id: touch-forgotten
+    date: "2027-01-01 23:55 to 2027-01-02 00:56"
+    rule:
+      - cause: "touch ended before the check (C)"
+        for: "204 and 207 get past the lowering"
+        against: "they fail at the same step with the same error"
+        rule_written: "before, db6acfb8e"
+      - cause: "nothing was touched"
+        for: "the physics record shows no touch during the lowering"
+        against: "it shows one"
+        rule_written: "after"
     seen: The lowering ends early and then reports that nothing was touched, 6 runs (204, 207).
     causes_considered:
       - {cause: Nothing was touched, verdict: wrong}
@@ -62,6 +111,16 @@ steps:
     evidence: {key: records/trials, files: [204_base, 204_base@2, 204_C, 207_base, 207_C]}
 
   - id: too-wide
+    date: "2027-01-02, 00:14 to 01:16"
+    rule:
+      - cause: "wrong side chosen (D)"
+        for: "205 (78 mm) and 207 (75 mm) fit, 209 (88 mm) does not"
+        against: "they are still refused as too wide"
+        rule_written: "before, db6acfb8e"
+      - cause: "held once it fits, 207 (C, D, G)"
+        for: "the food is held and carried"
+        against: "it slips out"
+        rule_written: "before, 02df01aee"
     seen: The fingers are asked wider than they open, 3 runs (205, 209).
     causes_considered:
       - {cause: The food does not fit on any side, verdict: partly, note: only 209}
@@ -73,6 +132,12 @@ steps:
     evidence: {key: records/trials, files: [205_B+C+G, 205_B+C+D+G, 207_C+D, 207_C+D+G, 209_B+C+D+G]}
 
   - id: not-explained
+    date: "2027-01-02, 00:12 to 00:18"
+    rule:
+      - cause: "wrong width on 203 (B)"
+        for: "unchanged it fails, with B it holds firmly"
+        against: "it fails the same with B; no answer if it also works unchanged"
+        rule_written: "before, db6acfb8e; the no-answer case after"
     seen: 203 loses the food in all 4 recorded runs, 200 ends once without an error and not done.
     causes_considered:
       - {cause: The fingers close to the wrong width on 203, verdict: open}
@@ -83,6 +148,12 @@ steps:
     evidence: {key: records/trials, files: [203_base, 203_B, 203_C]}
 
   - id: tray-out-of-reach
+    date: "2027-01-02, 00:49"
+    rule:
+      - cause: "tray out of reach"
+        for: "not tested; would be: it is done from another stand or with another grasp"
+        against: "not tested; would be: it fails there too"
+        rule_written: "after, for a later test"
     seen: On unseen seed 212 the food is held firmly and the hand does not get to the tray; the lift is at its lowest.
     causes_considered:
       - {cause: The tray cannot be reached with that grasp from there, verdict: open}
